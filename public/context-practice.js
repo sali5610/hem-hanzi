@@ -1,0 +1,191 @@
+/* Context practice supplements recognition; never alters existing card mastery. */
+const renderUsagePage = (function () {
+ const name = 'Bắt mạch dùng từ';
+ const path = '#review/usage';
+ const categories = [
+  { title: 'Giao tiếp', groups: ['polite'] },
+  { title: 'Hỏi đáp & phủ định', groups: ['questions', 'negation', 'how-what', 'which'] },
+  { title: 'Hành động & khả năng', groups: ['come-go', 'eat-drink', 'know', 'repeat-again', 'see', 'hear', 'trade', 'classes', 'language'] },
+  { title: 'Số lượng & vị trí', groups: ['two', 'location', 'deictic', 'quantity', 'units'] },
+  { title: 'Giờ giấc', groups: ['clock', 'minutes'] },
+ ];
+ const wordCategories = {
+  verb: 'Vàng — Động từ', grammar: 'Xám — Ngữ pháp & chức năng',
+  noun: 'Hồng nhạt — Danh từ & nơi chốn', number: 'Xanh lá đậm — Số từ',
+  people: 'Đỏ/hồng — Người & đại từ', time: 'Xanh dương nhạt — Thời gian',
+  measure: 'Xanh lá nhạt — Lượng từ', adjective: 'Tím — Tính chất & trạng thái',
+ };
+ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const page = document.querySelector('#usagepage');
+ const dialog = document.createElement('dialog');
+ dialog.id = 'usage-dialog';
+ dialog.setAttribute('aria-label', name);
+ document.body.append(dialog);
+ let returnFocus;
+
+ function eligible(lesson) {
+  if (!lesson) return usageGroups;
+  return usageGroups.filter(group => group.words.some(word => hskCards.some(card =>
+   card.h === word.h && card.lesson === lesson
+  )));
+ }
+
+ function label(group) {
+  return group.words.map(word => '<span lang="zh-CN">'+esc(word.h)+'</span> · '+esc(word.p)).join(' / ');
+ }
+
+ function comparison(group) {
+  return '<div class="usage-comparison">' + group.words.map(word => {
+   const card = hskCards.find(card => card.h === word.h);
+   return `<article style="--word-color:${esc(card?.bg || '#dededc')}">
+    <h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)}</span>
+    <b>${esc(word.meaning)}</b><p>${esc(word.use)}</p>
+    ${card ? `<small>${esc(card.pos)} · ${esc(wordCategories[card.category] || 'Màu theo thẻ từ')}</small>` : ''}
+   </article>`;
+  }).join('') + '</div>' + (group.note ? '<p class="usage-note">' + esc(group.note) + '</p>' : '');
+ }
+
+ function practice(surface, inDialog) {
+  let active, queue, index, correct, answered, lesson;
+  const menuURL = () => path + (lesson ? '?lesson=' + lesson : '');
+  const heading = title => inDialog ? `<h2 tabindex="-1">${esc(title)}</h2>` : `<h1 tabindex="-1">${esc(title)}</h1>`;
+  const backToGroups = () => inDialog
+   ? '<button type="button" data-usage-menu>Các nhóm từ</button>'
+   : `<a href="${menuURL()}">Các nhóm từ</a>`;
+  const isMenu = () => !active;
+
+  function render(html, focus = true) {
+   const back = lesson ? '#lesson/' + lesson : '#review';
+   const navigation = inDialog
+    ? `<div class="usage-head"><span>${name}</span><button type="button" data-usage-close aria-label="Đóng luyện dùng từ">✕</button></div>`
+    : `<nav class="usage-crumb" aria-label="Điều hướng luyện dùng từ"><a href="${back}">${lesson ? 'Bài ' + lesson : 'Tiệm thuốc bắc'}</a>${isMenu() ? '' : backToGroups()}</nav>`;
+   surface.innerHTML = navigation + '<div class="usage-content">' + html + '</div>';
+   if (focus) {
+    if (inDialog) surface.scrollTop = 0;
+    else window.scrollTo(0, 0);
+    surface.querySelector('h1, h2')?.focus({preventScroll:true});
+   }
+  }
+
+  function showMenu() {
+   active = null;
+   const groups = new Map(eligible(lesson).map(group => [group.id, group]));
+   const sections = categories.map(category => {
+    const items = category.groups.map(id => groups.get(id)).filter(Boolean);
+    if (!items.length) return '';
+    return `<section class="usage-category"><${inDialog ? 'h3' : 'h2'}>${category.title}</${inDialog ? 'h3' : 'h2'}><div class="usage-menu">${items.map(group => {
+     const content = `<b>${esc(group.title)}</b><span class="usage-terms">${label(group)}</span>`;
+     return inDialog
+      ? `<button type="button" data-usage-group="${group.id}">${content}</button>`
+      : `<a href="${path}/${group.id}${lesson ? '?lesson=' + lesson : ''}">${content}</a>`;
+    }).join('')}</div></section>`;
+   }).join('');
+   render(heading(name) + '<p>Chọn nhóm từ để xem cách dùng và luyện tình huống.</p>'
+    + (sections ? '<div class="usage-categories">' + sections + '</div>' : '<p>Chưa có nhóm từ cho bài này.</p>'));
+  }
+
+  function showGroup(group) {
+   active = group;
+   render((inDialog ? backToGroups() : '') + heading(group.title) + comparison(group)
+    + '<button type="button" class="primary" data-usage-start>Luyện tình huống</button>');
+  }
+
+  function showQuestion() {
+   answered = false;
+   const question = queue[index];
+   const options = [...active.words].sort(() => Math.random() - .5).map(word =>
+    `<button type="button" data-usage-answer="${esc(word.h)}"><b lang="zh-CN">${esc(word.h)}</b><span>${esc(word.p)}</span></button>`
+   ).join('');
+   render(`<p>Câu ${index + 1} / ${queue.length} · ${esc(active.title)}</p>${heading(question.scene)}
+    <p>Có thể có nhiều cách nói phù hợp. Chọn một đáp án.</p>
+    <div class="usage-options">${options}</div><div class="usage-feedback" aria-live="polite"></div>`);
+  }
+
+  surface.addEventListener('click', event => {
+   const button = event.target.closest('button');
+   if (!button) return;
+   if (button.hasAttribute('data-usage-close')) dialog.close();
+   else if (button.hasAttribute('data-usage-menu')) showMenu();
+   else if (button.dataset.usageGroup) showGroup(usageGroups.find(group => group.id === button.dataset.usageGroup));
+   else if (button.hasAttribute('data-usage-start')) {
+    const missed=navigationData.usageMisses?.[active.id]||{};
+    queue = shuffle([...active.questions]).sort((a,b)=>Number(!!missed[b.scene])-Number(!!missed[a.scene]));
+    index = correct = 0;
+    showQuestion();
+   } else if (button.dataset.usageAnswer && !answered) {
+    answered = true;
+    const question = queue[index];
+    const ok = question.answers.includes(button.dataset.usageAnswer);
+    const misses=(navigationData.usageMisses||={});
+    (misses[active.id]||={})[question.scene]=!ok;
+    navPersist();
+    if (ok) correct++;
+    surface.querySelectorAll('[data-usage-answer]').forEach(option => {
+     option.disabled = true;
+     option.classList.toggle('usage-valid', question.answers.includes(option.dataset.usageAnswer));
+     option.classList.toggle('usage-invalid', option === button && !ok);
+    });
+    surface.querySelector('.usage-feedback').innerHTML = `<h3>${ok ? 'Đúng tình huống!' : 'Chưa hợp tình huống này'}</h3>
+     <p>${esc(question.why)}</p><p>Cách nói phù hợp: <b>${question.answers.map(esc).join(' / ')}</b></p>
+     <details><summary>So sánh lại các từ</summary>${comparison(active)}</details>
+     <button type="button" class="primary" data-usage-next>${index + 1 === queue.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>`;
+   } else if (button.hasAttribute('data-usage-next')) {
+    index++;
+    if (index < queue.length) showQuestion();
+    else render(heading('Đã luyện xong!') + `<p>${correct} / ${queue.length} tình huống đúng ở lần chọn đầu.</p>
+     <div class="usage-actions"><button type="button" class="primary" data-usage-start>Luyện lại</button>
+     <button type="button" data-usage-group="${active.id}">Xem bảng so sánh</button>${backToGroups()}</div>`);
+   }
+  });
+
+  return function open(groupId, lessonId) {
+   lesson = lessonId;
+   const group = (inDialog ? usageGroups : eligible(lesson)).find(group => group.id === groupId);
+   if (group) showGroup(group);
+   else showMenu();
+  };
+ }
+
+ const showPage = practice(page, false);
+ const showCardPractice = practice(dialog, true);
+ dialog.addEventListener('close', () => returnFocus?.focus());
+ document.addEventListener('click', event => {
+  const button = event.target.closest('[data-open-usage]');
+  if (!button) return;
+  returnFocus = button;
+  showCardPractice(button.dataset.openUsage);
+  dialog.showModal();
+  dialog.querySelector('h2')?.focus();
+ });
+
+ const oldLesson = renderLessonPage;
+ renderLessonPage = function (lesson) {
+  oldLesson.apply(this, arguments);
+  if (eligible(lesson).length) document.querySelector('#lessonpage').insertAdjacentHTML('beforeend',
+   `<section class="usage-entry"><h2>${name}</h2><p>So sánh từ · Luyện tình huống</p><a class="usage-entry-link" href="${path}?lesson=${lesson}">Luyện dùng từ</a></section>`);
+ };
+ const oldNotes = renderLesson;
+ renderLesson = function (card, pair) {
+  const html = oldNotes.apply(this, arguments);
+  const words = (pair || [card]).map(word => word.h);
+  return html + usageGroups.filter(group => group.words.some(word => words.includes(word.h))).map(group =>
+   `<section class="usage-entry"><h3>Dễ nhầm với…</h3><p>${label(group)}</p>
+    <button type="button" data-open-usage="${group.id}">So sánh & thử tình huống</button></section>`
+  ).join('');
+ };
+
+ if (currentView === 'lesson') {
+  const route=location.hash.startsWith('#card/')
+   ? new URLSearchParams(location.hash.split('?')[1]).get('from')
+   : location.hash;
+  const lesson=Number(route?.match(/^#lesson\/(\d+)$/)?.[1]);
+  if (unlockedLesson(lesson)) renderLessonPage(lesson);
+ }
+
+ return function (hash) {
+  const [route, query] = hash.split('?');
+  const lesson = Number(new URLSearchParams(query).get('lesson'));
+  showPage(route.split('/')[2], unlockedLesson(lesson) ? lesson : null);
+ };
+})();
+if (currentView === 'usage') renderUsagePage(location.hash);

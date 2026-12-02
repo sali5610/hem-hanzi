@@ -1,0 +1,261 @@
+/* Three destinations, one focused play surface. */
+[hidden]{display:none!important}body{padding-bottom:88px}.app-header{max-width:1440px;margin:auto}.app-header .header-stats>button{display:none}.app-header .brand small{letter-spacing:2px}.app-header .header-stats{display:block}.hub-page{width:min(1060px,calc(100% - 48px));margin:36px auto 50px;color:#e8eddb}.hub-heading{margin-bottom:28px}.hub-heading h1{font-size:clamp(28px,4vw,42px);font-weight:650;letter-spacing:-1.1px;margin:8px 0 12px}.hub-heading p{color:#b9cbb9;font-size:16px;line-height:1.65}.hub-heading .eyebrow,.hub-page .eyebrow{color:#d2be86;font-size:12px;letter-spacing:1.6px}.hub-page button,.hub-page a{touch-action:manipulation}.hub-page h2{font-size:24px;margin:8px 0}.hub-page button{min-height:44px}.continue-panel{display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid #779573;padding:28px 30px;border-radius:18px;background:linear-gradient(115deg,#284d3f,#1d3a32);box-shadow:0 8px 30px #001e181f}.continue-panel p{color:#c9d5be;margin:9px 0 0;line-height:1.6}.hub-page .primary{background:#e7d3a2;color:#203c30;border:1px solid #e5cd93;font-weight:700;font-size:15px;white-space:normal;padding:14px 22px;width:auto;margin:0}.continue-panel .primary{min-width:190px}.hub-section-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:34px 0 16px}.hub-section-heading span{font-size:13px;color:#bbcab0}.lesson-library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.lesson-cover{display:block;text-decoration:none;background:#f6f0df;color:#2b4435;border:1px solid #c8b891;border-radius:13px;padding:21px;box-shadow:0 6px 0 #9b8860,0 12px 20px #001b182e;transition:transform .18s;min-width:0}.lesson-cover:hover:not(.is-locked){transform:translateY(-4px)}.lesson-cover-head{display:flex;justify-content:space-between;gap:6px;font-size:10px;font-weight:700;letter-spacing:1px}.lesson-cover-head span:last-child{letter-spacing:0;color:#4e6b4d}.cover-hanzi{font-family:Georgia,'Noto Serif SC',serif;font-size:30px;line-height:1.45;margin:26px 0 18px;min-height:85px;overflow-wrap:anywhere}.lesson-cover h3{font-size:18px;margin:10px 0}.lesson-cover p{font-size:13px;color:#66725c;line-height:1.6;margin:0}.lesson-cover small{font-size:12px}.activity-progress{height:5px;overflow:hidden;border-radius:4px;background:#d8d9c4;margin:18px 0 10px}.activity-progress span{height:100%;display:block;background:#51735a}.cover-stamps{display:flex;flex-wrap:wrap;gap:5px;margin-top:18px}.cover-stamps span{border:1px solid #c7cbb4;border-radius:5px;font-size:10px;padding:4px 6px;color:#79806a}.cover-stamps span.done{background:#3c674f;color:#fff;border-color:#3c674f}.lesson-cover.is-locked{background:#cdd4c3;color:#516453;box-shadow:0 4px 0 #6c816c;cursor:default}.challenge-panel{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:36px;padding:24px;border:1px dashed #a99564;border-radius:14px;background:#152f29}.challenge-panel p{font-size:14px;color:#bac6ac;line-height:1.6;margin:10px 0 0}.challenge-panel button{background:#eadab6;color:#244032;flex-shrink:0}.challenge-panel button:disabled{background:#2a4236;color:#8c9e85;border-color:#49604b}.back-link,.secondary-link{display:inline-block;color:#d5debd;font-size:14px;margin-bottom:22px;text-decoration:none}.secondary-link{border-bottom:1px solid #849b75;padding:12px 0;margin-top:22px}.lesson-start{display:flex;gap:22px;justify-content:space-between;align-items:flex-start;margin-bottom:34px}.format-options{font-size:14px;max-width:390px;line-height:1.6}.format-options summary{cursor:pointer;padding:12px;color:#dce5cd;border:1px solid #4f6c52;border-radius:8px}.format-options fieldset{border:0;padding:14px 4px}.format-options legend{font-size:12px;padding-top:12px;color:#becbad}.format-options label{display:flex;align-items:center;gap:9px;padding:8px 0}.format-options input{width:18px;height:18px;accent-color:#d5bd83}.format-options small{color:#aabca6;font-size:12px}.activity-plan>p{font-size:14px;line-height:1.65;color:#b7c8b1}.activity-group{margin-top:24px}.activity-group>h3{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#c6bd97;margin-bottom:12px}.activity-row{display:flex;align-items:center;gap:16px;text-align:left;width:100%;background:#f5f0df;color:#274133;border:1px solid #b7c2a4;border-radius:10px;padding:16px 20px;margin:10px 0}.activity-row>span:nth-child(2){flex:1;min-width:0}.activity-row b{display:block;font-size:17px}.activity-row small{display:block;margin-top:6px;color:#697862;font-size:13px;line-height:1.5}.activity-marker{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;border:1px solid #a4b49a;font-size:14px;flex-shrink:0;color:#6c8063}.activity-marker.done{background:#426b4f;color:white}.activity-meta{font-size:12px;flex-shrink:0;color:#63795b}.lesson-vocabulary{background:#193930;border:1px solid #50674c;border-radius:12px;padding:18px;margin-top:24px;font-size:14px}.lesson-vocabulary summary{cursor:pointer;font-weight:600}.lesson-vocabulary p{font-size:13px;line-height:1.7;color:#b5c5ac}.lesson-vocabulary .syllabus-words{margin:20px 0}.lesson-vocabulary .syllabus-words button{background:#f2eddc;color:#284835;border:1px solid #c5c7ac}.review-builder{margin-top:32px;border:1px solid #547156;background:#17392f;border-radius:15px;padding:26px}.review-builder>p{color:#b8c9ae;font-size:14px;line-height:1.6}.review-lessons{padding:0;border:0;margin:22px 0}.review-lessons legend{font-size:12px;color:#b8cbaa;margin-bottom:12px}.review-lessons label{display:flex;gap:14px;align-items:center;border-top:1px solid #3a5843;padding:15px 0}.review-lessons input{accent-color:#ddc692;width:20px;height:20px;flex-shrink:0}.review-lessons label:has(input:disabled){opacity:.55}.review-lessons b{font-size:16px}.review-lessons small{display:block;margin-top:5px;font-size:13px;color:#b7c8ad}.mix-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.mix-shortcuts button{font-size:12px;color:#d6dfc4;background:#234636;border:1px solid #6d825d}.review-activity-label{display:block;font-size:13px;margin:20px 0}.review-activity-label select{display:block;margin-top:9px;min-height:46px;width:100%;max-width:390px;border-radius:8px;border:1px solid #9fad8b;background:#f2edda;color:#2c4533;padding:10px;font-size:15px}.hub-empty{border:1px dashed #758763;border-radius:12px;padding:18px;font-size:14px;color:#c6d2b7}#mainnav{position:fixed;bottom:0;left:0;right:0;margin:0;transform:none;justify-content:center;z-index:8;display:flex;background:#f4efdf;color:#254331;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid #afbb96;border-radius:0;box-shadow:none;gap:5px}#mainnav a{min-width:145px;padding:13px 18px;text-align:center;color:#4a6247;text-decoration:none;font-size:14px;border-radius:10px}#mainnav a[aria-current=page]{background:#335c46;color:#fff}.screen-play{padding-bottom:20px}.screen-play .app-header{display:none}#playbar{width:min(1050px,calc(100% - 32px));display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px auto;color:#bfd0b5}#playbar button{background:transparent;color:#dfe6cd;border:1px solid #6f8764;font-size:13px;min-height:44px}#sessionlabel{font-size:12px}.screen-play #playpage{display:grid;grid-template-columns:minmax(0,1fr) 235px;max-width:1050px;margin:0 auto;padding:12px 16px;gap:18px}.screen-play .journey,.screen-play .garden-panel,.screen-play .rail-note{display:none}.screen-play .right-rail{display:block;min-width:0}.screen-play .last-match{position:sticky;top:18px}.screen-play .arena{min-width:0}.screen-play #practicebar{display:none}.screen-play #matchtype[hidden],.screen-play #gamechoices[hidden]{display:none!important}.screen-hub .archive-page{position:relative;inset:auto;min-height:calc(100dvh - 130px);padding-bottom:95px}.screen-hub #book{width:100%;max-width:none;max-height:none;border-radius:0;overflow:visible}.screen-hub .archive-topbar>span:nth-child(2){display:none}.screen-hub .archive-shell{max-width:1140px}#appnotice:not(:empty){position:fixed;bottom:90px;left:20px;right:20px;background:#f8e4ba;color:#5e421a;padding:15px;border-radius:9px;z-index:20}a:focus-visible,button:focus-visible{outline:3px solid #d5b664;outline-offset:4px}
+@media(max-width:740px){.hub-page{width:calc(100% - 28px);margin-top:24px}.hub-heading{margin-bottom:20px}.hub-heading h1{font-size:30px}.hub-heading p{font-size:14px}.continue-panel{display:block;padding:22px}.continue-panel h2{font-size:23px}.continue-panel p{font-size:14px}.continue-panel .primary{margin-top:20px;width:100%;min-width:0}.lesson-library{grid-template-columns:1fr;gap:19px}.lesson-cover{padding:20px}.cover-hanzi{font-size:28px;min-height:0;margin:18px 0 10px}.lesson-cover h3{margin:8px 0}.cover-stamps{margin-top:12px}.hub-section-heading{margin-top:27px}.hub-section-heading h2{font-size:22px}.hub-section-heading span{font-size:11px}.challenge-panel{display:block;padding:20px}.challenge-panel button{margin-top:18px;width:100%}.challenge-panel h2{font-size:22px}.lesson-start{display:block;margin-bottom:24px}.lesson-start>.primary{width:100%}.lesson-start .format-options{margin-top:12px;max-width:none}.activity-row{padding:13px 12px;gap:10px}.activity-row b{font-size:15px}.activity-row small{font-size:12px}.activity-meta{font-size:11px;max-width:55px;text-align:right}.activity-marker{width:28px;height:28px;font-size:11px}.activity-plan>p{font-size:13px}.review-builder{padding:20px 16px}.review-builder>.primary{width:100%}.review-lessons b{font-size:14px}.mix-shortcuts button{flex:1;font-size:11px;padding:9px}.review-builder h2{font-size:22px}#mainnav{bottom:0;left:0;right:0;transform:none;border-radius:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));gap:3px}#mainnav a{flex:1;min-width:0;padding:14px 6px;font-size:13px}.app-header{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}.app-header .brand{font-size:22px}.app-header .brand small{font-size:7px;letter-spacing:1px}.app-header .header-stats{margin:0}.app-header .header-stats span{font-size:11px}.app-header #totalxp{font-size:18px}#playbar{margin:8px auto;width:calc(100% - 20px);gap:6px}#playbar button{padding:9px;font-size:12px}#sessionlabel{font-size:10px;text-align:center}.screen-play #playpage{display:flex;flex-direction:column;padding:4px 10px 20px;gap:12px}.screen-play .right-rail{width:100%;order:2}.screen-play .last-match{position:static;padding:12px}.screen-play .arena{padding:15px 10px}.screen-play .arena h2{font-size:24px}.screen-play .arena .eyebrow{font-size:11px;letter-spacing:.8px}.screen-play .hud{margin-top:12px}.screen-play .play-options{margin:12px 0}.screen-play .table-surface{min-height:200px}.screen-play .empty-quick{display:none}.screen-play .last-match:has(.empty-quick){display:none}.screen-hub #book{padding:0 0 90px}.screen-hub .archive-topbar{gap:8px}.screen-hub .archive-topbar>span{font-size:10px}.screen-hub .archive-heading{padding-top:18px}body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.lesson-cover{transition:none}.tile{animation:none!important;transition:none!important}}
+.collection-selection{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0;color:#40583d;font-size:13px}.collection-selection button{min-height:44px;font-size:13px}.collection-selection #reviewselected{background:#385d43;color:white}.archive-card.selected-for-review{outline:3px solid #c89032;outline-offset:2px;box-shadow:0 0 0 6px #f6dd9c}.collection-selection #selectedcount{margin-right:auto}.collection-card[aria-pressed=true] .card-index::after{content:'ĐÃ CHỌN';font-size:10px;color:#86601d;margin-left:auto}
+.new-round-link{background:transparent;border:0;border-bottom:1px solid #6f8762;color:#cbd8bc;font-size:12px;margin:-14px 0 24px;padding:8px 0;border-radius:0}
+.app-header .header-stats{width:auto;flex-shrink:0}.app-header .brand{min-width:0;flex-shrink:0}.app-header .brand>span:last-child{white-space:nowrap}.app-header .brand-seal{flex-shrink:0}.hub-heading h1:focus,#title:focus{outline:none}
+@media(max-width:370px){.app-header{padding:14px 12px;gap:8px}.app-header .brand{gap:8px}.app-header .brand>span:last-child{font-size:19px}.app-header .brand small{font-size:6px;letter-spacing:.6px}.app-header .brand-seal{width:29px;height:34px}.app-header #totalxp{font-size:16px}}
+.lesson-library{gap:8px}
+.lesson-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:12px;row-gap:3px;padding:12px 16px;border-radius:10px;border:1px solid #c8b891;background:#f6f0df;color:#2b4435;text-decoration:none}
+.lesson-entry-title{font-size:16px;font-weight:650;line-height:1.35}
+.lesson-entry-state{grid-column:1;font-size:13px;line-height:1.4;color:#52644e}
+.lesson-entry-arrow{grid-column:2;grid-row:1 / 3;align-self:center;font-size:22px;color:#566b55}
+.lesson-entry:hover,.lesson-entry:focus-visible{background:#fff9e9}
+
+.lesson-library > .challenge-panel { grid-column: 1 / -1; margin-block: 0 .5rem; }
+
+.lesson-entry { position: relative; }
+.lesson-entry-title { color: inherit; text-decoration: none; }
+.lesson-entry-title::after { content: ""; position: absolute; inset: 0; }
+.lesson-resume { position: relative; grid-column: 1 / -1; justify-self: start; padding-block: 8px; color: #315842; font-size: 14px; }
+
+
+
+body > .app-header, .archive-shell > .archive-topbar { display: none; }
+
+@media(max-width:680px){#board.recognition-board{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Foreground buildings scale uniformly; the lane bends between their doors. */
+#learnpage{width:100%;max-width:none;margin:0;background:#ead7b4;color:#332b36;overflow:clip;position:relative}
+.street-scene{position:relative;isolation:isolate;background:#e9d6af;--map-width:760px}
+
+.street-route{height:clamp(820px,95svh,1000px);width:min(100%,var(--map-width));position:relative;margin:auto;background:none}
+.street-route h1{position:absolute;z-index:2;margin:0;top:1.5%;left:50%;transform:translateX(-50%) rotate(-2deg);padding:3px 20px 7px;background:#fff1d7;color:#312c40;font:900 clamp(32px,4vw,48px)/1.1 system-ui;white-space:nowrap;border-radius:45% 30% 40% 20% / 14%;box-shadow:0 2px 0 #bf9e6e}
+.street-stop{position:absolute;left:0;right:0;height:24%;transform:translateY(-50%);pointer-events:none}
+.stop-0{top:21%}.stop-1{top:46%}.stop-2{top:68%}
+.street-route .shop-sign{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;position:absolute;left:66%;top:68%;transform:translate(-50%,-50%);width:clamp(106px,20vw,145px);height:auto;min-height:68px;padding:7px 9px;box-sizing:border-box;border-radius:17px 14px 18px 12px;background:#fff1d5;border:0;box-shadow:0 3px 0 #694632,1px 5px 9px #76543133;color:#392c33;text-decoration:none;pointer-events:auto}
+.stop-1 .shop-sign{left:34%}
+.lesson-shop{position:absolute;width:clamp(143px,46vw,285px);height:clamp(150px,43vw,225px);max-width:none;object-fit:contain;object-position:center bottom;bottom:9%;right:94%;filter:drop-shadow(1px 5px 2px #72542e38);pointer-events:auto}
+.stop-1 .lesson-shop{left:94%;right:auto}
+.sign-number{font:850 clamp(21px,3.5vw,28px)/1.1 system-ui}.sign-name,.gate-plaque small{font:650 clamp(11px,2.6vw,14px)/1.2 system-ui}
+.sign-check,.street-resume,.red-seal{position:absolute;color:white;border:2px solid #fff0d6}
+.sign-check{right:-9px;top:-12px;background:#497244;border-radius:50%;padding:1px 6px}
+.street-route .street-resume{pointer-events:auto;top:calc(68% + 28px);left:66%;transform:translateX(-50%);padding:4px 12px;border-radius:16px;background:#a63824;color:white;text-decoration:none;font:bold 13px system-ui;white-space:nowrap}.stop-1 .street-resume{left:34%}
+.street-cat{position:absolute;bottom:4%;left:19%;font-size:24px}.stop-1 .street-cat{left:auto;right:19%}
+.street-route .street-gate{position:absolute;top:87%;left:50%;transform:translate(-50%,-50%);width:clamp(185px,48vw,260px);height:clamp(140px,37vw,185px);margin:0;padding:0;background:transparent;border:0;box-shadow:none;opacity:1;color:#412a29}
+.gate-art{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 1px #805d343d)}
+.gate-plaque{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:#ffe7b5;border:2px solid #92583c;padding:3px 8px;border-radius:4px;white-space:nowrap;line-height:1}.gate-plaque strong{font:850 clamp(15px,3vw,21px)/1 system-ui}.gate-plaque small{font-size:10px}
+.gate-lock{position:absolute;top:60%;left:50%;width:13px;height:11px;transform:translateX(-50%);background:#654d3a;border-radius:2px}.gate-lock:before{content:"";position:absolute;bottom:8px;left:2px;width:7px;height:7px;border:1px solid #654d3a;border-radius:5px}
+.red-seal{right:2%;top:45%;transform:rotate(-12deg);background:#ac3e29;border:3px double #fff1d2;padding:5px;font:bold 14px system-ui}
+@media(max-width:699px){.street-route{height:clamp(740px,103svh,880px)}}
+@media(min-width:700px){.lesson-shop{width:clamp(215px,28vw,285px)}}
+.street-stats{padding:18px max(16px,calc((100% - 620px)/2)) 100px;background:#f3e6d1}.street-stats summary{cursor:pointer}
+body:has(#learnpage:not([hidden])) #mainnav{background:#fff1dd;border-color:#c99975;box-shadow:0 -3px 14px #63422529}
+body:has(#learnpage:not([hidden])) #mainnav a[aria-current=page]{background:#a23c2b;color:#fff}
+@media(min-width:700px){body:has(#learnpage:not([hidden])) #mainnav{width:max-content;left:50%;right:auto;bottom:12px;transform:translateX(-50%);border:1px solid #c99975;border-radius:24px}}
+@media(prefers-reduced-motion:no-preference){.shop-sign:hover{rotate:-2deg}.red-seal{animation:street-stamp .25s ease-out}@keyframes street-stamp{from{scale:1.4;opacity:.3}}}
+
+.gate-plaque{top:34%}
+
+@media(min-width:700px){.lesson-shop{height:min(23svh,205px)}}
+/* Illustrated courtyard and working controls share the painted palette. */
+.street-scene{background:#f6e6cb}
+
+.street-route h1{color:#30283d;background:#ffefd5;box-shadow:none;outline-offset:3px;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;letter-spacing:-1.2px;clip-path:polygon(2% 7%,21% 2%,45% 4%,64% 1%,96% 5%,100% 25%,97% 58%,99% 91%,74% 98%,41% 95%,4% 99%,0 78%,2% 49%)}
+.street-route .shop-sign{border:0;border-radius:50%;background:none;box-shadow:none;width:clamp(106px,22vw,147px);aspect-ratio:1;min-height:0;height:auto;padding:15px 10px 12px;color:#342b40}
+.sign-paint{pointer-events:none;position:absolute;inset:-18% -2% -2%;background:url("assets/pho/hanging.webp") center bottom/100% 100% no-repeat;z-index:-1}
+.stop-1 .sign-paint{transform:scaleX(-1)}
+.sign-name{font-size:clamp(10px,2.6vw,13px);max-width:9em;text-wrap:balance}
+.sign-check{top:auto;bottom:1%;right:15%}
+.street-route .street-resume{top:calc(68% + clamp(38px,8vw,54px))}
+.street-route .gate-plaque{background:#f6e3bd;border:0;box-shadow:none}
+body:has(#learnpage:not([hidden])) #mainnav{border:0;border-radius:24px 24px 0 0;background:#ffefd6;color:#392e44;padding-top:5px;gap:0}
+body:has(#learnpage:not([hidden])) #mainnav a{background:none;color:#392e44;font-weight:750;display:grid;justify-items:center;gap:1px;padding:3px 6px}
+body:has(#learnpage:not([hidden])) #mainnav a:before{content:"";width:28px;height:26px;background:center / contain no-repeat}
+body:has(#learnpage:not([hidden])) #mainnav [data-nav=learn]:before{background-image:url("assets/pho/nav-learn.svg")}
+body:has(#learnpage:not([hidden])) #mainnav [data-nav=review]:before{background-image:url("assets/pho/nav-review.svg")}
+body:has(#learnpage:not([hidden])) #mainnav [data-nav=collection]:before{background-image:url("assets/pho/nav-collection.svg")}
+body:has(#learnpage:not([hidden])) #mainnav a[aria-current=page]{color:#a13b29}
+@media(min-width:700px){body:has(#learnpage:not([hidden])) #mainnav{border-radius:20px}}
+
+body:has(#learnpage:not([hidden])) #mainnav a[aria-current=page]{background-color:#f5d6ac;color:#8c3225}
+.sign-paint{background-size:contain}
+@media(min-width:700px){
+ .lesson-shop{height:min(21svh,190px)}
+}
+
+/* One hand-painted lane connects the façades and the review gate. */
+.street-scene{background:#faeacf url("assets/pho/lane-paper.webp") repeat;background-size:150px;--map-width:560px}
+.street-route{height:auto;aspect-ratio:1 / 2;min-height:740px;background:url("assets/pho/lane-loop.webp") center 0 / auto 100% repeat-y;container-type:inline-size}
+.street-route .lesson-shop{width:65cqw;height:56cqw;max-height:285px;bottom:0;right:88%;object-position:right bottom}
+.street-route .stop-1 .lesson-shop{left:88%;right:auto;object-position:left bottom}
+.street-route .shop-sign{left:67%}.street-route .stop-1 .shop-sign{left:33%}
+.street-route .street-resume{left:67%}.street-route .stop-1 .street-resume{left:33%}
+.street-route .street-gate{
+ --gate-drop:clamp(35px,12cqw,62px);
+ top:auto;bottom:clamp(40px,13cqw,76px);transform:translateX(-50%);
+ width:clamp(245px,73cqw,384px);height:clamp(142px,44cqw,220px);z-index:4
+}
+.street-route .gate-art{display:block;object-fit:fill}
+/* The last gate already sits above the end of the lane. Reserve only
+   the remainder of the bottom navigation clearance, inside the painted map. */
+body:has(#learnpage:not([hidden])){padding-bottom:0}
+.village-map>.street-scene:last-child{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px) - clamp(40px,13vw,62px))}
+.street-route .sign-progress{
+ display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;
+}
+.sign-progress i{
+ box-sizing:border-box;width:6px;height:6px;border-radius:50%;
+ border:1px solid #934a35;background:#fff0cf
+}
+.sign-progress i.filled{background:#a03c2a}
+@media(min-width:700px){
+ .street-route .lesson-shop{height:48cqw;width:62cqw;max-height:280px}
+}
+
+@media(max-width:699px){
+ .street-route{min-height:max(860px,224cqw);container-type:inline-size}
+ .street-scene{container-type:inline-size}
+ .street-route .lesson-shop{right:103%}
+ .street-route .stop-1 .lesson-shop{left:103%;right:auto}
+}
+
+/* Each doorstep is anchored on the bank of its bend, independently of the sign. */
+.street-route{--lane-drop:clamp(55px,17vw,90px);background-position:center var(--lane-drop)}
+.street-route .street-stop{transform:none;height:23%;z-index:auto}
+.street-route .stop-0{top:calc(-1% + var(--lane-drop))}
+.street-route .stop-1{top:calc(23% + var(--lane-drop))}
+.street-route .stop-2{top:calc(44% + var(--lane-drop))}
+.street-stop .shop-front{position:absolute;bottom:0;right:51%;width:65%;height:100%;pointer-events:auto}
+.street-stop.stop-1 .shop-front{right:auto;left:53%}
+.street-route .street-stop .shop-front .lesson-shop{position:static;display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:right bottom}
+.street-route .stop-1 .shop-front .lesson-shop{object-position:left bottom}
+.street-route .shop-sign{top:62%}
+.street-route .street-resume{top:calc(62% + clamp(38px,8vw,54px))}
+
+.street-route h1{
+ top:1%;padding:6px 25px 8px;transform:translateX(-50%);clip-path:none;
+ border:3px double #973e2b;border-radius:13px 4px 13px 4px;
+ background:#fff0d3;color:#452e32;box-shadow:inset 0 0 0 3px #fae4bd,0 2px 0 #b08959;
+ font-size:clamp(26px,4vw,39px);letter-spacing:-.03em
+}
+.street-route h1:before,.street-route h1:after{content:"";position:absolute;top:50%;width:6px;height:6px;transform:translateY(-50%) rotate(45deg);border:1px solid #a24a32}
+.street-route h1:before{left:9px}.street-route h1:after{right:9px}
+
+#learnpage .alley-heading{position:relative;isolation:isolate;overflow:hidden;text-align:center;background:#fbefd9 url("assets/pho/ivory-paper.svg") repeat center/220px}
+.alley-heading-inner{position:relative;max-width:650px;margin:auto;aspect-ratio:683/210;background:url("assets/pho/alley-banner.webp") center/100% 100% no-repeat}
+.alley-heading-inner h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+.alley-heading-inner p{position:absolute;left:21%;right:21%;top:66%;bottom:0;display:grid;place-content:center;margin:0;padding:1px 6px;color:#492d1b;background:radial-gradient(ellipse,#f8e2bf 22%,#f9e8cd 70%,#faebd3);font:700 clamp(13px,3.8vw,24px)/1.13 ui-rounded,system-ui,sans-serif;text-wrap:balance}
+
+
+#learnpage .alley-heading{
+ box-sizing:border-box;padding:5px;
+ border:1px solid #955338;background-color:#f8e5bf;
+ box-shadow:inset 0 0 0 2px #f8e5bf,inset 0 0 0 3px #b77b50
+}
+.alley-heading-inner::before,.alley-heading-inner::after{
+ content:"";position:absolute;z-index:1;inset:0;pointer-events:none;
+ background:url("assets/pho/frame-corner.svg") top left/17px 17px no-repeat
+}
+.alley-heading-inner::after{transform:rotate(180deg)}
+
+/* Active lesson companion and lamplight, anchored to the shop doorstep. */
+.street-stop .shop-cat{position:absolute;bottom:-2%;right:57%;z-index:2;display:block;width:clamp(44px,11cqw,58px);aspect-ratio:1;pointer-events:auto;isolation:isolate}
+.stop-1 .shop-cat{right:auto;left:59%;transform:scaleX(-1)}
+.shop-cat::before{content:"";position:absolute;inset:20% -18% -5%;background:radial-gradient(ellipse at 50% 72%,#fff1a5 0%,#ffc65ab0 26%,transparent 70%);pointer-events:none}
+.shop-cat img{display:block;position:relative;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%}
+@media(prefers-reduced-motion:no-preference){.shop-cat img{animation:cat-doorstep 3.6s ease-in-out infinite}}
+@keyframes cat-doorstep{0%,50%,100%{transform:rotate(0)}72%{transform:translateY(-2px) rotate(-5deg)}}
+.shop-lit .sign-paint{filter:brightness(1.14) drop-shadow(0 0 5px #ffbd48)}
+
+/* Props sit on the outer bank, leaving the signs and path clear. */
+.lane-yard {position:absolute;z-index:3;left:2%;top:calc(22% + var(--lane-drop) + 1.3%);width:20%;aspect-ratio:1.65;pointer-events:none;isolation:isolate}
+.lane-yard.yard-1 {left:auto;right:2%;top:calc(46% + var(--lane-drop) + 1.4%);width:24%}
+.lane-yard.yard-2 {top:calc(67% + var(--lane-drop) + 1.1%)}
+.lane-yard .street-prop {display:block;width:100%;height:100%;overflow:visible}
+@media(min-width:760px){
+ .street-scene::before,.street-scene::after {content:"";position:absolute;inset:0 auto 0 0;width:calc((100% - 560px)/2);pointer-events:none;background:url(assets/pho/courtyard.webp) left center/auto 100% no-repeat;opacity:.52;mask-image:linear-gradient(to right,#000,transparent)}
+ .street-scene::after {left:auto;right:0;transform:scaleX(-1)}
+}
+
+/* The shop is painted after its resident cat, occluding it at the wall. */
+#learnpage .alley-heading-inner,#learnpage .alley-heading-inner p{background:transparent}
+.alley-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);transform:translateX(-50%);z-index:1;width:clamp(44px,10cqw,58px);min-height:44px;padding:0;border:0;background:none;box-shadow:none;pointer-events:auto;cursor:pointer}
+
+.lane-stray img {display:block;width:100%}
+.stop-1 .lane-stray img {transform:scaleX(-1)}
+.cat-greeting {padding:9px 16px;margin:0 0 14px;background:#fff0d2;border-left:3px solid #9f6244;color:#5c3829;font-weight:650;border-radius:4px 12px 12px 4px}
+/* Anchor the repeating textile motif once, across the full lesson map. */
+.village-map{position:relative;isolation:isolate}
+@media(min-width:900px){
+ .village-map{background:#f5e5c8 url("assets/pho/lane-paper.webp") repeat center/150px}
+ .village-map .street-scene{background:transparent}
+ .village-map .street-scene::before,.village-map .street-scene::after{display:none}
+ .village-map::before,.village-map::after{content:"";position:absolute;top:0;bottom:0;width:calc((100% - 560px)/2);background:url("assets/pho/leiwen.svg") repeat center top/80px;opacity:.52;pointer-events:none}
+ .village-map::before{left:0;mask-image:linear-gradient(to right,#000 65%,transparent)}
+ .village-map::after{right:0;mask-image:linear-gradient(to left,#000 65%,transparent)}
+}
+
+/* Widen the span between the painted posts; keep the roof ends in proportion. */
+.street-route .street-gate {width:min(76cqw,390px);container-type:inline-size}
+.street-route .gate-art {display:none}
+.street-route .street-gate::before {
+ content:"";position:absolute;inset:0;box-sizing:border-box;border-style:solid;border-color:transparent;
+ border-width:0 clamp(41px,12vw,66px);
+ border-image:url("assets/pho/gate.webp") 0 170 fill / 0 clamp(41px,12vw,66px) / 0 stretch;
+ pointer-events:none;
+}
+.street-route .gate-plaque {
+ top:33.5%;width:calc(100% - 2 * clamp(34px,10vw,56px));box-sizing:border-box;padding:3px 6px 4px;gap:1px;
+ border:3px ridge #b57a38;border-radius:2px;background:#f9e5be url("assets/pho/lane-paper.webp") center/100px;
+}
+.street-route .gate-plaque strong {font-size:clamp(17px,5.6cqw,23px);line-height:1.1}
+.street-route .gate-plaque small {font-size:clamp(12px,3.6cqw,15px);line-height:1.15}
+#detail .cat-greeting {display:flex;align-items:center;gap:10px;padding-block:5px}
+.cat-greeting img {width:46px;height:36px;object-fit:contain;flex:none}
+
+
+/* Share layers across neighbouring stops so a cat cannot cover another sign. */
+.street-stop .shop-front {z-index:1}
+.street-route .lane-stray {z-index:2}
+.street-route .street-stop .shop-sign {z-index:4}
+.street-route .street-stop .street-resume {z-index:5}
+
+/* The transparent sky between the two roof tips must pass taps to the cat. */
+.street-route .street-gate {pointer-events:none}
+.street-route .street-gate:not(:disabled) .gate-plaque {pointer-events:auto}
+.street-route .street-gate:not(:disabled)::after {
+ content:"";position:absolute;inset:0;pointer-events:auto;
+ clip-path:polygon(0 23%,8% 24%,10% 11%,17% 12%,20% 7%,80% 7%,84% 12%,90% 11%,92% 24%,100% 23%,97% 39%,93% 42%,93% 98%,84% 98%,84% 48%,16% 48%,16% 98%,7% 98%,7% 42%,3% 39%);
+}
+
+.cat-praise{position:fixed;z-index:30;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:10px 15px;border:1px solid #a78758;border-radius:8px;background:#fff1cf;color:#503626;pointer-events:none}
+
+.street-route .gate-lit .gate-plaque {
+ background:#fff1c8;
+ box-shadow:0 0 8px 2px #ffcc69,0 0 18px #ffbd4877;
+}
+
+#playpage .hud {
+ display:flex;
+ justify-content:flex-end;
+ margin:0;
+ padding:0;
+ background:transparent;
+ border:0;
+}
+#playpage .hud > div {display:flex;align-items:baseline;gap:.6rem;border:0;padding:.4rem 0}
+#playpage .hud small {font-size:.875rem;letter-spacing:normal}
+#playpage .hud strong {font-size:1rem}
+#playbar {justify-content:space-between}
+.play-card-notes > summary, .group-picker summary {cursor:pointer;padding:.8rem .25rem;font-weight:650}
+.group-picker + .group-picker {border-top:1px solid currentColor}
+.group-choice {display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.group-choice > span:first-child {min-width:0}
+.group-choice small {overflow-wrap:anywhere;line-height:1.6}
+.group-choice .activity-meta {flex-shrink:0}
+.group-menu {width:min(32rem,calc(100% - 2rem));max-height:80dvh;overflow:auto;padding:1rem;color:#274133;background:#f5f0df;border:1px solid #b7c2a4}
+.group-menu::backdrop {background:rgb(0 0 0 / 45%)}
+.group-menu [data-close] {display:block;margin-inline-start:auto;min-height:44px}

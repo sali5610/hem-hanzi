@@ -1,0 +1,4148 @@
+{
+  "reviewed": "2026-11-14",
+  "policy": "One selected interpretation per card. Source-form components are not modern-shape components. Modern audio is not a reconstruction of ancient Chinese.",
+  "corrections": {
+    "家": {
+      "type": "Hội ý kiêm hình thanh",
+      "parts": [
+        {
+          "glyph": "宀",
+          "pinyin": "mián",
+          "meaning": "mái nhà",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "豕",
+          "pinyin": "shǐ",
+          "meaning": "lợn; hình thể còn lại của phần chỉ con lợn trong chữ cổ",
+          "kind": "both",
+          "sound": {
+            "glyph": "豭",
+            "pinyin": "jiā"
+          },
+          "note": "Phần gợi âm cổ liên hệ với 豭 (jiā), không lấy shǐ làm âm mẫu."
+        }
+      ],
+      "note": "宀 là mái nhà, 豕 là con lợn: hình chữ gắn với việc nuôi gia súc trong khuôn viên nhà ở thời xưa. Phần chỉ lợn còn liên hệ với 豭 (jiā, lợn đực), giúp gợi âm jiā. Vì vậy, 家 vừa kết hợp hình ảnh để gợi nghĩa nơi cư trú, vừa có yếu tố gợi âm.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=家"
+      ]
+    },
+    "有": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "又",
+          "pinyin": "yòu",
+          "meaning": "bàn tay; đã đổi dạng ở phía trên trái",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "月",
+          "pinyin": "ròu",
+          "meaning": "thịt, dạng của 肉 trong chữ này",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Chữ cổ vẽ bàn tay cầm miếng thịt: một hình ảnh cụ thể để diễn tả việc có và nắm giữ. Phần thịt 肉 dần đổi thành hình 月 như ngày nay. Hai hình ảnh cùng tạo nghĩa nên 有 thuộc hội ý.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=有"
+      ]
+    },
+    "穿": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "穴",
+          "pinyin": "xué",
+          "meaning": "hang, lỗ",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "牙",
+          "pinyin": "yá",
+          "meaning": "răng",
+          "kind": "meaning"
+        }
+      ],
+      "note": "穴 là hang, lỗ; 牙 là răng. Hai phần kết hợp gợi việc dùng răng làm thủng, xuyên qua, tạo nên chữ hội ý 穿. Từ nghĩa xuyên qua, chữ còn được dùng cho việc mặc quần áo.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=穿"
+      ]
+    },
+    "些": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "此",
+          "pinyin": "cǐ",
+          "meaning": "này",
+          "kind": "component"
+        },
+        {
+          "glyph": "二",
+          "pinyin": "èr",
+          "meaning": "hai",
+          "kind": "component"
+        }
+      ],
+      "note": "些 gồm 此 ở trên và 二 ở dưới, thường được xếp vào hội ý; ý nghĩa ban đầu của cách ghép này vẫn chưa rõ. Trong văn học cổ Sở từ, chữ còn đọc suò, dùng cuối câu để biểu lộ giọng điệu. Cách dùng ấy khác với xiē chỉ lượng không xác định trong 一些 (yìxiē, một ít/một số) ngày nay.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=些"
+      ]
+    },
+    "可": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "口",
+          "pinyin": "kǒu",
+          "meaning": "miệng",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "丂",
+          "pinyin": "kǎo",
+          "meaning": "phần thanh trong cách phân tích của Thuyết văn",
+          "kind": "sound"
+        }
+      ],
+      "note": "Theo cách giải thích trong Thuyết văn, 口 là miệng, kết hợp với 丂 gợi âm: đây là cách phân tích hình thanh. Nghĩa quen thuộc “có thể” là cách dùng về sau. Hình giống 丁 trong chữ ngày nay là kết quả biến đổi nét chữ.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=可"
+      ]
+    },
+    "医": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "酉",
+          "pinyin": "yǒu",
+          "meaning": "rượu; gắn với chữa bệnh thời xưa",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "殹",
+          "pinyin": "yī",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "医 là dạng giản thể của 醫. Trong chữ cũ, 酉 chỉ rượu, gợi nghĩa chữa bệnh; 殹 (yī) gợi âm. Sự có mặt của rượu lưu lại dấu vết của y thuật cổ: rượu từng được dùng trong việc chữa bệnh. Từ nghĩa người chữa bệnh, 醫 còn chỉ y thuật và y học.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=醫"
+      ],
+      "form": "醫"
+    },
+    "雪": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "雨",
+          "pinyin": "yǔ",
+          "meaning": "mưa, hiện tượng từ trời rơi xuống",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "彐",
+          "pinyin": "jì",
+          "meaning": "hình thể phần dưới hiện nay",
+          "kind": "sound",
+          "sound": {
+            "glyph": "彗",
+            "pinyin": "huì"
+          },
+          "note": "Phần thanh cổ là 彗 (huì), về sau rút gọn thành hình 彐."
+        }
+      ],
+      "note": "雨 gợi nghĩa mưa và các hiện tượng từ trời rơi xuống. Theo một cách giải thích chữ cổ, 彗 là phần gợi âm, về sau rút thành 彐. Tuyết vì thế được xếp cùng nhóm hiện tượng thời tiết qua bộ 雨; hình và âm của phần còn lại đã thay đổi theo thời gian.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=雪"
+      ]
+    },
+    "觉": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "學",
+          "pinyin": "xué",
+          "meaning": "phần thanh được tỉnh lược",
+          "kind": "sound"
+        },
+        {
+          "glyph": "見",
+          "pinyin": "jiàn",
+          "meaning": "nhìn, nhận biết",
+          "kind": "meaning"
+        }
+      ],
+      "note": "觉 giản hóa từ 覺: 見 chỉ nhìn thấy, nhận biết; phần rút gọn của 學 gợi âm. Đây là chữ hình thanh. Khi chuyển sang dạng giản thể, phần trên được viết gọn thành các nét quen thuộc trong 觉.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=覺"
+      ],
+      "form": "覺"
+    },
+    "蛋": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "疋",
+          "pinyin": "pǐ",
+          "meaning": "hình thể phần trên hiện nay",
+          "kind": "sound",
+          "sound": {
+            "glyph": "延",
+            "pinyin": "yán"
+          },
+          "note": "延 là phần thanh gốc, đã rút gọn thành hình 疋."
+        },
+        {
+          "glyph": "虫",
+          "pinyin": "chóng",
+          "meaning": "động vật nhỏ; phần hình",
+          "kind": "meaning"
+        }
+      ],
+      "note": "蛋 từng có dạng viết 蜑: 虫 gợi nghĩa liên quan đến động vật, 延 gợi âm. Về sau 延 được viết gọn thành hình 疋 ở phía trên. Nhìn lại dạng cũ sẽ thấy rõ cấu tạo hình thanh đã bị che khuất trong chữ ngày nay.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=蛋"
+      ]
+    },
+    "卖": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "出",
+          "pinyin": "chū",
+          "meaning": "đưa ra",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "買",
+          "pinyin": "mǎi",
+          "meaning": "mua, trao đổi",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Trong dạng cũ 賣, 出 gợi đưa ra, 買 gợi mua bán: đưa hàng ra trao đổi là bán. Hai phần cùng tạo nghĩa nên chữ thuộc hội ý. Khi giản hóa thành 卖, phần trên được viết gọn thành 十.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=賣"
+      ],
+      "form": "賣"
+    },
+    "没": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "氵",
+          "pinyin": "shuǐ",
+          "meaning": "nước",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "𠬸",
+          "pinyin": "",
+          "meaning": "hình tay và vật trong cách phân tích chữ cổ",
+          "kind": "meaning"
+        }
+      ],
+      "note": "沒 vốn diễn tả việc chìm trong nước, kết hợp hình nước với hình tay và vật trong cách giải thích chữ cổ. Dạng giản thể 没 giữ 氵 bên trái, còn bên phải đổi nét. Ngày nay mò vẫn gặp trong nghĩa chìm, còn méi dùng để nói không có hoặc chưa.",
+      "sources": [
+        "https://zdic.net/hans/没"
+      ],
+      "form": "沒"
+    },
+    "商": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "辛",
+          "pinyin": "xīn",
+          "meaning": "yếu tố được giải thích là củi trong một thuyết về chữ cổ",
+          "kind": "component"
+        },
+        {
+          "glyph": "丙",
+          "pinyin": "bǐng",
+          "meaning": "yếu tố được giải thích là bệ trong cùng thuyết",
+          "kind": "component"
+        }
+      ],
+      "note": "Nguồn gốc 商 còn có nhiều cách giải thích. Một thuyết xem hình cổ là củi đặt trên bệ, nhưng nghĩa ban đầu chưa được thống nhất. Với nghĩa thương mại ngày nay, có thể gặp chữ trong 商人 (shāngrén, thương nhân) và 商店 (shāngdiàn, cửa hàng).",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=商"
+      ]
+    },
+    "视": {
+      "type": "Hội ý kiêm hình thanh",
+      "parts": [
+        {
+          "glyph": "礻",
+          "pinyin": "shì",
+          "meaning": "dạng của 示: biểu hiện, cho thấy theo phân tích này",
+          "kind": "both",
+          "sound": {
+            "glyph": "示",
+            "pinyin": "shì"
+          }
+        },
+        {
+          "glyph": "见",
+          "pinyin": "jiàn",
+          "meaning": "nhìn thấy",
+          "kind": "meaning"
+        }
+      ],
+      "note": "视 giản hóa từ 視. Theo cách phân tích hội ý kiêm hình thanh, 見 chỉ nhìn thấy, 示 gợi ý cho thấy và đồng thời gợi âm shì. 示 khi đứng bên trái viết thành 礻; hai phần kết hợp thành nghĩa nhìn, xem.",
+      "sources": [
+        "https://zdic.net/hans/视"
+      ]
+    },
+    "到": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "至",
+          "pinyin": "zhì",
+          "meaning": "đến",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "刂",
+          "pinyin": "dāo",
+          "meaning": "dạng của 刀",
+          "kind": "sound",
+          "sound": {
+            "glyph": "刀",
+            "pinyin": "dāo"
+          }
+        }
+      ],
+      "note": "至 chỉ đến nơi; 刀 (dāo), viết thành 刂, gợi âm cho 到 (dào).",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=到"
+      ]
+    },
+    "狗": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "犭",
+          "pinyin": "quǎn",
+          "meaning": "chó, dạng của 犬",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "句",
+          "pinyin": "gōu",
+          "meaning": "âm gōu của chữ đa âm 句 dùng trong phân tích này",
+          "kind": "sound"
+        }
+      ],
+      "note": "犭 là dạng của 犬, gợi nghĩa chó; 句 gợi âm, với cách đọc gōu gần gǒu. Đây là chữ hình thanh. 句 có nhiều cách đọc: âm jù quen thuộc trong nghĩa “câu văn” là một cách dùng khác.",
+      "sources": [
+        "https://zdic.net/hans/狗"
+      ]
+    },
+    "道": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "辶",
+          "pinyin": "chuò",
+          "meaning": "đi lại, đường đi",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "首",
+          "pinyin": "shǒu",
+          "meaning": "đầu; phần thanh trong cách phân tích của CUHK",
+          "kind": "sound"
+        }
+      ],
+      "note": "辶 gợi việc đi lại, 首 là phần gợi âm trong cách phân tích hình thanh này. Quan hệ âm có từ thời trước, nên shǒu và dào ngày nay nghe khá khác nhau. Chữ có nghĩa đường đi, rồi còn được dùng để nói về con đường hay cách thức thực hiện một việc.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=道"
+      ]
+    },
+    "杯": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "木",
+          "pinyin": "mù",
+          "meaning": "gỗ; vật liệu làm đồ đựng",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "不",
+          "pinyin": "bù",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "木 gợi vật liệu gỗ của đồ đựng, 不 gợi âm: hai phần tạo nên chữ hình thanh 杯, nghĩa là cốc. Chữ lưu lại dấu vết vật liệu xưa ngay cả khi chiếc cốc ngày nay làm bằng sứ hay thủy tinh.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=杯"
+      ]
+    },
+    "个": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "亻",
+          "pinyin": "rén",
+          "meaning": "người",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "固",
+          "pinyin": "gù",
+          "meaning": "bền, chắc",
+          "kind": "sound"
+        }
+      ],
+      "note": "个 là dạng giản thể của 個. Ở dạng cũ, 亻 gợi nghĩa người, 固 gợi âm; khi giản hóa, cấu tạo hình thanh này không còn hiện rõ. Ngày nay 个 được dùng rộng rãi để đếm người và nhiều loại sự vật.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=個"
+      ],
+      "form": "個"
+    },
+    "国": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "囗",
+          "pinyin": "wéi",
+          "meaning": "vùng bao quanh, ranh giới",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "或",
+          "pinyin": "huò",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "国 giản hóa từ 國: 囗 gợi vùng có ranh giới bao quanh, 或 gợi âm. Dạng giản thể thay phần trong bằng 玉. Vì vậy, muốn hiểu cấu tạo hình thanh của chữ “nước, quốc gia”, cần nhìn lại 國.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=國"
+      ],
+      "form": "國"
+    },
+    "鸡": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "隹",
+          "pinyin": "zhuī",
+          "meaning": "chim",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "奚",
+          "pinyin": "xī",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong dạng cũ 雞, 隹 chỉ chim, 奚 gợi âm. Khi giản hóa thành 鸡, phần bên trái được thay bằng 又 và phần chỉ chim viết thành 鸟. Dấu vết nghĩa “loài chim” vẫn còn rõ trong chữ chỉ con gà.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=雞"
+      ],
+      "form": "雞"
+    },
+    "欢": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "欠",
+          "pinyin": "qiàn",
+          "meaning": "há miệng, hơi thở",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "雚",
+          "pinyin": "guàn",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "欢 giản hóa từ 歡: 欠 có hình người há miệng, gợi nghĩa; 雚 gợi âm. Chữ diễn tả niềm vui. Dạng giản thể giữ 欠 và viết gọn phần còn lại thành 又.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=歡"
+      ],
+      "form": "歡"
+    },
+    "还": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "辶",
+          "pinyin": "chuò",
+          "meaning": "đi lại",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "睘",
+          "pinyin": "qióng",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "还 giản hóa từ 還: 辶 gợi việc đi lại, 睘 gợi âm. Cấu tạo này gắn với nghĩa trở về, quay lại. Ở dạng giản thể, phần bên trong được thay bằng 不.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=還"
+      ],
+      "form": "還"
+    },
+    "这": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "辶",
+          "pinyin": "chuò",
+          "meaning": "đi, đón",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "言",
+          "pinyin": "yán",
+          "meaning": "phần thanh của chữ cổ",
+          "kind": "sound"
+        }
+      ],
+      "note": "這 vốn có nghĩa đón, với 辶 gợi việc đi lại và 言 gợi âm. Về sau chữ được dùng với âm zhè để chỉ “này”. Khi giản hóa thành 这, 言 được thay bằng 文.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=這"
+      ],
+      "form": "這"
+    },
+    "认": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "言",
+          "pinyin": "yán",
+          "meaning": "lời nói",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "忍",
+          "pinyin": "rěn",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "認 kết hợp 言 gợi nghĩa với 忍 gợi âm để ghi nghĩa nhận biết. Dạng giản thể 认 giữ 讠 và thay 忍 bằng 人 (rén), vẫn gần âm rèn của cả chữ.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=認"
+      ],
+      "form": "認"
+    },
+    "识": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "言",
+          "pinyin": "yán",
+          "meaning": "lời nói",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "戠",
+          "pinyin": "zhí",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "识 giản hóa từ 識: 言 gợi nghĩa, 戠 gợi âm. Phần lời nói viết gọn thành 讠, còn 戠 được thay bằng 只. Dạng cũ cho thấy rõ cấu tạo hình thanh của chữ chỉ sự biết, nhận ra.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=識"
+      ],
+      "form": "識"
+    },
+    "书": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "聿",
+          "pinyin": "yù",
+          "meaning": "tay cầm bút",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "者",
+          "pinyin": "zhě",
+          "meaning": "phần thanh được tỉnh lược",
+          "kind": "sound"
+        }
+      ],
+      "note": "書 có 聿, hình tay cầm bút, gợi việc viết; 者 gợi âm trong cách phân tích này. Từ hoạt động viết, chữ còn chỉ sách. Dạng giản thể 书 viết gọn toàn bộ hình chữ, nên hình cây bút cổ khó nhận ra hơn.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=書"
+      ],
+      "form": "書"
+    },
+    "师": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "𠂤",
+          "pinyin": "duī",
+          "meaning": "khối, nhóm người trong cách giải thích này",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "帀",
+          "pinyin": "zā",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "师 giản hóa từ 師, gồm 𠂤 và 帀 trong dạng cũ. Quá trình viết gọn làm phần bên trái trông giống 刂; hình ấy bắt nguồn từ 𠂤. Dạng phồn thể giúp nhận ra các thành phần trước khi giản hóa.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=師"
+      ],
+      "form": "師"
+    },
+    "岁": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "步",
+          "pinyin": "bù",
+          "meaning": "bước đi",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "戌",
+          "pinyin": "xū",
+          "meaning": "phần thanh trong tiểu triện",
+          "kind": "sound"
+        }
+      ],
+      "note": "岁 giản hóa từ 歲. Theo cách phân tích chữ tiểu triện, 歲 gồm 步 và 戌; các dạng cổ còn liên hệ với binh khí 戉. Qua nhiều lần biến đổi, chữ được viết gọn thành 山 trên 夕 dưới và dùng để chỉ năm, tuổi.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=歲"
+      ],
+      "form": "歲"
+    },
+    "样": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "木",
+          "pinyin": "mù",
+          "meaning": "cây, gỗ",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "羕",
+          "pinyin": "yàng",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "样 giản hóa từ 樣: 木 gợi nghĩa cây, 羕 gợi âm. Nghĩa gốc liên quan đến quả cây, về sau chữ dùng để nói hình dạng, kiểu mẫu. Trong dạng giản thể, phần gợi âm được rút thành 羊.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=樣"
+      ],
+      "form": "樣"
+    },
+    "钟": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "金",
+          "pinyin": "jīn",
+          "meaning": "kim loại",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "童",
+          "pinyin": "tóng",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "鐘 có 金 gợi nghĩa kim loại, 童 gợi âm, ban đầu chỉ chuông. Về sau chữ xuất hiện trong từ chỉ đồng hồ. Dạng giản thể 钟 dùng 中 thay cho 童; một chữ khác là 鍾 cũng được viết gọn thành 钟.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=鐘"
+      ],
+      "form": "鐘"
+    },
+    "药": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "艹",
+          "pinyin": "cǎo",
+          "meaning": "cây cỏ",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "樂",
+          "pinyin": "yuè",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "藥 có 艹 gợi nghĩa cây thuốc, 樂 gợi âm. Bộ cỏ lưu lại mối liên hệ giữa thuốc và thực vật. Khi giản hóa thành 药, phần gợi âm được thay bằng 约.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=藥"
+      ],
+      "form": "藥"
+    },
+    "块": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "土",
+          "pinyin": "tǔ",
+          "meaning": "đất",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "鬼",
+          "pinyin": "guǐ",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "塊 vốn chỉ cục đất: 土 gợi nghĩa đất, 鬼 gợi âm. Dạng giản thể 块 thay 鬼 bằng 夬. Từ một cục đất cụ thể, chữ được dùng rộng hơn để chỉ khối, miếng.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=塊"
+      ],
+      "form": "塊"
+    },
+    "点": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "黑",
+          "pinyin": "hēi",
+          "meaning": "đen; chấm đen",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "占",
+          "pinyin": "zhān",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "點 ban đầu chỉ chấm đen: 黑 gợi nghĩa màu đen, 占 gợi âm. Khi giản hóa thành 点, phần 黑 chỉ còn bốn chấm 灬 phía dưới. Dạng cũ giúp thấy mối liên hệ giữa chấm mực và nghĩa của chữ.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=點"
+      ],
+      "form": "點"
+    },
+    "热": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "灬",
+          "pinyin": "huǒ",
+          "meaning": "lửa",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "埶",
+          "pinyin": "yì",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "熱 dùng 火, viết thành 灬, để gợi sức nóng; 埶 gợi âm. Dạng giản thể 热 thay phần trên bằng 执. Bốn chấm phía dưới vẫn giữ dấu vết của lửa trong chữ chỉ nóng.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=熱"
+      ],
+      "form": "熱"
+    },
+    "里": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "田",
+          "pinyin": "tián",
+          "meaning": "ruộng",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "土",
+          "pinyin": "tǔ",
+          "meaning": "đất",
+          "kind": "meaning"
+        }
+      ],
+      "note": "里 ghép 田 (ruộng) với 土 (đất), gợi nơi cư trú gắn với ruộng đất: một cấu tạo hội ý. Riêng khi mang nghĩa “bên trong”, 里 là dạng viết gọn của 裡 hoặc 裏, có lịch sử cấu tạo khác.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=里"
+      ]
+    },
+    "裡": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "衤",
+          "pinyin": "yī",
+          "meaning": "áo, lớp bên trong áo; dạng của 衣",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "里",
+          "pinyin": "lǐ",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "Với nghĩa “bên trong”, 里 viết gọn từ 裡 hoặc 裏. 衣 gợi nghĩa áo quần, 里 gợi âm: chữ hình thanh này gắn với phía trong, lớp trong của áo. Dạng giản thể giữ lại phần 里.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=裏"
+      ],
+      "form": "裡"
+    },
+    "面": {
+      "type": "Tượng hình",
+      "parts": [
+        {
+          "glyph": "面",
+          "pinyin": "miàn",
+          "meaning": "mặt; hình khuôn mặt với mắt trong chữ cổ",
+          "kind": "picture"
+        }
+      ],
+      "note": "面 mang nghĩa mặt, bề mặt là chữ tượng hình. Qua giản hóa, cùng hình chữ này còn được dùng thay 麵 để chỉ mì hoặc bột mì. Vì vậy, nghĩa trong từ đang học giúp phân biệt hai nguồn gốc.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=面"
+      ]
+    },
+    "麵": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "麥",
+          "pinyin": "mài",
+          "meaning": "lúa mì",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "面",
+          "pinyin": "miàn",
+          "meaning": "phần thanh",
+          "kind": "sound"
+        }
+      ],
+      "note": "麵 có 麥 chỉ lúa mì và 面 gợi âm. Cấu tạo hình thanh lưu lại nguyên liệu làm bột, mì. Ngày nay chữ được giản hóa thành 面, trùng hình với chữ 面 chỉ khuôn mặt.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=麵"
+      ],
+      "form": "麵"
+    },
+    "几": {
+      "type": "Tượng hình",
+      "parts": [
+        {
+          "glyph": "几",
+          "pinyin": "jī",
+          "meaning": "bàn nhỏ",
+          "kind": "picture"
+        }
+      ],
+      "note": "几 (jī) vốn mô phỏng một chiếc bàn nhỏ. Còn 几 đọc jǐ, nghĩa là “mấy, bao nhiêu”, được giản hóa từ 幾. Hai chữ khác nguồn gốc đã gặp nhau ở cùng một dạng viết.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=几"
+      ]
+    },
+    "幾": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "𢆶",
+          "pinyin": "yōu",
+          "meaning": "hai bó sợi nhỏ",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "戍",
+          "pinyin": "shù",
+          "meaning": "canh giữ, đề phòng",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Theo cách giải thích hội ý này, 幾 gợi việc đề phòng từ điều nhỏ bé; về sau có cách dùng chỉ ít hoặc hỏi số lượng. 幾 được giản hóa thành 几, đọc jǐ trong câu hỏi “mấy, bao nhiêu”.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=幾"
+      ],
+      "form": "幾"
+    },
+    "後": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "彳",
+          "pinyin": "chì",
+          "meaning": "đi lại",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "幺",
+          "pinyin": "yāo",
+          "meaning": "sợi dây nhỏ",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "夂",
+          "pinyin": "zhǐ",
+          "meaning": "hình bàn chân trong cấu tạo này",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Theo một cách giải thích chữ cổ, hình bàn chân vướng dây gợi bước đi chậm, ở phía sau. Từ đó có nghĩa sau, phía sau của 後. Chữ được giản hóa thành 后, trùng với chữ 后 vốn dùng để chỉ vua hoặc hoàng hậu.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=後"
+      ],
+      "form": "後"
+    },
+    "隻": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "隹",
+          "pinyin": "zhuī",
+          "meaning": "chim",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "又",
+          "pinyin": "yòu",
+          "meaning": "bàn tay",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Chữ cổ vẽ bàn tay bắt một con chim. Hình ảnh một con riêng lẻ gắn với cách dùng 隻 để đếm từng con. Dạng giản thể 只 đọc zhī khi làm lượng từ.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=隻"
+      ],
+      "form": "隻"
+    },
+    "只": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "口",
+          "pinyin": "kǒu",
+          "meaning": "miệng",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "八",
+          "pinyin": "",
+          "meaning": "dấu hơi/lời nói phía dưới, không phải số tám",
+          "kind": "meaning"
+        }
+      ],
+      "note": "只 vốn là trợ từ, với hình miệng và dấu hơi phát ra. Sau giản hóa, 只 còn thay cho 隻, đọc zhī và dùng để đếm. Cùng một hình chữ có thể giữ lại lịch sử của nhiều chữ khác nhau.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=只"
+      ]
+    },
+    "字": {
+      "type": "Hội ý kiêm hình thanh",
+      "parts": [
+        {
+          "glyph": "宀",
+          "pinyin": "mián",
+          "meaning": "nhà",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "子",
+          "pinyin": "zǐ",
+          "meaning": "trẻ nhỏ",
+          "kind": "both"
+        }
+      ],
+      "note": "宀 là mái nhà, 子 là trẻ nhỏ: đứa trẻ trong nhà gợi nghĩa nuôi dưỡng ban đầu của 字. 子 (zǐ) còn gợi âm zì, nên chữ vừa hội ý vừa hình thanh. Nghĩa chữ viết xuất hiện về sau.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=字"
+      ]
+    },
+    "分": {
+      "type": "Hội ý kiêm hình thanh",
+      "parts": [
+        {
+          "glyph": "八",
+          "pinyin": "bā",
+          "meaning": "hai phía tách ra trong chữ cổ",
+          "kind": "both"
+        },
+        {
+          "glyph": "刀",
+          "pinyin": "dāo",
+          "meaning": "dao",
+          "kind": "meaning"
+        }
+      ],
+      "note": "刀 là dao, 八 có hình tách ra hai phía: cả chữ gợi động tác chia vật ra. Theo cách phân tích hội ý kiêm hình thanh, 八 còn gợi âm ở thời trước. Hình chữ giúp thấy rõ ý phân chia.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=分"
+      ]
+    },
+    "息": {
+      "type": "Hội ý kiêm hình thanh",
+      "parts": [
+        {
+          "glyph": "自",
+          "pinyin": "zì",
+          "meaning": "hình mũi",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "心",
+          "pinyin": "xīn",
+          "meaning": "tim, phần chỉ cơ quan bên trong trong cách giải thích này",
+          "kind": "both"
+        }
+      ],
+      "note": "Trong cách giải thích từ chữ kim văn, 自 là hình mũi, 心 là tim: hai phần gắn với hơi thở và sự sống. 心 còn gợi âm trong cách phân tích này, nên 息 vừa hội ý vừa hình thanh. Từ nghĩa hơi thở, chữ còn được dùng trong nghĩa nghỉ ngơi.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=息"
+      ]
+    },
+    "本": {
+      "type": "Chỉ sự",
+      "parts": [
+        {
+          "glyph": "木",
+          "pinyin": "mù",
+          "kind": "picture",
+          "meaning": "hình cây"
+        },
+        {
+          "glyph": "一",
+          "pinyin": "yī",
+          "kind": "mark",
+          "meaning": "nét ngang đánh dấu phần gốc"
+        }
+      ],
+      "note": "Nhìn xuống gần chân chữ 木 (cây), có một nét ngang ngắn đánh dấu chỗ rễ. 本 ban đầu chỉ gốc cây, rồi mở rộng thành nghĩa “gốc, nguồn” như trong 根本 (gốc rễ, căn bản).",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=本"
+      ]
+    },
+    "号": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "口",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "丂",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Ở trên là 口 (miệng), bên dưới là 丂, hình gợi luồng hơi phát ra. Hai phần diễn tả tiếng kêu lớn, còn nghe thấy trong cách đọc háo (gào). Trong 手机号, chữ này đọc hào và có nghĩa là số.",
+      "sources": [
+        "https://chazici.cn/zidian/号"
+      ]
+    },
+    "知": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "矢",
+          "kind": "sound"
+        },
+        {
+          "glyph": "口",
+          "kind": "component"
+        }
+      ],
+      "note": "Trong một cách đọc chữ khắc trên đồng, 矢 (mũi tên) gợi âm cổ của 知. Vai trò của 口 (miệng) còn có cách hiểu khác nhau. Ngay trong văn khắc, 知 đã mang nghĩa “biết”, như trong 知道 ngày nay.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=知"
+      ]
+    },
+    "时": {
+      "type": "Hình thanh",
+      "form": "時",
+      "parts": [
+        {
+          "glyph": "日",
+          "pinyin": "rì",
+          "meaning": "mặt trời, ngày",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "寺",
+          "pinyin": "sì",
+          "meaning": "phần gợi âm trong 時",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong 时候 (lúc), nhìn bên trái 时 sẽ thấy 日 “ngày”, dấu hiệu để nhớ nghĩa thời gian. Ở dạng 時, cả cụm 寺 bên phải gợi âm. Khi viết gọn thành 时, bên phải chỉ còn 寸.",
+      "sources": [
+        "https://zdic.net/hans/時"
+      ]
+    },
+    "场": {
+      "type": "Hình thanh",
+      "form": "場",
+      "parts": [
+        {
+          "glyph": "土",
+          "pinyin": "tǔ",
+          "meaning": "đất",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "昜",
+          "pinyin": "yáng",
+          "meaning": "phần gợi âm trong 場",
+          "kind": "sound"
+        }
+      ],
+      "note": "土 là đất. Nghĩ tới một khoảng đất làm sân sẽ dễ nhớ 场 trong 操场 (sân tập). Trong 場, phần bên phải là 昜, có vai trò gợi âm. Phần này được viết gọn trong 场.",
+      "sources": [
+        "https://zdic.net/hans/場"
+      ]
+    },
+    "边": {
+      "type": "Hình thanh",
+      "form": "邊",
+      "parts": [
+        {
+          "glyph": "辶",
+          "pinyin": "chuò",
+          "meaning": "bước đi, di chuyển",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "臱",
+          "pinyin": "mián",
+          "meaning": "phần gợi âm trong 邊",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong 左边 (bên trái), 辶 vòng từ trái xuống dưới chữ 边, còn 力 nằm phía trong. Chữ xưa 邊 từng chỉ mép vực. Ở dạng ấy, 辶 gợi việc đi lại và 臱 gợi âm biān. Lúc giản hóa, 力 thay chỗ của cả cụm 臱.",
+      "sources": [
+        "https://zdic.net/hans/邊"
+      ]
+    },
+    "年": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "禾",
+          "pinyin": "hé",
+          "meaning": "cây lúa",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "人",
+          "pinyin": "rén",
+          "meaning": "người",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Trong chữ khắc trên xương, một người đang vác lúa vừa gặt. Hình ảnh mùa thu hoạch giúp nhớ nghĩa “năm” trong 今年 (năm nay). Khi viết 年 ngày nay, hai hình người và lúa đã hòa nét.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=年"
+      ]
+    },
+    "友": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "𠂇",
+          "pinyin": "",
+          "meaning": "hình bàn tay phía trên",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "又",
+          "pinyin": "yòu",
+          "meaning": "hình bàn tay phía dưới",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Trong 朋友 (bạn bè), chữ 友 xưa vẽ hai bàn tay cùng hướng, gợi sự gắn bó giữa người với người. Nhìn chữ ngày nay, một tay còn rõ hình 又, tay kia biến thành 𠂇 ở phía trên.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=友"
+      ]
+    },
+    "客": {
+      "type": "Hội ý kiêm hình thanh",
+      "parts": [
+        {
+          "glyph": "宀",
+          "pinyin": "mián",
+          "meaning": "mái nhà",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "各",
+          "pinyin": "gè",
+          "meaning": "đến nơi trong dạng chữ cổ",
+          "kind": "both"
+        }
+      ],
+      "note": "宀 vẽ mái nhà. Trong chữ cổ, 各 gợi một người từ ngoài đến, đồng thời gợi âm cho 客. Người đến nhà là “khách”, như trong 客人 (khách).",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=客"
+      ]
+    },
+    "买": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "罒",
+          "pinyin": "wǎng",
+          "meaning": "lưới",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "貝",
+          "pinyin": "bèi",
+          "meaning": "vỏ sò dùng làm tiền",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Nhìn chữ 買 sẽ thấy lưới ở trên, vỏ sò ở dưới. Một cách đọc hình cổ là dùng lưới thu lấy vỏ sò, thứ từng dùng làm tiền. Hai hình này khó nhận ra khi viết 买 trong 买东西 (mua đồ).",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=買"
+      ],
+      "form": "買"
+    },
+    "得": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "彳",
+          "pinyin": "chì",
+          "meaning": "bước đi",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "貝",
+          "pinyin": "bèi",
+          "meaning": "vỏ sò dùng làm tiền",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "又",
+          "pinyin": "yòu",
+          "meaning": "bàn tay",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Có dạng chữ cổ vẽ bàn tay cầm được vỏ sò dùng làm tiền. Một số dạng thêm 彳, gợi bước đi. Từ việc có được của cải, 得 mở rộng thành “có được”, như trong 得到 (nhận được).",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=得"
+      ],
+      "form": "dạng chữ cổ của 得"
+    },
+    "床": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "木",
+          "pinyin": "mù",
+          "meaning": "gỗ",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "爿",
+          "pinyin": "pán",
+          "meaning": "phần gợi âm",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong 起床 (ra khỏi giường), nhìn dưới chữ 床 sẽ thấy 木 “gỗ”. Ở dạng 牀, 木 gợi vật liệu làm giường, còn 爿 bên trái gợi âm. Dạng 床 quen thuộc viết 广 bao lấy 木.",
+      "sources": [
+        "https://dict.variants.moe.edu.tw/dictView.jsp?educode=A01203"
+      ],
+      "form": "牀"
+    },
+    "写": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "宀",
+          "pinyin": "mián",
+          "meaning": "mái nhà",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "舄",
+          "pinyin": "xì",
+          "meaning": "giày cổ",
+          "kind": "sound"
+        }
+      ],
+      "note": "Khi viết 写字 (viết chữ), bên dưới 冖 là hình 与. Dạng phồn thể 寫 giữ mái nhà 宀 ở trên và 舄 ở dưới. Chính 舄 từng gợi âm cho chữ nay đọc là xiě.",
+      "sources": [
+        "https://zdic.net/hans/寫"
+      ],
+      "form": "寫"
+    },
+    "务": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "力",
+          "pinyin": "lì",
+          "meaning": "sức lực",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "敄",
+          "pinyin": "wù",
+          "meaning": "gắng sức",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong 服务 (phục vụ), nhìn dưới 务 sẽ thấy 力 “sức lực”. Dạng cổ 務 dùng 力 để gợi việc dốc sức làm và 敄 để gợi âm wù. Khi giản hóa, cụm 敄 chỉ còn hình 夂.",
+      "sources": [
+        "https://zdic.net/hans/務"
+      ],
+      "form": "務"
+    },
+    "条": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "木",
+          "pinyin": "mù",
+          "meaning": "cây",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "攸",
+          "pinyin": "yōu",
+          "meaning": "phần gợi âm",
+          "kind": "sound"
+        }
+      ],
+      "note": "條 vốn chỉ một nhánh cây nhỏ. 木 gợi cái cây, còn 攸 gợi âm. Trong 条 giản thể, 木 vẫn nằm ở dưới. Hình ảnh cành dài và mảnh giúp nhớ cách đếm 一条鱼 (một con cá).",
+      "sources": [
+        "https://zdic.net/hans/條"
+      ],
+      "form": "條"
+    },
+    "读": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "言",
+          "pinyin": "yán",
+          "meaning": "lời nói",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "𧶠",
+          "pinyin": "yù",
+          "meaning": "phần gợi âm cổ",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong 读书 (đọc sách), 讠 là dạng gọn của 言, gợi việc đọc thành lời. Bên phải 读 nhìn giống hệt 卖 (bán). Lần về chữ 讀 mới thấy phần gợi âm vốn là 𧶠, về sau viết giống chữ “bán”.",
+      "sources": [
+        "https://dict.variants.moe.edu.tw/dictView.jsp?ID=42381"
+      ],
+      "form": "讀"
+    },
+    "晚": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "日",
+          "pinyin": "rì",
+          "meaning": "mặt trời",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "免",
+          "pinyin": "miǎn",
+          "meaning": "miễn",
+          "kind": "sound"
+        }
+      ],
+      "note": "日 bên trái nhắc tới lúc mặt trời lặn, giúp nhớ 晚 trong 晚上 (buổi tối). 免 bên phải vốn gợi âm. Đọc riêng 免 là miǎn, còn cả chữ 晚 đọc wǎn.",
+      "sources": [
+        "https://zdic.net/hans/晚"
+      ]
+    },
+    "汉": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "氵",
+          "pinyin": "shuǐ",
+          "meaning": "nước",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "難",
+          "pinyin": "nán",
+          "meaning": "dạng lược trong 漢",
+          "kind": "sound"
+        }
+      ],
+      "note": "汉 vốn là tên sông Hán, vì vậy bên trái có ba chấm nước 氵. Theo Thuyết văn, phần bên phải 漢 là dạng lược của 難 để gợi âm. Chữ giản thể dùng 又 ở vị trí đó. Trong 汉语, 汉 chỉ người Hán và 汉语 là tiếng Hán.",
+      "sources": [
+        "https://dict.variants.moe.edu.tw/dictView.jsp?ID=24743"
+      ],
+      "form": "漢"
+    },
+    "听": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "耳",
+          "pinyin": "ěr",
+          "meaning": "tai",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "口",
+          "pinyin": "kǒu",
+          "meaning": "miệng, tiếng nói",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Chữ cổ đặt hình tai bên hình miệng, gợi tiếng nói lọt vào tai. Ở dạng giản thể 听, khi ráp chữ hãy chọn 口 và 斤.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=聽"
+      ],
+      "form": "聽 (giáp cốt văn)"
+    },
+    "习": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "日",
+          "pinyin": "rì",
+          "meaning": "mặt trời",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "彗",
+          "pinyin": "huì",
+          "meaning": "phần gợi âm",
+          "kind": "sound"
+        }
+      ],
+      "note": "Theo một cách đọc giáp cốt văn, 日 gợi ánh nắng, 彗 gợi âm, cả chữ vốn chỉ việc phơi nắng. Chữ về sau được mượn cho nghĩa luyện tập. Dạng 習 trông như có cánh 羽, còn 习 ngày nay chỉ giữ ba nét.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=習"
+      ],
+      "form": "習 (giáp cốt văn)"
+    },
+    "四": {
+      "type": "Giả tá",
+      "parts": [
+        {
+          "glyph": "四",
+          "pinyin": "sì",
+          "meaning": "mặt chữ dùng để ghi số bốn",
+          "kind": "component"
+        }
+      ],
+      "note": "Theo một cách giải thích, hình chữ cổ tả hơi thở ra và được mượn để ghi số bốn. Khi viết 四 ngày nay, hai nét bên trong nằm gọn trong khung 囗.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=四"
+      ]
+    },
+    "九": {
+      "type": "Giả tá",
+      "parts": [
+        {
+          "glyph": "九",
+          "pinyin": "jiǔ",
+          "meaning": "mặt chữ dùng để ghi số chín",
+          "kind": "component"
+        }
+      ],
+      "note": "Một cách đọc hình chữ cổ là cánh tay gập ở khuỷu. Người xưa mượn chữ này để ghi số chín. Trong 九月, đọc jiǔyuè, tháng chín.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=九"
+      ]
+    },
+    "零": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "雨",
+          "pinyin": "yǔ",
+          "meaning": "mưa",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "令",
+          "pinyin": "lìng",
+          "meaning": "phần gợi âm",
+          "kind": "sound"
+        }
+      ],
+      "note": "零 có 雨 trên và 令 dưới, vốn gắn với mưa rơi. Khi đọc số điện thoại, chữ này đọc líng, chỉ số 0.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=零"
+      ]
+    },
+    "也": {
+      "type": "Tượng hình",
+      "parts": [
+        {
+          "glyph": "也",
+          "kind": "picture"
+        }
+      ],
+      "note": "Thuyết Văn xếp 也 vào chữ tượng hình, cho rằng nét cổ tả bộ phận sinh dục nữ. Một cách đọc khác nhìn thấy miệng và hơi thở khi ngắt câu. Trong 我也很好, 也 mang nghĩa “cũng”.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=也"
+      ]
+    },
+    "七": {
+      "type": "Giả tá",
+      "parts": [
+        {
+          "glyph": "七",
+          "kind": "component"
+        }
+      ],
+      "note": "Theo một cách đọc chữ cổ, nét dọc cắt qua nét ngang để ghi động tác cắt. Chữ được mượn làm số bảy. Về sau thêm 刀 thành 切 để ghi nghĩa cắt.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=七"
+      ]
+    },
+    "文": {
+      "type": "Tượng hình",
+      "parts": [
+        {
+          "glyph": "文",
+          "kind": "picture"
+        }
+      ],
+      "note": "Hình cổ vẽ người có hoa văn trên ngực. Trong 中文, 文 mang nghĩa chữ viết hoặc ngôn ngữ.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=文"
+      ]
+    },
+    "宀": {
+      "type": "Tượng hình",
+      "parts": [
+        {
+          "glyph": "宀",
+          "kind": "picture"
+        }
+      ],
+      "note": "宀 mô phỏng mái nhà. Cùng một mái ấy nằm trên 女 trong 安 và trên 豕 trong 家.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=宀"
+      ]
+    },
+    "囗": {
+      "type": "Tượng hình",
+      "parts": [
+        {
+          "glyph": "囗",
+          "kind": "picture"
+        }
+      ],
+      "note": "囗 vẽ đường bao kín. Trong 回, khung ngoài là 囗, còn ô vuông nhỏ bên trong là 口.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=囗"
+      ]
+    },
+    "相": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "木",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "目",
+          "kind": "meaning"
+        }
+      ],
+      "note": "目 là mắt, 木 là cây. Hình con mắt nhìn cây gợi nghĩa cổ “quan sát”. Khi cả khối 相 đứng trên 心 trong 想, nó lại gợi âm.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=相"
+      ]
+    },
+    "安": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "宀",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "女",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Dạng cổ vẽ người ngồi dưới mái nhà, gợi việc ngồi yên. Ở chữ ngày nay, mái 宀 ở trên và 女 ở dưới. Trong 西安, 安 đọc ān.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=安"
+      ]
+    },
+    "六": {
+      "type": "Giả tá",
+      "parts": [
+        {
+          "glyph": "六",
+          "kind": "component"
+        }
+      ],
+      "note": "Một giả thuyết xem hình cổ là mái lều, về sau được mượn để ghi số sáu. Cũng có cách đọc liên hệ nó với 入. Khi học 六月, chỉ cần nhớ 六 chỉ số sáu.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=六"
+      ]
+    },
+    "泰": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "廾",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "水",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "大",
+          "kind": "sound"
+        }
+      ],
+      "note": "Chữ cổ có 廾 (hai bàn tay), 水 (nước) và 大 gợi âm. Ở dạng ngày nay, phần nước viết thành 氺 bên dưới. Trong 泰国, 泰 dùng để ghi âm tên nước Thái Lan.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=泰"
+      ]
+    },
+    "法": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "水",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "𢊁",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "去",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Theo Thuyết Văn, mặt nước phẳng gợi sự công bằng. Trong dạng cổ 灋, con thú xử án 𢊁 húc kẻ làm sai, còn 去 gợi việc loại bỏ. Chữ 法 ngày nay giữ 氵 và 去. Trong 法国, 法 ghi âm tên nước Pháp.",
+      "sources": [
+        "https://zdic.net/hans/法"
+      ],
+      "form": "灋"
+    },
+    "五": {
+      "type": "Giả tá",
+      "parts": [
+        {
+          "glyph": "五",
+          "kind": "component"
+        }
+      ],
+      "note": "Trên giáp cốt đã có 五月, nghĩa là tháng năm. Một cách giải thích cho rằng người xưa mượn hình chữ này để ghi số năm. Nghĩa ban đầu còn bàn luận, cũng có ý kiến xem nó vốn là dấu khắc để đếm.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=五"
+      ]
+    },
+    "百": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "一",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "白",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trên giáp cốt, 白 được mượn theo âm để ghi “trăm”. Thêm một nét 一 bên trên thì đọc cả khối là “một trăm”. Về sau người ta đọc gọn thành “trăm”, và 百 thành một chữ riêng.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=百"
+      ]
+    },
+    "千": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "一",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "人",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong chữ cổ, hình 人 gợi âm, một nét ngang ghi số một. Cả khối từng được đọc là “một nghìn”, rồi rút gọn thành “nghìn”. Ngày nay nét phẩy trên cùng giúp phân biệt 千 với 十 (mười).",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=千"
+      ],
+      "form": "千 (giáp cốt văn)"
+    },
+    "两": {
+      "type": "Giả tá",
+      "parts": [
+        {
+          "glyph": "兩",
+          "kind": "picture"
+        }
+      ],
+      "note": "Theo một cách đọc chữ khắc trên đồng, 兩 vẽ hai chiếc ách trên thanh ngang của xe kéo. Người xưa mượn chữ ấy để ghi số hai. Dạng giản thể là 两, như trong 两个人 (hai người).",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=兩"
+      ],
+      "form": "兩"
+    }
+  },
+  "inventory": [
+    {
+      "character": "们",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "门"
+      ]
+    },
+    {
+      "character": "年",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "现",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "见"
+      ]
+    },
+    {
+      "character": "睡",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "垂"
+      ]
+    },
+    {
+      "character": "多",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "七",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "水",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "作",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "那",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "请",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "青"
+      ]
+    },
+    {
+      "character": "校",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "交"
+      ]
+    },
+    {
+      "character": "谢",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "射"
+      ]
+    },
+    {
+      "character": "医",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "殹"
+      ]
+    },
+    {
+      "character": "天",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "欢",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "雚"
+      ]
+    },
+    {
+      "character": "个",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "固"
+      ]
+    },
+    {
+      "character": "家",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "豭"
+      ]
+    },
+    {
+      "character": "块",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "鬼"
+      ]
+    },
+    {
+      "character": "影",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "景"
+      ]
+    },
+    {
+      "character": "杯",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "不"
+      ]
+    },
+    {
+      "character": "他",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "也"
+      ]
+    },
+    {
+      "character": "电",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "西",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "些",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "source-reviewed",
+      "phoneticTargets": []
+    },
+    {
+      "character": "是",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "里",
+      "type": "Hội ý",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": []
+    },
+    {
+      "character": "冷",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "令"
+      ]
+    },
+    {
+      "character": "对",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "五",
+      "type": "",
+      "notionType": null,
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "打",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "丁"
+      ]
+    },
+    {
+      "character": "吗",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "马"
+      ]
+    },
+    {
+      "character": "学",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "爱",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "脑",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "不",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "小",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "东",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "见",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "字",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "子"
+      ]
+    },
+    {
+      "character": "午",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "苹",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "平"
+      ]
+    },
+    {
+      "character": "下",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "四",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "叫",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "丩"
+      ]
+    },
+    {
+      "character": "做",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "飞",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "写",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "菜",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "采"
+      ]
+    },
+    {
+      "character": "服",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "听",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "今",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "视",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "示"
+      ]
+    },
+    {
+      "character": "钱",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "戋"
+      ]
+    },
+    {
+      "character": "猫",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "苗"
+      ]
+    },
+    {
+      "character": "雨",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "同",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "北",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "关",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "的",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "勺"
+      ]
+    },
+    {
+      "character": "儿",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "三",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "朋",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "九",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "先",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "习",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "米",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "会",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "子",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "汉",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "钟",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "童"
+      ]
+    },
+    {
+      "character": "名",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "八",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "能",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "候",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "矦"
+      ]
+    },
+    {
+      "character": "老",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "样",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "羕"
+      ]
+    },
+    {
+      "character": "狗",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "句"
+      ]
+    },
+    {
+      "character": "坐",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "爸",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "巴"
+      ]
+    },
+    {
+      "character": "喂",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "畏"
+      ]
+    },
+    {
+      "character": "哪",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "那"
+      ]
+    },
+    {
+      "character": "么",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "漂",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "票"
+      ]
+    },
+    {
+      "character": "岁",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "戌"
+      ]
+    },
+    {
+      "character": "院",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "完"
+      ]
+    },
+    {
+      "character": "兴",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "读",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "国",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "或"
+      ]
+    },
+    {
+      "character": "饭",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "反"
+      ]
+    },
+    {
+      "character": "起",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "己"
+      ]
+    },
+    {
+      "character": "店",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "占"
+      ]
+    },
+    {
+      "character": "这",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "言"
+      ]
+    },
+    {
+      "character": "怎",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "乍"
+      ]
+    },
+    {
+      "character": "喝",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "曷"
+      ]
+    },
+    {
+      "character": "看",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "一",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "月",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "女",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "椅",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "奇"
+      ]
+    },
+    {
+      "character": "昨",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "乍"
+      ]
+    },
+    {
+      "character": "好",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "什",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "十"
+      ]
+    },
+    {
+      "character": "租",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "且"
+      ]
+    },
+    {
+      "character": "书",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "者"
+      ]
+    },
+    {
+      "character": "都",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "者"
+      ]
+    },
+    {
+      "character": "二",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "师",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "帀"
+      ]
+    },
+    {
+      "character": "了",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "话",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "舌"
+      ]
+    },
+    {
+      "character": "气",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "太",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "面",
+      "type": "Tượng hình",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": []
+    },
+    {
+      "character": "点",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "占"
+      ]
+    },
+    {
+      "character": "想",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "相"
+      ]
+    },
+    {
+      "character": "客",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "没",
+      "type": "Hội ý",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": []
+    },
+    {
+      "character": "后",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "住",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "主"
+      ]
+    },
+    {
+      "character": "前",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "谁",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "隹"
+      ]
+    },
+    {
+      "character": "觉",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "學"
+      ]
+    },
+    {
+      "character": "她",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "本",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "桌",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "星",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "生"
+      ]
+    },
+    {
+      "character": "分",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "八"
+      ]
+    },
+    {
+      "character": "妈",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "马"
+      ]
+    },
+    {
+      "character": "在",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "才"
+      ]
+    },
+    {
+      "character": "亮",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "几",
+      "type": "Tượng hình",
+      "notionType": "Hội ý",
+      "review": "source-reviewed",
+      "phoneticTargets": []
+    },
+    {
+      "character": "有",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "source-reviewed",
+      "phoneticTargets": []
+    },
+    {
+      "character": "上",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "高",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "和",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "禾"
+      ]
+    },
+    {
+      "character": "人",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "识",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "戠"
+      ]
+    },
+    {
+      "character": "中",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "来",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "大",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "回",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "吃",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "乞"
+      ]
+    },
+    {
+      "character": "姐",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "且"
+      ]
+    },
+    {
+      "character": "友",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "认",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "忍"
+      ]
+    },
+    {
+      "character": "说",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "兑"
+      ]
+    },
+    {
+      "character": "机",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "几"
+      ]
+    },
+    {
+      "character": "衣",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "十",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "时",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "明",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "再",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "京",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "六",
+      "type": "",
+      "notionType": null,
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "出",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "工",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "商",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "source-reviewed",
+      "phoneticTargets": []
+    },
+    {
+      "character": "很",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "茶",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "生",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "我",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "果",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "少",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "买",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "你",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "尔"
+      ]
+    },
+    {
+      "character": "喜",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "去",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "期",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "其"
+      ]
+    },
+    {
+      "character": "语",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "吾"
+      ]
+    },
+    {
+      "character": "呢",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "尼"
+      ]
+    },
+    {
+      "character": "开",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "系",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "车",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "热",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "埶"
+      ]
+    },
+    {
+      "character": "号",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "丂"
+      ]
+    },
+    {
+      "character": "容",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "胡",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "古"
+      ]
+    },
+    {
+      "character": "火",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "馆",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "零",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "日",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "站",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "占"
+      ]
+    },
+    {
+      "character": "士",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "交",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "接",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "妾"
+      ]
+    },
+    {
+      "character": "马",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "道",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "首"
+      ]
+    },
+    {
+      "character": "息",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "心"
+      ]
+    },
+    {
+      "character": "唱",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "昌"
+      ]
+    },
+    {
+      "character": "病",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "丙"
+      ]
+    },
+    {
+      "character": "场",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "斤",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "目",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "以",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "且",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "便",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "外",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "疋",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "问",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "门"
+      ]
+    },
+    {
+      "character": "课",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "果"
+      ]
+    },
+    {
+      "character": "只",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "source-reviewed",
+      "phoneticTargets": []
+    },
+    {
+      "character": "卖",
+      "type": "Hội ý",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": []
+    },
+    {
+      "character": "包",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "巾",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "田",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "口",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "新",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "公",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "牛",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "白",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "还",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "睘"
+      ]
+    },
+    {
+      "character": "售",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "市",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "金",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "手",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "货",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "化"
+      ]
+    },
+    {
+      "character": "贝",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "鸡",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "奚"
+      ]
+    },
+    {
+      "character": "班",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "木",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "走",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "蛋",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "延"
+      ]
+    },
+    {
+      "character": "玩",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "元"
+      ]
+    },
+    {
+      "character": "哥",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "药",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "樂"
+      ]
+    },
+    {
+      "character": "食",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "门",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "晚",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "肉",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "半",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "穿",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "source-reviewed",
+      "phoneticTargets": []
+    },
+    {
+      "character": "第",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "贵",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "到",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "刀"
+      ]
+    },
+    {
+      "character": "得",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "条",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "员",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "戈",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "饺",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "交"
+      ]
+    },
+    {
+      "character": "休",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "题",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "是"
+      ]
+    },
+    {
+      "character": "王",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "男",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "隹",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "巴",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "力",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "元",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "禾",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "言",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "您",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "你"
+      ]
+    },
+    {
+      "character": "正",
+      "type": "Hội ý kiêm hình thanh",
+      "notionType": "Hội ý kiêm hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "要",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "超",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "召"
+      ]
+    },
+    {
+      "character": "乍",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "它",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "又",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "夕",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "孩",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "亥"
+      ]
+    },
+    {
+      "character": "床",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "非",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "占",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "件",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "丁",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "奶",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "乃"
+      ]
+    },
+    {
+      "character": "真",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "间",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "弟",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "常",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "尚"
+      ]
+    },
+    {
+      "character": "司",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "矢",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "也",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "卜",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "早",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "可",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "丂"
+      ]
+    },
+    {
+      "character": "给",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "合"
+      ]
+    },
+    {
+      "character": "土",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "未",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "宜",
+      "type": "Hội ý",
+      "notionType": "Hội ý",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "房",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "方"
+      ]
+    },
+    {
+      "character": "心",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "犬",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "吧",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "巴"
+      ]
+    },
+    {
+      "character": "刀",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "雪",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "source-reviewed",
+      "phoneticTargets": [
+        "彗"
+      ]
+    },
+    {
+      "character": "忙",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "亡"
+      ]
+    },
+    {
+      "character": "妹",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "未"
+      ]
+    },
+    {
+      "character": "寸",
+      "type": "Chỉ sự",
+      "notionType": "Chỉ sự",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "知",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "矢"
+      ]
+    },
+    {
+      "character": "务",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "找",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "事",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "匕",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "边",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "歌",
+      "type": "Hình thanh",
+      "notionType": "Hình thanh",
+      "review": "consistency-checked",
+      "phoneticTargets": [
+        "哥"
+      ]
+    },
+    {
+      "character": "欠",
+      "type": "Tượng hình",
+      "notionType": "Tượng hình",
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "百",
+      "type": "",
+      "notionType": null,
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "千",
+      "type": "",
+      "notionType": null,
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "文",
+      "type": "",
+      "notionType": null,
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    },
+    {
+      "character": "两",
+      "type": "",
+      "notionType": null,
+      "review": "consistency-checked",
+      "phoneticTargets": []
+    }
+  ],
+  "scope": "All 298 imported Hanzi records checked for class/role consistency. The corrections above were individually researched; other records retain their existing interpretation and are not claimed to have a new independent paleographic review.",
+  "learnerNoteSources": {
+    "大": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=大",
+    "女": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=女",
+    "子": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=子",
+    "老": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=老",
+    "月": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=月",
+    "手": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=手",
+    "又": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=又",
+    "牛": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=牛",
+    "米": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=米",
+    "衣": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=衣",
+    "雨": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=雨",
+    "斤": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=斤",
+    "气": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=气",
+    "中": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=中",
+    "它": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=它",
+    "天": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=天",
+    "东": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=東",
+    "午": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=午",
+    "能": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=能",
+    "元": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=元",
+    "弟": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=弟",
+    "要": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=要",
+    "非": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=非",
+    "来": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=來",
+    "工": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=工",
+    "不": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=不",
+    "朋": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=朋",
+    "太": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=太",
+    "心": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=心",
+    "言": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=言",
+    "儿": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=兒",
+    "西": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=西",
+    "小": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=小",
+    "白": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=白",
+    "了": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=了",
+    "回": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=回",
+    "士": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=士",
+    "京": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=京",
+    "飞": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=飛",
+    "请": "https://www.zdic.net/hans/请",
+    "谢": "https://www.zdic.net/hans/谢",
+    "问": "https://www.zdic.net/hans/问",
+    "妈": "https://www.zdic.net/hans/妈",
+    "吗": "https://www.zdic.net/hans/吗",
+    "妹": "https://www.zdic.net/hans/妹",
+    "姐": "https://www.zdic.net/hans/姐",
+    "爸": "https://www.zdic.net/hans/爸",
+    "奶": "https://www.zdic.net/hans/奶",
+    "孩": "https://www.zdic.net/hans/孩",
+    "饭": "https://www.zdic.net/hans/饭",
+    "饺": "https://www.zdic.net/hans/饺",
+    "唱": "https://www.zdic.net/hans/唱",
+    "猫": "https://www.zdic.net/hans/猫",
+    "课": "https://www.zdic.net/hans/课",
+    "病": "https://www.zdic.net/hans/病",
+    "椅": "https://www.zdic.net/hans/椅",
+    "昨": "https://www.zdic.net/hans/昨",
+    "语": "https://www.zdic.net/hans/语",
+    "院": "https://www.zdic.net/hans/院",
+    "们": "https://www.zdic.net/hans/们",
+    "叫": "https://www.zdic.net/hans/叫",
+    "起": "https://www.zdic.net/hans/起",
+    "的": "https://www.zdic.net/hans/的",
+    "谁": "https://www.zdic.net/hans/谁",
+    "哪": "https://www.zdic.net/hans/哪",
+    "喂": "https://www.zdic.net/hans/喂",
+    "忙": "https://www.zdic.net/hans/忙",
+    "想": "https://www.zdic.net/hans/想",
+    "呢": "https://www.zdic.net/hans/呢",
+    "和": "https://www.zdic.net/hans/和",
+    "星": "https://www.zdic.net/hans/星",
+    "期": "https://www.zdic.net/hans/期",
+    "菜": "https://www.zdic.net/hans/菜",
+    "超": "https://www.zdic.net/hans/超",
+    "常": "https://www.zdic.net/hans/常",
+    "怎": "https://www.zdic.net/hans/怎",
+    "店": "https://www.zdic.net/hans/店",
+    "在": "https://www.zdic.net/hans/在",
+    "吧": "https://www.zdic.net/hans/吧",
+    "影": "https://www.zdic.net/hans/影",
+    "房": "https://www.zdic.net/hans/房",
+    "漂": "https://www.zdic.net/hans/漂",
+    "校": "https://www.zdic.net/hans/校",
+    "胡": "https://www.zdic.net/hans/胡",
+    "歌": "https://www.zdic.net/hans/歌",
+    "玩": "https://www.zdic.net/hans/玩",
+    "货": "https://www.zdic.net/hans/货",
+    "钱": "https://www.zdic.net/hans/钱",
+    "苹": "https://www.zdic.net/hans/苹",
+    "候": "https://www.zdic.net/hans/候",
+    "睡": "https://www.zdic.net/hans/睡",
+    "说": "https://www.zdic.net/hans/说",
+    "冷": "https://www.zdic.net/hans/冷",
+    "题": "https://www.zdic.net/hans/题",
+    "打": "https://www.zdic.net/hans/打",
+    "给": "https://www.zdic.net/hans/给",
+    "都": "https://www.zdic.net/hans/都",
+    "接": "https://www.zdic.net/hans/接",
+    "北": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=北",
+    "学": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=學",
+    "再": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=再",
+    "么": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=麼",
+    "对": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=對",
+    "关": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=關",
+    "系": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=系",
+    "事": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=事",
+    "她": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=她",
+    "少": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=少",
+    "新": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=新",
+    "电": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=電",
+    "脑": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=腦",
+    "真": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=真",
+    "去": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=去",
+    "市": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=市",
+    "那": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=那",
+    "包": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=包",
+    "后": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=後",
+    "外": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=外",
+    "桌": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=桌",
+    "亮": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=亮",
+    "前": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=前",
+    "第": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=第",
+    "习": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=習",
+    "听": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=聽",
+    "售": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=售",
+    "员": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=員",
+    "便": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=便",
+    "服": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=服",
+    "贵": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=貴",
+    "正": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=正",
+    "找": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=找",
+    "以": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=以",
+    "茶": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=茶",
+    "爱": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=愛",
+    "兴": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=興"
+  }
+}

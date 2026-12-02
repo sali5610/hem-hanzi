@@ -1,0 +1,42 @@
+Mandarin recordings from Audio-cmn, distributed under CC BY-SA.
+Source and license information: https://github.com/hugolpz/audio-cmn
+Syllables: Chen Wang. Whole words: Yue Tan (SWAC).
+Project management and compression: Hugo Lopez, PLIDAM, INALCO.
+Files in assets/mandarin are renamed from the 64k collection.
+Additional phrase tracks below were assembled from the listed syllables or words of the same collection, with silence trimmed. Same CC BY-SA license.
+你好 ni2 hao3
+不客气 bu2 客气
+没事 mei2 shi4
+女朋友 nü3 朋友
+中国 zhong1 guo2
+法国 fa3 guo2
+泰国 tai4 guo2
+星期天 星期 tian1
+做饭 zuo4 fan4
+手机 shou3 ji1
+超市 chao1 shi4
+出租车 出租 che1
+西安饭店 xi1 an1 饭店
+胡医生 hu2 医生
+售货员 shou4 huo4 yuan2
+开车 kai1 che1
+大学生 大学 sheng1
+下雨 xia4 yu3
+男朋友 nan2 朋友
+打电话 da3 电话
+说话 shuo1 hua4
+中学生 中学 sheng1
+西安 xi1 an1
+北京 bei3 jing1
+家人 jia1 ren2
+大兴机场 da4 xing1 机场
+王老师 wang2 老师
+木马 mu4 ma3
+火车站 火车 zhan4
+早上 uses zao3 and the final syllable from 晚上. 么 is the final syllable from 什么.
+哪儿, 这儿 and 那儿 use the corresponding whole-word MP3 files in https://github.com/WashizuRyo/chinese-vocab-test/tree/main/public/audio/words and are separate from the Audio-cmn collection.
+sen1.mp3: alternate recording from https://github.com/davinfifield/mp3-chinese-pinyin-sound/blob/master/mp3/sen1.mp3 with added lead-in and tail.
+
+Additional isolated syllables from https://github.com/davinfifield/mp3-chinese-pinyin-sound/tree/master/mp3 with lead-in and trailing silence: ai4, an1, ba1, ba4, bai2, ban1, ban4, bao1, bei1, bei4, bi2, bian1, bian4, bing1, bing4, bo1, bu4, cai4, chang2, chang4, chao1, che1, che4, chen2, chi1, chi4, chong2, chu1, chuan1, chuang2, chuo4, cun4, da4, dan4, dao1, dao4, de2, di4, dian4, dong1, dou1, dou3, dou4, du2, dui4, duo1, er2, er4, fa3, fan4, fang1, fang2, fei1, fen1, feng1, fu2, fu4, gan1, gao1, ge1, ge2, ge4, gen4, gong1, gua1, guan1, gui1, gui4, gun3, guo2, hai2, han4, hao4, he2, hei1, hou4, hu1, hu2, hu4, hua4, huan1, huang2, hui2, hui4, huo4, ji1, ji4, jia1, jian1, jian4, jiao4, jie1, jie2, jin1, jing1, jiu4, jue2, kai1, kan4, ke4, kuai4, lai2, li4, liang4, lin2, ling2, liu4, long2, lu4, ma1, ma2, mai4, mang2, mao1, mao2, mei2, mei4, men2, mi4, mian2, mian4, min3, ming2, mu4, na4, nan2, ne4, neng2, nin2, niu2, peng2, pi2, pian2, pian4, piao4, ping2, pu1, qi1, qi2, qi4, qian1, qian2, qian4, qing1, qu4, re4, ren2, ren4, ri4, rou2, rou4, ru4, san1, se4, sheng1, shi1, shi4, shou4, shu1, shuo1, si4, sui1, tai4, ti2, tian2, tiao2, ting1, tong2, tou2, wai4, wan2, wang1, wei2, wei4, wen2, wen4, wu2, wu4, xi1, xi4, xia4, xiao4, xing2, xue2, xue4, ya2, ya4, yan2, yang2, yang4, yao1, yao2, ye4, yi1, yi2, yi4, yin1, yong4, you4, yu2, yu4, yuan4, yue1, yue4, zai4, zhe4, zhen1, zheng4, zhi1, zhi4, zhong1, zhou1, zhu2, zhu4, zhui1, zhuo1, zi4, zu1, zu2, zuo2, zuo4
+All recordings normalized to a common active-speech level, with peak limiting.
+Additional example-character syllables: davinfifield/mp3-chinese-pinyin-sound and Audio-cmn, normalized to the same active-speech level as the cards.

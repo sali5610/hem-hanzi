@@ -1,0 +1,112 @@
+const assert=require('node:assert/strict');
+const {makeApp}=require('./game-harness.cjs');
+for(const initialTier of [0,1,2,3]){
+ let app=makeApp();
+ let run=app.run;
+ run("book['家-7']={...cardFor('家-7'),seen:5,tier:"+initialTier+",memoryVersion:1};book['家-4']={...cardFor('家-4'),seen:5,tier:3,memoryVersion:1};persist();startContext({type:'review',ids:[4,7],reviewIds:['家-7'],origin:'#review'},'assembly')");
+ assert.equal(run('cardId(assemblyCard(assemblyWords[0]))'),'家-7');
+ assert.equal(run('total()'),1);
+ run("assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id).reverse();checkAssembly()");
+ assert.equal(run("book['家-7'].tier"),Math.max(0,initialTier-1));
+ assert.equal(run("book['家-4'].tier"),3);
+ assert.equal(run("book['家-7'].needsReview"),true);
+ assert.equal(run("book['家-7'].wrong"),1);
+ assert.equal(run('matched'),0);
+ const hash=run('location.hash');
+ app=makeApp(app.storage,hash);
+ run=app.run;
+ run('checkAssembly()');
+ assert.equal(run("book['家-7'].tier"),Math.max(0,initialTier-1));
+ assert.equal(run("book['家-7'].wrong"),2);
+ run("assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id);checkAssembly()");
+ app.flush();
+ assert.equal(run("book['家-7'].tier"),Math.max(0,initialTier-1));
+ assert.equal(run("book['家-7'].needsReview"),true);
+ assert.equal(run('matched'),1);
+ run("continueAssembly();$('#grade-yes').onclick()");
+ assert.equal(run("book['家-7'].needsReview"),true);
+ assert.equal(run("book['家-7'].tier"),Math.max(0,initialTier-1));
+}
+console.log('Wrong assembly submission demotes the reviewed sense once per turn and survives reload.');
+
+// Correct answers reveal the same source-selected roles and meanings inside
+// the original frame, and wait for an explicit action across reloads.
+for(const finalOnly of [false,true]){
+ let app=makeApp(),run=app.run;
+ run(`startContext({type:'review',ids:[1,6],reviewIds:${finalOnly?"['家-7']":"['家-7','好']"},origin:'#review'},'assembly')`);
+ assert(!run("$('#board').innerHTML").includes('assembly-result'));
+ run("assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id);checkAssembly()");
+ const html=run("$('#board').innerHTML");
+ assert(html.includes('assembly-result'));
+ assert(html.includes('liushu-badge'));
+ assert(html.includes('part-role'));
+ assert(!html.includes('assembly-pieces'));
+ assert.equal(run('locked && assemblyRevealed'),true);
+ assert.equal(run('captureBoard().complete'),false);
+ const hits=run('matched'),index=run('assemblyIndex');
+ app.advance(15000);
+ assert.equal(run('assemblyIndex'),index);
+ assert.equal(run("$('#detail').open"),false);
+ run('checkAssembly();hintAssembly();placeAssembly(0)');
+ assert.equal(run('matched'),hits);
+ app=makeApp(app.storage,run('location.hash'));run=app.run;
+ assert.equal(run('assemblyRevealed'),true);
+ assert(run("$('#board').innerHTML").includes('assembly-result'));
+ assert.equal(run("$('#board').hidden"),false);
+ run("$('#nextassembly').click()");
+ assert.equal(run('assemblyRevealed'),false);
+ if(finalOnly){
+  assert.equal(run("$('#detail').open"),true);
+  run("$('#grade-yes').onclick()");
+  assert.equal(run("$('#round-actions').hidden"),false);
+ }
+ else{assert.equal(run('assemblyIndex'),index+1);assert(!run("$('#board').innerHTML").includes('assembly-result'));}
+}
+{
+ const {run}=makeApp();
+ run("startContext({type:'review',ids:[1],reviewIds:['好'],origin:'#review'},'assembly');progress.autoDetail=true;assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id);checkAssembly()");
+ assert.equal(run("$('#detail').open"),false);
+ run('continueAssembly()');
+ assert.equal(run("$('#detail').open"),true);
+ run("$('#grade-yes').onclick()");
+ assert.equal(run("$('#round-actions').hidden"),false);
+ const html=run("assemblyResultHTML({h:'家',parts:['宀','豕'],layout:'vertical'},cardFor('家'))");
+ assert(html.includes('Hội ý kiêm hình thanh'));
+ assert(html.includes('mái nhà'));
+ assert(html.includes('data-component-sound="豭"'));
+ assert(!html.includes('data-component-sound="豕"'));
+ const repeated=run("assemblyResultHTML({h:'林',parts:['木','木'],layout:'horizontal'},cardFor('林'))");
+ assert.equal((repeated.match(/class="assembly-solved-slot"/g)||[]).length,2);
+}
+console.log('Solved assembly frames show roles/meanings, survive reload and advance only on click.');
+
+{
+ const app=makeApp();
+ const {run}=app;
+ run("startContext({type:'review',ids:[1],reviewIds:['好'],origin:'#review'},'assembly')");
+ assert.equal(run("assemblyPieces.length"),2);
+ run("for(const h of ['目','木','子','女','人']){const c=lessonRadicalCards.get(h);book[cardId(c)]={...c,seen:1}};newAssembly()");
+ assert.equal(run("assemblyPieces.length"),4);
+ assert(run("assemblyPieces.every(p=>['女','子','目','木','人'].includes(p.h))"));
+ assert.equal(run("new Set(assemblyPieces.map(p=>p.h)).size"),4);
+ assert.match(run("assemblyCorrection({parts:['木','木','日'],slotLabels:['上','中','下']},['木','日','日'])"),/用|dùng thừa/);
+ run("assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id).reverse();checkAssembly()");
+ assert.match(run("$('#status').textContent"),/Đủ mảnh rồi/);
+ run("assemblySlots[0]=assemblyPieces.find(p=>!assemblyWords[0].parts.includes(p.h)).id;checkAssembly()");
+ const feedback=run("$('#status').textContent");
+ assert.match(feedback,/chưa phù hợp/);
+ const restored=makeApp(app.storage,run('location.hash'));
+ assert.equal(restored.run("$('#status').textContent"),feedback);
+ assert.equal(restored.run('JSON.stringify(assemblyPieces)'),run('JSON.stringify(assemblyPieces)'));
+}
+{
+ const {run}=makeApp();
+ run("const d=cardFor('好');book[cardId(d)]={...d,seen:2,tier:2};let t=100000;Date.now=()=>t;roundToken='first';rememberAssemblyAttempt(d,'position');rememberAssemblyAttempt(d,'independent');gradeDueRecall(cardId(d),true,'review')");
+ assert(run("book[cardId(d)].assemblyRetry && book[cardId(d)].tier===2"));
+ run("roundToken='second';t+=86400000;rememberAssemblyAttempt(d,'assisted');rememberAssemblyAttempt(d,'independent')");
+ assert.equal(run("assemblyRetention(1).correct"),0);
+ assert.equal(run("assemblyRetention(1).total"),1);
+ run("roundToken='third';t+=7*86400000;rememberAssemblyAttempt(d,'independent')");
+ assert.equal(run("assemblyRetention(7).correct"),1);
+ assert.equal(run("book[cardId(d)].assemblyRetry"),false);
+}

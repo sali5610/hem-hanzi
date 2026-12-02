@@ -1,0 +1,225 @@
+const saveKeys = ['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
+const store = localStorage;
+let scope=store.getItem('hanzi-active-player') || 'guest';
+let onlineOwner=null, timer, running=false, queued=false, appReady=false;
+const device=store.getItem('hanzi-device') || crypto.randomUUID();
+store.setItem('hanzi-device',device);
+const scoped = key => 'hanzi-user:'+scope+':'+key;
+// Older versions stored the music switch once per browser.
+const legacyMusic = store.getItem('hanzi-lane-audio');
+if (legacyMusic !== null) {
+  if (store.getItem(scoped('lane-audio')) === null) store.setItem(scoped('lane-audio'), legacyMusic);
+  store.removeItem('hanzi-lane-audio');
+}
+const badge = document.querySelector('#save-status');
+function status(message){badge.textContent=message;document.querySelector('#sync-now').hidden=true}
+function syncError(error){
+  const message=error?.message;
+  status(error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
+    error?.name==='SyntaxError' ? 'Không đọc được dữ liệu đồng bộ · Cần kiểm tra bản lưu' :
+    message==='write:413' ? 'Dữ liệu quá lớn để đồng bộ · Bản trên máy vẫn được giữ' :
+    message==='write:401' ? 'Phiên đăng nhập hết hạn · Đăng nhập lại để đồng bộ' :
+    message?.startsWith('write:') || message?.startsWith('read:') ? 'Chưa đồng bộ được ('+message.split(':')[1]+') · Thử lại' :
+    'Chưa kết nối được · Đã giữ dữ liệu trên máy · Thử lại');
+  document.querySelector('#sync-now').hidden=false;
+  if(message==='write:401')document.querySelector('#signin-save').hidden=false;
+}
+async function cloudRequest(options={},timeout=15000){
+  const controller=new AbortController();
+  const deadline=setTimeout(()=>controller.abort(),timeout);
+  try{return await fetch('/api/progress',{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal})}
+  finally{clearTimeout(deadline)}
+}
+function canRefresh(){return !location.hash.startsWith('#play/') && !document.querySelector('dialog[open]')}
+
+function schedule(){
+  clearTimeout(timer);
+  timer=setTimeout(()=>sync().catch(syncError),550);
+}
+let resetting=false;
+let activeEpoch=store.getItem(scoped('reset-epoch')) || '';
+function generationChanged(){return activeEpoch !== (store.getItem(scoped('reset-epoch')) || '')}
+const gameStorage={
+  getItem(key){return store.getItem(scoped(key))},
+  setItem(key,value){
+    if(resetting || generationChanged() || store.getItem(scoped(key))===value)return;
+    store.setItem(scoped(key),value);
+    status('Đã lưu trên máy · Chờ đồng bộ');
+    schedule();
+  }
+};
+function snapshot(){
+  const data={};
+  for(const key of saveKeys){const raw=gameStorage.getItem(key);if(raw)data[key]=JSON.parse(raw)}
+  return data;
+}
+function install(data){
+  for(const key of saveKeys){
+    if(data[key]!==undefined)store.setItem(scoped(key),JSON.stringify(data[key]));
+    else store.removeItem(scoped(key));
+  }
+}
+// Sync metadata can exceed localStorage's quota alongside a large collection.
+// Migrate only after the IndexedDB transaction commits; keep originals on failure.
+let metadataDB;
+function openMetadata(){
+  return metadataDB ||= new Promise((resolve,reject)=>{
+    const request=indexedDB.open('hanzi-sync-metadata',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('metadata');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  }).catch(error=>{metadataDB=null;throw error});
+}
+async function metadata(action,key,value){
+  const db=await openMetadata(),id=scoped(key);
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('metadata',action==='get'?'readonly':'readwrite');
+    const bucket=tx.objectStore('metadata');
+    const request=action==='get'?bucket.get(id):action==='put'?bucket.put(value,id):bucket.delete(id);
+    tx.oncomplete=()=>resolve(request.result);
+    tx.onerror=tx.onabort=()=>reject(tx.error||request.error||Error('metadata'));
+  });
+}
+async function readMetadata(key,fallback){
+  const legacy=store.getItem(scoped(key));
+  if(legacy!==null){
+    const value=JSON.parse(legacy);
+    await metadata('put',key,value);
+    store.removeItem(scoped(key));
+    return value;
+  }
+  return (await metadata('get',key)) ?? fallback;
+}
+async function writeMetadata(key,value){
+  await metadata('put',key,value);
+  store.removeItem(scoped(key));
+}
+async function clearMetadata(key){await metadata('delete',key);store.removeItem(scoped(key))}
+async function readCloud(){
+  const r=await cloudRequest();
+  if(r.status===401)return null;
+  if(!r.ok)throw Error('read:'+r.status);
+  return r.json();
+}
+async function sync(start=false){
+  if(resetting)return;
+  if(running){queued=true;return}
+  running=true;
+  try{
+    let cloud=await readCloud();
+    const owner=cloud?.owner || 'guest';
+    if(!start && owner!==scope){location.reload();return}
+    scope=owner;
+    store.setItem('hanzi-active-player',scope);
+    document.querySelector('#signin-save').hidden=!!cloud;
+    if(!cloud){onlineOwner=null;status('Đã lưu trên thiết bị này · Đăng nhập để đồng bộ');return}
+    onlineOwner=owner;
+    // First sign-in claims guest progress on this browser only once.
+    const guest={};
+    for(const key of saveKeys){
+      const raw=store.getItem('hanzi-user:guest:'+key);
+      if(raw)guest[key]=JSON.parse(raw);
+    }
+    if(Object.keys(guest).length){
+      install(mergeSave({},guest,snapshot()));
+      for(const key of saveKeys)store.removeItem('hanzi-user:guest:'+key);
+    }
+    for(let attempt=0;attempt<4;attempt++){
+      const epoch=cloud.receipts?.reset || '';
+      if(epoch !== (store.getItem(scoped('reset-epoch')) || '')){
+        install(cloud.data);
+        await clearMetadata('pending');
+        await writeMetadata('baseline',cloud.data);
+        store.setItem(scoped('reset-epoch'),epoch);
+        if(!start){location.reload();return}
+      }
+      activeEpoch=epoch;
+      const local=snapshot();
+      const base=await readMetadata('baseline',{});
+      const pending=await readMetadata('pending',null);
+      if(pending && cloud.receipts?.[device]===pending.id){
+        await writeMetadata('baseline',pending.local);
+        await clearMetadata('pending');continue;
+      }
+      const merged=mergeSave(base,local,cloud.data);
+      if(!sameSave(merged,cloud.data)){
+        const id=crypto.randomUUID();
+        await writeMetadata('pending',{id,local});
+        const r=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})});
+        if(r.status===409){cloud=await readCloud();if(cloud?.owner!==owner)throw Error('identity');continue}
+        if(!r.ok)throw Error('write:'+r.status);
+      }
+      // Preserve changes made while the request was in flight.
+      const latest=snapshot();
+      const received=mergeSave(local,latest,merged);
+      const hasIncoming=!sameSave(received,latest);
+      await clearMetadata('pending');
+      if(start || (hasIncoming && appReady && canRefresh())){
+        install(received);
+        await writeMetadata('baseline',merged);
+        if(!start){location.reload();return}
+      }else{
+        // Keep the old local baseline until incoming data can be applied safely.
+        await writeMetadata('baseline',local);
+      }
+      if(!sameSave(latest,local))queued=true;
+      status(hasIncoming && !start ? 'Đã gửi tiến độ · Dữ liệu mới sẽ cập nhật khi thoát bàn chơi' : 'Đã đồng bộ với tài khoản ChatGPT');
+      return;
+    }
+    throw Error('busy');
+  }finally{running=false;if(queued){queued=false;schedule()}}
+}
+(async()=>{
+  if(!store.getItem('hanzi-legacy-imported')){
+    for(const key of saveKeys){const raw=store.getItem(key);if(raw)store.setItem('hanzi-user:guest:'+key,raw)}
+    store.setItem('hanzi-legacy-imported','1');
+  }
+  try{await sync(true)}catch(error){syncError(error)}
+  document.querySelector('#signin-save').hidden=!!onlineOwner;
+  for(const src of ['learning','curriculum','study-cards','hsk-data','mandarin-recordings','app','hsk','radical-notes','character-structure-data','character-structures','rewards','navigation','han-viet','card-gallery','context-data','context-practice','feedback']){
+    const version = ['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src === 'han-viet' ? 'radical-readings-1' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
+    await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src+'.js?v='+version;s.onload=resolve;s.onerror=reject;document.body.append(s)});
+  }
+  appReady=true;
+  activeEpoch=store.getItem(scoped('reset-epoch')) || '';
+  const reset=document.querySelector('#reset-progress');
+  reset.onclick=async()=>{
+    if(resetting || !confirm(scope==='guest'
+      ? 'Xoá toàn bộ tiến trình học của khách trên thiết bị này?'
+      : 'Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?'))return;
+    resetting=true;
+    reset.disabled=true;
+    clearTimeout(timer);
+    try{
+      while(running)await new Promise(resolve=>setTimeout(resolve,50));
+      const cloud=await readCloud();
+      if((cloud?.owner || 'guest')!==scope)throw Error('identity');
+      let epoch=crypto.randomUUID();
+      if(cloud){
+        const response=await cloudRequest({method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:scope})});
+        if(!response.ok)throw Error('reset');
+        epoch=(await response.json()).epoch;
+      }
+      install({});
+      await clearMetadata('pending');
+      await clearMetadata('baseline');
+      store.setItem(scoped('reset-epoch'),epoch);
+      location.replace(location.pathname+'#learn');
+      location.reload();
+    }catch{
+      status('Chưa xác nhận được việc xoá tiến trình. Kiểm tra kết nối và thử lại.');
+      resetting=false;
+      reset.disabled=false;
+    }
+  };
+  addEventListener('storage',event=>{if(event.key===scoped('reset-epoch') && generationChanged())location.reload()});
+  document.querySelector('#sync-now').onclick=()=>{status('Đang đồng bộ…');sync().catch(syncError)};
+  addEventListener('hashchange',()=>{if(canRefresh())schedule()});
+  addEventListener('online',schedule);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
+  setInterval(()=>{if(!document.hidden)schedule()},60000);
+  document.getElementById('app-loading').hidden = true;
+})().catch(error => {
+  console.error('Could not start Hẻm Hanzi', error);
+  showAppLoadingError();
+});

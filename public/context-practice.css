@@ -1,0 +1,111 @@
+.usage-entry{padding:20px;margin:20px 0;border:1px solid #cdbb9d;border-radius:18px;background:#f8f2e6;color:#493b2d}.usage-entry h2,.usage-entry h3{margin:0 0 8px}.usage-entry p{line-height:1.6}#usage-dialog{width:min(720px,calc(100vw - 24px));max-height:88dvh;box-sizing:border-box;border:1px solid #c7b392;border-radius:22px;padding:24px;background:#faf4e8;color:#493b2d;overflow:auto}#usage-dialog::backdrop{background:#182b26a8}:is(#usage-dialog,#usagepage) button{cursor:pointer;font:inherit;min-height:44px;padding:12px 16px;border:1px solid #b9ab91;border-radius:12px;background:#fffaf0;color:#493b2d}:is(#usage-dialog,#usagepage) button:focus-visible{outline:3px solid #236f58;outline-offset:3px}:is(#usage-dialog,#usagepage) .primary{background:#325f4c;color:white;margin-top:16px}:is(#usage-dialog,#usagepage) h2{font-size:23px;line-height:1.5}:is(#usage-dialog,#usagepage) p{line-height:1.7}.usage-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1px}.usage-menu{display:grid;gap:10px}.usage-menu button{text-align:left}.usage-menu span,.usage-options span{display:block;font-size:13px;margin-top:7px}.usage-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.usage-comparison article{background:#fffdf7;border-top:6px solid var(--word-color);padding:14px;border-radius:12px;overflow-wrap:anywhere}.usage-comparison h3{font-size:27px;margin:0 0 6px}.usage-comparison b{display:block;margin-top:10px}.usage-comparison small{line-height:1.6;display:block}.usage-note{padding:14px;background:#ede7d7;border-radius:12px}.usage-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.usage-options b{font-size:26px}:is(#usage-dialog,#usagepage) .usage-valid{background:#dcecd8;border:2px solid #416a40;opacity:1}:is(#usage-dialog,#usagepage) .usage-invalid{background:#f5ded9;border:2px solid #b16250;opacity:1}.usage-feedback{margin-top:20px}.usage-feedback summary{cursor:pointer;padding:12px 0}@media(max-width:420px){#usage-dialog{padding:16px}.usage-comparison{gap:8px}.usage-comparison article{padding:10px}.usage-comparison h3{font-size:24px}}
+
+/* Shared result layout for every context-practice group. */
+:is(#usage-dialog,#usagepage) .usage-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px;padding-bottom:4px}
+:is(#usage-dialog,#usagepage) .usage-actions>button{width:100%;min-width:0;min-height:48px;margin:0;box-sizing:border-box;line-height:1.4;white-space:normal}
+:is(#usage-dialog,#usagepage) .usage-actions>.primary{grid-column:1 / -1;margin:0}
+@media(max-width:440px){:is(#usage-dialog,#usagepage) .usage-actions{grid-template-columns:1fr}}
+
+/* Paper prescriptions and brown ink continue the apothecary outside the cabinet. */
+#usage-dialog{background:#faf0dc url(assets/pho/lane-paper.webp) center/360px;border:3px double #aa8558;color:#503825;box-shadow:0 16px 60px #30201650}
+#usage-dialog .usage-head{color:#775538;gap:16px;border-bottom:1px solid #c9aa7b;padding-bottom:12px;margin-bottom:16px}
+:is(#usage-dialog,#usagepage) h2{font-family:var(--display-face,Georgia,serif);color:#483023}
+:is(#usage-dialog,#usagepage) .primary{background:#67432d;border-color:#8d6949;color:#fff5e3}
+:is(#usage-dialog,#usagepage) .usage-note{background:#ead9b8;color:#5d432c;border-left:3px solid #ac8250}
+:is(#usage-dialog,#usagepage) .usage-menu button{background:#fff8e9;border-color:#b89769;padding:16px}
+:is(#usage-dialog,#usagepage) .usage-menu button span{color:#786047;line-height:1.6}
+:is(#usage-dialog,#usagepage) button:focus-visible{outline-color:#98652f}
+
+#reviewpage .usage-drawer {
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
+
+#usagepage {
+  width: min(100% - 28px, 840px);
+  color: #503825;
+}
+
+#usagepage .usage-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 12px;
+}
+
+#usagepage .usage-crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #503825;
+  text-underline-offset: .22em;
+}
+
+#usagepage .usage-crumb a + a {
+  border-inline-start: 1px solid #af8c60;
+  padding-inline-start: 18px;
+}
+
+#usagepage .usage-content {
+  background: #faf0dc url(assets/pho/lane-paper.webp) center / 360px;
+  border: 3px double #aa8558;
+  border-radius: 12px 4px;
+  padding: clamp(16px, 4vw, 40px);
+  box-shadow: 0 6px 16px #4f342322;
+}
+
+#usagepage h1 {
+  margin: 0;
+  color: #483023;
+  font: 700 clamp(1.55rem, 4vw, 2.3rem)/1.25 var(--display-face, Georgia, serif);
+}
+
+#usagepage .usage-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.usage-category + .usage-category { margin-top: 18px; }
+#usagepage .usage-category + .usage-category { margin-top: 0; }
+
+#usagepage .usage-category h2 {
+  margin: 0 0 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #c9aa7b;
+  font-size: 1.1rem;
+}
+
+#usagepage .usage-menu a,
+#usagepage .usage-actions a,
+.usage-entry-link {
+  display: block;
+  color: #503825;
+  text-decoration: none;
+  border: 1px solid #b89769;
+  background: #fff8e9;
+  border-radius: 10px;
+  padding: 12px 14px;
+  line-height: 1.45;
+}
+
+#usagepage .usage-menu .usage-terms {
+  display: block;
+  font-size: .875rem;
+  color: #74563d;
+}
+
+.usage-menu .usage-terms span { display: inline; font-size: inherit; }
+#usagepage .usage-actions a { text-align: center; }
+.usage-entry-link { display: inline-block; }
+#usagepage .usage-menu a:hover,
+#usagepage .usage-actions a:hover,
+.usage-entry-link:hover { background: #f4e4c7; }
+
+@media (max-width: 580px) {
+  #usagepage .usage-categories { grid-template-columns: 1fr; gap: 20px; }
+}

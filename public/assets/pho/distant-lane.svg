@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="140" viewBox="0 0 440 140">
+<defs><pattern id="tile" width="9" height="8" patternUnits="userSpaceOnUse" patternTransform="skewX(-22)"><path d="M1 0v8m3-1h6" fill="none" stroke="#cdc0a7" stroke-width="1.2"/></pattern><g id="wall"><path fill="#d4b998" d="M0 69l164-12 57 12-1 49-220 12z"/><path fill="#efe0bc" d="M0 76l165-12v55L0 131z"/><path fill="#807e76" d="M0 62l160-12 65 12-4 9-57-9L0 77z"/><path fill="url(#tile)" d="M0 62l160-12 65 12-4 9-57-9L0 77z"/><path fill="#b99577" d="M92 122V94c0-19 32-22 32-2v28z"/><path fill="#88926f" d="M97 122V95c0-15 23-18 23-2v27z"/></g></defs>
+<g opacity=".68"><use href="#wall" x="0" y="3"/><use href="#wall" transform="translate(217 19) scale(1 .86)"/></g>
+</svg>

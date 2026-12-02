@@ -1,0 +1,30 @@
+@media (prefers-reduced-motion: no-preference) {
+  .herb-drawer, .shop-sign, .archive-card, [data-piece], .activity-row, #mainnav a {
+    transition: translate 150ms ease-out, scale 150ms ease-out;
+  }
+  @media (hover: hover) {
+    .herb-drawer:enabled:hover { translate: 0 3px; }
+    .shop-sign:hover, .archive-card:hover, .activity-row:hover { translate: 0 -3px; }
+  }
+  .herb-drawer:enabled:active, .shop-sign:active, .activity-row:active,
+  .archive-card:active, [data-piece]:enabled:active, #mainnav a:active { scale: .96; }
+  #mixdrawer:not([hidden]), .town-lesson-heading, dialog[open] { animation: paper-arrive 200ms ease-out both; }
+  #complete[open] .result-medal { animation: seal-press 360ms 80ms ease-out both; }
+  .assembly-slot.filled { animation: piece-land 160ms ease-out; }
+  @keyframes paper-arrive { from { opacity: .25; translate: 0 7px; } }
+  @keyframes seal-press {
+    from { opacity: 0; scale: 1.28; rotate: -7deg; }
+    70% { scale: .94; }
+    to { opacity: 1; scale: 1; rotate: 0deg; }
+  }
+  @keyframes piece-land { from { scale: .94; } }
+}
+/* A small painted speaker floats clear of the game toolbar. */
+.lane-control {position:fixed;top:calc(env(safe-area-inset-top,0px) + 5px);right:calc(env(safe-area-inset-right,0px) + 7px);z-index:20;display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.lane-control svg {width:30px;height:30px;padding:3px;box-sizing:border-box;border-radius:50%;background:#fff2d9;box-shadow:0 1px 3px #523a2240}
+.lane-control input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.lane-control input:focus-visible + svg {outline:2px solid #85562e;outline-offset:2px}
+.lane-control input:not(:checked) + svg .sound-wave,.lane-control input:checked + svg .sound-off {display:none}
+.lane-tip {position:absolute;top:100%;right:4px;white-space:nowrap;background:#493425;color:#fff5df;padding:5px 10px;border-radius:6px;font:13px/1.4 system-ui;pointer-events:none;opacity:0}
+.lane-control.show-tip .lane-tip {opacity:1}
+

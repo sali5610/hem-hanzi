@@ -1,0 +1,208 @@
+const assert=require('node:assert/strict');
+const {run}=require('./game-harness.cjs').makeApp();
+const cards=run('allData');
+let words=0;
+for(const card of cards){
+ const html=run('renderLesson('+JSON.stringify(card)+')');
+ if(card.h.length>1){
+  words++;
+  assert(!/structure-credit|lesson-sources/.test(html),card.h+' should not show source annotations');
+  assert(html.includes('Cấu tạo và lục thư của từng chữ'),card.h);
+  const analyses=Array.from(html.matchAll(/data-character-analysis="([^"]+)"/g),m=>m[1]);
+  assert.deepEqual(analyses,[...new Set([...card.h])],card.h);
+ }else if(card.radical || run('cardType('+JSON.stringify(card)+')')==='radical'){
+  assert(!/data-character-analysis|lục thư/i.test(html),card.h);
+ }else{
+  assert(html.includes('data-character-analysis="'+card.h+'"'),card.h);
+ }
+ assert(!html.includes('undefined'),card.h);
+}
+assert(words>100);
+for(const card of run('[...lessonRadicalCards.values()]')){
+ const html=run('renderLesson('+JSON.stringify(card)+')');
+ assert(!/data-character-analysis|lục thư|undefined/i.test(html),card.h);
+ assert(!/\d+ nét/.test(html),card.h);
+ assert(!/<span>(?:undefined)?<\/span><\/summary>/.test(html),card.h);
+}
+assert.equal(run("parseCharacterStructure('⿳亠口小').children.length"),3);
+assert.equal(run("structureLabel(parseCharacterStructure('⿰亻⿱夂彡').children[1])"),'夂 + 彡');
+assert(run("characterOriginHTML('妈')").includes('形声'));
+assert(run("characterOriginHTML('好')").includes('Hội ý'));
+assert(run("characterOriginHTML('的')").includes('Hình thanh'));
+assert.equal(run("[...new Set(allData.flatMap(c=>[...c.h]))].filter(h=>!characterStructures[h]).length"),0);
+for(const [h,expected] of [
+ ['们',['Gợi nghĩa','Gợi âm']],
+ ['好',['Gợi nghĩa','Gợi nghĩa']],
+ ['喝',['Gợi nghĩa','Gợi âm']],
+ ['想',['Gợi âm','Gợi nghĩa']],
+ ['妈',['Gợi nghĩa','Gợi âm']]
+]){
+ const html=run('characterStructureHTML('+JSON.stringify(h)+')');
+ const labels=Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1]);
+ assert.deepEqual(labels,expected,h);
+}
+for(const card of cards){
+ const html=run('renderLesson('+JSON.stringify(card)+')');
+ for(const [,label] of html.matchAll(/class="part-role">([^<]+)/g)){
+  assert(['Gợi nghĩa','Gợi âm','Gợi nghĩa & âm','Hình thể hiện nay','Hình chữ','Mô phỏng hình dáng','Dấu chỉ ý','Chữ được mượn','Liên hệ nghĩa'].includes(label),card.h+': '+label);
+ }
+}
+assert.equal(run("componentRole('的','白').label"),'Gợi nghĩa');
+console.log('Character structures passed for every card, repeated characters, IDS and etymology availability.');
+
+for(const [h,labels] of [['你',['Gợi nghĩa','Gợi âm']],['什',['Gợi nghĩa','Gợi nghĩa & âm']],['是',['Gợi nghĩa','Gợi nghĩa']]]){
+ const html=run('characterStructureHTML('+JSON.stringify(h)+')');
+ assert.deepEqual(Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1]),labels);
+ assert.equal((html.match(/class="liushu-badge /g)||[]).length,1);
+ assert(!html.includes('nguồn gốc'));
+}
+
+
+for(const [h,entry] of run('Object.entries(notionHanzi)')){
+ const html=run('characterStructureHTML('+JSON.stringify(h)+')');
+ for(const [,label] of html.matchAll(/class="part-role">([^<]+)/g))assert(!run('Object.keys(liushuKinds)').includes(label),h);
+}
+assert(run("characterStructureHTML('你')").includes('data-component-sound="尔"'));
+assert(run("characterStructureHTML('什')").includes('data-component-sound="十"'));
+assert(!run("characterStructureHTML('休')").includes('data-component-sound'));
+assert(run("characterStructureHTML('休')").includes('tựa vào'));
+assert(run("characterStructureHTML('上')").includes('phía trên'));
+assert.equal((run("characterStructureHTML('水')").match(/class="structure-part /g)||[]).length,1);
+run("var playedComponent=null;speakCards=(cards,button)=>playedComponent={cards,button};var soundButton={dataset:{componentSound:'尔',componentPinyin:'ěr'}};$('#detail').querySelectorAll=()=>[soundButton];bindComponentSounds();soundButton.onclick()");
+assert.equal(run('playedComponent.cards[0].h'),'尔');
+assert.equal(run('playedComponent.cards[0].p'),'ěr');
+
+for(const h of ['您','他','住','话','机','租','现']){
+ const html=run('characterStructureHTML('+JSON.stringify(h)+')');
+ const roles=Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1]);
+ assert(roles.includes('Gợi nghĩa'),h);
+ assert(roles.includes('Gợi âm'),h);
+ assert(!roles.includes('Hình thể hiện nay'),h);
+ assert(html.includes('data-component-sound='),h);
+}
+assert(run("characterStructureHTML('您')").includes('data-component-sound="你"'));
+assert(run("characterStructureHTML('您好')").includes('undefined')===false);
+
+const layout=run("characterStructureHTML('你')");
+assert(layout.indexOf('Thành phần')<layout.indexOf('liushu-badge'));
+const wordLayout=run("wordCharacterStructuresHTML('谢谢')");
+assert.equal((wordLayout.match(/class="word-character"/g)||[]).length,1);
+assert(!wordLayout.includes('<details class="word-origins">'));
+
+// A source's whole-character class must agree with the displayed roles,
+// including characters nested in words and alternate traditional identities.
+for(const h of run('Object.keys(notionHanzi)')){
+ const type=run('characterLiushu('+JSON.stringify(h)+')');
+ const html=run('characterStructureHTML('+JSON.stringify(h)+')');
+ if(['Hội ý','Tượng hình','Chỉ sự','Giả tá','Chuyển chú'].includes(type))
+  assert(!html.includes('data-component-sound='),h+' must not inherit phonetics from a competing account');
+}
+for(const [h,source,wrong] of [['家','豭','豕'],['雪','彗','彐'],['觉','學','⺍'],['蛋','延','疋'],['医','殹','匸'],['可','丂','口'],['到','刀','刂']]){
+ const html=run('characterStructureHTML('+JSON.stringify(h)+')');
+ assert(html.includes('data-component-sound="'+source+'"'),h+' should play the identified phonetic');
+ assert(!html.includes('data-component-sound="'+wrong+'"'),h+' should not play an unrelated modern remnant');
+}
+for(const h of ['有','穿','些','没','卖','商'])assert(!run('characterStructureHTML('+JSON.stringify(h)+')').includes('data-component-sound='),h);
+assert(run("characterStructureHTML('有')").includes('thịt'));
+assert.equal(run("characterLiushu('面',{h:'面包',traditional:'麵包'})"),'Hình thanh');
+assert.equal(run("characterLiushu('面',{h:'前面',traditional:'前面'})"),'Tượng hình');
+assert(run("characterStructureHTML('面',{h:'面包',traditional:'麵包'})").includes('Cấu tạo của 麵'));
+assert(!run("characterStructureHTML('面',{h:'前面',traditional:'前面'})").includes('data-component-sound='));
+assert.equal(run("characterLiushu('几',{h:'几',traditional:'幾'})"),'Hội ý');
+assert.equal(run("characterLiushu('几',{h:'几',traditional:'几'})"),'Tượng hình');
+assert(run("characterStructureHTML('里',{h:'那里',traditional:'那裡'})").includes('data-component-sound="里"'));
+assert(!run("characterStructureHTML('里',{h:'里',traditional:'里'})").includes('data-component-sound='));
+assert(run("characterStructureHTML('只',{h:'只',traditional:'隻'})").includes('隹'));
+assert(!run("characterStructureHTML('只',{h:'只',traditional:'隻'})").includes('<b lang="zh-CN">八</b>'));
+assert(run("wordCharacterStructuresHTML('面包',hskCards.find(c=>c.h==='面包'))").includes('Cấu tạo của 麵'));
+assert(run("renderLesson(hskCards.find(c=>c.h==='面'))").includes('Cấu tạo của 麵'));
+// The phonetic sound, not the shape displayed in the box, reaches speech.
+run("soundButton={dataset:{componentSound:'豭',componentPinyin:'jiā'}};$('#detail').querySelectorAll=()=>[soundButton];bindComponentSounds();soundButton.onclick()");
+assert.equal(run('playedComponent.cards[0].h'),'豭');
+assert.equal(run('playedComponent.cards[0].p'),'jiā');
+assert.equal(run("standaloneSpeech['句'].gōu"),'勾');
+console.log('Etymology audit: class/role consistency, historical sound targets and context-specific forms passed.');
+
+for(const lesson of run('hskLessons')){
+ const radicals=run('poolFor("radicals",lessonContext('+lesson.id+'))');
+ assert.equal(radicals.length,new Set(radicals.map(card=>card.h)).size);
+ for(const card of radicals){
+  assert(card.p && card.m);
+  assert.equal(run('cardFor('+JSON.stringify(card.senseId||card.h)+').h'),card.h);
+ }
+}
+assert(run("hskLessons[0].radicalExamples.get('豕').has('家')"));
+
+assert(run("componentMapFor('那').radicals.has('邑') && !componentMapFor('那').radicals.has('阜')"));
+assert(run("componentMapFor('院').radicals.has('阜') && !componentMapFor('院').radicals.has('邑')"));
+assert(run("componentMapFor('脑').radicals.has('肉') && !componentMapFor('脑').radicals.has('月')"));
+assert(run("componentMapFor('期').radicals.has('月')"));
+assert(run("nestedComponentsHTML('谢').includes('身 + 寸')"));
+
+for(const card of cards){
+ for(const glyph of new Set(card.h)){
+  const args=JSON.stringify(glyph)+','+JSON.stringify(card);
+  if(!run('characterLiushu('+args+')')?.includes('Hội ý'))continue;
+  const html=run('characterStructureHTML('+args+')');
+  assert(html.includes('structure-note'),glyph+' needs an explanation');
+  assert(!/cùng góp ý tạo nghĩa|Các yếu tố cùng góp ý/.test(html),glyph+' needs a specific semantic relationship');
+ }
+}
+
+for(const [h,word,phrase] of [['家','大家','mọi người'],['子','桌子','đọc nhẹ là zi'],['儿','哪儿','âm đuôi -r'],['生','医生','bác sĩ']]){
+ const card=run('hskCards.find(c=>c.h==='+JSON.stringify(h)+' && c.exampleWord==='+JSON.stringify(word)+')');
+ const value=JSON.stringify(card),glyph=JSON.stringify(h);
+ for(const html of [run('characterStructureHTML('+glyph+','+value+')'),run('wordCharacterStructuresHTML('+JSON.stringify(word)+',{lesson:'+card.lesson+',h:'+JSON.stringify(word)+'})'),run('assemblyResultHTML({h:'+glyph+',parts:['+glyph+'],layout:"horizontal"},'+value+')')])assert(html.includes(phrase),word);
+}
+assert(run("characterStructureHTML('家',hskCards.find(c=>c.h==='家' && c.category==='measure'))").includes('一家商店'));
+assert(!run("characterStructureHTML('家',hskCards.find(c=>c.h==='家' && c.m==='gia đình'))").includes('一家商店'));
+
+for(const [word,focus] of [['面包','ổ bánh'],['面条儿','sợi dài']]){
+ const c=run('hskCards.find(c=>c.h==="面" && c.exampleWord==='+JSON.stringify(word)+')');
+ const value=JSON.stringify(c);
+ for(const html of [run("characterStructureHTML('面',"+value+")"),run('wordCharacterStructuresHTML('+JSON.stringify(word)+',hskCards.find(c=>c.h==='+JSON.stringify(word)+'))'),run("assemblyResultHTML({h:'面',parts:['面'],layout:'horizontal'},"+value+")")]){
+  assert(html.includes('麥') && html.includes(focus),word);
+ }
+}
+
+for(const [word,phrase] of [['对不起','giẫm'],['没关系','yên tâm'],['不客气','cảm ơn'],['没事','cú ngã']]){
+ const value=JSON.stringify(word);
+ assert(run('wordCharacterStructuresHTML('+value+',hskCards.find(c=>c.h==='+value+'))').includes(phrase),word);
+}
+
+for(const [word,phrase] of [['电脑','phép tính'],['电话','giọng người ở xa'],['打电话','bấm số'],['电影院','màn chiếu'],['电视','ti vi']]){
+ const c=run('hskCards.find(c=>c.h==="电" && c.exampleWord==='+JSON.stringify(word)+')');
+ const value=JSON.stringify(c);
+ assert(run('characterStructureHTML("电",'+value+')').includes(phrase),word);
+ assert(run('wordCharacterStructuresHTML('+JSON.stringify(word)+',hskCards.find(c=>c.h==='+JSON.stringify(word)+'))').includes(phrase),word);
+ assert(run('assemblyResultHTML({h:"电",parts:["电"],layout:"horizontal"},'+value+')').includes(phrase),word);
+}
+
+for(const [glyph,word,phrase] of [['兴','高兴','xìng, thanh bốn'],['兴','大兴机场','xīng thanh một'],['觉','睡觉','shuìjiào'],['觉','觉得','juéde']]){
+ const value=JSON.stringify(word), h=JSON.stringify(glyph);
+ const c=run('hskCards.find(c=>c.h==='+h+' && c.exampleWord==='+value+')');
+ assert(run('characterStructureHTML('+h+','+JSON.stringify(c)+')').includes(phrase),word);
+ assert(run('wordCharacterStructuresHTML('+value+',hskCards.find(c=>c.h==='+value+'))').includes(phrase),word);
+ assert(run('assemblyResultHTML({h:'+h+',parts:['+h+'],layout:"horizontal"},'+JSON.stringify(c)+')').includes(phrase),word);
+}
+
+for(const [glyph,word,phrase] of [['员','售货员','chọn và mua'],['员','服务员','nhận món'],['服','衣服','tiếng fu nhẹ'],['服','服务员','thanh hai']]){
+ const value=JSON.stringify(word), h=JSON.stringify(glyph);
+ const c=run('hskCards.find(c=>c.h==='+h+' && c.exampleWord==='+value+')');
+ assert(run('characterStructureHTML('+h+','+JSON.stringify(c)+')').includes(phrase),word);
+ assert(run('wordCharacterStructuresHTML('+value+',hskCards.find(c=>c.h==='+value+'))').includes(phrase),word);
+ assert(run('assemblyResultHTML({h:'+h+',parts:['+h+'],layout:"horizontal"},'+JSON.stringify(c)+')').includes(phrase),word);
+}
+
+for(const [word,phrase] of [['医生','bác sĩ'],['医院','bệnh viện']]){
+ const value=JSON.stringify(word), row=run('hskCards.find(c=>c.h==="医" && c.exampleWord==='+value+')');
+ assert(run('characterStructureHTML("医",'+JSON.stringify(row)+')').includes(phrase),word);
+ assert(run('wordCharacterStructuresHTML('+value+',hskCards.find(c=>c.h==='+value+'))').includes(phrase),word);
+ assert(run('assemblyResultHTML({h:"医",parts:["医"],layout:"horizontal"},'+JSON.stringify(row)+')').includes(phrase),word);
+}
+assert.equal(run("hskCards.find(c=>c.h==='杯' && c.exampleWord==='杯子').category"),'noun');
+assert(run("hskCards.some(c=>c.h==='杯' && !c.wordComponent && c.category==='measure')"));
+
+const uncovered = run(`[...new Set(allData.filter(card => !card.radical).flatMap(card => [...card.h]))]
+ .filter(h => !learnerReadingNotes[h]?.trim())`);
+assert.equal(uncovered.length, 0, 'Missing learner explanations for ' + uncovered.join(', '));

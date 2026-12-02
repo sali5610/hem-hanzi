@@ -1,0 +1,317 @@
+const assert=require('node:assert/strict');
+const {makeApp}=require('./game-harness.cjs');
+for(const type of ['review','mix']){
+ let app=makeApp();
+ let run=app.run;
+ run("startContext({type:"+JSON.stringify(type)+",ids:[1],reviewIds:['好'],origin:'#review'},'characters')");
+ let pages=0;
+ while(run("currentView==='play'")){
+  while(run('matched<total()')){
+   run("{const i=tiles.findIndex(t=>!t.done);const j=tiles.findIndex((t,j)=>j!==i&&!t.done&&matchingTiles(t,tiles[i]));pick(i);pick(j)}");
+   app.flush();run("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
+  }
+  assert.equal(run("$('#complete').open"),false);
+  assert.equal(run("$('#round-actions').hidden"),false);
+  if(pages===0){
+   const hash=run('location.hash');
+   app=makeApp(app.storage,hash);
+   run=app.run;
+   assert.equal(run("$('#complete').open"),false);
+   assert.equal(run("$('#round-actions').hidden"),false);
+  }
+  run("var celebrationCount=0;gameTone=kind=>{if(kind==='finish')celebrationCount++}");
+  assert.equal(run('celebrationCount'),0);
+  run("$('#show-results').onclick()");
+  assert.equal(run('celebrationCount'),1);
+  run("$('#show-results').onclick()");
+  assert.equal(run('celebrationCount'),1);
+  assert.equal(run("$('#complete').open"),true);
+  run("$('#nextstage').onclick()");
+  assert.equal(run("$('#complete').open"),false);
+  if(++pages>20)throw Error('Review did not finish');
+ }
+ assert.equal(run('currentView'),'review');
+}
+console.log('Round results wait for an explicit click in review, mix and restored turns.');
+
+function openActivity(run,activity){
+ run("navigationData.coverage[1]={};");
+ run(`for(const def of ACTIVITY_DEFS){if(def.key===${JSON.stringify(activity)})break;navigationData.coverage[1][def.key]=targetsFor(1,def.key)}`);
+ run(`{const s=makeSession(lessonContext(1));navigationData.sessions[s.id]=s;for(let i=0;i<s.activities.length&&s.activities[i].key!==${JSON.stringify(activity)};i++){for(let p=0;p<activityPages(s.activities[i],s);p++)s.boards[i+':'+p]={complete:true}}}`);
+ run(`startLesson(1,${JSON.stringify(activity)})`);
+}
+for(const activity of ['assembly','words']){
+ let app=makeApp();
+ let run=app.run;
+ openActivity(run,activity);
+ assert.equal(run("$('#board').hidden"),false);
+ assert.equal(run("$('#round-actions').hidden"),true);
+ if(activity==='assembly'){
+  run('checkAssembly()');
+ }else{
+  run('pick(0)');
+ }
+ assert.equal(run("$('#continue-round').hidden"),true);
+ run("if(mode!==4){selected=[];render()}");
+ while(run('matched<total()')){
+  run(`if(mode===4){
+   const used=new Set();
+   assemblySlots=assemblyWords[assemblyIndex].parts.map(h=>{
+    const piece=assemblyPieces.find(p=>p.h===h&&!used.has(p.id));
+    used.add(piece.id);
+    return piece.id;
+   });
+   checkAssembly();continueAssembly();
+  }else if(mode===3){
+   for(const h of activeWords[wordIndex].h)pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)));
+  }else{
+   const i=tiles.findIndex(t=>!t.done);
+   const j=tiles.findIndex((t,j)=>j!==i&&!t.done&&matchingTiles(t,tiles[i]));
+   pick(i);pick(j);
+  }`);
+  app.flush();run("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
+ }
+ for(let restored=0;restored<2;restored++){
+  assert.equal(run("$('#board').hidden && $('#prompt').hidden"),true);
+  assert.equal(run("$('#round-actions').hidden || $('#continue-round').hidden || $('#complete').open"),false);
+  assert.equal(run("$('#continue-round').textContent"),run("$('#nextstage').textContent"));
+  if(!restored){
+   app=makeApp(app.storage,run('location.hash'));
+   run=app.run;
+  }
+ }
+ const previous=run('boardKey()');
+ run("$('#continue-round').click()");
+ if(run('currentView')!=='play')continue;
+ assert.notEqual(run('boardKey()'),previous);
+ assert.equal(run("$('#board').hidden || $('#prompt').hidden"),false);
+ assert.equal(run("$('#round-actions').hidden"),true);
+}
+console.log('Games 2 and 3 clear completed boards on play and reload, then advance directly from the table.');
+
+{
+ const app=makeApp();
+ const {run}=app;
+ run(`startLesson(1,'radicals');
+ progress.autoDetail=true;
+ displayCard=()=>{throw Error('Cannot render card')};
+ console={error(){}};
+ $('#sound').checked=true;
+ window.speechSynthesis={speaking:true, cancel(){throw Error('Cannot cancel speech')}};
+ `);
+ while(run('matched<total()')){
+  run(`{
+   const i=tiles.findIndex(t=>!t.done);
+   const j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+   pick(i);pick(j);
+  }`);
+  app.flush();run("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
+  assert.equal(run("queuedTransition===null && !$('#detail').open"),true);
+  if(run('matched<total()'))assert.equal(run('locked'),false);
+ }
+ assert.equal(run("$('#round-actions').hidden"),false);
+}
+
+{
+ const {run}=makeApp();
+ run('lessonComplete=()=>true');
+ for(const lesson of [3,6,9,12,15]){
+  run(`{
+   const action=nextSessionAction({context:{type:'lesson',lesson:${lesson},origin:'#learn'}});
+   if(!action.challenge)throw Error('Missing challenge');
+   action.open();
+  }`);
+  assert.equal(run('playSession.context.type'),'challenge');
+  assert.equal(run('playSession.context.ids.join(",")'),[lesson-2,lesson-1,lesson].join(','));
+  assert.equal(run('nextSessionAction(playSession).label'),lesson===15?'Về Phố HSK1':'Học bài '+(lesson+1)+' →');
+ }
+ assert.equal(run("nextSessionAction({context:{type:'lesson',lesson:2}}).label"),'Học bài 3 →');
+}
+
+{
+ const {run}=makeApp();
+ const sizes=expr=>Array.from(run(expr));
+ assert.deepEqual(sizes("spreadRounds(Array.from({length:13}),10).map(b=>b.length)"),[7,6]);
+ assert.deepEqual(sizes("spreadRounds(Array.from({length:14}),12,2).map(b=>b.length)"),[8,6]);
+ assert.deepEqual(sizes("recognitionBoards(Array.from('一二三四五六七八九十百千万',h=>({h})),12,false,true).map(b=>b.length)"),[7,6]);
+ assert.deepEqual(sizes("recognitionBoards([{h:'行'},{h:'行'}],12,false,true).map(b=>b.length)"),[1,1]);
+ assert.deepEqual(sizes("recognitionBoards(Array.from('一二三四五六七八九',h=>({h})),8).map(b=>b.length)"),[8,1]);
+}
+
+{
+ const app=makeApp();
+ openActivity(app.run,'words');
+ app.run(`
+ const targets=playSession.activities[playSession.index].pool;
+ roundHits=targets;
+ matched=total();
+ pendingFinish=round;
+ go('#learn');`);
+ assert.equal(app.run("activityComplete(1,'words')"),true);
+ const restored=makeApp(app.storage);
+ assert.equal(restored.run("activityComplete(1,'words')"),true);
+}
+
+{
+ const app=makeApp();
+ const {run}=app;
+ run("startLesson(1,'radicals'); progress.autoDetail=true");
+ const boardRoute=run('location.hash');
+ while(run('matched<total()')){
+  run(`{
+   const i=tiles.findIndex(t=>!t.done);
+   const j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+   pick(i);pick(j);
+  }`);
+  app.flush();
+  assert.equal(run("$('#detail').open"),true);
+  assert.equal(run('location.hash'),boardRoute);
+  run("$('#continue').click()");
+  assert.equal(run("$('#detail').open"),false);
+  assert.equal(run('location.hash'),boardRoute);
+ }
+ assert.equal(run("$('#round-actions').hidden"),false);
+}
+
+{
+ const {run}=makeApp();
+ run("startLesson(9,'radicals'); go('#learn')");
+ assert.match(run("$('#learnpage').innerHTML"),/shop-lit/);
+ run("startContext({type:'challenge',ids:[1,2,3],origin:'#learn',returnToStreet:true})");
+ assert.equal(run('nextSessionAction(playSession).label'),'Về Phố HSK1');
+ run('nextSessionAction(playSession).open()');
+ assert.doesNotMatch(run("$('#learnpage').innerHTML"),/shop-lit/);
+ assert.match(run("$('#learnpage').innerHTML"),/href="#play\/lesson-9">Tiếp tục/);
+}
+
+{
+ const {run}=makeApp();
+ assert.doesNotMatch(run('streetGate([1,2,3])'),/gate-lit/);
+ run('lessonComplete=()=>true');
+ assert.match(run('streetGate([1,2,3])'),/street-gate gate-lit/);
+ run("navigationData.streetStamps={'1-2-3':true}");
+ assert.doesNotMatch(run('streetGate([1,2,3])'),/gate-lit/);
+ run("startContext({type:'challenge',ids:[1,2,3],origin:'#learn',returnToStreet:true})");
+ assert.match(run('streetGate([1,2,3])'),/street-gate gate-lit/);
+}
+
+{
+ const {run}=makeApp();
+ run(`studiedCards=()=>new Set(['你好']);
+ studiedLesson=()=>false;
+ needsReview=()=>[cardFor('你好')];
+ go('#review');`);
+ assert.match(run("$('#reviewpage').innerHTML"),/Bắt đầu lượt ôn · 1 từ/);
+ run("$('#startneeded').click()");
+ assert.equal(run('currentView'),'play');
+ assert.deepEqual(Array.from(run('playSession.context.reviewIds')),['你好']);
+ assert.equal(run("activeActivity().key==='radicals' && total()>0 && total()<=12"),true);
+ assert.equal(run("makeSession({type:'review',ids:[],reviewIds:[]})"),null);
+}
+
+{
+ const {run}=makeApp();
+ for(const lesson of [1,2,3,5,6,7,8,10,11,12,13,14,15]){
+  const result=run(`(()=>{
+   const pool=poolFor('words',lessonContext(${lesson}));
+   return pool.every((card,index)=>wordPrerequisites(card).every(part=>
+    pool.findIndex(candidate=>cardId(candidate)===cardId(part))<index
+    &&pool.some(candidate=>cardId(candidate)===cardId(part))));
+  })()`);
+  assert.equal(result,true,'prerequisite order in lesson '+lesson);
+ }
+ const words=Array.from(run("poolFor('words',lessonContext(2)).map(d=>d.h)"));
+ assert.equal(words[words.indexOf('没关系')-1],'关系');
+ assert.equal(run("targetsFor(2,'words').includes('关系')"),false);
+ assert.equal(run("poolFor('words',lessonContext(2)).some(d=>d.h==='不起')"),false);
+}
+
+{
+ let app=makeApp();
+ let {run}=app;
+ run(`{
+  const cards=uniqueCards([...lessonRadicalCards.values()]).slice(0,120);
+  const now=Date.now();
+  cards.forEach((card,index)=>{
+   book[cardId(card)]={...card,seen:1,tier:0,memoryVersion:1,upgradeTimes:[],
+    lastQualifiedAt:now-3*86400000,nextReviewAt:now-2*86400000+index};
+  });
+  studiedCards=()=>new Set(cards.map(coverageKey));
+  persist();
+  const legacy=makeSession({type:'review',ids:[1],reviewIds:cards.map(cardId),origin:'#review'});
+  legacy.id='review';
+  navigationData.sessions.review=legacy;
+  navPersist();
+  go('#play/review');
+ }`);
+ assert.equal(run('currentView'),'review');
+ assert.match(run("$('#reviewpage').innerHTML"),/120 từ đến hạn/);
+ run("$('#startneeded').click()");
+ const ids=Array.from(run("playSession.context.reviewIds"));
+ assert.equal(ids.length,12);
+ const turn=run("playSession.id");
+ const match=()=>{run("{const i=tiles.findIndex(t=>!t.done);const j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(t,tiles[i]));pick(i);pick(j)}");app.flush()};
+ match();
+ app=makeApp(app.storage,run('location.hash'));run=app.run;
+ assert.equal(run("$('#detail').open"),true);
+ run("$('#grade-no').click()");
+ const forgotten=run("Object.keys(playSession.recall.answers)[0]");
+ const tomorrow=run("book[playSession.context.reviewIds.find(id=>playSession.recall.answers[id])].nextReviewAt");
+ run("Date.now=()=>"+(tomorrow+1000)+";go('#review');startDueTurn()");
+ assert.equal(run("playSession.id"),turn);
+ assert.deepEqual(Array.from(run("playSession.context.reviewIds")),ids);
+ while(run("matched<total()")){match();run("$('#grade-yes').click()")}
+ run("$('#continue-round').click()");
+ while(run("matched<total()")){match();run("$('#grade-yes').click()")}
+ assert.equal(run('book['+JSON.stringify(forgotten)+'].nextReviewAt'),tomorrow);
+ assert.match(run("$('#due-summary').textContent"),/Đã nhớ 11 · Chưa nhớ 1/);
+
+}
+
+{
+ let app=makeApp();
+ let {run}=app;
+ const enableLessons=()=>run('studiedLesson=()=>true');
+ const selectAll=()=>run("startContext({type:'mix',ids:hskLessons.map(l=>l.id).reverse()})");
+ const finishBoard=()=>{
+  while(run('matched<total()')){
+   run(`{
+    const i=tiles.findIndex(t=>!t.done);
+    const j=tiles.findIndex((t,n)=>n!==i&&matchingTiles(t,tiles[i]));
+    pick(i);pick(j);
+   }`);
+   app.flush();run("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
+  }
+ };
+ assert.equal(run('makeSession({type:"mix",ids:[]})'),null);
+ enableLessons();
+ selectAll();
+ assert.equal(run('mode'),0);
+ assert.equal(run("$('#matchtype').hidden"),true);
+ assert.equal(run(`(()=>{
+  const activity=activeActivity(), boards=activityBoards(activity);
+  return activity.key==='radicals' && boards.every(b=>b.length<=12)
+   && boards.flat().length===activity.pool.length;
+ })()`),true);
+
+ finishBoard();
+ assert.equal(run("$('#continue-round').textContent"),'Ôn lượt nữa');
+
+ run("$('#leaveplay').click()");
+ const origin=run('location.hash');
+ assert.match(origin,/#review\?mix=1,2,3/);
+ app=makeApp(app.storage,origin);
+ run=app.run;
+ enableLessons();
+ selectAll();
+ assert.equal(run('playSession.page'),1);
+ assert.equal(run('matched'),0);
+ assert.match(run("$('#lesson').textContent"),/Bàn 2\//);
+ run("pick(0);$('#leaveplay').click()");
+ app=makeApp(app.storage,origin);
+ run=app.run;
+ enableLessons();
+ selectAll();
+ assert.equal(run('playSession.page'),1);
+ assert.equal(run('selected[0]'),0);
+}

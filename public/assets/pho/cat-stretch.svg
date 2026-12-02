@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 58"><defs><filter id="wash" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".13 .21" numOctaves="3" seed="5" result="pigment"/>
+ <feDisplacementMap in="SourceGraphic" in2="pigment" scale=".85" xChannelSelector="R" yChannelSelector="G" result="edge"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9" result="grain"/>
+ <feColorMatrix in="grain" type="matrix" values="0 0 0 0 .30  0 0 0 0 .21  0 0 0 0 .14  .12 0 0 0 0" result="ink"/>
+ <feComposite in="ink" in2="edge" operator="atop"/>
+ </filter></defs><g filter="url(#wash)"><ellipse cx="40" cy="52" rx="27" ry="3" fill="#694832" opacity=".19"/><g stroke="#614a3b" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 28Q14 23 16 8Q17 3 13 4Q6 7 10 24L17 35" fill="#a09a8d"/><path fill="#aba69a" d="M17 28Q21 17 33 22Q43 34 54 36L62 35 67 42 73 46Q81 48 72 50L54 46Q48 45 42 40L30 34 25 49 18 51Q13 49 19 46L19 34 14 43 8 45Q4 43 10 39Z"/><path fill="#c1bbae" d="M53 38L54 27 61 33 69 32 74 29 73 40Q69 47 59 45Z"/><path d="m60 38 3 2m5-2 3-1m-49-12 5 5m1-7 5 6" fill="none"/></g></g></svg>

@@ -1,0 +1,1090 @@
+/* Navigation, activity coverage and durable play sessions. No server is required. */
+const ACTIVITY_DEFS=[
+ {key:'radicals',name:'Nhận mặt bộ thủ',group:0,stage:0,desc:'Nhớ hình dáng các bộ xuất hiện trong bài'},
+ {key:'assembly',name:'Ráp thành chữ',group:1,stage:1,desc:'Đặt các thành phần vào đúng vị trí'},
+ {key:'characters',name:'Nhớ chữ đơn',group:1,stage:1,desc:'Lật thẻ và ghép chữ đơn với hình'},
+ {key:'words',name:'Ghép thành từ',group:2,stage:2,desc:'Ghép chữ thành từ và cụm giao tiếp'}
+];
+const REVIEW_BOARD_LIMIT=12;
+const NAV_KEY='hanzi-match-navigation-v1';
+let navigationData={version:1,coverage:{},sessions:{},lastSession:null,unlocked:1},playSession=null,hydrating=false,currentView='',cardHistory=false,cardClosing=false;
+try{const saved=JSON.parse(gameStorage.getItem(NAV_KEY)||'null');if(saved?.version===1)navigationData=saved;else {for(let i=1;i<=3;i++)if(i===1||lessonState.done[i-1]&&[0,1,2].every(k=>lessonState.done[i-1][k]))navigationData.unlocked=i;}}catch{}
+navigationData.coverage||={};navigationData.sessions||={};navigationData.unlocked=Math.max(1,Math.min(hskLessons.length,navigationData.unlocked||1));
+function navPersist(){try{gameStorage.setItem(NAV_KEY,JSON.stringify(navigationData));$('#appnotice').textContent=''}catch{$('#appnotice').textContent='Chưa lưu được tiến độ trên thiết bị. Đừng đóng trang lúc đang chơi.'}}
+// Build the component and assembly boards from the same target characters.
+function characterPath(cards){
+ const tasks=[],pieces=[],visited=new Set();
+ function visit(card){
+  if(!card||visited.has(card.h))return;
+  visited.add(card.h);
+  const h=card.h;
+  const whole=lessonRadicalCards.get(radicalByForm.get(h));
+  if(whole){pieces.push(whole);return}
+  const map=componentMapFor(h);
+  for(const radical of map.radicals)pieces.push(lessonRadicalCards.get(radical));
+  const tree=parseCharacterStructure(characterStructures[h]?.decomposition||'');
+  const parts=[],slotLabels=[];
+  function collect(node,position){
+   if(node?.children){
+    node.children.forEach((child,i)=>collect(child,[...position,idsLayouts[node.layout][i]]));
+   }else{
+    parts.push(node?.glyph);
+    slotLabels.push(position.join(' · '));
+   }
+  }
+  if(tree?.children)collect(tree,[]);
+  const usable=glyph=>glyph && /^\p{Script=Han}$/u.test(glyph) && glyph!==h &&
+   radicalInfo[radicalByForm.get(glyph)]?.[1]!==1;
+  let task=hskAssembly[h]||assemblyData.find(t=>t.h===h);
+  if(parts.length>=2 && parts.every(usable)){
+   task={...task,parts,slotLabels,slotTree:tree,layout:'structured'};
+  }
+  if(!task?.parts || task.parts.length<2 || !task.parts.every(usable))return;
+  for(const glyph of task.parts){
+   const radical=map.branches.get(h)?.find(p=>p.glyph===glyph)?.radical||radicalByForm.get(glyph);
+   if(radical)pieces.push(lessonRadicalCards.get(radical));
+  }
+  tasks.push({...card,...task,h});
+ }
+ cards.forEach(visit);
+ return {tasks,pieces:uniqueCards(pieces.filter(Boolean))};
+}
+const pathsByLesson=new Map();
+function lessonPath(ids){
+ const key=ids.join(',');
+ if(!pathsByLesson.has(key))pathsByLesson.set(key,characterPath(lessonCharacters(ids)));
+ return pathsByLesson.get(key);
+}
+function poolFor(kind,ctx){
+ const ids=ctx.ids,lessons=hskLessons.filter(l=>ids.includes(l.id));let pool=[];
+ if(kind==='characters')pool=lessonCharacters(ids);
+ if(kind==='radicals')pool=uniqueCards([...lessons.flatMap(l=>l.radicals.map(h=>lessonRadicalCard(h,l)).filter(Boolean)),...lessonPath(ids).pieces]);
+ if(kind==='words')pool=wordsWithPrerequisites(hskCards.filter(d=>ids.includes(d.lesson)&&d.kind==='word'&&!d.support));
+ if(kind==='assembly')pool=lessonPath(ids).tasks;
+ if(kind==='pairs'){const used=new Set();for(const l of lessons)for(const pair of l.pairs){if(pair.some(h=>used.has(h)))continue;for(const h of pair){used.add(h);const card=hskCards.find(d=>d.h===h&&d.lesson===l.id)||cardFor(h);pool.push({...card,lesson:l.id,support:card.lesson!==l.id||card.support})}}}
+ if(ctx.type==='review'){
+  if(kind==='assembly'){
+   return characterPath((ctx.reviewIds||needsReview().map(cardId)).map(reviewCardFor).filter(Boolean)).tasks;
+  }
+  const legacy=kind==='radicals'?roots:kind==='characters'?familyData:kind==='words'?words:kind==='assembly'?assemblyData:familyData;
+  pool=uniqueCards([...pool,...legacy]);const needed=new Set(ctx.reviewIds||needsReview().map(cardId));
+  pool=kind==='pairs'?reviewFamilyPool(pool,needed):pool.filter(d=>needed.has(cardId(d)));
+ }
+ if(['review','challenge'].includes(ctx.type)&&kind!=='pairs'&&kind!=='words')pool.sort((a,b)=>(book[cardId(b)]?.wrong||0)-(book[cardId(a)]?.wrong||0));
+ return pool;
+}
+function lessonContext(n){return {type:'lesson',lesson:n,ids:[n],origin:'#lesson/'+n}}
+// Keep historical coverage keys for existing cards. Same-lesson homographs track each sense.
+function coverageKey(card){return card.coverageId || card.h}
+function targetsFor(n,k){return poolFor(k,lessonContext(n)).filter(card=>k!=='words'||!card.prerequisiteOnly).map(coverageKey)}
+function activityComplete(n,k){const target=targetsFor(n,k),covered=navigationData.coverage[n]?.[k]||[];return target.length===0||target.every(h=>covered.includes(h))}
+lessonComplete=function(n){return ACTIVITY_DEFS.every(a=>activityComplete(n,a.key))};
+unlockedLesson = n => hskLessons.some(lesson => lesson.id === n);
+function studiedLesson(n) {
+ const covered = Object.values(navigationData.coverage[n] || {}).some(items => items.length > 0);
+ return covered || Object.values(lessonState.done[n] || {}).some(Boolean);
+}
+function studiedCards() {
+ return new Set(hskLessons.filter(l=>studiedLesson(l.id)).flatMap(l=>ACTIVITY_DEFS.flatMap(a=>targetsFor(l.id,a.key))));
+}
+function lessonCount(n){return ACTIVITY_DEFS.filter(a=>targetsFor(n,a.key).length&&activityComplete(n,a.key)).length}
+function lessonActivityCount(n){return ACTIVITY_DEFS.filter(a=>targetsFor(n,a.key).length).length}
+function lessonGroupComplete(n,g){return ACTIVITY_DEFS.filter(a=>a.group===g).every(a=>activityComplete(n,a.key))}
+function sessionTitle(s){return s.context.type==='lesson'?'Bài '+s.context.lesson+' · '+hskLessons[s.context.lesson-1].name:s.context.type==='review'?'Ôn chữ cần luyện':s.context.type==='challenge'?'Tổng ôn bài '+s.context.ids[0]+'–'+s.context.ids.at(-1):'Trộn bài '+s.context.ids.join(', ')}
+function activeActivity(){return playSession?.activities[playSession.index]}
+function boardKey(s=playSession){return s.index+':'+s.page}
+function getSession(id){return navigationData.sessions[id]}
+function sessionLink(s){return '#play/'+encodeURIComponent(s.id)}
+function completionText(n){return lessonCount(n)+' / '+lessonActivityCount(n)+' hoạt động'}
+function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function streetGate(ids){
+ const key=ids.join('-'), ready=ids.every(lessonComplete);
+ const session=getSession('challenge-'+key+'-all');
+ const stamped=navigationData.streetStamps?.[key] || session?.finished;
+ const lit=ready && (!stamped || (session && !session.finished && navigationData.lastSession===session.id));
+ return `<button class="street-gate${lit?' gate-lit':''}" data-challenge="${ids.join(',')}" ${ready?'':'disabled'} aria-label="Tổng ôn bài ${ids[0]}–${ids.at(-1)} · ${stamped?'Đã vượt qua':ready?'Đã mở':'Hoàn thành ba bài để mở'}"><img class="gate-art" src="assets/pho/gate.webp" alt=""><span class="gate-plaque"><strong>Tổng ôn</strong><small>Bài ${ids[0]}–${ids.at(-1)}</small></span>${stamped?'<b class="red-seal">Đã qua</b>':ready?'':'<i class="gate-lock" aria-hidden="true"></i>'}</button>`;
+}
+function yardProp(id,viewBox,kind,art){
+ const baseline=kind==='chess'?72:Number(viewBox.split(' ')[1])+Number(viewBox.split(' ')[3])-2;
+ return `<svg class="street-prop ${kind}" viewBox="${viewBox}" aria-hidden="true"><defs><g id="yard-art-${id}">${art}</g><filter id="yard-ink-${id}" x="-30%" y="-50%" width="170%" height="220%"><feColorMatrix type="matrix" values="0 0 0 0 .33  0 0 0 0 .23  0 0 0 0 .15  0 0 0 .36 0"/><feGaussianBlur stdDeviation=".65 1.6"/></filter></defs><use href="#yard-art-${id}" transform="translate(0 ${baseline}) matrix(1 0 -.24 -.19 0 0) translate(0 -${baseline})" filter="url(#yard-ink-${id})"/><use href="#yard-art-${id}"/></svg>`;
+}
+function laneStillLife(id) {
+ const cut=(file,frame,shape,key)=>`<svg viewBox="${frame}" overflow="visible"><defs><clipPath id="cut-${id}-${key}"><path clip-rule="evenodd" d="${shape}"/></clipPath></defs><image href="assets/${file}.webp" width="180" height="180" clip-path="url(#cut-${id}-${key})"/></svg>`;
+ if ([2,5,8,11,14].includes(id)) {
+  const chair=(key,x,y)=>`<g transform="translate(${x} ${y}) scale(.27)"><svg width="180" height="180">${cut('hsk/l9-6905-5b50','0 0 180 180','M50 85L83 73 87 14Q88 8 94 9L145 11 147 16 139 79 143 148 136 149 132 106 119 111 118 165 109 167 108 139 61 133 57 157 50 158 52 98Z M61 101L107 104 107 128 62 123Z M92 24L88 65 93 65 99 24Z M104 24L100 65 106 65 112 24Z M117 24L113 66 119 66 125 24Z M129 24L125 66 131 67 137 24Z',key)}</svg></g>`;
+  const table=cut('hsk/part-684c','0 0 180 180','M9 57L65 31 166 41 167 46 159 50 158 130 151 132 149 112 125 136 124 161 115 164 114 111 70 105 29 130 28 146 19 149 18 65 9 62Z M30 78L63 80 63 99 30 119Z M72 81L113 87 113 103 72 97Z M126 80L149 62 149 102 126 126Z','table');
+  return yardProp(id,'0 0 120 75','chess',`${chair('far',2,0)}<svg x="22" y="4" width="76" height="76">${table}</svg><g transform="matrix(.91 .095 -.57 .33 52 22)"><rect width="30" height="26" fill="#dfba82" stroke="#815e42"/><path d="M5 0v26m5 0V0m5 0v26m5 0V0m5 0v26M0 5h30M0 10h30M0 15h30M0 20h30" fill="none" stroke="#815e42" stroke-width=".7"/><circle cx="10" cy="10" r="2.3" fill="#45392b"/><circle cx="20" cy="15" r="2.3" fill="#f0e5cc"/></g>${chair('near',80,26)}`);
+ }
+ const vase=id%2===0;
+ const frame=vase?'267 245 48 87':'15 246 86 84';
+ const shape=vase?'M280 247L304 247 301 262 295 266 306 271Q320 286 301 325Q291 332 279 325Q261 294 274 277L284 269 279 265Z':'M18 253Q25 245 44 252L41 258Q51 269 43 283L47 284Q43 273 51 259L50 252 70 252 68 260Q78 271 69 284L78 284Q72 270 80 261L79 256 95 256 93 262Q103 274 95 284L102 286 101 293 96 296 96 327 89 328 87 317 29 318 28 328 18 328 18 298 12 294 12 288 24 284Q14 274 23 259Z M29 298L87 298 86 311 29 311Z';
+ return yardProp(id,frame,'pottery',`<defs><clipPath id="pot-${id}"><path clip-rule="evenodd" d="${shape}"/></clipPath></defs><image href="assets/pho/shop-11.webp" width="400" height="353" clip-path="url(#pot-${id})"/>`);
+}
+
+// Pick one doorstep per block on load. Keep the layout stable while navigating.
+const catStops = new Set();
+const streetCatArt = shuffle(['lane-tabby','cat-sitting','cat-curled','cat-stretch','cat-loaf']);
+// Positions are measured from the shop-side edge and its doorstep baseline.
+const catNooks=[
+ {x:9,y:-27}, {x:30,y:-33}, {x:39,y:-28}, {x:18,y:-39}, {x:34,y:-42}
+];
+const occupiedNooks=shuffle(catNooks);
+let previousStops = [];
+try { previousStops = JSON.parse(sessionStorage.getItem('lane-cat-stops') || '[]'); } catch {}
+for(let i=0;i<hskLessons.length;i+=3){
+ const block=hskLessons.slice(i,i+3).map(l=>l.id);
+ const options=block.filter(id=>!Array.isArray(previousStops)||!previousStops.includes(id));
+ catStops.add(shuffle(options.length?options:block)[0]);
+}
+try { sessionStorage.setItem('lane-cat-stops',JSON.stringify([...catStops])); } catch {}
+const catCalls = ['cat-meow', 'cat-chirp', 'cat-mew', 'cat-trill', 'cat-double'];
+let lastCatCall;
+let catVoice;
+function playCatVoice(){
+ if(progress.sound===false)return;
+ const choices=catCalls.filter(call=>call!==lastCatCall);
+ lastCatCall=choices[Math.floor(Math.random()*choices.length)];
+ catVoice?.pause();
+ catVoice=new Audio('assets/audio/'+lastCatCall+'.mp3');
+ catVoice.volume=.17;
+ catVoice.play().catch(()=>{});
+}
+function catReview(event){
+ const learned=acquired().filter(d=>!d.radical&&!d.support);
+ const pool=learned.length?learned.filter(d=>!(d.tier>=3)):hskCards.filter(d=>d.lesson===1&&!d.radical&&!d.support);
+ const card=pool[Math.floor(Math.random()*pool.length)];
+ playCatVoice();
+ const button=event.currentTarget;
+ const oldStop=Number(button.dataset.catQuiz);
+ const blockStart=Math.floor((oldStop-1)/3)*3;
+ const nextStop=shuffle(hskLessons.slice(blockStart,blockStart+3).map(l=>l.id).filter(id=>id!==oldStop))[0];
+ const portrait=button.querySelector('img').cloneNode();
+ if(nextStop){
+  catStops.delete(oldStop);
+  catStops.add(nextStop);
+  const block=blockStart/3;
+  occupiedNooks[block]=shuffle(catNooks.filter(nook=>nook!==occupiedNooks[block]))[0];
+  try { sessionStorage.setItem('lane-cat-stops',JSON.stringify([...catStops])); } catch {}
+  button.remove();
+ }
+ if(!card){
+  renderLearn();
+  const note=document.createElement('div');
+  note.className='cat-praise';
+  note.setAttribute('role','status');
+  note.textContent='Miao~ toàn thẻ vàng rồi. Giỏi quá!';
+  document.body.append(note);
+  setTimeout(()=>note.remove(),3000);
+  return;
+ }
+ showDetail(canonical(cardId(card))||card);
+ const greeting=document.createElement('p');
+ greeting.className='cat-greeting';
+ greeting.append(portrait,document.createTextNode(learned.length?'Miao~ ôn lại từ này đi!':'Miao~ làm quen với chữ này nha!'));
+ $('#detailbody').prepend(greeting);
+ $('#detail').scrollTop=0;
+}
+function streetLesson(lesson,slot,catId){
+ const id=lesson.id, session=getSession('lesson-'+id), done=lessonComplete(id), active=session&&!session.finished&&!done;
+ const count=lessonCount(id), total=lessonActivityCount(id);
+ const dots=Array.from({length:total},(_,index)=>'<i class="'+(index<count?'filled':'')+'"></i>').join('');
+ const catArt=streetCatArt[Math.floor((id-1)/3)];
+ const nook=occupiedNooks[Math.floor((id-1)/3)];
+ const stray=catStops.has(id)?`<button type="button" class="lane-stray" style="--cat-x:${nook.x}%;--cat-y:${slot===1?Math.abs(nook.y)-19:nook.y}%" data-cat-quiz="${id}" aria-label="Mở thẻ từ cùng mèo"><img src="assets/pho/${catArt}.webp" alt="" decoding="async"></button>`:'';
+
+ return `<div class="street-stop stop-${slot}${catId===id?' shop-lit':''}">${stray}<a class="shop-front" href="#lesson/${id}" aria-hidden="true" tabindex="-1"><img class="lesson-shop" src="assets/pho/shop-${id}.webp" alt="" decoding="async" ${id>3?'loading="lazy"':''}></a><a class="shop-sign" href="#lesson/${id}" aria-label="Bài ${id} · ${lesson.name} · ${completionText(id)}"><i class="sign-paint" aria-hidden="true"></i><span class="sign-number">Bài ${id}</span><span class="sign-name">${lesson.name}</span><span class="sign-progress" title="${completionText(id)}" aria-hidden="true">${dots}</span>${done?'<b class="sign-check">✓</b>':''}</a>${active?`<a class="street-resume" href="${sessionLink(session)}">Tiếp tục</a>`:''}</div>`;
+}
+function renderLearn(){
+ const last=getSession(navigationData.lastSession);
+ const recent=last?.context.type==='lesson'&&!last.finished&&!lessonComplete(last.context.lesson)?last:null;
+ const scenes=[];
+ for(let i=0;i<hskLessons.length;i+=3){
+  const group=hskLessons.slice(i,i+3);
+  scenes.push(`<section class="street-scene" style="z-index:${hskLessons.length-i}" aria-label="Bài ${group[0].id} đến ${group.at(-1).id}"><div class="street-route">${group.map((l,k)=>streetLesson(l,k,recent?.context.lesson)).join('')}${group.map((lesson,slot)=>`<div class="lane-yard yard-${slot}" aria-hidden="true">${laneStillLife(lesson.id)}</div>`).join('')}${group.length===3?streetGate(group.map(l=>l.id)):''}</div></section>`);
+ }
+ $('#learnpage').innerHTML='<section class="alley-heading" aria-labelledby="alley-title"><div class="alley-heading-inner"><svg class="alley-ink" viewBox="0 0 683 210" aria-hidden="true"><defs><filter id="paper-key" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -2 -3 0 0 4.47"/></filter><clipPath id="header-art"><path clip-rule="evenodd" d="M0 0H683V210H540V137H145V210H0Z M215 40H470V112H215Z"/></clipPath></defs><image href="assets/pho/alley-banner.webp" width="683" height="210" clip-path="url(#header-art)" filter="url(#paper-key)"/></svg><h1 id="alley-title">Hẻm Hanzi</h1><p>Ghép Hán tự theo bài HSK 1</p></div></section>'+ '<div class="village-map">'+scenes.join('')+'</div>';
+ $('#learnpage').querySelectorAll('[data-cat-quiz]').forEach(button=>button.onclick=catReview);
+ $('#learnpage').querySelectorAll('[data-challenge]').forEach(button=>{
+  const ids=button.dataset.challenge.split(',').map(Number);
+  button.onclick=()=>{
+   if(ids.every(lessonComplete))startContext({type:'challenge',ids,origin:'#learn',returnToStreet:true});
+  };
+ });
+}
+// Ask about the visible shape. For overlapping strokes, name the other part as a cue.
+const layoutPracticeTargets={
+ 国:'玉',回:'口',问:'口',间:'日',房:'方',床:'木',店:'占',病:'丙',包:'巳',
+ 这:'文',还:'不',边:'力',道:'首',起:'己',超:'召',本:'一',中:'丨',坐:'土'
+};
+function componentQuestions(lesson){
+ const questions=new Map();
+ for(const card of hskCards.filter(c=>practisedIn(c,[lesson]) && !c.radical)){
+  for(const h of card.h){
+   const tree=parseCharacterStructure(characterStructures[h]?.decomposition||'？');
+   if(!tree.children || !tree.children.every(n=>n?.glyph && n.glyph!=='？'))continue;
+   const parts=tree.children.map(n=>n.glyph);
+   if(!['⿰','⿱'].includes(tree.layout)){
+    const part=layoutPracticeTargets[h];
+    if(!part || !parts.includes(part))continue;
+    const cue=tree.layout==='⿻'?'phần nào đan nét với '+parts.find(glyph=>glyph!==part):'phần nào nằm trong khung '+parts[0];
+    const key=h+'-'+part;
+    questions.set(key,{h,part,key,cue,parts});
+    continue;
+   }
+   for(const [index,node] of tree.children.entries()){
+    const part=node.glyph;
+    if(part==='阝'||radicalByForm.has(part)||questions.has(part))continue;
+    const position=idsLayouts[tree.layout][index].toLowerCase();
+    questions.set(part,{h,part,key:part,cue:'phần nào nằm bên '+position,parts});
+   }
+  }
+ }
+ const covered=new Set([...questions.values()].map(q=>q.part));
+ for(const card of hskCards.filter(c=>practisedIn(c,[lesson]) && !c.radical)){
+  for(const character of card.h){
+   for(const [h,branch] of componentMapFor(character).branches){
+    const parts=branch.map(p=>p.glyph).filter(g=>g!=='phần nét khác');
+    for(const {glyph:part,radical} of branch){
+     if(!parts.includes(part))continue;
+     const identity=part==='阝'?part+(radical||h):part;
+     if(covered.has(identity))continue;
+     covered.add(identity);
+     const key='shape-'+identity;
+     const info=lessonRadicalCards.get(radical);
+     const explanation=info?part+' là '+(part===radical?'bộ '+part:'dạng của bộ '+radical)+' ('+info.m+').':'';
+     questions.set(key,{h,part,key,identity,parts,cue:'thành phần nào xuất hiện',explanation});
+    }
+   }
+  }
+ }
+ return [...questions.values()];
+}
+function bindComponentPractice(lesson){
+ const box=document.querySelector('[data-component-practice]');
+ if(!box)return;
+ const questions=componentQuestions(lesson);
+ if(!questions.length){box.hidden=true;return;}
+ const body=box.querySelector('[data-question]');
+ const progress=navigationData.componentPractice ||= {};
+ function draw(){
+  const done=new Set(progress[lesson]||[]);
+  const q=questions.find(item=>!done.has(item.key));
+  if(!q){
+   body.innerHTML='<p>Đã nhận ra đủ '+questions.length+' thành phần.</p><button type="button">Luyện lại</button>';
+   body.querySelector('button').onclick=()=>{progress[lesson]=[];navPersist();draw();};
+   return;
+  }
+  const excluded=new Set(q.parts);
+  for(const branch of componentMapFor(q.h).branches.values())for(const item of branch)excluded.add(item.glyph);
+  const other=[...new Set([...questions.map(item=>item.part),'也','尔','未','巴'])].filter(h=>!excluded.has(h)&&h!==q.h);
+  const choices=[q.part,...other.slice(0,2)];
+  const slot=q.h.codePointAt(0)%choices.length;
+  [choices[0],choices[slot]]=[choices[slot],choices[0]];
+  body.innerHTML='<p>'+questions.filter(item=>done.has(item.key)).length+' / '+questions.length+' thành phần</p><p>Trong chữ <strong lang="zh">'+q.h+'</strong>, '+q.cue+'?</p><div>'+choices.map(h=>'<button type="button" data-part="'+h+'" lang="zh">'+h+'</button>').join(' ')+'</div><p aria-live="polite"></p><button type="button" data-continue hidden>Tiếp →</button>';
+  const feedback=body.querySelector('[aria-live]'),next=body.querySelector('[data-continue]');
+  for(const button of body.querySelectorAll('[data-part]'))button.onclick=()=>{
+   if(button.dataset.part!==q.part){button.disabled=true;feedback.textContent='Thử nhìn lại chữ '+q.h+' rồi chọn lần nữa nhé.';return;}
+   done.add(q.key);progress[lesson]=[...done];navPersist();
+   feedback.textContent=(q.explanation?q.explanation+' ':'')+'Những phần nhận diện được trong '+q.h+' gồm '+q.parts.join(' + ')+'.';
+   for(const choice of body.querySelectorAll('[data-part]'))choice.disabled=true;
+   next.hidden=false;next.onclick=draw;
+  };
+ }
+ box.ontoggle=()=>{if(box.open&&!body.firstChild)draw();};
+}
+
+function pendingLessonPrerequisite(n,key){
+ const index=ACTIVITY_DEFS.findIndex(activity=>activity.key===key);
+ return ACTIVITY_DEFS.slice(0,index).find(activity=>!activityComplete(n,activity.key));
+}
+function lessonGroupChoices(session,activity){
+ const index=session.activities.findIndex(a=>a.key===activity.key);
+ if(index<0)return '';
+ const paired=recognition(activity.key);
+ return groupsForSession(session)[activity.key].map((cards,number)=>{
+  const first=paired?2*number:number;
+  const page=paired&&session.boards[index+':'+first]?.complete?first+1:first;
+  const done=!!session.boards[index+':'+page]?.complete;
+  const ready=groupAvailable(session,activity.key,page);
+  const remaining=cards.length-(session.boards[index+':'+page]?.matched||0);
+  const started=paired&&page>first||remaining<cards.length;
+  const status=done?'Đã học':!ready?'Chưa mở':started?'Còn '+remaining+' mục':cards.length+' mục';
+  return `<button class="activity-row group-choice" data-activity="${activity.key}" ${ready?'':'disabled'} data-page="${page}"><span><b>Nhóm ${number+1}</b><small>${cards.map(d=>d.h).join(' · ')}</small></span><span class="activity-meta">${status}</span></button>`;
+ }).join('');
+}
+function groupPicker(session,activity){
+ const choices=lessonGroupChoices(session,activity);
+ return choices?`<details class="group-picker"><summary>${activity.name}</summary>${choices}</details>`:'';
+}
+function renderLessonPage(n){
+ if(!unlockedLesson(n)){go('#learn',true);return}const l=hskLessons[n-1],existing=getSession('lesson-'+n),entries=hskCards.filter(d=>!d.support&&practisedIn(d,[n]));
+ const menuSession=existing||makeSession(lessonContext(n));
+ $('#lessonpage').innerHTML=`<a class="back-link" href="#learn">← Hẻm Hanzi</a><div class="hub-heading town-lesson-heading" style="--shop-art:url(assets/pho/shop-${n}.webp)"><span class="eyebrow">BÀI ${String(n).padStart(2,'0')} · ${completionText(n)}</span><h1>${l.name}</h1><p lang="zh">${l.title} <span>· ${l.pinyin}</span></p></div><div class="lesson-start"><button id="startlesson" class="primary">${existing&&!existing.finished?'Tiếp tục lượt đang dở':lessonComplete(n)?'Ôn lại bài này':lessonCount(n)?'Tiếp tục bài học':'Bắt đầu bài học'} →</button></div>${lessonSetSummary(n)}<section class="activity-plan"><h2>Hoạt động trong bài</h2>${[0,1,2].map(g=>`<div class="activity-group"><h3>${stages[g].name}</h3>${ACTIVITY_DEFS.filter(a=>a.group===g).map(a=>{if(menuSession?.groupedCurriculum)return groupPicker(menuSession,a);const count=targetsFor(n,a.key).length,done=activityComplete(n,a.key),prior=pendingLessonPrerequisite(n,a.key);return `<button class="activity-row" data-activity="${a.key}" ${count&&!prior?'':'disabled'}><span class="activity-marker ${done&&count?'done':''}">${done&&count?'✓':String(ACTIVITY_DEFS.indexOf(a)+1).padStart(2,'0')}</span><span><b>${a.name}</b><small>${count?(prior?'Mở sau khi hoàn thành '+prior.name:a.desc):'Bài này chưa có nội dung phù hợp'}</small></span><span class="activity-meta">${count?done?'Đã học':(a.key==='pairs'?count/2+' cặp':count+' mục'):'Bỏ qua'}</span></button>`}).join('')}</div>`).join('')}</section><details class="activity-plan" data-component-practice><summary>Nhận mặt thành phần chữ</summary><div data-question></div></details>${l.patterns?`<details class="lesson-vocabulary"><summary>Mẫu câu trong bài</summary><div class="sentence-examples">${l.patterns.map(([label,h,p,m])=>`<article class="sentence-example"><b>${label}</b><div class="sentence-hanzi" lang="zh-CN">${h}</div><p class="example-pinyin">${p}</p><p>${m}</p><button data-pattern="${h}">Nghe câu</button></article>`).join('')}</div></details>`:''}<details class="lesson-vocabulary"><summary>Nội dung bài · ${entries.length} mục từ</summary><div class="syllabus-words">${entries.map(d=>`<button data-syllabus="${cardId(d)}">${d.h}<small>${d.p}${(d.coverageId||d.supplemental||d.lesson!==n) ? ' · '+d.m : ''}</small></button>`).join('')}</div><p>Nguồn: 新HSK教程1 · trang ${l.pages} (PDF ${l.pdfPages}). Bộ thủ và chữ thành phần là bài luyện bổ trợ.</p></details>${n>1?`<a class="secondary-link" href="#review?mix=${n-1},${n}">Ôn trộn bài ${n-1} và ${n} →</a>`:''}`;
+ bindComponentPractice(n);
+ $('#startlesson').onclick=()=>startLesson(n);document.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>startLesson(n,b.dataset.activity,Number(b.dataset.page)||0));bindSyllabus();document.querySelectorAll('[data-pattern]').forEach(b=>b.onclick=()=>speak(b.dataset.pattern,b));
+}
+function bindSyllabus(){document.querySelectorAll('[data-syllabus]').forEach(b=>b.onclick=()=>{
+ const id=b.dataset.syllabus;
+ const lesson=Number(location.hash.match(/^#lesson\/(\d+)$/)?.[1]);
+ showDetail(hskCards.find(card=>card.lesson===lesson && !card.support && cardId(card)===id) || cardFor(id));
+})}
+function reviewableCards(){
+ const eligible=studiedCards();
+ return needsReview().filter(card=>eligible.has(coverageKey(card)));
+}
+function dueReviewCards(cards=reviewableCards()){
+ const now=Date.now();
+ return cards.filter(card=>(book[cardId(card)]?.nextReviewAt||0)<=now);
+}
+function dueReviewBatch(cards){
+ const batch=[];
+ for(const card of cards){
+  if(batch.some(other=>visualConflict(card,other)))continue;
+  batch.push(card);
+  if(batch.length===REVIEW_BOARD_LIMIT)break;
+ }
+ return batch;
+}
+function dueGroups(){
+ return Object.values(navigationData.sessions).filter(session=>session.context.dueBatch)
+  .sort((a,b)=>(a.context.groupNumber||1)-(b.context.groupNumber||1));
+}
+function currentDueTurn(){
+ return dueGroups().filter(s=>!s.finished&&(Object.keys(s.boards).length||s.context.started))
+  .sort((a,b)=>b.updated-a.updated)[0];
+}
+function nextDueCards(){
+ const due=dueReviewCards().sort((a,b)=>Number(!!book[cardId(b)]?.assemblyRetry)-Number(!!book[cardId(a)]?.assemblyRetry));
+ if(!due.length)return [];
+ const kind=d=>d.h.length>1?'word':characterPath([d]).tasks.length?'assembly':'other';
+ const first=kind(due[0]);
+ const sorted=[...due.filter(d=>kind(d)===first),...due.filter(d=>kind(d)!==first)];
+ const turns=Math.ceil(sorted.length/REVIEW_BOARD_LIMIT);
+ return dueReviewBatch(sorted).slice(0,Math.ceil(sorted.length/turns));
+}
+function startDueTurn(){
+ let session=currentDueTurn();
+ if(!session){
+  const reviewIds=nextDueCards().map(cardId);
+  if(!reviewIds.length){renderReview();return}
+  session=makeSession({type:'review',dueBatch:true,started:true,ids:[],reviewIds,origin:'#review'});
+  session.id='due-turn-'+Date.now();
+  navigationData.sessions[session.id]=session;
+ }
+ navigationData.lastSession=session.id;
+ navPersist();go(sessionLink(session));
+}
+function mixReviewCards(ids){
+ return uniqueCards(hskCards.filter(card=>ids.includes(card.lesson)&&!card.support));
+}
+function mixReviewLink(ids){return '#review?mix='+ids.join(',');}
+function mixReviewId(ids){return 'mix-'+ids.join('-')+'-boards';}
+function mixResumePage(session){
+ const plan=session.activities[session.index].plan||Array(activityPages(session.activities[session.index],session));
+ return session.boards[session.index+':'+session.page]?.complete&&session.page+1<plan.length
+  ? session.page+1 : session.page;
+}
+function renderReview(){
+ const recentMix=Object.values(navigationData.sessions).filter(s=>s.context.mixBatch&&!s.finished)
+  .sort((a,b)=>b.updated-a.updated)[0];
+ const need=reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
+ const turn=currentDueTurn(),due=dueReviewCards(need);
+ const count=turn?.context.reviewIds.length||nextDueCards().length;
+ const dueCount=due.length;
+ const dueCaption=count?`${turn?'Tiếp tục':'Bắt đầu'} lượt ôn · ${count} từ · Còn ${dueCount} từ đến hạn chưa ôn`:'Đã ôn hết từ đến hạn';
+ const tricky=need.filter(d=>book[cardId(d)]?.needsReview);
+ const mistakes=getSession('review-mistakes');
+ const resumeMistakes=mistakes&&!mistakes.finished;
+ const mistakeCount=resumeMistakes&&Array.isArray(mistakes.context.reviewIds)
+  ? new Set(mistakes.context.reviewIds).size : tricky.length;
+ const mistakeCaption=`${resumeMistakes?'Tiếp tục lượt ôn · ':''}${mistakeCount} thẻ`;
+ const drawer=(id,title,caption,enabled)=>
+  `<button class="herb-drawer" id="${id}" ${enabled?'':'disabled'}><span><b>${title}</b><small>${caption}</small></span></button>`;
+ $('#reviewpage').innerHTML=`<header class="herb-sign"><h1>Tiệm thuốc bắc</h1><p>Chuyên trị quên Hán tự</p></header><div class="herb-jars" aria-hidden="true"></div><div class="herb-cabinet">${drawer('startneeded','Ôn đến hẹn',dueCaption,turn||dueCount)}${drawer('startmistakes','Chữ hay nhầm',mistakeCaption,resumeMistakes||tricky.length)}<button id="openmix" class="herb-drawer" aria-controls="mixdrawer" aria-expanded="${!!draft}"><span><b>Tự bốc thuốc</b><small>${recentMix?'Có lượt đang ôn':'Chọn bài'}</small></span></button><a class="herb-drawer usage-drawer" href="#review/usage"><span><b>Bắt mạch dùng từ</b><small>So sánh từ · Luyện tình huống</small></span></a></div><section class="review-builder" id="mixdrawer" ${draft?'':'hidden'}><h2>Tự chọn bài để trộn</h2><p>Mỗi bàn tối đa ${REVIEW_BOARD_LIMIT} thẻ. Có thể nghỉ sau bất kỳ bàn nào.</p><fieldset class="review-lessons"><legend>Bài học</legend>${hskLessons.map(l=>`<label><input type="checkbox" data-review-lesson="${l.id}" ${ids.includes(l.id)?'checked':''} ${studiedLesson(l.id)?'':'disabled'}><span><b>Bài ${l.id} · ${l.name}</b><small>${studiedLesson(l.id)?l.title:'Học xong một lượt để ôn'}</small></span></label>`).join('')}</fieldset><div class="mix-shortcuts"><button id="lastthree">3 bài đã học gần nhất</button><button id="alllessons">Tất cả bài đã học</button></div><p id="mixcount" role="status"></p><button id="startmix" class="primary">Bắt đầu ôn trộn →</button></section>`;
+ const selectedMixLessons=()=>[...document.querySelectorAll('[data-review-lesson]:checked')]
+  .map(e=>+e.dataset.reviewLesson).filter(studiedLesson);
+ const update=()=>{
+  const selected=selectedMixLessons(),count=mixReviewCards(selected).length,session=getSession(mixReviewId(selected));
+  const resume=session&&!session.finished;
+  $('#mixcount').textContent=selected.length
+   ? `${selected.length} bài · ${count} thẻ${resume?' · Bàn '+(mixResumePage(session)+1)+'/'+activityPages(session.activities[session.index],session):''}`
+   : 'Chọn ít nhất một bài.';
+  $('#startmix').textContent=resume?'Tiếp tục ôn trộn':'Bắt đầu ôn trộn';
+  $('#startmix').disabled=!count;
+ };
+ document.querySelectorAll('[data-review-lesson]').forEach(e=>e.onchange=update);
+ const select=ns=>{document.querySelectorAll('[data-review-lesson]').forEach(e=>e.checked=ns.includes(+e.dataset.reviewLesson));update()};$('#lastthree').onclick=()=>select(hskLessons.filter(l=>studiedLesson(l.id)).slice(-3).map(l=>l.id));$('#alllessons').onclick=()=>select(hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id));
+ $('#startneeded').onclick=startDueTurn;
+ $('#startmistakes').onclick=()=>resumeMistakes?go(sessionLink(mistakes)):startContext({type:'review',drawer:'mistakes',ids:hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id),reviewIds:tricky.map(cardId),origin:'#review'});
+ $('#openmix').onclick=()=>{const panel=$('#mixdrawer');panel.hidden=!panel.hidden;$('#openmix').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)panel.scrollIntoView({block:'start'})};
+ $('#startmix').onclick=()=>{const selected=selectedMixLessons();if(selected.length)startContext({type:'mix',ids:selected})};update();
+}
+function makeSession(ctx,only='all'){
+ const mixBatch=ctx.type==='mix'&&only==='all';
+ const reviewing=ctx.type==='review';
+ const cards=reviewing?(ctx.reviewIds||[]).map(reviewCardFor).filter(Boolean):[];
+ const definitions=ACTIVITY_DEFS.filter(a=>only==='all'||a.key===only);
+ const singles=uniqueCards(cards.flatMap(d=>[...d.h].map(h=>d.h===h ? d : hskCards.find(part=>part.h===h && part.lesson===d.lesson && part.exampleWord===d.h) || lessonCharacters([d.lesson]).find(part=>part.h===h) || cardFor(h)).filter(Boolean))).filter(d=>!d.radical);
+ const path=reviewing?characterPath(singles):null;
+ const activities=definitions.map(def=>{
+  let pool;
+  if(!reviewing)pool=poolFor(def.key,ctx);
+  else if(def.key==='words')pool=wordsWithPrerequisites(cards.filter(d=>d.h.length>1));
+  else if(def.key==='characters')pool=singles;
+  else if(def.key==='assembly')pool=path.tasks;
+  else pool=uniqueCards([...cards.filter(d=>d.radical).map(d=>lessonRadicalCards.get(radicalByForm.get(d.h))).filter(Boolean),...path.pieces]);
+  if(def.key==='words')pool=pool.filter(d=>d.h.length>=2).sort((a,b)=>a.h.length-b.h.length);
+  return {...def,pool};
+ }).filter(a=>a.pool.length);
+ if(ctx.dueBatch){
+  const assembly=activities.find(a=>a.key==='assembly');
+  assembly?.pool.sort((a,b)=>Number(!!book[cardId(b)]?.assemblyRetry)-Number(!!book[cardId(a)]?.assemblyRetry));
+ }
+ const id=mixBatch?mixReviewId(ctx.ids):ctx.type==='lesson'?'lesson-'+ctx.lesson:reviewing?(ctx.drawer==='mistakes'?'review-mistakes':ctx.selection?'review-selected-'+[...ctx.reviewIds].sort().join(''):'review-practice'):ctx.type+'-'+ctx.ids.join('-')+'-'+only;
+ if(mixBatch)ctx={...ctx,mixBatch:true,origin:mixReviewLink(ctx.ids)};
+ if(ctx.dueBatch)ctx.followupsPlanned=true;
+ if(!activities.length)return null;
+ return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
+}
+function startLesson(n,key=null,page=null){
+ if(!unlockedLesson(n))return;
+ const id='lesson-'+n, saved=getSession(id);
+ const session=saved&&(!saved.finished||key)?saved:makeSession(lessonContext(n));
+ if(!session)return;
+ if(key){
+  const index=session.activities.findIndex(a=>a.key===key);
+  if(index<0)return;
+  const activity=session.activities[index];
+  if(session.groupedCurriculum){
+   if(page===null){
+    page=Array.from({length:activityPages(activity,session)},(_,i)=>i).find(i=>groupAvailable(session,key,i));
+   }
+   if(!Number.isInteger(page)||page<0||page>=activityPages(activity,session)||!groupAvailable(session,key,page))return;
+  }else{
+   if(pendingLessonPrerequisite(n,key))return;
+   page=0;
+   while(session.boards[index+':'+page]?.complete&&page+1<activityPages(activity,session))page++;
+  }
+  if(session.boards[index+':'+page]?.complete){
+   const position=index+':'+page;
+   (session.replayedGroups||={})[position]=true;
+   delete session.boards[position];
+  }
+  session.finished=false;session.index=index;session.page=page;
+ }
+ navigationData.sessions[id]=session;navigationData.lastSession=id;
+ navPersist();go(sessionLink(session));
+}
+function startContext(ctx,only='all'){
+ if(ctx.type==='mix'&&only==='all'){
+  const ids=[...new Set(ctx.ids.filter(studiedLesson))].sort((a,b)=>a-b);
+  const saved=getSession(mixReviewId(ids));
+  if(saved&&!saved.finished){
+   saved.page=mixResumePage(saved);
+   go(sessionLink(saved));
+   return;
+  }
+  ctx={...ctx,ids};
+ }
+ if(ctx.type==='challenge' && getSession('challenge-'+ctx.ids.join('-')+'-'+only)?.finished){
+  navigationData.streetStamps||={};
+  navigationData.streetStamps[ctx.ids.join('-')]=true;
+ }
+ const savedId=ctx.type==='review'&&!ctx.selection?(ctx.drawer==='mistakes'?'review-mistakes':'review-practice'):null;
+ const saved=savedId&&getSession(savedId);
+ if(saved&&!saved.finished){go(sessionLink(saved));return}
+ const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
+// Freeze pools within a session so a successful answer cannot remove the next review card.
+lessonPool=function(kind){return playSession?.activities.find(a=>a.key===kind)?.pool||[]};
+function recognition(key) { return key === 'radicals' || key === 'characters'; }
+// A written form can have two lesson-specific meanings. Keep them on different boards.
+function recognitionBoards(cards, size, semantic=false, balanced=false) {
+ const boards=balanced?Array.from({length:Math.ceil(cards.length/size)},()=>[]):[];
+ for(const card of cards) {
+  const candidates=boards.filter(items=>items.length<size && !items.some(item=>semantic?visualConflict(item,card):item.h===card.h));
+  let board=balanced?candidates.reduce((shortest,items)=>!shortest||items.length<shortest.length?items:shortest,null):candidates[0];
+  if(!board){board=[];boards.push(board)}
+  board.push(card);
+ }
+ if(balanced){
+  for(const board of boards){
+   for(const donor of boards){
+    if(donor.length<=board.length+1)continue;
+    const index=donor.findIndex(card=>board.every(item=>semantic?!visualConflict(item,card):item.h!==card.h));
+    if(index>=0)board.push(...donor.splice(index,1));
+   }
+  }
+ }
+ return boards.filter(items=>items.length);
+}
+function spreadRounds(cards, limit, unit=1) {
+ const units=Math.ceil(cards.length/unit);
+ const count=Math.ceil(units/(limit/unit));
+ return Array.from({length:count},(_,index)=>{
+  const start=index*Math.floor(units/count)+Math.min(index,units%count);
+  const end=start+Math.floor(units/count)+Number(index<units%count);
+  return cards.slice(start*unit,end*unit);
+ });
+}
+function balancedReviewBoards(pool,limit,format){
+ const groups=new Map();
+ pool.forEach((card,i)=>{
+  if(!groups.has(card.h))groups.set(card.h,[]);
+  groups.get(card.h).push(i);
+ });
+ const count=Math.max(Math.ceil(pool.length/limit),...Array.from(groups.values(),g=>g.length));
+ const pages=Array.from({length:count},()=>({format,indices:[]}));
+ for(const group of groups.values()){
+  const shortest=[...pages].sort((a,b)=>a.indices.length-b.indices.length);
+  group.forEach((index,i)=>shortest[i].indices.push(index));
+ }
+ if(format==='image'){
+  const separated=Array.from({length:count},()=>({format,indices:[]}));
+  for(const {indices} of pages)for(const index of indices){
+   const eligible=separated.filter(p=>p.indices.length<limit && p.indices.every(i=>!visualConflict(pool[i],pool[index])));
+   let target=eligible.sort((a,b)=>a.indices.length-b.indices.length)[0];
+   if(!target){target={format,indices:[]};separated.push(target);}
+   target.indices.push(index);
+  }
+  return separated.filter(p=>p.indices.length);
+ }
+ return pages;
+}
+function rememberReviewMiss(card){
+ const a=activeActivity();
+ if(!a?.plan || playSession.context.dueBatch || playSession.context.mixBatch || mode!==1 || a.plan[playSession.page].retry)return;
+ const index=a.pool.findIndex(item=>cardId(item)===cardId(card));
+ if(index>=0 && !a.missed.includes(index))a.missed.push(index);
+}
+function activityPages(activity,session=playSession) {
+ if(activity.plan)return activity.plan.length;
+ const chunks = activityBoards(activity,session).length;
+ return Math.max(1, chunks * (recognition(activity.key) ? 2 : 1));
+}
+// A saved board retains its format and card order when its page gains a partner.
+for (const session of Object.values(navigationData.sessions)) {
+ for(const activity of session.activities)if(activity.plan)activity.missed ||= [];
+ if (session.dualFormat) continue;
+ const boards = {};
+ for (const [key, board] of Object.entries(session.boards)) {
+  const [index, page] = key.split(':').map(Number);
+  const paired = recognition(session.activities[index].key);
+  const newPage = paired ? page * 2 + Number(board.format === 'image') : page;
+  boards[index + ':' + newPage] = board;
+  if (index === session.index && page === session.page) session.migratedPage = newPage;
+ }
+ session.page = session.migratedPage ?? (recognition(session.activities[session.index].key) ? session.page * 2 : session.page);
+ delete session.migratedPage;
+ session.boards = boards;
+ session.dualFormat = true;
+}
+const migratedRadicals=new Map();
+function canonicalReviewId(id){
+ if(migratedRadicals.has(id))return migratedRadicals.get(id);
+ if(!id.startsWith('component-'))return id;
+ return lessonRadicalCards.get(radicalByForm.get(id.slice(10)))?.senseId;
+}
+for(const [id,entry] of Object.entries(book)){
+ if(entry.radical){
+  const canonical=lessonRadicalCards.get(radicalByForm.get(entry.h))?.senseId;
+  if(canonical&&canonical!==id)migratedRadicals.set(id,canonical);
+ }
+ if(!id.startsWith('component-')&&!migratedRadicals.has(id))continue;
+ const target=canonicalReviewId(id);
+ if(target){
+  const prior=book[target];
+  const latest=(prior?.lastQualifiedAt||0)>=(entry.lastQualifiedAt||0)&&prior?prior:entry;
+  book[target]={...latest,...lessonRadicalCards.get(target.slice(8)),seen:Math.max(prior?.seen||0,entry.seen||0)};
+ }
+ delete book[id];
+}
+gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));
+for(const saved of Object.values(navigationData.sessions)){
+ if(saved.orderVersion===5)continue;
+ if(saved.context.reviewIds)saved.context.reviewIds=[...new Set(saved.context.reviewIds.map(canonicalReviewId).filter(Boolean))];
+ const only=saved.activities.length===1 && saved.context.type!=='lesson'?saved.activities[0].key:'all';
+ const fresh=makeSession(saved.context,only);
+ if(!fresh){delete navigationData.sessions[saved.id];continue}
+ Object.assign(saved,{activities:fresh.activities,orderVersion:5,index:0,page:0,boards:{},completed:fresh.completed});
+ if(saved.context.dueBatch)saved.context.followupsPlanned=true;
+ const first=saved.activities.findIndex(a=>!saved.completed.includes(a.key));
+ if(first>=0)saved.index=first;
+}
+for(const session of Object.values(navigationData.sessions)){
+ if(session.fullPieceBoards)continue;
+ const old=session.activities;
+ const fresh=makeSession(session.context,old.length===1 && !session.context.dueBatch && session.context.type!=='lesson' && old[0].key!=='singleRadical'?old[0].key:'all');
+ if(!fresh)continue;
+ const boards={};
+ for(const [key,board] of Object.entries(session.boards)){
+  const [i,page]=key.split(':').map(Number);
+  const k=old[i]?.key;
+  const next=fresh.activities.findIndex(a=>a.key===k);
+  if(next>=0 && k!=='assembly')boards[next+':'+page]=board;
+ }
+ const was=old[session.index]?.key;
+ const step=fresh.activities.findIndex(a=>a.key==='assembly');
+ session.activities=fresh.activities;
+ session.boards=boards;
+ session.completed=session.completed.filter(k=>k!=='singleRadical' && k!=='assembly');
+ const current=fresh.activities.findIndex(a=>a.key===was);
+ if(step>=0 && (current>=step || current<0 || session.finished)){
+  session.index=step;session.page=0;session.finished=false;
+ }else{session.index=Math.max(0,current);if(current<0)session.page=0}
+ session.fullPieceBoards=true;
+}
+// Keep unrelated checkpoints when a saved assembly board contains obsolete pieces.
+for(const session of Object.values(navigationData.sessions)){
+ const index=session.activities.findIndex(a=>a.key==='assembly');
+ if(index<0)continue;
+ const activity=session.activities[index];
+ const valid=activity.pool.filter(card=>characterPath([card]).tasks.some(task=>
+  task.h===card.h && JSON.stringify(task.parts)===JSON.stringify(card.parts)));
+ if(valid.length===activity.pool.length)continue;
+ const boards={};
+ for(const [key,board] of Object.entries(session.boards)){
+  const [i,page]=key.split(':').map(Number);
+  if(i!==index)boards[(i>index&&!valid.length?i-1:i)+':'+page]=board;
+ }
+ session.boards=boards;
+ if(session.index===index)session.page=0;
+ if(valid.length){activity.pool=valid;delete activity.boardBreaks;delete activity.plan}
+ else{
+  session.activities.splice(index,1);
+  if(!session.activities.length){delete navigationData.sessions[session.id];continue}
+  if(session.index>index)session.index--;
+  session.index=Math.min(session.index,session.activities.length-1);
+ }
+}
+// Lesson boards always follow the current curriculum, including restored sessions.
+for(const session of Object.values(navigationData.sessions)){
+ if(session.context.type!=='lesson')continue;
+ for(const definition of ACTIVITY_DEFS){
+  const pool=poolFor(definition.key,session.context);
+  if(definition.key==='words')pool.sort((a,b)=>a.h.length-b.h.length);
+  if(!pool.length)continue;
+  let index=session.activities.findIndex(activity=>activity.key===definition.key);
+  if(index<0){
+   index=session.activities.length;
+   session.activities.push({...definition,pool:[]});
+  }
+  const activity=session.activities[index];
+  if(session.balancedRounds && session.semanticBoards && !activity.boardBreaks?.length && activity.pool.length===pool.length &&
+     pool.every((card,i)=>cardId(card)===cardId(activity.pool[i])))continue;
+  activity.pool=pool;
+  delete activity.boardBreaks;
+  // A board saved by page number may now contain a different set of cards.
+  for(const key of Object.keys(session.boards)){
+   if(key.startsWith(index+':'))delete session.boards[key];
+  }
+  if(session.index===index)session.page=0;
+  session.completed=session.completed.filter(key=>key!==activity.key);
+  session.finished=false;
+ }
+ session.balancedRounds=true;
+ session.semanticBoards=true;
+}
+const curriculumGroups=new WeakMap();
+function groupsForSession(session){
+ if(curriculumGroups.has(session))return curriculumGroups.get(session);
+ const groups={};
+ const pool=key=>session.activities.find(a=>a.key===key)?.pool||[];
+ const radicals=pool('radicals'), tasks=pool('assembly');
+ const ordered=[], added=new Set();
+ const byForm=new Map(radicals.map(card=>[card.h,card]));
+ function add(card){if(card&&!added.has(card.h)){added.add(card.h);ordered.push(card)}}
+ const needed=new Map();
+ for(const card of [...tasks,...pool('characters')]){
+  if(needed.has(card.h))continue;
+  const parts=characterPath([card]).pieces.map(p=>p.h);
+  needed.set(card.h,parts);
+  parts.forEach(h=>add(byForm.get(h)));
+ }
+ radicals.forEach(add);
+ groups.radicals=recognitionBoards(ordered,12,true,false);
+ const level=new Map(groups.radicals.flatMap((board,i)=>board.map(card=>[card.h,i])));
+ const rank=card=>Math.max(0,...(needed.get(card.h)||[]).map(h=>level.get(h)??0));
+ function split(cards,key,getRank){
+  const buckets=new Map();
+  for(const card of cards){
+   const n=getRank(card);
+   if(!buckets.has(n))buckets.set(n,[]);
+   buckets.get(n).push(card);
+  }
+  return [...buckets.keys()].sort((a,b)=>a-b).flatMap(n=>key==='characters'
+   ? recognitionBoards(buckets.get(n),12,true,false):spreadRounds(buckets.get(n),10));
+ }
+ groups.assembly=split(tasks,'assembly',rank);
+ groups.characters=split(pool('characters'),'characters',rank);
+ groups.words=[2,3].flatMap(length=>split(pool('words').filter(d=>length===2?d.h.length===2:d.h.length>2),'words',d=>Math.max(0,...[...d.h].map(h=>rank({h})))));
+ if(session.legacyGroupLayout){
+  for(const activity of session.activities)groups[activity.key]=activityBoards(activity,{...session,groupedCurriculum:false});
+ }
+ groups.needed=needed;
+ curriculumGroups.set(session,groups);
+ return groups;
+}
+function groupAvailable(session,key,page){
+ const passed=position=>session.boards[position]?.complete||session.replayedGroups?.[position];
+ if(!session.groupedCurriculum)return true;
+ if(key==='radicals')return page%2===0||!!passed(session.activities.findIndex(a=>a.key===key)+':'+(page-1));
+ const groups=groupsForSession(session);
+ const board=groups[key]?.[recognition(key)?Math.floor(page/2):page];
+ if(!board)return false;
+ if(key==='characters'&&page%2&&!passed(session.activities.findIndex(a=>a.key===key)+':'+(page-1)))return false;
+ function learned(kind,h){
+  const index=session.activities.findIndex(a=>a.key===kind);
+  return (groups[kind]||[]).every((items,g)=>!items.some(card=>card.h===h)||
+   (passed(index+':'+(recognition(kind)?2*g:g))&&
+   (!recognition(kind)||passed(index+':'+(2*g+1)))));
+ }
+ if(key==='words')return board.every(card=>[...card.h].every(h=>learned('characters',h))&&wordPrerequisites(card).every(part=>board.slice(0,board.indexOf(card)).some(d=>d.h===part.h)||learned('words',part.h)));
+ return board.every(card=>(groups.needed.get(card.h)||[]).every(h=>learned('radicals',h))&&
+  (key!=='characters'||learned('assembly',card.h)));
+}
+for(const session of Object.values(navigationData.sessions)){
+ if(session.groupedCurriculum===undefined&&!session.activities.some(a=>a.plan)){
+  session.legacyGroupLayout=true;
+  session.groupedCurriculum=true;
+ }
+}
+function activityBoards(activity,session=playSession) {
+ if(session?.groupedCurriculum)return groupsForSession(session)[activity.key];
+ const balanced=session?.context.type==='lesson'||session?.balancedRounds===true;
+ const kind=activity.key;
+ const size=balanced?(kind==='words'||kind==='assembly'?10:12):pageSize(kind);
+ const cards=activity.pool;
+ if(kind==='words')return [2,3].flatMap(n=>spreadRounds(cards.filter(d=>n===2?d.h.length===2:d.h.length>=3),size)).filter(b=>b.length);
+ if(recognition(kind))return recognitionBoards(cards,size,session?.context.type==='lesson'||session?.semanticBoards,balanced);
+ if(balanced)return spreadRounds(cards,size,kind==='pairs'?2:1);
+ return Array.from({length:Math.ceil(cards.length/size)},(_,i)=>cards.slice(i*size,(i+1)*size));
+}
+lessonChunk=function(kind){
+ const activity=playSession.activities.find(a=>a.key===kind);
+ if(!activity)return [];
+ if(activity.plan)return (activity.plan[lessonPage]?.indices||[]).map(i=>activity.pool[i]);
+ const chunk = recognition(kind) ? Math.floor(lessonPage / 2) : lessonPage;
+ return activityBoards(activity)[chunk] || [];
+};
+lessonPages=function(){return activeActivity() ? activityPages(activeActivity()) : 1};
+renderHskPanel=function(){};renderPath=function(){};renderModeControls=function(){$('#gamechoices').hidden=true};
+renderPractice=function(){document.body.classList.toggle('practice-mode',practice);document.body.classList.toggle('review-theme',practice||playSession?.context.type==='mix');$('#practicebar').hidden=true};
+function configureSession(){const a=activeActivity(),ctx=playSession.context,format=a.plan?.[playSession.page]?.format || (playSession.page % 2 ? 'image' : 'text');lessonState.current=ctx.lesson||ctx.ids[ctx.ids.length-1]||1;lessonState.mode=ctx.type==='lesson'?'lesson':ctx.type==='challenge'?'challenge':'mix';lessonState.selected=ctx.ids;lessonState.withPrevious=false;practice=ctx.type==='review'||ctx.mixBatch===true;reviewPool=practice?(ctx.reviewIds||[]).map(reviewCardFor).filter(Boolean):null;stage=a.stage;progress.faceCategory=a.key==='radicals'?'radicals':'vocabulary';progress.structureMode=a.key==='assembly'?'assemble':'family';mode=a.key==='radicals'||a.key==='characters'?(format==='image'?1:0):a.key==='pairs'?2:a.key==='assembly'?4:3;lessonPage=playSession.page;}
+function playHeading(){const a=activeActivity();$('#playactivities').hidden=!playSession.groupedCurriculum&&['review','mix'].includes(playSession.context.type);$('#board').classList.toggle('recognition-board',recognition(a.key));$('#title').textContent=playSession.context.dueBatch?dueGameTitle(a):a.name;$('#lesson').textContent=playSession.context.dueBatch?dueGroupLabel(playSession):playSession.context.mixBatch?'Bàn '+(lessonPage+1)+'/'+lessonPages():sessionTitle(playSession)+' · lượt '+(lessonPage+1)+'/'+lessonPages();$('#sessionlabel').textContent=(playSession.index+1)+' / '+playSession.activities.length+' hoạt động';$('#matchtype').hidden=playSession.context.dueBatch||playSession.context.mixBatch||!recognition(a.key);$('#gamechoices').hidden=true;$('#difficulty').textContent=playSession.context.type==='challenge'?'TỔNG ÔN':'';if(!playSession.context.dueBatch&&!playSession.context.mixBatch&&mode===1&&tiles.some(t=>t.d.hsk&&!illustrations[t.d.h]))$('#instruction').textContent='Ghép chữ với hình minh họa tương ứng.';$('#leaveplay').textContent='← Lưu & thoát';updateReviewCoverage();}
+function dueGameTitle(activity){return `Game ${activity.group+1} · ${activity.key==='characters'?'Nhận mặt chữ':activity.name}`;}
+function dueGroupLabel(session){
+ return `Lượt ôn · ${session.context.reviewIds.length} từ`;
+}
+function captureBoard(){return {format:mode===1?'image':mode===0?'text':playSession.format,tiles,selected,matched,tries,wordIndex,hints,roundHits,roundHinted:[...roundHinted],lastMatch,roundToken,activeWords,assemblyWords,assemblyIndex,assemblyPieces,assemblySlots,chosenPiece,complete:total()>0&&matched===total()&&!queuedTransition&&!(mode===4&&assemblyRevealed),pending:mode===4&&assemblyRevealed?'assembly-reveal':queuedTransition?.kind||null,status:$('#status').textContent};}
+function savePlayState(){if(hydrating||!playSession||!activeActivity()||currentView!=='play')return;playSession.boards[boardKey()]=JSON.parse(JSON.stringify(captureBoard()));playSession.updated=Date.now();navigationData.sessions[playSession.id]=playSession;navigationData.lastSession=playSession.id;navPersist();}
+function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(tile.d)}));selected=s.selected;matched=s.matched;tries=s.tries;wordIndex=s.wordIndex;hints=s.hints;roundHits=s.roundHits;roundHinted=new Set(s.roundHinted);lastMatch=s.lastMatch;roundToken=s.roundToken;activeWords=s.activeWords.map(currentCardContext);assemblyWords=s.assemblyWords.map(currentCardContext);assemblyIndex=s.assemblyIndex;assemblyPieces=s.assemblyPieces;assemblySlots=s.assemblySlots;chosenPiece=s.chosenPiece;assemblyRevealed=mode===4&&s.pending==='assembly-reveal';locked=assemblyRevealed;queuedTransition=null;
+ // A checkpoint from an older version can contain a full selection before it was judged.
+ if(!s.pending && mode!==4 && selected.length >= (mode===3 ? activeWords[wordIndex]?.h.length : 2))selected=[];
+ if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
+ if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
+}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade){const matchedCard=lastMatch?.d;showMatchedDetail(matchedCard && cardId(matchedCard)===s.pendingGrade ? matchedCard : activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade));if(matched===total())pendingFinish=round;}else if(total()>0&&matched===total()&&!assemblyRevealed)finish();}
+init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
+// Checkpoint stable states after every interaction, including a single flipped card.
+function updateReviewCoverage(){
+ const a=activeActivity();
+ if(!a?.plan)return;
+ const seen=new Set();
+ a.plan.forEach((p,i)=>{
+  if(p.format!=='image')return;
+  const hits=i===playSession.page?roundHits:playSession.boards[playSession.index+':'+i]?.roundHits;
+  (hits||[]).forEach(card=>seen.add(cardId(card)));
+ });
+ $('#sessionlabel').textContent='Đã ôn '+seen.size+'/'+a.pool.length+(a.plan[playSession.page].retry?' · Luyện lại':'');
+}
+const gameRender=render,gameRenderAssembly=renderAssembly;
+render=function(){gameRender();updateReviewCoverage();savePlayState()};renderAssembly=function(){gameRenderAssembly();savePlayState()};
+function recordLessonCoverage(lesson, key, cards) {
+ navigationData.coverage[lesson]||={};
+ const covered=navigationData.coverage[lesson];
+ covered[key]=[...new Set([...(covered[key]||[]),...cards.map(coverageKey)])];
+ if(lessonComplete(lesson))navigationData.unlocked=Math.max(navigationData.unlocked,Math.min(hskLessons.length,lesson+1));
+}
+function completeCoverage() {
+ if(playSession.context.type==='lesson')recordLessonCoverage(playSession.context.lesson,activeActivity().key,roundHits);
+}
+// Recover finished rounds saved before the last card popup closed.
+for(const session of Object.values(navigationData.sessions)){
+ if(session.context.type!=='lesson')continue;
+ for(const [position,board] of Object.entries(session.boards)){
+  const activity=session.activities[Number(position.split(':')[0])];
+  if(!board.complete||!activity)continue;
+  const cards=(board.roundHits||[]).concat((board.tiles||[]).filter(tile=>tile.done&&tile.d).map(tile=>tile.d));
+  if(cards.length)recordLessonCoverage(session.context.lesson,activity.key,cards);
+ }
+}
+function switchRecognitionFormat(format){
+ if(!playSession || !recognition(activeActivity().key) || queuedTransition)return;
+ const a=activeActivity();
+ let page=Math.floor(playSession.page/2)*2+Number(format==='image');
+ if(playSession.groupedCurriculum&&!groupAvailable(playSession,a.key,page))return;
+ if(a.plan){
+  if(playSession.context.dueBatch||playSession.context.mixBatch||a.plan[playSession.page].format===format)return;
+  const candidates=a.plan.map((p,i)=>p.format===format?i:-1).filter(i=>i>=0);
+  a.lastPage||={};
+  a.lastPage[a.plan[playSession.page].format]=playSession.page;
+  const previous=a.lastPage[format];
+  page=previous!==undefined && !playSession.boards[playSession.index+':'+previous]?.complete ? previous : candidates.find(i=>!playSession.boards[playSession.index+':'+i]?.complete)??candidates[0];
+ }
+ if(page===playSession.page)return;
+ savePlayState();
+ playSession.page=page;
+ loadPlay(playSession.id);
+}
+document.querySelectorAll('[data-match]').forEach(button=>{
+ button.onclick=()=>switchRecognitionFormat(button.dataset.match);
+});
+function nextPageInActivity(){
+ const {index,page,boards}=playSession;
+ const pages=lessonPages();
+ if(recognition(activeActivity().key)){
+  for(let offset=1;offset<pages;offset++){
+   const candidate=(page+offset)%pages;
+   if(!boards[index+':'+candidate]?.complete)return candidate;
+  }
+  return null;
+ }
+ return page+1<pages?page+1:null;
+}
+function nextPosition(){
+ if(playSession.groupedCurriculum){
+  const {index,page}=playSession;
+  if(recognition(activeActivity().key)&&page%2===0&&!playSession.boards[index+':'+(page+1)]?.complete)
+   return {index,page:page+1};
+  for(const key of ['words','characters','assembly','radicals']){
+   const index=playSession.activities.findIndex(a=>a.key===key);
+   if(index<0)continue;
+   for(let page=0;page<activityPages(playSession.activities[index]);page++){
+    if(index===playSession.index&&page===playSession.page)continue;
+    if(!playSession.boards[index+':'+page]?.complete&&groupAvailable(playSession,key,page))return {index,page};
+   }
+  }
+  return null;
+ }
+ const page=nextPageInActivity();
+ if(page!==null)return {index:playSession.index,page};
+ 
+ for(let offset=1;offset<playSession.activities.length;offset++){
+  const index=(playSession.index+offset)%playSession.activities.length;
+  const activity=playSession.activities[index];
+  if(playSession.completed.includes(activity.key))continue;
+  for(let page=0;page<activityPages(activity);page++){
+   if(!playSession.boards[index+':'+page]?.complete)return {index,page};
+  }
+ }
+ return null;
+}
+function nextSessionAction(session) {
+ const {type, lesson, ids, origin}=session.context;
+ if(session.context.dueBatch){
+  const count=nextDueCards().length;
+  return {dueReview:true,label:count?'Bắt đầu lượt ôn · '+count+' từ':'Về Ôn tập',open:()=>count?startDueTurn():go('#review')};
+ }
+ const lastLesson=type==='challenge'?ids.at(-1):lesson;
+ if(type==='lesson' && lessonComplete(lesson) && lesson%3===0){
+  const reviewIds=[lesson-2,lesson-1,lesson];
+  const review=getSession('challenge-'+reviewIds.join('-')+'-all');
+  if(reviewIds.every(lessonComplete) && !review?.finished){
+   return {challenge:true,label:'Tổng ôn bài '+reviewIds[0]+'–'+lesson+' →',open:()=>startContext({type:'challenge',ids:reviewIds,origin:'#learn'})};
+  }
+ }
+ if(((type==='challenge'&&!session.context.returnToStreet) || (type==='lesson' && lessonComplete(lesson))) && lastLesson<hskLessons.length){
+  return {label:'Học bài '+(lastLesson+1)+' →',open:()=>go('#lesson/'+(lastLesson+1))};
+ }
+ const destination=type==='lesson'?'bài học':type==='challenge'?'Phố HSK1':'trang ôn tập';
+ return {label:'Về '+destination,open:()=>go(origin)};
+}
+finish=function(){if(!playSession)return;locked=true;baseFinish();renderRoundRewards();completeCoverage();
+ if(playSession.groupedCurriculum)savePlayState();
+ const a=activeActivity();
+ if(a?.plan && a.missed.length && !a.plan.some(p=>p.retry) && nextPageInActivity()===null){
+  const retry=balancedReviewBoards(a.missed.map(i=>a.pool[i]),playSession.balancedRounds?16:12,'image');
+  a.plan.push(...retry.map(p=>({...p,retry:true,indices:p.indices.map(i=>a.missed[i])})));
+ }
+ if(nextPageInActivity()===null&&!playSession.completed.includes(activeActivity().key))playSession.completed.push(activeActivity().key);const next=nextPosition();if(!next){
+ playSession.finished=!playSession.context.dueBatch||playSession.activities.every(activity=>playSession.completed.includes(activity.key));
+ if(playSession.context.type==='challenge'){
+  navigationData.streetStamps||={};
+  navigationData.streetStamps[playSession.context.ids.join('-')]=true;
+ }
+}savePlayState();$('#complete-title').textContent=playSession.context.dueBatch?dueGameTitle(a):a.name;$('#complete .eyebrow').textContent=playSession.context.dueBatch?dueGroupLabel(playSession):next||playSession.context.mixBatch?'HOÀN THÀNH LƯỢT':'HOÀN THÀNH BUỔI HỌC';const afterSession=next?null:nextSessionAction(playSession);
+ $('#nextstage').textContent=next?(next.index===playSession.index?(playSession.context.dueBatch?(recognition(a.key)&&next.page%2?'Tiếp: Ghép với hình':'Bàn tiếp theo trong game này'):playSession.context.mixBatch?'Ôn lượt nữa':'Lượt tiếp theo →'):'Tiếp: '+playSession.activities[next.index].name+' →'):afterSession.label;
+ $('#nextstage').onclick=()=>{
+  if(!next){afterSession.open();return}
+  hideRoundResults();settleTransition();savePlayState();
+  playSession.index=next.index;playSession.page=next.page;
+  navPersist();loadPlay(playSession.id);
+  window.scrollTo(0,0);$('#title').focus({preventScroll:true});
+ };
+ const summary=$('#due-summary');
+ summary.hidden=!playSession.context.dueBatch;
+ $('#due-result').hidden=summary.hidden;
+ if(!summary.hidden){
+  const answers=Object.values(playSession.recall?.answers||{});
+  summary.textContent='Đã nhớ '+answers.filter(x=>x==='remembered').length+' · Chưa nhớ '+answers.filter(x=>x==='forgotten').length+' · Còn '+dueReviewCards().length+' từ đến hạn chưa ôn';
+  const forgotten=Object.keys(playSession.recall?.answers||{}).filter(id=>playSession.recall.answers[id]==='forgotten');
+  if(forgotten.length)summary.textContent+=' · Ôn lại: '+forgotten.map(id=>cardFor(id)?.h||id).join(', ');
+  for(const days of [1,7]){
+   const sample=assemblyRetention(days);
+   if(sample.total)summary.textContent+=' · Tự ráp đúng sau '+days+' ngày: '+sample.correct+'/'+sample.total;
+  }
+  $('#due-result').textContent=summary.textContent;
+ }
+ if(playSession.context.dueBatch&&a.key!=='characters'&&a.pool.length===1&&next){$('#nextstage').onclick();return}
+ const {type,lesson}=playSession.context;
+ const finishedLesson=type==='lesson' && !next && lessonComplete(lesson);
+ $('#review-cheer').hidden=!(finishedLesson || type==='review' || type==='mix');
+ const continueButton=$('#continue-round');
+ const showNext=((mode>=2||playSession.context.mixBatch||playSession.context.dueBatch)&&next!==null)||!!afterSession?.challenge||!!afterSession?.dueReview;
+ continueButton.hidden=!showNext;
+ if(showNext){
+  continueButton.textContent=$('#nextstage').textContent;
+  continueButton.onclick=$('#nextstage').onclick;
+ }
+ $('#show-results').classList.toggle('primary',!showNext);
+ $('#replaycomplete').hidden=!!(playSession.context.dueBatch||playSession.context.mixBatch);
+ $('#closecomplete').textContent='Lưu & về '+(playSession.context.type==='lesson'?'bài học':'ôn tập');$('#closecomplete').onclick=()=>go(playSession.context.origin);$('#replaycomplete').onclick=restartBoard;
+};
+function restartBoard(){queuedTransition=null;pendingFinish=0;hideRoundResults();if(!playSession)return;playSession.finished=false;delete playSession.boards[boardKey()];init()}
+function suspendPlay(){if(!playSession||currentView!=='play')return;settleTransition();if(total()>0&&matched===total())completeCoverage();savePlayState();round++;pendingFinish=0;queuedTransition=null;locked=false;}
+function closeDialogs(){resetGradeButtons();cardClosing=true;$('#detail').close();hideRoundResults();cardClosing=false;cardHistory=false;}
+function go(hash,replace=false){if(currentView==='play')suspendPlay();if(location.hash===hash){renderRoute();return}if(replace){history.replaceState(null,'',hash);renderRoute()}else location.hash=hash;}
+function renderRoute(){
+ const hash=location.hash||'#learn';if(hash.startsWith('#card/')){openCardRoute(hash);return}
+ if(currentView==='play')suspendPlay();closeDialogs();for(const id of ['learnpage','lessonpage','reviewpage','usagepage','playpage','book','playbar'])$('#'+id).hidden=true;document.body.classList.remove('collection-open','screen-play','screen-hub','practice-mode','review-theme');
+ const path=hash.split('?')[0];currentView=path.startsWith('#play/')?'play':path.startsWith('#lesson/')?'lesson':path==='#collection'?'collection':path==='#review'?'review':/^#review\/usage(?:\/[^/]+)?$/.test(path)?'usage':'learn';
+ document.body.classList.toggle('review-theme',['review','usage'].includes(currentView));document.body.classList.add(currentView==='play'?'screen-play':'screen-hub');$('#mainnav').hidden=currentView==='play';document.querySelectorAll('[data-nav]').forEach(a=>a.setAttribute('aria-current',(currentView===a.dataset.nav||(currentView==='lesson'&&a.dataset.nav==='learn')||(currentView==='usage'&&a.dataset.nav==='review'))?'page':'false'));
+ if(currentView==='play'){
+  const id=decodeURIComponent(path.slice(6));
+  // Rebuild the old all-card run from the due list. Card records already live in the collection.
+  if(id==='review'&&!getSession(id)?.context.dueBatch){
+   playSession=null;
+   go('#review',true);
+   return;
+  }
+  const saved=getSession(id);
+  if(saved?.context.dueBatch){
+
+   const first=saved.activities.findIndex(a=>!saved.completed.includes(a.key));
+   if(first>=0&&saved.index>first){saved.index=first;saved.page=0}
+   saved.context.origin='#review';
+  }
+  if(saved?.context.type==='mix'&&id.endsWith('-all')){
+   playSession=null;
+   go(mixReviewLink(saved.context.ids),true);
+   return;
+  }
+  $('#playpage').hidden=false;$('#playbar').hidden=false;loadPlay(id);
+ }
+ else if(currentView==='collection'){$('#book').hidden=false;renderCollection();$('#closebook').textContent='← Học';}
+ else if(currentView==='review'){
+  $('#reviewpage').hidden=false;
+  renderReview();
+ }
+ else if(currentView==='usage'){$('#usagepage').hidden=false;if(typeof renderUsagePage==='function')renderUsagePage(hash);}
+ else if(currentView==='lesson'){$('#lessonpage').hidden=false;renderLessonPage(Number(path.split('/')[1]));}
+ else{$('#learnpage').hidden=false;renderLearn();}
+ window.scrollTo(0,0);const heading=document.querySelector(currentView==='play'?'#title':currentView==='collection'?'#book h1':'#'+currentView+'page h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}
+}
+openCollection=function(filter='all'){bookFilter=filter;go('#collection')};closeCollection=function(){go('#learn')};startReview=function(){go('#review')};exitPractice=function(){go('#review')};
+let displayCard=showDetail;
+function resetGradeButtons(){
+ $('#continue').hidden=false;
+ $('#review-grade').hidden=true;
+}
+const displayMatchedCard=showMatchedDetail;
+showMatchedDetail=function(d,pair=null,explicit=false){
+ if(currentView!=='play'){displayMatchedCard(d,pair,explicit);return}
+
+ if(cardClosing||$('#detail').open)return;
+ // Automatic previews belong to the current board. Closing them does not
+ // navigate back or rebuild the board while the match is still settling.
+ try{
+  displayCard(d,pair);
+  if(practice){
+   const id=cardId(d);
+   playSession.pendingGrade=id;
+   navPersist();
+   $('#continue').hidden=true;
+   $('#review-grade').hidden=false;
+   function grade(remembered){
+    if(playSession.pendingGrade!==id)return;
+    const answers=(playSession.recall||={answers:{}}).answers;
+    if(!book[id]?.assemblyRetry&&(!playSession.context.dueBatch||playSession.context.reviewIds.includes(id))&&(!answers[id]||(!remembered&&answers[id]!=='forgotten'))){
+     gradeDueRecall(id,remembered,playSession.id);
+     answers[id]=remembered?'remembered':'forgotten';
+    }
+    delete playSession.pendingGrade;
+    navPersist();
+    resetGradeButtons();
+    $('#continue').onclick();
+   }
+   $('#grade-yes').onclick=()=>grade(true);
+   $('#grade-no').onclick=()=>grade(false);
+  }
+ }
+ catch(error){
+  if($('#detail').open)$('#detail').close();
+  console.error('Could not open matched card',error);
+ }
+};
+showDetail=function(d,pair=null){
+ if(cardClosing || $('#detail').open)return;
+ const parent=location.hash||'#learn';
+ // A pending match can request its own card while the player opens this one.
+ cardClosing=true;
+ try{
+  if(currentView==='play'){settleTransition();savePlayState()}
+ }finally{cardClosing=false}
+ const payload=(pair||[d]).map(cardId).join(',');
+ const url='#card/'+encodeURIComponent(payload)+'?from='+encodeURIComponent(parent)+(d.radical?'&radical=1':'');
+ displayCard(d,pair);
+ history.pushState({card:{d,pair},parent},'',url);
+ cardHistory=true;
+};
+function openCardRoute(hash){const params=new URLSearchParams(hash.split('?')[1]||''),parent=params.get('from')||'#learn';if(!currentView){const state=history.state;history.replaceState(null,'',parent);renderRoute();history.replaceState(state,'',hash)}const hs=decodeURIComponent(hash.split('?')[0].slice(6)).split(','),ds=hs.map(cardFor).filter(Boolean);if(!ds.length){go(parent,true);return}if(params.get('radical')==='1'){const meta=radicalInfo[ds[0].h];if(meta)ds[0]={...ds[0],radical:true,pos:'Bộ thủ'}}cardHistory=true;const saved=history.state?.card;displayCard(saved?.d||ds[0],saved?.pair||(ds.length>1?ds:null))}
+function leaveCard(){
+ if(!cardHistory || !location.hash.startsWith('#card/'))return;
+ cardHistory=false;
+ if(history.state?.card){history.back();return}
+ const parent=new URLSearchParams(location.hash.split('?')[1]).get('from')||'#learn';
+ go(parent,true);
+}
+$('#detail').addEventListener('close',()=>{if(!$('#detail').open)leaveCard()});
+$('#detail').addEventListener('cancel',e=>{e.preventDefault();$('#continue').click()});
+$('#continue').onclick=()=>{
+ if($('#continue').hidden)return;
+ $('#detail').close();
+ if(pendingFinish===round){pendingFinish=0;finish()}
+ leaveCard();
+};
+$('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playactivities').onclick=()=>{
+ if(playSession?.context.type==='lesson'){go('#lesson/'+playSession.context.lesson);return}
+ if(!playSession?.groupedCurriculum){go('#review');return}
+ settleTransition();savePlayState();
+ const dialog=document.createElement('dialog');
+ dialog.className='group-menu';dialog.setAttribute('aria-label','Hoạt động');
+ dialog.innerHTML='<button type="button" data-close>Đóng</button>'+playSession.activities.map(a=>
+  groupPicker(playSession,a)).join('');
+ document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+ for(const button of dialog.querySelectorAll('[data-activity]'))button.onclick=()=>{
+  const key=button.dataset.activity,page=Number(button.dataset.page);
+  if(!groupAvailable(playSession,key,page))return;
+  dialog.close();savePlayState();
+  playSession.index=playSession.activities.findIndex(a=>a.key===key);
+  playSession.page=page;navPersist();loadPlay(playSession.id);
+ };
+ dialog.showModal();
+};
+$('#restart').onclick=restartBoard;$('#enterpractice').onclick=()=>go('#review');$('#exitpractice').onclick=()=>go('#review');$('#notebook').onclick=()=>go('#collection');$('#garden').onclick=()=>go('#collection');$('#closebook').onclick=()=>go('#learn');$('#review').onclick=()=>go('#review');
+window.addEventListener('hashchange',renderRoute);window.addEventListener('pagehide',()=>{settleTransition();savePlayState()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){settleTransition();savePlayState()}});
+// Throttle background checkpointing is unnecessary: writes only follow interactions.
+navPersist();updateGarden();renderRoute();

@@ -1,0 +1,21 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
+function makeApp(existing=new Map(),initial='#learn',legacy=null){
+ const elements=new Map(),storage=new Map(existing),events={},timers=[];let timerId=0,clock=0;
+ if(legacy)storage.set('hanzi-match-hsk-v1',JSON.stringify(legacy));
+ function el(){const classes=new Set();return {parentElement:{classList:{toggle(){}}},dataset:{},value:'all',innerHTML:'',textContent:'',hidden:false,checked:false,disabled:false,open:false,style:{setProperty(){}},classList:{add(...names){names.forEach(n=>classes.add(n))},remove(...names){names.forEach(n=>classes.delete(n))},contains:n=>classes.has(n),toggle(n,on){const enabled=on??!classes.has(n);if(enabled)classes.add(n);else classes.delete(n);return enabled}},append(){},prepend(){},querySelector(){return el()},querySelectorAll(){return []},addEventListener(){},setAttribute(){},focus(){},click(){this.onclick?.()},showModal(){this.open=true},close(){this.open=false},getBoundingClientRect(){return {left:0,top:0,width:100,height:100}}}}
+ let hash=initial;const stack=[initial];let cursor=0;const location={get hash(){return hash},set hash(v){hash=v;stack.splice(++cursor);stack.push(v);events.hashchange?.()}};
+ const history={state:null,pushState(s,t,url){this.state=s;hash=url;stack.splice(++cursor);stack.push(url)},replaceState(s,t,url){this.state=s;hash=url;stack[cursor]=url},back(){if(cursor>0){hash=stack[--cursor];this.state=null;events.popstate?.();events.hashchange?.()}}};
+ const c={getComputedStyle:()=>({getPropertyValue:()=>'4'}),ResizeObserver:class{observe(){}},clearTimeout(id){const index=timers.findIndex(t=>t.id===id);if(index>=0)timers.splice(index,1)},console,Math,Date,Set,Map,JSON,URLSearchParams,location,history,document:{createElement(){return el()},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},querySelectorAll(){return []},addEventListener(){},body:el()},window:{innerWidth:390,scrollY:0,scrollTo(){},addEventListener(k,f){events[k]=f}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout(f,delay=0){const id=++timerId;timers.push({id,at:clock+delay,fn:f});return id}};c.gameStorage=c.localStorage;vm.createContext(c);
+ for(const f of ['learning','curriculum','study-cards','hsk-data','mandarin-recordings','app','hsk','radical-notes','character-structure-data','character-structures','rewards','navigation','han-viet','card-gallery'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../public',f+'.js'),'utf8'),c,{filename:f+'.js'});
+ const run=s=>vm.runInContext(s,c);run('progress.sound=false;progress.autoDetail=false;');function advance(ms){
+ const end=clock+ms;
+ timers.sort((a,b)=>a.at-b.at);
+ while(timers.length && timers[0].at<=end){
+  const timer=timers.shift();clock=timer.at;timer.fn();
+  timers.sort((a,b)=>a.at-b.at);
+ }
+ clock=end;
+}
+return {run,storage,elements,advance,flush(){while(timers.length)advance(Math.max(...timers.map(t=>t.at))-clock)}};
+}
+module.exports = {makeApp};
