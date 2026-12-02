@@ -1,0 +1,6 @@
+# Hẻm Hanzi
+Bản đồ Dạo hẻm dùng bảng hiệu học đỏ, tiệm thuốc bắc ôn nâu, cổng tổng ôn xanh lá. Mèo ở trên nền nhà, dưới đồ vật và bảng hiệu; vùng chạm theo phần nhìn thấy. Dùng mèo loading đã duyệt. Favicon và icon PWA dùng tile Hán tự.
+Dùng chung component bài học và ôn trên iPhone, iPad, desktop. Tab game dùng tab nâu. Nút cùng cấp đồng đều, Chơi lại căn giữa. Giữ scroll khi đóng thẻ hoặc quay lại. Trên điện thoại, thẻ vừa mở sát đầu màn hình.
+Minh họa tràn viền; nhiều ngữ cảnh dùng gallery vuốt và cập nhật nghĩa tương ứng cả trong game. Biến thể ngang hàng chữ chính, phồn thể bên trái. Căn hàng Hán tự/pinyin với nghĩa/Hán Việt. Ví dụ xuống hàng phần nghĩa. Giữ tương phản tag; bỏ text lặp, số nét và metadata không phục vụ học. Không tự thêm nhãn, copy hay hình chưa duyệt.
+
+Bộ sưu tập dùng tiêu đề “Bộ lọc”, dropdown loại từ/màu thẻ, lọc bộ thủ và sắp xếp mới đến cũ hoặc pinyin A–Z/Z–A. Ở màn lật dùng nhãn “Mở thẻ”. Đặt tag chữ đơn/từ ghép giữa khung, tránh viền trang trí. Hình bộ thủ dùng nền giấy ngà.

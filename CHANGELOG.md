@@ -1,0 +1,340 @@
+# Lịch sử thay đổi
+
+Thiết lập workflow GitHub và tài liệu bàn giao trên development. Bảng dưới ghi commit từ kho nguồn Sites theo thứ tự mới đến cũ. Một số commit cũ chỉ có mô tả chung “Update Site source”.
+
+- fe5ae2c Preserve learned prerequisites when replaying completed groups
+- 11c4ed5 Prioritize missed assembly skills and retain first-attempt review evidence
+- a9ed5e9 Apply approved location and ongoing-action illustrations
+- 5850851 Match water and book component illustrations to their own meanings
+- cf8f9fd Focus the play HUD and share group progress and contextual card details
+- 3900378 Use familiar assembly distractors and explain piece versus position errors
+- 72eb017 Unlock practice groups from learned components across lessons and review
+- ac0c31f Update Site source
+- 5b683e7 Preserve word-board checkpoints across curriculum refresh and verify current review flows
+- c07a061 Respect lesson prerequisites at activity entry and preserve resumed boards
+- 155c7e5 Update Site source
+- a852872 Update Site source
+- 6a8ffcd Update Site source
+- ecb1504 Update Site source
+- 01d6e86 Update Site source
+- 64a9541 Exercise radical pairs on fresh and restored boards
+- e61b1dc Update Site source
+- 951de68 Update Site source
+- b370b15 Update Site source
+- 5fb18c5 Compare 怎么, 什么 and 怎么样 in context
+- f2611fe Update Site source
+- 8f28d9b Update Site source
+- b2a9020 Expand usage practice across vocabulary cards and review
+- 01f52c3 Update Site source
+- 193c6b9 Update Site source
+- d22475c Update Site source
+- 59050e4 Update Site source
+- 36f87a6 Update Site source
+- 6f3f28c Update Site source
+- e339116 Restore prerequisite illustrations and show a single apple for one
+- 19fb2a4 Update Site source
+- ce6522c Update Site source
+- 7ea2952 Update Site source
+- a63bd25 Update Site source
+- 247d356 Update Site source
+- 039aa27 Update Site source
+- e636c09 Update Site source
+- cf60aef Update Site source
+- 822da53 Update Site source
+- 2e1e0ea Update Site source
+- aaef0de Update Site source
+- d8e030f Update Site source
+- 855dbba Update Site source
+- a576cf4 Update Site source
+- 6d1ea88 Update Site source
+- 348041b Update Site source
+- f43ed2a Update Site source
+- 7266af7 Update Site source
+- 32df24a Update Site source
+- a61e230 Update Site source
+- ac50546 Update Site source
+- c985884 Update Site source
+- d7c0244 Update Site source
+- 6a23ca9 Update Site source
+- affd727 Update Site source
+- 4c73325 Update Site source
+- e3fd7b4 Update Site source
+- 1e9fffd Update Site source
+- 16717cd Update Site source
+- 29ef86f Update Site source
+- a7049cd Update Site source
+- a46d0f6 Update Site source
+- 97aff36 Update Site source
+- f3b8367 Update Site source
+- 5f50620 Update Site source
+- e0c2b42 Update Site source
+- 20f4a14 Update Site source
+- 285c81a Update Site source
+- 72800a5 Update Site source
+- 7a7cdc3 Update Site source
+- 2c3bbd0 Update Site source
+- ffd4eee Update Site source
+- 57ca4a3 Update Site source
+- 5b39b90 Update Site source
+- 0310682 Update Site source
+- 4591e8a Update Site source
+- 3a79a1c Update Site source
+- 0f1e6e2 Update Site source
+- 15688b8 Update Site source
+- 7daa056 Update Site source
+- 05b0cb1 Update Site source
+- 9360901 Update Site source
+- 368744a Integrate added vocabulary into existing lessons
+- 7572000 Update Site source
+- 6f33a37 Update Site source
+- 0acba60 Update Site source
+- 86cbeb5 Update Site source
+- 926e82b Update Site source
+- 2814fdc Update Site source
+- 5ff403d Update Site source
+- 94ca5df Update Site source
+- f7d310e Update Site source
+- 702cd1c Update Site source
+- 5ffbb2e Update Site source
+- 54616f9 Update Site source
+- 28657e5 Update Site source
+- 6a862ce Update Site source
+- c6e4b22 Update Site source
+- c537c55 Update Site source
+- 1eb2924 Update Site source
+- e1497aa Update Site source
+- 94a0d8b Update Site source
+- ff1b58b Update Site source
+- 270f310 Update Site source
+- 48a5347 Allow switching games in due review
+- 38649d7 Update Site source
+- aa0bc07 Update Site source
+- 72c39ab Update Site source
+- 99fafd3 Update Site source
+- 67c50e3 Update Site source
+- c3f268a Update Site source
+- 8079372 Update Site source
+- 2e83340 Update Site source
+- 25996b2 Update Site source
+- 1b32d86 Update Site source
+- ed457b8 Update Site source
+- 235fc96 Update Site source
+- 8539c96 Update Site source
+- d0d9d96 Update Site source
+- 6df72b8 Update Site source
+- 5f97a45 Update Site source
+- b86fd3f Update Site source
+- d4b9afc Update Site source
+- 55a0c8a Update Site source
+- 9c49366 Update Site source
+- d300ff4 Update Site source
+- d92e4ff Update Site source
+- fddef5c Update Site source
+- 00ef714 Update Site source
+- b85cf87 Update Site source
+- d29a06e Update Site source
+- dc838b9 Update Site source
+- c563985 Update Site source
+- be89007 Update Site source
+- 570ed65 Update Site source
+- 1795e33 Update Site source
+- 5391030 Update Site source
+- 8f5c293 Update Site source
+- 714783e Update Site source
+- 6c4e775 Update Site source
+- aa4e0fb Update Site source
+- b5b8deb Update Site source
+- ed13956 Update Site source
+- d582151 Update Site source
+- 19d241a Update Site source
+- 2613029 Update Site source
+- ba13cc5 Update Site source
+- e3b4537 Update Site source
+- 8f89afc Update Site source
+- 8844c03 Update Site source
+- 6cc3be9 Update Site source
+- 29ddf81 Update Site source
+- 381ffea Update Site source
+- a0fd85c Update Site source
+- f51f9a9 Update Site source
+- 7cf8495 Update Site source
+- b03b3d2 Update Site source
+- 41842c6 Update Site source
+- 7efdc43 Update Site source
+- 081ad14 Update Site source
+- 5166bb7 Update Site source
+- 30164ee Update Site source
+- 401ecc6 Update Site source
+- 8c1ba2f Update Site source
+- 8c96b82 Update Site source
+- 69b8732 Update Site source
+- aadd14f Update Site source
+- 093b670 Update Site source
+- dc95aed Update Site source
+- 9de6f01 Update Site source
+- dac291c Update Site source
+- 5da0b5c Update Site source
+- c10b5b1 Update Site source
+- 30485b8 Update Site source
+- 5975396 Update Site source
+- 69de2a3 Update Site source
+- 3e9b12d Update Site source
+- 41ae410 Update Site source
+- 7f36a1b Update Site source
+- dbeab8f Update Site source
+- e05b8ff Update Site source
+- 4fd1b63 Update Site source
+- 0f90765 Update Site source
+- 7efaacb Update Site source
+- 2489c67 Update Site source
+- f132970 Update Site source
+- b72eb0b Update Site source
+- 7562af7 Update Site source
+- f466496 Update Site source
+- 9e74195 Update Site source
+- 2f4bc03 Update Site source
+- acbca6f Update Site source
+- 6cb058a Update Site source
+- 9fbfc15 Update Site source
+- b9e4a99 Update Site source
+- b5716c5 Update Site source
+- 4a2ad09 Update Site source
+- 8b42868 Match radical frame backgrounds to each illustration paper
+- 6333a02 Update Site source
+- 776d959 Hide the activities button in review sessions
+- 880d2d0 Update Site source
+- 0b48509 Update Site source
+- 7a23a1d Update Site source
+- 892739f Update Site source
+- d7dd0a0 Update Site source
+- f46851e Remove the additional tablet garden background
+- 54a1d37 Update Site source
+- 1860dbb Center the tablet review shop and pattern its empty margins
+- 1175ab4 Update Site source
+- 4b3f4a3 Update Site source
+- 5083e21 Paint two new garden edges around the original tablet map
+- f0d499a Update Site source
+- 1fb1e4d Use a seamless Chinese fret motif in desktop map margins
+- fe94eb3 Update Site source
+- 76117ab Use continuous illustrated countryside across lesson boundaries
+- dbc3886 Update Site source
+- f29048a Paint distinct rice paddies and village waterways along the lesson map
+- b49c430 Update Site source
+- 2eda29b Move desktop streetscape into lesson map margins
+- 5955e7a Update Site source
+- 30c1172 Extend the desktop alley scene with layered storefronts and tiled courtyard walls
+- 6534a9f Update Site source
+- 6c0d5f9 Composite header ink on one continuous paper background
+- e0faa96 Update Site source
+- 0052d3a Update Site source
+- 4b53da6 Update Site source
+- 72f9073 Update Site source
+- 6e985e4 Update Site source
+- 615abf4 Update Site source
+- 8df37b4 Update Site source
+- 87c300f Update Site source
+- 493e115 Update Site source
+- 9b3369f Update Site source
+- db81131 Use the radical illustration for legacy radical cards and saved previews
+- 73b1574 Update Site source
+- 4fdac0e Show the entire illustration on collection cards
+- 8ca7f86 Update Site source
+- 1b3c6b7 Update Site source
+- 5198291 Sync 114 illustrated radicals and show pending art in study cards
+- ee7b951 Update Site source
+- 0f851c7 Update Site source
+- c3e8173 Restore doorstep cat sizing, interaction and light after header restyle
+- 5c5fff8 Update Site source
+- 2701cfd Update Site source
+- 26b8a44 Frame the alley header with a traditional double border
+- ef054a1 Match the painted plaque, foliage and lantern in the reference header
+- 9f5cc76 Give the alley header a textured ivory paper background
+- 0b70a39 Separate the alley heading from the lesson map
+- 735e565 Place warm light at the active lesson cat
+- 3837b72 Anchor light to individual storefront openings
+- 986370a Update Site source
+- fcdf3b8 Update Site source
+- 0d31abf Light the current lesson shop and add a tappable alley cat
+- 2216984 Update Site source
+- a4583b4 Frame the Dạo hẻm map heading with hanging foliage
+- 43c2bc9 Update Site source
+- 30a7961 Update Site source
+- 039e4e2 Update Site source
+- 878d95c Update Site source
+- e639017 Update Site source
+- 0961370 Update Site source
+- 9e86332 Update Site source
+- 54904cc Update Site source
+- 97f9221 Update Site source
+- cff7c9b Update Site source
+- a52a5f0 Update Site source
+- 46ab1cb Update Site source
+- 07befae Update Site source
+- a57232e Update Site source
+- 8c21d04 Update Site source
+- 23fd7d7 Update Site source
+- 03504f0 Disambiguate visual matching and provide contextual prompts
+- 130a528 Complete textbook lessons 13 through 15
+- 471154c Update Site source
+- 745f54f Update Site source
+- 5a63c90 Update Site source
+- 2146e4a Add illustrated textbook lessons 10 through 12
+- 62f1889 Update Site source
+- 3372182 Update Site source
+- a5758eb Update Site source
+- 79bbbde Update Site source
+- 16b8b19 Update Site source
+- 585cd6e Give individual character cards dedicated illustrations
+- 26908ed Update Site source
+- 6e3118a Update Site source
+- f90bbe6 Update Site source
+- 7e35f52 Update Site source
+- 15e291a Update Site source
+- cf671c8 Update Site source
+- c71c3b4 Update Site source
+- 0840857 Update Site source
+- 0e1e436 Update Site source
+- 3855ad0 Update Site source
+- 4cc8c66 Update Site source
+- c9cdf77 Update Site source
+- c0b7b63 Update Site source
+- 4c1656a Update Site source
+- 4d59222 Update Site source
+- be1a887 Update Site source
+- 808d95b Update Site source
+- 48a3e8d Update Site source
+- 097054c Update Site source
+- a5cda61 Update Site source
+- ea19fd6 Update Site source
+- c25b97a Update Site source
+- 6007505 Update Site source
+- 88a87f2 Update Site source
+- 7e0d517 Update Site source
+- 168e66e Update Site source
+- 17a0f7d Update Site source
+- a36f1ea Update Site source
+- 5eee349 Update Site source
+- 5e49892 Update Site source
+- 44b3823 Update Site source
+- 260cce7 Update Site source
+- 50445e8 Update Site source
+- 408893c Update Site source
+- d05843b Update Site source
+- b7257c2 Update Site source
+- f74a7fb Update Site source
+- 1cf326f Update Site source
+- 2a0387c Update Site source
+- 0ac1a90 Update Site source
+- 532bcbf Update Site source
+- 4270d9e Update Site source
+- 1620476 Update Site source
+- 2afc7a1 Update Site source
+- 07e4727 Update Site source
+- 9651976 Update Site source
+- 8614f91 Update Site source
+- 141495e Update Site source
+- 3c1286e Update Site source
+- 7fab00a Update Site source
+- 17a5e4b Update Site source
+- bb02b54 Update Site source
+- 8a12018 Update Site source

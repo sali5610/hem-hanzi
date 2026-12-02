@@ -6,6 +6,12 @@ For every Hội ý or Hội ý kiêm hình thanh card, explain what each meaning
 
 Add vocabulary to the existing lesson dataset and applicable activities. Display it in the shared lesson vocabulary list. Reuse existing cards when practised across lessons.
 
-When asked to fix a feature, correct the shared rule in the working app across lessons, reviews and saved sessions. Verify the learner’s actual sequence, including component prerequisites, and publish the integrated change. A UI patch or explanation alone is insufficient.
+When asked to fix a feature, correct the shared rule in the working app across lessons, reviews and saved sessions. Verify the learner’s actual sequence, including component prerequisites, and record the integrated change on development. A UI patch or explanation alone is insufficient.
 
 For learner-facing character origins, start from a recognizable scene, object or gesture. Explain how the parts express the original meaning and connect the character to a word the learner can read. Use historical or cultural detail when it explains the connection. Identify traditional interpretations as such and introduce invented memory scenes explicitly as ways to remember.
+
+## Chat → Work
+
+Đọc DESIGN_SYSTEM.md, GAMEPLAY_RULES.md, CONTENT_RULES.md và WORK_STATUS.md trước khi sửa. Giữ phạm vi đã duyệt. Chat lấy HEAD mới nhất của development, sửa source/assets/data, cập nhật trạng thái và changelog, rồi commit nếu phiên có quyền ghi. Bàn giao SHA gốc, SHA mới, thay đổi và phần cần QA. Nếu chỉ có quyền đọc, bàn giao patch cùng assets và SHA gốc cho phiên có quyền ghi.
+Work chỉ build, regression, QA và release theo batch khi được yêu cầu. Fetch lại hai nhánh, đối chiếu toàn bộ diff, tích hợp commit mới phát sinh và kiểm lại trước khi merge. Không force push hoặc ghi đè commit của Chat. Production dùng main. Chỉ khi có yêu cầu release mới merge bản đã QA vào main và deploy đúng SHA qua Sites hiện tại. Ghi lại SHA, version, kết quả smoke test. Không nối development với production.
+Giữ secrets ngoài Git. Không đưa database, bản lưu tiến độ hay dữ liệu cá nhân vào source. Xem README.md cho môi trường build và .openai/hosting.json cho binding.
