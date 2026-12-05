@@ -115,3 +115,5 @@ Base df3576c8ccffe0902e92f9d811dd9d065325ff74. Build PASS. All Chromium checks a
 - Thêm nhóm nhận mặt chữ 土／士／生, liên kết từ bài có bộ thủ liên quan và thẻ bộ 土.
 
 - Tách so cách dùng khỏi so nét: thẻ bộ thủ mở luyện mặt chữ, xem mẫu rồi che và nhận lại; bổ sung 几／儿.
+
+- Bắt mạch dùng từ có chip lọc theo dạng luyện, giữ lựa chọn khi quay lại danh sách trong cùng ngữ cảnh bài. Kiểm tra menu tổng, menu theo bài và điều hướng vào nhóm.
