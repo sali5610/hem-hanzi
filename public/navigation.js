@@ -1186,10 +1186,49 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
 };
 function restartBoard(){queuedTransition=null;pendingFinish=0;hideRoundResults();if(!playSession)return;playSession.finished=false;delete playSession.boards[boardKey()];init()}
 function suspendPlay(){if(!playSession||currentView!=='play')return;settleTransition();if(total()>0&&matched===total())completeCoverage();savePlayState();round++;pendingFinish=0;queuedTransition=null;locked=false;}
-function closeDialogs(){if($('#settings-dialog').open)$('#settings-dialog').close();resetGradeButtons();cardClosing=true;$('#detail').close();hideRoundResults();cardClosing=false;cardHistory=false;}
-function go(hash,replace=false){if(currentView==='play')suspendPlay();if(location.hash===hash){renderRoute();return}if(replace){history.replaceState(null,'',hash);renderRoute()}else location.hash=hash;}
+function closeDialogs(){const usage=$('#usage-dialog');if(usage?.open)usage.close();if($('#settings-dialog').open)$('#settings-dialog').close();resetGradeButtons();cardClosing=true;$('#detail').close();hideRoundResults();cardClosing=false;cardHistory=false;}
+// Keep view state by route, not by the URL of an open card.
+const pageScrollMemory=new Map();
+let activePageRoute=null,routeCardOverlay=false,routeDepartureSaved=false;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+function pageRoot(){
+ return $('#'+(currentView==='collection'?'book':currentView==='review'&&reviewDrawerKey(activePageRoute||'')?'reviewdrawerpage':currentView+'page'));
+}
+function pageDisclosures(root){
+ const counts=new Map();
+ return Array.from(root?.querySelectorAll('details')||[],node=>{
+  const title=node.querySelector('summary')?.textContent?.trim()||'';
+  const index=counts.get(title)||0;counts.set(title,index+1);
+  return [JSON.stringify([title,index]),node];
+ });
+}
+function rememberRouteScroll(){
+ if(!activePageRoute||routeCardOverlay)return;
+ const snapshot={y:window.scrollY||0,disclosures:pageDisclosures(pageRoot()).map(([key,node])=>[key,node.open])};
+ if(currentView==='collection')snapshot.rows=collectionRows;
+ pageScrollMemory.set(activePageRoute,snapshot);
+}
+function restoreRouteScroll(hash,restoreDisclosures=true){
+ const snapshot=pageScrollMemory.get(hash);
+ if(restoreDisclosures&&snapshot){
+  const states=new Map(snapshot.disclosures);
+  for(const [key,node] of pageDisclosures(pageRoot()))if(states.has(key))node.open=states.get(key);
+ }
+ window.scrollTo(0,snapshot?.y||0);
+}
+
+function go(hash,replace=false){rememberRouteScroll();routeDepartureSaved=true;if(currentView==='play')suspendPlay();if(location.hash===hash){renderRoute();return}if(replace){history.replaceState(null,'',hash);renderRoute()}else location.hash=hash;}
 function renderRoute(){
- const hash=location.hash||'#learn';if(hash.startsWith('#card/')){openCardRoute(hash);return}
+ const hash=location.hash||'#learn';if(hash.startsWith('#card/')){routeDepartureSaved=false;openCardRoute(hash);return}
+ // Closing a history-backed detail is not a fresh render of its parent.
+ if(routeCardOverlay&&hash===activePageRoute){
+  routeCardOverlay=false;routeDepartureSaved=false;cardHistory=false;
+  const usage=$('#usage-dialog');if(usage?.open)usage.close();
+  cardClosing=true;$('#detail').close();cardClosing=false;
+  restoreRouteScroll(hash,false);return;
+ }
+ if(!routeDepartureSaved)rememberRouteScroll();
+ routeDepartureSaved=false;routeCardOverlay=false;activePageRoute=null;
  if(currentView==='play')suspendPlay();closeDialogs();for(const id of ['learnpage','lessonpage','reviewpage','reviewdrawerpage','usagepage','playpage','book','playbar'])$('#'+id).hidden=true;document.body.classList.remove('collection-open','screen-play','screen-hub','practice-mode','review-theme');
  const path=hash.split('?')[0];currentView=path.startsWith('#play/')?'play':path.startsWith('#lesson/')?'lesson':path==='#collection'?'collection':(path==='#review'||reviewDrawerKey(hash))?'review':/^#review\/usage(?:\/[^/]+)?$/.test(path)?'usage':'learn';
  document.body.classList.toggle('review-theme',['review','usage'].includes(currentView));document.body.classList.add(currentView==='play'?'screen-play':'screen-hub');$('#mainnav').hidden=currentView==='play';document.querySelectorAll('[data-nav]').forEach(a=>a.setAttribute('aria-current',(currentView===a.dataset.nav||(currentView==='lesson'&&a.dataset.nav==='learn')||(currentView==='usage'&&a.dataset.nav==='review'))?'page':'false'));
@@ -1217,7 +1256,7 @@ function renderRoute(){
   }
   $('#playpage').hidden=false;$('#playbar').hidden=false;loadPlay(id);
  }
- else if(currentView==='collection'){$('#book').hidden=false;renderCollection();$('#closebook').textContent='← Học';}
+ else if(currentView==='collection'){$('#book').hidden=false;const saved=pageScrollMemory.get(hash);if(saved?.rows)collectionRows=saved.rows;renderCollection(!!saved?.rows);$('#closebook').textContent='← Học';}
  else if(currentView==='review'){
   const drawer=reviewDrawerKey(hash);
   $(drawer?'#reviewdrawerpage':'#reviewpage').hidden=false;
@@ -1226,7 +1265,9 @@ function renderRoute(){
  else if(currentView==='usage'){$('#usagepage').hidden=false;if(typeof renderUsagePage==='function')renderUsagePage(hash);}
  else if(currentView==='lesson'){$('#lessonpage').hidden=false;renderLessonPage(Number(path.split('/')[1]));}
  else{$('#learnpage').hidden=false;renderLearn();}
- window.scrollTo(0,0);const heading=document.querySelector(currentView==='play'?'#title':currentView==='collection'?'#book h1':currentView==='review'&&reviewDrawerKey(hash)?'#reviewdrawerpage h1':'#'+currentView+'page h1');if(heading){heading.setAttribute('tabindex','-1');focusForKeyboard(heading)}
+ if((location.hash||'#learn')!==hash)return;
+ activePageRoute=hash;restoreRouteScroll(hash);
+ const heading=document.querySelector(currentView==='play'?'#title':currentView==='collection'?'#book h1':currentView==='review'&&reviewDrawerKey(hash)?'#reviewdrawerpage h1':'#'+currentView+'page h1');if(heading){heading.setAttribute('tabindex','-1');focusForKeyboard(heading)}
 }
 openCollection=function(filter='all'){bookFilter=filter;go('#collection')};closeCollection=function(){go('#learn')};startReview=function(){go('#review')};exitPractice=function(){go('#review')};
 let displayCard=showDetail;
@@ -1273,6 +1314,7 @@ showMatchedDetail=function(d,pair=null,explicit=false){
 showDetail=function(d,pair=null){
  if(cardClosing || $('#detail').open)return;
  const parent=location.hash||'#learn';
+ rememberRouteScroll();
  // A pending match can request its own card while the player opens this one.
  cardClosing=true;
  try{
@@ -1282,9 +1324,9 @@ showDetail=function(d,pair=null){
  const url='#card/'+encodeURIComponent(payload)+'?from='+encodeURIComponent(parent)+(d.radical?'&radical=1':'');
  displayCard(d,pair);
  history.pushState({card:{d,pair},parent},'',url);
- cardHistory=true;
+ routeCardOverlay=true;cardHistory=true;
 };
-function openCardRoute(hash){const params=new URLSearchParams(hash.split('?')[1]||''),parent=params.get('from')||'#learn';if(!currentView){const state=history.state;history.replaceState(null,'',parent);renderRoute();history.replaceState(state,'',hash)}const hs=decodeURIComponent(hash.split('?')[0].slice(6)).split(','),ds=hs.map(cardFor).filter(Boolean);if(!ds.length){go(parent,true);return}if(params.get('radical')==='1'){const meta=radicalInfo[ds[0].h];if(meta)ds[0]={...ds[0],radical:true,pos:'Bộ thủ'}}cardHistory=true;const saved=history.state?.card;displayCard(saved?.d||ds[0],saved?.pair||(ds.length>1?ds:null))}
+function openCardRoute(hash){const params=new URLSearchParams(hash.split('?')[1]||''),parent=params.get('from')||'#learn';if(activePageRoute!==parent){const state=history.state;history.replaceState(null,'',parent);renderRoute();history.replaceState(state,'',hash)}const hs=decodeURIComponent(hash.split('?')[0].slice(6)).split(','),ds=hs.map(cardFor).filter(Boolean);if(!ds.length){go(parent,true);return}if(params.get('radical')==='1'){const meta=radicalInfo[ds[0].h];if(meta)ds[0]={...ds[0],radical:true,pos:'Bộ thủ'}}rememberRouteScroll();routeCardOverlay=true;cardHistory=true;const saved=history.state?.card;displayCard(saved?.d||ds[0],saved?.pair||(ds.length>1?ds:null))}
 function leaveCard(){
  if(!cardHistory || !location.hash.startsWith('#card/'))return;
  cardHistory=false;

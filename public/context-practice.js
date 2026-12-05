@@ -22,7 +22,7 @@ const renderUsagePage = (function () {
  dialog.id = 'usage-dialog';
  dialog.setAttribute('aria-label', name);
  document.body.append(dialog);
- let returnFocus;
+ let returnFocus, returnReaderScroll;
 
  function eligible(lesson) {
   if (!lesson) return usageGroups;
@@ -52,7 +52,7 @@ const renderUsagePage = (function () {
 
  function practice(surface, inDialog) {
   let active, queue, index, correct, answered, lesson;
-  let menuFilter = 'all';
+  let menuFilter = 'all', menuScroll=0, comparisonScroll=0;
   const menuURL = () => path + (lesson ? '?lesson=' + lesson : '');
   const heading = title => inDialog ? `<h2 tabindex="-1" autofocus>${esc(title)}</h2>` : `<h1 tabindex="-1">${esc(title)}</h1>`;
   const backToGroups = () => inDialog
@@ -132,9 +132,15 @@ const renderUsagePage = (function () {
     showMenu(false);
     focusForKeyboard(surface.querySelector('[data-usage-filter][aria-pressed="true"]'));
    }
-   else if (button.hasAttribute('data-usage-menu')) showMenu();
-   else if (button.dataset.usageGroup) showGroup(usageGroups.find(group => group.id === button.dataset.usageGroup));
+   else if (button.hasAttribute('data-usage-menu')) {showMenu();if(inDialog)surface.scrollTop=menuScroll;}
+   else if (button.dataset.usageGroup) {
+    const returning=active?.id===button.dataset.usageGroup;
+    if(inDialog&&!active)menuScroll=surface.scrollTop;
+    showGroup(usageGroups.find(group => group.id === button.dataset.usageGroup));
+    if(returning){if(inDialog)surface.scrollTop=comparisonScroll;else window.scrollTo(0,comparisonScroll);}
+   }
    else if (button.hasAttribute('data-usage-start')) {
+    if(!queue||!answered)comparisonScroll=inDialog?surface.scrollTop:window.scrollY;
     const missed=navigationData.usageMisses?.[active.id]||{};
     queue = shuffle([...active.questions]).sort((a,b)=>Number(!!missed[b.scene])-Number(!!missed[a.scene]));
     index = correct = 0;
@@ -169,6 +175,8 @@ const renderUsagePage = (function () {
 
   return function open(groupId, lessonId) {
    if (lesson !== lessonId) menuFilter = 'all';
+   if(inDialog){menuScroll=0;comparisonScroll=0;}
+   queue=null;answered=false;
    lesson = lessonId;
    const group = (inDialog ? usageGroups : eligible(lesson)).find(group => group.id === groupId);
    if (group) showGroup(group);
@@ -178,11 +186,16 @@ const renderUsagePage = (function () {
 
  const showPage = practice(page, false);
  const showCardPractice = practice(dialog, true);
- dialog.addEventListener('close', () => focusForKeyboard(returnFocus));
+ dialog.addEventListener('close', () => {
+  focusForKeyboard(returnFocus);
+  if(returnReaderScroll&&$('#detail').open){$('#detailbody').scrollTop=returnReaderScroll.body;$('#detail').scrollTop=returnReaderScroll.dialog;}
+  returnReaderScroll=null;
+ });
  document.addEventListener('click', event => {
   const button = event.target.closest('[data-open-usage]');
   if (!button) return;
   returnFocus = button;
+  returnReaderScroll={body:$('#detailbody').scrollTop,dialog:$('#detail').scrollTop};
   showCardPractice(button.dataset.openUsage);
   dialog.showModal();
  });

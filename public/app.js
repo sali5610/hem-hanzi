@@ -1004,7 +1004,7 @@ function normalizeSearch(s){return s.toLowerCase().normalize('NFD').replace(/[\u
 function collectionMatches(d,omit=''){if(collectionLesson!=='all'&&String(d.firstLesson||d.lesson)!==collectionLesson)return false;const q=normalizeSearch(collectionQuery);return (!q||normalizeSearch([d.h,d.p,d.m,hanziOrigins[d.h]?.[0],wordLessons[d.h]?.traditional].filter(Boolean).join(' ')).includes(q))&&(omit==='status'||bookFilter==='all'||String(d.tier||0)===bookFilter)&&(omit==='category'||collectionCategory==='all'||cardCategory(d)===collectionCategory)&&(collectionType==='all'||cardType(d)===collectionType)&&(collectionRadical==='all'||cardRadical(d)===collectionRadical)}
 function openCollection(filter='all'){bookFilter=filter;collectionScroll=window.scrollY;renderCollection();$('#book').hidden=false;document.body.classList.add('collection-open');window.scrollTo(0,0);focusForKeyboard($('#closebook'))}
 function closeCollection(){if($('#book').hidden)return;$('#book').hidden=true;document.body.classList.remove('collection-open');window.scrollTo(0,collectionScroll);focusForKeyboard($('#notebook'))}
-function renderCollection(){
+function renderCollection(keepRows=false){
  $('#collectionfilters').innerHTML=`<div class="archive-search"><label for="cardsearch">Tìm trong hộp thẻ</label><input id="cardsearch" type="search" placeholder="Chữ Hán, pinyin hoặc nghĩa…" autocomplete="off"></div><details class="archive-advanced" ${window.innerWidth>600?'open':''}><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-6 7v7l-6 3V11z"/></svg>Bộ lọc</summary><div class="archive-selects"><div class="archive-picker-field"><span id="category-label">Loại từ · màu thẻ</span><details id="category-picker"><summary aria-labelledby="category-label category-value"><span id="category-value"></span></summary><div class="archive-picker-dropdown archive-category-dropdown" role="group" aria-label="Các loại từ">${collectionCategoryOptions.map(([id,label,color,hex])=>`<button type="button" data-category="${id}" aria-label="${color?label+' — '+color:label}">${categoryLabel(label,hex)}<span class="category-count"></span></button>`).join('')}</div></details></div><label>Loại thẻ<select id="cardtype"><option value="all">Tất cả loại thẻ</option><option value="radical">Bộ thủ</option><option value="character">Chữ đơn</option><option value="word">Từ ghép</option></select></label><div class="archive-picker-field"><span id="radical-label">Bộ thủ của chữ</span><details id="radical-picker"><summary aria-labelledby="radical-label radical-value"><span id="radical-value"></span></summary><div class="archive-picker-dropdown"><input id="radical-search" type="search" aria-label="Tìm bộ thủ" placeholder="Tìm bộ thủ…" autocomplete="off"><div id="radical-options" role="group" aria-label="Các bộ thủ"></div><p id="radical-empty" role="status" hidden>Không tìm thấy bộ thủ.</p></div></details></div><label>Bài học<select id="cardlesson"><option value="all">Tất cả bài</option>${hskLessons.map(l=>`<option value="${l.id}">Bài ${l.id} · ${l.name}</option>`).join('')}</select></label></div></details><div class="archive-status" role="group" aria-label="Lọc theo cấp thẻ">${[0,1,2,3].map(id=>`<button data-filter="${id}">Cấp ${id+1} <span></span></button>`).join('')}</div>`;
  $('#cardlesson').value=collectionLesson;$('#cardlesson').onchange=e=>{collectionLesson=e.target.value;renderCollectionResults()};$('#cardsearch').value=collectionQuery;$('#cardtype').value=collectionType;bindCollectionRadicals();$('#cardsort').value=collectionSort;
  $('#cardsearch').oninput=e=>{collectionQuery=e.target.value;renderCollectionResults()};
@@ -1018,7 +1018,7 @@ function renderCollection(){
   renderCollectionResults();
   focusForKeyboard(categorySummary);
  });
- document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{bookFilter=bookFilter===b.dataset.filter?'all':b.dataset.filter;renderCollectionResults()});$('#clearfilters').onclick=clearCollectionFilters;renderCollectionResults();
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{bookFilter=bookFilter===b.dataset.filter?'all':b.dataset.filter;renderCollectionResults()});$('#clearfilters').onclick=clearCollectionFilters;renderCollectionResults(keepRows);
 }
 function bindCollectionRadicals(){
  const picker=$('#radical-picker');
@@ -1156,10 +1156,12 @@ $('#enterpractice').onclick=startReview;$('#exitpractice').onclick=exitPractice;
 
 $('#hint').onclick=()=>{if(mode===4){hintAssembly();return}if(locked||hints<=0||matched===total())return;hints--;let ids=[];if(mode===3){const need=wordTiles(activeWords[wordIndex])[selected.length];ids=[tiles.findIndex((t,i)=>!selected.includes(i)&&t.text===need)]}else{const a=selected.length?selected[0]:tiles.findIndex(t=>!t.done);if(a<0)return;ids=[a,tiles.findIndex((t,i)=>i!==a&&!t.done&&matchingTiles(t,tiles[a]))]}const epoch=round;ids=ids.filter(i=>i>=0);const hintedChars=new Set();ids.forEach(i=>{roundHinted.add(tiles[i].d.h);if(!hintedChars.has(tiles[i].d.h)){if (!isHiddenMemoryBoard()) record(tiles[i].d,false,true);hintedChars.add(tiles[i].d.h)}const el=document.querySelector(`[data-i="${i}"]`);el.classList.add('hinted');if(variant==='memory')el.querySelector('.tile-face').innerHTML=tiles[i].image?art(tiles[i].d,'tile-art'):tiles[i].text});updateHUD();$('#status').textContent='Gợi ý đang sáng · cặp này cần ôn lại.';setTimeout(()=>{if(epoch===round&&!locked)render()},1500)};
 document.querySelectorAll('[data-match]').forEach(b=>b.onclick=()=>{const next=b.dataset.match;if(progress.matchMode===next)return;lessonPage=0;progress.matchMode=next;mode=selectedMode(0);persist();init()});
+let roundResultsReturnY=0;
 function showRoundResults(){
  const panel=$('#complete');
  if(panel.open || $('#detail').open)return;
  dismissQuickPopup();
+ roundResultsReturnY=window.scrollY||0;
  panel.open=true;
  playCompletionCue();
  $('#playpage').hidden=true;
@@ -1171,6 +1173,7 @@ function hideRoundResults(){
  if(!panel.open)return;
  panel.open=false;
  $('#playpage').hidden=false;
+ window.scrollTo(0,roundResultsReturnY);
 }
 $('#show-results').onclick=()=>showRoundResults();
 $('#autodetail').onchange=()=>{progress.autoDetail=$('#autodetail').checked;persist()};$('#detail').addEventListener('close',()=>{if(pendingFinish===round&&!$('#detail').open){pendingFinish=0;finish()}});$('#restart').onclick=init;$('#sound').checked=progress.sound!==false;$('#sound').onchange=()=>{progress.sound=$('#sound').checked;if(!progress.sound){stopGameSounds()}persist()};$('#continue').onclick=()=>$('#detail').close();$('#notebook').onclick=()=>openCollection();$('#garden').onclick=()=>openCollection();$('#closebook').onclick=()=>closeCollection();$('#review').onclick=startReview;$('#closecomplete').onclick=()=>hideRoundResults();$('#replaycomplete').onclick=init;$('#nextstage').onclick=()=>stage>=0&&stage<stages.length-1?startStage(stage+1):practice?exitPractice():startReview();

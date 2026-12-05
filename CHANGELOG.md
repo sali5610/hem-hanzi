@@ -450,3 +450,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Ôn đến hẹn: tách bộ thủ SRS của batch khỏi thành phần dùng để ráp. Không bắt luyện lại riêng bộ thủ đã thu thập nhưng không thuộc batch; vẫn giới thiệu tiền đề chưa học. Giữ game ráp, lịch SRS và phiên đã lưu; thêm regression phạm vi batch và unlock.
 
 - Tách clue ra đề khỏi nghĩa học chứa chữ Hán: sửa các ngữ cảnh đã rà, áp dụng chung ráp chữ/ghép từ/mặt hình và fallback, kể cả phiên lưu. Giữ nguyên lời giải và gợi ý chủ động; thêm regression toàn bộ thẻ.
+
+- Khôi phục scroll khi Back/đổi lại route, kể cả đóng thẻ và quay từ kết quả. Giữ disclosure và số hàng đã tải trong Bộ sưu tập; giữ scroll khi quay về thẻ từ Bắt mạch. Thêm regression điều hướng.

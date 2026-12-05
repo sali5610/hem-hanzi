@@ -439,3 +439,35 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
  assert(result>600);
  console.log('Quiz prompts: checked '+result+' vocabulary/radical cards, assembly, word prompt, fallback and retained study context.');
 }
+
+{
+ const app=makeApp(),run=app.run;
+ // Capture the actual outgoing page before either hash navigation or the app's go().
+ run("window.scrollTo(0,640);location.hash='#lesson/1'");
+ assert.equal(run('window.scrollY'),0);
+ run("window.scrollTo(0,480);go('#review/usage')");
+ assert.equal(run('window.scrollY'),0);
+ run("history.back()");
+ assert.equal(run('window.scrollY'),480);
+ run("go('#learn')");
+ assert.equal(run('window.scrollY'),640);
+ run("go('#lesson/2')");
+ assert.equal(run('window.scrollY'),0);
+ run("go('#collection');collectionRows=24;window.scrollTo(0,960)");
+ run("showDetail(cardFor('好'))");
+ assert.equal(run("location.hash.startsWith('#card/')"),true);
+ run("window.scrollTo(0,0);history.back()");
+ assert.equal(run('window.scrollY'),960);
+ assert.equal(run('collectionRows'),24);
+ run("showDetail(cardFor('好'));$('#continue').click()");
+ assert.equal(run('window.scrollY'),960);
+ run("go('#review');go('#collection')");
+ assert.equal(run('window.scrollY'),960);
+ assert.equal(run('collectionRows'),24);
+ // Completed board results return to the board's original position.
+ run("startLesson(1);window.scrollTo(0,380);showRoundResults()");
+ assert.equal(run('window.scrollY'),0);
+ run("hideRoundResults()");
+ assert.equal(run('window.scrollY'),380);
+ console.log('Route scroll: first entry, app/browser Back, card close, collection rows and result return.');
+}

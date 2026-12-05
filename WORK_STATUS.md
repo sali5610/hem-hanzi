@@ -140,3 +140,6 @@ Base a7e3ac9fc8a09a65c0c08eb88a14b68fd4d68117 (giữ commit focus song song). Ch
 
 ## Batch quiz clue answer leakage
 Base 5917024636ca5d34d9ac25dbb61a729f0e765ec9. Rà nghĩa thẻ và bộ thủ có glyph, tạo bản clue Việt riêng cho các trường hợp phát hiện, fallback không chứa Han cho dữ liệu mới/cũ. Dùng helper chung trong prompt ráp/ghép và mặt hình, giữ câu điền khuyết, lời giải, cách chơi, SRS. Regression round-results trên catalog và renderer; chưa xác minh CI/QA thiết bị. Chỉ development.
+
+## Batch navigation scroll restoration
+Base 145ce0d68671273e135932ee91d670925140121c. Lưu snapshot theo route trong RAM, restore sau render, giữ disclosure/collection rows; history-backed card close không rebuild parent; giữ scroll kết quả và Bắt mạch. Route lần đầu và câu/bàn tiếp theo giữ hành vi cũ. Regression round-results và harness; chưa xác minh CI/QA thiết bị thật. Không sửa SRS/dữ liệu/hosting; chỉ development.
