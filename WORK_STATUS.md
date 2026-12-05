@@ -137,3 +137,6 @@ Base bede3881f504acc2ecfd79e88f3cd3e34e94a741. Renderer Bắt mạch nối .usag
 
 ## Batch due radical scheduling
 Base a7e3ac9fc8a09a65c0c08eb88a14b68fd4d68117 (giữ commit focus song song). Chỉ đổi makeSession cho dueBatch: giữ target bộ thủ canonical và tiền đề chưa thu thập; bỏ tiền đề đã học ngoài reviewIds, không đổi task ráp hoặc SRS. Bảo toàn lượt ôn đã tạo và các mode khác. Regression round-results kiểm tra loại bộ thủ chưa đến hạn/đến hạn batch khác, target đúng, tiền đề mới, dependency unlock và restore. Chưa xác minh CI/QA thiết bị thật. Chỉ development.
+
+## Batch quiz clue answer leakage
+Base 5917024636ca5d34d9ac25dbb61a729f0e765ec9. Rà nghĩa thẻ và bộ thủ có glyph, tạo bản clue Việt riêng cho các trường hợp phát hiện, fallback không chứa Han cho dữ liệu mới/cũ. Dùng helper chung trong prompt ráp/ghép và mặt hình, giữ câu điền khuyết, lời giải, cách chơi, SRS. Regression round-results trên catalog và renderer; chưa xác minh CI/QA thiết bị. Chỉ development.

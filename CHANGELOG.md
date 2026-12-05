@@ -448,3 +448,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Căn hai mép khung so sánh trong chi tiết thẻ theo gutter chung của Câu ví dụ; áp dụng cả so nét và so cách dùng trong học, ôn và bộ sưu tập. Không đổi nội dung hoặc padding trong khung. Thêm regression browser cho hai loại so sánh.
 
 - Ôn đến hẹn: tách bộ thủ SRS của batch khỏi thành phần dùng để ráp. Không bắt luyện lại riêng bộ thủ đã thu thập nhưng không thuộc batch; vẫn giới thiệu tiền đề chưa học. Giữ game ráp, lịch SRS và phiên đã lưu; thêm regression phạm vi batch và unlock.
+
+- Tách clue ra đề khỏi nghĩa học chứa chữ Hán: sửa các ngữ cảnh đã rà, áp dụng chung ráp chữ/ghép từ/mặt hình và fallback, kể cả phiên lưu. Giữ nguyên lời giải và gợi ý chủ động; thêm regression toàn bộ thẻ.
