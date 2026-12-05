@@ -366,12 +366,50 @@ def check_active_arena_spacing(browser, width, height, touch):
         page.locator('#difficulty').evaluate('(e)=>e.textContent=""')
     page.close()
 
+# Pointer navigation must not move focus to an unrelated heading or action.
+# Modal initial focus belongs to static content, not the first action.
+def check_focus_policy(browser, width, height, touch):
+    import re
+    page = browser.new_page(viewport={'width':width,'height':height}, has_touch=touch)
+    html = (root / 'index.html').read_text()
+    detail = re.search(r'<dialog id="detail"[\s\S]*?</dialog>',html).group()
+    settings = re.search(r'<dialog id="settings-dialog"[\s\S]*?</dialog>',html).group()
+    page.set_content('<!doctype html><html lang="vi"><body><button id="entry">Mở</button><h1 id="heading" tabindex="-1">Ôn đến hẹn</h1><button id="nextstage" class="primary">Tiếp</button>'+detail+settings+'<dialog id="groups" autofocus><button>Đóng</button></dialog></body></html>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    app = (root / 'app.js').read_text()
+    helper = app.split('// Focus follows intentional keyboard navigation',1)[1].split('const roots=',1)[0]
+    page.add_script_tag(content='// Focus follows intentional keyboard navigation'+helper)
+    page.evaluate("""() => {
+        document.querySelector('#entry').onclick=()=>focusForKeyboard(document.querySelector('#heading'));
+    }""")
+    entry = page.locator('#entry')
+    if touch: entry.tap()
+    else: entry.click()
+    assert page.evaluate("document.activeElement.id") != 'heading'
+    page.evaluate("focusForKeyboard(document.querySelector('#nextstage'))")
+    assert page.evaluate("document.activeElement.id") != 'nextstage'
+    page.keyboard.press('Tab')
+    page.evaluate("focusForKeyboard(document.querySelector('#nextstage'))")
+    assert page.evaluate("document.activeElement.id") == 'nextstage'
+    assert page.locator('#nextstage').evaluate("e=>getComputedStyle(e).outlineStyle") != 'none'
+    if touch: entry.tap()
+    else: entry.click()
+    assert page.evaluate("document.activeElement.id") != 'heading'
+    for selector, expected in [('#detail','detailbody'),('#settings-dialog','settings-title'),('#groups','groups')]:
+        page.locator(selector).evaluate('e=>e.showModal()')
+        assert page.evaluate("document.activeElement.id") == expected, (selector,page.evaluate("document.activeElement.outerHTML"))
+        assert page.locator('#'+expected).evaluate("e=>getComputedStyle(e).outlineStyle") == 'none'
+        page.locator(selector).evaluate('e=>e.close()')
+    page.close()
+
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing):
+            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy):
                 try:
                     result = test(browser,*size)
                     if result:

@@ -306,3 +306,7 @@ body {
     transition-duration: 0s;
   }
 }
+
+/* Non-interactive focus anchors used to announce a screen or contain modal focus. */
+:root body :is(h1, h2, #title, #detailbody)[tabindex="-1"]:focus,
+:root body dialog[autofocus]:focus { outline: none; }

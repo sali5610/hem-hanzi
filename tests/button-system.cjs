@@ -30,3 +30,19 @@ for (const role of [':where(button.primary', ':where(.match-type button', ':wher
 for (const [path, role] of [['game.css','match-type'],['assembly.css','game-choices'],['hsk.css','lesson-tabs'],['study-cards.css','paired-word-picker'],['collection.css','archive-status'],['town-theme.css','match-type']]) {
   assert.doesNotMatch(read('public/'+path), new RegExp('\\.'+role+'[^{]*button\\[aria-pressed'), path+' must defer selected paint to buttons.css');
 }
+
+const focusApp=read('public/app.js');
+assert.match(focusApp,/let appKeyboardFocus=false/);
+assert.match(focusApp,/\['pointerdown','touchstart','mousedown'\]/);
+assert.match(focusApp,/if\(appKeyboardFocus&&target&&target\.isConnected!==false\)target\.focus/);
+for(const path of ['navigation.js','context-practice.js','card-gallery.js']) {
+  const source=read('public/'+path);
+  assert.ok(source.includes('focusForKeyboard('),path+' uses shared policy');
+  assert.doesNotMatch(source,/\.focus\s*\(/,path+' must not force focus directly');
+}
+assert.equal((focusApp.match(/\.focus\s*\(/g)||[]).length,1);
+assert.match(html, /id="detailbody" tabindex="-1" autofocus/);
+assert.match(html, /id="settings-title" tabindex="-1" autofocus/);
+assert.match(read('public/navigation.js'), /dialog\.setAttribute\('autofocus',''\)/);
+assert.match(read('public/context-practice.js'), /<h2 tabindex="-1" autofocus>/);
+console.log('Focus policy: shared keyboard-only transfers and static modal anchors PASS');

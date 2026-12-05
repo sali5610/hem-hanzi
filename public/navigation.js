@@ -1141,7 +1141,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
   hideRoundResults();settleTransition();savePlayState();
   playSession.index=next.index;playSession.page=next.page;
   navPersist();loadPlay(playSession.id);
-  window.scrollTo(0,0);$('#title').focus({preventScroll:true});
+  window.scrollTo(0,0);focusForKeyboard($('#title'));
  };
  const summary=$('#due-summary');
  summary.hidden=!playSession.context.dueBatch;
@@ -1216,7 +1216,7 @@ function renderRoute(){
  else if(currentView==='usage'){$('#usagepage').hidden=false;if(typeof renderUsagePage==='function')renderUsagePage(hash);}
  else if(currentView==='lesson'){$('#lessonpage').hidden=false;renderLessonPage(Number(path.split('/')[1]));}
  else{$('#learnpage').hidden=false;renderLearn();}
- window.scrollTo(0,0);const heading=document.querySelector(currentView==='play'?'#title':currentView==='collection'?'#book h1':currentView==='review'&&reviewDrawerKey(hash)?'#reviewdrawerpage h1':'#'+currentView+'page h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}
+ window.scrollTo(0,0);const heading=document.querySelector(currentView==='play'?'#title':currentView==='collection'?'#book h1':currentView==='review'&&reviewDrawerKey(hash)?'#reviewdrawerpage h1':'#'+currentView+'page h1');if(heading){heading.setAttribute('tabindex','-1');focusForKeyboard(heading)}
 }
 openCollection=function(filter='all'){bookFilter=filter;go('#collection')};closeCollection=function(){go('#learn')};startReview=function(){go('#review')};exitPractice=function(){go('#review')};
 let displayCard=showDetail;
@@ -1295,7 +1295,7 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
  if(!playSession?.groupedCurriculum){go('#review');return}
  settleTransition();savePlayState();
  const dialog=document.createElement('dialog');
- dialog.className='group-menu';dialog.setAttribute('aria-label','Hoạt động');
+ dialog.className='group-menu';dialog.setAttribute('autofocus','');dialog.setAttribute('aria-label','Hoạt động');
  dialog.innerHTML='<button type="button" data-close>Đóng</button>'+playSession.activities.map(a=>
   groupPicker(playSession,a)).join('');
  document.body.append(dialog);

@@ -123,3 +123,6 @@ Base df3576c8ccffe0902e92f9d811dd9d065325ff74. Build PASS. All Chromium checks a
 - Rút gọn nhãn chip Bắt mạch thành “Theo tình huống”. Kiểm tra bộ lọc và tải lại tài nguyên.
 
 - Giữ lượt phát âm tự động khi bấm Nghe trên thẻ vừa ghép đúng hoặc cùng âm được gọi lại. Kiểm tra ghép chữ, ghép từ, phát lại sau khi kết thúc và phát âm thủ công.
+
+## Batch global focus policy
+Base 083517e1cd5d61e2eaa804ae2a7fec378a47a736. Rà các lệnh focus trong app/navigation/context-practice/card-gallery và các dialog native. Dùng helper theo modality, mặc định không chuyển focus sau chạm/chuột; static anchors cho detail/settings/usage/group menu; giữ focus-visible điều khiển, không đổi gameplay/SRS/dữ liệu/hosting. Bổ sung static prebuild và browser regression 3 viewport/2 engine. Chưa xác minh CI hoặc QA iPhone/PWA. Chỉ development.

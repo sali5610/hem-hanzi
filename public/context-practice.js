@@ -54,7 +54,7 @@ const renderUsagePage = (function () {
   let active, queue, index, correct, answered, lesson;
   let menuFilter = 'all';
   const menuURL = () => path + (lesson ? '?lesson=' + lesson : '');
-  const heading = title => inDialog ? `<h2 tabindex="-1">${esc(title)}</h2>` : `<h1 tabindex="-1">${esc(title)}</h1>`;
+  const heading = title => inDialog ? `<h2 tabindex="-1" autofocus>${esc(title)}</h2>` : `<h1 tabindex="-1">${esc(title)}</h1>`;
   const backToGroups = () => inDialog
    ? '<button type="button" data-usage-menu>Các nhóm từ</button>'
    : `<a href="${menuURL()}">Các nhóm từ</a>`;
@@ -69,7 +69,7 @@ const renderUsagePage = (function () {
    if (focus) {
     if (inDialog) surface.scrollTop = 0;
     else window.scrollTo(0, 0);
-    surface.querySelector('h1, h2')?.focus({preventScroll:true});
+    focusForKeyboard(surface.querySelector('h1, h2'));
    }
   }
 
@@ -130,7 +130,7 @@ const renderUsagePage = (function () {
    else if (button.dataset.usageFilter) {
     menuFilter = button.dataset.usageFilter;
     showMenu(false);
-    surface.querySelector('[data-usage-filter][aria-pressed="true"]')?.focus({preventScroll:true});
+    focusForKeyboard(surface.querySelector('[data-usage-filter][aria-pressed="true"]'));
    }
    else if (button.hasAttribute('data-usage-menu')) showMenu();
    else if (button.dataset.usageGroup) showGroup(usageGroups.find(group => group.id === button.dataset.usageGroup));
@@ -178,14 +178,13 @@ const renderUsagePage = (function () {
 
  const showPage = practice(page, false);
  const showCardPractice = practice(dialog, true);
- dialog.addEventListener('close', () => returnFocus?.focus());
+ dialog.addEventListener('close', () => focusForKeyboard(returnFocus));
  document.addEventListener('click', event => {
   const button = event.target.closest('[data-open-usage]');
   if (!button) return;
   returnFocus = button;
   showCardPractice(button.dataset.openUsage);
   dialog.showModal();
-  dialog.querySelector('h2')?.focus();
  });
 
  const oldLesson = renderLessonPage;

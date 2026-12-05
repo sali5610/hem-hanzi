@@ -7,6 +7,21 @@ try {
 }
 
 const $=s=>document.querySelector(s);
+// Focus follows intentional keyboard navigation, not touch/mouse route changes.
+let appKeyboardFocus=false;
+document.addEventListener('keydown',event=>{
+ if(!event.altKey&&!event.ctrlKey&&!event.metaKey)appKeyboardFocus=true;
+},true);
+for(const event of ['pointerdown','touchstart','mousedown']){
+ document.addEventListener(event,()=>{appKeyboardFocus=false},true);
+}
+document.addEventListener('click',event=>{
+ if(event.isTrusted&&event.detail===0)appKeyboardFocus=true;
+},true);
+function focusForKeyboard(target){
+ if(appKeyboardFocus&&target&&target.isConnected!==false)target.focus({preventScroll:true});
+}
+
 const roots=[['木','mù','cây; gỗ','','木 là bộ Mộc; xuất hiện trong 林 (rừng), 森 (rừng rậm).'],['水','shuǐ','nước','','水 là bộ Thủy. Dạng thường gặp bên trái chữ là 氵, như trong 河.'],['火','huǒ','lửa','','火 là bộ Hỏa; có biến thể 灬 trong nhiều chữ.'],['口','kǒu','miệng','','口 là bộ Khẩu, thường liên quan đến miệng hoặc hoạt động nói, ăn, uống.'],['日','rì','mặt trời; ngày','','日 là bộ Nhật. Đừng nhầm với 目 (mắt), có thêm một nét ngang bên trong.'],['山','shān','núi','','山 là bộ Sơn, liên quan đến núi.']].map(([h,p,m,e,n])=>({h,p,m,e,n,pos:'Danh từ',cat:'Danh từ & Địa điểm',color:'Hồng nhạt',bg:'#fae4e7'}));
 const families=[{r:'氵',name:'Thủy',items:[['河','hé','sông',''],['海','hǎi','biển','']],note:'河 và 海 cùng có 氵, dạng của 水. Phần này gợi lĩnh vực nghĩa nước; 可 và 每 là các thành phần còn lại. Cùng bộ không có nghĩa là đọc giống nhau.'},{r:'木',name:'Mộc',items:[['林','lín','rừng',''],['森','sēn','rừng rậm','']],note:'林 gồm hai 木; 森 gồm ba 木. Cả hai tra theo bộ 木, cùng liên quan đến cây và rừng.'},{r:'口',name:'Khẩu',items:[['吃','chī','ăn',''],['喝','hē','uống','']],note:'吃 và 喝 cùng có bộ 口, gợi hoạt động của miệng. Đây là hai chữ khác nhau, không phải hai chữ đồng nghĩa.'}];
 const words=[['水果','shuǐguǒ','trái cây','','水 (nước) + 果 (quả) → 水果 (trái cây).'],['火山','huǒshān','núi lửa','','火 (lửa) + 山 (núi) → 火山 (núi lửa).'],['人口','rénkǒu','dân số','','人 (người) + 口 (miệng; cũng dùng để đếm người trong gia đình) → 人口 (dân số).'],['木马','mùmǎ','ngựa gỗ','','木 (gỗ) + 马 (ngựa) → 木马 (ngựa gỗ).'],['火车站','huǒchēzhàn','ga tàu hỏa','','火车 (tàu hỏa) + 站 (trạm, ga) → 火车站.'],['图书馆','túshūguǎn','thư viện','','图书 (sách) + 馆 (cơ sở, tòa nhà) → 图书馆.']].map(([h,p,m,e,n])=>({h,p,m,e,n,pos:'Danh từ',cat:'Danh từ & Địa điểm',color:'Hồng nhạt',bg:'#fae4e7'}));
@@ -591,8 +606,8 @@ function cardType(d){if(d.kind)return d.kind;return roots.some(x=>x.h===d.h)?'ra
 function cardCategory(d){if(d.category)return d.category;if(d.wordComponent&&!d.pos)return '';const p=d.pos||'';if(/đại từ|tên người/i.test(p))return 'people';if(/động từ/i.test(p))return 'verb';if(/số từ/i.test(p))return 'number';if(/lượng từ/i.test(p))return 'measure';if(/tính từ|trạng thái/i.test(p))return 'adjective';if(/thời gian/i.test(p))return 'time';if(/danh từ/i.test(p))return 'noun';return 'grammar'}
 function normalizeSearch(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim()}
 function collectionMatches(d,omit=''){if(collectionLesson!=='all'&&String(d.firstLesson||d.lesson)!==collectionLesson)return false;const q=normalizeSearch(collectionQuery);return (!q||normalizeSearch([d.h,d.p,d.m,hanziOrigins[d.h]?.[0],wordLessons[d.h]?.traditional].filter(Boolean).join(' ')).includes(q))&&(omit==='status'||bookFilter==='all'||String(d.tier||0)===bookFilter)&&(omit==='category'||collectionCategory==='all'||cardCategory(d)===collectionCategory)&&(collectionType==='all'||cardType(d)===collectionType)&&(collectionRadical==='all'||cardRadical(d)===collectionRadical)}
-function openCollection(filter='all'){bookFilter=filter;collectionScroll=window.scrollY;renderCollection();$('#book').hidden=false;document.body.classList.add('collection-open');window.scrollTo(0,0);$('#closebook').focus()}
-function closeCollection(){if($('#book').hidden)return;$('#book').hidden=true;document.body.classList.remove('collection-open');window.scrollTo(0,collectionScroll);$('#notebook').focus()}
+function openCollection(filter='all'){bookFilter=filter;collectionScroll=window.scrollY;renderCollection();$('#book').hidden=false;document.body.classList.add('collection-open');window.scrollTo(0,0);focusForKeyboard($('#closebook'))}
+function closeCollection(){if($('#book').hidden)return;$('#book').hidden=true;document.body.classList.remove('collection-open');window.scrollTo(0,collectionScroll);focusForKeyboard($('#notebook'))}
 function renderCollection(){
  $('#collectionfilters').innerHTML=`<div class="archive-search"><label for="cardsearch">Tìm trong hộp thẻ</label><input id="cardsearch" type="search" placeholder="Chữ Hán, pinyin hoặc nghĩa…" autocomplete="off"></div><details class="archive-advanced" ${window.innerWidth>600?'open':''}><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-6 7v7l-6 3V11z"/></svg>Bộ lọc</summary><div class="archive-selects"><div class="archive-picker-field"><span id="category-label">Loại từ · màu thẻ</span><details id="category-picker"><summary aria-labelledby="category-label category-value"><span id="category-value"></span></summary><div class="archive-picker-dropdown archive-category-dropdown" role="group" aria-label="Các loại từ">${collectionCategoryOptions.map(([id,label,color,hex])=>`<button type="button" data-category="${id}" aria-label="${color?label+' — '+color:label}">${categoryLabel(label,hex)}<span class="category-count"></span></button>`).join('')}</div></details></div><label>Loại thẻ<select id="cardtype"><option value="all">Tất cả loại thẻ</option><option value="radical">Bộ thủ</option><option value="character">Chữ đơn</option><option value="word">Từ ghép</option></select></label><div class="archive-picker-field"><span id="radical-label">Bộ thủ của chữ</span><details id="radical-picker"><summary aria-labelledby="radical-label radical-value"><span id="radical-value"></span></summary><div class="archive-picker-dropdown"><input id="radical-search" type="search" aria-label="Tìm bộ thủ" placeholder="Tìm bộ thủ…" autocomplete="off"><div id="radical-options" role="group" aria-label="Các bộ thủ"></div><p id="radical-empty" role="status" hidden>Không tìm thấy bộ thủ.</p></div></details></div><label>Bài học<select id="cardlesson"><option value="all">Tất cả bài</option>${hskLessons.map(l=>`<option value="${l.id}">Bài ${l.id} · ${l.name}</option>`).join('')}</select></label></div></details><div class="archive-status" role="group" aria-label="Lọc theo cấp thẻ">${[0,1,2,3].map(id=>`<button data-filter="${id}">Cấp ${id+1} <span></span></button>`).join('')}</div>`;
  $('#cardlesson').value=collectionLesson;$('#cardlesson').onchange=e=>{collectionLesson=e.target.value;renderCollectionResults()};$('#cardsearch').value=collectionQuery;$('#cardtype').value=collectionType;bindCollectionRadicals();$('#cardsort').value=collectionSort;
@@ -605,7 +620,7 @@ function renderCollection(){
   collectionCategory=button.dataset.category;
   categoryPicker.open=false;
   renderCollectionResults();
-  categorySummary.focus();
+  focusForKeyboard(categorySummary);
  });
  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{bookFilter=bookFilter===b.dataset.filter?'all':b.dataset.filter;renderCollectionResults()});$('#clearfilters').onclick=clearCollectionFilters;renderCollectionResults();
 }
@@ -630,7 +645,7 @@ function bindCollectionRadicals(){
    collectionRadical=value;
    $('#radical-value').textContent=label;
    picker.open=false;
-   summary.focus();
+   focusForKeyboard(summary);
    renderCollectionResults();
   };
   options.append(option);
@@ -659,7 +674,7 @@ function bindCollectionPicker(picker){
   if(event.key==='Escape'&&picker.open){
    event.preventDefault();
    picker.open=false;
-   picker.querySelector('summary').focus();
+   focusForKeyboard(picker.querySelector('summary'));
   }
  };
 }
@@ -689,7 +704,7 @@ collectionMore.onclick = () => {
  const previousCount = collectionGrid.childElementCount;
  collectionRows += collectionPageRows;
  renderCollectionResults(true);
- collectionGrid.children[previousCount]?.focus({preventScroll:true});
+ focusForKeyboard(collectionGrid.children[previousCount]);
 };
 new ResizeObserver(() => {
  if (collectionGrid.clientWidth && renderedColumns !== collectionColumns()) renderCollectionResults(true);
@@ -753,7 +768,7 @@ function showRoundResults(){
  playCompletionCue();
  $('#playpage').hidden=true;
  window.scrollTo(0,0);
- $('#nextstage').focus({preventScroll:true});
+ focusForKeyboard($('#nextstage'));
 }
 function hideRoundResults(){
  const panel=$('#complete');
