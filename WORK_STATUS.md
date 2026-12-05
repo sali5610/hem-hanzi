@@ -10,3 +10,5 @@ Chat đã có quyền ghi development. Dashboard collection và nhãn reset đã
 
 ## Batch lesson panels
 Thay đổi trên development từ HEAD 0c2c3c76234921eae49a5e96b99cc437e7013523. Bỏ quiz riêng khỏi trang bài học, đồng bộ disclosure Bắt mạch với Nội dung bài; không đổi progress, nội dung hay game. Kiểm tra CI và QA trực quan trên thiết bị trước release. Không merge main, không publish trong batch này.
+
+- Bổ sung chỉnh UI: bỏ đường phân cách giữa hai mục Cấu tạo chữ trên mọi trang bài học. Giữ nguyên luồng game, menu trong bàn chơi và spacing; kiểm tra CI và thiết bị khi release.
