@@ -185,3 +185,5 @@ Base ad9b7dcb756e585d985736926789d587dd305cf5. Giả định you/wen/nu là 又/
 
 ## Batch catalog-wide shape audit
 Base 3680dbf7125642fb154042d1928873b32c084505; CI #87 PASS 32 standalone suites và browser matrix. Rà 27 nhóm shape cũ với danh mục 214 bộ thủ và 270 glyph từ dataset từ vựng (bao gồm chữ thành phần sinh tự động). Bổ sung 53 nhóm, 123 câu nhận mặt. Nhóm cũ giữ nguyên ID, câu hỏi, lịch sử. Biến thể ghi rõ radical gốc, menu theo bài dùng bộ gốc, link thẻ không tạo SRS ID mới. Chọn nhóm theo khác biệt nhìn thấy (nét, vị trí, khung, bộ giống); không ghép mọi chữ chung bộ và không tuyên bố mọi nhầm lẫn có thể đã được bao phủ. Regression kiểm tra mapping, tất cả thẻ liên quan, 15 phạm vi bài, đúng/sai qua suite chung. CI mới và QA thiết bị chưa xác minh; chỉ development.
+
+- Rà lại diễn giải nét 午 và 九; nối thêm dạng giản thể 见 và 西 về bộ gốc 見 và 襾. CI của HEAD mới chưa xác minh.

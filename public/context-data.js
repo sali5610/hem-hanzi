@@ -2683,7 +2683,7 @@ const usageGroups = [
       "h": "九",
       "p": "jiǔ",
       "meaning": "chín",
-      "use": "Nét phẩy trước, nét ngang gập cong móc sau kéo về bên phải, không tạo móc hướng vào trong như hai chữ kia."
+      "use": "Nét phẩy viết trước; ngang gập cong móc viết sau, chân cong kéo sang phải và móc lên. Không có móc hướng vào trong như 刀 và 力."
     }
   ],
   "questions": [
@@ -2706,7 +2706,7 @@ const usageGroups = [
       "answers": [
         "九"
       ],
-      "why": "Nét phẩy trước, nét ngang gập cong móc sau kéo về bên phải, không tạo móc hướng vào trong như hai chữ kia."
+      "why": "Nét phẩy viết trước; ngang gập cong móc viết sau, chân cong kéo sang phải và móc lên. Không có móc hướng vào trong như 刀 và 力."
     }
   ]
 },
@@ -3220,7 +3220,7 @@ const usageGroups = [
       "h": "午",
       "p": "wǔ",
       "meaning": "buổi trưa",
-      "use": "Có phẩy ngắn đầu trái, hai ngang và sổ kết thúc ở ngang dưới, không nhô lên đỉnh."
+      "use": "Có phẩy ngắn đầu trái, hai ngang và sổ bắt đầu ở ngang trên, kéo xuống dưới ngang dưới. Khác 牛 ở chỗ sổ không nhô cao lên trên ngang đầu."
     }
   ],
   "questions": [
@@ -3243,7 +3243,7 @@ const usageGroups = [
       "answers": [
         "午"
       ],
-      "why": "Có phẩy ngắn đầu trái, hai ngang và sổ kết thúc ở ngang dưới, không nhô lên đỉnh."
+      "why": "Có phẩy ngắn đầu trái, hai ngang và sổ bắt đầu ở ngang trên, kéo xuống dưới ngang dưới. Khác 牛 ở chỗ sổ không nhô cao lên trên ngang đầu."
     }
   ]
 },
@@ -3689,7 +3689,8 @@ const usageGroups = [
       "h": "西",
       "p": "xī",
       "meaning": "phía tây",
-      "use": "Có ngang trên cùng, bên trong khung là hai nét giống chân."
+      "use": "Có ngang trên cùng, bên trong khung là hai nét giống chân.",
+      "radical": "襾"
     },
     {
       "h": "酉",
@@ -3925,7 +3926,8 @@ const usageGroups = [
       "h": "见",
       "p": "jiàn",
       "meaning": "nhìn thấy",
-      "use": "Khung mở dưới, bên trong phẩy, chân phải cong móc dài."
+      "use": "Khung mở dưới, bên trong phẩy, chân phải cong móc dài.",
+      "radical": "見"
     },
     {
       "h": "贝",
