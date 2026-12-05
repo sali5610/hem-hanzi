@@ -472,7 +472,45 @@ function visualConflict(a,b){
  const image=cardImage(a);
  return a.h===b.h || (!!image && image===cardImage(b)) || visualFamilies.some(group=>group.has(a.h)&&group.has(b.h));
 }
-function render(){if(mode===4){renderAssembly();return}if(mode===3)prepareRecording(activeWords[wordIndex]);else tiles.forEach(tile=>prepareRecording(tile.d));$('#board').classList.remove('assembly-board');updateHUD();$('#board').classList.toggle('word-board',mode===3);$('#board').classList.toggle('image-board',mode===1);$('#board').innerHTML=tiles.map((t,i)=>{const hide=mode<2&&variant==='memory'&&!selected.includes(i)&&!t.done;return `<button class="tile ${t.text.length>1&&!t.image?'long-text':''} ${hide?'hidden':''} ${t.done?'done':''} ${selected.includes(i)?'selected':''}" data-i="${i}" ${t.done?'disabled':''} aria-label="${hide?'Ô úp '+(i+1):t.image?currentCardContext(t.d).m:t.text}" aria-pressed="${selected.includes(i)}"><span class="tile-face">${hide?'<span class="tile-back">漢</span>':t.image?boardArt(t):`<span class="tile-hanzi">${t.text}</span>`}</span></button>`}).join('');document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pick(+b.dataset.i))}
+// Reuse tile DOM and face markup while the same board is active. Rebuilding
+// every tile on a tap restarts image layout/decoding and delays the visible flip.
+let paintedBoard=null;
+const matchMotionMs=200;
+function tileAppearance(t,i){
+ const hide=mode<2&&variant==='memory'&&!selected.includes(i)&&!t.done;
+ return {hide,cls:'tile '+(t.text.length>1&&!t.image?'long-text ':'')+(hide?'hidden ':'')+(t.done?'done ':'')+(selected.includes(i)?'selected':''),
+  pressed:String(selected.includes(i)),label:hide?'Ô úp '+(i+1):t.image?currentCardContext(t.d).m:t.text};
+}
+function render(){
+ if(mode===4){paintedBoard=null;renderAssembly();return}
+ const board=$('#board');
+ board.classList.remove('assembly-board');updateHUD();
+ board.classList.toggle('word-board',mode===3);board.classList.toggle('image-board',mode===1);
+ const nodes=paintedBoard?.nodes||[];
+ const reuse=paintedBoard?.tiles===tiles&&paintedBoard.mode===mode&&paintedBoard.variant===variant&&nodes.length===tiles.length&&nodes.every(node=>node.parentElement===board);
+ if(!reuse){
+  if(mode===3)prepareRecording(activeWords[wordIndex]);else tiles.forEach(tile=>prepareRecording(tile.d));
+  const faces=tiles.map(t=>t.image?boardArt(t):'<span class="tile-hanzi">'+escapeText(t.text)+'</span>');
+  const states=tiles.map(tileAppearance);
+  board.innerHTML=tiles.map((t,i)=>{
+   const s=states[i];return `<button class="${s.cls}" data-i="${i}" ${t.done?'disabled':''} aria-label="${escapeText(s.label)}" aria-pressed="${s.pressed}"><span class="tile-face">${s.hide?'<span class="tile-back">漢</span>':faces[i]}</span></button>`;
+  }).join('');
+  const buttons=[...board.querySelectorAll('[data-i]')];
+  paintedBoard={tiles,mode,variant,nodes:buttons,faces,states};
+  buttons.forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  return;
+ }
+ tiles.forEach((t,i)=>{
+  const b=nodes[i],old=paintedBoard.states[i],s=tileAppearance(t,i);
+  const hinted=b.classList.contains('hinted');
+  if(b.className!==s.cls)b.className=s.cls;
+  if(b.disabled!==!!t.done)b.disabled=!!t.done;
+  if(old.pressed!==s.pressed)b.setAttribute('aria-pressed',s.pressed);
+  if(old.label!==s.label)b.setAttribute('aria-label',s.label);
+  if(old.hide!==s.hide||hinted)b.querySelector('.tile-face').innerHTML=s.hide?'<span class="tile-back">漢</span>':paintedBoard.faces[i];
+  paintedBoard.states[i]=s;
+ });
+}
 function animateMatch(ids){const els=ids.map(i=>document.querySelector(`[data-i="${i}"]`));const rects=els.map(e=>e.getBoundingClientRect());const x=rects.reduce((n,r)=>n+r.left+r.width/2,0)/rects.length,y=rects.reduce((n,r)=>n+r.top+r.height/2,0)/rects.length;els.forEach((e,i)=>{e.style.setProperty('--merge-x',x-rects[i].left-rects[i].width/2+'px');e.style.setProperty('--merge-y',y-rects[i].top-rects[i].height/2+'px');e.classList.add('matching')})}
 function isHiddenMemoryBoard() {
  return mode < 2 && variant === 'memory';
@@ -503,7 +541,7 @@ function matchingTiles(first,second){
  return !!radical && first.d.h!==second.d.h && radical===cardRadical(second.d);
 }
 function pick(i){if(locked||matched>=total()||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();return}selected.push(i);const completesSelection=selected.length>=(mode===3?wordTiles(activeWords[wordIndex]).length:2);if(!completesSelection)gameTone(mode===3?'select':variant==='memory'?'paper':'tap');render();document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent='Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
-const d=mode===3?activeWords[wordIndex]:tiles[ids[0]].d,pair=mode===2?ids.map(n=>tiles[n].d):null;const assisted=ids.some(n=>roundHinted.has(tiles[n].d.h));matched++;const learned=pair||[d];learned.forEach(item=>{record(item,true,assisted || isHiddenMemoryBoard());if(!roundHits.some(x=>cardId(x)===cardId(item)))roundHits.push(item)});lastMatch={d,pair};updateQuick(d,pair);animateMatch(ids);$('#status').textContent='Ghép đúng · '+matchRewardLabel(learned);updateHUD();queueTransition('match',()=>{if(epoch!==round)return;ids.forEach(n=>tiles[n].done=true);selected=[];locked=false;if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();else render()}else render();showMatchedDetail(d,pair);if(matched===total()){if($('#detail').open)pendingFinish=round;else finish()}},480);soundEffect(true);if(mixerLevels.speech>0)speakCards(pair||[d]);}
+const d=mode===3?activeWords[wordIndex]:tiles[ids[0]].d,pair=mode===2?ids.map(n=>tiles[n].d):null;const assisted=ids.some(n=>roundHinted.has(tiles[n].d.h));matched++;const learned=pair||[d];learned.forEach(item=>{record(item,true,assisted || isHiddenMemoryBoard());if(!roundHits.some(x=>cardId(x)===cardId(item)))roundHits.push(item)});lastMatch={d,pair};updateQuick(d,pair);animateMatch(ids);$('#status').textContent='Ghép đúng · '+matchRewardLabel(learned);updateHUD();queueTransition('match',()=>{if(epoch!==round)return;ids.forEach(n=>tiles[n].done=true);selected=[];locked=false;if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();else render()}else render();showMatchedDetail(d,pair);if(matched===total()){if($('#detail').open)pendingFinish=round;else finish()}},matchMotionMs);soundEffect(true);if(mixerLevels.speech>0)speakCards(pair||[d]);}
 function wordTiles(card){
  const parts=wordPrerequisites(card).map(d=>d.h);
  const tiles=[];

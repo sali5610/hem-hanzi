@@ -232,6 +232,39 @@ def check_assembly_reveal(browser, width, height, touch):
     assert table.evaluate('(e)=>getComputedStyle(e).borderTopWidth') != '0px'
     page.close()
 
+# Exercise the production board renderer with real DOM, not a replacement mock.
+def check_fast_flip(browser, width, height, touch):
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch)
+    page.set_content('<body><div id="board" class="board"></div></body>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    source=(root / 'app.js').read_text()
+    renderer=source[source.index('let paintedBoard=null;'):source.index('function animateMatch')]
+    page.add_script_tag(content="""
+      const $=s=>document.querySelector(s);
+      let mode=0,variant='memory',selected=[],tiles=[{text:'亻',d:{h:'亻'},done:false},{text:'口',d:{h:'口'},done:false}];
+      let preparations=0;
+      function prepareRecording(){preparations++}
+      function updateHUD(){}
+      function currentCardContext(d){return d}
+      function escapeText(s){return String(s)}
+      function boardArt(t){return '<span>'+t.text+'</span>'}
+      function pick(i){selected=selected.includes(i)?[]:[i];render();$('#board [data-i="'+i+'"]').classList.add('just-flipped')}
+    """+renderer+"\nrender();window.first=$('#board [data-i=\"0\"]');window.second=$('#board [data-i=\"1\"]');")
+    page.locator('[data-i="0"]').click()
+    assert page.evaluate("first===$('#board [data-i=\"0\"]') && second===$('#board [data-i=\"1\"]')")
+    assert page.locator('[data-i="0"] .tile-face').inner_text() == '亻'
+    assert page.locator('[data-i="1"] .tile-face').inner_text() == '漢'
+    assert page.evaluate('preparations') == 2
+    page.locator('[data-i="0"]').click()
+    assert page.locator('[data-i="0"] .tile-face').inner_text() == '漢'
+    page.evaluate("selected=[0];render();tiles[0].done=true;selected=[];render()")
+    assert page.locator('[data-i="0"]').is_disabled()
+    page.evaluate("tiles=tiles.map(t=>({...t,done:false}));render()")
+    assert page.evaluate("first!==$('#board [data-i=\"0\"]')")
+    assert page.locator('[data-i="0"]').is_enabled()
+    page.close()
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
@@ -242,6 +275,7 @@ with sync_playwright() as pw:
             check_result_spacing(browser,*size)
             check_drawer_back(browser,*size)
             check_assembly_reveal(browser,*size)
+            check_fast_flip(browser,*size)
         browser.close()
 
 assert not all_failures, f'{len(all_failures)} computed-style failures across browser/viewport matrix'

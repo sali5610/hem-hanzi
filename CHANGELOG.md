@@ -397,3 +397,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Gắn 9 tranh đã duyệt cho 上午, 下午, 个, 真, 在 (bài 11), 再 (bài 13), 对不起, 没关系 và 没事. Hai tranh cuối đã duyệt và đã gắn vào 事 (bài 7) và 不客气 (bài 1). Hoàn tất 11/11 ô.
 
 - UI Game 2: phản hồi ráp đúng phẳng trên arena, chuyển động glyph nối với mảnh vừa đặt, giữ sơ đồ cấu tạo và nội dung giải thích; bỏ các khung lồng nhau.
+
+- Game: cập nhật tile tại chỗ thay vì dựng lại toàn bàn, lật 120ms và mở thẻ sau ghép đúng 200ms; không thay logic học/ôn.

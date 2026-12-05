@@ -74,3 +74,6 @@ Base e5bb6880dfc49619f91174f919556246ef8611fe. Tách bốn ngăn thành route ri
 Base 78df138946aa729cfa99b93d5d76c0ae4d3d8a8c. Bỏ khung lồng trên solved assembly, mở rộng nội dung tới gutter arena, giữ màu vai trò và cây vị trí, FLIP glyph từ ô đã ráp sang phần giải thích (320ms), reveal copy sau; skip restore/reduced motion. Không đổi gameplay, âm, SRS hay thẻ chi tiết. Regression cây thành phần, geometry theme học/ôn, ngang/dọc/structured và reset active board. Chưa chạy CI/QA thiết bị thật. Chỉ development.
 
 - CI #42: browser job PASS; build stopped at stale hard-coded `buttons.css?v=4` in button-system.cjs after drawer cache version bump. Check real stylesheet order independent of cache suffix; no changes to UI or test contract. CI of combined changes pending.
+
+## Batch fast tile flip
+Base a39ab5e98ae2c585a37bec1dc3f5d6995ace18e2. Thay full DOM rebuild mỗi pick bằng cập nhật trạng thái/face trên node hiện có, chuẩn bị recording/markup khi tạo bàn, giảm reveal 240→120ms và match 480→200ms. Giữ hold sai 650ms, khóa chọn, grade, checkpoint, audio và khôi phục phiên. Thêm browser test identity/face/recording preparation/reset; cập nhật test lifetime match. Chưa xác minh CI và latency iPhone/PWA. Chỉ development.

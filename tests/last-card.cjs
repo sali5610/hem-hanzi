@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {makeApp}=require('./game-harness.cjs');
-for(const [activity,card,delay] of [['characters','好',480],['words','你好',480]]){
+for(const [activity,card,delay] of [['characters','好',200],['words','你好',200]]){
  const {run,advance}=makeApp();
  run("window.matchMedia=()=>({matches:true});startContext({type:'review',ids:[1],reviewIds:["+JSON.stringify(card)+"],origin:'#review'},"+JSON.stringify(activity)+")");
  if(activity==='assembly'){
@@ -9,7 +9,9 @@ for(const [activity,card,delay] of [['characters','好',480],['words','你好',4
   run("for(const h of activeWords[0].h)pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)))");
  }else run('pick(0);pick(1)');
  assert.equal(run("$('.last-match').classList.contains('popup-visible')"),true);
- advance(delay);
+ advance(delay-1);
+ assert.equal(run("$('#detail').open"),false);
+ advance(1);
  assert.equal(run("$('#detail').open"),true);
  run("$('#grade-yes').click()");
  assert.equal(run("$('#round-actions').hidden"),false);
@@ -21,7 +23,7 @@ for(const [activity,card,delay] of [['characters','好',480],['words','你好',4
 }
 const {run,advance}=makeApp();
 run("window.matchMedia=()=>({matches:true});startContext({type:'review',ids:[1],reviewIds:['好'],origin:'#review'},'characters');progress.autoDetail=true;pick(0);pick(1)");
-advance(480);
+advance(200);
 assert.equal(run("$('#detail').open"),true);
 run("showRoundResults()");
 assert.equal(run("$('#complete').open"),false);
