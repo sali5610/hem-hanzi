@@ -1,0 +1,198 @@
+/* Shared button contract. Keep game tiles, card surfaces and illustrated navigation
+   out of action-button geometry. Load after legacy screen styles. */
+:root {
+  --button-height: 44px;
+  --button-radius: 9px 4px 9px 4px;
+  --button-font: 14px;
+  --button-pad: 10px 16px;
+  --button-focus: #98652f;
+  --button-muted-bg: #e5dacf;
+  --button-muted-ink: #62564b;
+  --button-muted-border: #b7a99a;
+}
+body {
+  --button-accent: var(--seal, #963b2c);
+  --button-paper: var(--sheet, #fff4dd);
+  --button-ink: var(--ink, #332b3d);
+  --button-rim: var(--rim, #c6a77b);
+}
+#usage-dialog, #usagepage { --button-accent: #62402b; }
+:root body :is(
+  button.primary, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+) {
+  --action-bg: var(--button-paper);
+  --action-ink: var(--button-ink);
+  --action-border: var(--button-rim);
+  --action-hover: #f1e0c4;
+  --action-shadow: none;
+  box-sizing: border-box;
+  min-height: var(--button-height);
+  padding: var(--button-pad);
+  border-radius: var(--button-radius);
+  font-family: var(--reading-face, system-ui, sans-serif);
+  font-size: var(--button-font);
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color .15s, border-color .15s, box-shadow .15s, transform .15s;
+}
+/* Primary/secondary hierarchy, including conditional result CTA. */
+:root body :is(button.primary, .archive-dashboard-cta, #app-loading-retry, button[data-continue]) {
+  --action-bg: var(--button-accent);
+  --action-border: var(--button-accent);
+  --action-ink: #fff8e8;
+  --action-hover: color-mix(in srgb, var(--button-accent) 86%, black);
+  --action-shadow: 0 2px 0 #553327;
+}
+:root body #continue-round:not([hidden]) + #show-results {
+  --action-bg: var(--button-paper);
+  --action-ink: var(--button-ink);
+  --action-border: var(--button-rim);
+  --action-hover: #f1e0c4;
+  --action-shadow: none;
+}
+/* Tabs and filter selections indicate state, not a second primary CTA. */
+:root body :is(.match-type button, .lesson-tabs button, .archive-status button, .paired-word-picker button, .collection-filters button)[aria-pressed="true"] {
+  --action-bg: #62402b;
+  --action-border: #62402b;
+  --action-ink: #fff8e8;
+  --action-hover: #503322;
+}
+:root body #reset-progress {
+  --action-ink: #963b2c;
+  --action-border: #963b2c;
+  --action-hover: #f4ddd3;
+}
+/* This single paint rule follows the role definitions and never covers
+   correct/incorrect answer feedback, which has its own semantic colors. */
+:root body :is(
+  button.primary, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):not(:where(.usage-valid,.usage-invalid)) {
+  background: var(--action-bg);
+  color: var(--action-ink);
+  border: 1px solid var(--action-border);
+  box-shadow: var(--action-shadow);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root body :is(
+  button.primary, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):hover:not(:disabled):not([aria-disabled="true"]):not(:where(.usage-valid,.usage-invalid)) {
+    background-color: var(--action-hover);
+  }
+}
+:root body :is(
+  button.primary, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):focus-visible {
+  outline: 3px solid var(--button-focus);
+  outline-offset: 3px;
+}
+/* State rules scoped to action controls; board pieces keep gameplay states. */
+:root body :is(button.primary, #app-loading-retry, #hint, #restart, #grade-no,
+  #sync-now, #reset-progress, #collection-more, #leaveplay, #playactivities,
+  #exitpractice, #closebook, #replaycomplete, #closecomplete, #enterpractice,
+  #notebook, #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue]):disabled:not(:where(.usage-valid,.usage-invalid)) {
+  background: var(--button-muted-bg);
+  color: var(--button-muted-ink);
+  border-color: var(--button-muted-border);
+  box-shadow: none;
+  opacity: 1;
+  cursor: not-allowed;
+  transform: none;
+}
+:root body :is(button.primary, #hint, #restart, #grade-no, #leaveplay, #playactivities,
+  #reset-progress, #sync-now, #collection-more, #app-loading-retry, #closebook,
+  #replaycomplete, #closecomplete, .match-type button, .lesson-tabs button,
+  .archive-status button, .collection-filters button, .paired-word-picker button,
+  .mix-shortcuts button, button[data-usage-menu], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], .usage-entry-link,
+  .usage-actions a, .archive-dashboard-cta):active:not(:disabled):not([aria-disabled="true"]) {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+/* Compact controls use the same height and state tokens, not CTA padding. */
+:root body :is(button.archive-icon-control, .card-context-controls button, button[data-usage-close]) {
+  width: var(--button-height);
+  min-width: var(--button-height);
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+:root body :is(.card-context-controls button) { font-size: 24px; }
+:root body :is(.paired-word-picker button) { font-size: 18px; }
+:root body :is(.match-type button, .lesson-tabs button, .archive-status button, .mix-shortcuts button) {
+  min-width: 0;
+  padding: 8px 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root body .usage-menu button[data-usage-group] { text-align: left; }
+:root body #hint #hintsleft { color: inherit; background: #c6a77b33; }
+:root body :is(#detail #review-grade, .usage-actions) > button { margin: 0; min-width: 0; }
+:root body #detail #review-grade > button { width: 100%; }
+:root body #complete > :is(#nextstage,#replaycomplete,#closecomplete) { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  :root body :is(
+  button.primary, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+) {
+    transition-duration: 0s;
+  }
+}

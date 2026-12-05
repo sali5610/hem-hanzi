@@ -1,0 +1,19 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const read = path => fs.readFileSync(path, 'utf8');
+const css = read('public/buttons.css');
+const html = read('public/index.html');
+assert.ok(html.indexOf('buttons.css?v=1') > html.indexOf('context-practice.css'), 'shared stylesheet must follow screen styles');
+for (const selector of ['#checkassembly', '#grade-yes', '#nextstage', '#show-results']) {
+  const source = selector === '#checkassembly' ? read('public/app.js') : html;
+  assert.match(source, new RegExp('id="'+selector.slice(1)+'" class="primary"'), selector+' uses shared primary role');
+}
+for (const selector of ['#hint','#restart','#grade-no','#reset-progress','#sync-now','.match-type button','.archive-status button','button[data-usage-answer]','.archive-dashboard-cta']) assert.ok(css.includes(selector), selector+' shares the contract');
+assert.match(css, /--button-height: 44px/);
+assert.match(css, /:focus-visible/);
+assert.match(css, /:disabled:not\(:where\(\.usage-valid,\.usage-invalid\)\)/);
+assert.match(css, /\[aria-pressed="true"\]/);
+assert.match(css, /#continue-round:not\(\[hidden\]\) \+ #show-results/);
+assert.doesNotMatch(read('public/town-theme.css'), /#playpage #continue-round:not\(\[hidden\]\) \+ #show-results/);
+assert.doesNotMatch(css, /\.tile|\.assembly-pieces|\.collection-card|\.street-gate|\.herb-drawer/);
+console.log('Button contract: stylesheet order, action roles, states and game surface exclusions PASS');

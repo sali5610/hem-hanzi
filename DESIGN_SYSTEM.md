@@ -12,3 +12,6 @@ Trang bài học không hiển thị quiz “Nhận mặt thành phần chữ”
 Trong Hoạt động trong bài, không đặt đường kẻ giữa các mục thu gọn cùng nhóm (Ráp thành chữ / Nhớ chữ đơn); giữ nguyên spacing.
 
 Trang bài học có ba section ngang cấp: tiến độ bộ thẻ, Hoạt động trong bài (ba nhóm game), Tài liệu học (Nội dung bài, Bắt mạch dùng từ, Mẫu câu nếu có). Dùng khoảng cách giữa section lớn hơn khoảng cách các mục trong section; giữ card disclosure đồng nhất, không kẻ line giữa Ráp thành chữ và Nhớ chữ đơn. CTA bắt đầu và link ôn trộn giữ nguyên.
+
+## Button system
+Nguồn style chung: `public/buttons.css` (nạp cuối). Nút hành động chính dùng `.primary` và màu seal của ngữ cảnh học/ôn; nút phụ nền giấy/viền, nút xoá tiến trình viền đỏ; tab game và lựa chọn dùng nâu khi `aria-pressed=true`. Cùng typography, bán kính, chiều cao tối thiểu 44px, trạng thái hover (chỉ thiết bị có chuột), active, focus-visible, disabled. Nút icon dùng ô 44px. Không áp hình học CTA lên thẻ game, thẻ bộ sưu tập, mảnh ráp, bảng hiệu và ngăn thuốc. Giữ màu đúng/sai của đáp án Bắt mạch, không dùng disabled mờ lên feedback. Khi có nút Tiếp, Xem kết quả là nút phụ; khi không có Tiếp, Xem kết quả là nút chính. Giữ layout hiện có và kích thước nút cùng cấp.

@@ -304,7 +304,6 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #playpage .round-heading { margin:0; color:#473021; font:600 1.4rem/1.2 Georgia,serif }
 #playpage #due-summary { margin:0 0 6px; color:#634d3c; font-size:1rem; line-height:1.5 }
 #playpage #round-actions button { width:100%; margin:0 }
-#playpage #continue-round:not([hidden]) + #show-results { background:transparent; color:#543b2a; box-shadow:none; border:1px solid #baa07d }
 @media(max-width:700px){
   #playbar:not([hidden]) { box-sizing:border-box; padding-right:48px }
   #playpage .arena-heading { flex-direction:column; align-items:flex-start; gap:8px }

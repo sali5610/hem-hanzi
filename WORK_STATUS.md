@@ -15,3 +15,6 @@ Thay đổi trên development từ HEAD 0c2c3c76234921eae49a5e96b99cc437e7013523
 
 ## Batch lesson hierarchy
 Base: f80843c48aaa0cdef46c0d62499dfa4c7a8e67d4. Ba section trang bài học, Bắt mạch nằm trong tài liệu học; giữ nguyên nội dung, tiến độ, CTA và game. Regression cấu trúc tất cả bài; QA trực quan iPhone/iPad và CI trước release. Chỉ commit development.
+
+## Batch button system
+Base: 180869ab1ef6edbb3ff6935d876fb7e126d30ee9. Chuẩn hoá CTA, nút phụ, xoá, tab/selection, icon, hover/active/focus/disabled bằng stylesheet chung; giữ nguyên hành vi, game feedback, dữ liệu và bố cục hiện có. Thêm tests/button-system.cjs vào prebuild. Static contract được kiểm tra trước commit; CI và QA computed style/trực quan trên iPhone, iPad, desktop còn cần xác minh trước release. Chỉ development.
