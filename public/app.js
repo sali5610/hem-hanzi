@@ -33,7 +33,8 @@ for (const card of hskCards) {
  if (card.support) {
   if (card.h.length === 1 && !illustrations[card.h]) {
    const asset = 'hsk/part-' + card.h.codePointAt(0).toString(16);
-   componentArt.set(card.h, asset);
+   // Retired vocabulary IDs retain exact artwork, but are not generic component art.
+   if (!card.legacyAlias) componentArt.set(card.h, asset);
    if (card.componentImage) componentArt.set(cardId(card), 'hsk/' + card.componentImage);
   }
   continue;
