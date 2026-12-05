@@ -84,7 +84,7 @@ const renderUsagePage = (function () {
    const filters = [
     ['all', 'Tất cả'],
     ['shape', 'So nét chữ'],
-    ['usage', 'Dùng từ theo tình huống'],
+    ['usage', 'Theo tình huống'],
    ].filter(([id]) => id === 'all' || available.some(category => category.kind === id));
    if (!filters.some(([id]) => id === menuFilter)) menuFilter = 'all';
    const chips = filters.length > 1 ? '<div class="usage-filters" role="group" aria-label="Lọc dạng luyện tập">' +

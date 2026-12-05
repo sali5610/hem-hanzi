@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Rút gọn chip lọc thành “Theo tình huống”.
+
 - Thêm chip Tất cả, So nét chữ và Dùng từ theo tình huống trong Bắt mạch dùng từ.
 
 - Bắt mạch thêm 8 nhóm chữ gần giống nhau và 19 câu nhận mặt chữ theo nét.
