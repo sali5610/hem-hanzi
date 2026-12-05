@@ -18,7 +18,7 @@ body {
 }
 #usage-dialog, #usagepage { --button-accent: #62402b; }
 :root body :is(
-  button.primary, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -78,7 +78,7 @@ body {
 /* This single paint rule follows the role definitions and never covers
    correct/incorrect answer feedback, which has its own semantic colors. */
 :root body :is(
-  button.primary, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -97,7 +97,7 @@ body {
 }
 @media (hover: hover) and (pointer: fine) {
   :root body :is(
-  button.primary, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -113,7 +113,7 @@ body {
   }
 }
 :root body :is(
-  button.primary, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -129,17 +129,19 @@ body {
   outline-offset: 3px;
 }
 /* State rules scoped to action controls; board pieces keep gameplay states. */
-:root body :is(button.primary, #app-loading-retry, #hint, #restart, #grade-no,
-  #sync-now, #reset-progress, #collection-more, #leaveplay, #playactivities,
-  #exitpractice, #closebook, #replaycomplete, #closecomplete, #enterpractice,
-  #notebook, #quicklisten, #listen, .quick-actions button, .study-top button,
+:root body :is(
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue]):disabled:not(:where(.usage-valid,.usage-invalid)) {
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):disabled:not(:where(.usage-valid,.usage-invalid)) {
   background: var(--button-muted-bg);
   color: var(--button-muted-ink);
   border-color: var(--button-muted-border);
@@ -148,15 +150,39 @@ body {
   cursor: not-allowed;
   transform: none;
 }
-:root body :is(button.primary, #hint, #restart, #grade-no, #leaveplay, #playactivities,
-  #reset-progress, #sync-now, #collection-more, #app-loading-retry, #closebook,
-  #replaycomplete, #closecomplete, .match-type button, .lesson-tabs button,
-  .archive-status button, .collection-filters button, .paired-word-picker button,
-  .mix-shortcuts button, button[data-usage-menu], button[data-usage-group],
-  button[data-open-usage], button[data-usage-answer], .usage-entry-link,
-  .usage-actions a, .archive-dashboard-cta):active:not(:disabled):not([aria-disabled="true"]) {
+:root body :is(
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):active:not(:disabled):not([aria-disabled="true"]):not(:where(.usage-valid,.usage-invalid)) {
   box-shadow: none;
   transform: translateY(1px);
+}
+/* Lockable activity rows retain their card geometry, but expose disabled state. */
+:root body button.activity-row:disabled {
+  background: var(--button-muted-bg);
+  border-color: var(--button-muted-border);
+  color: var(--button-muted-ink);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+:root body button.activity-row:disabled :is(b,small,.activity-meta) { color: inherit; }
+/* Dropdown options preserve their menu layout and category swatches. */
+:root body :is(#radical-options, .archive-category-dropdown) button[aria-pressed="true"] {
+  background: #62402b;
+  color: #fff8e8;
+}
+:root body :is(#radical-options, .archive-category-dropdown) button:focus-visible {
+  outline: 3px solid var(--button-focus);
+  outline-offset: -3px;
 }
 /* Compact controls use the same height and state tokens, not CTA padding. */
 :root body :is(button.archive-icon-control, .card-context-controls button, button[data-usage-close]) {
@@ -181,7 +207,7 @@ body {
 :root body #complete > :is(#nextstage,#replaycomplete,#closecomplete) { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   :root body :is(
-  button.primary, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,

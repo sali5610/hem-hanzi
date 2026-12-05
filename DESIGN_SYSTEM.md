@@ -15,3 +15,5 @@ Trang bài học có ba section ngang cấp: tiến độ bộ thẻ, Hoạt đ�
 
 ## Button system
 Nguồn style chung: `public/buttons.css` (nạp cuối). Nút hành động chính dùng `.primary` và màu seal của ngữ cảnh học/ôn; nút phụ nền giấy/viền, nút xoá tiến trình viền đỏ; tab game và lựa chọn dùng nâu khi `aria-pressed=true`. Cùng typography, bán kính, chiều cao tối thiểu 44px, trạng thái hover (chỉ thiết bị có chuột), active, focus-visible, disabled. Nút icon dùng ô 44px. Không áp hình học CTA lên thẻ game, thẻ bộ sưu tập, mảnh ráp, bảng hiệu và ngăn thuốc. Giữ màu đúng/sai của đáp án Bắt mạch, không dùng disabled mờ lên feedback. Khi có nút Tiếp, Xem kết quả là nút phụ; khi không có Tiếp, Xem kết quả là nút chính. Giữ layout hiện có và kích thước nút cùng cấp.
+
+Nút Xem kết quả vẫn thuộc button contract khi class primary bị gỡ để chuyển vai trò; tất cả action dùng cùng danh sách selector cho hover/active/focus/disabled. Hàng hoạt động bị khoá có trạng thái disabled rõ, giữ hình học card. Menu lọc chọn dùng nền nâu nhưng giữ hình học menu và chấm màu từ loại.

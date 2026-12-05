@@ -27,3 +27,6 @@ Base e34fe2cc26681bd5c15e640a55787276a252df6e. Thêm 17 nhóm, 42 tình huống 
 Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thành phần, 268 lượt từng dùng tranh của từ ví dụ. Sau sửa còn 0 lượt. 211 thẻ có tranh riêng hoặc tranh cùng nghĩa; 74 thẻ dùng gợi nghĩa hiện có trong lúc chờ hình phù hợp. Tách nhóm nhiễu thời gian, vị trí, lượng từ và trợ từ trên bàn nhận hình, kể cả khi mở phiên cũ.
 
 Base c634516cc39a7898c6e560eb4a764ac238668fc7. Đã chạy card-gallery, dependency-batches, study-examples, assembly-review, character-structures và radical-matching. Chờ duyệt tranh mới và QA iPhone/PWA.
+
+## Batch button state regression
+Base a1cc2af0fdd4db68f434a00f243c0b16e30daf1d. CI của base PASS. Sửa Xem kết quả rơi khỏi contract khi đổi vai trò; đồng bộ phạm vi các interaction state, disabled hàng hoạt động và selected menu lọc. Thêm job browser fixture dùng stylesheet thật trên Chromium/WebKit, 390/820/1440px. Chưa có kết quả CI mới và chưa QA màn hình thật trên thiết bị/PWA. Không release.

@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Sửa button Xem kết quả khi chuyển primary/secondary, đồng nhất interaction state, trạng thái khoá hoạt động và lựa chọn menu lọc; thêm kiểm thử computed styles Chromium/WebKit.
+
 - Thêm 17 nhóm Bắt mạch với 42 tình huống cho bài 1–15, gồm 想/要 và các câu chấp nhận nhiều cách nói.
 
 - Đồng bộ button action trên học, ôn, bàn chơi, thẻ, kết quả và Bắt mạch: token chung, hierarchy và states; giữ component game/illustration đặc thù. Thêm regression contract vào prebuild.
