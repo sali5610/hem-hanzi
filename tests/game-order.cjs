@@ -1,12 +1,24 @@
 const assert=require('node:assert/strict');
 const {run,flush}=require('./game-harness.cjs').makeApp();
+// V2 permits mixed word lengths in one group, but short prerequisites must still precede longer words.
 for(let lesson=1;lesson<=15;lesson++){
  for(const type of ['lesson','challenge','mix']){
   const ctx={type,lesson,ids:[lesson]};
   assert.equal(run(`(()=>{const s=makeSession(${JSON.stringify(ctx)});return s.activities.every((a,i)=>(
    !i||s.activities[i-1].group<=a.group)&&
    (a.key!=='characters'||a.pool.every(d=>d.h.length===1))&&
-   (a.key!=='words'||activityBoards(a,s).every(b=>b.every(d=>(d.h.length===2)===(b[0].h.length===2)))))})()`),true);
+   (a.key!=='words'||activityBoards(a,s).every(b=>b.every((d,j)=>d.h.length>=2&&(!j||b[j-1].h.length<=d.h.length)))))})()`),true,JSON.stringify(ctx));
+ }
+}
+for(let lesson=1;lesson<=15;lesson++){
+ for(const type of ['lesson','challenge','mix']){
+  const ctx={type,lesson,ids:[lesson]};
+  assert.equal(run(`(()=>{const s=makeSession(${JSON.stringify(ctx)}),g=groupsForSession(s);return g.nodes.words.flat().every(n=>n.deps.every(dep=>{
+   const a=g.locations.get(dep),b=g.locations.get(n);
+   if(!a||!b||a.batch>b.batch)return false;
+   if(dep.key!=='words'||a.batch<b.batch)return true;
+   return a.page<b.page||(a.page===b.page&&g.nodes.words[a.page].indexOf(dep)<g.nodes.words[b.page].indexOf(n));
+  }))})()`),true,JSON.stringify(ctx));
  }
 }
 run("var session=makeSession({type:'review',dueBatch:true,ids:[],reviewIds:['星期日','没关系','西安饭店'],origin:'#review'});session.id='order-test';navigationData.sessions[session.id]=session;go(sessionLink(session))");

@@ -466,3 +466,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Dùng lại tranh lớp học đã duyệt cho mọi thẻ chữ 学, tất cả bài và gallery, kể cả bản lưu cũ; đồng bộ resolver và hai đường dẫn asset chữ đơn cũ. Giữ nguyên ảnh từ ghép/chữ khác; thêm regression vào prebuild.
 
 - QA: mở rộng CI chạy thêm 16 regression suite độc lập ngoài prebuild; báo cáo tất cả lỗi và fail job nếu bất kỳ suite nào lỗi. Không đổi runtime.
+
+- QA #81: cập nhật test thứ tự từ theo nhóm V2 nhưng giữ kiểm tra tiền đề; sửa khai báo trùng 又 bài 13, giữ định danh cũ cho bản lưu, chỉ một thẻ bổ sung trong bài học mới. Không sửa dữ liệu đã lưu.

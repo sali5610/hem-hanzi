@@ -2,6 +2,13 @@ const fs=require('fs'),assert=require('node:assert/strict');
 const {run}=require('./game-harness.cjs').makeApp();
 assert.equal(run('hskCards.filter(d=>!d.support&&!d.proper&&!d.supplemental).length'),333);
 assert.equal(run('hskCards.filter(d=>d.proper).length'),12);
+// The extra adverb is not a textbook entry; keep the historical ID readable but out of new lessons.
+assert.equal(run("hskCards.filter(d=>d.h==='又'&&d.lesson===13&&!d.support).length"),1);
+assert.equal(run("lessonCharacters([13]).filter(d=>d.h==='又').length"),1);
+assert.equal(run("cardFor('又-13').supplemental"),true);
+assert.equal(run("cardFor('又-repeat-13').legacyAlias"),true);
+assert.equal(run("cardImage(cardFor('又-repeat-13'))"),'hsk/u53c8-repeat-approved');
+assert.equal(run("cardContexts(cardFor('又-13')).filter(d=>!d.support&&d.h==='又').length"),1);
 run('hskCards.forEach(d=>{studyHeader(d);renderLesson(d)});');
 for(const n of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]){
  run(`lessonState.current=${n};lessonState.mode='lesson';lessonState.withPrevious=false;`);
