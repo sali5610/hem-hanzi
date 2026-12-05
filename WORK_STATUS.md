@@ -89,3 +89,6 @@ Base f66e4b852ab85181750cd38d4a52c17866982a4c. Sửa cascade spacing header/HUD/
 - CI #47: build PASS, browser regression failed group row geometry at Chromium 820px. Align title and metadata centers with consistent line-height, test their centers/actual horizontal gap and bounds, output measurements on failure. CI latest pending.
 
 - Bài 1, 大 và 家 trong 大家: dùng nghĩa riêng và hai tranh đã duyệt. Rà 285 thẻ thành phần: còn 21 lượt dùng tranh vị trí initial/final/third và 6 lượt khác có diễn giải vị trí/âm tiết; cần xem theo từng nghĩa trước khi thay.
+
+## CI #50 first-tap follow-up
+Base ad7f322be180eb660676e3a6b62b080152dcdf7e. CI #50 build PASS; Chromium 390/820/1440 completed all browser checks; WebKit 390 stopped at first-tile face assertion in touch fixture using mouse click. Root cause not yet proven on device. Remove tile hover rules for coarse pointers (including legacy style.css), use real touch tap with mobile viewport and actual arena shell in test; keep one-action face assertion and DOM identity. Desktop remains click. Add diagnostic state on failure. CI new pending; no release.

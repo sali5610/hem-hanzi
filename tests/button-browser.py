@@ -234,8 +234,8 @@ def check_assembly_reveal(browser, width, height, touch):
 
 # Exercise the production board renderer with real DOM, not a replacement mock.
 def check_fast_flip(browser, width, height, touch):
-    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch)
-    page.set_content('<body><div id="board" class="board"></div></body>')
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, is_mobile=touch)
+    page.set_content('<!doctype html><html lang="vi"><meta name="viewport" content="width=device-width,initial-scale=1"><body><main id="playpage" class="game-layout"><section class="arena"><div class="table-surface"><div id="board" class="board"></div></div></section></main></body></html>')
     for name in links.styles:
         page.add_style_tag(content=(root / name).read_text())
     source=(root / 'app.js').read_text()
@@ -251,18 +251,23 @@ def check_fast_flip(browser, width, height, touch):
       function boardArt(t){return '<span>'+t.text+'</span>'}
       function pick(i){selected=selected.includes(i)?[]:[i];render();$('#board [data-i="'+i+'"]').classList.add('just-flipped')}
     """+renderer+"\nrender();window.first=$('#board [data-i=\"0\"]');window.second=$('#board [data-i=\"1\"]');")
-    page.locator('[data-i="0"]').click()
+    tile=page.locator('[data-i="0"]')
+    def interact():
+        if touch: tile.tap()
+        else: tile.click()
+    interact()
     assert page.evaluate("first===$('#board [data-i=\"0\"]') && second===$('#board [data-i=\"1\"]')")
-    assert page.locator('[data-i="0"] .tile-face').inner_text() == '亻'
+    assert page.locator('[data-i="0"] .tile-face').inner_text() == '亻', (browser.browser_type.name,width,touch,page.evaluate('selected'),tile.get_attribute('class'),tile.inner_text())
     assert page.locator('[data-i="1"] .tile-face').inner_text() == '漢'
     assert page.evaluate('preparations') == 2
-    page.locator('[data-i="0"]').click()
+    interact()
     assert page.locator('[data-i="0"] .tile-face').inner_text() == '漢'
     page.evaluate("selected=[0];render();tiles[0].done=true;selected=[];render()")
     assert page.locator('[data-i="0"]').is_disabled()
     page.evaluate("tiles=tiles.map(t=>({...t,done:false}));render()")
     assert page.evaluate("first!==$('#board [data-i=\"0\"]')")
     assert page.locator('[data-i="0"]').is_enabled()
+    print(f'{browser.browser_type.name} {width}x{height} first-tap flip PASS',flush=True)
     page.close()
 
 def check_group_status(browser, width, height, touch):

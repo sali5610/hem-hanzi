@@ -407,3 +407,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - UI bàn chơi: thống nhất spacing header, HUD, progress, tab, hướng dẫn và đề bài; ẩn badge rỗng, bỏ padding thừa ở đề ráp chữ. Giữ màn hoàn thành nguyên vẹn.
 
 - Bài 1, 大 và 家 trong 大家: dùng nghĩa riêng và hai tranh đã duyệt. Rà 285 thẻ thành phần: còn 21 lượt dùng tranh vị trí initial/final/third và 6 lượt khác có diễn giải vị trí/âm tiết; cần xem theo từng nghĩa trước khi thay.
+
+- Tile: chỉ áp hover khi có chuột, không áp hover giả lên màn cảm ứng; regression dùng tap thật trên WebKit/Chromium mobile.
