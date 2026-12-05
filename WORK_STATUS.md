@@ -21,3 +21,9 @@ Base: 180869ab1ef6edbb3ff6935d876fb7e126d30ee9. Chuẩn hoá CTA, nút phụ, xo
 
 ## Bắt mạch bài 1–15
 Base e34fe2cc26681bd5c15e640a55787276a252df6e. Thêm 17 nhóm, 42 tình huống vào dữ liệu chung cho tiệm, bài học và thẻ. PASS tests/context-practice.cjs (menu, thẻ từ, đáp án, độ phủ 15 bài). QA trực quan iPhone còn chờ.
+
+## Rà tranh theo nghĩa của chữ thành phần
+
+Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thành phần, 268 lượt từng dùng tranh của từ ví dụ. Sau sửa còn 0 lượt. 211 thẻ có tranh riêng hoặc tranh cùng nghĩa; 74 thẻ dùng gợi nghĩa hiện có trong lúc chờ hình phù hợp. Tách nhóm nhiễu thời gian, vị trí, lượng từ và trợ từ trên bàn nhận hình, kể cả khi mở phiên cũ.
+
+Base c634516cc39a7898c6e560eb4a764ac238668fc7. Đã chạy card-gallery, dependency-batches, study-examples, assembly-review, character-structures và radical-matching. Chờ duyệt tranh mới và QA iPhone/PWA.

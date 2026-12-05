@@ -37,18 +37,52 @@ const prerequisiteArt = {
  出租:'part-79df', 售货:'part-552e', 有点:'l12-6709-70b9-513f',
  一点:'l12-4e00-70b9-513f', 服务:'part-670d-serve', 好玩:'l15-597d-73a9-513f'
 };
+// These existing part illustrations were checked against the pictured sense.
+const reviewedPartGlyphs = new Set(Array.from(
+ '一不习书事租可非公些京人今他们休作你出前务北医午半友司同名听员哥哪售商喜场外女奶她妈妹姐字学孩它客少工市师常年床店弟影息我房手打早时星昨晚有朋期机条杯果校桌椅欢没法泰爸牛玩班电男病米系脑蛋衣视认识话语说请读谢货超车边这那钟问院题饭饺高'
+));
+const contextualParts={
+  生:{'người học':'part-751f-student','phát sinh, bắt đầu mắc bệnh':'part-75c5'},
+  下:{'lần, lượt (trong 一下)':'part-4e0b-once'},
+  现:{'hiện tại, ngay lúc này':'part-65f6'},
+  个:{'lượng từ chung':'l4-4e2a','lượng từ chung; đọc nhẹ ge trong 这个':'l4-4e2a'}
+ };
+const reviewedPartSenses={
+  大:['lớn'],小:['nhỏ','nhỏ; tiểu'],包:['gói'],儿:['con, con trai'],子:['con'],
+  服:['quần áo; đọc nhẹ fu trong 衣服'],气:['khí; không khí'],看:['nhìn'],
+  见:['gặp'],觉:['giấc ngủ trong 睡觉'],起:['dậy, đứng lên'],间:['gian, phòng'],
+  面:['mì; bột mì'],家:['nhà, gia đình']
+ };
+function wordPartImage(d){
+ if(d.h==='一' && d.m==='một')return 'hsk/part-4e00';
+ const host=lessonExampleWord(d);
+ const hostAsset=host && vocabularyArt.get(cardId(host));
+ const exact=d.componentImage && 'hsk/'+d.componentImage;
+ if(d.h==='影' && d.m==='hình ảnh')return 'hsk/part-5f71';
+ if(exact && exact!==hostAsset)return exact;
+ if(d.h==='天' && d.m==='ngày')return 'hsk/l12-5929-day';
+ if(d.h==='火' && d.m.startsWith('lửa'))return 'fire';
+ if(d.h==='关' && d.m.startsWith('liên quan'))return 'hsk/part-7cfb';
+ const contextual=contextualParts[d.h]?.[d.m];
+ if(contextual && 'hsk/'+contextual!==hostAsset)return 'hsk/'+contextual;
+ const equivalent=hskCards.find(c=>!c.support && c.kind==='character' && c.h===d.h && c.m===d.m && c.p===d.p);
+ const sameSense=equivalent && vocabularyArt.get(cardId(equivalent));
+ if(sameSense && sameSense!==hostAsset)return sameSense;
+ if(reviewedPartGlyphs.has(d.h) || reviewedPartSenses[d.h]?.includes(d.m))
+  return 'hsk/part-'+d.h.codePointAt(0).toString(16);
+ return '';
+}
 function cardImage(card) {
  if(card.radical || card.pos==='Bộ thủ' || cardType(card)==='radical'){
   const number=radicalImages[card.h];
   return number ? 'radicals/'+number : '';
  }
  const d=currentCardContext(card);
+ if(d.wordComponent)return wordPartImage(d);
  if(d.support && prerequisiteArt[d.h])return 'hsk/'+prerequisiteArt[d.h];
  if(d.h==='一' && d.m==='một')return 'hsk/part-4e00';
  const exact=d.support ? d.componentImage : d.image;
  if(exact)return 'hsk/'+exact;
- const example=lessonExampleWord(d);
- if(example)return vocabularyArt.get(cardId(example));
  const basic=componentArt.get(cardId(d)) || illustrations[d.h] || componentArt.get(d.h);
  const vocabulary=vocabularyArt.get(cardId(d)) || vocabularyArt.get(d.h);
  return d.support || !d.hsk ? basic || vocabulary : vocabulary || basic;
@@ -69,9 +103,8 @@ function artClue(card){
  return `<span class="radical-clue">${escapeText(currentCardContext(card).m)}</span>`;
 }
 function boardArt(tile){
- const asset=cardImage(tile.d);
- // An already saved image board may now have two cards sharing one scene.
- const shared=asset && tiles.some(other=>other.image && other.key!==tile.key && cardImage(other.d)===asset);
+ // Older saved boards can contain distractors the current planner separates.
+ const shared=tiles.some(other=>other.image && other.key!==tile.key && visualConflict(tile.d,other.d));
  return shared ? artClue(tile.d) : art(tile.d,'tile-art');
 }
 
@@ -329,7 +362,9 @@ const visualFamilies = [
  '中学 小学 学校 大学', '学生 中学生 小学生 大学生', '朋友 男朋友 女朋友 姐姐 姐 妹妹 妹',
  '前 前边', '外 外边', '少 少量 一点儿 一些 些', '唱 歌', '问 请问 问题',
  '早 早上 上午', '饭 米饭 米', '下雨 雨 雪 下', '他们 她们 我们 你们 大家 们',
- '再 又', '学 学习 习', '做 工作 作 工', '坐 车 开车', '点 分 分钟 小时 钟 时间',
+ '今天 昨天 明天', '今年 去年 明年', '上午 中午 下午', '日 号 月',
+ '这里 那里 哪里 这儿 那儿 哪儿 这边 那边', '书 本', '杯 杯子', '口 家 家人',
+ '在 正在 呢', '吗 呢 吧', '了 还 再 又', '个 只 件', '再 又', '学 学习 习', '做 工作 作 工', '坐 车 开车', '点 分 分钟 小时 钟 时间',
  '那个 哪个 这个', '他 男 先生', '她 女 女士', '只 猫 它', '儿 孩 孩子 小朋友'
 ].map(row => new Set(row.split(' ')));
 function visualConflict(a,b){

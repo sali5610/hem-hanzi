@@ -99,3 +99,86 @@ Chưa thay các hình nằm trong danh sách rà soát.
 - 又: hình lặp lại đã duyệt, u53c8-repeat-approved.webp; lưu sẵn, chưa gắn vào thẻ vì danh mục hiện chưa có thẻ từ 又 nghĩa “lại”. Không thay hình bộ Hựu và không gán hình vào 再.
 - Giữ nguyên 再 bài 12 nghĩa “rồi mới/sau đó”.
 - Cả năm ảnh không có chữ hoặc số chú thích, chỉ dùng cảnh và mũi tên nét cọ.
+
+## Rà tranh theo nghĩa của chữ thành phần
+
+Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thành phần, 268 lượt từng dùng tranh của từ ví dụ. Sau sửa còn 0 lượt. 211 thẻ có tranh riêng hoặc tranh cùng nghĩa; 74 thẻ dùng gợi nghĩa hiện có trong lúc chờ hình phù hợp. Tách nhóm nhiễu thời gian, vị trí, lượng từ và trợ từ trên bàn nhận hình, kể cả khi mở phiên cũ.
+
+Các lượt còn cần tranh đúng nghĩa hoặc cách minh họa chức năng trong từ. Các mục này dùng gợi nghĩa khi chơi.
+
+Bài | Chữ | Từ ví dụ | Nghĩa
+--- | --- | --- | ---
+1 | 大 | 大家 | chữ đầu trong cách gọi cả nhóm
+1 | 家 | 大家 | chữ cuối trong cách gọi cả nhóm
+1 | 老 | 老师 | tiếng gọi kính trọng
+1 | 气 | 不客气 | chữ cuối trong lời đáp lại lời cảm ơn
+1 | 再 | 再见 | lại, lần sau
+1 | 王 | 王老师 | họ Vương
+2 | 什 | 什么 | âm shén trong 什么 (cái gì)
+2 | 么 | 什么 | âm cuối của từ hỏi “cái gì”
+2 | 对 | 对不起 | chữ đầu trong lời xin lỗi
+2 | 起 | 对不起 | chữ cuối trong lời xin lỗi
+2 | 兴 | 高兴 | niềm vui, hứng khởi
+3 | 中 | 中国 | Trung, chỉ Trung Quốc
+3 | 文 | 中文 | tiếng, ngôn ngữ
+5 | 儿 | 面条儿 | đuôi uốn lưỡi -r
+5 | 子 | 饺子 | hậu tố danh từ, đọc nhẹ zi
+5 | 下 | 下班 | kết thúc ca làm
+5 | 好 | 好看 | dễ chịu khi nhìn, đẹp
+6 | 明 | 明天 | sáng; kế tiếp
+6 | 儿 | 哪儿 | đuôi uốn lưỡi -r
+6 | 东 | 东西 | âm đầu của từ chỉ đồ vật
+6 | 西 | 东西 | âm cuối đọc nhẹ xi trong từ chỉ đồ vật
+6 | 子 | 包子 | hậu tố danh từ, đọc nhẹ zi
+6 | 好 | 好吃 | ngon, dễ ăn
+6 | 怎 | 怎么 | thế nào
+6 | 么 | 怎么 | âm cuối của từ hỏi “thế nào”
+6 | 安 | 西安饭店 | âm thứ hai trong địa danh Tây An
+7 | 上 | 上午 | phần trước trong một khoảng thời gian
+7 | 下 | 下午 | phần sau trong một khoảng thời gian
+8 | 见 | 看见 | thấy, nhận ra bằng mắt
+8 | 子 | 桌子 | hậu tố danh từ, đọc nhẹ zi
+8 | 漂 | 漂亮 | âm piào trong từ “đẹp”
+8 | 亮 | 漂亮 | âm liang trong từ “đẹp”
+8 | 生 | 医生 | chữ thứ hai trong từ “bác sĩ”
+8 | 胡 | 胡医生 | họ Hồ
+9 | 子 | 椅子 | hậu tố danh từ, đọc nhẹ zi
+9 | 白 | 白天 | chỉ phần ban ngày
+9 | 好 | 好听 | hay, dễ nghe
+10 | 子 | 杯子 | hậu tố danh từ, đọc nhẹ zi
+10 | 儿 | 这儿 | đuôi uốn lưỡi -r
+10 | 苹 | 苹果 | chữ píng trong 苹果 (quả táo)
+10 | 便 | 便宜 | âm pián trong từ “rẻ”
+10 | 宜 | 便宜 | âm yi đọc nhẹ trong từ “rẻ”
+10 | 怎 | 怎么样 | thế nào
+10 | 么 | 怎么样 | âm cuối của 怎么 trong câu hỏi “thế nào”
+10 | 样 | 怎么样 | dáng; kiểu
+11 | 候 | 时候 | đợi; thời điểm trong 时候
+11 | 知 | 知道 | biết
+11 | 道 | 知道 | chữ thứ hai trong từ “biết”
+11 | 正 | 正在 | đúng lúc, ngay lúc việc diễn ra
+11 | 开 | 开车 | lái, điều khiển xe
+11 | 里 | 那里 | chữ chỉ nơi chốn
+12 | 里 | 这里 | chữ chỉ nơi chốn
+12 | 点 | 有点儿 | một chút, mức độ nhẹ
+12 | 儿 | 有点儿 | đuôi uốn lưỡi -r
+12 | 得 | 觉得 | âm de đọc nhẹ trong từ “cảm thấy”
+12 | 看 | 看病 | khám
+13 | 以 | 可以 | chữ thứ hai trong từ chỉ sự cho phép
+13 | 士 | 女士 | người; dùng trong danh xưng lịch sự như 女士
+13 | 包 | 面包 | chữ thứ hai trong từ “bánh mì”
+13 | 鸡 | 鸡蛋 | gà, chỉ loại trứng
+13 | 先 | 先生 | chữ đầu của cách xưng hô lịch sự
+13 | 生 | 先生 | âm sheng đọc nhẹ trong danh xưng “ông, ngài”
+14 | 中 | 中午 | giữa ngày
+14 | 的 | 有的 | thay cho người hoặc vật vừa nhắc trong 有的
+14 | 要 | 不要 | muốn; trong 不要 dùng để bảo đừng làm
+14 | 汉 | 汉语 | Hán, thuộc về người Hán
+15 | 好 | 好玩儿 | hay, thú vị khi chơi
+15 | 儿 | 好玩儿 | đuôi uốn lưỡi -r
+15 | 西 | 西安 | âm đầu của địa danh Tây An
+15 | 安 | 西安 | âm thứ hai trong địa danh Tây An
+15 | 飞 | 飞机 | bay
+15 | 小 | 小时 | chữ đầu trong từ chỉ giờ (thời lượng)
+15 | 大 | 大兴机场 | chữ đầu trong địa danh Đại Hưng
+15 | 兴 | 大兴机场 | chữ thứ hai trong địa danh Đại Hưng

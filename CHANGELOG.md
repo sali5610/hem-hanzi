@@ -359,3 +359,7 @@ Thiết lập workflow GitHub và tài liệu bàn giao trên development. Bản
 - Tách tiến độ bộ thẻ, hoạt động game và tài liệu học thành ba vùng; đưa Bắt mạch vào cùng vùng với nội dung bài/mẫu câu.
 - Điều chỉnh heading, khoảng cách section, nền nhẹ nhóm game và disclosure; không đổi luồng học hoặc dữ liệu.
 - Mở rộng regression cho thứ tự ba section và vị trí entry Bắt mạch.
+
+## Rà tranh theo nghĩa của chữ thành phần
+
+Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thành phần, 268 lượt từng dùng tranh của từ ví dụ. Sau sửa còn 0 lượt. 211 thẻ có tranh riêng hoặc tranh cùng nghĩa; 74 thẻ dùng gợi nghĩa hiện có trong lúc chờ hình phù hợp. Tách nhóm nhiễu thời gian, vị trí, lượng từ và trợ từ trên bàn nhận hình, kể cả khi mở phiên cũ.

@@ -72,8 +72,8 @@ assert.equal(learn("cardContexts(savedShift).length"),3);
 assert.match(detail,/>Danh từ</);
 assert.doesNotMatch(detail,/Chữ trong từ ghép/);
 assert.equal(learn("cardImage(cardFor('班-class-7'))"),'hsk/context-class-ongoing');
-assert.match(learn("art(cardFor('part-班'),'',true)"),/l5-4e0b-73ed/);
-assert.match(learn("art(cardFor('part-12-看'),'',true)"),/l12-770b-75c5/);
+assert.match(learn("art(cardFor('part-班'),'',true)"),/part-73ed/);
+assert.match(learn("art(cardFor('part-12-看'),'',true)"),/khám/);
 assert.equal(learn("cardContexts(movie).length"),4);
 
 // The saved board can contain an old picture and meaning even when its ID is current.
@@ -99,7 +99,7 @@ for(const markup of learn("hskCards.map(card=>art(card,'',true))")){
 console.log('Lesson and restored review show current contextual art for the exact card, with valid assets across the catalog.');
 
 const reopened=makeApp(new Map(),'#card/%E7%9C%8B-7?from=%23lesson%2F7');
-reopened.run(`document.querySelector('#lessonpage').insertAdjacentHTML=function(position,html){this.innerHTML+=html};`);
+reopened.run(`document.querySelector('#lesson-resources').insertAdjacentHTML=function(position,html){this.innerHTML+=html};`);
 reopened.run(readFileSync(join(__dirname,'../public/context-data.js'),'utf8'));
 reopened.run(readFileSync(join(__dirname,'../public/context-practice.js'),'utf8'));
 assert.equal(reopened.run('currentView'),'lesson');
@@ -119,9 +119,9 @@ for(const {id,board,detail} of allIllustrations){
 }
 assert.equal(learn("cardImage(cardFor('上班-7'))"),'hsk/l7-4e0a-73ed');
 assert.equal(learn("cardImage(cardFor('part-7-班'))"),'hsk/part-73ed');
-assert.equal(learn("cardImage(cardFor('part-班'))"),'hsk/l5-4e0b-73ed');
+assert.equal(learn("cardImage(cardFor('part-班'))"),'hsk/part-73ed');
 assert.equal(learn("cardImage(cardFor('看见-8'))"),'hsk/context-see-cat');
-assert.equal(learn("cardImage(cardFor('part-15-飞'))"),'hsk/l15-98de-673a');
+assert.equal(learn("cardImage(cardFor('part-15-飞'))"),'');
 
 learn(`var suffix=hskCards.find(c=>c.h==='子' && c.lesson===5 && c.wordComponent);
  book['part-子']={...suffix,seen:1};
@@ -129,12 +129,12 @@ learn(`var suffix=hskCards.find(c=>c.h==='子' && c.lesson===5 && c.wordComponen
 `);
 assert.equal(learn("review.activities[0].pool[0].exampleWord"),'饺子');
 assert.equal(learn("cardId(review.activities[0].pool[0])"),'part-子');
-assert.equal(learn("cardImage(review.activities[0].pool[0])"),'hsk/l5-997a-5b50');
+assert.equal(learn("cardImage(review.activities[0].pool[0])"),'');
 assert.equal(learn("assemblyCard({...suffix,parts:[]}).lesson"),5);
-assert.equal(learn("visualConflict(cardFor('part-8-看'),cardFor('part-8-见'))"),true);
+assert.equal(learn("visualConflict(cardFor('part-8-看'),cardFor('part-8-见'))"),false);
 assert.equal(learn("visualConflict(cardFor('part-7-班'),cardFor('上班-7'))"),false);
 learn(`tiles=['part-8-看','part-8-见'].map((id,key)=>({d:cardFor(id),key,image:true}));`);
-assert.match(learn("boardArt(tiles[0])"),/radical-clue/);
+assert.match(learn("boardArt(tiles[0])"),/part-770b/);
 assert.doesNotMatch(learn("boardArt({d:cardFor('part-7-班'),key:2,image:true})"),/radical-clue/);
 console.log('Same media in lesson, image game and detail across 15 lessons; shared review IDs retain their saved context.');
 
@@ -145,15 +145,16 @@ for(const day of learn("hskCards.filter(c=>c.wordComponent && c.h==='天')")){
  const card=JSON.stringify(day);
  assert.equal(day.m,'ngày');
  assert.equal(day.category,'time');
- assert.equal(learn('cardImage('+card+')'),learn('cardImage(lessonExampleWord('+card+'))'));
+ assert.equal(learn('cardImage('+card+')'),'hsk/l12-5929-day');
 }
 assert.match(learn("studyHeader(hskCards.find(c=>c.h==='兴' && c.lesson===2))"),/data-category="noun"[^>]*>Danh từ<\/span>.*class="study-usage">Trong <b[^>]*>高兴<\/b>/);
 
-for(const card of learn("hskCards.filter(c=>c.wordComponent && !c.componentImage && lessonExampleWord(c))")){
+for(const card of learn("hskCards.filter(c=>c.wordComponent)")){
  const value=JSON.stringify(card);
- const expected=card.h==='一' && card.m==='một' ? 'hsk/part-4e00' : learn('cardImage(lessonExampleWord('+value+'))');
- assert.equal(learn('cardImage('+value+')'),expected,card.exampleWord);
+ assert.notEqual(learn('cardImage('+value+')'),learn('cardImage(lessonExampleWord('+value+'))'),card.exampleWord);
 }
+assert.equal(learn("cardImage(hskCards.find(c=>c.h==='牛'&&c.wordComponent))"),'hsk/part-725b');
+assert.equal(learn("cardImage(hskCards.find(c=>c.h==='奶'&&c.wordComponent))"),'hsk/part-5976');
 const airport=learn("wordCharacterStructuresHTML('大兴机场',{lesson:15})");
 assert.match(airport,/兴<\/b><span>xīng<\/span>/);
 assert.match(learn("wordCharacterStructuresHTML('高兴',{lesson:2})"),/兴<\/b><span>xìng<\/span>/);
