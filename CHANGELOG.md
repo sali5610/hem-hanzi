@@ -458,3 +458,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Rà lượt hai 69 mục còn lại, nâng cấp 68 lời giải/mẹo nhớ; bổ sung 40 bộ ô thành phần theo ngữ cảnh; sửa clue cũ 什 bị gán nhầm âm me. Không đổi SRS/ảnh/UI.
 
 - Thay nhìn mẫu/che mẫu ở 25 nhóm So nét chữ bằng nhận diện mặt chữ theo nghĩa và pinyin. Bảng so sánh tùy chọn trước khi luyện, giải thích nét sau đáp án; giữ chế độ tình huống và lịch học.
+
+- Cân lại nhóm lẻ sau đóng gói tiền đề, ưu tiên tránh nhóm/bàn một mục trên các game học, tổng ôn và ôn; giữ trần 12 và mọi nội dung. V2 giữ nguyên prefix đã chơi của phiên cũ, cân phần chưa bắt đầu; thêm regression bài 2, 37 mục và checkpoint.

@@ -152,3 +152,6 @@ Base 049c7932b47d43962e07e9aeb3f21b71d1da3d3e. Rà 69 mục giữ nguyên lần 
 
 ## Shape recognition recall
 Base 65b0559ee91a3354877f05d98da6871826e1f88c. Dùng renderer chung cho thẻ từ, bài học, Tiệm thuốc bắc; 25 nhóm so nét hỏi nghĩa và pinyin trực tiếp, chỉ hiện Hán tự ở lựa chọn, không đưa tiêu đề có glyph/gợi ý nét vào đề. Bảng so sánh đóng mặc định và thêm nghĩa/âm để đối chiếu; giữ dữ liệu câu hỏi, scoring, ưu tiên câu sai, SRS và mode tình huống. Regression context-practice trên mọi nhóm; chưa xác minh CI/thiết bị. Chỉ development.
+
+## Batch singleton group balancing
+Base dc316a412fc986df781623d473b599717787e2fa. V2 planner tối ưu nhóm một mục bằng chuyển node hoặc closure phụ thuộc giữa các batch gần nhau; không xóa thẻ, giữ tối đa 12, cân subround tương thích. Phiên v1 chưa xong khóa prefix qua các checkpoint và vị trí hiện tại; legacy/đã xong giữ nguyên. Không bỏ bộ nhỏ vì có thể là mục bắt buộc trong coverage. Tối ưu có giới hạn, giữ ngoại lệ nếu không tìm được phương án hợp lệ. Regression 15 bài/5 Tổng ôn, Bài 2, fixture 37 và migration; CI #77 trước PASS, CI mới chưa xác minh. Chỉ development.
