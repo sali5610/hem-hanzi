@@ -103,3 +103,5 @@ Base bb4fb1717217992eba354d3f5498764995fdac70. Build PASS; Chromium 390 first-ta
 
 ## CI #54 WebKit whitespace follow-up
 Base df3576c8ccffe0902e92f9d811dd9d065325ff74. Build PASS. All Chromium checks and all non-flip WebKit checks passed; exactly 3 failures in fast-flip fixture, each diagnostic confirms selected=[0], class=tile selected just-flipped, rendered text=亻 followed by a line break. Normalize only leading/trailing rendered whitespace, still require exact glyph and exact DOM text, selected state and aria-pressed on reveal and conceal. No runtime or design changes. New CI pending; no deploy.
+
+- Đã gắn 12 tranh thành phần duyệt lại và tranh số nhiều cho 们. PASS 13 thẻ hiện tại và 13 thẻ đã lưu. Trong 27 lượt thành phần, còn 15 tranh chưa xác nhận duyệt.
