@@ -293,6 +293,50 @@ def check_group_status(browser, width, height, touch):
         assert rows.nth(3).is_disabled()
     page.close()
 
+def check_active_arena_spacing(browser, width, height, touch):
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
+    html = (root / 'index.html').read_text()
+    arena = html.split('<section class="arena">',1)[1].split('</section>',1)[0]
+    page.set_content('<!doctype html><html lang="vi"><body class="screen-play"><main id="playpage" class="game-layout"><section class="arena">'+arena+'</section></main></body></html>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    page.locator('#title').evaluate('(e)=>e.textContent="Ráp thành chữ"')
+    page.locator('#lesson').evaluate('(e)=>e.textContent="Bài 1 · Chào hỏi · lượt 1/3"')
+    page.locator('#instruction').evaluate('(e)=>e.textContent="Chọn bộ thủ, rồi chạm vào vị trí của bộ trong chữ."')
+    page.locator('#gamechoices').evaluate('(e)=>e.innerHTML="<button>Ráp</button><button>Nhớ</button>"')
+    def gap(a,b):
+        x,y=page.locator(a).bounding_box(),page.locator(b).bounding_box()
+        return y['y']-x['y']-x['height']
+    def near(actual,expected):
+        assert abs(actual-expected)<1.5,(actual,expected,width)
+    for review in (False,True):
+        page.locator('body').evaluate('(e,v)=>e.classList.toggle("review-theme",v)',review)
+        for choices,match,prompt in [(False,False,'assembly'),(False,True,''),(True,True,''),(False,False,'word')]:
+            page.locator('#gamechoices').evaluate('(e,v)=>e.hidden=!v',choices)
+            page.locator('#matchtype').evaluate('(e,v)=>e.hidden=!v',match)
+            markup = '<div class="assembly-prompt"><small>RÁP CHỮ 1 / 5</small><strong>cảm ơn</strong><span>xiè</span></div>' if prompt=='assembly' else '<div><small>GHÉP 2 CHỮ</small><strong>xin chào</strong></div>' if prompt=='word' else ''
+            page.locator('#prompt').evaluate('(e,v)=>e.innerHTML=v',markup)
+            assert not page.locator('#difficulty').is_visible()
+            near(gap('.arena-heading','.hud'),16)
+            near(gap('.hud','.progress-track'),8)
+            last = '.progress-track'
+            for visible, selector in [(choices,'#gamechoices'),(match,'#matchtype')]:
+                if visible:
+                    near(gap(last,selector),16)
+                    last=selector
+            near(gap(last,'.play-options'),16)
+            near(gap('.play-options','#prompt' if prompt else '.table-surface'),12)
+            if prompt:
+                near(gap('#prompt','.table-surface'),16)
+            if prompt=='assembly':
+                near(gap('.assembly-prompt small','.assembly-prompt strong'),8)
+                near(gap('.assembly-prompt strong','.assembly-prompt span'),4)
+            assert page.locator('.hud').evaluate('e=>e.getBoundingClientRect().right-e.firstElementChild.getBoundingClientRect().right>=11')
+        page.locator('#difficulty').evaluate('(e)=>e.textContent="TỔNG ÔN"')
+        assert page.locator('#difficulty').is_visible()
+        page.locator('#difficulty').evaluate('(e)=>e.textContent=""')
+    page.close()
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
@@ -305,6 +349,7 @@ with sync_playwright() as pw:
             check_assembly_reveal(browser,*size)
             check_fast_flip(browser,*size)
             check_group_status(browser,*size)
+            check_active_arena_spacing(browser,*size)
         browser.close()
 
 assert not all_failures, f'{len(all_failures)} computed-style failures across browser/viewport matrix'

@@ -82,3 +82,6 @@ Base a39ab5e98ae2c585a37bec1dc3f5d6995ace18e2. Thay full DOM rebuild mỗi pick 
 
 ## Batch group status layout
 Base edb7dbb692a324a524021ae5ce88c0e6b4f3feb4. Dùng chung renderer cho grouped/legacy batches, đưa status/số mục vào hàng tên, danh sách chữ chiếm full width, box sizing và wrap; trạng thái hoàn thành xanh theo dữ liệu done hiện có, giữ disabled. Bổ sung regression markup và browser geometry 390/820/1440 Chromium/WebKit. Chưa xác minh CI và QA iPhone; chỉ development.
+
+## Batch active arena spacing
+Base f66e4b852ab85181750cd38d4a52c17866982a4c. Sửa cascade spacing header/HUD/progress/instruction/prompt ở active arena; bỏ difficulty rỗng và padding lồng của assembly prompt; HUD inset 12px; giữ completed-state spacing. Thêm browser regression trên markup thật, các tổ hợp tab/prompt, 2 theme và 3 viewport. Chưa xác minh CI và QA iPhone; chỉ development.

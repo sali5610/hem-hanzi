@@ -401,3 +401,28 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
  box-shadow:0 3px 0 #78976a30;
 }
 :root body :is(.hub-page,.group-menu) .activity-row[data-complete="true"]:not(:disabled) :is(.activity-meta,small) {color:#30583d}
+
+/* Active arena: one spacing rhythm, independent of the old mobile HUD margins.
+   Completed activities retain their dedicated spacing contract. */
+#playpage .arena:not(:has(#round-actions:not([hidden]))) {
+ --arena-gap:16px;
+ --arena-compact-gap:8px;
+}
+#playpage .arena-heading .difficulty:empty { display:none; }
+#playpage .arena:not(:has(#round-actions:not([hidden]))) > .arena-heading { margin:0 0 var(--arena-gap); }
+#playpage .arena:not(:has(#round-actions:not([hidden]))) #lesson { display:block;margin:0 0 4px;line-height:1.4; }
+#playpage .arena:not(:has(#round-actions:not([hidden]))) #title { margin:0; }
+#playpage .arena:not(:has(#round-actions:not([hidden]))) > .hud {
+ margin:0;padding:8px 12px;min-width:0;
+}
+#playpage .arena:not(:has(#round-actions:not([hidden]))) > .hud > div {
+ padding:0;gap:8px;flex-wrap:wrap;justify-content:flex-end;
+}
+#playpage .arena:not(:has(#round-actions:not([hidden]))) > .progress-track { margin:var(--arena-compact-gap) 0 0; }
+#playpage .arena:not(:has(#round-actions:not([hidden]))) > .match-type { margin:var(--arena-gap) 0 0; }
+#playpage .arena:not(:has(#round-actions:not([hidden]))) > .play-options { margin:var(--arena-gap) 0 12px; }
+#playpage .arena:not(:has(#round-actions:not([hidden]))) #instruction { margin:0;min-height:0;line-height:1.5; }
+#playpage .arena:not(:has(#round-actions:not([hidden]))) > #prompt { padding:0;margin:0 0 var(--arena-gap); }
+#playpage #prompt .assembly-prompt { padding:0;gap:4px; }
+#playpage #prompt .assembly-prompt :is(small,strong,span) { margin:0;line-height:1.35; }
+#playpage #prompt .assembly-prompt small { margin-bottom:4px; }

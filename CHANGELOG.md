@@ -403,3 +403,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Thêm thẻ từ 又 (yòu, phó từ chỉ việc lặp lại) vào bài 13 cùng 再, dùng tranh u53c8-repeat-approved đã duyệt và ví dụ 他又来了。 Kiểm tra dữ liệu bài, định danh, phân loại, ảnh và khôi phục thẻ: PASS.
 
 - UI hoạt động: nhóm đã học màu xanh, số mục/trạng thái cạnh tên nhóm, chữ Hán xuống dòng chiếm hết chiều ngang; sửa tràn chữ trên mobile.
+
+- UI bàn chơi: thống nhất spacing header, HUD, progress, tab, hướng dẫn và đề bài; ẩn badge rỗng, bỏ padding thừa ở đề ráp chữ. Giữ màn hoàn thành nguyên vẹn.
