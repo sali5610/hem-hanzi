@@ -12,3 +12,6 @@ Chat đã có quyền ghi development. Dashboard collection và nhãn reset đã
 Thay đổi trên development từ HEAD 0c2c3c76234921eae49a5e96b99cc437e7013523. Bỏ quiz riêng khỏi trang bài học, đồng bộ disclosure Bắt mạch với Nội dung bài; không đổi progress, nội dung hay game. Kiểm tra CI và QA trực quan trên thiết bị trước release. Không merge main, không publish trong batch này.
 
 - Bổ sung chỉnh UI: bỏ đường phân cách giữa hai mục Cấu tạo chữ trên mọi trang bài học. Giữ nguyên luồng game, menu trong bàn chơi và spacing; kiểm tra CI và thiết bị khi release.
+
+## Batch lesson hierarchy
+Base: f80843c48aaa0cdef46c0d62499dfa4c7a8e67d4. Ba section trang bài học, Bắt mạch nằm trong tài liệu học; giữ nguyên nội dung, tiến độ, CTA và game. Regression cấu trúc tất cả bài; QA trực quan iPhone/iPad và CI trước release. Chỉ commit development.
