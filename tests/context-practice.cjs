@@ -155,3 +155,24 @@ for(const lesson of [2,12]){
 }
 app.run('unlockedLesson=originalUnlockForEnclosure');
 console.log('Enclosure/mouth: radical cards, lesson 2/12, shape-only filters and shared shape quiz verified.');
+
+// The three-way shape group is reachable from all matching radical and vocabulary cards.
+const trio=shapes.find(g=>g.id==='shape-again-script-woman');
+assert(trio);
+assert.deepEqual(Array.from(trio.words,w=>w.h),['又','文','女']);
+const trioLink='data-open-usage="shape-again-script-woman">Phân biệt nét chữ</button>';
+for(const h of ['又','文','女']){
+ const entries=app.run('[lessonRadicalCards.get('+JSON.stringify(h)+'),...hskCards.filter(c=>c.h==='+JSON.stringify(h)+')]');
+ assert(entries[0],h);assert(entries.length>1,h);
+ for(const entry of entries)assert(app.run('renderLesson('+JSON.stringify(entry)+')').includes(trioLink),h);
+}
+const trioLessons=app.run('hskLessons.filter(l=>l.radicals.some(h=>["又","文","女"].includes(h))||hskCards.some(c=>c.lesson===l.id&&["又","文","女"].includes(c.h))).map(l=>l.id)');
+assert(trioLessons.includes(1)&&trioLessons.includes(13));
+app.run('var originalUnlockForTrio=unlockedLesson;unlockedLesson=()=>true');
+for(const lesson of trioLessons){
+ app.run('renderUsagePage("#review/usage?lesson='+lesson+'")');
+ selectFilter('shape');assert(menu().includes('/shape-again-script-woman?lesson='+lesson));
+ selectFilter('usage');assert(!menu().includes('/shape-again-script-woman?lesson='+lesson));
+}
+app.run('unlockedLesson=originalUnlockForTrio');
+console.log('又/文/女: radical and vocabulary links, all relevant lesson scopes, shape filter and shared quiz.');

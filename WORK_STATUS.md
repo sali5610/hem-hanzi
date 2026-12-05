@@ -179,3 +179,6 @@ Base 55716cfab01557d216994142fc95ec4ce559d3ab. Bổ sung nhóm degree-hen-tai v�
 
 ## Batch enclosure vs mouth
 Base 511ddf0fef5494713545d7b76f3108316793d4fe. 囗 chưa có trong Bắt mạch; 口 có nhóm shape-frames. Bổ sung nhóm shape-enclosure-mouth riêng, hai câu nhận mặt theo nghĩa/pinyin và feedback nêu ví dụ Quốc/Viên, Cật/Hát; kích thước chỉ là dấu hiệu tương đối theo font. Dùng renderer shape chung (không thêm dạng luyện tình huống), liên kết hai thẻ bộ thủ, thẻ chữ 口 và bài có hai bộ. Tăng cache dữ liệu và loader. Regression menu theo bài 2/12, lọc shape/usage, link thẻ, quiz đúng/sai qua suite chung; fixture phạm vi bài của 很／太 và 囗／口 giả lập bài đã mở, không đổi unlock runtime. CI và QA thiết bị thật chưa xác minh; chỉ development.
+
+## Batch 又／文／女 shape comparison
+Base ad9b7dcb756e585d985736926789d587dd305cf5. Giả định you/wen/nu là 又/文/女 theo ngữ cảnh luyện bộ thủ. Chưa có nhóm shape cho ba chữ; 又 đã có nhóm tình huống 再／又, giữ nguyên. Thêm nhóm shape-again-script-woman, ba câu theo nghĩa/pinyin, feedback phân biệt số nét và vị trí chấm/ngang. Liên kết renderer chung thẻ bộ thủ và mọi thẻ chữ cùng glyph, bài liên quan, Tiệm thuốc bắc. Tăng cache context/loader. Regression các thẻ, toàn bộ phạm vi bài liên quan, lọc shape/usage và quiz đúng/sai qua suite chung. CI và QA thiết bị chưa xác minh. Chỉ development; không đổi gameplay/SRS/dữ liệu.

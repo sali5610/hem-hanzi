@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Bổ sung nhóm So nét chữ 又／文／女: nhận diện theo nghĩa và pinyin, phân biệt hai/ba/bốn nét và vị trí chấm/ngang; liên kết các thẻ bộ thủ, thẻ chữ và bài liên quan.
+
 - Thêm nhóm So nét chữ 囗／口 (Vi/Khẩu), luyện nhận mặt theo nghĩa và pinyin, giải thích khung bao ngoài so với ô miệng; liên kết cả thẻ bộ thủ và bài liên quan.
 
 - Bổ sung Bắt mạch 很／太: 5 tình huống, phân biệt miêu tả, cảm thán tích cực/tiêu cực và 不太; liên kết cả hai thẻ và bài liên quan.

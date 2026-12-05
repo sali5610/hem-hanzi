@@ -2580,6 +2580,54 @@ const usageGroups = [
   ]
 },
 {
+  "id": "shape-again-script-woman",
+  "kind": "shape",
+  "title": "Hựu, Văn hay Nữ?",
+  "words": [
+    {
+      "h": "又",
+      "p": "yòu",
+      "meaning": "lại; bộ Hựu (tay phải)",
+      "use": "Chỉ có hai nét: nét ngang gập thành phẩy, rồi nét mác. Không có chấm trên đầu hay nét ngang riêng xuyên qua thân chữ."
+    },
+    {
+      "h": "文",
+      "p": "wén",
+      "meaning": "chữ viết; văn",
+      "use": "Có bốn nét: chấm trên đầu, ngang bên dưới, rồi hai nét phẩy và mác giao nhau. Nhìn chấm và ngang trên để phân biệt với 又."
+    },
+    {
+      "h": "女",
+      "p": "nǚ",
+      "meaning": "nữ giới; phụ nữ",
+      "use": "Có ba nét: phẩy gập, phẩy và ngang. Nét ngang dài cắt qua thân chữ; không có chấm trên đầu như 文, cũng không chỉ có hai nét như 又."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn bộ Hựu.",
+      "answers": [
+        "又"
+      ],
+      "why": "又 có hai nét, ngang gập phẩy và mác; không có chấm trên như 文 hay ngang riêng cắt thân như 女."
+    },
+    {
+      "scene": "Chọn chữ Văn.",
+      "answers": [
+        "文"
+      ],
+      "why": "文 có chấm và ngang ở trên, hai nét chéo giao nhau phía dưới. Đây là chữ có bốn nét trong nhóm."
+    },
+    {
+      "scene": "Chọn bộ Nữ.",
+      "answers": [
+        "女"
+      ],
+      "why": "女 có ba nét; ngang dài đi qua thân chữ. Không có chấm trên đầu như 文."
+    }
+  ]
+},
+{
   "id": "shape-table-legs",
   "kind": "shape",
   "title": "Nhìn hai nét ở phía trên",
