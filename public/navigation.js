@@ -303,6 +303,25 @@ function lessonGroupChoices(session,activity){
  if(index<0)return '';
  const paired=recognition(activity.key);
  const groups=groupsForSession(session);
+ if(groups.batchNumbers){
+  const batches=groups.batchNumbers[activity.key];
+  return [...new Set(batches)].map(batch=>{
+   const rounds=batches.flatMap((n,i)=>n===batch?[i]:[]);
+   const pages=rounds.flatMap(i=>paired?[2*i,2*i+1]:[i]);
+   const page=pages.find(p=>!session.boards[index+':'+p]?.complete)??pages.at(-1);
+   const done=pages.every(p=>session.boards[index+':'+p]?.complete);
+   const ready=groupAvailable(session,activity.key,page);
+   const cards=rounds.flatMap(i=>groups[activity.key][i]);
+   const remaining=rounds.reduce((sum,i)=>{
+    const last=paired?2*i+1:i;
+    const snap=session.boards[index+':'+last];
+    return sum+(snap?.complete?0:Math.max(0,groups[activity.key][i].length-(snap?.matched||0)));
+   },0);
+   const started=pages.some(p=>session.boards[index+':'+p]?.complete||session.boards[index+':'+p]?.matched>0);
+   const status=done?'Đã học':!ready?'Chưa mở':started?'Còn '+remaining+' mục':cards.length+' mục';
+   return `<button class="activity-row group-choice" data-activity="${activity.key}" ${ready?'':'disabled'} data-page="${page}"><span><b>Nhóm ${batch}</b><small>${cards.map(d=>d.h).join(' · ')}</small></span><span class="activity-meta">${status}</span></button>`;
+  }).join('');
+ }
  return groups[activity.key].map((cards,number)=>{
   const first=paired?2*number:number;
   const page=paired&&session.boards[index+':'+first]?.complete?first+1:first;
@@ -740,7 +759,7 @@ function packedCurriculumGroups(session){
   for(const n of addition){
    const peers=batch[n.key].concat(addition.filter(m=>m!==n&&m.key===n.key));
    if(peers.length>=limit)return false;
-   if(recognition(n.key)&&peers.some(m=>visualConflict(n.card,m.card)))return false;
+   // Visual conflicts are resolved as short recognition rounds inside the same batch.
   }
   return true;
  }
@@ -777,11 +796,21 @@ function packedCurriculumGroups(session){
   for(const key of keys){
    if(!batch[key].length)continue;
    if(key==='words')batch[key].sort((a,b)=>a.card.h.length-b.card.h.length);
-   const page=groups[key].length;
-   groups[key].push(batch[key].map(n=>n.card));
-   groups.nodes[key].push(batch[key]);
-   groups.batchNumbers[key].push(batchNumber);
-   for(const n of batch[key])locations.set(n,{key,page,batch:batchNumber});
+
+   // Keep the group together even if two cards cannot share the same matching board.
+   const rounds=[];
+   for(const n of batch[key]){
+    let board=recognition(key)?rounds.find(b=>b.every(m=>!visualConflict(m.card,n.card))):rounds[0];
+    if(!board){board=[];rounds.push(board)}
+    board.push(n);
+   }
+   for(const round of rounds){
+    const page=groups[key].length;
+    groups[key].push(round.map(n=>n.card));
+    groups.nodes[key].push(round);
+    groups.batchNumbers[key].push(batchNumber);
+    for(const n of round)locations.set(n,{key,page,batch:batchNumber});
+   }
   }
   local.forEach(n=>assigned.add(n));
  }
@@ -824,8 +853,8 @@ function packedGroupAvailable(session,key,page,groups){
  const batch=groups.batchNumbers[key][group];
  // Complete the preceding activities of this batch before advancing to the next game.
  for(let i=0;i<index;i++){
-  const kind=session.activities[i].key,previous=groups.batchNumbers[kind].indexOf(batch);
-  if(previous>=0&&!learned({key:kind,page:previous}))return false;
+  const kind=session.activities[i].key;
+  if(groups.batchNumbers[kind].some((number,previous)=>number===batch&&!learned({key:kind,page:previous})))return false;
  }
  return board.every((node,n)=>node.deps.every(dep=>{
   const location=groups.locations.get(dep);
