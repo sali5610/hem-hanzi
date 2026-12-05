@@ -1,0 +1,43 @@
+name: Repair approved scene crops (one-shot)
+on:
+  push:
+    branches: [development]
+    paths: ['.github/workflows/repair-approved-scene-crops.yml']
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Crop three verified illustrations and verify decoded pixels
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageChops
+          for name, width in [('rise',413),('facing',414),('belongings',414)]:
+              path = Path('public/assets/hsk/modern-approved-scene-'+name+'.webp')
+              with Image.open(path) as original:
+                  assert original.size == (width,411), (name, original.size)
+                  image = original.convert('RGB').crop((0,0,width,384))
+              image.save(path, 'WEBP', lossless=True, method=6)
+              with Image.open(path) as repaired:
+                  assert repaired.size == (width,384)
+                  assert ImageChops.difference(image,repaired.convert('RGB')).getbbox() is None
+              print(name, 'PASS', image.size)
+          PY
+          git diff --stat
+      - name: Commit only verified assets and remove one-shot workflow
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/assets/hsk/modern-approved-scene-{rise,facing,belongings}.webp
+          git rm .github/workflows/repair-approved-scene-crops.yml
+          git commit -m "fix: remove adjacent panels from three approved illustrations"
+          git push origin HEAD:development
