@@ -182,3 +182,10 @@ for (const [id, scene] of Object.entries({"第-9":"ordinal","都-14":"all","非�
  assert.equal(learn('cardImage('+JSON.stringify({...card,image:'old-image'})+')'),'hsk/modern-review-'+scene);
 }
 assert.notEqual(learn("cardImage(cardFor('那-9'))"),learn("cardImage(cardFor('那-15'))"));
+
+for(const [id, illustration] of Object.entries({"去年-15":"last-year","明年-14":"next-year","号":"date","月":"month","part-9-白":"daylight","part-13-鸡":"chicken"})){
+ const card=learn('cardFor('+JSON.stringify(id)+')');
+ const saved={...card,image:'old',componentImage:'old'};
+ assert.equal(learn('cardImage('+JSON.stringify(saved)+')'),'hsk/modern-approved-'+illustration,id);
+}
+assert.notEqual(learn("cardImage(cardFor('号-6'))"),learn("cardImage(cardFor('号'))"));

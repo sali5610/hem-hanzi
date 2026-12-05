@@ -649,7 +649,7 @@ const approvedPartScenes = {
  "8:生:医生": "final",
  "8:胡:胡医生": "surname",
  "9:子:椅子": "suffix",
- "9:白:白天": "daylight",
+ "9:白:白天": "approved-daylight",
  "9:好:好听": "sounds-good",
  "10:子:杯子": "suffix",
  "10:儿:这儿": "erhua",
@@ -673,7 +673,7 @@ const approvedPartScenes = {
  "13:以:可以": "final",
  "13:士:女士": "title",
  "13:包:面包": "final",
- "13:鸡:鸡蛋": "egg-source",
+ "13:鸡:鸡蛋": "approved-chicken",
  "13:先:先生": "title",
  "13:生:先生": "final",
  "14:中:中午": "noon",
@@ -690,6 +690,10 @@ const approvedPartScenes = {
  "15:兴:大兴机场": "place-name"
 };
 const approvedVocabularyScenes = {
+ "去年-15": "approved-last-year",
+ "明年-14": "approved-next-year",
+ "号": "approved-date",
+ "月": "approved-month",
  "第-9": "review-ordinal",
  "都-14": "review-all",
  "非常": "review-extremely",
