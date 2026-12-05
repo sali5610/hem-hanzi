@@ -3,6 +3,7 @@ const renderUsagePage = (function () {
  const name = 'Bắt mạch dùng từ';
  const path = '#review/usage';
  const categories = [
+  { title: 'Chữ gần giống nhau', groups: usageGroups.filter(group => group.kind === 'shape').map(group => group.id) },
   { title: 'Giao tiếp', groups: ['polite', 'address', 'identity', 'ask'] },
   { title: 'Hỏi đáp & phủ định', groups: ['questions', 'negation', 'how-what', 'which', 'whose'] },
   { title: 'Hành động & khả năng', groups: ['come-go', 'eat-drink', 'know', 'repeat-again', 'see', 'hear', 'trade', 'classes', 'language', 'intent', 'ride', 'ability', 'home', 'study', 'ill'] },
@@ -87,17 +88,17 @@ const renderUsagePage = (function () {
   function showGroup(group) {
    active = group;
    render((inDialog ? backToGroups() : '') + heading(group.title) + comparison(group)
-    + '<button type="button" class="primary" data-usage-start>Luyện tình huống</button>');
+    + `<button type="button" class="primary" data-usage-start>${group.kind === 'shape' ? 'Luyện nhận mặt chữ' : 'Luyện tình huống'}</button>`);
   }
 
   function showQuestion() {
    answered = false;
    const question = queue[index];
    const options = [...active.words].sort(() => Math.random() - .5).map(word =>
-    `<button type="button" data-usage-answer="${esc(word.h)}"><b lang="zh-CN">${esc(word.h)}</b><span>${esc(word.p)}</span></button>`
+    `<button type="button" data-usage-answer="${esc(word.h)}"><b lang="zh-CN">${esc(word.h)}</b>${active.kind === 'shape' ? '' : `<span>${esc(word.p)}</span>`}</button>`
    ).join('');
    render(`<p>Câu ${index + 1} / ${queue.length} · ${esc(active.title)}</p>${heading(question.scene)}
-    <p>Có thể có nhiều cách nói phù hợp. Chọn một đáp án.</p>
+    <p>${active.kind === 'shape' ? 'Chọn mặt chữ phù hợp.' : 'Có thể có nhiều cách nói phù hợp. Chọn một đáp án.'}</p>
     <div class="usage-options">${options}</div><div class="usage-feedback" aria-live="polite"></div>`);
   }
 
@@ -125,14 +126,14 @@ const renderUsagePage = (function () {
      option.classList.toggle('usage-valid', question.answers.includes(option.dataset.usageAnswer));
      option.classList.toggle('usage-invalid', option === button && !ok);
     });
-    surface.querySelector('.usage-feedback').innerHTML = `<h3>${ok ? 'Đúng tình huống!' : 'Chưa hợp tình huống này'}</h3>
-     <p>${esc(question.why)}</p><p>Cách nói phù hợp: <b>${question.answers.map(esc).join(' / ')}</b></p>
+    surface.querySelector('.usage-feedback').innerHTML = `<h3>${active.kind === 'shape' ? (ok ? 'Đúng mặt chữ!' : 'Nhìn lại nét khác nhau') : (ok ? 'Đúng tình huống!' : 'Chưa hợp tình huống này')}</h3>
+     <p>${esc(question.why)}</p><p>${active.kind === 'shape' ? 'Mặt chữ đúng' : 'Cách nói phù hợp'}: <b>${question.answers.map(esc).join(' / ')}</b></p>
      <details><summary>So sánh lại các từ</summary>${comparison(active)}</details>
      <button type="button" class="primary" data-usage-next>${index + 1 === queue.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>`;
    } else if (button.hasAttribute('data-usage-next')) {
     index++;
     if (index < queue.length) showQuestion();
-    else render(heading('Đã luyện xong!') + `<p>${correct} / ${queue.length} tình huống đúng ở lần chọn đầu.</p>
+    else render(heading('Đã luyện xong!') + `<p>${correct} / ${queue.length} câu đúng ở lần chọn đầu.</p>
      <div class="usage-actions"><button type="button" class="primary" data-usage-start>Luyện lại</button>
      <button type="button" data-usage-group="${active.id}">Xem bảng so sánh</button>${backToGroups()}</div>`);
    }
@@ -162,7 +163,7 @@ const renderUsagePage = (function () {
  renderLessonPage = function (lesson) {
   oldLesson.apply(this, arguments);
   if (eligible(lesson).length) document.querySelector('#lesson-resources').insertAdjacentHTML('beforeend',
-   `<details class="lesson-vocabulary usage-lesson-entry"><summary>${name}</summary><div class="usage-lesson-body"><p>So sánh từ · Luyện tình huống</p><a class="usage-entry-link" href="${path}?lesson=${lesson}">Luyện dùng từ</a></div></details>`);
+   `<details class="lesson-vocabulary usage-lesson-entry"><summary>${name}</summary><div class="usage-lesson-body"><p>So sánh cách dùng và mặt chữ</p><a class="usage-entry-link" href="${path}?lesson=${lesson}">Luyện dùng từ</a></div></details>`);
  };
  const oldNotes = renderLesson;
  renderLesson = function (card, pair) {

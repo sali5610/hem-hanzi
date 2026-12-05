@@ -25,3 +25,11 @@ assert(app.elements.get('#reviewpage').innerHTML.includes('class="herb-drawer"')
 assert(app.elements.get('#reviewpage').innerHTML.includes('Bắt mạch dùng từ'));
 assert(!app.elements.get('#reviewpage').innerHTML.includes('usage-entry'));
 console.log('Context entry uses the shared medicine drawer, without a detached review panel.');
+
+const shapes = app.run("usageGroups.filter(g => g.kind === 'shape')");
+assert(shapes.some(g => ['午','牛','天'].every(h => g.words.some(w => w.h === h))));
+for (const group of shapes) {
+  assert(group.words.every(w => group.questions.some(q => q.answers.length === 1 && q.answers[0] === w.h)));
+  app.run('renderUsagePage(' + JSON.stringify('#review/usage/'+group.id) + ')');
+  assert(app.elements.get('#usagepage').innerHTML.includes('Luyện nhận mặt chữ'));
+}

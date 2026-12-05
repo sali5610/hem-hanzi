@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Bắt mạch thêm 8 nhóm chữ gần giống nhau và 19 câu nhận mặt chữ theo nét.
+
 - Thay nhạc nền và âm tương tác bằng soundscape mềm; cue hoàn thành bàn và fanfare cuối batch/bài, tránh chen giọng đọc và phát lặp khi xem kết quả.
 
 - Bổ sung kiểm thử thao tác Cài đặt âm thanh trên Chromium/WebKit với ba viewport, dùng markup và handler thật; media/storage giả lập.

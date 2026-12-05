@@ -1555,5 +1555,324 @@ const usageGroups = [
       "why": "今年 gắn số tuổi với năm hiện tại."
     }
   ]
+},
+{
+  "id": "shape-noon-ox-sky",
+  "kind": "shape",
+  "title": "Đầu nét dọc và hai chân chữ",
+  "words": [
+    {
+      "h": "午",
+      "p": "wǔ",
+      "meaning": "trưa",
+      "use": "Nét dọc ở giữa bắt đầu tại nét ngang trên rồi đi xuống."
+    },
+    {
+      "h": "牛",
+      "p": "niú",
+      "meaning": "bò",
+      "use": "Đầu nét dọc nhô lên qua ngang trên. Phần dưới vẫn là một nét dọc."
+    },
+    {
+      "h": "天",
+      "p": "tiān",
+      "meaning": "trời",
+      "use": "Phía trên có hai nét ngang. Phía dưới mở thành hai chân trái và phải."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ nghĩa là trưa. Đầu nét dọc chạm ngang trên và dừng ở đó.",
+      "answers": [
+        "午"
+      ],
+      "why": "Nét dọc ở giữa bắt đầu tại nét ngang trên rồi đi xuống."
+    },
+    {
+      "scene": "Chọn chữ chỉ con bò bằng cách nhìn đầu nét dọc.",
+      "answers": [
+        "牛"
+      ],
+      "why": "Đầu nét dọc nhô lên qua ngang trên. Phần dưới vẫn là một nét dọc."
+    },
+    {
+      "scene": "Chữ nào có hai ngang trên và hai chân xòe ở dưới?",
+      "answers": [
+        "天"
+      ],
+      "why": "Phía trên có hai nét ngang. Phía dưới mở thành hai chân trái và phải."
+    }
+  ]
+},
+{
+  "id": "shape-big-sky",
+  "kind": "shape",
+  "title": "Thêm một ngang hay một chấm?",
+  "words": [
+    {
+      "h": "大",
+      "p": "dà",
+      "meaning": "lớn",
+      "use": "Một ngang cắt hai chân đang mở."
+    },
+    {
+      "h": "天",
+      "p": "tiān",
+      "meaning": "trời",
+      "use": "So với 大 có thêm một ngang ngắn ở trên."
+    },
+    {
+      "h": "太",
+      "p": "tài",
+      "meaning": "quá",
+      "use": "So với 大 có thêm một chấm giữa hai chân."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ nghĩa là lớn với một ngang và hai chân.",
+      "answers": [
+        "大"
+      ],
+      "why": "Một ngang cắt hai chân đang mở."
+    },
+    {
+      "scene": "Thêm một ngang trên đầu 大 sẽ được chữ nào?",
+      "answers": [
+        "天"
+      ],
+      "why": "So với 大 có thêm một ngang ngắn ở trên."
+    },
+    {
+      "scene": "Chữ nào khác 大 ở chấm nhỏ phía dưới?",
+      "answers": [
+        "太"
+      ],
+      "why": "So với 大 có thêm một chấm giữa hai chân."
+    }
+  ]
+},
+{
+  "id": "shape-frames",
+  "kind": "shape",
+  "title": "Nhìn vào trong khung",
+  "words": [
+    {
+      "h": "口",
+      "p": "kǒu",
+      "meaning": "miệng",
+      "use": "Lòng khung trống."
+    },
+    {
+      "h": "日",
+      "p": "rì",
+      "meaning": "ngày",
+      "use": "Một ngang chia lòng khung thành hai ô."
+    },
+    {
+      "h": "回",
+      "p": "huí",
+      "meaning": "trở về",
+      "use": "Trong khung lớn có thêm một khung nhỏ khép kín."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ có một khung rỗng.",
+      "answers": [
+        "口"
+      ],
+      "why": "Lòng khung trống."
+    },
+    {
+      "scene": "Chữ nào có đúng một ngang ở giữa khung?",
+      "answers": [
+        "日"
+      ],
+      "why": "Một ngang chia lòng khung thành hai ô."
+    },
+    {
+      "scene": "Chữ nào có hai khung lồng nhau?",
+      "answers": [
+        "回"
+      ],
+      "why": "Trong khung lớn có thêm một khung nhỏ khép kín."
+    }
+  ]
+},
+{
+  "id": "shape-tree",
+  "kind": "shape",
+  "title": "Gốc cây có thêm một ngang?",
+  "words": [
+    {
+      "h": "木",
+      "p": "mù",
+      "meaning": "cây",
+      "use": "Nét dọc đi xuống giữa hai nhánh xiên. Gần chân nét dọc không có vạch ngang."
+    },
+    {
+      "h": "本",
+      "p": "běn",
+      "meaning": "quyển",
+      "use": "Nhìn sát gốc 木 sẽ thấy thêm một ngang ngắn cắt nét dọc."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ chỉ cây khi phần gốc còn trống.",
+      "answers": [
+        "木"
+      ],
+      "why": "Nét dọc đi xuống giữa hai nhánh xiên. Gần chân nét dọc không có vạch ngang."
+    },
+    {
+      "scene": "Trong 一本书 chữ nào có vạch ngắn đánh dấu gốc cây?",
+      "answers": [
+        "本"
+      ],
+      "why": "Nhìn sát gốc 木 sẽ thấy thêm một ngang ngắn cắt nét dọc."
+    }
+  ]
+},
+{
+  "id": "shape-door",
+  "kind": "shape",
+  "title": "Bên trong cánh cửa",
+  "words": [
+    {
+      "h": "问",
+      "p": "wèn",
+      "meaning": "hỏi",
+      "use": "Bên trong 门 là 口 với lòng trống."
+    },
+    {
+      "h": "间",
+      "p": "jiān",
+      "meaning": "gian",
+      "use": "Bên trong 门 là 日 có một ngang giữa khung."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ có khung nhỏ rỗng bên trong 门.",
+      "answers": [
+        "问"
+      ],
+      "why": "Bên trong 门 là 口 với lòng trống."
+    },
+    {
+      "scene": "Chữ nào có thêm một ngang trong khung nhỏ ở giữa cửa?",
+      "answers": [
+        "间"
+      ],
+      "why": "Bên trong 门 là 日 có một ngang giữa khung."
+    }
+  ]
+},
+{
+  "id": "shape-trade",
+  "kind": "shape",
+  "title": "Nhìn phía trên 买",
+  "words": [
+    {
+      "h": "买",
+      "p": "mǎi",
+      "meaning": "mua",
+      "use": "Trên cùng là nét gập. Không có 十 ở phía trên."
+    },
+    {
+      "h": "卖",
+      "p": "mài",
+      "meaning": "bán",
+      "use": "Phía trên phần giống 买 có thêm 十."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ mua khi phần đầu chỉ có nét gập.",
+      "answers": [
+        "买"
+      ],
+      "why": "Trên cùng là nét gập. Không có 十 ở phía trên."
+    },
+    {
+      "scene": "Đang viết chữ bán: cần chọn mặt chữ nào có 十 trên đầu?",
+      "answers": [
+        "卖"
+      ],
+      "why": "Phía trên phần giống 买 có thêm 十."
+    }
+  ]
+},
+{
+  "id": "shape-child",
+  "kind": "shape",
+  "title": "Ngang giữa thân chữ",
+  "words": [
+    {
+      "h": "了",
+      "p": "le",
+      "meaning": "rồi",
+      "use": "Thân chữ cong xuống thành móc và không có ngang cắt giữa."
+    },
+    {
+      "h": "子",
+      "p": "zǐ",
+      "meaning": "con",
+      "use": "Thêm một ngang cắt giữa thân cong của 了."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn trợ từ có móc cong và phần thân trống.",
+      "answers": [
+        "了"
+      ],
+      "why": "Thân chữ cong xuống thành móc và không có ngang cắt giữa."
+    },
+    {
+      "scene": "Chữ nào có nét ngang dài cắt qua thân?",
+      "answers": [
+        "子"
+      ],
+      "why": "Thêm một ngang cắt giữa thân cong của 了."
+    }
+  ]
+},
+{
+  "id": "shape-legs",
+  "kind": "shape",
+  "title": "Hai chân chạm hay tách?",
+  "words": [
+    {
+      "h": "人",
+      "p": "rén",
+      "meaning": "người",
+      "use": "Hai nét gặp nhau ở phía trên rồi mở ra hai phía."
+    },
+    {
+      "h": "八",
+      "p": "bā",
+      "meaning": "tám",
+      "use": "Hai nét tách nhau ở đầu và mở rộng về dưới."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ nghĩa là người bằng cách nhìn điểm hai nét gặp nhau.",
+      "answers": [
+        "人"
+      ],
+      "why": "Hai nét gặp nhau ở phía trên rồi mở ra hai phía."
+    },
+    {
+      "scene": "Chọn số tám: đầu hai nét có một khoảng hở.",
+      "answers": [
+        "八"
+      ],
+      "why": "Hai nét tách nhau ở đầu và mở rộng về dưới."
+    }
+  ]
 }
 ];
