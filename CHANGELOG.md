@@ -431,3 +431,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Thêm nhóm nhận mặt chữ 土／士／生, liên kết từ bài có bộ thủ liên quan và thẻ bộ 土.
 
 - Tách so cách dùng khỏi so nét: thẻ bộ thủ mở luyện mặt chữ, xem mẫu rồi che và nhận lại; bổ sung 几／儿.
+
+- Nút trên thẻ dẫn tới bài so nét ghi “Phân biệt nét chữ”. Đổi phiên bản tải tài nguyên Bắt mạch và kiểm tra cả hai nút trên thẻ 生 bài 1.

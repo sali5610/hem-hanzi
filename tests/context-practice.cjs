@@ -62,3 +62,8 @@ assert(menu().includes('/polite') && menu().includes('/shape-earth-scholar-life'
 app.run('renderUsagePage("#review/usage?lesson=1")');
 assert(!menu().includes('/price'));
 console.log('Usage filter chips: selection, return to menu, and lesson scope passed.');
+
+const sheng = app.run("renderLesson(hskCards.find(c => c.h === '生' && c.lesson === 1))");
+for (const id of ['shape-king-life', 'shape-earth-scholar-life']) {
+  assert(sheng.includes('data-open-usage="' + id + '">Phân biệt nét chữ</button>'));
+}
