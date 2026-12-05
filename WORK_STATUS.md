@@ -129,3 +129,6 @@ Base 083517e1cd5d61e2eaa804ae2a7fec378a47a736. Rà các lệnh focus trong app/n
 
 ### Thẻ từ ghép và minh họa 学
 Đã thêm lời giải và mẹo nhớ theo từ ở chi tiết thẻ và kết quả Game 3, thay cảnh học làm gốm trong 学 của 学生 Bài 1 bằng cảnh học trên lớp. Kiểm tra dữ liệu bằng `node tests/compound-notes.cjs`.
+
+## Batch card comparison gutter
+Base bede3881f504acc2ecfd79e88f3cd3e34e94a741. Renderer Bắt mạch nối .usage-entry ngoài .lesson-notes nên không nhận gutter của reader. Bổ sung selector vào rule chung town-theme, bump cache CSS, giữ padding và nội dung. Browser regression dùng renderer thật với fixture ghi chú mở trực tiếp/trong bàn chơi, 2 theme, 2 loại so sánh, 3 viewport/2 engine. Chưa xác minh CI/QA iPhone thực tế. Chỉ development.

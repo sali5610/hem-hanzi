@@ -47,3 +47,5 @@ Mỗi tile chỉ nhận tương tác trong vùng nút của mình; mặt chữ, 
 
 ## Focus điều hướng và dialog
 Không tự đưa focus vào heading, nút, bộ lọc hoặc gallery sau thao tác chạm/chuột, kể cả khi đổi route, khôi phục bàn hoặc mở kết quả. Dùng focusForKeyboard cho điều hướng và khôi phục focus chủ động bằng bàn phím; giữ focus-visible cho điều khiển và focus nhập liệu. Dialog native đặt focus ban đầu vào nội dung tĩnh hoặc chính dialog, không vào nút hành động. Anchor tĩnh không vẽ outline; không tắt focus toàn app, không đổi trạng thái selected/đúng/sai.
+
+Khung so sánh trong chi tiết thẻ (`.usage-entry`, cả phân biệt cách dùng và mặt chữ) dùng chung `--reader-gutter` với nội dung thẻ và Câu ví dụ, kể cả khi mở chi tiết từ bàn chơi. Giữ nguyên padding trong khung, hình tràn viền, bố cục và nút.
