@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Bổ sung 21 nhóm tình huống theo đồng âm, gần nghĩa và từ ghép cố định, gồm 做／作; liên kết thẻ và bài học, chấp nhận đáp án tương đương theo ngữ cảnh.
+
 - Rà mặt chữ trên 15 bài và 214 bộ thủ; bổ sung 53 nhóm So nét chữ (gồm 力／刀／九), liên kết biến thể bộ về thẻ gốc, giữ nguyên nhóm cũ và tiến trình. Thêm regression menu/thẻ/quiz.
 
 - Bổ sung nhóm So nét chữ 又／文／女: nhận diện theo nghĩa và pinyin, phân biệt hai/ba/bốn nét và vị trí chấm/ngang; liên kết các thẻ bộ thủ, thẻ chữ và bài liên quan.

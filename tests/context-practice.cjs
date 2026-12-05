@@ -420,3 +420,36 @@ for(const lesson of app.run('hskLessons.map(l=>l.id)')){
 }
 app.run('unlockedLesson=unlockAuditOriginal');
 console.log('Catalog shape audit: '+auditedShapeGroups.length+' added groups, explicit radical variant links, all 15 lesson menus.');
+
+// Usage audit: every added group is reachable from actual catalog cards and relevant lesson menus.
+const auditedUsageIds=["make-work","make-sit","at-again","have-again","copula-matter","third-person","like-love","pretty-looking","work-shift","class-lesson","demonstratives","demonstratives-plural","place-variants","morning-am","morning-evening","now-progress","number-name","read-look","hot-cold","meal-food","year-age"];
+app.run('var unlockUsageAuditOriginal=unlockedLesson;unlockedLesson=()=>true');
+for(const id of auditedUsageIds){
+ const group=app.run('usageGroups.find(g=>g.id==='+JSON.stringify(id)+')');assert(group,id);
+ assert.notEqual(group.kind,'shape');
+ app.run('renderUsagePage("#review/usage")');selectFilter('usage');assert(menu().includes('/'+id),id);
+ selectFilter('shape');assert(!menu().includes('/'+id),id);
+ for(const w of group.words){
+  const entries=app.run('hskCards.filter(c=>c.h==='+JSON.stringify(w.h)+')');assert(entries.length,w.h);
+  for(const entry of entries)assert(app.run('renderLesson('+JSON.stringify(entry)+')').includes('data-open-usage="'+id+'"'),id+':'+w.h);
+ }
+ for(const lesson of app.run('hskLessons.map(l=>l.id)')){
+  app.run('renderUsagePage("#review/usage?lesson='+lesson+'")');selectFilter('usage');
+  const expected=app.run('('+JSON.stringify(group)+').words.some(w=>hskCards.some(c=>c.lesson==='+lesson+'&&c.h===w.h))');
+  assert.equal(menu().includes('/'+id+'?lesson='+lesson),expected,id+':'+lesson);
+ }
+ app.run('renderUsagePage('+JSON.stringify('#review/usage/'+id)+')');
+ assert(menu().includes('Luyện tình huống'),id);clickUsage({},'data-usage-start');
+ let score=0;
+ for(let i=0;i<group.questions.length;i++){
+  const q=group.questions.find(q=>menu().includes(q.scene));assert(q,id);
+  const wrong=group.words.find(w=>!q.answers.includes(w.h));
+  const answer=i===0&&wrong?wrong.h:q.answers[q.answers.length-1];
+  clickUsage({usageAnswer:answer});const ok=q.answers.includes(answer);if(ok)score++;
+  assert(app.run('feedbackNode.innerHTML').includes(ok?'Đúng tình huống!':'Chưa hợp tình huống này'),id);
+  clickUsage({},'data-usage-next');
+ }
+ assert(menu().includes(score+' / '+group.questions.length+' câu đúng'),id);
+}
+app.run('unlockedLesson=unlockUsageAuditOriginal');
+console.log('Usage audit: '+auditedUsageIds.length+' new groups, all card links, 15 lesson scopes, correct/incorrect and alternate answers.');

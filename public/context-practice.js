@@ -4,11 +4,11 @@ const renderUsagePage = (function () {
  const path = '#review/usage';
  const categories = [
   { kind: 'shape', title: 'Chữ gần giống nhau', groups: usageGroups.filter(group => group.kind === 'shape').map(group => group.id) },
-  { title: 'Giao tiếp', groups: ['polite', 'address', 'identity', 'ask'] },
-  { title: 'Hỏi đáp & phủ định', groups: ['questions', 'negation', 'how-what', 'which', 'whose'] },
-  { title: 'Hành động & khả năng', groups: ['come-go', 'eat-drink', 'know', 'repeat-again', 'see', 'hear', 'trade', 'classes', 'language', 'intent', 'ride', 'ability', 'home', 'study', 'ill'] },
-  { title: 'Số lượng & vị trí', groups: ['two', 'location', 'deictic', 'quantity', 'degree-hen-tai', 'units', 'count', 'where', 'price', 'collective'] },
-  { title: 'Giờ giấc', groups: ['clock', 'minutes', 'dates', 'doing', 'years'] },
+  { title: 'Giao tiếp', groups: ['polite', 'address', 'identity', 'ask', 'copula-matter', 'third-person', 'pretty-looking', 'hot-cold'] },
+  { title: 'Hỏi đáp & phủ định', groups: ['questions', 'negation', 'how-what', 'which', 'whose', 'demonstratives', 'demonstratives-plural'] },
+  { title: 'Hành động & khả năng', groups: ['come-go', 'eat-drink', 'know', 'repeat-again', 'see', 'hear', 'trade', 'classes', 'language', 'intent', 'ride', 'ability', 'home', 'study', 'ill', 'make-work', 'make-sit', 'at-again', 'have-again', 'like-love', 'work-shift', 'class-lesson', 'read-look'] },
+  { title: 'Số lượng & vị trí', groups: ['two', 'location', 'deictic', 'quantity', 'degree-hen-tai', 'units', 'count', 'where', 'price', 'collective', 'place-variants', 'number-name', 'meal-food'] },
+  { title: 'Giờ giấc', groups: ['clock', 'minutes', 'dates', 'doing', 'years', 'morning-am', 'morning-evening', 'now-progress', 'year-age'] },
  ];
  const wordCategories = {
   verb: 'Vàng — Động từ', grammar: 'Xám — Ngữ pháp & chức năng',

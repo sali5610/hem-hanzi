@@ -4750,5 +4750,894 @@ const usageGroups = [
       "why": "Hai bên đối nhau nhưng có các nét sổ và ngang hướng vào giữa, không tạo hai ô cửa kín như 門."
     }
   ]
+},
+{
+  "id": "make-work",
+  "title": "Cùng đọc zuò: 做 hay 作?",
+  "words": [
+    {
+      "h": "做",
+      "p": "zuò",
+      "meaning": "làm; chế tạo",
+      "use": "Động từ thường dùng cho việc thực hiện hoạt động, làm món ăn hay vật cụ thể: 做饭, 做菜, 做什么."
+    },
+    {
+      "h": "作",
+      "p": "zuò",
+      "meaning": "làm; tạo tác",
+      "use": "Động từ, thường gặp trong từ ghép cố định hoặc cách diễn đạt trang trọng: 工作 (làm việc), 作业 (bài tập), 作文 (bài văn)."
+    }
+  ],
+  "note": "Đây là xu hướng dùng, không phải quy tắc tuyệt đối. Nhớ nguyên cụm: 做作业 (làm bài tập) có cả hai chữ; 做工作 (thực hiện công việc) cũng có thể dùng.",
+  "questions": [
+    {
+      "scene": "Bạn nấu cơm tối. 我在___饭。",
+      "answers": [
+        "做"
+      ],
+      "why": "做饭 là cụm thông dụng chỉ nấu cơm."
+    },
+    {
+      "scene": "Bạn hỏi người kia làm gì. 你在___什么？",
+      "answers": [
+        "做"
+      ],
+      "why": "Trong câu hỏi giao tiếp thông thường dùng 做什么."
+    },
+    {
+      "scene": "Bạn nói mình làm việc ở trường. 我在学校工___。",
+      "answers": [
+        "作"
+      ],
+      "why": "工作 là từ cố định, không viết 工做."
+    },
+    {
+      "scene": "Bạn làm bài tập. 我在___作业。",
+      "answers": [
+        "做"
+      ],
+      "why": "Chữ đầu là động từ 做, 作业 là danh từ chỉ bài tập."
+    },
+    {
+      "scene": "Bạn hỏi bài tập hôm nay nhiều không. 今天的___业多吗？",
+      "answers": [
+        "作"
+      ],
+      "why": "作业 là từ cố định chỉ bài tập."
+    }
+  ]
+},
+{
+  "id": "make-sit",
+  "title": "Làm hay ngồi? Cùng âm zuò",
+  "words": [
+    {
+      "h": "做",
+      "p": "zuò",
+      "meaning": "làm",
+      "use": "Dùng khi thực hiện việc hoặc làm ra thứ gì."
+    },
+    {
+      "h": "坐",
+      "p": "zuò",
+      "meaning": "ngồi; đi bằng",
+      "use": "Dùng khi ngồi hoặc nói đi bằng phương tiện."
+    }
+  ],
+  "note": "Hai chữ phát âm giống hệt nhau nhưng không thay thế được.",
+  "questions": [
+    {
+      "scene": "Bạn nấu món ăn. 我会___饭。",
+      "answers": [
+        "做"
+      ],
+      "why": "做饭 là nấu cơm."
+    },
+    {
+      "scene": "Bạn mời khách ngồi. 请___。",
+      "answers": [
+        "坐"
+      ],
+      "why": "请坐 là lời mời ngồi."
+    },
+    {
+      "scene": "Bạn đi làm bằng tàu. 我___火车去上班。",
+      "answers": [
+        "坐"
+      ],
+      "why": "坐 đứng trước phương tiện khi nói đi bằng phương tiện đó."
+    }
+  ]
+},
+{
+  "id": "at-again",
+  "title": "Cùng đọc zài: 在 hay 再?",
+  "words": [
+    {
+      "h": "在",
+      "p": "zài",
+      "meaning": "ở; đang",
+      "use": "Chỉ vị trí hoặc hành động đang diễn ra."
+    },
+    {
+      "h": "再",
+      "p": "zài",
+      "meaning": "lại; rồi mới",
+      "use": "Chỉ lần làm tiếp hoặc thứ tự hành động."
+    }
+  ],
+  "note": "Phân biệt theo vai trò trong câu, không dựa vào âm.",
+  "questions": [
+    {
+      "scene": "Bạn đang ở nhà. 我___家。",
+      "answers": [
+        "在"
+      ],
+      "why": "在 chỉ vị trí."
+    },
+    {
+      "scene": "Bạn đang đọc sách. 我___看书。",
+      "answers": [
+        "在"
+      ],
+      "why": "在 trước động từ chỉ hành động đang diễn ra."
+    },
+    {
+      "scene": "Bạn xin nghe lại. 请___说一次。",
+      "answers": [
+        "再"
+      ],
+      "why": "再 chỉ lần nói tiếp theo."
+    }
+  ]
+},
+{
+  "id": "have-again",
+  "title": "Có hay lại?",
+  "words": [
+    {
+      "h": "有",
+      "p": "yǒu",
+      "meaning": "có",
+      "use": "Nói sự tồn tại hoặc sở hữu."
+    },
+    {
+      "h": "又",
+      "p": "yòu",
+      "meaning": "lại; lại nữa",
+      "use": "Trong các ví dụ này chỉ sự việc lặp lại."
+    }
+  ],
+  "note": "Khác thanh điệu và nghĩa.",
+  "questions": [
+    {
+      "scene": "Bạn có một quyển sách. 我___一本书。",
+      "answers": [
+        "有"
+      ],
+      "why": "有 diễn tả sở hữu."
+    },
+    {
+      "scene": "Bạn ấy lại đến rồi. 他___来了。",
+      "answers": [
+        "又"
+      ],
+      "why": "又 nói lần đến đã lặp lại."
+    }
+  ]
+},
+{
+  "id": "copula-matter",
+  "title": "Là hay việc? Cùng âm shì",
+  "words": [
+    {
+      "h": "是",
+      "p": "shì",
+      "meaning": "là; đúng",
+      "use": "Dùng xác định người/vật hoặc xác nhận."
+    },
+    {
+      "h": "事",
+      "p": "shì",
+      "meaning": "việc; chuyện",
+      "use": "Danh từ chỉ sự việc, như 没事."
+    }
+  ],
+  "note": "Hai chữ đồng âm nhưng khác từ loại.",
+  "questions": [
+    {
+      "scene": "Bạn giới thiệu mình là học sinh. 我___学生。",
+      "answers": [
+        "是"
+      ],
+      "why": "是 nối chủ ngữ với danh từ chỉ thân phận."
+    },
+    {
+      "scene": "Bạn trấn an người kia: không sao. 没___。",
+      "answers": [
+        "事"
+      ],
+      "why": "没事 là không có chuyện gì, không sao."
+    }
+  ]
+},
+{
+  "id": "third-person",
+  "title": "Anh ấy, cô ấy hay nó?",
+  "words": [
+    {
+      "h": "他",
+      "p": "tā",
+      "meaning": "anh ấy",
+      "use": "Đại từ chỉ nam hoặc người không xác định giới trong một số ngữ cảnh."
+    },
+    {
+      "h": "她",
+      "p": "tā",
+      "meaning": "cô ấy",
+      "use": "Đại từ chỉ nữ."
+    },
+    {
+      "h": "它",
+      "p": "tā",
+      "meaning": "nó",
+      "use": "Đại từ chỉ đồ vật hoặc động vật trong văn viết."
+    }
+  ],
+  "note": "Cả ba đọc tā. Khi nói, ngữ cảnh phân biệt; khi viết chọn chữ phù hợp.",
+  "questions": [
+    {
+      "scene": "Đang kể về anh trai của bạn. ___是学生。",
+      "answers": [
+        "他"
+      ],
+      "why": "Anh trai là người nam."
+    },
+    {
+      "scene": "Đang kể về chị gái của bạn. ___是老师。",
+      "answers": [
+        "她"
+      ],
+      "why": "Chị gái là người nữ."
+    },
+    {
+      "scene": "Đang tả một chiếc điện thoại, nó rất tốt. ___很好。",
+      "answers": [
+        "它"
+      ],
+      "why": "Điện thoại là đồ vật."
+    }
+  ]
+},
+{
+  "id": "like-love",
+  "title": "Thích hay yêu?",
+  "words": [
+    {
+      "h": "喜欢",
+      "p": "xǐhuan",
+      "meaning": "thích",
+      "use": "Dùng với người, đồ vật hoặc hoạt động."
+    },
+    {
+      "h": "爱",
+      "p": "ài",
+      "meaning": "yêu; rất thích",
+      "use": "Dùng cho tình cảm hoặc sở thích mạnh/thói quen; không luôn là tình yêu lãng mạn."
+    }
+  ],
+  "note": "Có nhiều ngữ cảnh cả hai đều tự nhiên, không chấm sai một cách máy móc.",
+  "questions": [
+    {
+      "scene": "Bạn muốn nói 'yêu' gia đình mình. 我___我的家人。",
+      "answers": [
+        "爱"
+      ],
+      "why": "爱 diễn đạt tình yêu; 喜欢 chỉ là thích, không đúng sắc thái được yêu cầu."
+    },
+    {
+      "scene": "Bạn thích đọc sách, cả cách nói thích hoặc rất thích đều được. 我___看书。",
+      "answers": [
+        "喜欢",
+        "爱"
+      ],
+      "why": "Cả hai đều có thể diễn tả sở thích đọc sách."
+    },
+    {
+      "scene": "Bạn nói rõ chỉ thích món này, không nhấn mạnh rất thích. 我___这个菜。",
+      "answers": [
+        "喜欢"
+      ],
+      "why": "喜欢 phù hợp với sắc thái được yêu cầu."
+    }
+  ]
+},
+{
+  "id": "pretty-looking",
+  "title": "Đẹp hay trông đẹp?",
+  "words": [
+    {
+      "h": "好看",
+      "p": "hǎokàn",
+      "meaning": "đẹp; dễ nhìn; hay khi xem",
+      "use": "Nhận xét vẻ ngoài hoặc nội dung đáng xem."
+    },
+    {
+      "h": "漂亮",
+      "p": "piàoliang",
+      "meaning": "đẹp; xinh",
+      "use": "Khen vẻ ngoài đẹp hoặc đẹp mắt."
+    }
+  ],
+  "note": "Khen áo đẹp có thể dùng cả hai.",
+  "questions": [
+    {
+      "scene": "Bạn khen chiếc áo đẹp. 这件衣服很___。",
+      "answers": [
+        "好看",
+        "漂亮"
+      ],
+      "why": "Cả hai đều tự nhiên khi khen ngoại hình chiếc áo."
+    },
+    {
+      "scene": "Bạn khen phim hay, đáng xem. 这个电影很___。",
+      "answers": [
+        "好看"
+      ],
+      "why": "好看 có thể nhận xét nội dung phim hay, không chỉ hình thức."
+    }
+  ]
+},
+{
+  "id": "work-shift",
+  "title": "Làm việc hay đi làm?",
+  "words": [
+    {
+      "h": "工作",
+      "p": "gōngzuò",
+      "meaning": "làm việc; công việc",
+      "use": "Nói việc làm, hoạt động lao động; cũng là danh từ."
+    },
+    {
+      "h": "上班",
+      "p": "shàngbān",
+      "meaning": "đi làm; vào ca",
+      "use": "Nói bắt đầu/đang trong giờ làm."
+    },
+    {
+      "h": "下班",
+      "p": "xiàbān",
+      "meaning": "tan làm",
+      "use": "Nói kết thúc giờ làm."
+    }
+  ],
+  "note": "Không đồng nhất 工作 với 上班: làm việc có thể diễn ra ngoài ca.",
+  "questions": [
+    {
+      "scene": "Bạn hỏi công việc có bận không. 你的___忙吗？",
+      "answers": [
+        "工作"
+      ],
+      "why": "Ở đây cần danh từ chỉ công việc."
+    },
+    {
+      "scene": "Sáng bạn đi đến công ty để vào ca. 我早上去___。",
+      "answers": [
+        "上班",
+        "工作"
+      ],
+      "why": "上班 nhấn vào ca; 工作 nói đi làm việc, cả hai dùng được."
+    },
+    {
+      "scene": "Bạn tan ca rồi về nhà. 我___以后回家。",
+      "answers": [
+        "下班"
+      ],
+      "why": "下班 là kết thúc giờ làm."
+    }
+  ]
+},
+{
+  "id": "class-lesson",
+  "title": "Lớp hay tiết học?",
+  "words": [
+    {
+      "h": "班",
+      "p": "bān",
+      "meaning": "lớp; nhóm học sinh",
+      "use": "Chỉ lớp với một nhóm người, không phải từng tiết."
+    },
+    {
+      "h": "课",
+      "p": "kè",
+      "meaning": "tiết học; bài học",
+      "use": "Chỉ một bài hoặc tiết học."
+    }
+  ],
+  "note": "Một 班 có thể học nhiều tiết 课.",
+  "questions": [
+    {
+      "scene": "Bạn hỏi lớp có bao nhiêu học sinh. 你们___有多少学生？",
+      "answers": [
+        "班"
+      ],
+      "why": "班 chỉ nhóm học sinh."
+    },
+    {
+      "scene": "Bạn hôm nay có ba tiết. 我今天有三节___。",
+      "answers": [
+        "课"
+      ],
+      "why": "节课 đếm từng tiết học."
+    }
+  ]
+},
+{
+  "id": "demonstratives",
+  "title": "Này, kia hay nào?",
+  "words": [
+    {
+      "h": "这",
+      "p": "zhè",
+      "meaning": "này; đây",
+      "use": "Chỉ vật gần hoặc đang được đề cập."
+    },
+    {
+      "h": "那",
+      "p": "nà",
+      "meaning": "kia; đó",
+      "use": "Chỉ vật xa hoặc đã được nhắc đến."
+    },
+    {
+      "h": "哪",
+      "p": "nǎ",
+      "meaning": "nào",
+      "use": "Dùng hỏi lựa chọn."
+    }
+  ],
+  "note": "Đặt trước 个 để thành 这个, 那个, 哪个.",
+  "questions": [
+    {
+      "scene": "Chỉ chiếc cốc đang cầm: cái này. ___个杯子。",
+      "answers": [
+        "这"
+      ],
+      "why": "这 chỉ vật này."
+    },
+    {
+      "scene": "Chỉ chiếc cốc ở xa: cái kia. ___个杯子。",
+      "answers": [
+        "那"
+      ],
+      "why": "那 chỉ vật kia."
+    },
+    {
+      "scene": "Bạn hỏi người kia chọn cái nào. 你要___个？",
+      "answers": [
+        "哪"
+      ],
+      "why": "哪 hỏi lựa chọn."
+    }
+  ]
+},
+{
+  "id": "demonstratives-plural",
+  "title": "Những cái này, kia hay nào?",
+  "words": [
+    {
+      "h": "这些",
+      "p": "zhèxiē",
+      "meaning": "những cái này",
+      "use": "Chỉ một nhóm gần hoặc đang được nói tới."
+    },
+    {
+      "h": "那些",
+      "p": "nàxiē",
+      "meaning": "những cái kia",
+      "use": "Chỉ một nhóm xa hoặc đã được nhắc."
+    },
+    {
+      "h": "哪些",
+      "p": "nǎxiē",
+      "meaning": "những cái nào",
+      "use": "Hỏi các thành viên trong nhóm."
+    }
+  ],
+  "note": "些 dùng cho một số vật/người, khác 个 dùng cho một đơn vị.",
+  "questions": [
+    {
+      "scene": "Bạn chỉ những quả táo ngay trước mặt. ___苹果是我的。",
+      "answers": [
+        "这些"
+      ],
+      "why": "这些 chỉ nhóm này."
+    },
+    {
+      "scene": "Bạn chỉ những quyển sách ở xa. ___书是你的。",
+      "answers": [
+        "那些"
+      ],
+      "why": "那些 chỉ nhóm kia."
+    },
+    {
+      "scene": "Bạn hỏi những loại trái cây nào người kia thích. 你喜欢___水果？",
+      "answers": [
+        "哪些"
+      ],
+      "why": "哪些 hỏi danh sách lựa chọn."
+    }
+  ]
+},
+{
+  "id": "place-variants",
+  "title": "Ở đây, ở đó, ở đâu?",
+  "words": [
+    {
+      "h": "这里",
+      "p": "zhèlǐ",
+      "meaning": "ở đây",
+      "use": "Chỉ nơi gần người nói."
+    },
+    {
+      "h": "那里",
+      "p": "nàlǐ",
+      "meaning": "ở đó",
+      "use": "Chỉ nơi xa hoặc đã nhắc."
+    },
+    {
+      "h": "哪里",
+      "p": "nǎlǐ",
+      "meaning": "ở đâu",
+      "use": "Hỏi địa điểm."
+    }
+  ],
+  "note": "这里／这儿, 那里／那儿, 哪里／哪儿 là các cách tương ứng.",
+  "questions": [
+    {
+      "scene": "Bạn đứng ở nhà và bảo người kia đến đây. 来___。",
+      "answers": [
+        "这里"
+      ],
+      "why": "这里 chỉ nơi hiện tại của người nói."
+    },
+    {
+      "scene": "Bạn chỉ một chỗ ở xa. 他在___。",
+      "answers": [
+        "那里"
+      ],
+      "why": "那里 chỉ nơi kia đã xác định."
+    },
+    {
+      "scene": "Bạn hỏi bạn mình ở đâu. 你在___？",
+      "answers": [
+        "哪里"
+      ],
+      "why": "哪里 là từ hỏi địa điểm."
+    }
+  ]
+},
+{
+  "id": "morning-am",
+  "title": "Sáng sớm, buổi sáng hay buổi chiều?",
+  "words": [
+    {
+      "h": "早上",
+      "p": "zǎoshang",
+      "meaning": "buổi sáng; sáng sớm",
+      "use": "Thường nói khoảng đầu ngày, lúc thức dậy, ăn sáng."
+    },
+    {
+      "h": "上午",
+      "p": "shàngwǔ",
+      "meaning": "buổi sáng trước trưa",
+      "use": "Thường nói lịch trình, công việc trước trưa."
+    },
+    {
+      "h": "下午",
+      "p": "xiàwǔ",
+      "meaning": "buổi chiều",
+      "use": "Khoảng sau buổi trưa."
+    }
+  ],
+  "note": "早上 và 上午 có vùng thời gian giao nhau, không có mốc cắt tuyệt đối.",
+  "questions": [
+    {
+      "scene": "Bạn hẹn lúc 3 giờ chiều. ___三点见。",
+      "answers": [
+        "下午"
+      ],
+      "why": "3 giờ chiều thuộc 下午."
+    },
+    {
+      "scene": "Bạn hẹn 9 giờ sáng, dùng cách nói buổi sáng hoặc trước trưa đều được. ___九点见。",
+      "answers": [
+        "早上",
+        "上午"
+      ],
+      "why": "Cả hai dùng được cho 9 giờ sáng."
+    },
+    {
+      "scene": "Bạn đặt lịch họp trước trưa, muốn dùng cách gọi đối lập với 下午. ___十点开会。",
+      "answers": [
+        "上午"
+      ],
+      "why": "上午 là buổi trước trưa, đối lập 下午."
+    }
+  ]
+},
+{
+  "id": "morning-evening",
+  "title": "Sớm hay muộn?",
+  "words": [
+    {
+      "h": "早",
+      "p": "zǎo",
+      "meaning": "sớm",
+      "use": "Nhận xét thời điểm sớm."
+    },
+    {
+      "h": "晚",
+      "p": "wǎn",
+      "meaning": "muộn; tối",
+      "use": "Nhận xét thời điểm muộn, hoặc buổi tối trong từ ghép."
+    }
+  ],
+  "note": "早上 là sáng; 晚上 là tối.",
+  "questions": [
+    {
+      "scene": "Bạn đến sớm. 你来得很___。",
+      "answers": [
+        "早"
+      ],
+      "why": "早 là sớm."
+    },
+    {
+      "scene": "Bạn về muộn. 我回家很___。",
+      "answers": [
+        "晚"
+      ],
+      "why": "晚 là muộn."
+    }
+  ]
+},
+{
+  "id": "now-progress",
+  "title": "Bây giờ hay đang làm?",
+  "words": [
+    {
+      "h": "现在",
+      "p": "xiànzài",
+      "meaning": "bây giờ; hiện tại",
+      "use": "Chỉ thời điểm hiện tại."
+    },
+    {
+      "h": "正在",
+      "p": "zhèngzài",
+      "meaning": "đang",
+      "use": "Chỉ hành động đang diễn ra đúng lúc nói."
+    }
+  ],
+  "note": "Có thể nói 现在正在上课. Khi câu cho phép cả hai, chấp nhận cả hai.",
+  "questions": [
+    {
+      "scene": "Bạn hỏi giờ hiện tại. ___几点？",
+      "answers": [
+        "现在"
+      ],
+      "why": "现在 chỉ thời điểm; 正在 cần một hành động đang diễn ra."
+    },
+    {
+      "scene": "Bạn nói đang học ngay lúc này; cả hai cách đều tự nhiên. 我___上课。",
+      "answers": [
+        "现在",
+        "正在"
+      ],
+      "why": "现在 nói thời điểm; 正在 nhấn quá trình."
+    },
+    {
+      "scene": "Bạn điền từ nhấn đang diễn ra sau 现在. 我现在___看书。",
+      "answers": [
+        "正在"
+      ],
+      "why": "正在 nhấn quá trình đang xảy ra."
+    }
+  ]
+},
+{
+  "id": "number-name",
+  "title": "Tên hay số?",
+  "words": [
+    {
+      "h": "名字",
+      "p": "míngzi",
+      "meaning": "tên",
+      "use": "Tên người hoặc vật."
+    },
+    {
+      "h": "号",
+      "p": "hào",
+      "meaning": "số; ngày trong tháng",
+      "use": "Chỉ số thứ tự, số điện thoại trong 电话号/号码, hoặc ngày tháng."
+    }
+  ],
+  "note": "Không dùng 名字 để chỉ số.",
+  "questions": [
+    {
+      "scene": "Bạn hỏi người kia tên gì. 你叫什么___？",
+      "answers": [
+        "名字"
+      ],
+      "why": "名字 là tên."
+    },
+    {
+      "scene": "Bạn hẹn ngày 5 trong tháng. 五___见。",
+      "answers": [
+        "号"
+      ],
+      "why": "号 đặt sau số chỉ ngày trong tháng."
+    }
+  ]
+},
+{
+  "id": "read-look",
+  "title": "Đọc hay xem?",
+  "words": [
+    {
+      "h": "读",
+      "p": "dú",
+      "meaning": "đọc; theo học",
+      "use": "Đọc thành tiếng, đọc văn bản hoặc theo học."
+    },
+    {
+      "h": "看",
+      "p": "kàn",
+      "meaning": "nhìn; xem; đọc",
+      "use": "Nhìn/xem nội dung, cũng dùng khi đọc sách."
+    }
+  ],
+  "note": "读书 và 看书 có thể cùng nghĩa đọc sách; 读书 cũng có thể chỉ đi học.",
+  "questions": [
+    {
+      "scene": "Bạn xem phim. 我想___电影。",
+      "answers": [
+        "看"
+      ],
+      "why": "看电影 là xem phim."
+    },
+    {
+      "scene": "Bạn đọc sách, không cần phân biệt cách đọc. 我在___书。",
+      "answers": [
+        "读",
+        "看"
+      ],
+      "why": "Cả 读书 và 看书 đều dùng được khi nói đọc sách."
+    },
+    {
+      "scene": "Bạn yêu cầu đọc to. 请大声___这个字。",
+      "answers": [
+        "读"
+      ],
+      "why": "读 nói việc phát âm chữ thành tiếng."
+    }
+  ]
+},
+{
+  "id": "hot-cold",
+  "title": "Nóng hay lạnh?",
+  "words": [
+    {
+      "h": "热",
+      "p": "rè",
+      "meaning": "nóng",
+      "use": "Nhiệt độ cao."
+    },
+    {
+      "h": "冷",
+      "p": "lěng",
+      "meaning": "lạnh",
+      "use": "Nhiệt độ thấp."
+    }
+  ],
+  "note": "Cả hai là tính từ, dùng sau 很, 太 hoặc 有点儿.",
+  "questions": [
+    {
+      "scene": "Nước vừa đun sôi, nóng quá. 水太___了！",
+      "answers": [
+        "热"
+      ],
+      "why": "Nhiệt độ cao là 热."
+    },
+    {
+      "scene": "Bạn bước ra ngoài trời tuyết, thấy lạnh. 今天很___。",
+      "answers": [
+        "冷"
+      ],
+      "why": "Nhiệt độ thấp là 冷."
+    }
+  ]
+},
+{
+  "id": "meal-food",
+  "title": "Cơm, món ăn hay rau?",
+  "words": [
+    {
+      "h": "饭",
+      "p": "fàn",
+      "meaning": "cơm; bữa ăn",
+      "use": "Chỉ cơm hoặc bữa ăn nói chung."
+    },
+    {
+      "h": "菜",
+      "p": "cài",
+      "meaning": "món ăn; rau",
+      "use": "Chỉ món ăn hoặc rau tùy ngữ cảnh."
+    },
+    {
+      "h": "米饭",
+      "p": "mǐfàn",
+      "meaning": "cơm nấu từ gạo",
+      "use": "Nói cụ thể cơm đã nấu."
+    }
+  ],
+  "note": "吃饭 là ăn cơm/ăn bữa, không nhất thiết chỉ ăn gạo.",
+  "questions": [
+    {
+      "scene": "Bạn hỏi bạn mình đã ăn bữa chưa. 你吃___了吗？",
+      "answers": [
+        "饭"
+      ],
+      "why": "吃饭 là hỏi đã ăn bữa chưa."
+    },
+    {
+      "scene": "Bạn chọn món trong thực đơn. 你想吃什么___？",
+      "answers": [
+        "菜"
+      ],
+      "why": "菜 ở đây chỉ món ăn."
+    },
+    {
+      "scene": "Bạn muốn nói cụ thể cơm nấu từ gạo, không phải mì. 我要一碗___。",
+      "answers": [
+        "米饭",
+        "饭"
+      ],
+      "why": "米饭 nêu rõ cơm gạo; 一碗饭 trong ngữ cảnh này cũng tự nhiên."
+    }
+  ]
+},
+{
+  "id": "year-age",
+  "title": "Năm hay tuổi?",
+  "words": [
+    {
+      "h": "年",
+      "p": "nián",
+      "meaning": "năm",
+      "use": "Đếm thời lượng năm hoặc nói năm lịch."
+    },
+    {
+      "h": "岁",
+      "p": "suì",
+      "meaning": "tuổi",
+      "use": "Đếm số tuổi của người hoặc vật sống."
+    }
+  ],
+  "note": "Không nói 我二十年 để chỉ tuổi.",
+  "questions": [
+    {
+      "scene": "Bạn 20 tuổi. 我二十___。",
+      "answers": [
+        "岁"
+      ],
+      "why": "岁 là đơn vị tuổi."
+    },
+    {
+      "scene": "Bạn học tiếng Trung hai năm. 我学了两___汉语。",
+      "answers": [
+        "年"
+      ],
+      "why": "年 là thời lượng năm."
+    }
+  ]
 }
 ];
