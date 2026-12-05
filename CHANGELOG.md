@@ -454,3 +454,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Khôi phục scroll khi Back/đổi lại route, kể cả đóng thẻ và quay từ kết quả. Giữ disclosure và số hàng đã tải trong Bộ sưu tập; giữ scroll khi quay về thẻ từ Bắt mạch. Thêm regression điều hướng.
 
 - Rà 194 giải thích từ ghép, viết lại 125 mục yếu/thiếu cơ chế, ưu tiên từ cố định, ngữ pháp, cấu tạo theo khối, âm đọc và mẹo đối chiếu; giữ các mục đã giải thích trực tiếp. Riêng 什么 bổ sung thông tin dạng viết cũ, vai trò âm tiết và hai ô thành phần. Thêm kiểm tra compound-notes vào prebuild.
+
+- Rà lượt hai 69 mục còn lại, nâng cấp 68 lời giải/mẹo nhớ; bổ sung 40 bộ ô thành phần theo ngữ cảnh; sửa clue cũ 什 bị gán nhầm âm me. Không đổi SRS/ảnh/UI.

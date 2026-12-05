@@ -6,3 +6,5 @@ Kiểm tra âm cho bộ, từ và cả câu ví dụ: đúng cách đọc trong 
 
 ## Giải thích từ ghép
 Vì sao ghép: nêu nghĩa trong đúng từ, vai trò/thứ tự thành phần (định ngữ, động-tân, bổ ngữ, hậu tố, lặp, rút gọn, danh xưng...). Với từ đã cố định hoặc dùng chữ ghi âm, nói rõ không cộng nghĩa từng chữ; lịch sử có nguồn hoặc ghi chưa chắc chắn. Mẹo nhớ phải giúp tái tạo mặt chữ/thứ tự hoặc phân biệt từ gần nghĩa bằng liên tưởng có ghi là mẹo; tránh chỉ lặp dịch nghĩa/câu ví dụ. Không bịa nghĩa chữ hay nguồn gốc để ép mọi từ thành hội ý. Dùng nội dung chung ở chi tiết và kết quả Game 3.
+
+Ô thành phần của từ ghép phải theo ngữ cảnh cả từ, không lấy nguyên nghĩa/âm độc lập nếu đa nghĩa hoặc đa âm. Hậu tố 子, 儿, từ láy người thân, âm nhẹ, từ ghi âm và bổ ngữ kết quả phải ghi chức năng thực tế. Không sửa cách đọc độc lập chỉ để đồng nhất với từ ghép.

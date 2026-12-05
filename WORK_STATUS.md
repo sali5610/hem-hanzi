@@ -146,3 +146,6 @@ Base 145ce0d68671273e135932ee91d670925140121c. Lưu snapshot theo route trong RA
 
 ## Batch compound explanation depth
 Base 11b0221212b403089da0da2e394de28bbaf15e80. Rà 194 nội dung compoundStudyNotes, viết lại 125 mục; 69 mục giữ nguyên. Từ cố định 什么 không ép chiết nghĩa: đối chiếu MOE 異體字字典 什 (https://dict.variants.moe.edu.tw/dictView.jsp?educode=A00070), MOE 重編國語辭典 什麼 (https://dict.revised.moe.edu.tw/dictView.jsp?ID=131338), tóm tắt nghiên cứu 敦煌變文與《祖堂集》「甚」、「甚(什)摩」用法之比較 (https://dlbs.liberal.ntu.edu.tw/search/search_detail.jsp?comefrom=authorinfo&seq=338984; chỉ truy cập đoạn tóm tắt tìm kiếm, không xác định chắc chuỗi phát triển). Mẹo liên tưởng không phải từ nguyên. Nội dung chung cho thẻ và kết quả Game 3; bổ sung ô thành phần 什么, không đổi dữ liệu từ loại/SRS. Kiểm thử nội dung được nối vào prebuild, CI và QA thiết bị chưa xác minh. Chỉ development.
+
+## Compound audit second pass
+Base 049c7932b47d43962e07e9aeb3f21b71d1da3d3e. Rà 69 mục giữ nguyên lần trước, viết lại 68 mục và bổ sung 40 bộ ô thành phần theo ngữ cảnh. CI #75 browser PASS, build dừng ở regression clue 什 cũ vì ánh xạ nhầm me; sửa ánh xạ và kiểm tra cả thẻ support cũ/thẻ wordComponent. Nội dung compound-notes đã PASS trên #75 trước lỗi đó. Bổ sung regression nghĩa/âm theo cụm, chưa xác minh CI mới. Không deploy.

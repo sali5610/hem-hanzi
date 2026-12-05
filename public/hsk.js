@@ -88,6 +88,518 @@ Object.assign(wordParts,{
  好吃:[['好','hǎo','ngon; tốt'],['吃','chī','ăn']],
  好看:[['好','hǎo','đẹp; tốt'],['看','kàn','nhìn']]
 });
+Object.assign(wordParts,{
+ "学生": [
+  [
+   "学",
+   "xué",
+   "học; hoạt động được thực hiện",
+   "學"
+  ],
+  [
+   "生",
+   "shēng",
+   "người theo học; yếu tố chỉ người"
+  ]
+ ],
+ "医生": [
+  [
+   "医",
+   "yī",
+   "chữa bệnh; lĩnh vực y tế",
+   "醫"
+  ],
+  [
+   "生",
+   "shēng",
+   "người hành nghề trong danh xưng này"
+  ]
+ ],
+ "生病": [
+  [
+   "生",
+   "shēng",
+   "phát sinh, mắc phải"
+  ],
+  [
+   "病",
+   "bìng",
+   "bệnh"
+  ]
+ ],
+ "老师": [
+  [
+   "老",
+   "lǎo",
+   "yếu tố kính trọng; không chỉ tuổi già"
+  ],
+  [
+   "师",
+   "shī",
+   "người thầy, người truyền dạy",
+   "師"
+  ]
+ ],
+ "东西": [
+  [
+   "东",
+   "dōng",
+   "âm đầu của từ chỉ đồ vật",
+   "東"
+  ],
+  [
+   "西",
+   "xi",
+   "âm nhẹ; không mang nghĩa hướng tây trong từ này"
+  ]
+ ],
+ "漂亮": [
+  [
+   "漂",
+   "piào",
+   "âm piào của từ chỉ vẻ đẹp; khác piāo (nổi)"
+  ],
+  [
+   "亮",
+   "liang",
+   "sáng, bắt mắt; đọc nhẹ ở đây"
+  ]
+ ],
+ "便宜": [
+  [
+   "便",
+   "pián",
+   "âm pián trong từ chỉ giá thấp"
+  ],
+  [
+   "宜",
+   "yi",
+   "thích hợp; đọc nhẹ ở đây"
+  ]
+ ],
+ "觉得": [
+  [
+   "觉",
+   "jué",
+   "cảm nhận, nhận biết",
+   "覺"
+  ],
+  [
+   "得",
+   "de",
+   "âm nhẹ trong động từ chỉ cảm nhận"
+  ]
+ ],
+ "睡觉": [
+  [
+   "睡",
+   "shuì",
+   "ngủ"
+  ],
+  [
+   "觉",
+   "jiào",
+   "giấc ngủ; không đọc jué ở đây",
+   "覺"
+  ]
+ ],
+ "怎么": [
+  [
+   "怎",
+   "zěn",
+   "hỏi cách thức"
+  ],
+  [
+   "么",
+   "me",
+   "âm cuối đọc nhẹ của từ hỏi",
+   "麼"
+  ]
+ ],
+ "怎么样": [
+  [
+   "怎么",
+   "zěnme",
+   "hỏi bằng cách nào",
+   "怎麼"
+  ],
+  [
+   "样",
+   "yàng",
+   "kiểu, dạng, trạng thái",
+   "樣"
+  ]
+ ],
+ "孩子": [
+  [
+   "孩",
+   "hái",
+   "trẻ nhỏ"
+  ],
+  [
+   "子",
+   "zi",
+   "hậu tố danh từ đọc nhẹ"
+  ]
+ ],
+ "儿子": [
+  [
+   "儿",
+   "ér",
+   "con",
+   "兒"
+  ],
+  [
+   "子",
+   "zi",
+   "yếu tố chỉ con; đọc nhẹ"
+  ]
+ ],
+ "女儿": [
+  [
+   "女",
+   "nǚ",
+   "giới tính nữ"
+  ],
+  [
+   "儿",
+   "ér",
+   "con; đọc thành âm tiết riêng",
+   "兒"
+  ]
+ ],
+ "哪里": [
+  [
+   "哪",
+   "nǎ",
+   "hỏi lựa chọn chưa biết"
+  ],
+  [
+   "里",
+   "li",
+   "nơi chốn; đọc nhẹ",
+   "裏"
+  ]
+ ],
+ "这里": [
+  [
+   "这",
+   "zhè",
+   "gần người nói",
+   "這"
+  ],
+  [
+   "里",
+   "li",
+   "nơi chốn; đọc nhẹ",
+   "裏"
+  ]
+ ],
+ "那里": [
+  [
+   "那",
+   "nà",
+   "xa người nói"
+  ],
+  [
+   "里",
+   "li",
+   "nơi chốn; đọc nhẹ",
+   "裏"
+  ]
+ ],
+ "有点儿": [
+  [
+   "有点",
+   "yǒudiǎn",
+   "có mức độ nhỏ, hơi",
+   "有點"
+  ],
+  [
+   "儿",
+   "r",
+   "đuôi uốn lưỡi, không chỉ con",
+   "兒"
+  ]
+ ],
+ "一点儿": [
+  [
+   "一点",
+   "yìdiǎn",
+   "một lượng nhỏ",
+   "一點"
+  ],
+  [
+   "儿",
+   "r",
+   "đuôi uốn lưỡi, không chỉ con",
+   "兒"
+  ]
+ ],
+ "看见": [
+  [
+   "看",
+   "kàn",
+   "hành động nhìn"
+  ],
+  [
+   "见",
+   "jiàn",
+   "bổ ngữ kết quả: đã nhìn thấy",
+   "見"
+  ]
+ ],
+ "听见": [
+  [
+   "听",
+   "tīng",
+   "hành động nghe",
+   "聽"
+  ],
+  [
+   "见",
+   "jiàn",
+   "bổ ngữ kết quả: đã nghe thấy",
+   "見"
+  ]
+ ],
+ "上班": [
+  [
+   "上",
+   "shàng",
+   "bắt đầu hoặc tham gia hoạt động"
+  ],
+  [
+   "班",
+   "bān",
+   "ca làm; không phải lớp học"
+  ]
+ ],
+ "下班": [
+  [
+   "下",
+   "xià",
+   "kết thúc hoạt động"
+  ],
+  [
+   "班",
+   "bān",
+   "ca làm; không phải lớp học"
+  ]
+ ],
+ "超市": [
+  [
+   "超",
+   "chāo",
+   "rút từ 超级 (siêu)"
+  ],
+  [
+   "市",
+   "shì",
+   "rút từ 市场 (chợ/thị trường)"
+  ]
+ ],
+ "苹果": [
+  [
+   "苹",
+   "píng",
+   "yếu tố nhận diện tên quả táo",
+   "蘋"
+  ],
+  [
+   "果",
+   "guǒ",
+   "quả, trái cây"
+  ]
+ ],
+ "可以": [
+  [
+   "可",
+   "kě",
+   "có thể, được chấp nhận"
+  ],
+  [
+   "以",
+   "yǐ",
+   "yếu tố trong động từ năng nguyện cố định"
+  ]
+ ],
+ "现在": [
+  [
+   "现",
+   "xiàn",
+   "hiện tại, hiện diện",
+   "現"
+  ],
+  [
+   "在",
+   "zài",
+   "có mặt; trong từ chỉ thời điểm"
+  ]
+ ],
+ "先生": [
+  [
+   "先",
+   "xiān",
+   "trước, đi trước"
+  ],
+  [
+   "生",
+   "sheng",
+   "yếu tố của danh xưng lịch sự, đọc nhẹ"
+  ]
+ ],
+ "大兴": [
+  [
+   "大",
+   "dà",
+   "lớn; yếu tố tên riêng"
+  ],
+  [
+   "兴",
+   "xīng",
+   "hưng thịnh; đọc xīng trong địa danh",
+   "興"
+  ]
+ ],
+ "桌子": [
+  [
+   "桌",
+   "zhuō",
+   "bàn"
+  ],
+  [
+   "子",
+   "zi",
+   "hậu tố danh từ, đọc nhẹ"
+  ]
+ ],
+ "椅子": [
+  [
+   "椅",
+   "yǐ",
+   "ghế"
+  ],
+  [
+   "子",
+   "zi",
+   "hậu tố danh từ, đọc nhẹ"
+  ]
+ ],
+ "杯子": [
+  [
+   "杯",
+   "bēi",
+   "cốc"
+  ],
+  [
+   "子",
+   "zi",
+   "hậu tố danh từ, đọc nhẹ"
+  ]
+ ],
+ "这儿": [
+  [
+   "这",
+   "zhè",
+   "chỉ gần",
+   "這"
+  ],
+  [
+   "儿",
+   "r",
+   "đuôi uốn lưỡi, không chỉ con",
+   "兒"
+  ]
+ ],
+ "那儿": [
+  [
+   "那",
+   "nà",
+   "chỉ xa"
+  ],
+  [
+   "儿",
+   "r",
+   "đuôi uốn lưỡi, không chỉ con",
+   "兒"
+  ]
+ ],
+ "姐姐": [
+  [
+   "姐",
+   "jiě",
+   "chị gái"
+  ],
+  [
+   "姐",
+   "jie",
+   "lặp chữ để gọi người thân; đọc nhẹ"
+  ]
+ ],
+ "哥哥": [
+  [
+   "哥",
+   "gē",
+   "anh trai"
+  ],
+  [
+   "哥",
+   "ge",
+   "lặp chữ để gọi người thân; đọc nhẹ"
+  ]
+ ],
+ "爸爸": [
+  [
+   "爸",
+   "bà",
+   "ba"
+  ],
+  [
+   "爸",
+   "ba",
+   "lặp chữ để gọi người thân; đọc nhẹ"
+  ]
+ ],
+ "妈妈": [
+  [
+   "妈",
+   "mā",
+   "mẹ",
+   "媽"
+  ],
+  [
+   "妈",
+   "ma",
+   "lặp chữ để gọi người thân; đọc nhẹ",
+   "媽"
+  ]
+ ],
+ "妹妹": [
+  [
+   "妹",
+   "mèi",
+   "em gái"
+  ],
+  [
+   "妹",
+   "mei",
+   "lặp chữ để gọi người thân; đọc nhẹ"
+  ]
+ ],
+ "弟弟": [
+  [
+   "弟",
+   "dì",
+   "em trai"
+  ],
+  [
+   "弟",
+   "di",
+   "lặp chữ để gọi người thân; đọc nhẹ"
+  ]
+ ]
+});
 Object.assign(radicalInfo,{日:['Nhật',4,['日']]});
 Object.assign(hskAssembly,{他:{parts:['亻','也'],layout:'horizontal'},妈:{parts:['女','马'],layout:'horizontal'},妹:{parts:['女','未'],layout:'horizontal'},休:{parts:['亻','木'],layout:'horizontal'},做:{parts:['亻','故'],layout:'horizontal'},吃:{parts:['口','乞'],layout:'horizontal'},奶:{parts:['女','乃'],layout:'horizontal'}});
 Object.assign(componentInfo,{未:['wèi','chưa'],木:['mù','cây; gỗ'],故:['gù','cũ; nguyên do'],乞:['qǐ','xin'],乃:['nǎi','bèn (văn cổ)']});

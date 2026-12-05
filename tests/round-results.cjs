@@ -419,7 +419,9 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
    if(!clue || /\\p{Script=Han}/u.test(clue))throw Error('Leaked glyph: '+cardId(card)+' '+clue);
    if(!/\\p{Script=Han}/u.test(card.m)&&clue!==card.m)throw Error('Changed clean meaning: '+cardId(card));
   }
-  const shen=hskCards.find(d=>d.lesson===2&&d.h==='什');
+  const shen=hskCards.find(d=>d.lesson===2&&d.h==='什'&&d.wordComponent);
+  const legacyShen=hskCards.find(d=>d.lesson===2&&d.h==='什'&&!d.wordComponent);
+  if(!legacyShen||quizMeaning(legacyShen)!=='âm shén trong từ hỏi “cái gì?”')throw Error('Legacy shen clue');
   if(!shen.m.includes('什么')||quizMeaning(shen)!=='âm shén trong từ hỏi “cái gì?”')throw Error('Bad reported case');
   if(!renderLesson(shen).includes('什么'))throw Error('Lost study context');
   if(/\\p{Script=Han}/u.test(quizMeaning({h:'假',p:'jiǎ',m:'ghép với 设 thành 假设'})))throw Error('Unsafe unknown clue');

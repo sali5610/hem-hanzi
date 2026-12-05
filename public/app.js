@@ -390,7 +390,7 @@ const quizMeaningOverrides = new Map([
  ],
  [
   "thành phần trong 什么 (gì)",
-  "âm nhẹ me trong từ hỏi “cái gì?”"
+  "âm shén trong từ hỏi “cái gì?”"
  ],
  [
   "Chủ nhật (cũng gọi là 星期日)",
