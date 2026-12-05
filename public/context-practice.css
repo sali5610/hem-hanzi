@@ -109,3 +109,8 @@
 @media (max-width: 580px) {
   #usagepage .usage-categories { grid-template-columns: 1fr; gap: 20px; }
 }
+
+/* Lesson supplement shares the exact disclosure card treatment of lesson vocabulary. */
+#lessonpage .usage-lesson-body { margin-top: 14px; }
+#lessonpage .usage-lesson-body p { margin: 0 0 12px; }
+#lessonpage .usage-lesson-body .usage-entry-link { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; background: var(--sheet); color: var(--ink); border-color: var(--rim); border-radius: 8px; font-size: 14px; }
