@@ -358,3 +358,26 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 @keyframes kitten-leap { 0% {opacity:0;transform:translateY(18%) scale(.72)} 37% {opacity:1;transform:translateY(-7%) scale(1.04) rotate(-4deg)} 66% {transform:translateY(2%) scale(.98) rotate(2deg)} 100% {transform:none} }
 @keyframes paper-burst { 0% {opacity:0;transform:scale(.3)} 12% {opacity:1} 62% {opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))} 100% {opacity:0;transform:translate(var(--x),calc(var(--y) + 34px)) rotate(calc(var(--r) + 75deg))} }
 @media (prefers-reduced-motion:reduce) { #review-cheer img,#review-cheer i {animation:none} }
+
+
+/* Lesson overview: progress, game activities and learning materials are peers. */
+#lessonpage .lesson-section { min-width:0; }
+#lessonpage .lesson-section + .lesson-section { margin-top:32px; }
+#lessonpage .lesson-progress .set-summary { margin:0; padding:16px; gap:9px; }
+#lessonpage .lesson-progress .set-summary > b { font:700 1.125rem/1.35 var(--display-face); }
+#lessonpage .lesson-progress .set-summary progress { display:block; height:8px; accent-color:var(--seal); }
+#lessonpage .lesson-section > h2 { margin:0 0 14px; font:700 clamp(21px,3vw,25px)/1.25 var(--display-face); color:var(--ink); }
+#lessonpage .lesson-activities .activity-group { margin:0; padding:12px 14px; background:#efd8ae45; border-radius:10px 4px 10px 4px; }
+#lessonpage .lesson-activities .activity-group + .activity-group { margin-top:12px; }
+#lessonpage .lesson-activities .activity-group > h3 { margin:0 0 4px; line-height:1.4; }
+#lessonpage .lesson-activities .group-picker > summary { min-height:44px; box-sizing:border-box; padding:12px 0; }
+#lessonpage .lesson-activities .group-picker + .group-picker { border-top:0; }
+#lessonpage .lesson-resources .lesson-vocabulary { margin:0; padding:0; }
+#lessonpage .lesson-resources .lesson-vocabulary + .lesson-vocabulary { margin-top:10px; }
+#lessonpage .lesson-resources .lesson-vocabulary > summary { min-height:44px; box-sizing:border-box; padding:15px 16px; font-size:1rem; line-height:1.4; }
+#lessonpage .lesson-resources .lesson-vocabulary > :not(summary) { margin-inline:16px; }
+#lessonpage .lesson-resources .lesson-vocabulary > :last-child:not(summary) { margin-bottom:16px; }
+@media(min-width:700px) {
+ #lessonpage .lesson-section + .lesson-section { margin-top:36px; }
+ #lessonpage .lesson-activities .activity-group { padding:14px 18px; }
+}
