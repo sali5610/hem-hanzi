@@ -286,7 +286,8 @@ def check_group_status(browser, width, height, touch):
         assert rows.count()==5
         for i in range(5):
             row=rows.nth(i)
-            assert row.evaluate('e=>{const r=e.getBoundingClientRect(),h=e.querySelector(".activity-heading b").getBoundingClientRect(),m=e.querySelector(".activity-meta").getBoundingClientRect(),s=e.querySelector("small").getBoundingClientRect();return Math.abs(h.top-m.top)<6 && m.right<=r.right-1 && s.right<=r.right-1 && s.top>=h.bottom && e.scrollWidth<=e.clientWidth+1}')
+            geometry=row.evaluate('e=>{const r=e.getBoundingClientRect(),h=e.querySelector(".activity-heading b").getBoundingClientRect(),m=e.querySelector(".activity-meta").getBoundingClientRect(),s=e.querySelector("small").getBoundingClientRect();return {center:Math.abs((h.top+h.bottom-m.top-m.bottom)/2),horizontal:m.left-h.right,metaInset:r.right-m.right,wordsInset:r.right-s.right,wordsGap:s.top-Math.max(h.bottom,m.bottom),overflow:e.scrollWidth-e.clientWidth}}')
+            assert geometry['center']<1.5 and geometry['horizontal']>=9 and geometry['metaInset']>=1 and geometry['wordsInset']>=1 and geometry['wordsGap']>=-0.5 and geometry['overflow']<=1,(width,surface,i,geometry)
         assert rows.nth(0).evaluate('(e)=>getComputedStyle(e).backgroundColor') == 'rgb(228, 239, 218)'
         assert rows.nth(0).evaluate('(e)=>getComputedStyle(e.querySelector(".activity-meta")).color') == 'rgb(48, 88, 61)'
         assert rows.nth(1).evaluate('(e)=>getComputedStyle(e).backgroundColor') != 'rgb(228, 239, 218)'

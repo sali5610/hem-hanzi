@@ -255,7 +255,7 @@ button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);trans
 #lessonpage .activity-group .group-picker + .group-picker {border-top:0}
 .activity-row {box-sizing:border-box;max-width:100%}
 .activity-row .activity-copy {display:block;flex:1;min-width:0;max-width:100%}
-.activity-row .activity-heading {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.activity-row .activity-heading {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .activity-row .activity-heading b {min-width:0;overflow-wrap:anywhere}
 .activity-row .activity-heading .activity-meta {max-width:none;text-align:left;white-space:nowrap;flex:0 0 auto}
 .activity-row .activity-copy small {overflow-wrap:anywhere;max-width:100%}
@@ -264,3 +264,5 @@ button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);trans
 .group-menu {width:min(32rem,calc(100% - 2rem));max-height:80dvh;overflow:auto;padding:1rem;color:#274133;background:#f5f0df;border:1px solid #b7c2a4}
 .group-menu::backdrop {background:rgb(0 0 0 / 45%)}
 .group-menu [data-close] {display:block;margin-inline-start:auto;min-height:44px}
+
+.activity-row .activity-heading :is(b,.activity-meta) {line-height:1.4}
