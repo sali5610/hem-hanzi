@@ -740,7 +740,8 @@ for (const card of hskCards) {
  const scene = card.wordComponent
   ? approvedPartScenes[[card.lesson, card.h, card.exampleWord].join(':')]
   : approvedVocabularyScenes[cardId(card)];
- if (scene) card[card.wordComponent ? 'componentImage' : 'image'] = 'modern-' + scene;
+ if (card.h === '学' && !card.radical) card[card.support ? 'componentImage' : 'image'] = 'modern-classroom-learning';
+ else if (scene) card[card.wordComponent ? 'componentImage' : 'image'] = 'modern-' + scene;
 }
 
 // Saved boards and collected cards can carry older definitions and artwork.

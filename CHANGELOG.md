@@ -462,3 +462,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Cân lại nhóm lẻ sau đóng gói tiền đề, ưu tiên tránh nhóm/bàn một mục trên các game học, tổng ôn và ôn; giữ trần 12 và mọi nội dung. V2 giữ nguyên prefix đã chơi của phiên cũ, cân phần chưa bắt đầu; thêm regression bài 2, 37 mục và checkpoint.
 
 - Đồng bộ bốn chấm Dạo hẻm với checkpoint từng hoạt động/nhóm trong bài; hiện tiến độ một phần thay vì chỉ đếm hoạt động đã xong, không tô nhầm thứ tự. Header hiển thị số nhóm hoàn thành khi có phiên; giữ lịch sử và dữ liệu học.
+
+- Dùng lại tranh lớp học đã duyệt cho mọi thẻ chữ 学, tất cả bài và gallery, kể cả bản lưu cũ; đồng bộ resolver và hai đường dẫn asset chữ đơn cũ. Giữ nguyên ảnh từ ghép/chữ khác; thêm regression vào prebuild.

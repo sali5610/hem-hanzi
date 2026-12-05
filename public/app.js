@@ -68,7 +68,10 @@ const reviewedPartSenses={
   见:['gặp'],觉:['giấc ngủ trong 睡觉'],起:['dậy, đứng lên'],间:['gian, phòng'],
   面:['mì; bột mì'],家:['nhà, gia đình']
  };
+// Approved concept art is shared across lessons and legacy card snapshots.
+const sharedCharacterArt=Object.freeze({'学':'hsk/modern-classroom-learning'});
 function wordPartImage(d){
+ if(sharedCharacterArt[d.h])return sharedCharacterArt[d.h];
  if(d.h==='一' && d.m==='một')return 'hsk/part-4e00';
  const host=lessonExampleWord(d);
  const hostAsset=host && vocabularyArt.get(cardId(host));
@@ -93,6 +96,7 @@ function cardImage(card) {
   return number ? 'radicals/'+number : '';
  }
  const d=currentCardContext(card);
+ if(sharedCharacterArt[d.h])return sharedCharacterArt[d.h];
  if(d.wordComponent)return wordPartImage(d);
  if(d.support && prerequisiteArt[d.h])return 'hsk/'+prerequisiteArt[d.h];
  if(d.h==='一' && d.m==='một')return 'hsk/part-4e00';

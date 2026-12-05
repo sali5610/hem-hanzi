@@ -158,3 +158,6 @@ Base dc316a412fc986df781623d473b599717787e2fa. V2 planner tối ưu nhóm một 
 
 ## Street progress synchronization
 Base fa6f736eb08ff742956fc7ff096a07569b5d2024. Nguyên nhân: streetLesson dùng số activityComplete rồi tô tuần tự, trong khi hàng nhóm dùng checkpoint. Dùng chung activityGroupPages/activityGroupDone, chấm cố định theo hoạt động, tô từng phần theo group/page, fallback coverage khi không có session. Header nhóm và aria/title đồng bộ; giữ tick lịch sử và điều kiện unlock/SRS. Regression lesson-panels nhiều bài, reload, lịch sử. CI #78 đợt trước PASS, CI mới chưa xác minh; không deploy.
+
+## Shared 学 illustration
+Base c62789b24ed9b16242b4a637f4e7bd7be950128c. Mapping approvedPartScenes chỉ áp 1:学:学生; các context khác còn fallback part-5b66 hoặc l11-5b66. Chuẩn hóa catalog và resolver chung, alias hai asset chữ đơn về blob tranh modern-classroom-learning đã duyệt. Không tạo ảnh mới; giữ hình từ ghép, 会, nghĩa, ID và dữ liệu học. Regression catalog/gallery/legacy/game/detail và kiểm tra ảnh từ ghép không đổi được nối prebuild. GitHub connector không trả được ảnh nhị phân để xem trực tiếp; xác minh mapping và blob đã có từ lần duyệt, QA thiết bị/CI mới chưa xác minh. Chỉ development.
