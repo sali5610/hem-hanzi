@@ -1559,7 +1559,7 @@ const usageGroups = [
 {
   "id": "shape-noon-ox-sky",
   "kind": "shape",
-  "title": "Đầu nét dọc và hai chân chữ",
+  "title": "Xe, bò hay buổi trưa?",
   "words": [
     {
       "h": "午",
@@ -1574,10 +1574,10 @@ const usageGroups = [
       "use": "Đầu nét dọc nhô lên qua ngang trên. Phần dưới vẫn là một nét dọc."
     },
     {
-      "h": "天",
-      "p": "tiān",
-      "meaning": "trời",
-      "use": "Phía trên có hai nét ngang. Phía dưới mở thành hai chân trái và phải."
+      "h": "车",
+      "p": "chē",
+      "meaning": "xe",
+      "use": "Nửa trên có nét xiên gập thành góc. Nét dọc giữa cắt qua ngang dài ở dưới."
     }
   ],
   "questions": [
@@ -1596,11 +1596,11 @@ const usageGroups = [
       "why": "Đầu nét dọc nhô lên qua ngang trên. Phần dưới vẫn là một nét dọc."
     },
     {
-      "scene": "Chữ nào có hai ngang trên và hai chân xòe ở dưới?",
+      "scene": "Chọn chữ xe: tìm nét xiên gập thành góc phía trên ngang dài.",
       "answers": [
-        "天"
+        "车"
       ],
-      "why": "Phía trên có hai nét ngang. Phía dưới mở thành hai chân trái và phải."
+      "why": "Nửa trên có nét xiên gập thành góc. Nét dọc giữa cắt qua ngang dài ở dưới."
     }
   ]
 },
@@ -1872,6 +1872,570 @@ const usageGroups = [
         "八"
       ],
       "why": "Hai nét tách nhau ở đầu và mở rộng về dưới."
+    }
+  ]
+},
+{
+  "id": "shape-sun-moon",
+  "kind": "shape",
+  "title": "Nhìn vào giữa 日, 月 và 白",
+  "words": [
+    {
+      "h": "日",
+      "p": "rì",
+      "meaning": "mặt trời",
+      "use": "Khung kín, bên trong có một ngang."
+    },
+    {
+      "h": "月",
+      "p": "yuè",
+      "meaning": "mặt trăng",
+      "use": "Bên trong có hai ngang, nét trái kéo xuống, nét phải kết thúc bằng móc."
+    },
+    {
+      "h": "白",
+      "p": "bái",
+      "meaning": "trắng",
+      "use": "Phía trên khung có một nét phẩy ngắn nhô ra."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn hình mặt trời",
+      "answers": [
+        "日"
+      ],
+      "why": "Khung kín, bên trong có một ngang."
+    },
+    {
+      "scene": "Chọn mặt trăng",
+      "answers": [
+        "月"
+      ],
+      "why": "Bên trong có hai ngang, nét trái kéo xuống, nét phải kết thúc bằng móc."
+    },
+    {
+      "scene": "Chữ nào có thêm nét phẩy trên đầu so với 日?",
+      "answers": [
+        "白"
+      ],
+      "why": "Phía trên khung có một nét phẩy ngắn nhô ra."
+    }
+  ]
+},
+{
+  "id": "shape-milk-person",
+  "kind": "shape",
+  "title": "Cùng bên phải là 也",
+  "words": [
+    {
+      "h": "他",
+      "p": "tā",
+      "meaning": "anh ấy",
+      "use": "Bên trái là 亻, trông như một người đứng nghiêng."
+    },
+    {
+      "h": "她",
+      "p": "tā",
+      "meaning": "cô ấy",
+      "use": "Bên trái là 女 với hai nét giao nhau."
+    },
+    {
+      "h": "也",
+      "p": "yě",
+      "meaning": "cũng",
+      "use": "也 đứng riêng, không có phần nào ghép thêm bên trái."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn đại từ có bộ nhân đứng bên trái.",
+      "answers": [
+        "他"
+      ],
+      "why": "Bên trái là 亻, trông như một người đứng nghiêng."
+    },
+    {
+      "scene": "Chọn đại từ có 女 ở bên trái.",
+      "answers": [
+        "她"
+      ],
+      "why": "Bên trái là 女 với hai nét giao nhau."
+    },
+    {
+      "scene": "Bỏ phần bên trái của cả hai đại từ sẽ còn chữ nào?",
+      "answers": [
+        "也"
+      ],
+      "why": "也 đứng riêng, không có phần nào ghép thêm bên trái."
+    }
+  ]
+},
+{
+  "id": "shape-hand-find",
+  "kind": "shape",
+  "title": "Nhìn bên trái 我 và 找",
+  "words": [
+    {
+      "h": "我",
+      "p": "wǒ",
+      "meaning": "tôi",
+      "use": "Ngang bên trái nối sang phần phải, đầu trái có một nét phẩy ngắn."
+    },
+    {
+      "h": "找",
+      "p": "zhǎo",
+      "meaning": "tìm",
+      "use": "Bộ tay 扌 đứng riêng bên trái, tách khỏi 戈 bên phải."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chữ nào có nét phẩy ngắn trên đầu bên trái?",
+      "answers": [
+        "我"
+      ],
+      "why": "Ngang bên trái nối sang phần phải, đầu trái có một nét phẩy ngắn."
+    },
+    {
+      "scene": "Chọn chữ có bộ tay đứng riêng bên trái.",
+      "answers": [
+        "找"
+      ],
+      "why": "Bộ tay 扌 đứng riêng bên trái, tách khỏi 戈 bên phải."
+    }
+  ]
+},
+{
+  "id": "shape-east-car",
+  "kind": "shape",
+  "title": "Nhìn chân chữ xe và chữ đông",
+  "words": [
+    {
+      "h": "车",
+      "p": "chē",
+      "meaning": "xe",
+      "use": "Ở dưới, một ngang dài cắt qua nét dọc."
+    },
+    {
+      "h": "东",
+      "p": "dōng",
+      "meaning": "đông",
+      "use": "Hai nét nhỏ tách sang hai bên nét dọc ở dưới."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chữ nào có ngang dài cắt trục dọc ở nửa dưới?",
+      "answers": [
+        "车"
+      ],
+      "why": "Ở dưới, một ngang dài cắt qua nét dọc."
+    },
+    {
+      "scene": "Chữ nào có hai nét nhỏ xòe ở hai bên phía dưới?",
+      "answers": [
+        "东"
+      ],
+      "why": "Hai nét nhỏ tách sang hai bên nét dọc ở dưới."
+    }
+  ]
+},
+{
+  "id": "shape-small-few",
+  "kind": "shape",
+  "title": "Thêm nét phẩy bên dưới",
+  "words": [
+    {
+      "h": "小",
+      "p": "xiǎo",
+      "meaning": "nhỏ",
+      "use": "Giữa chữ là nét dọc móc, hai bên có hai nét nhỏ."
+    },
+    {
+      "h": "少",
+      "p": "shǎo",
+      "meaning": "ít",
+      "use": "Dưới phần giống 小 có nét phẩy dài đi về trái."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ nhỏ với nét móc giữa và hai nét nhỏ hai bên.",
+      "answers": [
+        "小"
+      ],
+      "why": "Giữa chữ là nét dọc móc, hai bên có hai nét nhỏ."
+    },
+    {
+      "scene": "Chữ nào có nét phẩy dài ở đáy?",
+      "answers": [
+        "少"
+      ],
+      "why": "Dưới phần giống 小 có nét phẩy dài đi về trái."
+    }
+  ]
+},
+{
+  "id": "shape-king-life",
+  "kind": "shape",
+  "title": "Đếm nét ngang rồi nhìn góc trái",
+  "words": [
+    {
+      "h": "王",
+      "p": "wáng",
+      "meaning": "họ Vương",
+      "use": "Ba ngang nối bởi một dọc, góc trên trái không có nét xiên."
+    },
+    {
+      "h": "生",
+      "p": "shēng",
+      "meaning": "sinh",
+      "use": "Trên ba ngang có thêm nét phẩy ở góc trái."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chữ nào gồm ba ngang và một dọc, chỉ vậy thôi?",
+      "answers": [
+        "王"
+      ],
+      "why": "Ba ngang nối bởi một dọc, góc trên trái không có nét xiên."
+    },
+    {
+      "scene": "Chữ nào có thêm nét phẩy ở góc trái trên?",
+      "answers": [
+        "生"
+      ],
+      "why": "Trên ba ngang có thêm nét phẩy ở góc trái."
+    }
+  ]
+},
+{
+  "id": "shape-ten-thousand",
+  "kind": "shape",
+  "title": "Nhìn đầu nét trên cùng",
+  "words": [
+    {
+      "h": "十",
+      "p": "shí",
+      "meaning": "mười",
+      "use": "Chỉ một nét ngang cắt qua một nét dọc."
+    },
+    {
+      "h": "千",
+      "p": "qiān",
+      "meaning": "nghìn",
+      "use": "Phía trên dấu thập còn một nét phẩy gần ngang."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn số mười bằng cách tìm một dấu thập.",
+      "answers": [
+        "十"
+      ],
+      "why": "Chỉ một nét ngang cắt qua một nét dọc."
+    },
+    {
+      "scene": "Chọn số nghìn bằng cách nhìn nét trên cùng.",
+      "answers": [
+        "千"
+      ],
+      "why": "Phía trên dấu thập còn một nét phẩy gần ngang."
+    }
+  ]
+},
+{
+  "id": "shape-day-bolt",
+  "kind": "shape",
+  "title": "Nét dọc xuyên qua khung",
+  "words": [
+    {
+      "h": "中",
+      "p": "zhōng",
+      "meaning": "giữa",
+      "use": "Một dọc thẳng xuyên qua khung trống."
+    },
+    {
+      "h": "电",
+      "p": "diàn",
+      "meaning": "điện",
+      "use": "Khung có ngang bên trong, nét dọc đi xuống rồi uốn móc sang phải."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn khung trống có một nét dọc xuyên qua giữa.",
+      "answers": [
+        "中"
+      ],
+      "why": "Một dọc thẳng xuyên qua khung trống."
+    },
+    {
+      "scene": "Chữ nào có đuôi móc sang phải dưới khung?",
+      "answers": [
+        "电"
+      ],
+      "why": "Khung có ngang bên trong, nét dọc đi xuống rồi uốn móc sang phải."
+    }
+  ]
+},
+{
+  "id": "shape-guest-each",
+  "kind": "shape",
+  "title": "Hai mái nhà, hai phần dưới",
+  "words": [
+    {
+      "h": "客",
+      "p": "kè",
+      "meaning": "khách",
+      "use": "Dưới mái 宀 là 各, có một ô vuông ở đáy."
+    },
+    {
+      "h": "字",
+      "p": "zì",
+      "meaning": "chữ",
+      "use": "Dưới mái 宀 là 子, có một ngang cắt qua thân cong."
+    },
+    {
+      "h": "安",
+      "p": "ān",
+      "meaning": "yên",
+      "use": "Dưới mái 宀 là 女 với hai chân giao nhau."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Dưới mái nhà, chữ nào kết thúc bằng một ô vuông?",
+      "answers": [
+        "客"
+      ],
+      "why": "Dưới mái 宀 là 各, có một ô vuông ở đáy."
+    },
+    {
+      "scene": "Chọn chữ có 子 dưới mái.",
+      "answers": [
+        "字"
+      ],
+      "why": "Dưới mái 宀 là 子, có một ngang cắt qua thân cong."
+    },
+    {
+      "scene": "Chọn chữ có 女 dưới mái.",
+      "answers": [
+        "安"
+      ],
+      "why": "Dưới mái 宀 là 女 với hai chân giao nhau."
+    }
+  ]
+},
+{
+  "id": "shape-soil-work",
+  "kind": "shape",
+  "title": "Nhìn vị trí hai ngang",
+  "words": [
+    {
+      "h": "工",
+      "p": "gōng",
+      "meaning": "công, việc",
+      "use": "Dọc chỉ nối hai ngang, dừng ở ngang trên."
+    },
+    {
+      "h": "士",
+      "p": "shì",
+      "meaning": "sĩ",
+      "use": "Nét dọc nhô khỏi ngang trên. Ngang trên dài hơn ngang dưới."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chữ nào giống hai thanh ngang nối bằng một trụ ở giữa?",
+      "answers": [
+        "工"
+      ],
+      "why": "Dọc chỉ nối hai ngang, dừng ở ngang trên."
+    },
+    {
+      "scene": "Chữ nào có trục nhô lên và ngang trên dài hơn ngang đáy?",
+      "answers": [
+        "士"
+      ],
+      "why": "Nét dọc nhô khỏi ngang trên. Ngang trên dài hơn ngang dưới."
+    }
+  ]
+},
+{
+  "id": "shape-rice-come",
+  "kind": "shape",
+  "title": "Hai nét nhỏ nằm ở đâu?",
+  "words": [
+    {
+      "h": "米",
+      "p": "mǐ",
+      "meaning": "gạo",
+      "use": "Hai nét nhỏ ở trên ngang giữa, dưới ngang là hai chân xòe."
+    },
+    {
+      "h": "来",
+      "p": "lái",
+      "meaning": "đến",
+      "use": "Trên hai nét nhỏ còn một ngang, bên dưới vẫn có hai chân xòe."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ gạo có hai nét nhỏ trên đầu, không có ngang che phía trên.",
+      "answers": [
+        "米"
+      ],
+      "why": "Hai nét nhỏ ở trên ngang giữa, dưới ngang là hai chân xòe."
+    },
+    {
+      "scene": "Chữ nào có thêm ngang phía trên hai nét nhỏ?",
+      "answers": [
+        "来"
+      ],
+      "why": "Trên hai nét nhỏ còn một ngang, bên dưới vẫn có hai chân xòe."
+    }
+  ]
+},
+{
+  "id": "shape-nose-eye",
+  "kind": "shape",
+  "title": "Cùng có 日 ở trên",
+  "words": [
+    {
+      "h": "早",
+      "p": "zǎo",
+      "meaning": "sớm",
+      "use": "日 nằm trên 十, dưới khung là một nét dọc cắt ngang."
+    },
+    {
+      "h": "星",
+      "p": "xīng",
+      "meaning": "sao",
+      "use": "日 nằm trên 生, phần dưới có nét phẩy và nhiều ngang."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ có dấu thập ngay dưới 日.",
+      "answers": [
+        "早"
+      ],
+      "why": "日 nằm trên 十, dưới khung là một nét dọc cắt ngang."
+    },
+    {
+      "scene": "Chữ nào giấu chữ 生 ngay dưới 日?",
+      "answers": [
+        "星"
+      ],
+      "why": "日 nằm trên 生, phần dưới có nét phẩy và nhiều ngang."
+    }
+  ]
+},
+{
+  "id": "shape-direction",
+  "kind": "shape",
+  "title": "Ngang dài ở đỉnh hay đáy?",
+  "words": [
+    {
+      "h": "上",
+      "p": "shàng",
+      "meaning": "trên",
+      "use": "Ngang dài làm đáy, phần ngắn nằm phía trên."
+    },
+    {
+      "h": "下",
+      "p": "xià",
+      "meaning": "dưới",
+      "use": "Ngang dài nằm trên cùng, nét dọc và chấm nằm dưới."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ đứng trên một ngang dài ở đáy.",
+      "answers": [
+        "上"
+      ],
+      "why": "Ngang dài làm đáy, phần ngắn nằm phía trên."
+    },
+    {
+      "scene": "Chọn chữ có ngang dài ở trên cùng.",
+      "answers": [
+        "下"
+      ],
+      "why": "Ngang dài nằm trên cùng, nét dọc và chấm nằm dưới."
+    }
+  ]
+},
+{
+  "id": "shape-person-fire",
+  "kind": "shape",
+  "title": "Tìm hai nét nhỏ của lửa",
+  "words": [
+    {
+      "h": "人",
+      "p": "rén",
+      "meaning": "người",
+      "use": "Hai chân mở xuống, phía trên không có hai nét nhỏ hai bên."
+    },
+    {
+      "h": "火",
+      "p": "huǒ",
+      "meaning": "lửa",
+      "use": "Hai bên phần trên có thêm hai nét nhỏ như hai tia lửa."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ người với hai nét gặp nhau rồi mở xuống.",
+      "answers": [
+        "人"
+      ],
+      "why": "Hai chân mở xuống, phía trên không có hai nét nhỏ hai bên."
+    },
+    {
+      "scene": "Chữ nào có thêm hai nét nhỏ hai bên phía trên?",
+      "answers": [
+        "火"
+      ],
+      "why": "Hai bên phần trên có thêm hai nét nhỏ như hai tia lửa."
+    }
+  ]
+},
+{
+  "id": "shape-door-mouth",
+  "kind": "shape",
+  "title": "Nhìn sang bên trái 马",
+  "words": [
+    {
+      "h": "吗",
+      "p": "ma",
+      "meaning": "trợ từ hỏi",
+      "use": "Bên trái 马 là 口, một khung vuông trống."
+    },
+    {
+      "h": "妈",
+      "p": "mā",
+      "meaning": "mẹ",
+      "use": "Bên trái 马 là 女 với các nét giao nhau."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn trợ từ hỏi có ô vuông bên trái.",
+      "answers": [
+        "吗"
+      ],
+      "why": "Bên trái 马 là 口, một khung vuông trống."
+    },
+    {
+      "scene": "Chọn chữ mẹ có 女 bên trái.",
+      "answers": [
+        "妈"
+      ],
+      "why": "Bên trái 马 là 女 với các nét giao nhau."
     }
   ]
 }

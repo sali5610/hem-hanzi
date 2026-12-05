@@ -109,3 +109,5 @@ Base df3576c8ccffe0902e92f9d811dd9d065325ff74. Build PASS. All Chromium checks a
 - Bắt mạch: 8 nhóm mặt chữ, dùng chung trong tiệm, bài học và thẻ. Kiểm thử context-practice; QA thiết bị còn chờ.
 
 - Gắn 15 tranh cuối đã duyệt cho bài 8–15. Hoàn tất 27/27 thẻ thành phần và thẻ 们. PASS 28 thẻ hiện tại, 28 thẻ khôi phục và đối chiếu SHA 15 ảnh WebP.
+
+- Rà chữ đơn trong 15 bài. Nhóm 车／牛／午, thêm 日／月／白 và 14 nhóm phân biệt nét. 天 còn trong nhóm 大／天／太.
