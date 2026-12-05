@@ -158,7 +158,7 @@ function showMatchedDetail(card, pair = null, explicit = false) {
 }
 
 const gameSounds = new Map();
-const cueNames = ['tap','paper','select','place','navigate','drawer','hint','match','wrong','round','finish'];
+const cueNames = ['tap','paper','select','place','navigate','drawer','hint','wrong','round','finish'];
 const audioChannels = ['music','effects','speech'];
 function audioLevel(channel) {
  try {
@@ -258,7 +258,7 @@ document.addEventListener('visibilitychange', () => {
  if (document.hidden) {stopGameSounds();stopSpeech();}
 });
 preloadGameSounds();
-function soundEffect(ok){gameTone(ok?'match':'wrong')}
+function soundEffect(ok){if(ok)stopGameSounds();else return gameTone('wrong')}
 // Completion is tied to the finished board, not to a particular result button.
 // Wait for the learner's current pronunciation rather than interrupting it.
 let completionCue = null;
@@ -502,7 +502,7 @@ function matchingTiles(first,second){
  const radical=cardRadical(first.d);
  return !!radical && first.d.h!==second.d.h && radical===cardRadical(second.d);
 }
-function pick(i){if(locked||matched>=total()||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();return}selected.push(i);gameTone(mode===3?'select':variant==='memory'?'paper':'tap');render();document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent='Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
+function pick(i){if(locked||matched>=total()||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();return}selected.push(i);const completesSelection=selected.length>=(mode===3?wordTiles(activeWords[wordIndex]).length:2);if(!completesSelection)gameTone(mode===3?'select':variant==='memory'?'paper':'tap');render();document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent='Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
 const d=mode===3?activeWords[wordIndex]:tiles[ids[0]].d,pair=mode===2?ids.map(n=>tiles[n].d):null;const assisted=ids.some(n=>roundHinted.has(tiles[n].d.h));matched++;const learned=pair||[d];learned.forEach(item=>{record(item,true,assisted || isHiddenMemoryBoard());if(!roundHits.some(x=>cardId(x)===cardId(item)))roundHits.push(item)});lastMatch={d,pair};updateQuick(d,pair);animateMatch(ids);$('#status').textContent='Ghép đúng · '+matchRewardLabel(learned);updateHUD();queueTransition('match',()=>{if(epoch!==round)return;ids.forEach(n=>tiles[n].done=true);selected=[];locked=false;if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();else render()}else render();showMatchedDetail(d,pair);if(matched===total()){if($('#detail').open)pendingFinish=round;else finish()}},480);soundEffect(true);if(mixerLevels.speech>0)speakCards(pair||[d]);}
 function wordTiles(card){
  const parts=wordPrerequisites(card).map(d=>d.h);

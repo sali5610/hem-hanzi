@@ -22,7 +22,9 @@ Nút Xem kết quả vẫn thuộc button contract khi class primary bị gỡ �
 Nút bánh răng 44×44 ở vị trí điều khiển nhạc nền cũ (góc trên phải), dùng button contract. Mở dialog Cài đặt có nhóm Âm thanh; hai dòng Nhạc nền (nốt nhạc) và Âm trò chơi (loa), switch độc lập, lưu ngay. Không còn checkbox âm trò chơi trong toolbar. Các nhóm cài đặt tương lai thêm vào dialog này, không thêm nút nổi riêng. Giữ cơ chế phát âm thủ công và preference hiện có.
 
 ## Âm thanh tương tác
-Nhạc nền 48s nguyên tác tổng hợp, nốt thưa, âm mềm, không chuông sắc; cue giấy/gỗ/chạm/chọn/đặt/hint/đúng/sai riêng. Âm hoàn thành bàn ngắn, fanfare riêng chỉ khi hoàn thành batch/bài, không lặp khi mở kết quả hoặc restore. Không chen ngang phát âm; giữ hai preference và âm giọng đọc hiện có.
+Nhạc nền 48s nguyên tác tổng hợp, nốt thưa, âm mềm, không chuông sắc; cue giấy/gỗ/chạm/chọn/đặt/hint/sai riêng. Âm hoàn thành bàn ngắn, fanfare riêng chỉ khi hoàn thành batch/bài, không lặp khi mở kết quả hoặc restore. Không chen ngang phát âm; giữ hai preference và âm giọng đọc hiện có.
 
 ## Bộ trộn âm lượng
 Trong dialog Cài đặt hiện có, giữ hai switch và bổ sung ba thanh trượt 0–100% độc lập cho Nhạc nền, Âm trò chơi, Phát âm. Lưu riêng theo tài khoản trên thiết bị, mặc định 100% để giữ mức âm cũ. 0% tắt kênh; switch âm trò chơi không tắt giọng đọc. Âm lượng phát âm áp dụng cả bản ghi và TTS (TTS đã bắt đầu sẽ nhận mức mới ở lượt kế, trừ tắt âm). Hiệu ứng ngắn tải và giải mã trước; bỏ cue chưa sẵn sàng thay vì phát trễ. Không đổi gameplay hoặc dữ liệu học.
+
+Khi ghép đúng, không phát cue đúng hoặc cue chạm của tile cuối; dừng hiệu ứng tương tác còn đang phát và chỉ giữ phát âm theo cài đặt. Áp dụng chung các game học/ôn. Giữ cue sai và hoàn thành lượt/bài.

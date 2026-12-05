@@ -22,11 +22,14 @@ const context = {
 vm.createContext(context);
 vm.runInContext(source.slice(0, source.indexOf('const $=')), context);
 assert.equal(context.window.navigator.audioSession.type, 'playback');
-vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf('function soundEffect')), context);
+vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf('// Completion is tied')), context);
 (async () => {
- assert.equal(vm.runInContext('gameSounds.size',context),11);
- await context.gameTone('match');
- assert.match(played.at(-1), /warm-match\.wav\?v=1$/);
+ assert.equal(vm.runInContext('gameSounds.size',context),10);
+ assert.equal(vm.runInContext("gameSounds.has('match')",context),false);
+ await context.gameTone('match');assert.equal(played.length,0);
+ await context.soundEffect(true);assert.equal(played.length,0);
+ await context.gameTone('paper');
+ assert.match(played.at(-1), /warm-paper\.wav\?v=1$/);
  context.activeSpeech = {};
  await context.gameTone('tap');
  assert.equal(played.length, 1);
@@ -69,16 +72,23 @@ vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf(
  }
  const ctx={Audio,window:{AudioContext:Context},document:{hidden:false,addEventListener(){}},progress:{sound:true},activeSpeech:null,stopSpeech(){},fetch:()=>new Promise(resolve=>resolvers.push(resolve))};
  vm.createContext(ctx);
- vm.runInContext(source.slice(source.indexOf('const gameSounds'),source.indexOf('function soundEffect')),ctx);
- assert.equal(resolvers.length,11);
+ vm.runInContext(source.slice(source.indexOf('const gameSounds'),source.indexOf('// Completion is tied')),ctx);
+ assert.equal(resolvers.length,10);
  assert.equal(await ctx.gameTone('tap'),false);
  for(const resolve of resolvers)resolve({ok:true,arrayBuffer:()=>Promise.resolve('decoded')});
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(fired.length,0,'cold cue must not fire after loading');
  assert.equal(await ctx.gameTone('tap'),true);
  assert.equal(fired.length,1);
+ await ctx.soundEffect(true);assert.equal(fired.length,1);
+ assert.equal(vm.runInContext('currentCue',ctx),null,'correct answer stops preceding interaction cue');
+ await ctx.soundEffect(false);assert.equal(fired.length,2,'wrong answer retains cue');
  vm.runInContext("setAudioLevel('effects',.25)",ctx);
  assert.equal(vm.runInContext('effectGain.gain.value',ctx),.25);
  vm.runInContext("audioContext.state='suspended'",ctx);
  console.log('WebAudio preload, stale cue suppression and live gain PASS');
 })().catch(error=>{console.error(error);process.exitCode=1});
+
+// All tile modes use the same last-selection silence, including word assembly.
+assert.match(source,/if\(!completesSelection\)gameTone\(/);
+assert.equal((source.match(/soundEffect\(true\);if\(mixerLevels\.speech>0\)speakCards\(/g)||[]).length,2,'both matching and character assembly use silent success followed by pronunciation');

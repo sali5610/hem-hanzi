@@ -58,3 +58,6 @@ Base b07f81fcbc10d9e0b8ac4736511e24029d839c72. Thay soundtrack và 11 cue bằng
 
 ## Batch audio latency + mixer
 Base 4d9b7190ab982bfe232a7ad35ccedb4325678d74. Tải/giải mã 11 cue trước, phát AudioBuffer trực tiếp, bỏ cue lạnh/khóa; fallback media preload, tải trước tiếng mèo. Ba mức âm lượng riêng theo thiết bị/tài khoản; Web Audio gain cho media cùng origin và hiệu ứng, TTS volume; giữ switch cũ, tách giọng đọc khỏi âm trò chơi. Thêm regression cold cue, mixer, dialog. Chưa xác minh CI và độ trễ/âm lượng thực tế trên iPhone/PWA; không merge/deploy.
+
+## Batch silent correct match
+Base 995f8d693ae1903ba919be0f5cc5b24a0e23a6cf. CI #37 của mixer PASS. Bỏ cue match khỏi preload/play; tile cuối không phát cue chọn, dừng cue trước khi đọc khi đúng. Áp dụng matching mọi mode và checkAssembly; giữ cue sai, âm hoàn thành, cài đặt âm lượng và gameplay. Regression kiểm tra cue đúng không phát, cue trước dừng, cue sai còn hoạt động, hai đường success dùng chung quy tắc. CI mới chưa xác minh; chưa QA iPhone/PWA. Chỉ development.
