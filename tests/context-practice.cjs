@@ -15,7 +15,7 @@ for (const group of app.run('usageGroups')) {
   app.run('renderUsagePage("#review/usage")');
   assert(app.elements.get('#usagepage').innerHTML.includes('#review/usage/' + group.id), group.id);
   for (const word of group.words) {
-    assert(app.run('renderLesson(hskCards.find(c => c.h === '+JSON.stringify(word.h)+')).includes('+JSON.stringify('data-open-usage="'+group.id+'"')+')'), word.h);
+    assert(app.run('renderLesson(hskCards.find(c => c.h === '+JSON.stringify(word.h)+') || lessonRadicalCards.get('+JSON.stringify(word.h)+')).includes('+JSON.stringify('data-open-usage="'+group.id+'"')+')'), word.h);
   }
 }
 assert(!app.run('renderLesson(hskCards.find(d=>d.h==="妈妈")).includes("Dễ nhầm với")'));
@@ -35,3 +35,5 @@ for (const group of shapes) {
 }
 
 assert(shapes.some(g => ['日','月'].every(h => g.words.some(w => w.h === h))));
+
+assert(shapes.some(g => ['土','士','生'].every(h => g.words.some(w => w.h === h))));
