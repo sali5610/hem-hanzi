@@ -302,7 +302,27 @@ function lessonGroupChoices(session,activity){
  const index=session.activities.findIndex(a=>a.key===activity.key);
  if(index<0)return '';
  const paired=recognition(activity.key);
- return groupsForSession(session)[activity.key].map((cards,number)=>{
+ const groups=groupsForSession(session);
+ if(groups.batchNumbers){
+  const batches=groups.batchNumbers[activity.key];
+  return [...new Set(batches)].map(batch=>{
+   const rounds=batches.flatMap((n,i)=>n===batch?[i]:[]);
+   const pages=rounds.flatMap(i=>paired?[2*i,2*i+1]:[i]);
+   const page=pages.find(p=>!session.boards[index+':'+p]?.complete)??pages.at(-1);
+   const done=pages.every(p=>session.boards[index+':'+p]?.complete);
+   const ready=groupAvailable(session,activity.key,page);
+   const cards=rounds.flatMap(i=>groups[activity.key][i]);
+   const remaining=rounds.reduce((sum,i)=>{
+    const last=paired?2*i+1:i;
+    const snap=session.boards[index+':'+last];
+    return sum+(snap?.complete?0:Math.max(0,groups[activity.key][i].length-(snap?.matched||0)));
+   },0);
+   const started=pages.some(p=>session.boards[index+':'+p]?.complete||session.boards[index+':'+p]?.matched>0);
+   const status=done?'Đã học':!ready?'Chưa mở':started?'Còn '+remaining+' mục':cards.length+' mục';
+   return `<button class="activity-row group-choice" data-activity="${activity.key}" ${ready?'':'disabled'} data-page="${page}"><span><b>Nhóm ${batch}</b><small>${cards.map(d=>d.h).join(' · ')}</small></span><span class="activity-meta">${status}</span></button>`;
+  }).join('');
+ }
+ return groups[activity.key].map((cards,number)=>{
   const first=paired?2*number:number;
   const page=paired&&session.boards[index+':'+first]?.complete?first+1:first;
   const done=!!session.boards[index+':'+page]?.complete;
@@ -310,7 +330,7 @@ function lessonGroupChoices(session,activity){
   const remaining=cards.length-(session.boards[index+':'+page]?.matched||0);
   const started=paired&&page>first||remaining<cards.length;
   const status=done?'Đã học':!ready?'Chưa mở':started?'Còn '+remaining+' mục':cards.length+' mục';
-  return `<button class="activity-row group-choice" data-activity="${activity.key}" ${ready?'':'disabled'} data-page="${page}"><span><b>Nhóm ${number+1}</b><small>${cards.map(d=>d.h).join(' · ')}</small></span><span class="activity-meta">${status}</span></button>`;
+  return `<button class="activity-row group-choice" data-activity="${activity.key}" ${ready?'':'disabled'} data-page="${page}"><span><b>Nhóm ${groups.batchNumbers?.[activity.key]?.[number]??number+1}</b><small>${cards.map(d=>d.h).join(' · ')}</small></span><span class="activity-meta">${status}</span></button>`;
  }).join('');
 }
 function groupPicker(session,activity){
@@ -369,6 +389,7 @@ function startDueTurn(){
   const reviewIds=nextDueCards().map(cardId);
   if(!reviewIds.length){renderReview();return}
   session=makeSession({type:'review',dueBatch:true,started:true,ids:[],reviewIds,origin:'#review'});
+  setPackedStart(session);
   session.id='due-turn-'+Date.now();
   navigationData.sessions[session.id]=session;
  }
@@ -445,13 +466,14 @@ function makeSession(ctx,only='all'){
  if(mixBatch)ctx={...ctx,mixBatch:true,origin:mixReviewLink(ctx.ids)};
  if(ctx.dueBatch)ctx.followupsPlanned=true;
  if(!activities.length)return null;
- return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
+ return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,groupPlanVersion:1,orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
 }
 function startLesson(n,key=null,page=null){
  if(!unlockedLesson(n))return;
  const id='lesson-'+n, saved=getSession(id);
  const session=saved&&(!saved.finished||key)?saved:makeSession(lessonContext(n));
  if(!session)return;
+ if(session!==saved&&!key)setPackedStart(session);
  if(key){
   const index=session.activities.findIndex(a=>a.key===key);
   if(index<0)return;
@@ -481,7 +503,9 @@ function startContext(ctx,only='all'){
   const ids=[...new Set(ctx.ids.filter(studiedLesson))].sort((a,b)=>a-b);
   const saved=getSession(mixReviewId(ids));
   if(saved&&!saved.finished){
-   saved.page=mixResumePage(saved);
+   if(saved.groupPlanVersion===1&&!saved.legacyGroupLayout){
+    if(saved.boards[saved.index+':'+saved.page]?.complete)setPackedStart(saved);
+   }else saved.page=mixResumePage(saved);
    go(sessionLink(saved));
    return;
   }
@@ -494,7 +518,7 @@ function startContext(ctx,only='all'){
  const savedId=ctx.type==='review'&&!ctx.selection?(ctx.drawer==='mistakes'?'review-mistakes':'review-practice'):null;
  const saved=savedId&&getSession(savedId);
  if(saved&&!saved.finished){go(sessionLink(saved));return}
- const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
+ const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;if(s===fresh)setPackedStart(s);navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
 // Freeze pools within a session so a successful answer cannot remove the next review card.
 lessonPool=function(kind){return playSession?.activities.find(a=>a.key===kind)?.pool||[]};
 function recognition(key) { return key === 'radicals' || key === 'characters'; }
@@ -686,8 +710,166 @@ for(const session of Object.values(navigationData.sessions)){
  session.semanticBoards=true;
 }
 const curriculumGroups=new WeakMap();
+// Pack a lesson from target words backwards, then study it from components forwards.
+// A batch ID is shared across all activities; page indices stay compact for checkpoints.
+function packedCurriculumGroups(session){
+ const keys=['radicals','assembly','characters','words'], limit=12;
+ const pools=Object.fromEntries(keys.map(k=>[k,session.activities.find(a=>a.key===k)?.pool||[]]));
+ const nodes=[], byKind=Object.fromEntries(keys.map(k=>[k,new Map()]));
+ for(const key of keys)for(const card of pools[key]){
+  const node={key,card,id:cardId(card),deps:[]};
+  nodes.push(node);
+  if(!byKind[key].has(card.h))byKind[key].set(card.h,[]);
+  byKind[key].get(card.h).push(node);
+ }
+ function choose(key,h,context){
+  const candidates=byKind[key].get(h)||[];
+  return candidates.find(n=>n.card.exampleWord===context.h&&n.card.lesson===context.lesson)||
+   candidates.find(n=>n.card.lesson===context.lesson)||
+   candidates.find(n=>n.id===cardId(context))||candidates[0];
+ }
+ const needed=new Map();
+ for(const node of nodes){
+  const {key,card}=node;
+  if(key==='characters'||key==='assembly'){
+   if(!needed.has(card.h))needed.set(card.h,characterPath([card]).pieces.map(p=>p.h));
+   node.deps.push(...needed.get(card.h).map(h=>choose('radicals',h,card)).filter(Boolean));
+   if(key==='characters')node.deps.push(...(byKind.assembly.get(card.h)||[]));
+  }else if(key==='words'){
+   node.deps.push(...[...new Set([...card.h])].map(h=>choose('characters',h,card)).filter(Boolean));
+   node.deps.push(...wordPrerequisites(card).map(part=>choose('words',part.h,card)).filter(Boolean));
+  }
+  node.deps=[...new Set(node.deps)].filter(n=>n!==node);
+ }
+ const groups=Object.fromEntries(keys.map(k=>[k,[]]));
+ groups.batchNumbers=Object.fromEntries(keys.map(k=>[k,[]]));
+ groups.nodes=Object.fromEntries(keys.map(k=>[k,[]]));
+ groups.needed=needed;
+ const assigned=new Set(), locations=new Map();
+ function closure(node,local){
+  const result=[],visiting=new Set(),seen=new Set();
+  function walk(n){
+   if(assigned.has(n)||local.has(n)||seen.has(n))return;
+   if(visiting.has(n))throw Error('Cyclic curriculum dependency: '+n.card.h);
+   visiting.add(n);n.deps.forEach(walk);visiting.delete(n);seen.add(n);result.push(n);
+  }
+  walk(node);return result;
+ }
+ function fits(batch,addition){
+  for(const n of addition){
+   const peers=batch[n.key].concat(addition.filter(m=>m!==n&&m.key===n.key));
+   if(peers.length>=limit)return false;
+   // Visual conflicts are resolved as short recognition rounds inside the same batch.
+  }
+  return true;
+ }
+ let batchNumber=0;
+ while(assigned.size<nodes.length){
+  batchNumber++;
+  const batch=Object.fromEntries(keys.map(k=>[k,[]])),local=new Set();
+  function add(list){for(const n of list){if(!local.has(n)){batch[n.key].push(n);local.add(n);}}}
+  function remaining(key){return nodes.filter(n=>n.key===key&&!assigned.has(n)&&!local.has(n))}
+  // Prefer two-character targets, then longer targets. Shared dependencies cost no extra cards.
+  while(true){
+   const candidates=remaining('words').map(n=>({n,add:closure(n,local)})).filter(c=>fits(batch,c.add));
+   if(!candidates.length)break;
+   candidates.sort((a,b)=>a.n.card.h.length-b.n.card.h.length||
+    b.add.filter(n=>n.key==='words').length-a.add.filter(n=>n.key==='words').length||
+    a.add.length-b.add.length);
+   add(candidates[0].add);
+  }
+  // Fill spare capacity with genuinely independent cards, not parts reserved for a later word.
+  const reserved=new Set(remaining('words').flatMap(n=>closure(n,local)));
+  for(const key of ['characters','assembly','radicals'])for(const n of remaining(key)){
+   if(reserved.has(n))continue;
+   const addition=closure(n,local);
+   if(addition.every(m=>!reserved.has(m))&&fits(batch,addition))add(addition);
+  }
+  // A large/conflicting closure can require earlier prerequisite batches. Always make progress.
+  if(!local.size){
+   for(const key of keys)for(const n of remaining(key)){
+    const addition=closure(n,local);
+    if(fits(batch,addition))add(addition);
+   }
+  }
+  if(!local.size)throw Error('Unpackable curriculum dependency');
+  for(const key of keys){
+   if(!batch[key].length)continue;
+   if(key==='words')batch[key].sort((a,b)=>a.card.h.length-b.card.h.length);
+
+   // Keep the group together even if two cards cannot share the same matching board.
+   const rounds=[];
+   for(const n of batch[key]){
+    let board=recognition(key)?rounds.find(b=>b.every(m=>!visualConflict(m.card,n.card))):rounds[0];
+    if(!board){board=[];rounds.push(board)}
+    board.push(n);
+   }
+   for(const round of rounds){
+    const page=groups[key].length;
+    groups[key].push(round.map(n=>n.card));
+    groups.nodes[key].push(round);
+    groups.batchNumbers[key].push(batchNumber);
+    for(const n of round)locations.set(n,{key,page,batch:batchNumber});
+   }
+  }
+  local.forEach(n=>assigned.add(n));
+ }
+ groups.locations=locations;
+ return groups;
+}
+function packedPositions(session){
+ const groups=groupsForSession(session),positions=[];
+ for(const [index,a] of session.activities.entries()){
+  for(const [group,batch] of groups.batchNumbers[a.key].entries()){
+   const page=recognition(a.key)?2*group:group;
+   positions.push({index,page,batch});
+   if(recognition(a.key))positions.push({index,page:page+1,batch});
+  }
+ }
+ return positions.sort((a,b)=>a.batch-b.batch||a.index-b.index||a.page-b.page);
+}
+function packedNextPosition(session,skipCurrent=false){
+ return packedPositions(session).find(({index,page})=>
+  !(skipCurrent&&index===session.index&&page===session.page)&&
+  !session.boards[index+':'+page]?.complete&&groupAvailable(session,session.activities[index].key,page))||null;
+}
+function setPackedStart(session){
+ if(session?.groupedCurriculum&&session.groupPlanVersion===1){
+  const next=packedNextPosition(session);
+  if(next){session.index=next.index;session.page=next.page}
+ }
+}
+function packedGroupAvailable(session,key,page,groups){
+ const index=session.activities.findIndex(a=>a.key===key);
+ const group=recognition(key)?Math.floor(page/2):page;
+ const board=groups.nodes[key]?.[group];
+ if(!board||index<0)return false;
+ const passed=(i,p)=>!!(session.boards[i+':'+p]?.complete||session.replayedGroups?.[i+':'+p]);
+ const learned=location=>{
+  const i=session.activities.findIndex(a=>a.key===location.key);
+  return recognition(location.key)?passed(i,2*location.page)&&passed(i,2*location.page+1):passed(i,location.page);
+ };
+ if(recognition(key)&&page%2&&!passed(index,page-1))return false;
+ const batch=groups.batchNumbers[key][group];
+ // Complete the preceding activities of this batch before advancing to the next game.
+ for(let i=0;i<index;i++){
+  const kind=session.activities[i].key;
+  if(groups.batchNumbers[kind].some((number,previous)=>number===batch&&!learned({key:kind,page:previous})))return false;
+ }
+ return board.every((node,n)=>node.deps.every(dep=>{
+  const location=groups.locations.get(dep);
+  return location&&(location.key===key&&location.page===group&&key==='words'
+   ?board.indexOf(dep)<n:learned(location));
+ }));
+}
+
 function groupsForSession(session){
  if(curriculumGroups.has(session))return curriculumGroups.get(session);
+ if(session.groupPlanVersion===1&&!session.legacyGroupLayout){
+  const packed=packedCurriculumGroups(session);
+  curriculumGroups.set(session,packed);
+  return packed;
+ }
  const groups={};
  const pool=key=>session.activities.find(a=>a.key===key)?.pool||[];
  const radicals=pool('radicals'), tasks=pool('assembly');
@@ -728,6 +910,7 @@ function groupsForSession(session){
 function groupAvailable(session,key,page){
  const passed=position=>session.boards[position]?.complete||session.replayedGroups?.[position];
  if(!session.groupedCurriculum)return true;
+ if(session.groupPlanVersion===1&&!session.legacyGroupLayout)return packedGroupAvailable(session,key,page,groupsForSession(session));
  if(key==='radicals')return page%2===0||!!passed(session.activities.findIndex(a=>a.key===key)+':'+(page-1));
  const groups=groupsForSession(session);
  const board=groups[key]?.[recognition(key)?Math.floor(page/2):page];
@@ -747,6 +930,10 @@ for(const session of Object.values(navigationData.sessions)){
  if(session.groupedCurriculum===undefined&&!session.activities.some(a=>a.plan)){
   session.legacyGroupLayout=true;
   session.groupedCurriculum=true;
+ }
+ // Page-number snapshots cannot be reassigned to different cards. Keep started legacy sessions intact.
+ if(session.groupedCurriculum&&!session.legacyGroupLayout&&!session.groupPlanVersion&&!Object.keys(session.boards).length){
+  session.groupPlanVersion=1;setPackedStart(session);
  }
 }
 function activityBoards(activity,session=playSession) {
@@ -854,6 +1041,7 @@ function nextPageInActivity(){
 }
 function nextPosition(){
  if(playSession.groupedCurriculum){
+  if(playSession.groupPlanVersion===1&&!playSession.legacyGroupLayout)return packedNextPosition(playSession,true);
   const {index,page}=playSession;
   if(recognition(activeActivity().key)&&page%2===0&&!playSession.boards[index+':'+(page+1)]?.complete)
    return {index,page:page+1};
@@ -907,7 +1095,7 @@ finish=function(){if(!playSession)return;locked=true;baseFinish();renderRoundRew
   const retry=balancedReviewBoards(a.missed.map(i=>a.pool[i]),playSession.balancedRounds?16:12,'image');
   a.plan.push(...retry.map(p=>({...p,retry:true,indices:p.indices.map(i=>a.missed[i])})));
  }
- if(nextPageInActivity()===null&&!playSession.completed.includes(activeActivity().key))playSession.completed.push(activeActivity().key);const next=nextPosition();if(!next){
+ if((playSession.groupedCurriculum?Array.from({length:activityPages(a)},(_,p)=>playSession.boards[playSession.index+':'+p]?.complete).every(Boolean):nextPageInActivity()===null)&&!playSession.completed.includes(activeActivity().key))playSession.completed.push(activeActivity().key);const next=nextPosition();if(!next){
  playSession.finished=!playSession.context.dueBatch||playSession.activities.every(activity=>playSession.completed.includes(activity.key));
  if(playSession.context.type==='challenge'){
   navigationData.streetStamps||={};
