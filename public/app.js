@@ -462,7 +462,7 @@ function art(card, cls = '', study = false) {
  }
  const example=lessonExampleWord(d);
  const meaning=quiz?quizMeaning(d):example && cardImage(example)===asset ? example.m : d.m;
- return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=card-media-2" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
+ return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
 }
 function artClue(card,quiz=false){
  return `<span class="radical-clue">${escapeText(quiz?quizMeaning(card):currentCardContext(card).m)}</span>`;

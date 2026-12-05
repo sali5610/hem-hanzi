@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Cắt bỏ phần tranh ô kế bên trong 3 minh họa 起, 对, 东; giữ nguyên pixel tranh chính, cập nhật cache và regression dùng chung thẻ/game.
+
 - Phát bản ghi sau khi giải mã xong, để lượt phát tự động của thẻ ghép đúng dùng một nguồn âm duy nhất.
 
 - Giữ phát âm đang đọc khi thẻ vừa ghép đúng nhận lại yêu cầu phát cùng âm.
