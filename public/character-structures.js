@@ -1861,7 +1861,7 @@ function assemblyResultHTML(task,card){
  const parts=task.parts.map((glyph,i)=>{
   const selected=review?.parts.find(part=>part.glyph===glyph);
   const node=selected||{glyph,...(review?{kind:'component'}:{})};
-  return '<div class="assembly-solved-slot"><small>'+structureText(labels[i]||'Vị trí '+(i+1))+'</small>'+characterComponentHTML(node,task.h)+'</div>';
+  return '<div class="assembly-solved-slot" data-solved-slot="'+i+'"><small>'+structureText(labels[i]||'Vị trí '+(i+1))+'</small>'+characterComponentHTML(node,task.h)+'</div>';
  });
  const note=reviewedMeaningNote(task.h,review,card)?'<p class="structure-note">'+structureText(reviewedMeaningNote(task.h,review,card))+'</p>':structureExplanationHTML(task.h,task.parts);
  return '<section class="assembly-result" aria-label="Cấu tạo chữ đã ráp đúng"><header aria-live="polite"><span>Ráp đúng</span><strong lang="zh-CN">'+structureText(task.h)+'</strong>'+(type?'<span class="liushu-badge '+liushuKinds[type]+'">'+structureText(type)+'</span>':'<small>Lục thư · [Chưa xác minh]</small>')+'</header><div class="assembly-target solved '+task.layout+'">'+assemblySlotLayout(task,parts)+'</div>'+note+'<button type="button" id="nextassembly" class="primary">Mở thẻ</button></section>';

@@ -211,6 +211,27 @@ def check_drawer_back(browser, width, height, touch):
     assert page.evaluate('location.hash') == '#review'
     page.close()
 
+def check_assembly_reveal(browser, width, height, touch):
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
+    page.set_content('<body class="screen-play"><main id="playpage" class="game-layout"><section class="arena"><div class="table-surface"><span class="table-mark">漢</span><div id="board" class="board assembly-board"><div class="assembly-target horizontal"><button class="assembly-slot filled"><b>亻</b></button><button class="assembly-slot filled"><b>门</b></button></div></div><div id="round-actions" hidden></div></div></section></main></body>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    table = page.locator('.table-surface')
+    assert table.evaluate('(e)=>getComputedStyle(e).borderTopWidth') != '0px'
+    part = lambda glyph, role, kind: f'<div class="assembly-solved-slot"><small>Vị trí</small><div class="structure-part {kind}"><span class="part-role">{role}</span><div class="part-identity"><b>{glyph}</b><span class="part-pinyin">mén</span></div><p>Nghĩa thành phần.</p><button class="component-listen">Nghe · mén</button></div></div>'
+    for review in (False,True):
+        page.locator('body').evaluate('(e,v)=>e.classList.toggle("review-theme",v)',review)
+        for layout, content in [('horizontal',part('亻','Gợi nghĩa','meaning')+part('门','Gợi âm','sound')),('vertical',part('宀','Gợi nghĩa','meaning')+part('豕','Gợi âm','sound')),('structured','<div class="piece-group stack">'+part('木','Gợi nghĩa','meaning')+'<div class="piece-group row">'+part('木','Gợi nghĩa','meaning')+part('木','Gợi nghĩa','meaning')+'</div></div>')]:
+            page.locator('#board').evaluate('(e,v)=>e.innerHTML=v', '<section class="assembly-result"><header><span>Ráp đúng</span><strong>们</strong></header><div class="assembly-target solved '+layout+'">'+content+'</div><p class="structure-note">Giải thích cấu tạo chữ.</p><button id="nextassembly" class="primary">Mở thẻ</button></section>')
+            assert table.evaluate('(e)=>getComputedStyle(e).borderTopWidth') == '0px'
+            assert page.locator('.assembly-result').evaluate('(e)=>getComputedStyle(e).borderTopWidth') == '0px'
+            assert page.locator('#board').evaluate('(e)=>getComputedStyle(e).paddingLeft') == '0px'
+            assert page.locator('.assembly-result').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+            assert page.locator('#nextassembly').bounding_box()['height'] >= 44
+    page.locator('#board').evaluate('(e)=>e.innerHTML="<div class=assembly-target></div>"')
+    assert table.evaluate('(e)=>getComputedStyle(e).borderTopWidth') != '0px'
+    page.close()
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
@@ -220,6 +241,7 @@ with sync_playwright() as pw:
             check_settings(browser,*size)
             check_result_spacing(browser,*size)
             check_drawer_back(browser,*size)
+            check_assembly_reveal(browser,*size)
         browser.close()
 
 assert not all_failures, f'{len(all_failures)} computed-style failures across browser/viewport matrix'

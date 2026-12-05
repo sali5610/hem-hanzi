@@ -773,14 +773,35 @@ function assemblyCorrection(task,selected){
  const labels=task.slotLabels||(task.layout==='vertical'?['trên','dưới']:['trái','phải']);
  return `Đủ mảnh rồi. Xem lại vị trí ${(labels[wrong]||String(wrong+1)).toLowerCase()}.`;
 }
+// FLIP the actual glyphs from their last placed positions into the solved layout.
+function animateAssemblyReveal(board, positions){
+ if(!positions.length)return;
+ const glyphs=board.querySelectorAll('.assembly-solved-slot .part-identity b');
+ glyphs.forEach((glyph,i)=>{
+  const before=positions[i],after=glyph.getBoundingClientRect();
+  if(!before||!after.width||!after.height||typeof glyph.animate!=='function')return;
+  const x=before.left+before.width/2-after.left-after.width/2;
+  const y=before.top+before.height/2-after.top-after.height/2;
+  const scale=Math.max(.5,Math.min(2,before.height/after.height));
+  glyph.animate([{transform:'translate('+x+'px,'+y+'px) scale('+scale+')'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.75,.25,1)'});
+ });
+ board.querySelectorAll('.assembly-result > header, .assembly-solved-slot small, .assembly-solved-slot .part-role, .assembly-solved-slot .part-pinyin, .assembly-solved-slot p, .assembly-solved-slot .component-listen, .assembly-result > .structure-note, #nextassembly').forEach(el=>{
+  el.animate?.([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:220,delay:90,easing:'ease-out',fill:'backwards'});
+ });
+}
 function renderAssembly(){
  updateHUD();$('#board').classList.remove('word-board','image-board');$('#board').classList.add('assembly-board');
  if(!assemblyWords.length)return;
  const task=assemblyWords[assemblyIndex],d=assemblyCard(task);prepareRecording(d);$('#prompt').innerHTML=`<div class="assembly-prompt"><small>RÁP CHỮ ${assemblyIndex+1} / ${assemblyWords.length}</small><strong>${d.m}</strong><span>${d.p}</span></div>`;
  if(assemblyRevealed){
-  $('#board').innerHTML=assemblyResultHTML(task,d);
-  bindComponentSounds($('#board'));
+  const board=$('#board');
+  // A restored answer has no source positions and must not replay the reveal.
+  const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches!==true;
+  const positions=motion&&!hydrating?[...board.querySelectorAll('.assembly-slot.filled b')].map(el=>el.getBoundingClientRect()):[];
+  board.innerHTML=assemblyResultHTML(task,d);
+  bindComponentSounds(board);
   $('#nextassembly').onclick=continueAssembly;
+  if(positions.length===task.parts.length)animateAssemblyReveal(board,positions);
   return;
  }
  const labels=task.slotLabels||(task.layout==='vertical'?['Trên','Dưới']:['Trái','Phải']);

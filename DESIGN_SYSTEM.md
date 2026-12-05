@@ -33,3 +33,6 @@ Màn hoàn thành hoạt động: khoảng cách 16px giữa cụm tab chế đ�
 
 ## Điều hướng Tiệm thuốc bắc
 Bốn ngăn Ôn đến hẹn, Chữ hay nhầm, Tự bốc thuốc, Bắt mạch dùng từ là bốn page riêng. Dùng cùng nút phụ `.herb-back` (mũi tên trái, nhãn Tiệm thuốc bắc, cao tối thiểu 44px) ở đầu trang; nội dung dùng khung giấy chung. Không bung inline dưới tủ, không tự bắt đầu game khi mở ngăn. Ngăn rỗng vẫn mở được, CTA bắt đầu bị khóa. Thoát bàn chơi về đúng ngăn; Bắt mạch mở từ bài học vẫn về bài học. Giữ link cũ `#review?mix=...` tương thích.
+
+## Phản hồi ráp chữ
+Sau khi kiểm tra đúng, giải thích cấu tạo mở ngay trên cùng arena; bỏ viền/nền bàn tối và khung card kết quả lồng trong nhau, giữ màu vai trò trên mảnh thành phần. Giữ cây vị trí của chữ (ngang, dọc, lồng nhau); glyph chuyển từ vị trí ô vừa đặt sang glyph giải thích bằng FLIP 320ms, phần thông tin hiện sau. Không replay khi restore, tôn trọng reduced motion. Không đổi nội dung, nút Mở thẻ hoặc cách tính kết quả.

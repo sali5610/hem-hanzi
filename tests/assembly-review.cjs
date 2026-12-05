@@ -77,6 +77,10 @@ for(const finalOnly of [false,true]){
  assert(!html.includes('data-component-sound="豕"'));
  const repeated=run("assemblyResultHTML({h:'林',parts:['木','木'],layout:'horizontal'},cardFor('林'))");
  assert.equal((repeated.match(/class="assembly-solved-slot"/g)||[]).length,2);
+  assert(repeated.includes('data-solved-slot="0"')&&repeated.includes('data-solved-slot="1"'));
+  const complex=run("assemblyResultHTML({h:'森',parts:['木','木','木'],layout:'structured',slotTree:{layout:'⿱',children:[{}, {layout:'⿰',children:[{},{}]}]},slotLabels:['Trên','Dưới trái','Dưới phải']},cardFor('森'))");
+  assert.equal((complex.match(/data-solved-slot=/g)||[]).length,3);
+  assert(complex.includes('piece-group stack')&&complex.includes('piece-group row'));
 }
 console.log('Solved assembly frames show roles/meanings, survive reload and advance only on click.');
 

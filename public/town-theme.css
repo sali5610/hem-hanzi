@@ -384,3 +384,13 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
  #lessonpage .lesson-section + .lesson-section { margin-top:36px; }
  #lessonpage .lesson-activities .activity-group { padding:14px 18px; }
 }
+
+/* A solved character unfolds on the same arena surface; no table/card/card nesting. */
+#playpage .table-surface:has(#board .assembly-result):not(:has(#round-actions:not([hidden]))) {
+ background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;min-height:0;
+}
+#playpage .table-surface:has(#board .assembly-result):not(:has(#round-actions:not([hidden])))::before,
+#playpage .table-surface:has(#board .assembly-result):not(:has(#round-actions:not([hidden])))::after,
+#playpage .table-surface:has(#board .assembly-result):not(:has(#round-actions:not([hidden]))) > .table-mark { display:none; }
+#playpage #board.assembly-board:has(.assembly-result) { padding:0!important;gap:0!important;min-width:0; }
+#playpage .assembly-result #nextassembly { width:100%;margin:20px 0 0; }
