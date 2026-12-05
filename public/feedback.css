@@ -19,12 +19,60 @@
   }
   @keyframes piece-land { from { scale: .94; } }
 }
-/* A small painted speaker floats clear of the game toolbar. */
-.lane-control {position:fixed;top:calc(env(safe-area-inset-top,0px) + 5px);right:calc(env(safe-area-inset-right,0px) + 7px);z-index:20;display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
-.lane-control svg {width:30px;height:30px;padding:3px;box-sizing:border-box;border-radius:50%;background:#fff2d9;box-shadow:0 1px 3px #523a2240}
-.lane-control input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.lane-control input:focus-visible + svg {outline:2px solid #85562e;outline-offset:2px}
-.lane-control input:not(:checked) + svg .sound-wave,.lane-control input:checked + svg .sound-off {display:none}
-.lane-tip {position:absolute;top:100%;right:4px;white-space:nowrap;background:#493425;color:#fff5df;padding:5px 10px;border-radius:6px;font:13px/1.4 system-ui;pointer-events:none;opacity:0}
-.lane-control.show-tip .lane-tip {opacity:1}
-
+/* Global settings occupy the former soundtrack control position. */
+#open-settings {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 5px);
+  right: calc(env(safe-area-inset-right, 0px) + 7px);
+  z-index: 20;
+}
+#open-settings svg { flex: none; }
+#settings-dialog {
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  margin: auto;
+  overflow: auto;
+  padding: 20px;
+  background: var(--sheet);
+  border: 3px double var(--rim);
+  color: var(--ink);
+  border-radius: 16px 6px 16px 6px;
+}
+#settings-dialog h2 { margin: 0 0 18px; font-size: 24px; }
+.settings-group { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+.settings-group legend { padding: 0; margin-bottom: 6px; color: var(--soft); font-size: 13px; font-weight: 650; }
+.settings-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 46px; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; cursor: pointer; }
+.settings-row + .settings-row { border-top: 1px solid var(--rim); }
+.settings-row svg { color: var(--soft); }
+.settings-row input[role="switch"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  width: 46px;
+  height: 26px;
+  border: 1px solid #9c8b77;
+  border-radius: 20px;
+  background: #e5dacf;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.settings-row input[role="switch"]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff9eb;
+  box-shadow: 0 1px 2px #49342555;
+}
+.settings-row input[role="switch"]:checked { background: #62402b; border-color: #62402b; }
+.settings-row input[role="switch"]:checked::before { left: 23px; }
+.settings-row input[role="switch"]:focus-visible { outline: 3px solid var(--button-focus); outline-offset: 3px; }
+#settings-audio-status { font-size: 13px; line-height: 1.4; color: var(--soft); }
+#settings-dialog #settings-close { width: 100%; margin: 0; }

@@ -15,3 +15,11 @@ Trang bài học có ba section ngang cấp: tiến độ bộ thẻ, Hoạt đ�
 
 ## Button system
 Nguồn style chung: `public/buttons.css` (nạp cuối). Nút hành động chính dùng `.primary` và màu seal của ngữ cảnh học/ôn; nút phụ nền giấy/viền, nút xoá tiến trình viền đỏ; tab game và lựa chọn dùng nâu khi `aria-pressed=true`. Cùng typography, bán kính, chiều cao tối thiểu 44px, trạng thái hover (chỉ thiết bị có chuột), active, focus-visible, disabled. Nút icon dùng ô 44px. Không áp hình học CTA lên thẻ game, thẻ bộ sưu tập, mảnh ráp, bảng hiệu và ngăn thuốc. Giữ màu đúng/sai của đáp án Bắt mạch, không dùng disabled mờ lên feedback. Khi có nút Tiếp, Xem kết quả là nút phụ; khi không có Tiếp, Xem kết quả là nút chính. Giữ layout hiện có và kích thước nút cùng cấp.
+
+Nút Xem kết quả vẫn thuộc button contract khi class primary bị gỡ để chuyển vai trò; tất cả action dùng cùng danh sách selector cho hover/active/focus/disabled. Hàng hoạt động bị khoá có trạng thái disabled rõ, giữ hình học card. Menu lọc chọn dùng nền nâu nhưng giữ hình học menu và chấm màu từ loại.
+
+## Cài đặt chung
+Nút bánh răng 44×44 ở vị trí điều khiển nhạc nền cũ (góc trên phải), dùng button contract. Mở dialog Cài đặt có nhóm Âm thanh; hai dòng Nhạc nền (nốt nhạc) và Âm trò chơi (loa), switch độc lập, lưu ngay. Không còn checkbox âm trò chơi trong toolbar. Các nhóm cài đặt tương lai thêm vào dialog này, không thêm nút nổi riêng. Giữ cơ chế phát âm thủ công và preference hiện có.
+
+## Âm thanh tương tác
+Nhạc nền 48s nguyên tác tổng hợp, nốt thưa, âm mềm, không chuông sắc; cue giấy/gỗ/chạm/chọn/đặt/hint/đúng/sai riêng. Âm hoàn thành bàn ngắn, fanfare riêng chỉ khi hoàn thành batch/bài, không lặp khi mở kết quả hoặc restore. Không chen ngang phát âm; giữ hai preference và âm giọng đọc hiện có.

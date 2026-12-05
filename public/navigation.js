@@ -970,7 +970,7 @@ function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade){const matchedCard=lastMatch?.d;showMatchedDetail(matchedCard && cardId(matchedCard)===s.pendingGrade ? matchedCard : activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade));if(matched===total())pendingFinish=round;}else if(total()>0&&matched===total()&&!assemblyRevealed)finish();}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade){const matchedCard=lastMatch?.d;showMatchedDetail(matchedCard && cardId(matchedCard)===s.pendingGrade ? matchedCard : activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade));if(matched===total())pendingFinish=round;}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
 init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){
@@ -1087,7 +1087,7 @@ function nextSessionAction(session) {
  const destination=type==='lesson'?'bài học':type==='challenge'?'Phố HSK1':'trang ôn tập';
  return {label:'Về '+destination,open:()=>go(origin)};
 }
-finish=function(){if(!playSession)return;locked=true;baseFinish();renderRoundRewards();completeCoverage();
+finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();renderRoundRewards();completeCoverage();
  if(playSession.groupedCurriculum)savePlayState();
  const a=activeActivity();
  if(a?.plan && a.missed.length && !a.plan.some(p=>p.retry) && nextPageInActivity()===null){
@@ -1103,6 +1103,7 @@ finish=function(){if(!playSession)return;locked=true;baseFinish();renderRoundRew
 }savePlayState();$('#complete-title').textContent=playSession.context.dueBatch?dueGameTitle(a):a.name;$('#complete .eyebrow').textContent=playSession.context.dueBatch?dueGroupLabel(playSession):next||playSession.context.mixBatch?'HOÀN THÀNH LƯỢT':'HOÀN THÀNH BUỔI HỌC';const afterSession=next?null:nextSessionAction(playSession);
  $('#nextstage').textContent=next?(next.index===playSession.index?(playSession.context.dueBatch?(recognition(a.key)&&next.page%2?'Tiếp: Ghép với hình':'Bàn tiếp theo trong game này'):playSession.context.mixBatch?'Ôn lượt nữa':'Lượt tiếp theo →'):'Tiếp: '+playSession.activities[next.index].name+' →'):afterSession.label;
  $('#nextstage').onclick=()=>{
+  playCompletionCue();
   if(!next){afterSession.open();return}
   hideRoundResults();settleTransition();savePlayState();
   playSession.index=next.index;playSession.page=next.page;
@@ -1123,9 +1124,11 @@ finish=function(){if(!playSession)return;locked=true;baseFinish();renderRoundRew
   }
   $('#due-result').textContent=summary.textContent;
  }
- if(playSession.context.dueBatch&&a.key!=='characters'&&a.pool.length===1&&next){$('#nextstage').onclick();return}
  const {type,lesson}=playSession.context;
  const finishedLesson=type==='lesson' && !next && lessonComplete(lesson);
+ const finishedBatch=!next && playSession.finished && (type!=='lesson'||finishedLesson);
+ if(playSession.context.dueBatch&&a.key!=='characters'&&a.pool.length===1&&next){$('#nextstage').onclick();return}
+ prepareCompletionCue(finishedBatch?'finish':'round',restored);
  $('#review-cheer').hidden=!(finishedLesson || type==='review' || type==='mix');
  const continueButton=$('#continue-round');
  const showNext=((mode>=2||playSession.context.mixBatch||playSession.context.dueBatch)&&next!==null)||!!afterSession?.challenge||!!afterSession?.dueReview;
@@ -1140,7 +1143,7 @@ finish=function(){if(!playSession)return;locked=true;baseFinish();renderRoundRew
 };
 function restartBoard(){queuedTransition=null;pendingFinish=0;hideRoundResults();if(!playSession)return;playSession.finished=false;delete playSession.boards[boardKey()];init()}
 function suspendPlay(){if(!playSession||currentView!=='play')return;settleTransition();if(total()>0&&matched===total())completeCoverage();savePlayState();round++;pendingFinish=0;queuedTransition=null;locked=false;}
-function closeDialogs(){resetGradeButtons();cardClosing=true;$('#detail').close();hideRoundResults();cardClosing=false;cardHistory=false;}
+function closeDialogs(){if($('#settings-dialog').open)$('#settings-dialog').close();resetGradeButtons();cardClosing=true;$('#detail').close();hideRoundResults();cardClosing=false;cardHistory=false;}
 function go(hash,replace=false){if(currentView==='play')suspendPlay();if(location.hash===hash){renderRoute();return}if(replace){history.replaceState(null,'',hash);renderRoute()}else location.hash=hash;}
 function renderRoute(){
  const hash=location.hash||'#learn';if(hash.startsWith('#card/')){openCardRoute(hash);return}

@@ -27,3 +27,31 @@ Base e34fe2cc26681bd5c15e640a55787276a252df6e. Thêm 17 nhóm, 42 tình huống 
 Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thành phần, 268 lượt từng dùng tranh của từ ví dụ. Sau sửa còn 0 lượt. 211 thẻ có tranh riêng hoặc tranh cùng nghĩa; 74 thẻ dùng gợi nghĩa hiện có trong lúc chờ hình phù hợp. Tách nhóm nhiễu thời gian, vị trí, lượng từ và trợ từ trên bàn nhận hình, kể cả khi mở phiên cũ.
 
 Base c634516cc39a7898c6e560eb4a764ac238668fc7. Đã chạy card-gallery, dependency-batches, study-examples, assembly-review, character-structures và radical-matching. Chờ duyệt tranh mới và QA iPhone/PWA.
+
+## Batch button state regression
+Base a1cc2af0fdd4db68f434a00f243c0b16e30daf1d. CI của base PASS. Sửa Xem kết quả rơi khỏi contract khi đổi vai trò; đồng bộ phạm vi các interaction state, disabled hàng hoạt động và selected menu lọc. Thêm job browser fixture dùng stylesheet thật trên Chromium/WebKit, 390/820/1440px. Chưa có kết quả CI mới và chưa QA màn hình thật trên thiết bị/PWA. Không release.
+
+## Batch button CSS cascade + CI runner
+Base e5478563cd29907c5cd7cdead8363aee141f924b. Run 47548091181: build/prebuild PASS, browser job FAIL ở bước cài Playwright (ubuntu-latest chuyển Ubuntu 26.04), chưa chạy test UI. Cố định runner riêng button-browser về ubuntu-24.04, giữ job build nguyên. Rà specificity: variant selected, kích thước icon, chữ gallery/word picker, padding tab và căn menu phải dùng cùng selector scope với base để thắng cascade; bổ sung assertion chuyển selected/disabled qua lại, kích thước, padding và màu. Tắt transition riêng trong fixture để đọc computed style xác định. CI mới chưa xác minh; không merge/deploy.
+
+## Batch remove legacy selected paint
+Base edd242c3783ea6f7587c535d8f0f46b1aaa9d9a4. Run 47548777303: Playwright install PASS trên Ubuntu 24.04; browser test FAIL tại Chromium 390px: selected game tab đỏ rgb(150,59,44) thay vì nâu rgb(98,64,43), do town-theme selector ghi đè. Gỡ selected paint cũ trong town-theme/game/assembly/hsk/study-cards/collection, giữ bố cục và role/state chung. Regression cấm tái thêm selected paint cũ; browser fixture tổng hợp sai khác trên cả 6 tổ hợp thay vì dừng ở assertion màu đầu tiên. CI mới chưa xác minh, QA thiết bị thật chưa chạy. Không release.
+
+## Batch global audio settings
+Base ffe54d8b91f1c3244276bc8404d5e0ca388f5828. CI base 47549106982: build và 6/6 browser fixture PASS. Gộp nhạc nền và âm trò chơi vào dialog Cài đặt dùng nút bánh răng tại vị trí cũ; bỏ checkbox khỏi bàn chơi, giữ #sound và progress.sound, scoped lane-audio, hành vi phát âm/nhạc và dữ liệu hiện có. Mở/đóng không đổi route; khi đổi route đóng dialog. Thêm test audio-settings.cjs vào prebuild, cập nhật cache versions. Chưa xác minh CI mới và QA thiết bị thật. Chỉ development.
+
+- Gắn bốn tranh đã duyệt cho 昨天, 今天, 明天 và 能 vào đúng ngữ cảnh bài 11, 5, 6 và 8. Bổ sung kiểm tra ảnh cho thẻ đã lưu.
+
+## Batch settings browser regression
+Base 2457c643047a4657efd478300ccebf28fe2c3676. CI 47550158513 PASS: prebuild (audio-settings), build, 6/6 button computed styles. Thêm browser regression dùng markup Cài đặt thật, handler app/feedback thật, media và storage giả lập; kiểm tra mở/đóng, hai switch độc lập, lưu, màu theme học/ôn, kích thước và dialog nằm trong viewport. CI mới chưa xác minh; không sửa runtime, không merge/deploy. QA thiết bị thật vẫn còn.
+
+## Tranh đời thường đã duyệt
+
+Đã gắn 57 tranh đã duyệt theo nghĩa của 74 lượt chữ thành phần và 22 thẻ từ. Đối chiếu 285/285 thẻ thành phần có ảnh, 0 thẻ lấy trùng ảnh từ ghép ví dụ. Giữ bản duyệt cuối cho ba ngày và 能. PASS card-gallery và dependency-batches. Chưa kiểm tra trực tiếp trên iPhone.
+
+## Batch warm audio
+Base b07f81fcbc10d9e0b8ac4736511e24029d839c72. Thay soundtrack và 11 cue bằng WAV nguyên tác tổng hợp, mức peak/RMS được đo trên tín hiệu tạo ra, không dùng mẫu nhạc bên ngoài. Tách cue đặt/chọn mảnh, lật giấy; hạn chế chồng SFX. Hoàn thành bàn có cue ngắn; hoàn thành batch/bài có fanfare 2.6s, đợi giọng đọc và không replay khi restore/kết quả mở lại. Cập nhật test game-audio, round-results. Chưa nghe A/B trên thiết bị thật, CI mới chưa xác minh. Không thay giọng phát âm, dữ liệu, preference hoặc gameplay. Chỉ development.
+
+- Gắn bốn tranh đã duyệt cho 第, 都, 非常 và 那 nghĩa “vậy thì” ở bài 15. PASS card-gallery và dependency-batches. Sáu tranh còn lại chờ duyệt lại phong cách.
+
+- Đã tích hợp 6 ô từ bản cuối được duyệt: 去年, 明年, 号 (ngày trong tháng), 月, 白 trong 白天, 鸡 trong 鸡蛋. Kiểm tra gallery, nhóm học và ngữ cảnh khi mở thẻ đã lưu.

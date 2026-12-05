@@ -163,16 +163,17 @@ function stopGameSounds() {
 }
 function gameTone(kind) {
  if (progress.sound === false || document.hidden || activeSpeech || typeof Audio === 'undefined') return;
- const cue = kind === 'match' ? 'match-1' : kind;
- const path = cue === 'drawer' ? 'wooden-drawer' : 'game-' + cue;
+ const cue = kind;
+ if (!['tap','paper','select','place','navigate','drawer','hint','match','wrong','round','finish'].includes(cue)) return;
  try {
   let sound = gameSounds.get(cue);
   if (!sound) {
-   sound = new Audio('assets/audio/' + path + '.mp3' + (cue === 'drawer' ? '' : '?v=2'));
+   sound = new Audio('assets/audio/warm-' + cue + '.wav?v=1');
    gameSounds.set(cue, sound);
   }
+  for (const other of gameSounds.values()) if (other !== sound && other.paused === false) other.pause();
   sound.currentTime = 0;
-  return sound.play().catch(() => {});
+  return sound.play().then(() => true).catch(() => false);
  } catch {}
 }
 document.addEventListener('visibilitychange', () => {
@@ -182,6 +183,26 @@ document.addEventListener('visibilitychange', () => {
  }
 });
 function soundEffect(ok){gameTone(ok?'match':'wrong')}
+// Completion is tied to the finished board, not to a particular result button.
+// Wait for the learner's current pronunciation rather than interrupting it.
+let completionCue = null;
+function prepareCompletionCue(kind, restored=false) {
+ if (completionCue?.epoch === round) return;
+ completionCue = {epoch:round, kind, played:restored, deadline:Date.now()+6000, timer:null};
+ playCompletionCue();
+}
+function playCompletionCue() {
+ const cue = completionCue;
+ if (!cue || cue.epoch !== round || cue.played || progress.sound === false || document.hidden) return;
+ clearTimeout(cue.timer);
+ if (activeSpeech) {
+  if (Date.now()<cue.deadline) cue.timer=setTimeout(playCompletionCue,120);
+  return;
+ }
+ cue.played=true;
+ const played=gameTone(cue.kind);
+ played?.then?.(ok=>{if(ok===false && completionCue===cue)cue.played=false});
+}
 function googleChinaVoice(voices) {
  return voices.find(voice =>
   /google/i.test(voice.name + ' ' + voice.voiceURI) &&
@@ -401,7 +422,7 @@ function matchingTiles(first,second){
  const radical=cardRadical(first.d);
  return !!radical && first.d.h!==second.d.h && radical===cardRadical(second.d);
 }
-function pick(i){if(locked||matched>=total()||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();return}selected.push(i);render();gameTone('tap');document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent='Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
+function pick(i){if(locked||matched>=total()||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();return}selected.push(i);render();gameTone(mode===3?'select':variant==='memory'?'paper':'tap');document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent='Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
 const d=mode===3?activeWords[wordIndex]:tiles[ids[0]].d,pair=mode===2?ids.map(n=>tiles[n].d):null;const assisted=ids.some(n=>roundHinted.has(tiles[n].d.h));matched++;const learned=pair||[d];learned.forEach(item=>{record(item,true,assisted || isHiddenMemoryBoard());if(!roundHits.some(x=>cardId(x)===cardId(item)))roundHits.push(item)});lastMatch={d,pair};updateQuick(d,pair);animateMatch(ids);$('#status').textContent='Ghép đúng · '+matchRewardLabel(learned);updateHUD();queueTransition('match',()=>{if(epoch!==round)return;ids.forEach(n=>tiles[n].done=true);selected=[];locked=false;if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();else render()}else render();showMatchedDetail(d,pair);if(matched===total()){if($('#detail').open)pendingFinish=round;else finish()}},480);soundEffect(true);if($('#sound').checked)speakCards(pair||[d]);}
 function wordTiles(card){
  const parts=wordPrerequisites(card).map(d=>d.h);
@@ -606,7 +627,7 @@ function showRoundResults(){
  if(panel.open || $('#detail').open)return;
  dismissQuickPopup();
  panel.open=true;
- void gameTone('finish');
+ playCompletionCue();
  $('#playpage').hidden=true;
  window.scrollTo(0,0);
  $('#nextstage').focus({preventScroll:true});
@@ -618,7 +639,7 @@ function hideRoundResults(){
  $('#playpage').hidden=false;
 }
 $('#show-results').onclick=()=>showRoundResults();
-$('#autodetail').onchange=()=>{progress.autoDetail=$('#autodetail').checked;persist()};$('#detail').addEventListener('close',()=>{if(pendingFinish===round&&!$('#detail').open){pendingFinish=0;finish()}});$('#restart').onclick=init;$('#sound').onchange=()=>{progress.sound=$('#sound').checked;if(!progress.sound){stopSpeech();stopGameSounds()}persist()};$('#continue').onclick=()=>$('#detail').close();$('#notebook').onclick=()=>openCollection();$('#garden').onclick=()=>openCollection();$('#closebook').onclick=()=>closeCollection();$('#review').onclick=startReview;$('#closecomplete').onclick=()=>hideRoundResults();$('#replaycomplete').onclick=init;$('#nextstage').onclick=()=>stage>=0&&stage<stages.length-1?startStage(stage+1):practice?exitPractice():startReview();
+$('#autodetail').onchange=()=>{progress.autoDetail=$('#autodetail').checked;persist()};$('#detail').addEventListener('close',()=>{if(pendingFinish===round&&!$('#detail').open){pendingFinish=0;finish()}});$('#restart').onclick=init;$('#sound').checked=progress.sound!==false;$('#sound').onchange=()=>{progress.sound=$('#sound').checked;if(!progress.sound){stopSpeech();stopGameSounds()}persist()};$('#continue').onclick=()=>$('#detail').close();$('#notebook').onclick=()=>openCollection();$('#garden').onclick=()=>openCollection();$('#closebook').onclick=()=>closeCollection();$('#review').onclick=startReview;$('#closecomplete').onclick=()=>hideRoundResults();$('#replaycomplete').onclick=init;$('#nextstage').onclick=()=>stage>=0&&stage<stages.length-1?startStage(stage+1):practice?exitPractice():startReview();
 const assemblyData=[{h:'河',parts:['氵','可'],layout:'horizontal'},{h:'海',parts:['氵','每'],layout:'horizontal'},{h:'林',parts:['木','木'],layout:'horizontal'},{h:'森',parts:['木','林'],layout:'vertical'},{h:'喝',parts:['口','曷'],layout:'horizontal'}];
 let assemblyWords=[],assemblyIndex=0,assemblyPieces=[],assemblySlots=[],chosenPiece=null,assemblyRevealed=false;
 function renderModeControls(){
@@ -684,11 +705,11 @@ function renderAssembly(){
  }
  const labels=task.slotLabels||(task.layout==='vertical'?['Trên','Dưới']:['Trái','Phải']);
  $('#board').innerHTML=`<div class="assembly-target ${task.layout}" aria-label="Vị trí thành phần">${assemblySlotLayout(task,assemblySlots.map((id,i)=>`<button class="assembly-slot ${id!==null?'filled':''}" data-slot="${i}" aria-label="Vị trí ${labels[i].toLowerCase()}${id!==null?': '+assemblyPieces.find(p=>p.id===id).h:''}"><small>${labels[i]}</small><b>${id!==null?assemblyPieces.find(p=>p.id===id).h:'＋'}</b></button>`))}</div><p class="assembly-help">${chosenPiece!==null?'Chạm vào ô cần đặt thành phần.':'Chọn một thành phần bên dưới.'}</p><div class="assembly-pieces">${assemblyPieces.map(p=>`<button draggable="true" data-piece="${p.id}" ${assemblySlots.includes(p.id)||locked?'disabled':''} aria-pressed="${chosenPiece===p.id}" aria-label="Thành phần ${p.h}">${p.h}</button>`).join('')}</div><button id="checkassembly" class="primary" ${assemblySlots.includes(null)||locked?'disabled':''}>Kiểm tra</button>`;
- document.querySelectorAll('[data-piece]').forEach(b=>{b.onclick=()=>{chosenPiece=chosenPiece===+b.dataset.piece?null:+b.dataset.piece;renderAssembly()};b.ondragstart=e=>{chosenPiece=+b.dataset.piece;e.dataTransfer.setData('text/plain',b.dataset.piece)}});
+ document.querySelectorAll('[data-piece]').forEach(b=>{b.onclick=()=>{if(locked)return;chosenPiece=chosenPiece===+b.dataset.piece?null:+b.dataset.piece;gameTone('select');renderAssembly()};b.ondragstart=e=>{chosenPiece=+b.dataset.piece;e.dataTransfer.setData('text/plain',b.dataset.piece)}});
  document.querySelectorAll('[data-slot]').forEach(b=>{b.onclick=()=>placeAssembly(+b.dataset.slot);b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();const id=Number(e.dataTransfer.getData('text/plain'));if(assemblyPieces.some(p=>p.id===id)&&!assemblySlots.includes(id)){chosenPiece=id;placeAssembly(+b.dataset.slot)}}});
  $('#checkassembly').onclick=checkAssembly;
 }
-function placeAssembly(i){if(locked)return;if(chosenPiece===null){assemblySlots[i]=null}else{assemblySlots[i]=chosenPiece;chosenPiece=null}renderAssembly()}
+function placeAssembly(i){if(locked)return;if(chosenPiece===null){if(assemblySlots[i]===null)return;assemblySlots[i]=null;gameTone('select')}else{assemblySlots[i]=chosenPiece;chosenPiece=null;gameTone('place')}renderAssembly()}
 function checkAssembly(){if(locked||matched>=total()||assemblySlots.includes(null))return;tries++;const task=assemblyWords[assemblyIndex],d=assemblyCard(task);const ok=assemblySlots.every((id,i)=>assemblyPieces.find(p=>p.id===id).h===task.parts[i]);if(!ok){
  const previousTier=book[cardId(d)]?.tier||0;
 

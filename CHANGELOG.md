@@ -1,5 +1,17 @@
 # Lịch sử thay đổi
 
+- Thay nhạc nền và âm tương tác bằng soundscape mềm; cue hoàn thành bàn và fanfare cuối batch/bài, tránh chen giọng đọc và phát lặp khi xem kết quả.
+
+- Bổ sung kiểm thử thao tác Cài đặt âm thanh trên Chromium/WebKit với ba viewport, dùng markup và handler thật; media/storage giả lập.
+
+- Gộp công tắc nhạc nền và âm trò chơi vào Cài đặt chung; bỏ công tắc khỏi bàn chơi, giữ preference và cơ chế phát âm. Thêm regression cài đặt âm thanh.
+
+- Gỡ các quy tắc selected cũ đè Button System (lỗi tái hiện bằng Chromium); tổng hợp sai khác computed styles trên cả matrix kiểm thử.
+
+- Sửa specificity của selected và các biến thể kích thước button; bổ sung regression trạng thái chuyển đổi; cố định runner browser test Ubuntu 24.04 để tương thích Playwright.
+
+- Sửa button Xem kết quả khi chuyển primary/secondary, đồng nhất interaction state, trạng thái khoá hoạt động và lựa chọn menu lọc; thêm kiểm thử computed styles Chromium/WebKit.
+
 - Thêm 17 nhóm Bắt mạch với 42 tình huống cho bài 1–15, gồm 想/要 và các câu chấp nhận nhiều cách nói.
 
 - Đồng bộ button action trên học, ôn, bàn chơi, thẻ, kết quả và Bắt mạch: token chung, hierarchy và states; giữ component game/illustration đặc thù. Thêm regression contract vào prebuild.
@@ -363,3 +375,13 @@ Thiết lập workflow GitHub và tài liệu bàn giao trên development. Bản
 ## Rà tranh theo nghĩa của chữ thành phần
 
 Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thành phần, 268 lượt từng dùng tranh của từ ví dụ. Sau sửa còn 0 lượt. 211 thẻ có tranh riêng hoặc tranh cùng nghĩa; 74 thẻ dùng gợi nghĩa hiện có trong lúc chờ hình phù hợp. Tách nhóm nhiễu thời gian, vị trí, lượng từ và trợ từ trên bàn nhận hình, kể cả khi mở phiên cũ.
+
+- Gắn bốn tranh đã duyệt cho 昨天, 今天, 明天 và 能 vào đúng ngữ cảnh bài 11, 5, 6 và 8. Bổ sung kiểm tra ảnh cho thẻ đã lưu.
+
+## Tranh đời thường đã duyệt
+
+Đã gắn 57 tranh đã duyệt theo nghĩa của 74 lượt chữ thành phần và 22 thẻ từ. Đối chiếu 285/285 thẻ thành phần có ảnh, 0 thẻ lấy trùng ảnh từ ghép ví dụ. Giữ bản duyệt cuối cho ba ngày và 能. PASS card-gallery và dependency-batches. Chưa kiểm tra trực tiếp trên iPhone.
+
+- Gắn bốn tranh đã duyệt cho 第, 都, 非常 và 那 nghĩa “vậy thì” ở bài 15. PASS card-gallery và dependency-batches. Sáu tranh còn lại chờ duyệt lại phong cách.
+
+- Đã tích hợp 6 ô từ bản cuối được duyệt: 去年, 明年, 号 (ngày trong tháng), 月, 白 trong 白天, 鸡 trong 鸡蛋. Kiểm tra gallery, nhóm học và ngữ cảnh khi mở thẻ đã lưu.

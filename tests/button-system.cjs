@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const read = path => fs.readFileSync(path, 'utf8');
 const css = read('public/buttons.css');
 const html = read('public/index.html');
-assert.ok(html.indexOf('buttons.css?v=1') > html.indexOf('context-practice.css'), 'shared stylesheet must follow screen styles');
+assert.ok(html.indexOf('buttons.css?v=4') > html.indexOf('context-practice.css'), 'shared stylesheet must follow screen styles');
 for (const selector of ['#checkassembly', '#grade-yes', '#nextstage', '#show-results']) {
   const source = selector === '#checkassembly' ? read('public/app.js') : html;
   assert.match(source, new RegExp('id="'+selector.slice(1)+'" class="primary"'), selector+' uses shared primary role');
@@ -17,3 +17,15 @@ assert.match(css, /#continue-round:not\(\[hidden\]\) \+ #show-results/);
 assert.doesNotMatch(read('public/town-theme.css'), /#playpage #continue-round:not\(\[hidden\]\) \+ #show-results/);
 assert.doesNotMatch(css, /\.tile|\.assembly-pieces|\.collection-card|\.street-gate|\.herb-drawer/);
 console.log('Button contract: stylesheet order, action roles, states and game surface exclusions PASS');
+
+const scope = css.match(/:root body :is\([\s\S]*?\) \{\n  --action-bg/)[0].replace(/ \{\n  --action-bg$/, '');
+assert.ok(scope.includes('#show-results'), 'secondary result button remains in contract after primary removed');
+for (const state of [':hover', ':focus-visible', ':disabled', ':active']) assert.ok(css.includes(scope+state), 'all shared actions have '+state);
+assert.match(read('public/navigation.js'), /classList\.toggle\('primary',!showNext\)/);
+
+for (const role of [':where(button.primary', ':where(.match-type button', ':where(button.archive-icon-control', ':where(.card-context-controls button)', ':where(.paired-word-picker button)', ':where(.usage-menu button[data-usage-group])']) assert.ok(css.includes(scope+role), 'role/size rules must share base specificity: '+role);
+
+// No independent selected paint for shared controls in legacy screen styles.
+for (const [path, role] of [['game.css','match-type'],['assembly.css','game-choices'],['hsk.css','lesson-tabs'],['study-cards.css','paired-word-picker'],['collection.css','archive-status'],['town-theme.css','match-type']]) {
+  assert.doesNotMatch(read('public/'+path), new RegExp('\\.'+role+'[^{]*button\\[aria-pressed'), path+' must defer selected paint to buttons.css');
+}

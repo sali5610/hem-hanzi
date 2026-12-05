@@ -121,7 +121,7 @@ assert.equal(learn("cardImage(cardFor('上班-7'))"),'hsk/l7-4e0a-73ed');
 assert.equal(learn("cardImage(cardFor('part-7-班'))"),'hsk/part-73ed');
 assert.equal(learn("cardImage(cardFor('part-班'))"),'hsk/part-73ed');
 assert.equal(learn("cardImage(cardFor('看见-8'))"),'hsk/context-see-cat');
-assert.equal(learn("cardImage(cardFor('part-15-飞'))"),'');
+assert.equal(learn("cardImage(cardFor('part-15-飞'))"),'hsk/modern-fly');
 
 learn(`var suffix=hskCards.find(c=>c.h==='子' && c.lesson===5 && c.wordComponent);
  book['part-子']={...suffix,seen:1};
@@ -129,7 +129,7 @@ learn(`var suffix=hskCards.find(c=>c.h==='子' && c.lesson===5 && c.wordComponen
 `);
 assert.equal(learn("review.activities[0].pool[0].exampleWord"),'饺子');
 assert.equal(learn("cardId(review.activities[0].pool[0])"),'part-子');
-assert.equal(learn("cardImage(review.activities[0].pool[0])"),'');
+assert.equal(learn("cardImage(review.activities[0].pool[0])"),'hsk/modern-suffix');
 assert.equal(learn("assemblyCard({...suffix,parts:[]}).lesson"),5);
 assert.equal(learn("visualConflict(cardFor('part-8-看'),cardFor('part-8-见'))"),false);
 assert.equal(learn("visualConflict(cardFor('part-7-班'),cardFor('上班-7'))"),false);
@@ -167,3 +167,25 @@ for(const [word,glyph,pos,category] of [
  assert.equal(card.pos,pos,word);
  assert.equal(card.category,category,word);
 }
+
+for (const [id, image] of Object.entries({'昨天-11':'yesterday','今天':'today','明天':'tomorrow','能-8':'able'})) {
+ const card=learn('cardFor('+JSON.stringify(id)+')');
+ const saved=JSON.stringify({...card,image:'old-illustration'});
+ assert.equal(learn('cardImage('+saved+')'),'hsk/approved-'+image,id);
+ assert(learn('art('+saved+')').includes('approved-'+image+'.webp'),id);
+}
+
+assert.equal(learn("hskCards.filter(c=>c.wordComponent && !cardImage(c)).length"),0);
+
+for (const [id, scene] of Object.entries({"第-9":"ordinal","都-14":"all","非常":"extremely","那-15":"therefore"})) {
+ const card=learn('cardFor('+JSON.stringify(id)+')');
+ assert.equal(learn('cardImage('+JSON.stringify({...card,image:'old-image'})+')'),'hsk/modern-review-'+scene);
+}
+assert.notEqual(learn("cardImage(cardFor('那-9'))"),learn("cardImage(cardFor('那-15'))"));
+
+for(const [id, illustration] of Object.entries({"去年-15":"last-year","明年-14":"next-year","号":"date","月":"month","part-9-白":"daylight","part-13-鸡":"chicken"})){
+ const card=learn('cardFor('+JSON.stringify(id)+')');
+ const saved={...card,image:'old',componentImage:'old'};
+ assert.equal(learn('cardImage('+JSON.stringify(saved)+')'),'hsk/modern-approved-'+illustration,id);
+}
+assert.notEqual(learn("cardImage(cardFor('号-6'))"),learn("cardImage(cardFor('号'))"));

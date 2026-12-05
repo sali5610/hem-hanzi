@@ -57,8 +57,6 @@
 .paired-word-picker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
 .paired-word-picker>small{flex-basis:100%;color:#58695b;font-size:13px}
 .paired-word-picker>button{flex:1;min-height:44px;padding:10px;border:1px solid #9caf9f;border-radius:10px;background:#fff8;color:#315e49;font-size:18px}
-.paired-word-picker>button[aria-pressed=true]{background:#315e49;color:#fffaf0;border-color:#315e49}
-
 .han-viet{font-size:14px;line-height:1.6;color:#58695b;margin:5px 0 8px}.han-viet b{font-weight:600;color:#315e49}
 
 #review-grade:not([hidden]) {
