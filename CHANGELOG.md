@@ -439,3 +439,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Nút trên thẻ dẫn tới bài so nét ghi “Phân biệt nét chữ”. Đổi phiên bản tải tài nguyên Bắt mạch và kiểm tra cả hai nút trên thẻ 生 bài 1.
 
 - Sửa focus ngoài ý muốn khi chuyển trang, mở kết quả, chọn lọc, đổi nhóm Bắt mạch và vuốt gallery; chỉ chuyển focus chủ động cho bàn phím. Dialog dùng anchor tĩnh thay vì tự focus nút đầu tiên. Giữ focus-visible và chức năng nhập liệu. Thêm regression browser Chromium/WebKit và static contract.
+
+### Thẻ từ ghép và minh họa 学
+Đã thêm lời giải và mẹo nhớ theo từ ở chi tiết thẻ và kết quả Game 3, thay cảnh học làm gốm trong 学 của 学生 Bài 1 bằng cảnh học trên lớp. Kiểm tra dữ liệu bằng `node tests/compound-notes.cjs`.

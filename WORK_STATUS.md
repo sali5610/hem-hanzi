@@ -126,3 +126,6 @@ Base df3576c8ccffe0902e92f9d811dd9d065325ff74. Build PASS. All Chromium checks a
 
 ## Batch global focus policy
 Base 083517e1cd5d61e2eaa804ae2a7fec378a47a736. Rà các lệnh focus trong app/navigation/context-practice/card-gallery và các dialog native. Dùng helper theo modality, mặc định không chuyển focus sau chạm/chuột; static anchors cho detail/settings/usage/group menu; giữ focus-visible điều khiển, không đổi gameplay/SRS/dữ liệu/hosting. Bổ sung static prebuild và browser regression 3 viewport/2 engine. Chưa xác minh CI hoặc QA iPhone/PWA. Chỉ development.
+
+### Thẻ từ ghép và minh họa 学
+Đã thêm lời giải và mẹo nhớ theo từ ở chi tiết thẻ và kết quả Game 3, thay cảnh học làm gốm trong 学 của 学生 Bài 1 bằng cảnh học trên lớp. Kiểm tra dữ liệu bằng `node tests/compound-notes.cjs`.

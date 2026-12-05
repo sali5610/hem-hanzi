@@ -30,7 +30,7 @@ const fullCardLesson=renderLesson;
 renderLesson=function(d,pair){
  const content=fullCardLesson(d,pair);
  if(currentView!=='play'||!content)return content;
- return `<details class="play-card-notes"><summary>Chi tiết thẻ</summary>${content}</details>`;
+ return `<details class="play-card-notes"${mode===3 && compoundStudyNotes[d.h] ? ' open' : ''}><summary>Chi tiết thẻ</summary>${content}</details>`;
 };
 const contextDisplayCard=displayCard;
 displayCard=function(d,pair=null){
