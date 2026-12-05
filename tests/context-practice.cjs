@@ -67,3 +67,42 @@ const sheng = app.run("renderLesson(hskCards.find(c => c.h === '生' && c.lesson
 for (const id of ['shape-king-life', 'shape-earth-scholar-life']) {
   assert(sheng.includes('data-open-usage="' + id + '">Phân biệt nét chữ</button>'));
 }
+
+ // All shape groups must ask meaning + reading directly, with no preview, hinting
+ // group title, or pinyin in the options. Verify the actual shared renderer.
+ const clickUsage = (dataset={},attribute='') => app.run('usageClick({target:{closest:()=>({dataset:'+JSON.stringify(dataset)+',hasAttribute:key=>key==='+JSON.stringify(attribute)+'})}})');
+ app.run(`var feedbackNode={innerHTML:''}; document.querySelector('#usagepage').querySelector=selector=>selector==='.usage-feedback'?feedbackNode:{focus(){}};`);
+ for (const group of shapes) {
+  app.run('renderUsagePage('+JSON.stringify('#review/usage/'+group.id)+')');
+  assert(menu().includes('<details><summary>Xem bảng so sánh</summary>'),group.id);
+  clickUsage({},'data-usage-start');
+  const seen=new Set();
+  for(let i=0;i<group.questions.length;i++){
+   const html=menu();
+   assert(html.includes('Chọn đúng mặt chữ'),group.id);
+   assert(!/Nhìn kỹ chữ mẫu|Che chữ mẫu|data-shape-recall|shape-sample/.test(html),group.id);
+   const prompt=html.match(/<p class="shape-prompt"><strong>(.*?)<\/strong> · (.*?)<\/p>/);
+   assert(prompt,group.id);
+   assert(!/\p{Script=Han}/u.test(prompt[1]+prompt[2]),group.id);
+   const target=group.words.find(w=>w.meaning===prompt[1]&&w.p===prompt[2]);
+   assert(target,group.id);
+   seen.add(target.h);
+   const options=[...html.matchAll(/data-usage-answer="([^"]+)"><b lang="zh-CN">([^<]+)<\/b><\/button>/g)];
+   assert.equal(options.length,group.words.length,group.id);
+   assert(options.every(m=>m[1]===m[2]),group.id);
+   const answer=i===0?group.words.find(w=>w.h!==target.h).h:target.h;
+   clickUsage({usageAnswer:answer});
+   const feedback=app.run('feedbackNode.innerHTML');
+   assert(feedback.includes(i===0?'Nhìn lại nét khác nhau':'Đúng mặt chữ!'),group.id);
+   assert(feedback.includes(target.h),group.id);
+   assert(feedback.includes('Xem lại nét khác nhau'),group.id);
+   clickUsage({},'data-usage-next');
+  }
+  assert.equal(seen.size,group.words.length,group.id);
+  assert(menu().includes((group.questions.length-1)+' / '+group.questions.length+' câu đúng'),group.id);
+ }
+ app.run('renderUsagePage("#review/usage/polite")');
+ clickUsage({},'data-usage-start');
+ assert(menu().includes('Có thể có nhiều cách nói phù hợp.'));
+ assert(!menu().includes('shape-prompt'));
+ console.log('Shape recognition: '+shapes.length+' groups, direct retrieval, wrong/correct feedback, coverage and unchanged situation mode.');

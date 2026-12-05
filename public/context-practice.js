@@ -39,7 +39,7 @@ const renderUsagePage = (function () {
 
  function comparison(group) {
   if (group.kind === 'shape') return '<div class="usage-comparison shape-comparison">' + group.words.map(word =>
-   `<article><h3 lang="zh-CN">${esc(word.h)}</h3><p>${esc(word.use)}</p></article>`).join('') + '</div>';
+   `<article><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)} · ${esc(word.meaning)}</span><p>${esc(word.use)}</p></article>`).join('') + '</div>';
   return '<div class="usage-comparison">' + group.words.map(word => {
    const card = hskCards.find(card => card.h === word.h);
    return `<article style="--word-color:${esc(card?.bg || '#dededc')}">
@@ -103,23 +103,21 @@ const renderUsagePage = (function () {
 
   function showGroup(group) {
    active = group;
-   render((inDialog ? backToGroups() : '') + heading(group.title) + comparison(group)
-    + `<button type="button" class="primary" data-usage-start>${group.kind === 'shape' ? 'Luyện nhận mặt chữ' : 'Luyện tình huống'}</button>`);
+   const shape = group.kind === 'shape';
+   render((inDialog ? backToGroups() : '') + heading(shape ? 'Phân biệt nét chữ' : group.title)
+    + (shape ? '<button type="button" class="primary" data-usage-start>Luyện nhận mặt chữ</button><details><summary>Xem bảng so sánh</summary>'+comparison(group)+'</details>' : comparison(group)+'<button type="button" class="primary" data-usage-start>Luyện tình huống</button>'));
   }
 
-  function showQuestion(recall = false) {
+  function showQuestion() {
    answered = false;
    const question = queue[index];
    const shape = active.kind === 'shape';
-   if (shape && !recall) {
-    render(heading('Nhìn kỹ chữ mẫu') + `<p>${index + 1} / ${queue.length}</p><div class="shape-sample" lang="zh-CN">${esc(question.answers[0])}</div><button type="button" class="primary" data-shape-recall>Che chữ mẫu</button>`);
-    return;
-   }
+   const target = shape ? active.words.find(word => word.h === question.answers[0]) : null;
    const options = shuffle([...active.words]).map(word =>
     `<button type="button" data-usage-answer="${esc(word.h)}"><b lang="zh-CN">${esc(word.h)}</b>${active.kind === 'shape' ? '' : `<span>${esc(word.p)}</span>`}</button>`
    ).join('');
-   render(`<p>Câu ${index + 1} / ${queue.length} · ${esc(active.title)}</p>${heading(shape ? 'Chọn lại chữ vừa thấy' : question.scene)}
-    ${shape ? '' : '<p>Có thể có nhiều cách nói phù hợp. Chọn một đáp án.</p>'}
+   render(`<p>Câu ${index + 1} / ${queue.length}${shape ? '' : ' · '+esc(active.title)}</p>${heading(shape ? 'Chọn đúng mặt chữ' : question.scene)}
+    ${shape ? `<p class="shape-prompt"><strong>${esc(target.meaning)}</strong> · ${esc(target.p)}</p>` : '<p>Có thể có nhiều cách nói phù hợp. Chọn một đáp án.</p>'}
     <div class="usage-options${shape ? ' shape-options' : ''}">${options}</div><div class="usage-feedback" aria-live="polite"></div>`);
   }
 
@@ -145,8 +143,6 @@ const renderUsagePage = (function () {
     queue = shuffle([...active.questions]).sort((a,b)=>Number(!!missed[b.scene])-Number(!!missed[a.scene]));
     index = correct = 0;
     showQuestion();
-   } else if (button.hasAttribute('data-shape-recall')) {
-    showQuestion(true);
    } else if (button.dataset.usageAnswer && !answered) {
     answered = true;
     const question = queue[index];

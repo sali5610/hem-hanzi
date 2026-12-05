@@ -456,3 +456,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Rà 194 giải thích từ ghép, viết lại 125 mục yếu/thiếu cơ chế, ưu tiên từ cố định, ngữ pháp, cấu tạo theo khối, âm đọc và mẹo đối chiếu; giữ các mục đã giải thích trực tiếp. Riêng 什么 bổ sung thông tin dạng viết cũ, vai trò âm tiết và hai ô thành phần. Thêm kiểm tra compound-notes vào prebuild.
 
 - Rà lượt hai 69 mục còn lại, nâng cấp 68 lời giải/mẹo nhớ; bổ sung 40 bộ ô thành phần theo ngữ cảnh; sửa clue cũ 什 bị gán nhầm âm me. Không đổi SRS/ảnh/UI.
+
+- Thay nhìn mẫu/che mẫu ở 25 nhóm So nét chữ bằng nhận diện mặt chữ theo nghĩa và pinyin. Bảng so sánh tùy chọn trước khi luyện, giải thích nét sau đáp án; giữ chế độ tình huống và lịch học.

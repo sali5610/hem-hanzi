@@ -149,3 +149,6 @@ Base 11b0221212b403089da0da2e394de28bbaf15e80. Rà 194 nội dung compoundStudyN
 
 ## Compound audit second pass
 Base 049c7932b47d43962e07e9aeb3f21b71d1da3d3e. Rà 69 mục giữ nguyên lần trước, viết lại 68 mục và bổ sung 40 bộ ô thành phần theo ngữ cảnh. CI #75 browser PASS, build dừng ở regression clue 什 cũ vì ánh xạ nhầm me; sửa ánh xạ và kiểm tra cả thẻ support cũ/thẻ wordComponent. Nội dung compound-notes đã PASS trên #75 trước lỗi đó. Bổ sung regression nghĩa/âm theo cụm, chưa xác minh CI mới. Không deploy.
+
+## Shape recognition recall
+Base 65b0559ee91a3354877f05d98da6871826e1f88c. Dùng renderer chung cho thẻ từ, bài học, Tiệm thuốc bắc; 25 nhóm so nét hỏi nghĩa và pinyin trực tiếp, chỉ hiện Hán tự ở lựa chọn, không đưa tiêu đề có glyph/gợi ý nét vào đề. Bảng so sánh đóng mặc định và thêm nghĩa/âm để đối chiếu; giữ dữ liệu câu hỏi, scoring, ưu tiên câu sai, SRS và mode tình huống. Regression context-practice trên mọi nhóm; chưa xác minh CI/thiết bị. Chỉ development.
