@@ -9,6 +9,7 @@ assert(app.run('usageGroups.every(g=>g.questions.every(q=>q.answers.length&&q.an
 assert.equal(app.run('usageGroups[0].questions[2].answers.length'),2);
 assert(!app.run('usageGroups[0].questions[3].answers.includes("没关系")'));
 app.run(`document.createElement=()=>({setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false}});`);
+app.run("var usageClick; document.querySelector('#usagepage').addEventListener=(event, handler)=>{if(event==='click')usageClick=handler};");
 app.run(fs.readFileSync('public/context-practice.js','utf8'));
 assert(app.run('renderLesson(hskCards.find(d=>d.h==="对不起")).includes("Dễ nhầm cách dùng")'));
 for (const group of app.run('usageGroups')) {
@@ -42,3 +43,27 @@ const radicalHTML = app.run("renderLesson(lessonRadicalCards.get('几'))");
 assert(radicalHTML.includes('data-open-usage="shape-table-legs"'));
 assert(!radicalHTML.includes('data-open-usage="count"'));
 assert(app.run("renderLesson(hskCards.find(c => c.h === '几')).includes('data-open-usage=\\\"count\\\"')"));
+
+const menu = () => app.elements.get('#usagepage').innerHTML;
+const selectFilter = id => app.run('usageClick({target:{closest:()=>({dataset:{usageFilter:'+JSON.stringify(id)+'},hasAttribute:()=>false})}})');
+app.run('renderUsagePage("#review/usage")');
+assert(menu().includes('data-usage-filter="all" aria-pressed="true"'));
+selectFilter('shape');
+assert(menu().includes('data-usage-filter="shape" aria-pressed="true"'));
+assert(menu().includes('/shape-earth-scholar-life'));
+assert(!menu().includes('/polite'));
+app.run('renderUsagePage("#review/usage/shape-earth-scholar-life");renderUsagePage("#review/usage")');
+assert(menu().includes('data-usage-filter="shape" aria-pressed="true"'));
+selectFilter('usage');
+assert(menu().includes('/polite'));
+assert(!menu().includes('/shape-earth-scholar-life'));
+selectFilter('all');
+assert(menu().includes('/polite') && menu().includes('/shape-earth-scholar-life'));
+app.run('renderUsagePage("#review/usage?lesson=1")');
+assert(!menu().includes('/price'));
+console.log('Usage filter chips: selection, return to menu, and lesson scope passed.');
+
+const sheng = app.run("renderLesson(hskCards.find(c => c.h === '生' && c.lesson === 1))");
+for (const id of ['shape-king-life', 'shape-earth-scholar-life']) {
+  assert(sheng.includes('data-open-usage="' + id + '">Phân biệt nét chữ</button>'));
+}

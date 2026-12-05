@@ -133,3 +133,23 @@
 
 .shape-sample { font-size: 5rem; line-height: 1.5; text-align: center; }
 .shape-comparison article h3, .shape-options button b { font-size: 2.5rem; line-height: 1.35; }
+
+.usage-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+:is(#usage-dialog, #usagepage) .usage-filters button {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border-color: #b89769;
+  background: #fff8e9;
+  color: #503825;
+  font-size: .875rem;
+}
+:is(#usage-dialog, #usagepage) .usage-filters button[aria-pressed="true"] {
+  border-color: #62402b;
+  background: #62402b;
+  color: #fff8e9;
+}

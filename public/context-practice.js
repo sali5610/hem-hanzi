@@ -3,7 +3,7 @@ const renderUsagePage = (function () {
  const name = 'Bắt mạch dùng từ';
  const path = '#review/usage';
  const categories = [
-  { title: 'Chữ gần giống nhau', groups: usageGroups.filter(group => group.kind === 'shape').map(group => group.id) },
+  { kind: 'shape', title: 'Chữ gần giống nhau', groups: usageGroups.filter(group => group.kind === 'shape').map(group => group.id) },
   { title: 'Giao tiếp', groups: ['polite', 'address', 'identity', 'ask'] },
   { title: 'Hỏi đáp & phủ định', groups: ['questions', 'negation', 'how-what', 'which', 'whose'] },
   { title: 'Hành động & khả năng', groups: ['come-go', 'eat-drink', 'know', 'repeat-again', 'see', 'hear', 'trade', 'classes', 'language', 'intent', 'ride', 'ability', 'home', 'study', 'ill'] },
@@ -52,6 +52,7 @@ const renderUsagePage = (function () {
 
  function practice(surface, inDialog) {
   let active, queue, index, correct, answered, lesson;
+  let menuFilter = 'all';
   const menuURL = () => path + (lesson ? '?lesson=' + lesson : '');
   const heading = title => inDialog ? `<h2 tabindex="-1">${esc(title)}</h2>` : `<h1 tabindex="-1">${esc(title)}</h1>`;
   const backToGroups = () => inDialog
@@ -72,21 +73,32 @@ const renderUsagePage = (function () {
    }
   }
 
-  function showMenu() {
+  function showMenu(focus = true) {
    active = null;
    const groups = new Map(eligible(lesson).map(group => [group.id, group]));
-   const sections = categories.map(category => {
-    const items = category.groups.map(id => groups.get(id)).filter(Boolean);
-    if (!items.length) return '';
-    return `<section class="usage-category"><${inDialog ? 'h3' : 'h2'}>${category.title}</${inDialog ? 'h3' : 'h2'}><div class="usage-menu">${items.map(group => {
+   const available = categories.map(category => ({
+    ...category,
+    kind: category.kind || 'usage',
+    items: category.groups.map(id => groups.get(id)).filter(Boolean)
+   })).filter(category => category.items.length);
+   const filters = [
+    ['all', 'Tất cả'],
+    ['shape', 'So nét chữ'],
+    ['usage', 'Dùng từ theo tình huống'],
+   ].filter(([id]) => id === 'all' || available.some(category => category.kind === id));
+   if (!filters.some(([id]) => id === menuFilter)) menuFilter = 'all';
+   const chips = filters.length > 1 ? '<div class="usage-filters" role="group" aria-label="Lọc dạng luyện tập">' +
+    filters.map(([id, label]) => `<button type="button" data-usage-filter="${id}" aria-pressed="${id === menuFilter}">${label}</button>`).join('') + '</div>' : '';
+   const sections = available.filter(category => menuFilter === 'all' || category.kind === menuFilter).map(({title, items}) => {
+    return `<section class="usage-category"><${inDialog ? 'h3' : 'h2'}>${title}</${inDialog ? 'h3' : 'h2'}><div class="usage-menu">${items.map(group => {
      const content = `<b>${esc(group.title)}</b><span class="usage-terms">${label(group)}</span>`;
      return inDialog
       ? `<button type="button" data-usage-group="${group.id}">${content}</button>`
       : `<a href="${path}/${group.id}${lesson ? '?lesson=' + lesson : ''}">${content}</a>`;
     }).join('')}</div></section>`;
    }).join('');
-   render(heading(name)
-    + (sections ? '<div class="usage-categories">' + sections + '</div>' : '<p>Chưa có nhóm từ cho bài này.</p>'));
+   render(heading(name) + chips
+    + (sections ? '<div class="usage-categories">' + sections + '</div>' : '<p>Chưa có nhóm từ cho bài này.</p>'), focus);
   }
 
   function showGroup(group) {
@@ -115,6 +127,11 @@ const renderUsagePage = (function () {
    const button = event.target.closest('button');
    if (!button) return;
    if (button.hasAttribute('data-usage-close')) dialog.close();
+   else if (button.dataset.usageFilter) {
+    menuFilter = button.dataset.usageFilter;
+    showMenu(false);
+    surface.querySelector('[data-usage-filter][aria-pressed="true"]')?.focus({preventScroll:true});
+   }
    else if (button.hasAttribute('data-usage-menu')) showMenu();
    else if (button.dataset.usageGroup) showGroup(usageGroups.find(group => group.id === button.dataset.usageGroup));
    else if (button.hasAttribute('data-usage-start')) {
@@ -151,6 +168,7 @@ const renderUsagePage = (function () {
   });
 
   return function open(groupId, lessonId) {
+   if (lesson !== lessonId) menuFilter = 'all';
    lesson = lessonId;
    const group = (inDialog ? usageGroups : eligible(lesson)).find(group => group.id === groupId);
    if (group) showGroup(group);
@@ -182,7 +200,7 @@ const renderUsagePage = (function () {
   const cards = pair || [card];
   return html + usageGroups.filter(group => cards.some(entry => (group.kind === 'shape' || !entry.radical) && group.words.some(word => word.h === entry.h))).map(group =>
    `<section class="usage-entry"><h3>${group.kind === 'shape' ? 'Dễ nhầm mặt chữ' : 'Dễ nhầm cách dùng'}</h3><p>${label(group)}</p>
-    <button type="button" data-open-usage="${group.id}">${group.kind === 'shape' ? 'So nét & luyện nhận chữ' : 'So cách dùng & luyện tình huống'}</button></section>`
+    <button type="button" data-open-usage="${group.id}">${group.kind === 'shape' ? 'Phân biệt nét chữ' : 'So cách dùng & luyện tình huống'}</button></section>`
   ).join('');
  };
 
