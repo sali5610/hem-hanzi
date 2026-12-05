@@ -690,6 +690,10 @@ const approvedPartScenes = {
  "15:兴:大兴机场": "place-name"
 };
 const approvedVocabularyScenes = {
+ "第-9": "review-ordinal",
+ "都-14": "review-all",
+ "非常": "review-extremely",
+ "那-15": "review-therefore",
  "这里-12": "here",
  "这儿-10": "here",
  "那里-11": "there",

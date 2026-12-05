@@ -51,3 +51,5 @@ Base 2457c643047a4657efd478300ccebf28fe2c3676. CI 47550158513 PASS: prebuild (au
 
 ## Batch warm audio
 Base b07f81fcbc10d9e0b8ac4736511e24029d839c72. Thay soundtrack và 11 cue bằng WAV nguyên tác tổng hợp, mức peak/RMS được đo trên tín hiệu tạo ra, không dùng mẫu nhạc bên ngoài. Tách cue đặt/chọn mảnh, lật giấy; hạn chế chồng SFX. Hoàn thành bàn có cue ngắn; hoàn thành batch/bài có fanfare 2.6s, đợi giọng đọc và không replay khi restore/kết quả mở lại. Cập nhật test game-audio, round-results. Chưa nghe A/B trên thiết bị thật, CI mới chưa xác minh. Không thay giọng phát âm, dữ liệu, preference hoặc gameplay. Chỉ development.
+
+- Gắn bốn tranh đã duyệt cho 第, 都, 非常 và 那 nghĩa “vậy thì” ở bài 15. PASS card-gallery và dependency-batches. Sáu tranh còn lại chờ duyệt lại phong cách.

@@ -176,3 +176,9 @@ for (const [id, image] of Object.entries({'昨天-11':'yesterday','今天':'toda
 }
 
 assert.equal(learn("hskCards.filter(c=>c.wordComponent && !cardImage(c)).length"),0);
+
+for (const [id, scene] of Object.entries({"第-9":"ordinal","都-14":"all","非常":"extremely","那-15":"therefore"})) {
+ const card=learn('cardFor('+JSON.stringify(id)+')');
+ assert.equal(learn('cardImage('+JSON.stringify({...card,image:'old-image'})+')'),'hsk/modern-review-'+scene);
+}
+assert.notEqual(learn("cardImage(cardFor('那-9'))"),learn("cardImage(cardFor('那-15'))"));
