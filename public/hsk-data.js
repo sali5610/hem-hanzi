@@ -463,8 +463,8 @@ Object.assign(componentReadings,{王:["wáng","họ Vương"],认:["rèn","nhậ
 // different sense. A missing image keeps the character's own illustration.
 const componentUses={
  1:{
-  大:['chữ đầu trong cách gọi cả nhóm','大家','u5927-5bb6'],
-  家:['chữ cuối trong cách gọi cả nhóm','大家','u5927-5bb6'],
+  大:['to, lớn','大家','u5927-5bb6'],
+  家:['nhà, gia đình','大家','u5927-5bb6'],
   生:['người học','学生','u5b66-751f'],
   老:['tiếng gọi kính trọng','老师','u8001-5e08'],
   气:['chữ cuối trong lời đáp lại lời cảm ơn','不客气','u4e0d-5ba2-6c14'],
@@ -615,8 +615,8 @@ function lessonCharacters(ids){
 
 // Approved illustrations are keyed by lesson and meaning for repeated characters.
 const approvedPartScenes = {
- "1:大:大家": "initial",
- "1:家:大家": "final",
+ "1:大:大家": "basket-big",
+ "1:家:大家": "family-home",
  "1:老:老师": "respect",
  "1:气:不客气": "third",
  "1:再:再见": "farewell",

@@ -87,3 +87,5 @@ Base edb7dbb692a324a524021ae5ce88c0e6b4f3feb4. Dùng chung renderer cho grouped/
 Base f66e4b852ab85181750cd38d4a52c17866982a4c. Sửa cascade spacing header/HUD/progress/instruction/prompt ở active arena; bỏ difficulty rỗng và padding lồng của assembly prompt; HUD inset 12px; giữ completed-state spacing. Thêm browser regression trên markup thật, các tổ hợp tab/prompt, 2 theme và 3 viewport. Chưa xác minh CI và QA iPhone; chỉ development.
 
 - CI #47: build PASS, browser regression failed group row geometry at Chromium 820px. Align title and metadata centers with consistent line-height, test their centers/actual horizontal gap and bounds, output measurements on failure. CI latest pending.
+
+- Bài 1, 大 và 家 trong 大家: dùng nghĩa riêng và hai tranh đã duyệt. Rà 285 thẻ thành phần: còn 21 lượt dùng tranh vị trí initial/final/third và 6 lượt khác có diễn giải vị trí/âm tiết; cần xem theo từng nghĩa trước khi thay.
