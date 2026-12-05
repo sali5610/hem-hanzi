@@ -30,3 +30,6 @@ Base c634516cc39a7898c6e560eb4a764ac238668fc7. Đã chạy card-gallery, depende
 
 ## Batch button state regression
 Base a1cc2af0fdd4db68f434a00f243c0b16e30daf1d. CI của base PASS. Sửa Xem kết quả rơi khỏi contract khi đổi vai trò; đồng bộ phạm vi các interaction state, disabled hàng hoạt động và selected menu lọc. Thêm job browser fixture dùng stylesheet thật trên Chromium/WebKit, 390/820/1440px. Chưa có kết quả CI mới và chưa QA màn hình thật trên thiết bị/PWA. Không release.
+
+## Batch button CSS cascade + CI runner
+Base e5478563cd29907c5cd7cdead8363aee141f924b. Run 47548091181: build/prebuild PASS, browser job FAIL ở bước cài Playwright (ubuntu-latest chuyển Ubuntu 26.04), chưa chạy test UI. Cố định runner riêng button-browser về ubuntu-24.04, giữ job build nguyên. Rà specificity: variant selected, kích thước icon, chữ gallery/word picker, padding tab và căn menu phải dùng cùng selector scope với base để thắng cascade; bổ sung assertion chuyển selected/disabled qua lại, kích thước, padding và màu. Tắt transition riêng trong fixture để đọc computed style xác định. CI mới chưa xác minh; không merge/deploy.

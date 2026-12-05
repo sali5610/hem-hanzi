@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const read = path => fs.readFileSync(path, 'utf8');
 const css = read('public/buttons.css');
 const html = read('public/index.html');
-assert.ok(html.indexOf('buttons.css?v=2') > html.indexOf('context-practice.css'), 'shared stylesheet must follow screen styles');
+assert.ok(html.indexOf('buttons.css?v=3') > html.indexOf('context-practice.css'), 'shared stylesheet must follow screen styles');
 for (const selector of ['#checkassembly', '#grade-yes', '#nextstage', '#show-results']) {
   const source = selector === '#checkassembly' ? read('public/app.js') : html;
   assert.match(source, new RegExp('id="'+selector.slice(1)+'" class="primary"'), selector+' uses shared primary role');
@@ -22,3 +22,5 @@ const scope = css.match(/:root body :is\([\s\S]*?\) \{\n  --action-bg/)[0].repla
 assert.ok(scope.includes('#show-results'), 'secondary result button remains in contract after primary removed');
 for (const state of [':hover', ':focus-visible', ':disabled', ':active']) assert.ok(css.includes(scope+state), 'all shared actions have '+state);
 assert.match(read('public/navigation.js'), /classList\.toggle\('primary',!showNext\)/);
+
+for (const role of [':where(button.primary', ':where(.match-type button', ':where(button.archive-icon-control', ':where(.card-context-controls button)', ':where(.paired-word-picker button)', ':where(.usage-menu button[data-usage-group])']) assert.ok(css.includes(scope+role), 'role/size rules must share base specificity: '+role);

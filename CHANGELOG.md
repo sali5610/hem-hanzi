@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Sửa specificity của selected và các biến thể kích thước button; bổ sung regression trạng thái chuyển đổi; cố định runner browser test Ubuntu 24.04 để tương thích Playwright.
+
 - Sửa button Xem kết quả khi chuyển primary/secondary, đồng nhất interaction state, trạng thái khoá hoạt động và lựa chọn menu lọc; thêm kiểm thử computed styles Chromium/WebKit.
 
 - Thêm 17 nhóm Bắt mạch với 42 tình huống cho bài 1–15, gồm 想/要 và các câu chấp nhận nhiều cách nói.

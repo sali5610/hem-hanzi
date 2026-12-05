@@ -49,7 +49,19 @@ body {
   transition: background-color .15s, border-color .15s, box-shadow .15s, transform .15s;
 }
 /* Primary/secondary hierarchy, including conditional result CTA. */
-:root body :is(button.primary, .archive-dashboard-cta, #app-loading-retry, button[data-continue]) {
+:root body :is(
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):where(button.primary, .archive-dashboard-cta, #app-loading-retry, button[data-continue]) {
   --action-bg: var(--button-accent);
   --action-border: var(--button-accent);
   --action-ink: #fff8e8;
@@ -64,7 +76,19 @@ body {
   --action-shadow: none;
 }
 /* Tabs and filter selections indicate state, not a second primary CTA. */
-:root body :is(.match-type button, .lesson-tabs button, .archive-status button, .paired-word-picker button, .collection-filters button)[aria-pressed="true"] {
+:root body :is(
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):where(.match-type button, .lesson-tabs button, .archive-status button, .paired-word-picker button, .collection-filters button)[aria-pressed="true"] {
   --action-bg: #62402b;
   --action-border: #62402b;
   --action-ink: #fff8e8;
@@ -185,22 +209,82 @@ body {
   outline-offset: -3px;
 }
 /* Compact controls use the same height and state tokens, not CTA padding. */
-:root body :is(button.archive-icon-control, .card-context-controls button, button[data-usage-close]) {
+:root body :is(
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):where(button.archive-icon-control, .card-context-controls button, button[data-usage-close]) {
   width: var(--button-height);
   min-width: var(--button-height);
   padding: 0;
   display: inline-grid;
   place-items: center;
 }
-:root body :is(.card-context-controls button) { font-size: 24px; }
-:root body :is(.paired-word-picker button) { font-size: 18px; }
-:root body :is(.match-type button, .lesson-tabs button, .archive-status button, .mix-shortcuts button) {
+:root body :is(
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):where(.card-context-controls button) { font-size: 24px; }
+:root body :is(
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):where(.paired-word-picker button) { font-size: 18px; }
+:root body :is(
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):where(.match-type button, .lesson-tabs button, .archive-status button, .mix-shortcuts button) {
   min-width: 0;
   padding: 8px 6px;
   white-space: normal;
   overflow-wrap: anywhere;
 }
-:root body .usage-menu button[data-usage-group] { text-align: left; }
+:root body :is(
+  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
+  #quicklisten, #listen, .quick-actions button, .study-top button,
+  button[data-example], .sentence-foot button, .card-context-controls button,
+  button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
+  .collection-selection button, .collection-filters button, .archive-status button,
+  .match-type button, .lesson-tabs button, .paired-word-picker button,
+  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button[data-open-usage], button[data-usage-answer], button[data-close],
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+):where(.usage-menu button[data-usage-group]) { text-align: left; }
 :root body #hint #hintsleft { color: inherit; background: #c6a77b33; }
 :root body :is(#detail #review-grade, .usage-actions) > button { margin: 0; min-width: 0; }
 :root body #detail #review-grade > button { width: 100%; }
