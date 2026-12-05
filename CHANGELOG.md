@@ -421,3 +421,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - QA: chuẩn hóa whitespace khi so sánh chữ hiển thị trên Chromium/WebKit, kiểm tra thêm DOM text và trạng thái chọn/lật úp; không thay đổi giao diện hay gameplay.
 
 - Đã gắn 12 tranh thành phần duyệt lại và tranh số nhiều cho 们. PASS 13 thẻ hiện tại và 13 thẻ đã lưu. Trong 27 lượt thành phần, còn 15 tranh chưa xác nhận duyệt.
+
+- Gắn 15 tranh cuối đã duyệt cho bài 8–15. Hoàn tất 27/27 thẻ thành phần và thẻ 们. PASS 28 thẻ hiện tại, 28 thẻ khôi phục và đối chiếu SHA 15 ảnh WebP.

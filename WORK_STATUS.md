@@ -107,3 +107,5 @@ Base df3576c8ccffe0902e92f9d811dd9d065325ff74. Build PASS. All Chromium checks a
 - Đã gắn 12 tranh thành phần duyệt lại và tranh số nhiều cho 们. PASS 13 thẻ hiện tại và 13 thẻ đã lưu. Trong 27 lượt thành phần, còn 15 tranh chưa xác nhận duyệt.
 
 - Bắt mạch: 8 nhóm mặt chữ, dùng chung trong tiệm, bài học và thẻ. Kiểm thử context-practice; QA thiết bị còn chờ.
+
+- Gắn 15 tranh cuối đã duyệt cho bài 8–15. Hoàn tất 27/27 thẻ thành phần và thẻ 们. PASS 28 thẻ hiện tại, 28 thẻ khôi phục và đối chiếu SHA 15 ảnh WebP.
