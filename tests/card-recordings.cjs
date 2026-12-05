@@ -39,7 +39,8 @@ for (const card of catalog) {
  const json=JSON.stringify(card);
  const key=run('recordingKey('+json+')');
  const before=run('[played.length,synthesized.length]');
- run('speakCards(['+json+'])');
+ // Check each catalog entry independently of any previous reading.
+ run('stopSpeech(); speakCards(['+json+'])');
  if (run('recordedMandarin.has('+JSON.stringify(key)+')')) {
   assert.equal(run('played.length'),before[0]+1);
   assert.equal(run('played.at(-1)'),'assets/mandarin/'+encodeURIComponent(key)+'.mp3');
