@@ -3,6 +3,7 @@ Synthetic controls isolate CSS and exercise the same class/attribute transitions
 No user data, deployment or app server is needed.
 """
 from pathlib import Path
+import traceback
 from html.parser import HTMLParser
 from playwright.sync_api import sync_playwright
 
@@ -252,7 +253,9 @@ def check_fast_flip(browser, width, height, touch):
       function pick(i){selected=selected.includes(i)?[]:[i];render();$('#board [data-i="'+i+'"]').classList.add('just-flipped')}
     """+renderer+"\nrender();window.first=$('#board [data-i=\"0\"]');window.second=$('#board [data-i=\"1\"]');")
     # Use the live screen-play layout rather than the legacy three-column grid.
-    assert page.locator('#board').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length') == 4
+    columns = page.locator('#board').evaluate('e=>getComputedStyle(e).gridTemplateColumns.trim().split(/\\s+/).length')
+    # Recognition boards intentionally use four columns on phones, six on larger screens.
+    assert columns == (4 if width <= 680 else 6), (browser.browser_type.name,width,columns)
     def hit_areas():
         return page.locator('#board').evaluate("""e=>Array.from(e.querySelectorAll('.tile:not(.done)')).every(tile=>{
           const r=tile.getBoundingClientRect();
@@ -362,14 +365,19 @@ with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            all_failures.extend(check(browser,*size))
-            check_settings(browser,*size)
-            check_result_spacing(browser,*size)
-            check_drawer_back(browser,*size)
-            check_assembly_reveal(browser,*size)
-            check_fast_flip(browser,*size)
-            check_group_status(browser,*size)
-            check_active_arena_spacing(browser,*size)
+            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing):
+                try:
+                    result = test(browser,*size)
+                    if result:
+                        all_failures.extend(result)
+                except Exception as error:
+                    label = f'{engine.name} {size[0]}x{size[1]} {test.__name__}'
+                    all_failures.append(label + ': ' + repr(error))
+                    print(label + ' FAIL',flush=True)
+                    traceback.print_exc()
+                finally:
+                    for context in browser.contexts:
+                        context.close()
         browser.close()
 
-assert not all_failures, f'{len(all_failures)} computed-style failures across browser/viewport matrix'
+assert not all_failures, f'{len(all_failures)} failures across browser/viewport matrix: {all_failures}'

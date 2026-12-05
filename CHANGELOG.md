@@ -413,3 +413,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Sửa nghĩa 27 lượt chữ thành phần theo ngữ cảnh, giữ từ ví dụ. Kiểm tra 27 thẻ hiện tại và khôi phục thẻ đã lưu PASS. Ba bảng tranh tương ứng đang chờ duyệt.
 
 - Tile: giữ mặt thẻ trong vùng nút, không để trang trí bắt sự kiện của ô bên cạnh; browser regression dùng layout bàn chơi thật và kiểm tra hit area.
+
+- QA: kiểm tra số cột theo breakpoint thật; thu thập toàn bộ lỗi browser matrix thay vì dừng ở lỗi đầu tiên.

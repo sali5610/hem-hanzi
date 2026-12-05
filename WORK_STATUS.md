@@ -97,3 +97,6 @@ Base ad7f322be180eb660676e3a6b62b080152dcdf7e. CI #50 build PASS; Chromium 390/8
 
 ## CI #52 hit-area follow-up
 Base e58d74705eeac0b3dcaf5b1c0df7d86d685ae0bb. #52 build PASS; Chromium 390/820 tap PASS; Chromium desktop click timeout because neighbor tile-back intercepted pointer in fixture missing screen-play and recognition-board (legacy narrow three-column grid). Correct fixture to actual layout and add real runtime clipping/max-width and pointer-events:none on decorative faces, keep actual click/tap and add center-hit checks including constrained grid. WebKit not reached in #52; latest CI not yet verified. No deploy.
+
+## CI #53 responsive assertion follow-up
+Base bb4fb1717217992eba354d3f5498764995fdac70. Build PASS; Chromium 390 first-tap PASS including narrow grid. Test stopped at 820 because it incorrectly required four recognition columns at every viewport; existing CSS uses 4 on phones <=680px, 6 at tablet/desktop. Correct expected responsive count, preserve hit-area, actual tap/click and face assertions. Browser suite now executes all checks across both engines and all sizes even if one fails, then fails the job with the collected errors. No runtime or design changes. New CI pending.
