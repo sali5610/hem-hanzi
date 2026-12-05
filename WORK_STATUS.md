@@ -33,3 +33,6 @@ Base a1cc2af0fdd4db68f434a00f243c0b16e30daf1d. CI của base PASS. Sửa Xem k�
 
 ## Batch button CSS cascade + CI runner
 Base e5478563cd29907c5cd7cdead8363aee141f924b. Run 47548091181: build/prebuild PASS, browser job FAIL ở bước cài Playwright (ubuntu-latest chuyển Ubuntu 26.04), chưa chạy test UI. Cố định runner riêng button-browser về ubuntu-24.04, giữ job build nguyên. Rà specificity: variant selected, kích thước icon, chữ gallery/word picker, padding tab và căn menu phải dùng cùng selector scope với base để thắng cascade; bổ sung assertion chuyển selected/disabled qua lại, kích thước, padding và màu. Tắt transition riêng trong fixture để đọc computed style xác định. CI mới chưa xác minh; không merge/deploy.
+
+## Batch remove legacy selected paint
+Base edd242c3783ea6f7587c535d8f0f46b1aaa9d9a4. Run 47548777303: Playwright install PASS trên Ubuntu 24.04; browser test FAIL tại Chromium 390px: selected game tab đỏ rgb(150,59,44) thay vì nâu rgb(98,64,43), do town-theme selector ghi đè. Gỡ selected paint cũ trong town-theme/game/assembly/hsk/study-cards/collection, giữ bố cục và role/state chung. Regression cấm tái thêm selected paint cũ; browser fixture tổng hợp sai khác trên cả 6 tổ hợp thay vì dừng ở assertion màu đầu tiên. CI mới chưa xác minh, QA thiết bị thật chưa chạy. Không release.

@@ -24,3 +24,8 @@ for (const state of [':hover', ':focus-visible', ':disabled', ':active']) assert
 assert.match(read('public/navigation.js'), /classList\.toggle\('primary',!showNext\)/);
 
 for (const role of [':where(button.primary', ':where(.match-type button', ':where(button.archive-icon-control', ':where(.card-context-controls button)', ':where(.paired-word-picker button)', ':where(.usage-menu button[data-usage-group])']) assert.ok(css.includes(scope+role), 'role/size rules must share base specificity: '+role);
+
+// No independent selected paint for shared controls in legacy screen styles.
+for (const [path, role] of [['game.css','match-type'],['assembly.css','game-choices'],['hsk.css','lesson-tabs'],['study-cards.css','paired-word-picker'],['collection.css','archive-status'],['town-theme.css','match-type']]) {
+  assert.doesNotMatch(read('public/'+path), new RegExp('\\.'+role+'[^{]*button\\[aria-pressed'), path+' must defer selected paint to buttons.css');
+}

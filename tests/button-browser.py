@@ -36,11 +36,14 @@ def check(browser, width, height, touch):
         page.add_style_tag(content=(root / name).read_text())
     def val(selector, prop):
         return page.locator(selector).evaluate('(e,p)=>getComputedStyle(e).getPropertyValue(p)', prop)
+    failures = []
     def eq(selector, prop, expected):
         actual = val(selector, prop)
-        assert actual == expected, (width, selector, prop, actual, expected)
+        if actual != expected:
+            failures.append((width, selector, prop, actual, expected))
     for selector in ['#startlesson','#show-results','#hint','#restart','#usageNext','#clearfilters','#grade-no','#grade-yes']:
-        assert float(val(selector,'min-height').removesuffix('px')) >= 44, (width,selector)
+        if float(val(selector,'min-height').removesuffix('px')) < 44:
+            failures.append((width, selector, 'min-height', val(selector,'min-height'), '>=44px'))
     eq('#startlesson','background-color','rgb(150, 59, 44)')
     eq('#usageNext','background-color','rgb(98, 64, 43)')
     eq('#tab1','background-color','rgb(98, 64, 43)')
@@ -72,15 +75,21 @@ def check(browser, width, height, touch):
     eq('#word-picker','background-color','rgb(98, 64, 43)')
     eq('button[data-usage-group]','text-align','left')
     eq('#reset-progress','color','rgb(150, 59, 44)')
-    assert val('#grade-no','width') == val('#grade-yes','width')
+    eq('#grade-no','width',val('#grade-yes','width'))
     page.locator('body').evaluate("(e)=>e.classList.add('review-theme')")
     eq('#startlesson','background-color','rgb(98, 64, 43)')
     page.close()
-    print(f'{browser.browser_type.name} {width}x{height} computed styles PASS', flush=True)
+    print(f'{browser.browser_type.name} {width}x{height} computed styles '+('FAIL' if failures else 'PASS'), flush=True)
+    for failure in failures:
+        print(f'  {failure}', flush=True)
+    return failures
 
+all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            check(browser,*size)
+            all_failures.extend(check(browser,*size))
         browser.close()
+
+assert not all_failures, f'{len(all_failures)} computed-style failures across browser/viewport matrix'

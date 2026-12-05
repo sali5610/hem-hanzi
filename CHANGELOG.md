@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Gỡ các quy tắc selected cũ đè Button System (lỗi tái hiện bằng Chromium); tổng hợp sai khác computed styles trên cả matrix kiểm thử.
+
 - Sửa specificity của selected và các biến thể kích thước button; bổ sung regression trạng thái chuyển đổi; cố định runner browser test Ubuntu 24.04 để tương thích Playwright.
 
 - Sửa button Xem kết quả khi chuyển primary/secondary, đồng nhất interaction state, trạng thái khoá hoạt động và lựa chọn menu lọc; thêm kiểm thử computed styles Chromium/WebKit.

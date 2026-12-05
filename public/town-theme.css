@@ -35,10 +35,9 @@ body.review-theme.screen-hub,body.review-theme.screen-play{
 }
 .hub-page button.primary:disabled{background:#dbcfc7;color:#594d45;box-shadow:none;border-color:#bdaeaa}
 #playbar,#playpage :is(.hud small,#instruction,#status,.rail-note,.garden-cta,.garden-panel>p,.collection-stats,.empty-quick p,.toolbar,.toolbar #attempts,.garden-heading>span,#prompt small){color:var(--soft)}
-#playbar button,#playpage :is(.toolbar button,.difficulty),:is(#playpage,#reviewpage) .match-type button{
+#playbar button,#playpage :is(.toolbar button,.difficulty){
  background:var(--sheet);color:var(--ink);border:1px solid var(--rim)
 }
-:is(#playpage,#reviewpage) .match-type button[aria-pressed=true]{background:var(--seal);color:#fff8eb}
 #playpage .hud{background:var(--wash);border-color:var(--rim)}
 #playpage :is(.hud strong,.collection-stats b,#prompt){color:var(--ink)}
 #playpage .table-surface{background:var(--table);border:4px double #bc9970;box-shadow:inset 0 3px 12px #211a2729}
