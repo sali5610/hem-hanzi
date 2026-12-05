@@ -2486,5 +2486,40 @@ const usageGroups = [
       "why": "生 có một nét phẩy và ba ngang. 土 và 士 mỗi chữ chỉ có hai ngang."
     }
   ]
+},
+{
+  "id": "shape-table-legs",
+  "kind": "shape",
+  "title": "Nhìn hai nét ở phía trên",
+  "words": [
+    {
+      "h": "几",
+      "p": "jī",
+      "meaning": "bàn thấp",
+      "use": "Một nét ngang nối hai chân ở phía trên. Chân phải uốn thành móc."
+    },
+    {
+      "h": "儿",
+      "p": "ér",
+      "meaning": "con",
+      "use": "Hai nét rời nhau ở đầu. Nét bên phải đi xuống rồi cong thành móc."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Hai chân nối ở trên",
+      "answers": [
+        "几"
+      ],
+      "why": "几 có một ngang nối hai chân ở trên."
+    },
+    {
+      "scene": "Hai đầu nét rời nhau",
+      "answers": [
+        "儿"
+      ],
+      "why": "儿 để hở ở phía trên, giữa hai đầu nét."
+    }
+  ]
 }
 ];

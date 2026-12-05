@@ -10,7 +10,7 @@ assert.equal(app.run('usageGroups[0].questions[2].answers.length'),2);
 assert(!app.run('usageGroups[0].questions[3].answers.includes("没关系")'));
 app.run(`document.createElement=()=>({setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false}});`);
 app.run(fs.readFileSync('public/context-practice.js','utf8'));
-assert(app.run('renderLesson(hskCards.find(d=>d.h==="对不起")).includes("Dễ nhầm với")'));
+assert(app.run('renderLesson(hskCards.find(d=>d.h==="对不起")).includes("Dễ nhầm cách dùng")'));
 for (const group of app.run('usageGroups')) {
   app.run('renderUsagePage("#review/usage")');
   assert(app.elements.get('#usagepage').innerHTML.includes('#review/usage/' + group.id), group.id);
@@ -18,7 +18,7 @@ for (const group of app.run('usageGroups')) {
     assert(app.run('renderLesson(hskCards.find(c => c.h === '+JSON.stringify(word.h)+') || lessonRadicalCards.get('+JSON.stringify(word.h)+')).includes('+JSON.stringify('data-open-usage="'+group.id+'"')+')'), word.h);
   }
 }
-assert(!app.run('renderLesson(hskCards.find(d=>d.h==="妈妈")).includes("Dễ nhầm với")'));
+assert(!app.run('renderLesson(hskCards.find(d=>d.h==="妈妈")).includes("Dễ nhầm cách dùng")'));
 console.log('Context groups, accepted alternatives, invalid alternative and card integration passed.');
 app.run("renderReview()");
 assert(app.elements.get('#reviewpage').innerHTML.includes('class="herb-drawer"'));
@@ -37,3 +37,8 @@ for (const group of shapes) {
 assert(shapes.some(g => ['日','月'].every(h => g.words.some(w => w.h === h))));
 
 assert(shapes.some(g => ['土','士','生'].every(h => g.words.some(w => w.h === h))));
+
+const radicalHTML = app.run("renderLesson(lessonRadicalCards.get('几'))");
+assert(radicalHTML.includes('data-open-usage="shape-table-legs"'));
+assert(!radicalHTML.includes('data-open-usage="count"'));
+assert(app.run("renderLesson(hskCards.find(c => c.h === '几')).includes('data-open-usage=\\\"count\\\"')"));

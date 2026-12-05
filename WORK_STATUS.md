@@ -113,3 +113,5 @@ Base df3576c8ccffe0902e92f9d811dd9d065325ff74. Build PASS. All Chromium checks a
 - Rà chữ đơn trong 15 bài. Nhóm 车／牛／午, thêm 日／月／白 và 14 nhóm phân biệt nét. 天 còn trong nhóm 大／天／太.
 
 - Thêm nhóm nhận mặt chữ 土／士／生, liên kết từ bài có bộ thủ liên quan và thẻ bộ 土.
+
+- Tách so cách dùng khỏi so nét: thẻ bộ thủ mở luyện mặt chữ, xem mẫu rồi che và nhận lại; bổ sung 几／儿.

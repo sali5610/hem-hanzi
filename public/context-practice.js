@@ -33,10 +33,13 @@ const renderUsagePage = (function () {
  }
 
  function label(group) {
+  if (group.kind === 'shape') return group.words.map(word => '<span lang="zh-CN">'+esc(word.h)+'</span>').join(' / ');
   return group.words.map(word => '<span lang="zh-CN">'+esc(word.h)+'</span> · '+esc(word.p)).join(' / ');
  }
 
  function comparison(group) {
+  if (group.kind === 'shape') return '<div class="usage-comparison shape-comparison">' + group.words.map(word =>
+   `<article><h3 lang="zh-CN">${esc(word.h)}</h3><p>${esc(word.use)}</p></article>`).join('') + '</div>';
   return '<div class="usage-comparison">' + group.words.map(word => {
    const card = hskCards.find(card => card.h === word.h);
    return `<article style="--word-color:${esc(card?.bg || '#dededc')}">
@@ -82,7 +85,7 @@ const renderUsagePage = (function () {
       : `<a href="${path}/${group.id}${lesson ? '?lesson=' + lesson : ''}">${content}</a>`;
     }).join('')}</div></section>`;
    }).join('');
-   render(heading(name) + '<p>Chọn nhóm từ để xem cách dùng và luyện tình huống.</p>'
+   render(heading(name)
     + (sections ? '<div class="usage-categories">' + sections + '</div>' : '<p>Chưa có nhóm từ cho bài này.</p>'));
   }
 
@@ -92,15 +95,20 @@ const renderUsagePage = (function () {
     + `<button type="button" class="primary" data-usage-start>${group.kind === 'shape' ? 'Luyện nhận mặt chữ' : 'Luyện tình huống'}</button>`);
   }
 
-  function showQuestion() {
+  function showQuestion(recall = false) {
    answered = false;
    const question = queue[index];
-   const options = [...active.words].sort(() => Math.random() - .5).map(word =>
+   const shape = active.kind === 'shape';
+   if (shape && !recall) {
+    render(heading('Nhìn kỹ chữ mẫu') + `<p>${index + 1} / ${queue.length}</p><div class="shape-sample" lang="zh-CN">${esc(question.answers[0])}</div><button type="button" class="primary" data-shape-recall>Che chữ mẫu</button>`);
+    return;
+   }
+   const options = shuffle([...active.words]).map(word =>
     `<button type="button" data-usage-answer="${esc(word.h)}"><b lang="zh-CN">${esc(word.h)}</b>${active.kind === 'shape' ? '' : `<span>${esc(word.p)}</span>`}</button>`
    ).join('');
-   render(`<p>Câu ${index + 1} / ${queue.length} · ${esc(active.title)}</p>${heading(question.scene)}
-    <p>${active.kind === 'shape' ? 'Chọn mặt chữ phù hợp.' : 'Có thể có nhiều cách nói phù hợp. Chọn một đáp án.'}</p>
-    <div class="usage-options">${options}</div><div class="usage-feedback" aria-live="polite"></div>`);
+   render(`<p>Câu ${index + 1} / ${queue.length} · ${esc(active.title)}</p>${heading(shape ? 'Chọn lại chữ vừa thấy' : question.scene)}
+    ${shape ? '' : '<p>Có thể có nhiều cách nói phù hợp. Chọn một đáp án.</p>'}
+    <div class="usage-options${shape ? ' shape-options' : ''}">${options}</div><div class="usage-feedback" aria-live="polite"></div>`);
   }
 
   surface.addEventListener('click', event => {
@@ -114,6 +122,8 @@ const renderUsagePage = (function () {
     queue = shuffle([...active.questions]).sort((a,b)=>Number(!!missed[b.scene])-Number(!!missed[a.scene]));
     index = correct = 0;
     showQuestion();
+   } else if (button.hasAttribute('data-shape-recall')) {
+    showQuestion(true);
    } else if (button.dataset.usageAnswer && !answered) {
     answered = true;
     const question = queue[index];
@@ -128,8 +138,8 @@ const renderUsagePage = (function () {
      option.classList.toggle('usage-invalid', option === button && !ok);
     });
     surface.querySelector('.usage-feedback').innerHTML = `<h3>${active.kind === 'shape' ? (ok ? 'Đúng mặt chữ!' : 'Nhìn lại nét khác nhau') : (ok ? 'Đúng tình huống!' : 'Chưa hợp tình huống này')}</h3>
-     <p>${esc(question.why)}</p><p>${active.kind === 'shape' ? 'Mặt chữ đúng' : 'Cách nói phù hợp'}: <b>${question.answers.map(esc).join(' / ')}</b></p>
-     <details><summary>So sánh lại các từ</summary>${comparison(active)}</details>
+     <p>${esc(question.why)}</p>${!ok && active.kind === 'shape' ? '<p>' + esc(button.dataset.usageAnswer) + ' · ' + esc(active.words.find(w => w.h === button.dataset.usageAnswer).use) + '</p>' : ''}<p>${active.kind === 'shape' ? 'Mặt chữ đúng' : 'Cách nói phù hợp'}: <b>${question.answers.map(esc).join(' / ')}</b></p>
+     <details><summary>${active.kind === 'shape' ? 'Xem lại nét khác nhau' : 'So sánh lại các từ'}</summary>${comparison(active)}</details>
      <button type="button" class="primary" data-usage-next>${index + 1 === queue.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>`;
    } else if (button.hasAttribute('data-usage-next')) {
     index++;
@@ -164,15 +174,15 @@ const renderUsagePage = (function () {
  renderLessonPage = function (lesson) {
   oldLesson.apply(this, arguments);
   if (eligible(lesson).length) document.querySelector('#lesson-resources').insertAdjacentHTML('beforeend',
-   `<details class="lesson-vocabulary usage-lesson-entry"><summary>${name}</summary><div class="usage-lesson-body"><p>So sánh cách dùng và mặt chữ</p><a class="usage-entry-link" href="${path}?lesson=${lesson}">Luyện dùng từ</a></div></details>`);
+   `<details class="lesson-vocabulary usage-lesson-entry"><summary>${name}</summary><div class="usage-lesson-body"><p>So sánh cách dùng và mặt chữ</p><a class="usage-entry-link" href="${path}?lesson=${lesson}">Mở Bắt mạch</a></div></details>`);
  };
  const oldNotes = renderLesson;
  renderLesson = function (card, pair) {
   const html = oldNotes.apply(this, arguments);
-  const words = (pair || [card]).map(word => word.h);
-  return html + usageGroups.filter(group => group.words.some(word => words.includes(word.h))).map(group =>
-   `<section class="usage-entry"><h3>Dễ nhầm với…</h3><p>${label(group)}</p>
-    <button type="button" data-open-usage="${group.id}">So sánh & thử tình huống</button></section>`
+  const cards = pair || [card];
+  return html + usageGroups.filter(group => cards.some(entry => (group.kind === 'shape' || !entry.radical) && group.words.some(word => word.h === entry.h))).map(group =>
+   `<section class="usage-entry"><h3>${group.kind === 'shape' ? 'Dễ nhầm mặt chữ' : 'Dễ nhầm cách dùng'}</h3><p>${label(group)}</p>
+    <button type="button" data-open-usage="${group.id}">${group.kind === 'shape' ? 'So nét & luyện nhận chữ' : 'So cách dùng & luyện tình huống'}</button></section>`
   ).join('');
  };
 
