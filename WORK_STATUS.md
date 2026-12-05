@@ -155,3 +155,6 @@ Base 65b0559ee91a3354877f05d98da6871826e1f88c. Dùng renderer chung cho thẻ t�
 
 ## Batch singleton group balancing
 Base dc316a412fc986df781623d473b599717787e2fa. V2 planner tối ưu nhóm một mục bằng chuyển node hoặc closure phụ thuộc giữa các batch gần nhau; không xóa thẻ, giữ tối đa 12, cân subround tương thích. Phiên v1 chưa xong khóa prefix qua các checkpoint và vị trí hiện tại; legacy/đã xong giữ nguyên. Không bỏ bộ nhỏ vì có thể là mục bắt buộc trong coverage. Tối ưu có giới hạn, giữ ngoại lệ nếu không tìm được phương án hợp lệ. Regression 15 bài/5 Tổng ôn, Bài 2, fixture 37 và migration; CI #77 trước PASS, CI mới chưa xác minh. Chỉ development.
+
+## Street progress synchronization
+Base fa6f736eb08ff742956fc7ff096a07569b5d2024. Nguyên nhân: streetLesson dùng số activityComplete rồi tô tuần tự, trong khi hàng nhóm dùng checkpoint. Dùng chung activityGroupPages/activityGroupDone, chấm cố định theo hoạt động, tô từng phần theo group/page, fallback coverage khi không có session. Header nhóm và aria/title đồng bộ; giữ tick lịch sử và điều kiện unlock/SRS. Regression lesson-panels nhiều bài, reload, lịch sử. CI #78 đợt trước PASS, CI mới chưa xác minh; không deploy.

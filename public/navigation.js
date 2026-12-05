@@ -95,7 +95,52 @@ function activeActivity(){return playSession?.activities[playSession.index]}
 function boardKey(s=playSession){return s.index+':'+s.page}
 function getSession(id){return navigationData.sessions[id]}
 function sessionLink(s){return '#play/'+encodeURIComponent(s.id)}
-function completionText(n){return lessonCount(n)+' / '+lessonActivityCount(n)+' hoạt động'}
+// The same group/page mapping drives the lesson rows and the street progress.
+function activityGroupPages(session,activity){
+ const groups=groupsForSession(session),key=activity.key,paired=recognition(key);
+ const rounds=groups[key]||[];
+ const batches=groups.batchNumbers?.[key]||rounds.map((_,i)=>i+1);
+ return [...new Set(batches)].map(number=>{
+  const indices=batches.flatMap((n,i)=>n===number?[i]:[]);
+  return {number,rounds:indices,pages:indices.flatMap(i=>paired?[2*i,2*i+1]:[i])};
+ });
+}
+function activityGroupDone(session,index,pages){
+ return pages.length>0&&pages.every(p=>!!session.boards[index+':'+p]?.complete);
+}
+function lessonActivityProgress(n){
+ const session=getSession('lesson-'+n);
+ return ACTIVITY_DEFS.flatMap(a=>{
+  const targets=targetsFor(n,a.key);
+  if(!targets.length)return [];
+  const index=session?.activities.findIndex(x=>x.key===a.key)??-1;
+  if(session?.groupedCurriculum&&index>=0){
+   const groups=activityGroupPages(session,session.activities[index]);
+   if(groups.length){
+    const done=groups.filter(g=>activityGroupDone(session,index,g.pages)).length;
+    const progress=groups.reduce((sum,g)=>{
+     const fraction=g.pages.reduce((count,p)=>{
+      const b=session.boards[index+':'+p];
+      if(b?.complete)return count+1;
+      const size=groupsForSession(session)[a.key][recognition(a.key)?Math.floor(p/2):p]?.length||1;
+      return count+Math.min(.99,Math.max(0,(b?.matched||0)/size));
+     },0)/g.pages.length;
+     return sum+fraction;
+    },0)/groups.length;
+    return [{key:a.key,name:a.name,done,total:groups.length,progress,unit:'nhóm'}];
+   }
+  }
+  // Historical lessons without a grouped checkpoint retain their recorded coverage.
+  const covered=new Set(navigationData.coverage[n]?.[a.key]||[]);
+  const done=targets.filter(h=>covered.has(h)).length;
+  return [{key:a.key,name:a.name,done,total:targets.length,progress:done/targets.length,unit:'mục'}];
+ });
+}
+function streetProgressText(progress){
+ return progress.map(a=>a.name+': '+a.done+'/'+a.total+' '+a.unit).join(' · ');
+}
+
+function completionText(n){const p=lessonActivityProgress(n);if(p.length&&p.every(a=>a.unit==='nhóm'))return p.reduce((sum,a)=>sum+a.done,0)+' / '+p.reduce((sum,a)=>sum+a.total,0)+' nhóm hoạt động';return lessonCount(n)+' / '+lessonActivityCount(n)+' hoạt động'}
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function streetGate(ids){
@@ -191,13 +236,16 @@ function catReview(event){
 }
 function streetLesson(lesson,slot,catId){
  const id=lesson.id, session=getSession('lesson-'+id), done=lessonComplete(id), active=session&&!session.finished&&!done;
- const count=lessonCount(id), total=lessonActivityCount(id);
- const dots=Array.from({length:total},(_,index)=>'<i class="'+(index<count?'filled':'')+'"></i>').join('');
+ const progress=lessonActivityProgress(id),summary=streetProgressText(progress);
+ const dots=progress.map(a=>{
+  const percent=a.progress>=1?100:a.progress<=0?0:Math.min(99,Math.max(1,Math.round(a.progress*100)));
+  return '<i class="'+(percent===100?'filled':percent>0?'partial':'')+'" data-activity="'+a.key+'" style="--dot-progress:'+percent+'%" title="'+escapeText(a.name+': '+a.done+'/'+a.total+' '+a.unit)+'"></i>';
+ }).join('');
  const catArt=streetCatArt[Math.floor((id-1)/3)];
  const nook=occupiedNooks[Math.floor((id-1)/3)];
  const stray=catStops.has(id)?`<button type="button" class="lane-stray" style="--cat-x:${nook.x}%;--cat-y:${slot===1?Math.abs(nook.y)-19:nook.y}%" data-cat-quiz="${id}" aria-label="Mở thẻ từ cùng mèo"><img src="assets/pho/${catArt}.webp" alt="" decoding="async"></button>`:'';
 
- return `<div class="street-stop stop-${slot}${catId===id?' shop-lit':''}">${stray}<a class="shop-front" href="#lesson/${id}" aria-hidden="true" tabindex="-1"><img class="lesson-shop" src="assets/pho/shop-${id}.webp" alt="" decoding="async" ${id>3?'loading="lazy"':''}></a><a class="shop-sign" href="#lesson/${id}" aria-label="Bài ${id} · ${lesson.name} · ${completionText(id)}"><i class="sign-paint" aria-hidden="true"></i><span class="sign-number">Bài ${id}</span><span class="sign-name">${lesson.name}</span><span class="sign-progress" title="${completionText(id)}" aria-hidden="true">${dots}</span>${done?'<b class="sign-check">✓</b>':''}</a>${active?`<a class="street-resume" href="${sessionLink(session)}">Tiếp tục</a>`:''}</div>`;
+ return `<div class="street-stop stop-${slot}${catId===id?' shop-lit':''}">${stray}<a class="shop-front" href="#lesson/${id}" aria-hidden="true" tabindex="-1"><img class="lesson-shop" src="assets/pho/shop-${id}.webp" alt="" decoding="async" ${id>3?'loading="lazy"':''}></a><a class="shop-sign" href="#lesson/${id}" aria-label="Bài ${id} · ${lesson.name} · ${escapeText(summary)}"><i class="sign-paint" aria-hidden="true"></i><span class="sign-number">Bài ${id}</span><span class="sign-name">${lesson.name}</span><span class="sign-progress" title="${escapeText(summary)}" aria-hidden="true">${dots}</span>${done?'<b class="sign-check">✓</b>':''}</a>${active?`<a class="street-resume" href="${sessionLink(session)}">Tiếp tục</a>`:''}</div>`;
 }
 function renderLearn(){
  const last=getSession(navigationData.lastSession);
@@ -311,12 +359,9 @@ function lessonGroupChoices(session,activity){
  const paired=recognition(activity.key);
  const groups=groupsForSession(session);
  if(groups.batchNumbers){
-  const batches=groups.batchNumbers[activity.key];
-  return [...new Set(batches)].map(batch=>{
-   const rounds=batches.flatMap((n,i)=>n===batch?[i]:[]);
-   const pages=rounds.flatMap(i=>paired?[2*i,2*i+1]:[i]);
+  return activityGroupPages(session,activity).map(({number:batch,rounds,pages})=>{
    const page=pages.find(p=>!session.boards[index+':'+p]?.complete)??pages.at(-1);
-   const done=pages.every(p=>session.boards[index+':'+p]?.complete);
+   const done=activityGroupDone(session,index,pages);
    const ready=groupAvailable(session,activity.key,page);
    const cards=rounds.flatMap(i=>groups[activity.key][i]);
    const remaining=rounds.reduce((sum,i)=>{
@@ -332,7 +377,7 @@ function lessonGroupChoices(session,activity){
  return groups[activity.key].map((cards,number)=>{
   const first=paired?2*number:number;
   const page=paired&&session.boards[index+':'+first]?.complete?first+1:first;
-  const done=!!session.boards[index+':'+page]?.complete;
+  const done=activityGroupDone(session,index,paired?[first,first+1]:[first]);
   const ready=groupAvailable(session,activity.key,page);
   const remaining=cards.length-(session.boards[index+':'+page]?.matched||0);
   const started=paired&&page>first||remaining<cards.length;

@@ -52,3 +52,5 @@ Khung so sánh trong chi tiết thẻ (`.usage-entry`, cả phân biệt cách d
 
 ## Khôi phục scroll khi quay lại
 Lưu vị trí cuộn theo route đầy đủ, trạng thái mở các disclosure và số hàng Bộ sưu tập trong phiên điều hướng. Khôi phục sau khi dựng lại trang; route mới mở lần đầu ở đầu trang. Đóng chi tiết thẻ lịch sử không dựng lại trang cha; giữ trạng thái game, danh sách và vị trí cuộn. Đóng kết quả trở về vị trí bàn chơi; quay từ luyện trong dialog về menu/bảng so sánh và từ dialog so sánh về thẻ giữ vị trí. Không đổi hành vi chuyển sang bàn/câu mới, không lưu dữ liệu vào SRS.
+
+Tiến trình bảng hiệu Dạo hẻm: giữ một chấm cho mỗi hoạt động hiện có (bộ thủ, ráp chữ, nhớ chữ, ghép từ), không đếm tuần tự số game đã xong. Chấm tô một phần theo tiến độ nhóm/bàn tương ứng; tô kín khi đủ các nhóm. Dùng cùng phép kiểm tra checkpoint với hàng nhóm trong bài; header và mô tả trợ năng nêu số nhóm đã học khi có phiên grouped. Nếu không có checkpoint, dùng coverage lịch sử. Giữ dấu tick hoàn thành lịch sử, bố cục bảng hiệu và SRS.

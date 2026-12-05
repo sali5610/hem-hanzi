@@ -110,6 +110,7 @@ body:has(#learnpage:not([hidden])){padding-bottom:0}
  border:1px solid #934a35;background:#fff0cf
 }
 .sign-progress i.filled{background:#a03c2a}
+.sign-progress i.partial{background:conic-gradient(#a03c2a 0 var(--dot-progress),#fff0cf var(--dot-progress) 100%)}
 @media(min-width:700px){
  .street-route .lesson-shop{height:48cqw;width:62cqw;max-height:280px}
 }
