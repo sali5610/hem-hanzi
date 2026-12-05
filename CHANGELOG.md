@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Phát bản ghi sau khi giải mã xong, để lượt phát tự động của thẻ ghép đúng dùng một nguồn âm duy nhất.
+
 - Giữ phát âm đang đọc khi thẻ vừa ghép đúng nhận lại yêu cầu phát cùng âm.
 
 - Rút gọn chip lọc thành “Theo tình huống”.

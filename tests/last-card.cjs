@@ -72,3 +72,43 @@ for (const [activity, card] of [['characters', '好'], ['words', '你好']]) {
  assert.equal(run('plays.length'), 2, activity);
  assert.equal(run('plays[0] === plays[1]'), true, activity);
 }
+
+// The first match starts one source only, even if opening the card prepares
+// the same recording while decoding is still in flight.
+(async () => {
+ const app = makeApp();
+ app.run(`
+ const starts = [], downloads = [];
+ let finishDecode;
+ fetch = url => {
+  downloads.push(url);
+  return Promise.resolve({ok:true,arrayBuffer:async()=>({})});
+ };
+ Audio = class {
+  play(){throw Error('Unexpected media fallback')}
+ };
+ audioContext = {
+  state:'running', destination:{},
+  decodeAudioData:()=>new Promise(resolve=>{finishDecode=resolve}),
+  createGain:()=>({gain:{},connect(){},disconnect(){}}),
+  createBufferSource:()=>({
+   connect(){},disconnect(){},stop(){},
+   start(){starts.push(this)}
+  })
+ };
+ startContext({type:'review',ids:[1],reviewIds:['好'],origin:'#review'},'characters');
+ pick(0);pick(1);
+ `);
+ app.advance(200);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(app.run('downloads.length'),1);
+ assert.equal(app.run('starts.length'),0);
+ app.run('finishDecode({})');
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(app.run('starts.length'),1);
+ assert.equal(app.run('activeSpeech.source === starts[0]'),true);
+ app.run('starts[0].onended()');
+ assert.equal(app.run('activeSpeech'),null);
+ assert.equal(app.run('starts.length'),1);
+ console.log('First correct match plays one decoded recording through card opening.');
+})().catch(error=>{console.error(error);process.exitCode=1});

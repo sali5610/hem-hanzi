@@ -220,6 +220,7 @@ function setAudioLevel(channel, value) {
  }
  if(channel==='speech' && activeSpeech){
   if(activeSpeech.audio)setMediaVolume(activeSpeech.audio,'speech');
+  if(activeSpeech.gain)activeSpeech.gain.gain.value=mixerLevels.speech;
   if(mixerLevels.speech===0)stopSpeech();
  }
 }
@@ -314,6 +315,12 @@ function stopSpeech() {
    request.audio.onerror = null;
    request.audio.pause();
   }
+  if (request.source) {
+   request.source.onended = null;
+   try {request.source.stop()} catch {}
+   request.source.disconnect();
+  }
+  request.gain?.disconnect();
   if (request.button) request.button.textContent = request.label;
  }
  try {
@@ -351,45 +358,89 @@ const preparedRecordings = new Map();
 function recordingURL(key) {
  return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-volume-1';
 }
-function prepareRecording(card) {
- if (!card || typeof Audio === 'undefined') return;
- const key = recordingKey(card);
- if (!recordedMandarin.has(key) || preparedRecordings.has(key)) return;
- const audio = new Audio();
- audio.preload = 'auto';
- audio.src = recordingURL(key);
- preparedRecordings.set(key,audio);
+function recordingBuffer(key) {
+ if (!audioContext?.decodeAudioData || typeof fetch !== 'function') return null;
+ if (preparedRecordings.has(key)) return preparedRecordings.get(key);
+ const context = audioContext;
+ const loading = fetch(recordingURL(key)).then(response => {
+  if (!response.ok) throw Error('Recording unavailable');
+  return response.arrayBuffer();
+ }).then(bytes => context.decodeAudioData(bytes)).catch(() => {
+  if (preparedRecordings.get(key) === loading) preparedRecordings.delete(key);
+  return null;
+ });
+ preparedRecordings.set(key,loading);
  if (preparedRecordings.size > 24) preparedRecordings.delete(preparedRecordings.keys().next().value);
+ return loading;
+}
+function prepareRecording(card) {
+ if (!card) return;
+ const key = recordingKey(card);
+ if (recordedMandarin.has(key)) recordingBuffer(key);
 }
 function playCardRecordings(keys, button, onEnd) {
  stopSpeech();
  if (button) button.dataset.speechLabel ||= button.textContent;
- const prepared = preparedRecordings.get(keys[0]);
- const audio = prepared || new Audio();
- if (prepared && (keys.length > 1 || audio.error)) preparedRecordings.delete(keys[0]);
- const request = {audio,button,label:button?.dataset.speechLabel};
+ const request = {button,label:button?.dataset.speechLabel};
  activeSpeech = request;
- let index = 0;
+ unlockAudio();
+
  function failed() {
   if (activeSpeech !== request) return;
   stopSpeech();
   if (button) button.textContent = 'Thử nghe lại';
   $('#status').textContent = 'Chưa tải được âm. Chạm để thử lại.';
  }
- function next() {
+
+ function playMedia(key, done) {
+  const audio = new Audio();
+  audio.src = recordingURL(key);
+  request.audio = audio;
+  const mediaFailed = () => {if (request.audio === audio) failed()};
+  audio.onerror = mediaFailed;
+  audio.onended = () => {
+   audio.onerror = audio.onended = null;
+   request.audio = null;
+   done();
+  };
+  if (button) button.textContent = 'Đang đọc…';
+  setMediaVolume(audio,'speech');
+  try {audio.play()?.catch(mediaFailed)} catch {mediaFailed()}
+ }
+
+ function next(index) {
   if (activeSpeech !== request) return;
   if (index === keys.length) {stopSpeech();onEnd?.();return}
-  const key = keys[index++];
-  if (index === 1 && prepared && !audio.error) {
-   if (audio.currentTime) audio.currentTime = 0;
-  } else audio.src = recordingURL(key);
-  if (button) button.textContent = 'Đang đọc…';
-  unlockAudio();setMediaVolume(audio,'speech');
-  try {audio.play()?.catch(failed)} catch {failed()}
+  const key = keys[index];
+  const done = () => next(index + 1);
+  const loading = recordingBuffer(key);
+  if (!loading) {playMedia(key, done);return}
+  if (button) button.textContent = 'Đang tải…';
+  loading.then(buffer => {
+   if (activeSpeech !== request) return;
+   if (!buffer || audioContext.state !== 'running') {playMedia(key, done);return}
+   // Start one decoded source at offset zero. Opening the card may prefetch
+   // the same recording, but it never reloads or rewinds the playing source.
+   const source = audioContext.createBufferSource();
+   if (!request.gain) {
+    request.gain = audioContext.createGain();
+    request.gain.gain.value = mixerLevels.speech;
+    request.gain.connect(audioContext.destination);
+   }
+   source.buffer = buffer;
+   source.connect(request.gain);
+   request.source = source;
+   source.onended = () => {
+    source.disconnect();
+    request.source = null;
+    done();
+   };
+   if (button) button.textContent = 'Đang đọc…';
+   source.start();
+  }).catch(failed);
  }
- audio.onerror = failed;
- audio.onended = next;
- next();
+
+ next(0);
 }
 function speakCards(cards, button = null) {
  if(mixerLevels.speech===0)return;
