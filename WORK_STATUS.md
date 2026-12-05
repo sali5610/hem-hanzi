@@ -7,3 +7,6 @@ Theo dõi phản hồi âm thanh tải lâu, minh họa khó phân biệt; xem a
 
 ## Batch dashboard
 Chat đã có quyền ghi development. Dashboard collection và nhãn reset đã được cập nhật; không đổi storage schema, SRS, D1 hay reset handler. Kiểm tra CI, rồi QA trực quan iPhone/iPad (trạng thái trống, có dữ liệu và đến hẹn). Chỉ merge/release khi được yêu cầu.
+
+## Batch lesson panels
+Thay đổi trên development từ HEAD 0c2c3c76234921eae49a5e96b99cc437e7013523. Bỏ quiz riêng khỏi trang bài học, đồng bộ disclosure Bắt mạch với Nội dung bài; không đổi progress, nội dung hay game. Kiểm tra CI và QA trực quan trên thiết bị trước release. Không merge main, không publish trong batch này.
