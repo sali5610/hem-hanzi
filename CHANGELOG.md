@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Thêm nhóm So nét chữ 囗／口 (Vi/Khẩu), luyện nhận mặt theo nghĩa và pinyin, giải thích khung bao ngoài so với ô miệng; liên kết cả thẻ bộ thủ và bài liên quan.
+
 - Bổ sung Bắt mạch 很／太: 5 tình huống, phân biệt miêu tả, cảm thán tích cực/tiêu cực và 不太; liên kết cả hai thẻ và bài liên quan.
 
 - Cắt bỏ phần tranh ô kế bên trong 3 minh họa 起, 对, 东; giữ nguyên pixel tranh chính, cập nhật cache và regression dùng chung thẻ/game.

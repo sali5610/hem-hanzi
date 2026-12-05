@@ -176,3 +176,6 @@ Base 8fe00ed9d525ecb3d4e86fcc9b3bbdaa26589b43. Kiểm trực quan 28 ảnh moder
 
 ## Batch degree comparison
 Base 55716cfab01557d216994142fc95ec4ce559d3ab. Bổ sung nhóm degree-hen-tai vào dữ liệu Bắt mạch, menu theo tình huống cùng nhóm hiện có chứa lượng/mức độ; 5 câu, có đáp án nhiều lựa chọn hợp ngữ cảnh. Cả hai là phó từ nhóm grammar màu xám. Dùng renderer chung của bài 2/3, thẻ từ và tiệm; không đổi UI, gameplay hay SRS. Bump cache context-data/context-practice và loader. Regression kiểm tra menu, thẻ, phạm vi bài, đáp án đúng/sai và câu đa đáp án. CI và QA thiết bị chưa xác minh; chỉ development.
+
+## Batch enclosure vs mouth
+Base 511ddf0fef5494713545d7b76f3108316793d4fe. 囗 chưa có trong Bắt mạch; 口 có nhóm shape-frames. Bổ sung nhóm shape-enclosure-mouth riêng, hai câu nhận mặt theo nghĩa/pinyin và feedback nêu ví dụ Quốc/Viên, Cật/Hát; kích thước chỉ là dấu hiệu tương đối theo font. Dùng renderer shape chung (không thêm dạng luyện tình huống), liên kết hai thẻ bộ thủ, thẻ chữ 口 và bài có hai bộ. Tăng cache dữ liệu và loader. Regression menu theo bài 2/12, lọc shape/usage, link thẻ, quiz đúng/sai qua suite chung; fixture phạm vi bài của 很／太 và 囗／口 giả lập bài đã mở, không đổi unlock runtime. CI và QA thiết bị thật chưa xác minh; chỉ development.

@@ -111,10 +111,12 @@ for (const id of ['shape-king-life', 'shape-earth-scholar-life']) {
 const degree=app.run('usageGroups.find(g=>g.id==="degree-hen-tai")');
 assert.deepEqual(Array.from(degree.words,w=>w.h),['很','太']);
 assert.equal(degree.questions.length,5);
+app.run('var originalUnlockForDegree=unlockedLesson;unlockedLesson=()=>true');
 for(const lesson of [2,3]){
  app.run('renderUsagePage("#review/usage?lesson='+lesson+'")');
  assert(menu().includes('/degree-hen-tai?lesson='+lesson));
 }
+app.run('unlockedLesson=originalUnlockForDegree');
 for(const h of ['很','太']){
  const card=app.run('hskCards.find(c=>c.h==='+JSON.stringify(h)+')');
  assert.equal(card.pos,'Phó từ');assert.equal(card.category,'grammar');
@@ -132,3 +134,24 @@ for(let i=0;i<degree.questions.length;i++){
 }
 assert(menu().includes('4 / 5 câu đúng'));
 console.log('Degree comparison: both cards and lesson scopes, valid alternative and wrong feedback.');
+
+// Compare the visually near-identical enclosure and mouth radicals via the shared shape route.
+const enclosure=shapes.find(g=>g.id==='shape-enclosure-mouth');
+assert(enclosure);
+assert.deepEqual(Array.from(enclosure.words,w=>w.h),['囗','口']);
+for(const h of ['囗','口']){
+ const entry=app.run('lessonRadicalCards.get('+JSON.stringify(h)+')');
+ assert(entry,h);
+ const html=app.run('renderLesson('+JSON.stringify(entry)+')');
+ assert(html.includes('data-open-usage="shape-enclosure-mouth">Phân biệt nét chữ</button>'),h);
+}
+app.run('var originalUnlockForEnclosure=unlockedLesson;unlockedLesson=()=>true');
+for(const lesson of [2,12]){
+ app.run('renderUsagePage("#review/usage?lesson='+lesson+'")');
+ selectFilter('shape');
+ assert(menu().includes('/shape-enclosure-mouth?lesson='+lesson));
+ selectFilter('usage');
+ assert(!menu().includes('/shape-enclosure-mouth?lesson='+lesson));
+}
+app.run('unlockedLesson=originalUnlockForEnclosure');
+console.log('Enclosure/mouth: radical cards, lesson 2/12, shape-only filters and shared shape quiz verified.');

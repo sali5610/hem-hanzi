@@ -1710,6 +1710,41 @@ const usageGroups = [
   ]
 },
 {
+  "id": "shape-enclosure-mouth",
+  "kind": "shape",
+  "title": "Bộ Vi hay bộ Khẩu?",
+  "words": [
+    {
+      "h": "囗",
+      "p": "wéi",
+      "meaning": "bao quanh; vòng vây",
+      "use": "Bộ Vi, thường là khung lớn bao trọn thành phần bên trong, như 国 (nước), 园 (vườn), 回 (trở về). Khi đứng riêng thường lớn hơn 口 trong cùng kiểu chữ; hình dáng cụ thể tùy font."
+    },
+    {
+      "h": "口",
+      "p": "kǒu",
+      "meaning": "miệng",
+      "use": "Bộ Khẩu, là ô miệng nhỏ, có thể đứng riêng hoặc nằm cạnh thành phần khác, như 吃 (ăn), 喝 (uống), 叫 (gọi). Đừng nhầm với khung bao ngoài của 囗."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt bộ Vi, nghĩa bao quanh.",
+      "answers": [
+        "囗"
+      ],
+      "why": "囗 là bộ Vi: khung bao quanh thành phần bên trong, như 国 và 园. Khi đứng riêng thường lớn hơn 口, nhưng không dựa tuyệt đối vào kích thước."
+    },
+    {
+      "scene": "Nhận mặt bộ Khẩu, nghĩa miệng.",
+      "answers": [
+        "口"
+      ],
+      "why": "口 là bộ Khẩu: ô miệng, như phần bên trái của 吃 và 喝. 囗 là khung bao ngoài."
+    }
+  ]
+},
+{
   "id": "shape-frames",
   "kind": "shape",
   "title": "Nhìn vào trong khung",
