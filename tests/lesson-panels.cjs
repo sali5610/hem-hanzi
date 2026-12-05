@@ -33,3 +33,37 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
  assert.ok(html.includes('<span class="activity-heading"><b>Nhóm 2</b><span class="activity-meta">'+status+'</span></span><small>言 · 身</small>'));
  assert.equal(html.includes('disabled'),!ready);
 }
+
+{
+ const app=makeApp(),run=app.run;
+ for(const n of [1,2,3,7,15]){
+  run(`{const s=makeSession(lessonContext(${n}));navigationData.sessions[s.id]=s;}`);
+  const state=()=>JSON.parse(run('JSON.stringify(lessonActivityProgress('+n+'))'));
+  const dotHTML=()=>run('streetLesson(hskLessons['+(n-1)+'],0)');
+  assert(state().every(a=>a.progress===0));
+  assert.equal((dotHTML().match(/<i class="filled"/g)||[]).length,0);
+  run(`{const s=getSession('lesson-${n}'),a=s.activities[0],g=activityGroupPages(s,a)[0];s.boards['0:'+g.pages[0]]={matched:1};}`);
+  assert(state()[0].progress>0&&state()[0].progress<1);
+  assert.match(dotHTML(),/<i class="partial" data-activity="radicals"/);
+  run(`{const s=getSession('lesson-${n}'),a=s.activities[0],g=activityGroupPages(s,a)[0];for(const p of g.pages)s.boards['0:'+p]={complete:true};}`);
+  assert.equal(state()[0].done,1);
+  assert.equal(run(`(()=>{const s=getSession('lesson-${n}');return (lessonGroupChoices(s,s.activities[0]).match(/data-complete="true"/g)||[]).length})()`),1);
+  // Completing a later activity must not fill earlier dots by index.
+  run(`{const s=getSession('lesson-${n}'),i=s.activities.findIndex(a=>a.key==='words');for(const g of activityGroupPages(s,s.activities[i]))for(const p of g.pages)s.boards[i+':'+p]={complete:true};}`);
+  assert.match(dotHTML(),/<i class="filled" data-activity="words"/);
+  for(const a of state()){
+   const rowCount=run(`(()=>{const s=getSession('lesson-${n}');return (lessonGroupChoices(s,s.activities.find(a=>a.key==='${a.key}')).match(/data-complete="true"/g)||[]).length})()`);
+   assert.equal(a.done,rowCount,a.key);
+  }
+  assert(run('completionText('+n+')').includes('nhóm hoạt động'));
+  run(`{const s=getSession('lesson-${n}');for(const p of packedPositions(s))s.boards[p.index+':'+p.page]={complete:true};navPersist();}`);
+  assert(state().every(a=>a.progress===1));
+ }
+ const restored=makeApp(app.storage);
+ assert(restored.run('lessonActivityProgress(2).every(a=>a.progress===1)'));
+ // Historical coverage without session: preserve all four activity indicators.
+ const legacy=makeApp();
+ legacy.run("navigationData.coverage[1]=Object.fromEntries(ACTIVITY_DEFS.map(a=>[a.key,targetsFor(1,a.key)]))");
+ assert(legacy.run("lessonActivityProgress(1).every(a=>a.progress===1)"));
+ console.log('Street progress: partial board, completed group, activity-specific dots, shared row counts, reload and historical coverage.');
+}

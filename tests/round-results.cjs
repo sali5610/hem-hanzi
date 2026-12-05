@@ -409,3 +409,67 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
  assert.equal(app.run("getSession('due-existing-fixture').boards['0:0'].complete"),true);
  console.log('Due radical scheduling: collected future/other-batch prerequisites skipped, due and new radicals retained, assembly reachable, existing checkpoints unchanged.');
 }
+
+{
+ const {run}=makeApp();
+ const result=run(`(()=>{
+  const cards=[...hskCards,...lessonRadicalCards.values()];
+  for(const card of cards){
+   const clue=quizMeaning(card);
+   if(!clue || /\\p{Script=Han}/u.test(clue))throw Error('Leaked glyph: '+cardId(card)+' '+clue);
+   if(!/\\p{Script=Han}/u.test(card.m)&&clue!==card.m)throw Error('Changed clean meaning: '+cardId(card));
+  }
+  const shen=hskCards.find(d=>d.lesson===2&&d.h==='什'&&d.wordComponent);
+  const legacyShen=hskCards.find(d=>d.lesson===2&&d.h==='什'&&!d.wordComponent);
+  if(!legacyShen||quizMeaning(legacyShen)!=='âm shén trong từ hỏi “cái gì?”')throw Error('Legacy shen clue');
+  if(!shen.m.includes('什么')||quizMeaning(shen)!=='âm shén trong từ hỏi “cái gì?”')throw Error('Bad reported case');
+  if(!renderLesson(shen).includes('什么'))throw Error('Lost study context');
+  if(/\\p{Script=Han}/u.test(quizMeaning({h:'假',p:'jiǎ',m:'ghép với 设 thành 假设'})))throw Error('Unsafe unknown clue');
+  const task=characterPath([shen]).tasks.find(t=>t.h==='什');
+  if(!task)throw Error('Missing assembly task');
+  assemblyWords=[task];assemblyIndex=0;assemblyRevealed=false;
+  assemblyPieces=task.parts.map((h,id)=>({h,id}));assemblySlots=task.parts.map(()=>null);
+  renderAssembly();
+  if($('#prompt').innerHTML.includes('什')||$('#prompt').innerHTML.includes('么'))throw Error('Assembly prompt leaks answer');
+  if(!$('#prompt').innerHTML.includes('shén'))throw Error('Pinyin lost');
+  const word=cardFor('什么');
+  activeWords=[{...word,m:'cái gì; 什么'}];wordIndex=0;paintWordPrompt();
+  if($('#prompt').innerHTML.includes('>cái gì; 什么<'))throw Error('Word prompt leaks answer');
+  if(/\\p{Script=Han}/u.test(artClue(shen,true)))throw Error('Fallback leaks answer');
+  return cards.length;
+ })()`);
+ assert(result>600);
+ console.log('Quiz prompts: checked '+result+' vocabulary/radical cards, assembly, word prompt, fallback and retained study context.');
+}
+
+{
+ const app=makeApp(),run=app.run;
+ // Capture the actual outgoing page before either hash navigation or the app's go().
+ run("window.scrollTo(0,640);location.hash='#lesson/1'");
+ assert.equal(run('window.scrollY'),0);
+ run("window.scrollTo(0,480);go('#review/usage')");
+ assert.equal(run('window.scrollY'),0);
+ run("history.back()");
+ assert.equal(run('window.scrollY'),480);
+ run("go('#learn')");
+ assert.equal(run('window.scrollY'),640);
+ run("go('#lesson/2')");
+ assert.equal(run('window.scrollY'),0);
+ run("go('#collection');collectionRows=24;window.scrollTo(0,960)");
+ run("showDetail(cardFor('好'))");
+ assert.equal(run("location.hash.startsWith('#card/')"),true);
+ run("window.scrollTo(0,0);history.back()");
+ assert.equal(run('window.scrollY'),960);
+ assert.equal(run('collectionRows'),24);
+ run("showDetail(cardFor('好'));$('#continue').click()");
+ assert.equal(run('window.scrollY'),960);
+ run("go('#review');go('#collection')");
+ assert.equal(run('window.scrollY'),960);
+ assert.equal(run('collectionRows'),24);
+ // Completed board results return to the board's original position.
+ run("startLesson(1);window.scrollTo(0,380);showRoundResults()");
+ assert.equal(run('window.scrollY'),0);
+ run("hideRoundResults()");
+ assert.equal(run('window.scrollY'),380);
+ console.log('Route scroll: first entry, app/browser Back, card close, collection rows and result return.');
+}

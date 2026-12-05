@@ -5,7 +5,7 @@ function galleryKey(card){
 function cardContexts(d,paired=[]){
  if(d.radical||d.kind==='radical'||d.pos==='Bộ thủ')return [d];
  const isContext=card=>card.h===d.h && !(card.radical||card.kind==='radical'||card.pos==='Bộ thủ');
- const rows=[...hskCards.filter(isContext),...paired.filter(isContext).map(currentCardContext),currentCardContext(d)];
+ const rows=[...hskCards.filter(card=>isContext(card)&&!card.legacyAlias),...paired.filter(isContext).map(currentCardContext),currentCardContext(d)];
  const seen=new Set();
  return rows.filter(card=>{
   const key=galleryKey(card);

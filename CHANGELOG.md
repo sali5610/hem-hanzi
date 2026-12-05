@@ -448,3 +448,25 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Căn hai mép khung so sánh trong chi tiết thẻ theo gutter chung của Câu ví dụ; áp dụng cả so nét và so cách dùng trong học, ôn và bộ sưu tập. Không đổi nội dung hoặc padding trong khung. Thêm regression browser cho hai loại so sánh.
 
 - Ôn đến hẹn: tách bộ thủ SRS của batch khỏi thành phần dùng để ráp. Không bắt luyện lại riêng bộ thủ đã thu thập nhưng không thuộc batch; vẫn giới thiệu tiền đề chưa học. Giữ game ráp, lịch SRS và phiên đã lưu; thêm regression phạm vi batch và unlock.
+
+- Tách clue ra đề khỏi nghĩa học chứa chữ Hán: sửa các ngữ cảnh đã rà, áp dụng chung ráp chữ/ghép từ/mặt hình và fallback, kể cả phiên lưu. Giữ nguyên lời giải và gợi ý chủ động; thêm regression toàn bộ thẻ.
+
+- Khôi phục scroll khi Back/đổi lại route, kể cả đóng thẻ và quay từ kết quả. Giữ disclosure và số hàng đã tải trong Bộ sưu tập; giữ scroll khi quay về thẻ từ Bắt mạch. Thêm regression điều hướng.
+
+- Rà 194 giải thích từ ghép, viết lại 125 mục yếu/thiếu cơ chế, ưu tiên từ cố định, ngữ pháp, cấu tạo theo khối, âm đọc và mẹo đối chiếu; giữ các mục đã giải thích trực tiếp. Riêng 什么 bổ sung thông tin dạng viết cũ, vai trò âm tiết và hai ô thành phần. Thêm kiểm tra compound-notes vào prebuild.
+
+- Rà lượt hai 69 mục còn lại, nâng cấp 68 lời giải/mẹo nhớ; bổ sung 40 bộ ô thành phần theo ngữ cảnh; sửa clue cũ 什 bị gán nhầm âm me. Không đổi SRS/ảnh/UI.
+
+- Thay nhìn mẫu/che mẫu ở 25 nhóm So nét chữ bằng nhận diện mặt chữ theo nghĩa và pinyin. Bảng so sánh tùy chọn trước khi luyện, giải thích nét sau đáp án; giữ chế độ tình huống và lịch học.
+
+- Cân lại nhóm lẻ sau đóng gói tiền đề, ưu tiên tránh nhóm/bàn một mục trên các game học, tổng ôn và ôn; giữ trần 12 và mọi nội dung. V2 giữ nguyên prefix đã chơi của phiên cũ, cân phần chưa bắt đầu; thêm regression bài 2, 37 mục và checkpoint.
+
+- Đồng bộ bốn chấm Dạo hẻm với checkpoint từng hoạt động/nhóm trong bài; hiện tiến độ một phần thay vì chỉ đếm hoạt động đã xong, không tô nhầm thứ tự. Header hiển thị số nhóm hoàn thành khi có phiên; giữ lịch sử và dữ liệu học.
+
+- Dùng lại tranh lớp học đã duyệt cho mọi thẻ chữ 学, tất cả bài và gallery, kể cả bản lưu cũ; đồng bộ resolver và hai đường dẫn asset chữ đơn cũ. Giữ nguyên ảnh từ ghép/chữ khác; thêm regression vào prebuild.
+
+- QA: mở rộng CI chạy thêm 16 regression suite độc lập ngoài prebuild; báo cáo tất cả lỗi và fail job nếu bất kỳ suite nào lỗi. Không đổi runtime.
+
+- QA #81: cập nhật test thứ tự từ theo nhóm V2 nhưng giữ kiểm tra tiền đề; sửa khai báo trùng 又 bài 13, giữ định danh cũ cho bản lưu, chỉ một thẻ bổ sung trong bài học mới. Không sửa dữ liệu đã lưu.
+
+- QA #82: ngăn alias từ vựng đã ngừng dùng tạo fallback ảnh bộ phận không tồn tại; giữ tranh theo định danh cũ và mới, tách ảnh bộ thủ. Thêm regression cho thẻ lưu thiếu metadata.

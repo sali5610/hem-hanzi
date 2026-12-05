@@ -248,6 +248,7 @@ def check_fast_flip(browser, width, height, touch):
       function prepareRecording(){preparations++}
       function updateHUD(){}
       function currentCardContext(d){return d}
+      function quizMeaning(d){return d.m||''}
       function escapeText(s){return String(s)}
       function boardArt(t){return '<span>'+t.text+'</span>'}
       function pick(i){selected=selected.includes(i)?[]:[i];render();$('#board [data-i="'+i+'"]').classList.add('just-flipped')}

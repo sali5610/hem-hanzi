@@ -49,3 +49,8 @@ Mỗi tile chỉ nhận tương tác trong vùng nút của mình; mặt chữ, 
 Không tự đưa focus vào heading, nút, bộ lọc hoặc gallery sau thao tác chạm/chuột, kể cả khi đổi route, khôi phục bàn hoặc mở kết quả. Dùng focusForKeyboard cho điều hướng và khôi phục focus chủ động bằng bàn phím; giữ focus-visible cho điều khiển và focus nhập liệu. Dialog native đặt focus ban đầu vào nội dung tĩnh hoặc chính dialog, không vào nút hành động. Anchor tĩnh không vẽ outline; không tắt focus toàn app, không đổi trạng thái selected/đúng/sai.
 
 Khung so sánh trong chi tiết thẻ (`.usage-entry`, cả phân biệt cách dùng và mặt chữ) dùng chung `--reader-gutter` với nội dung thẻ và Câu ví dụ, kể cả khi mở chi tiết từ bàn chơi. Giữ nguyên padding trong khung, hình tràn viền, bố cục và nút.
+
+## Khôi phục scroll khi quay lại
+Lưu vị trí cuộn theo route đầy đủ, trạng thái mở các disclosure và số hàng Bộ sưu tập trong phiên điều hướng. Khôi phục sau khi dựng lại trang; route mới mở lần đầu ở đầu trang. Đóng chi tiết thẻ lịch sử không dựng lại trang cha; giữ trạng thái game, danh sách và vị trí cuộn. Đóng kết quả trở về vị trí bàn chơi; quay từ luyện trong dialog về menu/bảng so sánh và từ dialog so sánh về thẻ giữ vị trí. Không đổi hành vi chuyển sang bàn/câu mới, không lưu dữ liệu vào SRS.
+
+Tiến trình bảng hiệu Dạo hẻm: giữ một chấm cho mỗi hoạt động hiện có (bộ thủ, ráp chữ, nhớ chữ, ghép từ), không đếm tuần tự số game đã xong. Chấm tô một phần theo tiến độ nhóm/bàn tương ứng; tô kín khi đủ các nhóm. Dùng cùng phép kiểm tra checkpoint với hàng nhóm trong bài; header và mô tả trợ năng nêu số nhóm đã học khi có phiên grouped. Nếu không có checkpoint, dùng coverage lịch sử. Giữ dấu tick hoàn thành lịch sử, bố cục bảng hiệu và SRS.

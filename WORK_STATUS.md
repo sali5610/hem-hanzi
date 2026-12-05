@@ -137,3 +137,36 @@ Base bede3881f504acc2ecfd79e88f3cd3e34e94a741. Renderer Bắt mạch nối .usag
 
 ## Batch due radical scheduling
 Base a7e3ac9fc8a09a65c0c08eb88a14b68fd4d68117 (giữ commit focus song song). Chỉ đổi makeSession cho dueBatch: giữ target bộ thủ canonical và tiền đề chưa thu thập; bỏ tiền đề đã học ngoài reviewIds, không đổi task ráp hoặc SRS. Bảo toàn lượt ôn đã tạo và các mode khác. Regression round-results kiểm tra loại bộ thủ chưa đến hạn/đến hạn batch khác, target đúng, tiền đề mới, dependency unlock và restore. Chưa xác minh CI/QA thiết bị thật. Chỉ development.
+
+## Batch quiz clue answer leakage
+Base 5917024636ca5d34d9ac25dbb61a729f0e765ec9. Rà nghĩa thẻ và bộ thủ có glyph, tạo bản clue Việt riêng cho các trường hợp phát hiện, fallback không chứa Han cho dữ liệu mới/cũ. Dùng helper chung trong prompt ráp/ghép và mặt hình, giữ câu điền khuyết, lời giải, cách chơi, SRS. Regression round-results trên catalog và renderer; chưa xác minh CI/QA thiết bị. Chỉ development.
+
+## Batch navigation scroll restoration
+Base 145ce0d68671273e135932ee91d670925140121c. Lưu snapshot theo route trong RAM, restore sau render, giữ disclosure/collection rows; history-backed card close không rebuild parent; giữ scroll kết quả và Bắt mạch. Route lần đầu và câu/bàn tiếp theo giữ hành vi cũ. Regression round-results và harness; chưa xác minh CI/QA thiết bị thật. Không sửa SRS/dữ liệu/hosting; chỉ development.
+
+## Batch compound explanation depth
+Base 11b0221212b403089da0da2e394de28bbaf15e80. Rà 194 nội dung compoundStudyNotes, viết lại 125 mục; 69 mục giữ nguyên. Từ cố định 什么 không ép chiết nghĩa: đối chiếu MOE 異體字字典 什 (https://dict.variants.moe.edu.tw/dictView.jsp?educode=A00070), MOE 重編國語辭典 什麼 (https://dict.revised.moe.edu.tw/dictView.jsp?ID=131338), tóm tắt nghiên cứu 敦煌變文與《祖堂集》「甚」、「甚(什)摩」用法之比較 (https://dlbs.liberal.ntu.edu.tw/search/search_detail.jsp?comefrom=authorinfo&seq=338984; chỉ truy cập đoạn tóm tắt tìm kiếm, không xác định chắc chuỗi phát triển). Mẹo liên tưởng không phải từ nguyên. Nội dung chung cho thẻ và kết quả Game 3; bổ sung ô thành phần 什么, không đổi dữ liệu từ loại/SRS. Kiểm thử nội dung được nối vào prebuild, CI và QA thiết bị chưa xác minh. Chỉ development.
+
+## Compound audit second pass
+Base 049c7932b47d43962e07e9aeb3f21b71d1da3d3e. Rà 69 mục giữ nguyên lần trước, viết lại 68 mục và bổ sung 40 bộ ô thành phần theo ngữ cảnh. CI #75 browser PASS, build dừng ở regression clue 什 cũ vì ánh xạ nhầm me; sửa ánh xạ và kiểm tra cả thẻ support cũ/thẻ wordComponent. Nội dung compound-notes đã PASS trên #75 trước lỗi đó. Bổ sung regression nghĩa/âm theo cụm, chưa xác minh CI mới. Không deploy.
+
+## Shape recognition recall
+Base 65b0559ee91a3354877f05d98da6871826e1f88c. Dùng renderer chung cho thẻ từ, bài học, Tiệm thuốc bắc; 25 nhóm so nét hỏi nghĩa và pinyin trực tiếp, chỉ hiện Hán tự ở lựa chọn, không đưa tiêu đề có glyph/gợi ý nét vào đề. Bảng so sánh đóng mặc định và thêm nghĩa/âm để đối chiếu; giữ dữ liệu câu hỏi, scoring, ưu tiên câu sai, SRS và mode tình huống. Regression context-practice trên mọi nhóm; chưa xác minh CI/thiết bị. Chỉ development.
+
+## Batch singleton group balancing
+Base dc316a412fc986df781623d473b599717787e2fa. V2 planner tối ưu nhóm một mục bằng chuyển node hoặc closure phụ thuộc giữa các batch gần nhau; không xóa thẻ, giữ tối đa 12, cân subround tương thích. Phiên v1 chưa xong khóa prefix qua các checkpoint và vị trí hiện tại; legacy/đã xong giữ nguyên. Không bỏ bộ nhỏ vì có thể là mục bắt buộc trong coverage. Tối ưu có giới hạn, giữ ngoại lệ nếu không tìm được phương án hợp lệ. Regression 15 bài/5 Tổng ôn, Bài 2, fixture 37 và migration; CI #77 trước PASS, CI mới chưa xác minh. Chỉ development.
+
+## Street progress synchronization
+Base fa6f736eb08ff742956fc7ff096a07569b5d2024. Nguyên nhân: streetLesson dùng số activityComplete rồi tô tuần tự, trong khi hàng nhóm dùng checkpoint. Dùng chung activityGroupPages/activityGroupDone, chấm cố định theo hoạt động, tô từng phần theo group/page, fallback coverage khi không có session. Header nhóm và aria/title đồng bộ; giữ tick lịch sử và điều kiện unlock/SRS. Regression lesson-panels nhiều bài, reload, lịch sử. CI #78 đợt trước PASS, CI mới chưa xác minh; không deploy.
+
+## Shared 学 illustration
+Base c62789b24ed9b16242b4a637f4e7bd7be950128c. Mapping approvedPartScenes chỉ áp 1:学:学生; các context khác còn fallback part-5b66 hoặc l11-5b66. Chuẩn hóa catalog và resolver chung, alias hai asset chữ đơn về blob tranh modern-classroom-learning đã duyệt. Không tạo ảnh mới; giữ hình từ ghép, 会, nghĩa, ID và dữ liệu học. Regression catalog/gallery/legacy/game/detail và kiểm tra ảnh từ ghép không đổi được nối prebuild. GitHub connector không trả được ảnh nhị phân để xem trực tiếp; xác minh mapping và blob đã có từ lần duyệt, QA thiết bị/CI mới chưa xác minh. Chỉ development.
+
+## Release candidate extended regression audit
+Base 14dae1cf30cf4c4910159de0048c04043946049b; CI #80 build and Chromium/WebKit matrix PASS. GitHub main 5917024636ca5d34d9ac25dbb61a729f0e765ec9, development ahead 8 / behind 0 before audit. Compare includes 27 files, no database/hosting changes. Existing prebuild covers 16 standalone JS suites; 16 other standalone suites were not in CI. Add extended-regression job to execute every remaining suite independently and report failures without stopping at the first one. Include older component-practice regression for now to identify stale contracts rather than silently suppress them. New job results not yet verified; resolve any failures before release. No app behavior changes, no deployment, Sites comparison and real-device QA still outstanding.
+
+## Extended regression findings and fixes
+CI #81 at 06e779bf5043f6484b366bd087ed4b5d8119f24d: build/browser PASS; extended 14/16 PASS. game-order asserted strict separate boards by word length despite V2 approved balancing: replace with nondecreasing length within board plus dependency precedence, retain actual due-turn exercise. hsk-flow identified duplicate 又 in lesson 13: active 又-13 marked supplemental (outside textbook), existing 又-repeat-13 retained as support/legacyAlias with existing ID and approved image, omitted from new lesson pools and normal gallery. Do not rewrite existing SRS or checkpoints; historical saved alias still resolves and may occur in old reviews. Test both IDs and new curriculum uniqueness. CI rerun pending. Sites and iPhone QA not verified; no deploy.
+
+## Extended regression follow-up
+CI #82 at ad4fb8208d1698ba501316bcaa970cfefd2e2dda: build/browser PASS, extended 15/16 PASS including game-order. hsk-flow failed at legacy minimal snapshot for 又: marking duplicate as support caused generic componentArt to point to nonexistent part-53c8.webp; approved u53c8-repeat-approved.webp exists. Exclude retired aliases from generic component artwork index, retain exact ID mapping, preserve radical 29 and saved progress. Added card-art regression for minimal and complete snapshots of both IDs and radical. CI pending, no deploy; device QA and Sites comparison outstanding.

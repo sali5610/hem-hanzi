@@ -18,3 +18,14 @@ for(const [glyph,meaning,image] of [['水','nước','hsk/l12-6c34'],['书','sá
  assert(cards.length>0);
  for(const card of cards)assert.equal(run('cardImage('+JSON.stringify(card)+')'),image);
 }
+
+ // Retired vocabulary IDs must never introduce a nonexistent generic part asset.
+ for(const id of ['又-13','又-repeat-13']){
+  const saved=JSON.stringify({h:'又',senseId:id,m:'lại'});
+  assert.equal(run('cardImage('+saved+')'),'hsk/u53c8-repeat-approved',id);
+  assert.match(run('art('+saved+')'),/u53c8-repeat-approved\.webp/);
+  assert.equal(run('cardImage(cardFor('+JSON.stringify(id)+'))'),'hsk/u53c8-repeat-approved');
+ }
+ assert.equal(run("cardImage({h:'又',radical:true})"),'radicals/29');
+ assert.equal(run("componentArt.has('又')"),false);
+ console.log('Legacy vocabulary art: both 又 IDs and separate radical preserved.');

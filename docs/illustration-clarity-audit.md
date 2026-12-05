@@ -188,3 +188,5 @@ Bài | Chữ | Từ ví dụ | Nghĩa
 Đã gắn 57 tranh đã duyệt theo nghĩa của 74 lượt chữ thành phần và 22 thẻ từ. Đối chiếu 285/285 thẻ thành phần có ảnh, 0 thẻ lấy trùng ảnh từ ghép ví dụ. Giữ bản duyệt cuối cho ba ngày và 能. PASS card-gallery và dependency-batches. Chưa kiểm tra trực tiếp trên iPhone.
 
 - Đã tích hợp 6 ô từ bản cuối được duyệt: 去年, 明年, 号 (ngày trong tháng), 月, 白 trong 白天, 鸡 trong 鸡蛋. Kiểm tra gallery, nhóm học và ngữ cảnh khi mở thẻ đã lưu.
+
+- Rà lỗi 学: tranh lớp học đã duyệt trước đây chỉ được áp theo key 1:学:学生, các bài khác có thể dùng part-5b66. Chuẩn hóa tất cả thẻ 学, resolver và alias asset chữ đơn về modern-classroom-learning; không thay ảnh của 学校/学习/会 hay tranh từ ghép.

@@ -3,3 +3,10 @@ Thêm từ vào dataset và hoạt động của bài hiện có. Dùng lại th
 Ghi từ loại tiếng Việt theo cách dùng trong câu. Tách từ loại ngữ pháp khỏi nhóm tô màu: thời gian xanh dương nhạt, người/đại từ đỏ-hồng, động từ vàng, danh từ/địa điểm hồng nhạt, số từ xanh lá đậm, lượng từ xanh lá nhạt, tính từ/trạng thái tím, ngữ pháp/hư từ xám. Không tạo loại từ “chữ trong từ ghép”. Nhãn thống nhất “Hán Việt”.
 Minh họa đồng bộ phong cách bộ tranh đã duyệt, gợi đúng nghĩa trong bài và phân biệt được khi đặt cạnh đáp án gây nhiễu. Bộ thủ bám hình chữ lẫn logic tự nhiên, tránh hình động vật lông vũ. Với hư từ có thể dùng mũi tên vẽ cùng nét thay chữ trên tranh. Duyệt hình trước khi thay. Xem docs/illustration-clarity-audit.md.
 Kiểm tra âm cho bộ, từ và cả câu ví dụ: đúng cách đọc trong ngữ cảnh, đủ đầu/cuối âm, mức âm nhất quán, kiểm tra cả lúc thẻ vẫn mở. Bắt mạch trong tiệm thuốc bắc phân loại tình huống, phân biệt cách dùng từ dễ nhầm; truy cập từ thẻ liên quan.
+
+## Giải thích từ ghép
+Vì sao ghép: nêu nghĩa trong đúng từ, vai trò/thứ tự thành phần (định ngữ, động-tân, bổ ngữ, hậu tố, lặp, rút gọn, danh xưng...). Với từ đã cố định hoặc dùng chữ ghi âm, nói rõ không cộng nghĩa từng chữ; lịch sử có nguồn hoặc ghi chưa chắc chắn. Mẹo nhớ phải giúp tái tạo mặt chữ/thứ tự hoặc phân biệt từ gần nghĩa bằng liên tưởng có ghi là mẹo; tránh chỉ lặp dịch nghĩa/câu ví dụ. Không bịa nghĩa chữ hay nguồn gốc để ép mọi từ thành hội ý. Dùng nội dung chung ở chi tiết và kết quả Game 3.
+
+Ô thành phần của từ ghép phải theo ngữ cảnh cả từ, không lấy nguyên nghĩa/âm độc lập nếu đa nghĩa hoặc đa âm. Hậu tố 子, 儿, từ láy người thân, âm nhẹ, từ ghi âm và bổ ngữ kết quả phải ghi chức năng thực tế. Không sửa cách đọc độc lập chỉ để đồng nhất với từ ghép.
+
+Khi duyệt tranh thay thế cho một chữ/cùng nghĩa, rà toàn bộ ngữ cảnh của chữ, mapping fallback, gallery, ảnh trong bàn và snapshot cũ; áp dụng tranh chung nếu nghĩa không đổi, không chỉ sửa key theo bài. Riêng 学 (học) dùng tranh lớp học modern-classroom-learning ở mọi ngữ cảnh chữ đơn; giữ tranh riêng của từ ghép và chữ khác nghĩa.

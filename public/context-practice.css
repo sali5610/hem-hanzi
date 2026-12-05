@@ -131,7 +131,8 @@
 #usagepage .usage-crumb a + a { border:0;padding-inline-start:0; }
 #reviewdrawerpage :is(.review-lessons legend,.review-lessons small,.review-builder p) { color:#604a39; }
 
-.shape-sample { font-size: 5rem; line-height: 1.5; text-align: center; }
+.shape-prompt { margin: 16px 0 20px; }
+.shape-prompt strong { font-size: 1.35rem; }
 .shape-comparison article h3, .shape-options button b { font-size: 2.5rem; line-height: 1.35; }
 
 .usage-filters {

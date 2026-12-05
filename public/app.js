@@ -33,7 +33,8 @@ for (const card of hskCards) {
  if (card.support) {
   if (card.h.length === 1 && !illustrations[card.h]) {
    const asset = 'hsk/part-' + card.h.codePointAt(0).toString(16);
-   componentArt.set(card.h, asset);
+   // Retired vocabulary IDs retain exact artwork, but are not generic component art.
+   if (!card.legacyAlias) componentArt.set(card.h, asset);
    if (card.componentImage) componentArt.set(cardId(card), 'hsk/' + card.componentImage);
   }
   continue;
@@ -68,7 +69,10 @@ const reviewedPartSenses={
   见:['gặp'],觉:['giấc ngủ trong 睡觉'],起:['dậy, đứng lên'],间:['gian, phòng'],
   面:['mì; bột mì'],家:['nhà, gia đình']
  };
+// Approved concept art is shared across lessons and legacy card snapshots.
+const sharedCharacterArt=Object.freeze({'学':'hsk/modern-classroom-learning'});
 function wordPartImage(d){
+ if(sharedCharacterArt[d.h])return sharedCharacterArt[d.h];
  if(d.h==='一' && d.m==='một')return 'hsk/part-4e00';
  const host=lessonExampleWord(d);
  const hostAsset=host && vocabularyArt.get(cardId(host));
@@ -93,6 +97,7 @@ function cardImage(card) {
   return number ? 'radicals/'+number : '';
  }
  const d=currentCardContext(card);
+ if(sharedCharacterArt[d.h])return sharedCharacterArt[d.h];
  if(d.wordComponent)return wordPartImage(d);
  if(d.support && prerequisiteArt[d.h])return 'hsk/'+prerequisiteArt[d.h];
  if(d.h==='一' && d.m==='một')return 'hsk/part-4e00';
@@ -102,25 +107,370 @@ function cardImage(card) {
  const vocabulary=vocabularyArt.get(cardId(d)) || vocabularyArt.get(d.h);
  return d.support || !d.hsk ? basic || vocabulary : vocabulary || basic;
 }
+// Quiz clues are not the study-card explanations: no answer glyphs before a match.
+const quizMeaningOverrides = new Map([
+ [
+  "người học trong 学生; sinh ra",
+  "người học; sinh ra"
+ ],
+ [
+  "già; kính xưng trong 老师",
+  "già; tiếng gọi kính trọng"
+ ],
+ [
+  "âm shén trong 什么 (cái gì)",
+  "âm đầu của từ hỏi “cái gì?”"
+ ],
+ [
+  "thành phần trong 什么",
+  "âm cuối của từ hỏi “cái gì?”"
+ ],
+ [
+  "bạn (trong 朋友)",
+  "bạn"
+ ],
+ [
+  "pháp; chỉ nước Pháp trong 法国",
+  "pháp; chỉ nước Pháp"
+ ],
+ [
+  "Thái (trong 泰国)",
+  "Thái, chỉ Thái Lan"
+ ],
+ [
+  "bao nhiêu; đến mức nào (多大)",
+  "bao nhiêu; đến mức nào"
+ ],
+ [
+  "tây; đọc nhẹ xi trong 东西",
+  "tây; đọc nhẹ trong từ chỉ đồ đạc"
+ ],
+ [
+  "con; trong 桌子 đọc nhẹ zi",
+  "con; hậu tố danh từ đọc nhẹ"
+ ],
+ [
+  "âm piào trong 漂亮 (đẹp)",
+  "âm đầu của từ chỉ vẻ đẹp"
+ ],
+ [
+  "sáng; trong 漂亮 đọc nhẹ liang",
+  "sáng; đọc nhẹ trong từ chỉ vẻ đẹp"
+ ],
+ [
+  "sinh; chữ thứ hai trong 医生 (bác sĩ)",
+  "sinh; thành phần chỉ người trong từ bác sĩ"
+ ],
+ [
+  "cạnh, mép; đọc nhẹ trong 前边 và 外边",
+  "cạnh, mép; đọc nhẹ khi chỉ phương vị"
+ ],
+ [
+  "con; hậu tố đọc nhẹ trong 椅子",
+  "con; hậu tố danh từ đọc nhẹ"
+ ],
+ [
+  "trắng; chỉ ban ngày trong 白天",
+  "trắng; chỉ ban ngày"
+ ],
+ [
+  "đuôi uốn lưỡi -r trong 这儿 và 那儿",
+  "đuôi uốn lưỡi -r trong từ chỉ nơi chốn"
+ ],
+ [
+  "chữ píng trong 苹果 (quả táo)",
+  "âm đầu của từ chỉ quả táo"
+ ],
+ [
+  "đọc pián trong 便宜 (rẻ)",
+  "âm đầu của từ chỉ giá rẻ"
+ ],
+ [
+  "thích hợp; đọc nhẹ yi trong 便宜",
+  "thích hợp; đọc nhẹ trong từ chỉ giá rẻ"
+ ],
+ [
+  "quần áo; đọc nhẹ fu trong 衣服",
+  "quần áo; âm đọc nhẹ"
+ ],
+ [
+  "thành phần trong 怎么",
+  "âm cuối của từ hỏi cách làm"
+ ],
+ [
+  "đợi; thời điểm trong 时候",
+  "đợi; thời điểm"
+ ],
+ [
+  "đường, lối; chữ thứ hai trong 知道",
+  "đường, lối; thành phần của từ chỉ sự hiểu biết"
+ ],
+ [
+  "ngay, đúng lúc trong 正在",
+  "ngay, đúng lúc"
+ ],
+ [
+  "người học trong 大学生",
+  "người học"
+ ],
+ [
+  "giấc ngủ trong 睡觉",
+  "giấc ngủ"
+ ],
+ [
+  "bên trong; chỉ nơi chốn trong 那里, 哪里",
+  "bên trong; chỉ nơi chốn"
+ ],
+ [
+  "bạn trong 朋友",
+  "bạn"
+ ],
+ [
+  "con; âm đuôi -r trong 有点儿",
+  "con; âm đuôi -r"
+ ],
+ [
+  "đạt được; đọc nhẹ de trong 觉得",
+  "đạt được; âm nhẹ trong từ chỉ cảm nhận"
+ ],
+ [
+  "dùng; nhờ vào; trong 可以 cả từ có nghĩa “có thể”",
+  "dùng; nhờ vào; thành phần của từ chỉ khả năng"
+ ],
+ [
+  "thực hiện cuộc gọi trong 打电话",
+  "thực hiện cuộc gọi"
+ ],
+ [
+  "lần, lượt (trong 一下)",
+  "lần, lượt"
+ ],
+ [
+  "phục vụ (trong 服务)",
+  "phục vụ"
+ ],
+ [
+  "người; dùng trong danh xưng lịch sự như 女士",
+  "người; dùng trong danh xưng lịch sự"
+ ],
+ [
+  "lượng từ chung; đọc nhẹ ge trong 这个",
+  "lượng từ chung; có thể đọc nhẹ"
+ ],
+ [
+  "gói; thành phần trong 面包 (bánh mì)",
+  "gói; thành phần của từ bánh mì"
+ ],
+ [
+  "sinh; đọc nhẹ sheng trong danh xưng 先生",
+  "sinh; âm nhẹ trong danh xưng lịch sự"
+ ],
+ [
+  "thay cho người hoặc vật vừa nhắc trong 有的",
+  "thay cho người hoặc vật vừa nhắc"
+ ],
+ [
+  "gặp, thấy; nghe được trong 听见",
+  "gặp, thấy; nhận ra bằng tai"
+ ],
+ [
+  "muốn; trong 不要 dùng để bảo đừng làm",
+  "muốn; dùng trong lời ngăn cản"
+ ],
+ [
+  "kế tiếp trong 明年",
+  "kế tiếp"
+ ],
+ [
+  "người học trong 学生",
+  "người học"
+ ],
+ [
+  "lên; đi học trong 上学",
+  "lên; đi học"
+ ],
+ [
+  "đi; đã qua trong 去年",
+  "đi; đã qua"
+ ],
+ [
+  "con; âm đuôi -r trong 好玩儿",
+  "con; âm đuôi -r"
+ ],
+ [
+  "học cùng 么: 什么 nghĩa là “cái gì?”",
+  "âm shén trong từ hỏi “cái gì?”"
+ ],
+ [
+  "ghép với 什 để hỏi “cái gì?”",
+  "âm nhẹ me trong từ hỏi “cái gì?”"
+ ],
+ [
+  "ghép với 西 (xi đọc nhẹ): đồ đạc, vật dụng",
+  "âm đầu của từ chỉ đồ đạc, vật dụng"
+ ],
+ [
+  "đọc nhẹ xi khi 东西 có nghĩa “đồ đạc”",
+  "âm nhẹ trong từ chỉ đồ đạc"
+ ],
+ [
+  "ghép với 怎 để hỏi cách làm: “làm thế nào?”",
+  "âm nhẹ me trong từ hỏi “làm thế nào?”"
+ ],
+ [
+  "yên ổn, bình an; 西安 là tên thành phố Tây An",
+  "yên ổn, bình an; thành phần của địa danh Tây An"
+ ],
+ [
+  "đọc piào khi ghép với 亮 thành “xinh đẹp”",
+  "âm piào trong từ chỉ vẻ đẹp"
+ ],
+ [
+  "sáng; trong 漂亮 đọc nhẹ liang, cả từ nghĩa là “đẹp”",
+  "sáng; âm nhẹ trong từ chỉ vẻ đẹp"
+ ],
+ [
+  "医生 chỉ người khám và chữa bệnh: bác sĩ",
+  "thành phần chỉ người trong từ bác sĩ"
+ ],
+ [
+  "ghép với 果 thành 苹果: quả táo",
+  "âm píng trong từ chỉ quả táo"
+ ],
+ [
+  "đọc pián trong 便宜: giá rẻ, ít tốn tiền",
+  "âm pián trong từ chỉ giá rẻ"
+ ],
+ [
+  "thích hợp, vừa vặn; trong 便宜 đọc nhẹ yi, cả từ nghĩa là “rẻ”",
+  "thích hợp, vừa vặn; âm nhẹ trong từ chỉ giá rẻ"
+ ],
+ [
+  "怎么样 dùng để hỏi ý kiến: “thấy thế nào?”",
+  "âm nhẹ me trong từ hỏi ý kiến “thấy thế nào?”"
+ ],
+ [
+  "đường, lối đi; 知道 nghĩa là “biết”",
+  "đường, lối đi; thành phần của từ chỉ sự hiểu biết"
+ ],
+ [
+  "đọc nhẹ de trong 觉得: cảm thấy, cho rằng",
+  "âm nhẹ de trong từ chỉ cảm nhận, ý kiến"
+ ],
+ [
+  "ghép với 可 thành 可以: có thể, được phép",
+  "thành phần của từ chỉ khả năng, sự cho phép"
+ ],
+ [
+  "gói, bọc; 面包 nghĩa là “bánh mì”",
+  "gói, bọc; thành phần của từ bánh mì"
+ ],
+ [
+  "trước, trước tiên; 先生 là cách gọi “ông, ngài”",
+  "trước, trước tiên; dùng trong danh xưng lịch sự"
+ ],
+ [
+  "先生 dùng để gọi một người đàn ông một cách lịch sự",
+  "thành phần của danh xưng lịch sự dành cho nam"
+ ],
+ [
+  "phía tây; 西安 là tên thành phố Tây An",
+  "phía tây; thành phần của địa danh Tây An"
+ ],
+ [
+  "bình an; 西安 là tên thành phố Tây An",
+  "bình an; thành phần của địa danh Tây An"
+ ],
+ [
+  "nhỏ, bé; 小时 là đơn vị giờ",
+  "nhỏ, bé; thành phần của đơn vị giờ"
+ ],
+ [
+  "to, lớn; 大兴 là địa danh Đại Hưng",
+  "to, lớn; thành phần của địa danh Đại Hưng"
+ ],
+ [
+  "hưng thịnh, phát triển; 大兴 đọc là Dàxīng",
+  "hưng thịnh, phát triển; thành phần của địa danh Đại Hưng"
+ ],
+ [
+  "thành phần trong 什么 (gì)",
+  "âm shén trong từ hỏi “cái gì?”"
+ ],
+ [
+  "Chủ nhật (cũng gọi là 星期日)",
+  "Chủ nhật"
+ ],
+ [
+  "đồng; tệ (cách nói thường ngày của 元)",
+  "đồng; tệ (cách nói thường ngày)"
+ ],
+ [
+  "thìa cổ; dao găm (trong 匕首)",
+  "thìa cổ; dao găm"
+ ],
+ [
+  "rắn trong nghĩa cổ của chữ 虫; sâu bọ, côn trùng trong tiếng hiện đại",
+  "rắn (nghĩa cổ); sâu bọ, côn trùng"
+ ],
+ [
+  "thung lũng; ngũ cốc (giản thể của 穀)",
+  "thung lũng; ngũ cốc"
+ ],
+ [
+  "làng xóm; dặm Trung Quốc; bên trong (giản thể của 裏, 裡)",
+  "làng xóm; dặm Trung Quốc; bên trong"
+ ],
+ [
+  "đuổi kịp, bắt lấy (cổ); lệ thuộc, người hầu (giản thể của 隸); lối chữ lệ",
+  "đuổi kịp, bắt lấy (cổ); lệ thuộc, người hầu; lối chữ lệ"
+ ],
+ [
+  "mặt người; bề mặt; phía; bột mì, mì sợi (giản thể của 麵)",
+  "mặt người; bề mặt; phía; bột mì, mì sợi"
+ ],
+ [
+  "mũi; khởi đầu (trong 鼻祖)",
+  "mũi; khởi đầu"
+ ],
+ [
+  "rùa; mai rùa dùng để bói (cổ); nứt nẻ (đọc jūn trong 龜裂)",
+  "rùa; mai rùa dùng để bói (cổ); nứt nẻ"
+ ]
+]);
+function quizMeaning(card) {
+ const d=currentCardContext(card), meaning=String(d?.m||'');
+ if(meaning && !/\p{Script=Han}/u.test(meaning))return meaning;
+ const known=quizMeaningOverrides.get(meaning);
+ if(known)return known;
+ // Fail closed for new or old cached explanations that include Chinese glyphs.
+ const host=lessonExampleWord(d);
+ const reading=String(d?.p||'').replace(/\p{Script=Han}+/gu,'').trim();
+ if(host?.m && !/\p{Script=Han}/u.test(host.m))
+  return (reading?'Âm '+reading+' trong từ':'Thành phần của từ')+' “'+host.m+'”';
+ return reading?'Âm '+reading:'Nghĩa theo ngữ cảnh';
+}
+
 function art(card, cls = '', study = false) {
  const d=currentCardContext(card);
  const asset=cardImage(d);
- if(!asset)return artClue(d);
+ const quiz=cls==='tile-art'||cls==='prompt-art';
+ if(!asset)return artClue(d,quiz);
  if(asset.startsWith('radicals/')){
   const number=radicalImages[d.h];
-  return `<img class="word-art ${cls}" style="object-fit:contain;background:${radicalPaper[number]}" src="assets/${asset}.webp?v=notion-radicals-214" alt="Minh họa bộ ${d.h}">`;
+  return `<img class="word-art ${cls}" style="object-fit:contain;background:${radicalPaper[number]}" src="assets/${asset}.webp?v=notion-radicals-214" alt="${quiz?escapeText(quizMeaning(d)):escapeText('Minh họa bộ '+d.h)}">`;
  }
  const example=lessonExampleWord(d);
- const meaning=example && cardImage(example)===asset ? example.m : d.m;
+ const meaning=quiz?quizMeaning(d):example && cardImage(example)===asset ? example.m : d.m;
  return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=card-media-2" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
 }
-function artClue(card){
- return `<span class="radical-clue">${escapeText(currentCardContext(card).m)}</span>`;
+function artClue(card,quiz=false){
+ return `<span class="radical-clue">${escapeText(quiz?quizMeaning(card):currentCardContext(card).m)}</span>`;
 }
 function boardArt(tile){
  // Older saved boards can contain distractors the current planner separates.
  const shared=tiles.some(other=>other.image && other.key!==tile.key && visualConflict(tile.d,other.d));
- return shared ? artClue(tile.d) : art(tile.d,'tile-art');
+ return shared ? artClue(tile.d,true) : art(tile.d,'tile-art');
 }
 
 const modes=[['木','Nhớ mặt chữ','Ghép chữ giống nhau'],['画','Chữ & hình','Ghép chữ với tranh'],['氵','Cùng một bộ','Ghép chữ chung bộ thủ'],['拼','Ghép thành từ','Ráp 2–3 chữ']];
@@ -550,7 +900,7 @@ const matchMotionMs=200;
 function tileAppearance(t,i){
  const hide=mode<2&&variant==='memory'&&!selected.includes(i)&&!t.done;
  return {hide,cls:'tile '+(t.text.length>1&&!t.image?'long-text ':'')+(hide?'hidden ':'')+(t.done?'done ':'')+(selected.includes(i)?'selected':''),
-  pressed:String(selected.includes(i)),label:hide?'Ô úp '+(i+1):t.image?currentCardContext(t.d).m:t.text};
+  pressed:String(selected.includes(i)),label:hide?'Ô úp '+(i+1):t.image?quizMeaning(t.d):t.text};
 }
 function render(){
  if(mode===4){paintedBoard=null;renderAssembly();return}
@@ -628,7 +978,7 @@ function wordContext(d){
  const contexts={'听见':'外面太吵，我没＿你的话。','汉语':'她会说＿。','汉字':'这个＿怎么写？','中学':'小学毕业以后，我上＿。','小学':'弟弟六岁了，今年上＿一年级。','男朋友':'她说：“他是我的＿。”','女朋友':'他说：“她是我的＿。”'};
  return contexts[d.h] || '';
 }
-function paintWordPrompt(){const d=activeWords[Math.min(wordIndex,activeWords.length-1)];if(!d)return;$('#prompt').innerHTML=`${art(d,'prompt-art')}<div><small>GHÉP ${d.h.length} CHỮ</small><strong>${d.m}</strong>${wordContext(d)?'<span lang="zh-CN">'+wordContext(d)+'</span>':''}<span id="answer" class="answer-slots"></span></div>`;}
+function paintWordPrompt(){const d=activeWords[Math.min(wordIndex,activeWords.length-1)];if(!d)return;$('#prompt').innerHTML=`${art(d,'prompt-art')}<div><small>GHÉP ${d.h.length} CHỮ</small><strong>${escapeText(quizMeaning(d))}</strong>${wordContext(d)?'<span lang="zh-CN">'+wordContext(d)+'</span>':''}<span id="answer" class="answer-slots"></span></div>`;}
 let quickPopupTimer;
 function dismissQuickPopup() {
  if (quickPopupTimer !== undefined) clearTimeout(quickPopupTimer);
@@ -659,7 +1009,7 @@ function normalizeSearch(s){return s.toLowerCase().normalize('NFD').replace(/[\u
 function collectionMatches(d,omit=''){if(collectionLesson!=='all'&&String(d.firstLesson||d.lesson)!==collectionLesson)return false;const q=normalizeSearch(collectionQuery);return (!q||normalizeSearch([d.h,d.p,d.m,hanziOrigins[d.h]?.[0],wordLessons[d.h]?.traditional].filter(Boolean).join(' ')).includes(q))&&(omit==='status'||bookFilter==='all'||String(d.tier||0)===bookFilter)&&(omit==='category'||collectionCategory==='all'||cardCategory(d)===collectionCategory)&&(collectionType==='all'||cardType(d)===collectionType)&&(collectionRadical==='all'||cardRadical(d)===collectionRadical)}
 function openCollection(filter='all'){bookFilter=filter;collectionScroll=window.scrollY;renderCollection();$('#book').hidden=false;document.body.classList.add('collection-open');window.scrollTo(0,0);focusForKeyboard($('#closebook'))}
 function closeCollection(){if($('#book').hidden)return;$('#book').hidden=true;document.body.classList.remove('collection-open');window.scrollTo(0,collectionScroll);focusForKeyboard($('#notebook'))}
-function renderCollection(){
+function renderCollection(keepRows=false){
  $('#collectionfilters').innerHTML=`<div class="archive-search"><label for="cardsearch">Tìm trong hộp thẻ</label><input id="cardsearch" type="search" placeholder="Chữ Hán, pinyin hoặc nghĩa…" autocomplete="off"></div><details class="archive-advanced" ${window.innerWidth>600?'open':''}><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-6 7v7l-6 3V11z"/></svg>Bộ lọc</summary><div class="archive-selects"><div class="archive-picker-field"><span id="category-label">Loại từ · màu thẻ</span><details id="category-picker"><summary aria-labelledby="category-label category-value"><span id="category-value"></span></summary><div class="archive-picker-dropdown archive-category-dropdown" role="group" aria-label="Các loại từ">${collectionCategoryOptions.map(([id,label,color,hex])=>`<button type="button" data-category="${id}" aria-label="${color?label+' — '+color:label}">${categoryLabel(label,hex)}<span class="category-count"></span></button>`).join('')}</div></details></div><label>Loại thẻ<select id="cardtype"><option value="all">Tất cả loại thẻ</option><option value="radical">Bộ thủ</option><option value="character">Chữ đơn</option><option value="word">Từ ghép</option></select></label><div class="archive-picker-field"><span id="radical-label">Bộ thủ của chữ</span><details id="radical-picker"><summary aria-labelledby="radical-label radical-value"><span id="radical-value"></span></summary><div class="archive-picker-dropdown"><input id="radical-search" type="search" aria-label="Tìm bộ thủ" placeholder="Tìm bộ thủ…" autocomplete="off"><div id="radical-options" role="group" aria-label="Các bộ thủ"></div><p id="radical-empty" role="status" hidden>Không tìm thấy bộ thủ.</p></div></details></div><label>Bài học<select id="cardlesson"><option value="all">Tất cả bài</option>${hskLessons.map(l=>`<option value="${l.id}">Bài ${l.id} · ${l.name}</option>`).join('')}</select></label></div></details><div class="archive-status" role="group" aria-label="Lọc theo cấp thẻ">${[0,1,2,3].map(id=>`<button data-filter="${id}">Cấp ${id+1} <span></span></button>`).join('')}</div>`;
  $('#cardlesson').value=collectionLesson;$('#cardlesson').onchange=e=>{collectionLesson=e.target.value;renderCollectionResults()};$('#cardsearch').value=collectionQuery;$('#cardtype').value=collectionType;bindCollectionRadicals();$('#cardsort').value=collectionSort;
  $('#cardsearch').oninput=e=>{collectionQuery=e.target.value;renderCollectionResults()};
@@ -673,7 +1023,7 @@ function renderCollection(){
   renderCollectionResults();
   focusForKeyboard(categorySummary);
  });
- document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{bookFilter=bookFilter===b.dataset.filter?'all':b.dataset.filter;renderCollectionResults()});$('#clearfilters').onclick=clearCollectionFilters;renderCollectionResults();
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{bookFilter=bookFilter===b.dataset.filter?'all':b.dataset.filter;renderCollectionResults()});$('#clearfilters').onclick=clearCollectionFilters;renderCollectionResults(keepRows);
 }
 function bindCollectionRadicals(){
  const picker=$('#radical-picker');
@@ -811,10 +1161,12 @@ $('#enterpractice').onclick=startReview;$('#exitpractice').onclick=exitPractice;
 
 $('#hint').onclick=()=>{if(mode===4){hintAssembly();return}if(locked||hints<=0||matched===total())return;hints--;let ids=[];if(mode===3){const need=wordTiles(activeWords[wordIndex])[selected.length];ids=[tiles.findIndex((t,i)=>!selected.includes(i)&&t.text===need)]}else{const a=selected.length?selected[0]:tiles.findIndex(t=>!t.done);if(a<0)return;ids=[a,tiles.findIndex((t,i)=>i!==a&&!t.done&&matchingTiles(t,tiles[a]))]}const epoch=round;ids=ids.filter(i=>i>=0);const hintedChars=new Set();ids.forEach(i=>{roundHinted.add(tiles[i].d.h);if(!hintedChars.has(tiles[i].d.h)){if (!isHiddenMemoryBoard()) record(tiles[i].d,false,true);hintedChars.add(tiles[i].d.h)}const el=document.querySelector(`[data-i="${i}"]`);el.classList.add('hinted');if(variant==='memory')el.querySelector('.tile-face').innerHTML=tiles[i].image?art(tiles[i].d,'tile-art'):tiles[i].text});updateHUD();$('#status').textContent='Gợi ý đang sáng · cặp này cần ôn lại.';setTimeout(()=>{if(epoch===round&&!locked)render()},1500)};
 document.querySelectorAll('[data-match]').forEach(b=>b.onclick=()=>{const next=b.dataset.match;if(progress.matchMode===next)return;lessonPage=0;progress.matchMode=next;mode=selectedMode(0);persist();init()});
+let roundResultsReturnY=0;
 function showRoundResults(){
  const panel=$('#complete');
  if(panel.open || $('#detail').open)return;
  dismissQuickPopup();
+ roundResultsReturnY=window.scrollY||0;
  panel.open=true;
  playCompletionCue();
  $('#playpage').hidden=true;
@@ -826,6 +1178,7 @@ function hideRoundResults(){
  if(!panel.open)return;
  panel.open=false;
  $('#playpage').hidden=false;
+ window.scrollTo(0,roundResultsReturnY);
 }
 $('#show-results').onclick=()=>showRoundResults();
 $('#autodetail').onchange=()=>{progress.autoDetail=$('#autodetail').checked;persist()};$('#detail').addEventListener('close',()=>{if(pendingFinish===round&&!$('#detail').open){pendingFinish=0;finish()}});$('#restart').onclick=init;$('#sound').checked=progress.sound!==false;$('#sound').onchange=()=>{progress.sound=$('#sound').checked;if(!progress.sound){stopGameSounds()}persist()};$('#continue').onclick=()=>$('#detail').close();$('#notebook').onclick=()=>openCollection();$('#garden').onclick=()=>openCollection();$('#closebook').onclick=()=>closeCollection();$('#review').onclick=startReview;$('#closecomplete').onclick=()=>hideRoundResults();$('#replaycomplete').onclick=init;$('#nextstage').onclick=()=>stage>=0&&stage<stages.length-1?startStage(stage+1):practice?exitPractice():startReview();
@@ -901,7 +1254,7 @@ function animateAssemblyReveal(board, positions){
 function renderAssembly(){
  updateHUD();$('#board').classList.remove('word-board','image-board');$('#board').classList.add('assembly-board');
  if(!assemblyWords.length)return;
- const task=assemblyWords[assemblyIndex],d=assemblyCard(task);prepareRecording(d);$('#prompt').innerHTML=`<div class="assembly-prompt"><small>RÁP CHỮ ${assemblyIndex+1} / ${assemblyWords.length}</small><strong>${d.m}</strong><span>${d.p}</span></div>`;
+ const task=assemblyWords[assemblyIndex],d=assemblyCard(task);prepareRecording(d);$('#prompt').innerHTML=`<div class="assembly-prompt"><small>RÁP CHỮ ${assemblyIndex+1} / ${assemblyWords.length}</small><strong>${escapeText(assemblyRevealed?d.m:quizMeaning(d))}</strong><span>${escapeText(d.p)}</span></div>`;
  if(assemblyRevealed){
   const board=$('#board');
   // A restored answer has no source positions and must not replay the reveal.

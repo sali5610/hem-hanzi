@@ -22,7 +22,7 @@ const renderUsagePage = (function () {
  dialog.id = 'usage-dialog';
  dialog.setAttribute('aria-label', name);
  document.body.append(dialog);
- let returnFocus;
+ let returnFocus, returnReaderScroll;
 
  function eligible(lesson) {
   if (!lesson) return usageGroups;
@@ -39,7 +39,7 @@ const renderUsagePage = (function () {
 
  function comparison(group) {
   if (group.kind === 'shape') return '<div class="usage-comparison shape-comparison">' + group.words.map(word =>
-   `<article><h3 lang="zh-CN">${esc(word.h)}</h3><p>${esc(word.use)}</p></article>`).join('') + '</div>';
+   `<article><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)} · ${esc(word.meaning)}</span><p>${esc(word.use)}</p></article>`).join('') + '</div>';
   return '<div class="usage-comparison">' + group.words.map(word => {
    const card = hskCards.find(card => card.h === word.h);
    return `<article style="--word-color:${esc(card?.bg || '#dededc')}">
@@ -52,7 +52,7 @@ const renderUsagePage = (function () {
 
  function practice(surface, inDialog) {
   let active, queue, index, correct, answered, lesson;
-  let menuFilter = 'all';
+  let menuFilter = 'all', menuScroll=0, comparisonScroll=0;
   const menuURL = () => path + (lesson ? '?lesson=' + lesson : '');
   const heading = title => inDialog ? `<h2 tabindex="-1" autofocus>${esc(title)}</h2>` : `<h1 tabindex="-1">${esc(title)}</h1>`;
   const backToGroups = () => inDialog
@@ -103,23 +103,21 @@ const renderUsagePage = (function () {
 
   function showGroup(group) {
    active = group;
-   render((inDialog ? backToGroups() : '') + heading(group.title) + comparison(group)
-    + `<button type="button" class="primary" data-usage-start>${group.kind === 'shape' ? 'Luyện nhận mặt chữ' : 'Luyện tình huống'}</button>`);
+   const shape = group.kind === 'shape';
+   render((inDialog ? backToGroups() : '') + heading(shape ? 'Phân biệt nét chữ' : group.title)
+    + (shape ? '<button type="button" class="primary" data-usage-start>Luyện nhận mặt chữ</button><details><summary>Xem bảng so sánh</summary>'+comparison(group)+'</details>' : comparison(group)+'<button type="button" class="primary" data-usage-start>Luyện tình huống</button>'));
   }
 
-  function showQuestion(recall = false) {
+  function showQuestion() {
    answered = false;
    const question = queue[index];
    const shape = active.kind === 'shape';
-   if (shape && !recall) {
-    render(heading('Nhìn kỹ chữ mẫu') + `<p>${index + 1} / ${queue.length}</p><div class="shape-sample" lang="zh-CN">${esc(question.answers[0])}</div><button type="button" class="primary" data-shape-recall>Che chữ mẫu</button>`);
-    return;
-   }
+   const target = shape ? active.words.find(word => word.h === question.answers[0]) : null;
    const options = shuffle([...active.words]).map(word =>
     `<button type="button" data-usage-answer="${esc(word.h)}"><b lang="zh-CN">${esc(word.h)}</b>${active.kind === 'shape' ? '' : `<span>${esc(word.p)}</span>`}</button>`
    ).join('');
-   render(`<p>Câu ${index + 1} / ${queue.length} · ${esc(active.title)}</p>${heading(shape ? 'Chọn lại chữ vừa thấy' : question.scene)}
-    ${shape ? '' : '<p>Có thể có nhiều cách nói phù hợp. Chọn một đáp án.</p>'}
+   render(`<p>Câu ${index + 1} / ${queue.length}${shape ? '' : ' · '+esc(active.title)}</p>${heading(shape ? 'Chọn đúng mặt chữ' : question.scene)}
+    ${shape ? `<p class="shape-prompt"><strong>${esc(target.meaning)}</strong> · ${esc(target.p)}</p>` : '<p>Có thể có nhiều cách nói phù hợp. Chọn một đáp án.</p>'}
     <div class="usage-options${shape ? ' shape-options' : ''}">${options}</div><div class="usage-feedback" aria-live="polite"></div>`);
   }
 
@@ -132,15 +130,19 @@ const renderUsagePage = (function () {
     showMenu(false);
     focusForKeyboard(surface.querySelector('[data-usage-filter][aria-pressed="true"]'));
    }
-   else if (button.hasAttribute('data-usage-menu')) showMenu();
-   else if (button.dataset.usageGroup) showGroup(usageGroups.find(group => group.id === button.dataset.usageGroup));
+   else if (button.hasAttribute('data-usage-menu')) {showMenu();if(inDialog)surface.scrollTop=menuScroll;}
+   else if (button.dataset.usageGroup) {
+    const returning=active?.id===button.dataset.usageGroup;
+    if(inDialog&&!active)menuScroll=surface.scrollTop;
+    showGroup(usageGroups.find(group => group.id === button.dataset.usageGroup));
+    if(returning){if(inDialog)surface.scrollTop=comparisonScroll;else window.scrollTo(0,comparisonScroll);}
+   }
    else if (button.hasAttribute('data-usage-start')) {
+    if(!queue||!answered)comparisonScroll=inDialog?surface.scrollTop:window.scrollY;
     const missed=navigationData.usageMisses?.[active.id]||{};
     queue = shuffle([...active.questions]).sort((a,b)=>Number(!!missed[b.scene])-Number(!!missed[a.scene]));
     index = correct = 0;
     showQuestion();
-   } else if (button.hasAttribute('data-shape-recall')) {
-    showQuestion(true);
    } else if (button.dataset.usageAnswer && !answered) {
     answered = true;
     const question = queue[index];
@@ -169,6 +171,8 @@ const renderUsagePage = (function () {
 
   return function open(groupId, lessonId) {
    if (lesson !== lessonId) menuFilter = 'all';
+   if(inDialog){menuScroll=0;comparisonScroll=0;}
+   queue=null;answered=false;
    lesson = lessonId;
    const group = (inDialog ? usageGroups : eligible(lesson)).find(group => group.id === groupId);
    if (group) showGroup(group);
@@ -178,11 +182,16 @@ const renderUsagePage = (function () {
 
  const showPage = practice(page, false);
  const showCardPractice = practice(dialog, true);
- dialog.addEventListener('close', () => focusForKeyboard(returnFocus));
+ dialog.addEventListener('close', () => {
+  focusForKeyboard(returnFocus);
+  if(returnReaderScroll&&$('#detail').open){$('#detailbody').scrollTop=returnReaderScroll.body;$('#detail').scrollTop=returnReaderScroll.dialog;}
+  returnReaderScroll=null;
+ });
  document.addEventListener('click', event => {
   const button = event.target.closest('[data-open-usage]');
   if (!button) return;
   returnFocus = button;
+  returnReaderScroll={body:$('#detailbody').scrollTop,dialog:$('#detail').scrollTop};
   showCardPractice(button.dataset.openUsage);
   dialog.showModal();
  });
