@@ -39,3 +39,5 @@ Base edd242c3783ea6f7587c535d8f0f46b1aaa9d9a4. Run 47548777303: Playwright insta
 
 ## Batch global audio settings
 Base ffe54d8b91f1c3244276bc8404d5e0ca388f5828. CI base 47549106982: build và 6/6 browser fixture PASS. Gộp nhạc nền và âm trò chơi vào dialog Cài đặt dùng nút bánh răng tại vị trí cũ; bỏ checkbox khỏi bàn chơi, giữ #sound và progress.sound, scoped lane-audio, hành vi phát âm/nhạc và dữ liệu hiện có. Mở/đóng không đổi route; khi đổi route đóng dialog. Thêm test audio-settings.cjs vào prebuild, cập nhật cache versions. Chưa xác minh CI mới và QA thiết bị thật. Chỉ development.
+
+- Gắn bốn tranh đã duyệt cho 昨天, 今天, 明天 và 能 vào đúng ngữ cảnh bài 11, 5, 6 và 8. Bổ sung kiểm tra ảnh cho thẻ đã lưu.

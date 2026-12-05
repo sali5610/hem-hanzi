@@ -167,3 +167,10 @@ for(const [word,glyph,pos,category] of [
  assert.equal(card.pos,pos,word);
  assert.equal(card.category,category,word);
 }
+
+for (const [id, image] of Object.entries({'昨天-11':'yesterday','今天':'today','明天':'tomorrow','能-8':'able'})) {
+ const card=learn('cardFor('+JSON.stringify(id)+')');
+ const saved=JSON.stringify({...card,image:'old-illustration'});
+ assert.equal(learn('cardImage('+saved+')'),'hsk/approved-'+image,id);
+ assert(learn('art('+saved+')').includes('approved-'+image+'.webp'),id);
+}
