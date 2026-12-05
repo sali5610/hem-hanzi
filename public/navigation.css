@@ -252,6 +252,7 @@ button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);trans
 #playbar {justify-content:space-between}
 .play-card-notes > summary, .group-picker summary {cursor:pointer;padding:.8rem .25rem;font-weight:650}
 .group-picker + .group-picker {border-top:1px solid currentColor}
+#lessonpage .activity-group .group-picker + .group-picker {border-top:0}
 .group-choice {display:flex;justify-content:space-between;align-items:center;min-height:44px}
 .group-choice > span:first-child {min-width:0}
 .group-choice small {overflow-wrap:anywhere;line-height:1.6}
