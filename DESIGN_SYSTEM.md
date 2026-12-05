@@ -8,3 +8,5 @@ Bộ sưu tập dùng tiêu đề “Bộ lọc”, dropdown loại từ/màu th
 Dashboard Bộ sưu tập dùng ba KPI hôm nay, biểu đồ thẻ mới/lần nâng cấp 7 ngày theo ngày địa phương, thanh phân bố cấp thẻ thực tế và CTA theo số đến hẹn. Giữ filter, dữ liệu SRS và xác nhận xóa nguyên vẹn. Không tạo XP hay streak giả. Nút “Xoá tiến trình”.
 
 Trang bài học không hiển thị quiz “Nhận mặt thành phần chữ” riêng. Bắt mạch dùng từ dùng cùng thẻ disclosure `lesson-vocabulary` như Nội dung bài: nền, viền, bán kính, padding, tiêu đề và trạng thái thu gọn thống nhất. Giữ nguyên nội dung và đích luyện tập.
+
+Trong Hoạt động trong bài, không đặt đường kẻ giữa các mục thu gọn cùng nhóm (Ráp thành chữ / Nhớ chữ đơn); giữ nguyên spacing.
