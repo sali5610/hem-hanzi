@@ -425,3 +425,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Gắn 15 tranh cuối đã duyệt cho bài 8–15. Hoàn tất 27/27 thẻ thành phần và thẻ 们. PASS 28 thẻ hiện tại, 28 thẻ khôi phục và đối chiếu SHA 15 ảnh WebP.
 
 - Rà chữ đơn trong 15 bài. Nhóm 车／牛／午, thêm 日／月／白 và 14 nhóm phân biệt nét. 天 còn trong nhóm 大／天／太.
+
+- Thêm nhóm nhận mặt chữ 土／士／生, liên kết từ bài có bộ thủ liên quan và thẻ bộ 土.

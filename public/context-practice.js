@@ -26,7 +26,8 @@ const renderUsagePage = (function () {
 
  function eligible(lesson) {
   if (!lesson) return usageGroups;
-  return usageGroups.filter(group => group.words.some(word => hskCards.some(card =>
+  const radicals = hskLessons.find(entry => entry.id === lesson)?.radicals || [];
+  return usageGroups.filter(group => group.words.some(word => (group.kind === 'shape' && radicals.includes(word.h)) || hskCards.some(card =>
    card.h === word.h && card.lesson === lesson
   )));
  }

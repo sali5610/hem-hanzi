@@ -2438,5 +2438,53 @@ const usageGroups = [
       "why": "Bên trái 马 là 女 với các nét giao nhau."
     }
   ]
+},
+{
+  "id": "shape-earth-scholar-life",
+  "kind": "shape",
+  "title": "Nhìn ngang đáy, rồi nhìn góc trên trái",
+  "words": [
+    {
+      "h": "土",
+      "p": "tǔ",
+      "meaning": "đất",
+      "use": "Có hai nét ngang. Ngang dưới dài hơn ngang trên, như một mặt đất rộng."
+    },
+    {
+      "h": "士",
+      "p": "shì",
+      "meaning": "sĩ",
+      "use": "Cũng có hai nét ngang, nhưng ngang trên dài hơn ngang dưới."
+    },
+    {
+      "h": "生",
+      "p": "shēng",
+      "meaning": "sinh",
+      "use": "Có ba nét ngang và một nét phẩy ở góc trên trái. Nét phẩy này giúp nhận ra 生 trong 学生."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Chọn chữ đất. Cả chữ có hai nét ngang, nét dài hơn nằm ở đáy.",
+      "answers": [
+        "土"
+      ],
+      "why": "土 có ngang đáy dài. Đổi ngang dài lên trên thì hình sẽ giống 士."
+    },
+    {
+      "scene": "Trong 女士 (quý bà), chữ thứ hai có hai nét ngang. Chữ nào có ngang trên dài hơn?",
+      "answers": [
+        "士"
+      ],
+      "why": "Nhìn hai đầu của ngang trên: chúng vươn xa hơn ngang đáy trong 士."
+    },
+    {
+      "scene": "Chọn chữ sinh. Tìm nét phẩy nhỏ ở góc trên trái rồi đếm ba nét ngang.",
+      "answers": [
+        "生"
+      ],
+      "why": "生 có một nét phẩy và ba ngang. 土 và 士 mỗi chữ chỉ có hai ngang."
+    }
+  ]
 }
 ];
