@@ -350,3 +350,8 @@ Thiết lập workflow GitHub và tài liệu bàn giao trên development. Bản
 - Bổ sung regression và cache version.
 
 - Bỏ đường phân cách giữa Ráp thành chữ và Nhớ chữ đơn trên mọi trang bài học; cập nhật phiên bản CSS.
+
+## Lesson section hierarchy
+- Tách tiến độ bộ thẻ, hoạt động game và tài liệu học thành ba vùng; đưa Bắt mạch vào cùng vùng với nội dung bài/mẫu câu.
+- Điều chỉnh heading, khoảng cách section, nền nhẹ nhóm game và disclosure; không đổi luồng học hoặc dữ liệu.
+- Mở rộng regression cho thứ tự ba section và vị trí entry Bắt mạch.
