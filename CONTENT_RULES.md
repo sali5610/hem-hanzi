@@ -10,3 +10,6 @@ Vì sao ghép: nêu nghĩa trong đúng từ, vai trò/thứ tự thành phần 
 Ô thành phần của từ ghép phải theo ngữ cảnh cả từ, không lấy nguyên nghĩa/âm độc lập nếu đa nghĩa hoặc đa âm. Hậu tố 子, 儿, từ láy người thân, âm nhẹ, từ ghi âm và bổ ngữ kết quả phải ghi chức năng thực tế. Không sửa cách đọc độc lập chỉ để đồng nhất với từ ghép.
 
 Khi duyệt tranh thay thế cho một chữ/cùng nghĩa, rà toàn bộ ngữ cảnh của chữ, mapping fallback, gallery, ảnh trong bàn và snapshot cũ; áp dụng tranh chung nếu nghĩa không đổi, không chỉ sửa key theo bài. Riêng 学 (học) dùng tranh lớp học modern-classroom-learning ở mọi ngữ cảnh chữ đơn; giữ tranh riêng của từ ghép và chữ khác nghĩa.
+
+## Rà nhóm dễ nhầm khi thêm/sửa nội dung
+Không chỉ thêm cặp người học báo: đối chiếu chữ đơn, chữ thành phần trong toàn bộ từ vựng và 214 bộ thủ (kể cả dạng biến thể) với nhóm So nét chữ hiện có. Rà hình bao, số nét, vị trí nét, hướng nét, phần bên trong và thành phần thay thế; chỉ thêm các cụm có điểm giống thật sự và giải thích được khác biệt cụ thể. Không đưa từ ngoài danh mục thẻ vào câu luyện chỉ để đủ nhóm; biến thể phải trỏ về thẻ bộ gốc, không tạo SRS ID. Giữ ID/câu của nhóm cũ để bảo toàn lịch sử; kiểm thử cả menu toàn app, bài liên quan, thẻ bộ/chữ và chấm đúng/sai. Cách dùng và so nét là hai loại luyện riêng. Khi thêm chữ/bộ mới, cập nhật kiểm tra độ phủ nhóm liên quan.

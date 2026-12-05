@@ -27,7 +27,7 @@ const renderUsagePage = (function () {
  function eligible(lesson) {
   if (!lesson) return usageGroups;
   const radicals = hskLessons.find(entry => entry.id === lesson)?.radicals || [];
-  return usageGroups.filter(group => group.words.some(word => (group.kind === 'shape' && radicals.includes(word.h)) || hskCards.some(card =>
+  return usageGroups.filter(group => group.words.some(word => (group.kind === 'shape' && radicals.includes(word.radical || word.h)) || hskCards.some(card =>
    card.h === word.h && card.lesson === lesson
   )));
  }
@@ -206,7 +206,7 @@ const renderUsagePage = (function () {
  renderLesson = function (card, pair) {
   const html = oldNotes.apply(this, arguments);
   const cards = pair || [card];
-  return html + usageGroups.filter(group => cards.some(entry => (group.kind === 'shape' || !entry.radical) && group.words.some(word => word.h === entry.h))).map(group =>
+  return html + usageGroups.filter(group => cards.some(entry => (group.kind === 'shape' || !entry.radical) && group.words.some(word => word.h === entry.h || (group.kind === 'shape' && entry.radical && word.radical === (radicalByForm.get(entry.h) || entry.h))))).map(group =>
    `<section class="usage-entry"><h3>${group.kind === 'shape' ? 'Dễ nhầm mặt chữ' : 'Dễ nhầm cách dùng'}</h3><p>${label(group)}</p>
     <button type="button" data-open-usage="${group.id}">${group.kind === 'shape' ? 'Phân biệt nét chữ' : 'So cách dùng & luyện tình huống'}</button></section>`
   ).join('');

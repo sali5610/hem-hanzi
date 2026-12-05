@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Rà mặt chữ trên 15 bài và 214 bộ thủ; bổ sung 53 nhóm So nét chữ (gồm 力／刀／九), liên kết biến thể bộ về thẻ gốc, giữ nguyên nhóm cũ và tiến trình. Thêm regression menu/thẻ/quiz.
+
 - Bổ sung nhóm So nét chữ 又／文／女: nhận diện theo nghĩa và pinyin, phân biệt hai/ba/bốn nét và vị trí chấm/ngang; liên kết các thẻ bộ thủ, thẻ chữ và bài liên quan.
 
 - Thêm nhóm So nét chữ 囗／口 (Vi/Khẩu), luyện nhận mặt theo nghĩa và pinyin, giải thích khung bao ngoài so với ô miệng; liên kết cả thẻ bộ thủ và bài liên quan.

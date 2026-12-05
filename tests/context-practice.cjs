@@ -16,7 +16,7 @@ for (const group of app.run('usageGroups')) {
   app.run('renderUsagePage("#review/usage")');
   assert(app.elements.get('#usagepage').innerHTML.includes('#review/usage/' + group.id), group.id);
   for (const word of group.words) {
-    assert(app.run('renderLesson(hskCards.find(c => c.h === '+JSON.stringify(word.h)+') || lessonRadicalCards.get('+JSON.stringify(word.h)+')).includes('+JSON.stringify('data-open-usage="'+group.id+'"')+')'), word.h);
+    assert(app.run('renderLesson(hskCards.find(c => c.h === '+JSON.stringify(word.h)+') || lessonRadicalCards.get('+JSON.stringify(word.radical||word.h)+')).includes('+JSON.stringify('data-open-usage="'+group.id+'"')+')'), word.h);
   }
 }
 assert(!app.run('renderLesson(hskCards.find(d=>d.h==="妈妈")).includes("Dễ nhầm cách dùng")'));
@@ -176,3 +176,247 @@ for(const lesson of trioLessons){
 }
 app.run('unlockedLesson=originalUnlockForTrio');
 console.log('又/文/女: radical and vocabulary links, all relevant lesson scopes, shape filter and shared quiz.');
+
+// Catalog-wide shape audit: every selected confusion group remains covered and every option resolves to an existing card or explicit radical form.
+const auditedShapeGroups=[
+ [
+  "shape-blade-strength-nine",
+  "刀力九"
+ ],
+ [
+  "shape-person-enter",
+  "人入八"
+ ],
+ [
+  "shape-seven-spoon",
+  "七匕"
+ ],
+ [
+  "shape-open-frames",
+  "冂冖凵匚"
+ ],
+ [
+  "shape-conceal-box",
+  "匚匸"
+ ],
+ [
+  "shape-cliff-roof-sickness",
+  "厂广疒"
+ ],
+ [
+  "shape-roof-cave",
+  "宀冖穴"
+ ],
+ [
+  "shape-day-speech-eye-self",
+  "日曰目自"
+ ],
+ [
+  "shape-white-hundred",
+  "白百"
+ ],
+ [
+  "shape-field-electric-village",
+  "田电里"
+ ],
+ [
+  "shape-moon-use",
+  "月用"
+ ],
+ [
+  "shape-tree-grain",
+  "木禾"
+ ],
+ [
+  "shape-dry-thousand-noon",
+  "干千午"
+ ],
+ [
+  "shape-jade-king",
+  "玉王"
+ ],
+ [
+  "shape-dog-too",
+  "犬太"
+ ],
+ [
+  "shape-dart-halberd",
+  "弋戈"
+ ],
+ [
+  "shape-evening-bones",
+  "夕歹"
+ ],
+ [
+  "shape-table-nine",
+  "几九"
+ ],
+ [
+  "shape-stop-correct",
+  "止正"
+ ],
+ [
+  "shape-father-lines",
+  "父爻"
+ ],
+ [
+  "shape-claw-melon",
+  "爪瓜"
+ ],
+ [
+  "shape-cow-sheep-half",
+  "牛羊半"
+ ],
+ [
+  "shape-stone-after",
+  "石后"
+ ],
+ [
+  "shape-hand-hair",
+  "手毛"
+ ],
+ [
+  "shape-half-wood-slice",
+  "爿片"
+ ],
+ [
+  "shape-west-wine-four",
+  "西酉四"
+ ],
+ [
+  "shape-dish-blood",
+  "皿血"
+ ],
+ [
+  "shape-stand-sound-spicy",
+  "立音辛"
+ ],
+ [
+  "shape-sound-fragrance",
+  "音香"
+ ],
+ [
+  "shape-non-leek",
+  "非韭"
+ ],
+ [
+  "shape-rain-two",
+  "雨两"
+ ],
+ [
+  "shape-see-shell-head",
+  "见贝页"
+ ],
+ [
+  "shape-traditional-see-shell-head",
+  "見貝頁"
+ ],
+ [
+  "shape-walk-foot",
+  "走足"
+ ],
+ [
+  "shape-ice-water",
+  "冫氵"
+ ],
+ [
+  "shape-side-hand-dog-heart",
+  "扌犭忄"
+ ],
+ [
+  "shape-person-step",
+  "亻彳"
+ ],
+ [
+  "shape-altar-clothes",
+  "礻衤"
+ ],
+ [
+  "shape-corpse-door",
+  "尸户"
+ ],
+ [
+  "shape-step-tap",
+  "夂攵"
+ ],
+ [
+  "shape-together-open",
+  "同回"
+ ],
+ [
+  "shape-friend-have",
+  "友有"
+ ],
+ [
+  "shape-learn-feel",
+  "学觉"
+ ],
+ [
+  "shape-bright-friends",
+  "明朋"
+ ],
+ [
+  "shape-that-which",
+  "那哪"
+ ],
+ [
+  "shape-present-play",
+  "现玩"
+ ],
+ [
+  "shape-high-bright-commerce",
+  "高亮商"
+ ],
+ [
+  "shape-public-divide",
+  "公分"
+ ],
+ [
+  "shape-now-meet",
+  "今会"
+ ],
+ [
+  "shape-first-origin",
+  "先元"
+ ],
+ [
+  "shape-country-return",
+  "国回"
+ ],
+ [
+  "shape-cloth-middle",
+  "巾中"
+ ],
+ [
+  "shape-door-fight",
+  "門鬥"
+ ]
+];
+const allShapeOptions=app.run('usageGroups.filter(g=>g.kind==="shape").flatMap(g=>g.words)');
+for(const w of allShapeOptions){
+ const source=app.run('hskCards.find(c=>c.h==='+JSON.stringify(w.h)+')||lessonRadicalCards.get('+JSON.stringify(w.radical||w.h)+')');
+ assert(source,'Unknown shape option '+w.h);
+ if(w.radical)assert.equal(app.run('radicalByForm.get('+JSON.stringify(w.h)+')'),w.radical,w.h);
+}
+for(const [id,expected] of auditedShapeGroups){
+ const group=shapes.find(g=>g.id===id);assert(group,id);
+ assert.equal(group.words.map(w=>w.h).join(''),expected,id);
+ assert.equal(group.questions.length,group.words.length,id);
+ for(const w of group.words){
+  const base=w.radical||w.h;
+  const entries=app.run('[lessonRadicalCards.get('+JSON.stringify(base)+'),...hskCards.filter(c=>c.h==='+JSON.stringify(w.h)+')].filter(Boolean)');
+  assert(entries.length,id+':'+w.h);
+  for(const entry of entries)assert(app.run('renderLesson('+JSON.stringify(entry)+')').includes('data-open-usage="'+id+'">Phân biệt nét chữ</button>'),id+':'+w.h);
+ }
+}
+app.run('var unlockAuditOriginal=unlockedLesson;unlockedLesson=()=>true');
+for(const lesson of app.run('hskLessons.map(l=>l.id)')){
+ app.run('renderUsagePage("#review/usage?lesson='+lesson+'")');selectFilter('shape');
+ for(const [id] of auditedShapeGroups){
+  const group=shapes.find(g=>g.id===id);
+  const expected=app.run('('+JSON.stringify(group)+').words.some(w=>hskLessons.find(l=>l.id==='+lesson+').radicals.includes(w.radical||w.h)||hskCards.some(c=>c.lesson==='+lesson+'&&c.h===w.h))');
+  assert.equal(menu().includes('/'+id+'?lesson='+lesson),expected,id+':'+lesson);
+ }
+}
+app.run('unlockedLesson=unlockAuditOriginal');
+console.log('Catalog shape audit: '+auditedShapeGroups.length+' added groups, explicit radical variant links, all 15 lesson menus.');

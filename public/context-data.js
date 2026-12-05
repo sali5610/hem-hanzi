@@ -2661,5 +2661,2092 @@ const usageGroups = [
       "why": "儿 để hở ở phía trên, giữa hai đầu nét."
     }
   ]
+},
+{
+  "id": "shape-blade-strength-nine",
+  "kind": "shape",
+  "title": "Nhìn nét phẩy và nét móc",
+  "words": [
+    {
+      "h": "刀",
+      "p": "dāo",
+      "meaning": "dao; bộ Đao",
+      "use": "Ngang gập móc nằm ở phía trên; nét phẩy viết sau đi từ trong xuống trái."
+    },
+    {
+      "h": "力",
+      "p": "lì",
+      "meaning": "sức; bộ Lực",
+      "use": "Nét phẩy dài bắt đầu phía trên nét ngang, xuyên qua ngang rồi kéo xuống trái; khác với phẩy của bộ Đao."
+    },
+    {
+      "h": "九",
+      "p": "jiǔ",
+      "meaning": "chín",
+      "use": "Nét phẩy trước, nét ngang gập cong móc sau kéo về bên phải, không tạo móc hướng vào trong như hai chữ kia."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: dao; bộ Đao · dāo",
+      "answers": [
+        "刀"
+      ],
+      "why": "Ngang gập móc nằm ở phía trên; nét phẩy viết sau đi từ trong xuống trái."
+    },
+    {
+      "scene": "Nhận mặt: sức; bộ Lực · lì",
+      "answers": [
+        "力"
+      ],
+      "why": "Nét phẩy dài bắt đầu phía trên nét ngang, xuyên qua ngang rồi kéo xuống trái; khác với phẩy của bộ Đao."
+    },
+    {
+      "scene": "Nhận mặt: chín · jiǔ",
+      "answers": [
+        "九"
+      ],
+      "why": "Nét phẩy trước, nét ngang gập cong móc sau kéo về bên phải, không tạo móc hướng vào trong như hai chữ kia."
+    }
+  ]
+},
+{
+  "id": "shape-person-enter",
+  "kind": "shape",
+  "title": "Người, đi vào hay số tám?",
+  "words": [
+    {
+      "h": "人",
+      "p": "rén",
+      "meaning": "người",
+      "use": "Nét phẩy dài và nét mác gặp nhau phía trên, mác bắt đầu trên thân phẩy."
+    },
+    {
+      "h": "入",
+      "p": "rù",
+      "meaning": "vào",
+      "use": "Nét phẩy ngắn gặp nét mác dài gần đỉnh; phần đầu nét mác vươn cao hơn điểm giao."
+    },
+    {
+      "h": "八",
+      "p": "bā",
+      "meaning": "tám",
+      "use": "Hai nét mở ra và thường tách nhau ở đầu; không tạo đỉnh liền như 人."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: người · rén",
+      "answers": [
+        "人"
+      ],
+      "why": "Nét phẩy dài và nét mác gặp nhau phía trên, mác bắt đầu trên thân phẩy."
+    },
+    {
+      "scene": "Nhận mặt: vào · rù",
+      "answers": [
+        "入"
+      ],
+      "why": "Nét phẩy ngắn gặp nét mác dài gần đỉnh; phần đầu nét mác vươn cao hơn điểm giao."
+    },
+    {
+      "scene": "Nhận mặt: tám · bā",
+      "answers": [
+        "八"
+      ],
+      "why": "Hai nét mở ra và thường tách nhau ở đầu; không tạo đỉnh liền như 人."
+    }
+  ]
+},
+{
+  "id": "shape-seven-spoon",
+  "kind": "shape",
+  "title": "Bảy hay bộ Chủy?",
+  "words": [
+    {
+      "h": "七",
+      "p": "qī",
+      "meaning": "bảy",
+      "use": "Nét ngang xuyên qua nét sổ cong móc, vươn sang cả bên trái."
+    },
+    {
+      "h": "匕",
+      "p": "bǐ",
+      "meaning": "cái thìa; bộ Chủy",
+      "use": "Nét phẩy ngắn nằm bên trái nét sổ cong móc; không có ngang xuyên thân như số bảy."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: bảy · qī",
+      "answers": [
+        "七"
+      ],
+      "why": "Nét ngang xuyên qua nét sổ cong móc, vươn sang cả bên trái."
+    },
+    {
+      "scene": "Nhận mặt: cái thìa; bộ Chủy · bǐ",
+      "answers": [
+        "匕"
+      ],
+      "why": "Nét phẩy ngắn nằm bên trái nét sổ cong móc; không có ngang xuyên thân như số bảy."
+    }
+  ]
+},
+{
+  "id": "shape-open-frames",
+  "kind": "shape",
+  "title": "Khung mở phía nào?",
+  "words": [
+    {
+      "h": "冂",
+      "p": "jiōng",
+      "meaning": "khung mở dưới",
+      "use": "Có hai cạnh dọc nối bằng cạnh trên, đáy để hở."
+    },
+    {
+      "h": "冖",
+      "p": "mì",
+      "meaning": "khăn phủ",
+      "use": "Mái che có hai đầu ngắn, không kéo hai vách xuống dài như 冂."
+    },
+    {
+      "h": "凵",
+      "p": "kǎn",
+      "meaning": "khung mở trên",
+      "use": "Hai cạnh đứng nối bằng đáy, mở phía trên."
+    },
+    {
+      "h": "匚",
+      "p": "fāng",
+      "meaning": "khung mở bên phải",
+      "use": "Có cạnh trên, trái và dưới; bên phải để hở."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: khung mở dưới · jiōng",
+      "answers": [
+        "冂"
+      ],
+      "why": "Có hai cạnh dọc nối bằng cạnh trên, đáy để hở."
+    },
+    {
+      "scene": "Nhận mặt: khăn phủ · mì",
+      "answers": [
+        "冖"
+      ],
+      "why": "Mái che có hai đầu ngắn, không kéo hai vách xuống dài như 冂."
+    },
+    {
+      "scene": "Nhận mặt: khung mở trên · kǎn",
+      "answers": [
+        "凵"
+      ],
+      "why": "Hai cạnh đứng nối bằng đáy, mở phía trên."
+    },
+    {
+      "scene": "Nhận mặt: khung mở bên phải · fāng",
+      "answers": [
+        "匚"
+      ],
+      "why": "Có cạnh trên, trái và dưới; bên phải để hở."
+    }
+  ]
+},
+{
+  "id": "shape-conceal-box",
+  "kind": "shape",
+  "title": "Hai khung mở bên phải",
+  "words": [
+    {
+      "h": "匚",
+      "p": "fāng",
+      "meaning": "khung mở bên phải",
+      "use": "Nét ngang trên bắt đầu tại góc trái của vách đứng."
+    },
+    {
+      "h": "匸",
+      "p": "xǐ",
+      "meaning": "che giấu; bộ Hệ",
+      "use": "Đầu ngang trên thường nhô sang trái vách đứng. Một số font thể hiện hai bộ rất gần nhau; xem thêm ví dụ 匹 và 区."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: khung mở bên phải · fāng",
+      "answers": [
+        "匚"
+      ],
+      "why": "Nét ngang trên bắt đầu tại góc trái của vách đứng."
+    },
+    {
+      "scene": "Nhận mặt: che giấu; bộ Hệ · xǐ",
+      "answers": [
+        "匸"
+      ],
+      "why": "Đầu ngang trên thường nhô sang trái vách đứng. Một số font thể hiện hai bộ rất gần nhau; xem thêm ví dụ 匹 và 区."
+    }
+  ]
+},
+{
+  "id": "shape-cliff-roof-sickness",
+  "kind": "shape",
+  "title": "Vách đá, mái che hay bệnh?",
+  "words": [
+    {
+      "h": "厂",
+      "p": "hàn",
+      "meaning": "vách đá",
+      "use": "Chỉ có ngang trên và phẩy dài xuống trái."
+    },
+    {
+      "h": "广",
+      "p": "guǎng",
+      "meaning": "mái che",
+      "use": "Thêm một chấm phía trên so với 厂."
+    },
+    {
+      "h": "疒",
+      "p": "nè",
+      "meaning": "bệnh",
+      "use": "Dáng mái che có chấm trên, thêm hai nét ngắn bên trái sườn."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: vách đá · hàn",
+      "answers": [
+        "厂"
+      ],
+      "why": "Chỉ có ngang trên và phẩy dài xuống trái."
+    },
+    {
+      "scene": "Nhận mặt: mái che · guǎng",
+      "answers": [
+        "广"
+      ],
+      "why": "Thêm một chấm phía trên so với 厂."
+    },
+    {
+      "scene": "Nhận mặt: bệnh · nè",
+      "answers": [
+        "疒"
+      ],
+      "why": "Dáng mái che có chấm trên, thêm hai nét ngắn bên trái sườn."
+    }
+  ]
+},
+{
+  "id": "shape-roof-cave",
+  "kind": "shape",
+  "title": "Mái nhà, khăn phủ hay hang?",
+  "words": [
+    {
+      "h": "宀",
+      "p": "mián",
+      "meaning": "mái nhà",
+      "use": "Có chấm trên mái và hai đầu ngắn hướng xuống."
+    },
+    {
+      "h": "冖",
+      "p": "mì",
+      "meaning": "khăn phủ",
+      "use": "Mái phủ không có chấm trên đầu."
+    },
+    {
+      "h": "穴",
+      "p": "xué",
+      "meaning": "hang",
+      "use": "Có mái 宀 và hai nét mở xuống phía dưới."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: mái nhà · mián",
+      "answers": [
+        "宀"
+      ],
+      "why": "Có chấm trên mái và hai đầu ngắn hướng xuống."
+    },
+    {
+      "scene": "Nhận mặt: khăn phủ · mì",
+      "answers": [
+        "冖"
+      ],
+      "why": "Mái phủ không có chấm trên đầu."
+    },
+    {
+      "scene": "Nhận mặt: hang · xué",
+      "answers": [
+        "穴"
+      ],
+      "why": "Có mái 宀 và hai nét mở xuống phía dưới."
+    }
+  ]
+},
+{
+  "id": "shape-day-speech-eye-self",
+  "kind": "shape",
+  "title": "Nhìn tỉ lệ khung và số ngang",
+  "words": [
+    {
+      "h": "日",
+      "p": "rì",
+      "meaning": "ngày; mặt trời",
+      "use": "Khung có một ngang ở giữa, thường cao hơn rộng."
+    },
+    {
+      "h": "曰",
+      "p": "yuē",
+      "meaning": "nói; bộ Viết",
+      "use": "Khung bè ngang hơn 日 trong cùng font, nét ngang giữa thường ngắn hơn."
+    },
+    {
+      "h": "目",
+      "p": "mù",
+      "meaning": "mắt",
+      "use": "Khung cao với hai ngang bên trong."
+    },
+    {
+      "h": "自",
+      "p": "zì",
+      "meaning": "tự mình",
+      "use": "Giống 目 nhưng có thêm phẩy ngắn trên đầu."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: ngày; mặt trời · rì",
+      "answers": [
+        "日"
+      ],
+      "why": "Khung có một ngang ở giữa, thường cao hơn rộng."
+    },
+    {
+      "scene": "Nhận mặt: nói; bộ Viết · yuē",
+      "answers": [
+        "曰"
+      ],
+      "why": "Khung bè ngang hơn 日 trong cùng font, nét ngang giữa thường ngắn hơn."
+    },
+    {
+      "scene": "Nhận mặt: mắt · mù",
+      "answers": [
+        "目"
+      ],
+      "why": "Khung cao với hai ngang bên trong."
+    },
+    {
+      "scene": "Nhận mặt: tự mình · zì",
+      "answers": [
+        "自"
+      ],
+      "why": "Giống 目 nhưng có thêm phẩy ngắn trên đầu."
+    }
+  ]
+},
+{
+  "id": "shape-white-hundred",
+  "kind": "shape",
+  "title": "Trắng hay một trăm?",
+  "words": [
+    {
+      "h": "白",
+      "p": "bái",
+      "meaning": "trắng",
+      "use": "Có phẩy ngắn nhô trên khung."
+    },
+    {
+      "h": "百",
+      "p": "bǎi",
+      "meaning": "một trăm",
+      "use": "Có ngang dài trên cùng, dưới là phần giống 白."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: trắng · bái",
+      "answers": [
+        "白"
+      ],
+      "why": "Có phẩy ngắn nhô trên khung."
+    },
+    {
+      "scene": "Nhận mặt: một trăm · bǎi",
+      "answers": [
+        "百"
+      ],
+      "why": "Có ngang dài trên cùng, dưới là phần giống 白."
+    }
+  ]
+},
+{
+  "id": "shape-field-electric-village",
+  "kind": "shape",
+  "title": "Nhìn phần dưới khung ruộng",
+  "words": [
+    {
+      "h": "田",
+      "p": "tián",
+      "meaning": "ruộng",
+      "use": "Khung chứa một nét ngang và một nét dọc, cả hai dừng trong khung."
+    },
+    {
+      "h": "电",
+      "p": "diàn",
+      "meaning": "điện",
+      "use": "Khung có nét dọc cong móc xuyên xuống và kéo ra bên phải."
+    },
+    {
+      "h": "里",
+      "p": "lǐ",
+      "meaning": "bên trong; làng",
+      "use": "Nét dọc kéo xuống dưới phần khung, kết thúc bằng hai ngang ở đáy."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: ruộng · tián",
+      "answers": [
+        "田"
+      ],
+      "why": "Khung chứa một nét ngang và một nét dọc, cả hai dừng trong khung."
+    },
+    {
+      "scene": "Nhận mặt: điện · diàn",
+      "answers": [
+        "电"
+      ],
+      "why": "Khung có nét dọc cong móc xuyên xuống và kéo ra bên phải."
+    },
+    {
+      "scene": "Nhận mặt: bên trong; làng · lǐ",
+      "answers": [
+        "里"
+      ],
+      "why": "Nét dọc kéo xuống dưới phần khung, kết thúc bằng hai ngang ở đáy."
+    }
+  ]
+},
+{
+  "id": "shape-moon-use",
+  "kind": "shape",
+  "title": "Trăng hay dùng?",
+  "words": [
+    {
+      "h": "月",
+      "p": "yuè",
+      "meaning": "tháng; mặt trăng",
+      "use": "Hai ngang ngắn trong lòng, không có nét dọc chia khung."
+    },
+    {
+      "h": "用",
+      "p": "yòng",
+      "meaning": "dùng",
+      "use": "Có thêm nét dọc ở giữa kéo xuống, chia hai ngang bên trong."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: tháng; mặt trăng · yuè",
+      "answers": [
+        "月"
+      ],
+      "why": "Hai ngang ngắn trong lòng, không có nét dọc chia khung."
+    },
+    {
+      "scene": "Nhận mặt: dùng · yòng",
+      "answers": [
+        "用"
+      ],
+      "why": "Có thêm nét dọc ở giữa kéo xuống, chia hai ngang bên trong."
+    }
+  ]
+},
+{
+  "id": "shape-tree-grain",
+  "kind": "shape",
+  "title": "Cây gỗ hay cây lúa?",
+  "words": [
+    {
+      "h": "木",
+      "p": "mù",
+      "meaning": "cây; gỗ",
+      "use": "Một ngang, một sổ và hai nét tỏa xuống hai bên."
+    },
+    {
+      "h": "禾",
+      "p": "hé",
+      "meaning": "lúa",
+      "use": "Có thêm nét phẩy ngang nghiêng trên đầu so với 木."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: cây; gỗ · mù",
+      "answers": [
+        "木"
+      ],
+      "why": "Một ngang, một sổ và hai nét tỏa xuống hai bên."
+    },
+    {
+      "scene": "Nhận mặt: lúa · hé",
+      "answers": [
+        "禾"
+      ],
+      "why": "Có thêm nét phẩy ngang nghiêng trên đầu so với 木."
+    }
+  ]
+},
+{
+  "id": "shape-dry-thousand-noon",
+  "kind": "shape",
+  "title": "Phân biệt nét đầu và chiều dài sổ",
+  "words": [
+    {
+      "h": "干",
+      "p": "gān",
+      "meaning": "khô; bộ Can",
+      "use": "Hai ngang, ngang dưới dài hơn; nét sổ bắt đầu từ ngang trên."
+    },
+    {
+      "h": "千",
+      "p": "qiān",
+      "meaning": "nghìn",
+      "use": "Trên ngang dài là một phẩy nghiêng, không phải ngang thẳng như 干."
+    },
+    {
+      "h": "午",
+      "p": "wǔ",
+      "meaning": "buổi trưa",
+      "use": "Có phẩy ngắn đầu trái, hai ngang và sổ kết thúc ở ngang dưới, không nhô lên đỉnh."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: khô; bộ Can · gān",
+      "answers": [
+        "干"
+      ],
+      "why": "Hai ngang, ngang dưới dài hơn; nét sổ bắt đầu từ ngang trên."
+    },
+    {
+      "scene": "Nhận mặt: nghìn · qiān",
+      "answers": [
+        "千"
+      ],
+      "why": "Trên ngang dài là một phẩy nghiêng, không phải ngang thẳng như 干."
+    },
+    {
+      "scene": "Nhận mặt: buổi trưa · wǔ",
+      "answers": [
+        "午"
+      ],
+      "why": "Có phẩy ngắn đầu trái, hai ngang và sổ kết thúc ở ngang dưới, không nhô lên đỉnh."
+    }
+  ]
+},
+{
+  "id": "shape-jade-king",
+  "kind": "shape",
+  "title": "Ngọc hay vua?",
+  "words": [
+    {
+      "h": "玉",
+      "p": "yù",
+      "meaning": "ngọc",
+      "use": "Giống 王 nhưng thêm một chấm ở phần dưới bên phải."
+    },
+    {
+      "h": "王",
+      "p": "wáng",
+      "meaning": "vua; họ Vương",
+      "use": "Ba ngang nối bằng một sổ, không có chấm riêng."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: ngọc · yù",
+      "answers": [
+        "玉"
+      ],
+      "why": "Giống 王 nhưng thêm một chấm ở phần dưới bên phải."
+    },
+    {
+      "scene": "Nhận mặt: vua; họ Vương · wáng",
+      "answers": [
+        "王"
+      ],
+      "why": "Ba ngang nối bằng một sổ, không có chấm riêng."
+    }
+  ]
+},
+{
+  "id": "shape-dog-too",
+  "kind": "shape",
+  "title": "Chấm ở trên hay dưới?",
+  "words": [
+    {
+      "h": "犬",
+      "p": "quǎn",
+      "meaning": "chó; bộ Khuyển",
+      "use": "Dáng 大 với chấm ở phía trên bên phải, gần đầu nét mác."
+    },
+    {
+      "h": "太",
+      "p": "tài",
+      "meaning": "quá",
+      "use": "Dáng 大 với chấm nằm phía dưới, giữa hai nét mở ra."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: chó; bộ Khuyển · quǎn",
+      "answers": [
+        "犬"
+      ],
+      "why": "Dáng 大 với chấm ở phía trên bên phải, gần đầu nét mác."
+    },
+    {
+      "scene": "Nhận mặt: quá · tài",
+      "answers": [
+        "太"
+      ],
+      "why": "Dáng 大 với chấm nằm phía dưới, giữa hai nét mở ra."
+    }
+  ]
+},
+{
+  "id": "shape-dart-halberd",
+  "kind": "shape",
+  "title": "Tìm nét phẩy của bộ Qua",
+  "words": [
+    {
+      "h": "弋",
+      "p": "yì",
+      "meaning": "cọc; bộ Dặc",
+      "use": "Ngang, nét cong móc xiên và chấm; không có nét phẩy riêng cắt qua thân."
+    },
+    {
+      "h": "戈",
+      "p": "gē",
+      "meaning": "giáo; bộ Qua",
+      "use": "Có thêm nét phẩy xiên từ phải xuống trái cắt qua nét cong móc."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: cọc; bộ Dặc · yì",
+      "answers": [
+        "弋"
+      ],
+      "why": "Ngang, nét cong móc xiên và chấm; không có nét phẩy riêng cắt qua thân."
+    },
+    {
+      "scene": "Nhận mặt: giáo; bộ Qua · gē",
+      "answers": [
+        "戈"
+      ],
+      "why": "Có thêm nét phẩy xiên từ phải xuống trái cắt qua nét cong móc."
+    }
+  ]
+},
+{
+  "id": "shape-evening-bones",
+  "kind": "shape",
+  "title": "Chiều tối hay xương tàn?",
+  "words": [
+    {
+      "h": "夕",
+      "p": "xī",
+      "meaning": "chiều tối",
+      "use": "Có ba nét, phần đầu là phẩy và ngang gập phẩy."
+    },
+    {
+      "h": "歹",
+      "p": "dǎi",
+      "meaning": "xương tàn; bộ Đãi",
+      "use": "Thêm ngang trên đầu, dưới giống 夕."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: chiều tối · xī",
+      "answers": [
+        "夕"
+      ],
+      "why": "Có ba nét, phần đầu là phẩy và ngang gập phẩy."
+    },
+    {
+      "scene": "Nhận mặt: xương tàn; bộ Đãi · dǎi",
+      "answers": [
+        "歹"
+      ],
+      "why": "Thêm ngang trên đầu, dưới giống 夕."
+    }
+  ]
+},
+{
+  "id": "shape-table-nine",
+  "kind": "shape",
+  "title": "Bàn nhỏ hay số chín?",
+  "words": [
+    {
+      "h": "几",
+      "p": "jī",
+      "meaning": "bàn nhỏ",
+      "use": "Hai chân nối ở đỉnh bằng ngang gập cong móc; nét phẩy ở trái bắt đầu sát đỉnh."
+    },
+    {
+      "h": "九",
+      "p": "jiǔ",
+      "meaning": "chín",
+      "use": "Nét ngang gập cong móc cắt qua nét phẩy, thay vì nối hai chân ở đỉnh."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: bàn nhỏ · jī",
+      "answers": [
+        "几"
+      ],
+      "why": "Hai chân nối ở đỉnh bằng ngang gập cong móc; nét phẩy ở trái bắt đầu sát đỉnh."
+    },
+    {
+      "scene": "Nhận mặt: chín · jiǔ",
+      "answers": [
+        "九"
+      ],
+      "why": "Nét ngang gập cong móc cắt qua nét phẩy, thay vì nối hai chân ở đỉnh."
+    }
+  ]
+},
+{
+  "id": "shape-stop-correct",
+  "kind": "shape",
+  "title": "Dừng hay đúng?",
+  "words": [
+    {
+      "h": "止",
+      "p": "zhǐ",
+      "meaning": "dừng",
+      "use": "Có hai sổ không đều và ngang đáy."
+    },
+    {
+      "h": "正",
+      "p": "zhèng",
+      "meaning": "đúng; ngay thẳng",
+      "use": "Có thêm ngang dài ở trên phần 止."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: dừng · zhǐ",
+      "answers": [
+        "止"
+      ],
+      "why": "Có hai sổ không đều và ngang đáy."
+    },
+    {
+      "scene": "Nhận mặt: đúng; ngay thẳng · zhèng",
+      "answers": [
+        "正"
+      ],
+      "why": "Có thêm ngang dài ở trên phần 止."
+    }
+  ]
+},
+{
+  "id": "shape-father-lines",
+  "kind": "shape",
+  "title": "Cha hay hào trong quẻ?",
+  "words": [
+    {
+      "h": "父",
+      "p": "fù",
+      "meaning": "cha",
+      "use": "Hai nét ngắn phía trên tách nhau, hai nét dài giao nhau dưới."
+    },
+    {
+      "h": "爻",
+      "p": "yáo",
+      "meaning": "hào trong quẻ",
+      "use": "Hai cặp nét chéo giao nhau, một cặp trên và một cặp dưới."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: cha · fù",
+      "answers": [
+        "父"
+      ],
+      "why": "Hai nét ngắn phía trên tách nhau, hai nét dài giao nhau dưới."
+    },
+    {
+      "scene": "Nhận mặt: hào trong quẻ · yáo",
+      "answers": [
+        "爻"
+      ],
+      "why": "Hai cặp nét chéo giao nhau, một cặp trên và một cặp dưới."
+    }
+  ]
+},
+{
+  "id": "shape-claw-melon",
+  "kind": "shape",
+  "title": "Móng vuốt hay quả dưa?",
+  "words": [
+    {
+      "h": "爪",
+      "p": "zhǎo",
+      "meaning": "móng vuốt",
+      "use": "Có các nét kéo xuống, không có nét cong kèm chấm ở giữa."
+    },
+    {
+      "h": "瓜",
+      "p": "guā",
+      "meaning": "dưa",
+      "use": "Có thêm phần cong và chấm ở giữa, bên trong khung nét phẩy và mác."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: móng vuốt · zhǎo",
+      "answers": [
+        "爪"
+      ],
+      "why": "Có các nét kéo xuống, không có nét cong kèm chấm ở giữa."
+    },
+    {
+      "scene": "Nhận mặt: dưa · guā",
+      "answers": [
+        "瓜"
+      ],
+      "why": "Có thêm phần cong và chấm ở giữa, bên trong khung nét phẩy và mác."
+    }
+  ]
+},
+{
+  "id": "shape-cow-sheep-half",
+  "kind": "shape",
+  "title": "Nhìn hai nét ở đầu và các ngang",
+  "words": [
+    {
+      "h": "牛",
+      "p": "niú",
+      "meaning": "bò",
+      "use": "Một phẩy ở đầu trái, hai ngang và sổ nhô lên trên."
+    },
+    {
+      "h": "羊",
+      "p": "yáng",
+      "meaning": "dê",
+      "use": "Hai nét nhỏ trên đầu, ba ngang nối với sổ."
+    },
+    {
+      "h": "半",
+      "p": "bàn",
+      "meaning": "một nửa",
+      "use": "Hai nét nhỏ trên đầu, hai ngang và một sổ dài xuống dưới."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: bò · niú",
+      "answers": [
+        "牛"
+      ],
+      "why": "Một phẩy ở đầu trái, hai ngang và sổ nhô lên trên."
+    },
+    {
+      "scene": "Nhận mặt: dê · yáng",
+      "answers": [
+        "羊"
+      ],
+      "why": "Hai nét nhỏ trên đầu, ba ngang nối với sổ."
+    },
+    {
+      "scene": "Nhận mặt: một nửa · bàn",
+      "answers": [
+        "半"
+      ],
+      "why": "Hai nét nhỏ trên đầu, hai ngang và một sổ dài xuống dưới."
+    }
+  ]
+},
+{
+  "id": "shape-stone-after",
+  "kind": "shape",
+  "title": "Đá hay phía sau?",
+  "words": [
+    {
+      "h": "石",
+      "p": "shí",
+      "meaning": "đá",
+      "use": "Ngang dài trên, phẩy xuống trái và 口 ở dưới."
+    },
+    {
+      "h": "后",
+      "p": "hòu",
+      "meaning": "sau",
+      "use": "Phía trên 口 có hai phẩy và một ngang, không chỉ ngang và phẩy như 石."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: đá · shí",
+      "answers": [
+        "石"
+      ],
+      "why": "Ngang dài trên, phẩy xuống trái và 口 ở dưới."
+    },
+    {
+      "scene": "Nhận mặt: sau · hòu",
+      "answers": [
+        "后"
+      ],
+      "why": "Phía trên 口 có hai phẩy và một ngang, không chỉ ngang và phẩy như 石."
+    }
+  ]
+},
+{
+  "id": "shape-hand-hair",
+  "kind": "shape",
+  "title": "Tay hay lông?",
+  "words": [
+    {
+      "h": "手",
+      "p": "shǒu",
+      "meaning": "tay",
+      "use": "Nét cuối là sổ móc đi thẳng xuống; các nét ngang nằm phía trên."
+    },
+    {
+      "h": "毛",
+      "p": "máo",
+      "meaning": "lông",
+      "use": "Nét cuối là sổ cong móc kéo sang phải ở đáy."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: tay · shǒu",
+      "answers": [
+        "手"
+      ],
+      "why": "Nét cuối là sổ móc đi thẳng xuống; các nét ngang nằm phía trên."
+    },
+    {
+      "scene": "Nhận mặt: lông · máo",
+      "answers": [
+        "毛"
+      ],
+      "why": "Nét cuối là sổ cong móc kéo sang phải ở đáy."
+    }
+  ]
+},
+{
+  "id": "shape-half-wood-slice",
+  "kind": "shape",
+  "title": "Hai mảnh đối hướng",
+  "words": [
+    {
+      "h": "爿",
+      "p": "qiáng",
+      "meaning": "nửa thân cây",
+      "use": "Dáng nghiêng về phía trái, nét sổ dài ở bên phải."
+    },
+    {
+      "h": "片",
+      "p": "piàn",
+      "meaning": "mảnh; lát",
+      "use": "Nét phẩy dài nằm bên trái, nét ngang gập ở phần dưới bên phải."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: nửa thân cây · qiáng",
+      "answers": [
+        "爿"
+      ],
+      "why": "Dáng nghiêng về phía trái, nét sổ dài ở bên phải."
+    },
+    {
+      "scene": "Nhận mặt: mảnh; lát · piàn",
+      "answers": [
+        "片"
+      ],
+      "why": "Nét phẩy dài nằm bên trái, nét ngang gập ở phần dưới bên phải."
+    }
+  ]
+},
+{
+  "id": "shape-west-wine-four",
+  "kind": "shape",
+  "title": "Tìm nét trong khung",
+  "words": [
+    {
+      "h": "西",
+      "p": "xī",
+      "meaning": "phía tây",
+      "use": "Có ngang trên cùng, bên trong khung là hai nét giống chân."
+    },
+    {
+      "h": "酉",
+      "p": "yǒu",
+      "meaning": "rượu; bộ Dậu",
+      "use": "Dáng gần 西 nhưng có thêm ngang bên trong sát đáy."
+    },
+    {
+      "h": "四",
+      "p": "sì",
+      "meaning": "bốn",
+      "use": "Khung bao hai nét bên trong, không có ngang riêng chạy qua đầu khung."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: phía tây · xī",
+      "answers": [
+        "西"
+      ],
+      "why": "Có ngang trên cùng, bên trong khung là hai nét giống chân."
+    },
+    {
+      "scene": "Nhận mặt: rượu; bộ Dậu · yǒu",
+      "answers": [
+        "酉"
+      ],
+      "why": "Dáng gần 西 nhưng có thêm ngang bên trong sát đáy."
+    },
+    {
+      "scene": "Nhận mặt: bốn · sì",
+      "answers": [
+        "四"
+      ],
+      "why": "Khung bao hai nét bên trong, không có ngang riêng chạy qua đầu khung."
+    }
+  ]
+},
+{
+  "id": "shape-dish-blood",
+  "kind": "shape",
+  "title": "Đồ đựng hay máu?",
+  "words": [
+    {
+      "h": "皿",
+      "p": "mǐn",
+      "meaning": "đồ đựng",
+      "use": "Khung thấp chia nhiều ngăn, có ngang đáy dài."
+    },
+    {
+      "h": "血",
+      "p": "xuè",
+      "meaning": "máu",
+      "use": "Có thêm nét phẩy trên đầu phần 皿."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: đồ đựng · mǐn",
+      "answers": [
+        "皿"
+      ],
+      "why": "Khung thấp chia nhiều ngăn, có ngang đáy dài."
+    },
+    {
+      "scene": "Nhận mặt: máu · xuè",
+      "answers": [
+        "血"
+      ],
+      "why": "Có thêm nét phẩy trên đầu phần 皿."
+    }
+  ]
+},
+{
+  "id": "shape-stand-sound-spicy",
+  "kind": "shape",
+  "title": "Đứng, âm thanh hay cay?",
+  "words": [
+    {
+      "h": "立",
+      "p": "lì",
+      "meaning": "đứng",
+      "use": "Năm nét, chấm ở trên và ngang dài làm đáy."
+    },
+    {
+      "h": "音",
+      "p": "yīn",
+      "meaning": "âm thanh",
+      "use": "Dáng 立 đặt trên một khung 日."
+    },
+    {
+      "h": "辛",
+      "p": "xīn",
+      "meaning": "cay; bộ Tân",
+      "use": "Dáng 立 có thêm ngang và sổ ở dưới, không có khung 日."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: đứng · lì",
+      "answers": [
+        "立"
+      ],
+      "why": "Năm nét, chấm ở trên và ngang dài làm đáy."
+    },
+    {
+      "scene": "Nhận mặt: âm thanh · yīn",
+      "answers": [
+        "音"
+      ],
+      "why": "Dáng 立 đặt trên một khung 日."
+    },
+    {
+      "scene": "Nhận mặt: cay; bộ Tân · xīn",
+      "answers": [
+        "辛"
+      ],
+      "why": "Dáng 立 có thêm ngang và sổ ở dưới, không có khung 日."
+    }
+  ]
+},
+{
+  "id": "shape-sound-fragrance",
+  "kind": "shape",
+  "title": "Âm thanh hay hương thơm?",
+  "words": [
+    {
+      "h": "音",
+      "p": "yīn",
+      "meaning": "âm thanh",
+      "use": "Phía trên 日 là 立, có chấm trên đầu."
+    },
+    {
+      "h": "香",
+      "p": "xiāng",
+      "meaning": "thơm",
+      "use": "Phía trên 日 là 禾, có phẩy và các nét tỏa sang hai bên."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: âm thanh · yīn",
+      "answers": [
+        "音"
+      ],
+      "why": "Phía trên 日 là 立, có chấm trên đầu."
+    },
+    {
+      "scene": "Nhận mặt: thơm · xiāng",
+      "answers": [
+        "香"
+      ],
+      "why": "Phía trên 日 là 禾, có phẩy và các nét tỏa sang hai bên."
+    }
+  ]
+},
+{
+  "id": "shape-non-leek",
+  "kind": "shape",
+  "title": "Thêm ngang ở đáy hay không?",
+  "words": [
+    {
+      "h": "非",
+      "p": "fēi",
+      "meaning": "không phải",
+      "use": "Hai trụ dọc và các ngang hướng ra hai bên, đáy không có ngang nối."
+    },
+    {
+      "h": "韭",
+      "p": "jiǔ",
+      "meaning": "hẹ",
+      "use": "Dáng gần 非 nhưng thêm ngang dài nối dưới đáy."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: không phải · fēi",
+      "answers": [
+        "非"
+      ],
+      "why": "Hai trụ dọc và các ngang hướng ra hai bên, đáy không có ngang nối."
+    },
+    {
+      "scene": "Nhận mặt: hẹ · jiǔ",
+      "answers": [
+        "韭"
+      ],
+      "why": "Dáng gần 非 nhưng thêm ngang dài nối dưới đáy."
+    }
+  ]
+},
+{
+  "id": "shape-rain-two",
+  "kind": "shape",
+  "title": "Mưa hay hai?",
+  "words": [
+    {
+      "h": "雨",
+      "p": "yǔ",
+      "meaning": "mưa",
+      "use": "Khung có nét dọc giữa và bốn chấm bên trong."
+    },
+    {
+      "h": "两",
+      "p": "liǎng",
+      "meaning": "hai",
+      "use": "Dưới ngang đầu là khung với hai hình người nhỏ, không có bốn chấm mưa."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: mưa · yǔ",
+      "answers": [
+        "雨"
+      ],
+      "why": "Khung có nét dọc giữa và bốn chấm bên trong."
+    },
+    {
+      "scene": "Nhận mặt: hai · liǎng",
+      "answers": [
+        "两"
+      ],
+      "why": "Dưới ngang đầu là khung với hai hình người nhỏ, không có bốn chấm mưa."
+    }
+  ]
+},
+{
+  "id": "shape-see-shell-head",
+  "kind": "shape",
+  "title": "Nhìn chân và đầu khung",
+  "words": [
+    {
+      "h": "见",
+      "p": "jiàn",
+      "meaning": "nhìn thấy",
+      "use": "Khung mở dưới, bên trong phẩy, chân phải cong móc dài."
+    },
+    {
+      "h": "贝",
+      "p": "bèi",
+      "meaning": "vỏ sò",
+      "use": "Khung mở dưới, phần cuối là phẩy và chấm, không có chân cong móc dài.",
+      "radical": "貝"
+    },
+    {
+      "h": "页",
+      "p": "yè",
+      "meaning": "trang; bộ Hiệt",
+      "use": "Thêm ngang và phẩy ở trên phần giống 贝.",
+      "radical": "頁"
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: nhìn thấy · jiàn",
+      "answers": [
+        "见"
+      ],
+      "why": "Khung mở dưới, bên trong phẩy, chân phải cong móc dài."
+    },
+    {
+      "scene": "Nhận mặt: vỏ sò · bèi",
+      "answers": [
+        "贝"
+      ],
+      "why": "Khung mở dưới, phần cuối là phẩy và chấm, không có chân cong móc dài."
+    },
+    {
+      "scene": "Nhận mặt: trang; bộ Hiệt · yè",
+      "answers": [
+        "页"
+      ],
+      "why": "Thêm ngang và phẩy ở trên phần giống 贝."
+    }
+  ]
+},
+{
+  "id": "shape-traditional-see-shell-head",
+  "kind": "shape",
+  "title": "Nhìn chân và phần trên chữ phồn thể",
+  "words": [
+    {
+      "h": "見",
+      "p": "jiàn",
+      "meaning": "nhìn thấy; phồn thể",
+      "use": "Phần 目 trên, hai chân 儿 dưới, chân phải cong móc."
+    },
+    {
+      "h": "貝",
+      "p": "bèi",
+      "meaning": "vỏ sò; phồn thể",
+      "use": "Phần 目 trên, hai nét cuối phẩy và chấm mở ra."
+    },
+    {
+      "h": "頁",
+      "p": "yè",
+      "meaning": "đầu; trang; phồn thể",
+      "use": "Có ngang và phẩy bổ sung trên phần giống 貝."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: nhìn thấy; phồn thể · jiàn",
+      "answers": [
+        "見"
+      ],
+      "why": "Phần 目 trên, hai chân 儿 dưới, chân phải cong móc."
+    },
+    {
+      "scene": "Nhận mặt: vỏ sò; phồn thể · bèi",
+      "answers": [
+        "貝"
+      ],
+      "why": "Phần 目 trên, hai nét cuối phẩy và chấm mở ra."
+    },
+    {
+      "scene": "Nhận mặt: đầu; trang; phồn thể · yè",
+      "answers": [
+        "頁"
+      ],
+      "why": "Có ngang và phẩy bổ sung trên phần giống 貝."
+    }
+  ]
+},
+{
+  "id": "shape-walk-foot",
+  "kind": "shape",
+  "title": "Chạy hay bàn chân?",
+  "words": [
+    {
+      "h": "走",
+      "p": "zǒu",
+      "meaning": "đi; chạy",
+      "use": "Trên cùng là 土, dưới có chân nét kéo dài sang phải."
+    },
+    {
+      "h": "足",
+      "p": "zú",
+      "meaning": "chân; đủ",
+      "use": "Trên cùng là 口, dưới có các nét giống phần dưới của 走."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: đi; chạy · zǒu",
+      "answers": [
+        "走"
+      ],
+      "why": "Trên cùng là 土, dưới có chân nét kéo dài sang phải."
+    },
+    {
+      "scene": "Nhận mặt: chân; đủ · zú",
+      "answers": [
+        "足"
+      ],
+      "why": "Trên cùng là 口, dưới có các nét giống phần dưới của 走."
+    }
+  ]
+},
+{
+  "id": "shape-ice-water",
+  "kind": "shape",
+  "title": "Hai chấm hay ba chấm?",
+  "words": [
+    {
+      "h": "冫",
+      "p": "bīng",
+      "meaning": "băng; bộ Băng",
+      "use": "Hai nét: chấm và hất, như 冷."
+    },
+    {
+      "h": "氵",
+      "p": "shuǐ",
+      "meaning": "nước; biến thể bộ Thủy",
+      "use": "Ba nét: hai chấm và hất, như 河.",
+      "radical": "水"
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: băng; bộ Băng · bīng",
+      "answers": [
+        "冫"
+      ],
+      "why": "Hai nét: chấm và hất, như 冷."
+    },
+    {
+      "scene": "Nhận mặt: nước; biến thể bộ Thủy · shuǐ",
+      "answers": [
+        "氵"
+      ],
+      "why": "Ba nét: hai chấm và hất, như 河."
+    }
+  ]
+},
+{
+  "id": "shape-side-hand-dog-heart",
+  "kind": "shape",
+  "title": "Nhìn ba nét của bộ bên trái",
+  "words": [
+    {
+      "h": "扌",
+      "p": "shǒu",
+      "meaning": "tay; biến thể bộ Thủ",
+      "use": "Một ngang, sổ móc và hất, như 打.",
+      "radical": "手"
+    },
+    {
+      "h": "犭",
+      "p": "quǎn",
+      "meaning": "chó; biến thể bộ Khuyển",
+      "use": "Phẩy, cong móc và phẩy; không có ngang thẳng, như 狗.",
+      "radical": "犬"
+    },
+    {
+      "h": "忄",
+      "p": "xīn",
+      "meaning": "tim; biến thể bộ Tâm",
+      "use": "Hai chấm hai bên và một sổ thẳng, như 忙.",
+      "radical": "心"
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: tay; biến thể bộ Thủ · shǒu",
+      "answers": [
+        "扌"
+      ],
+      "why": "Một ngang, sổ móc và hất, như 打."
+    },
+    {
+      "scene": "Nhận mặt: chó; biến thể bộ Khuyển · quǎn",
+      "answers": [
+        "犭"
+      ],
+      "why": "Phẩy, cong móc và phẩy; không có ngang thẳng, như 狗."
+    },
+    {
+      "scene": "Nhận mặt: tim; biến thể bộ Tâm · xīn",
+      "answers": [
+        "忄"
+      ],
+      "why": "Hai chấm hai bên và một sổ thẳng, như 忙."
+    }
+  ]
+},
+{
+  "id": "shape-person-step",
+  "kind": "shape",
+  "title": "Một người hay hai bước?",
+  "words": [
+    {
+      "h": "亻",
+      "p": "rén",
+      "meaning": "người; biến thể bộ Nhân",
+      "use": "Một phẩy và một sổ, như 你.",
+      "radical": "人"
+    },
+    {
+      "h": "彳",
+      "p": "chì",
+      "meaning": "bước chân; bộ Xích",
+      "use": "Hai phẩy và một sổ, như 行 ở phần bên trái."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: người; biến thể bộ Nhân · rén",
+      "answers": [
+        "亻"
+      ],
+      "why": "Một phẩy và một sổ, như 你."
+    },
+    {
+      "scene": "Nhận mặt: bước chân; bộ Xích · chì",
+      "answers": [
+        "彳"
+      ],
+      "why": "Hai phẩy và một sổ, như 行 ở phần bên trái."
+    }
+  ]
+},
+{
+  "id": "shape-altar-clothes",
+  "kind": "shape",
+  "title": "Bộ Thị hay bộ Y?",
+  "words": [
+    {
+      "h": "礻",
+      "p": "shì",
+      "meaning": "thần linh; biến thể bộ Thị",
+      "use": "Bốn nét, có một chấm ở bên phải phần sổ, như 神.",
+      "radical": "示"
+    },
+    {
+      "h": "衤",
+      "p": "yī",
+      "meaning": "áo; biến thể bộ Y",
+      "use": "Năm nét, thêm một phẩy ngắn bên phải, như 被.",
+      "radical": "衣"
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: thần linh; biến thể bộ Thị · shì",
+      "answers": [
+        "礻"
+      ],
+      "why": "Bốn nét, có một chấm ở bên phải phần sổ, như 神."
+    },
+    {
+      "scene": "Nhận mặt: áo; biến thể bộ Y · yī",
+      "answers": [
+        "衤"
+      ],
+      "why": "Năm nét, thêm một phẩy ngắn bên phải, như 被."
+    }
+  ]
+},
+{
+  "id": "shape-corpse-door",
+  "kind": "shape",
+  "title": "Thi hay cửa một cánh?",
+  "words": [
+    {
+      "h": "尸",
+      "p": "shī",
+      "meaning": "thi thể; bộ Thi",
+      "use": "Có khung mở ở góc phải trên và phẩy kéo xuống trái, không có chấm đầu."
+    },
+    {
+      "h": "户",
+      "p": "hù",
+      "meaning": "cửa một cánh; giản thể",
+      "use": "Có chấm đầu trên dáng gần 尸; phần khung trên giống chữ cửa.",
+      "radical": "戶"
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: thi thể; bộ Thi · shī",
+      "answers": [
+        "尸"
+      ],
+      "why": "Có khung mở ở góc phải trên và phẩy kéo xuống trái, không có chấm đầu."
+    },
+    {
+      "scene": "Nhận mặt: cửa một cánh; giản thể · hù",
+      "answers": [
+        "户"
+      ],
+      "why": "Có chấm đầu trên dáng gần 尸; phần khung trên giống chữ cửa."
+    }
+  ]
+},
+{
+  "id": "shape-step-tap",
+  "kind": "shape",
+  "title": "Ba nét bước chân hay bốn nét gõ?",
+  "words": [
+    {
+      "h": "夂",
+      "p": "zhǐ",
+      "meaning": "bước chân; bộ Trĩ",
+      "use": "Ba nét, trên phẩy rồi ngang gập phẩy, cuối mác."
+    },
+    {
+      "h": "攵",
+      "p": "pū",
+      "meaning": "gõ; biến thể bộ Phộc",
+      "use": "Bốn nét: phẩy, ngang, phẩy, mác; ngang và phẩy dưới viết riêng.",
+      "radical": "攴"
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: bước chân; bộ Trĩ · zhǐ",
+      "answers": [
+        "夂"
+      ],
+      "why": "Ba nét, trên phẩy rồi ngang gập phẩy, cuối mác."
+    },
+    {
+      "scene": "Nhận mặt: gõ; biến thể bộ Phộc · pū",
+      "answers": [
+        "攵"
+      ],
+      "why": "Bốn nét: phẩy, ngang, phẩy, mác; ngang và phẩy dưới viết riêng."
+    }
+  ]
+},
+{
+  "id": "shape-together-open",
+  "kind": "shape",
+  "title": "Cùng hay trở về?",
+  "words": [
+    {
+      "h": "同",
+      "p": "tóng",
+      "meaning": "cùng",
+      "use": "Khung ngoài hở dưới, bên trong có ngang và 口."
+    },
+    {
+      "h": "回",
+      "p": "huí",
+      "meaning": "quay lại",
+      "use": "Hai khung vuông kín lồng nhau."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: cùng · tóng",
+      "answers": [
+        "同"
+      ],
+      "why": "Khung ngoài hở dưới, bên trong có ngang và 口."
+    },
+    {
+      "scene": "Nhận mặt: quay lại · huí",
+      "answers": [
+        "回"
+      ],
+      "why": "Hai khung vuông kín lồng nhau."
+    }
+  ]
+},
+{
+  "id": "shape-friend-have",
+  "kind": "shape",
+  "title": "Bạn hay có?",
+  "words": [
+    {
+      "h": "友",
+      "p": "yǒu",
+      "meaning": "bạn",
+      "use": "Phần dưới là 又 với hai nét giao nhau."
+    },
+    {
+      "h": "有",
+      "p": "yǒu",
+      "meaning": "có",
+      "use": "Phần dưới là 月, có hai ngang bên trong."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: bạn · yǒu",
+      "answers": [
+        "友"
+      ],
+      "why": "Phần dưới là 又 với hai nét giao nhau."
+    },
+    {
+      "scene": "Nhận mặt: có · yǒu",
+      "answers": [
+        "有"
+      ],
+      "why": "Phần dưới là 月, có hai ngang bên trong."
+    }
+  ]
+},
+{
+  "id": "shape-learn-feel",
+  "kind": "shape",
+  "title": "Học hay nhận ra?",
+  "words": [
+    {
+      "h": "学",
+      "p": "xué",
+      "meaning": "học",
+      "use": "Phía dưới mái nhỏ là 子."
+    },
+    {
+      "h": "觉",
+      "p": "jué",
+      "meaning": "nhận ra; cảm thấy",
+      "use": "Phía dưới mái nhỏ là 见, chân cuối cong móc."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: học · xué",
+      "answers": [
+        "学"
+      ],
+      "why": "Phía dưới mái nhỏ là 子."
+    },
+    {
+      "scene": "Nhận mặt: nhận ra; cảm thấy · jué",
+      "answers": [
+        "觉"
+      ],
+      "why": "Phía dưới mái nhỏ là 见, chân cuối cong móc."
+    }
+  ]
+},
+{
+  "id": "shape-bright-friends",
+  "kind": "shape",
+  "title": "Sáng hay bạn?",
+  "words": [
+    {
+      "h": "明",
+      "p": "míng",
+      "meaning": "sáng",
+      "use": "Bên trái là 日, bên phải là 月."
+    },
+    {
+      "h": "朋",
+      "p": "péng",
+      "meaning": "bạn",
+      "use": "Cả bên trái và bên phải đều là 月."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: sáng · míng",
+      "answers": [
+        "明"
+      ],
+      "why": "Bên trái là 日, bên phải là 月."
+    },
+    {
+      "scene": "Nhận mặt: bạn · péng",
+      "answers": [
+        "朋"
+      ],
+      "why": "Cả bên trái và bên phải đều là 月."
+    }
+  ]
+},
+{
+  "id": "shape-that-which",
+  "kind": "shape",
+  "title": "Kia hay nào?",
+  "words": [
+    {
+      "h": "那",
+      "p": "nà",
+      "meaning": "kia; đó",
+      "use": "Bên trái không có 口; bên phải là bộ ấp dạng tai."
+    },
+    {
+      "h": "哪",
+      "p": "nǎ",
+      "meaning": "nào",
+      "use": "Thêm 口 bên trái toàn bộ chữ 那."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: kia; đó · nà",
+      "answers": [
+        "那"
+      ],
+      "why": "Bên trái không có 口; bên phải là bộ ấp dạng tai."
+    },
+    {
+      "scene": "Nhận mặt: nào · nǎ",
+      "answers": [
+        "哪"
+      ],
+      "why": "Thêm 口 bên trái toàn bộ chữ 那."
+    }
+  ]
+},
+{
+  "id": "shape-present-play",
+  "kind": "shape",
+  "title": "Hiện hay chơi?",
+  "words": [
+    {
+      "h": "现",
+      "p": "xiàn",
+      "meaning": "hiện; xuất hiện",
+      "use": "Bên phải là 见, có khung mở dưới."
+    },
+    {
+      "h": "玩",
+      "p": "wán",
+      "meaning": "chơi",
+      "use": "Bên phải là 元, hai ngang phía trên hai chân."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: hiện; xuất hiện · xiàn",
+      "answers": [
+        "现"
+      ],
+      "why": "Bên phải là 见, có khung mở dưới."
+    },
+    {
+      "scene": "Nhận mặt: chơi · wán",
+      "answers": [
+        "玩"
+      ],
+      "why": "Bên phải là 元, hai ngang phía trên hai chân."
+    }
+  ]
+},
+{
+  "id": "shape-high-bright-commerce",
+  "kind": "shape",
+  "title": "Nhìn phần dưới mái đầu",
+  "words": [
+    {
+      "h": "高",
+      "p": "gāo",
+      "meaning": "cao",
+      "use": "Dưới 亠 và 口 là một khung nhỏ chứa 口."
+    },
+    {
+      "h": "亮",
+      "p": "liàng",
+      "meaning": "sáng",
+      "use": "Dưới 亠 và 口 là mái nhỏ rồi hai chân dạng 几."
+    },
+    {
+      "h": "商",
+      "p": "shāng",
+      "meaning": "buôn bán",
+      "use": "Phần trên có hai nét nhỏ dưới chấm và ngang, phần dưới là khung có hai nét nhỏ và 口."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: cao · gāo",
+      "answers": [
+        "高"
+      ],
+      "why": "Dưới 亠 và 口 là một khung nhỏ chứa 口."
+    },
+    {
+      "scene": "Nhận mặt: sáng · liàng",
+      "answers": [
+        "亮"
+      ],
+      "why": "Dưới 亠 và 口 là mái nhỏ rồi hai chân dạng 几."
+    },
+    {
+      "scene": "Nhận mặt: buôn bán · shāng",
+      "answers": [
+        "商"
+      ],
+      "why": "Phần trên có hai nét nhỏ dưới chấm và ngang, phần dưới là khung có hai nét nhỏ và 口."
+    }
+  ]
+},
+{
+  "id": "shape-public-divide",
+  "kind": "shape",
+  "title": "Chung hay chia?",
+  "words": [
+    {
+      "h": "公",
+      "p": "gōng",
+      "meaning": "chung; công cộng",
+      "use": "Trên là 八, dưới là 厶."
+    },
+    {
+      "h": "分",
+      "p": "fēn",
+      "meaning": "chia; phút",
+      "use": "Trên là 八, dưới là 刀."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: chung; công cộng · gōng",
+      "answers": [
+        "公"
+      ],
+      "why": "Trên là 八, dưới là 厶."
+    },
+    {
+      "scene": "Nhận mặt: chia; phút · fēn",
+      "answers": [
+        "分"
+      ],
+      "why": "Trên là 八, dưới là 刀."
+    }
+  ]
+},
+{
+  "id": "shape-now-meet",
+  "kind": "shape",
+  "title": "Bây giờ hay gặp?",
+  "words": [
+    {
+      "h": "今",
+      "p": "jīn",
+      "meaning": "bây giờ",
+      "use": "Dưới hai nét mái người có chấm và nét ngang gập."
+    },
+    {
+      "h": "会",
+      "p": "huì",
+      "meaning": "biết làm; gặp",
+      "use": "Dưới mái người là 云, có hai ngang và phần cong chấm."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: bây giờ · jīn",
+      "answers": [
+        "今"
+      ],
+      "why": "Dưới hai nét mái người có chấm và nét ngang gập."
+    },
+    {
+      "scene": "Nhận mặt: biết làm; gặp · huì",
+      "answers": [
+        "会"
+      ],
+      "why": "Dưới mái người là 云, có hai ngang và phần cong chấm."
+    }
+  ]
+},
+{
+  "id": "shape-first-origin",
+  "kind": "shape",
+  "title": "Trước hay nguyên?",
+  "words": [
+    {
+      "h": "先",
+      "p": "xiān",
+      "meaning": "trước; đầu tiên",
+      "use": "Trên hai chân 儿 là phần có phẩy, hai ngang và sổ."
+    },
+    {
+      "h": "元",
+      "p": "yuán",
+      "meaning": "nguyên; đơn vị tiền",
+      "use": "Trên 儿 chỉ có hai nét ngang."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: trước; đầu tiên · xiān",
+      "answers": [
+        "先"
+      ],
+      "why": "Trên hai chân 儿 là phần có phẩy, hai ngang và sổ."
+    },
+    {
+      "scene": "Nhận mặt: nguyên; đơn vị tiền · yuán",
+      "answers": [
+        "元"
+      ],
+      "why": "Trên 儿 chỉ có hai nét ngang."
+    }
+  ]
+},
+{
+  "id": "shape-country-return",
+  "kind": "shape",
+  "title": "Nước hay quay về?",
+  "words": [
+    {
+      "h": "国",
+      "p": "guó",
+      "meaning": "nước; quốc gia",
+      "use": "Khung 囗 bao quanh 玉, có chấm ở bên trong."
+    },
+    {
+      "h": "回",
+      "p": "huí",
+      "meaning": "quay về",
+      "use": "Khung 囗 bao một 口 nhỏ, không có ngang hay chấm trong ô nhỏ."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: nước; quốc gia · guó",
+      "answers": [
+        "国"
+      ],
+      "why": "Khung 囗 bao quanh 玉, có chấm ở bên trong."
+    },
+    {
+      "scene": "Nhận mặt: quay về · huí",
+      "answers": [
+        "回"
+      ],
+      "why": "Khung 囗 bao một 口 nhỏ, không có ngang hay chấm trong ô nhỏ."
+    }
+  ]
+},
+{
+  "id": "shape-cloth-middle",
+  "kind": "shape",
+  "title": "Khăn hay giữa?",
+  "words": [
+    {
+      "h": "巾",
+      "p": "jīn",
+      "meaning": "khăn; bộ Cân",
+      "use": "Khung mở phía dưới, sổ giữa kéo từ trên xuống."
+    },
+    {
+      "h": "中",
+      "p": "zhōng",
+      "meaning": "giữa",
+      "use": "Khung 口 kín và sổ xuyên qua cả trên lẫn dưới."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: khăn; bộ Cân · jīn",
+      "answers": [
+        "巾"
+      ],
+      "why": "Khung mở phía dưới, sổ giữa kéo từ trên xuống."
+    },
+    {
+      "scene": "Nhận mặt: giữa · zhōng",
+      "answers": [
+        "中"
+      ],
+      "why": "Khung 口 kín và sổ xuyên qua cả trên lẫn dưới."
+    }
+  ]
+},
+{
+  "id": "shape-door-fight",
+  "kind": "shape",
+  "title": "Cổng hay bộ Đấu?",
+  "words": [
+    {
+      "h": "門",
+      "p": "mén",
+      "meaning": "cổng; phồn thể",
+      "use": "Hai cánh đối nhau, mỗi cánh có khung ngang bên trong."
+    },
+    {
+      "h": "鬥",
+      "p": "dòu",
+      "meaning": "đấu nhau; bộ Đấu",
+      "use": "Hai bên đối nhau nhưng có các nét sổ và ngang hướng vào giữa, không tạo hai ô cửa kín như 門."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: cổng; phồn thể · mén",
+      "answers": [
+        "門"
+      ],
+      "why": "Hai cánh đối nhau, mỗi cánh có khung ngang bên trong."
+    },
+    {
+      "scene": "Nhận mặt: đấu nhau; bộ Đấu · dòu",
+      "answers": [
+        "鬥"
+      ],
+      "why": "Hai bên đối nhau nhưng có các nét sổ và ngang hướng vào giữa, không tạo hai ô cửa kín như 門."
+    }
+  ]
 }
 ];
