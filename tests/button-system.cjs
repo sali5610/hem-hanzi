@@ -43,6 +43,6 @@ for(const path of ['navigation.js','context-practice.js','card-gallery.js']) {
 assert.equal((focusApp.match(/\.focus\s*\(/g)||[]).length,1);
 assert.match(html, /id="detailbody" tabindex="-1" autofocus/);
 assert.match(html, /id="settings-title" tabindex="-1" autofocus/);
-assert.match(read('public/navigation.js'), /dialog\.setAttribute\('autofocus',''\)/);
+assert.match(read('public/navigation.js'), /group-menu-content" tabindex="-1" autofocus/);
 assert.match(read('public/context-practice.js'), /<h2 tabindex="-1" autofocus>/);
 console.log('Focus policy: shared keyboard-only transfers and static modal anchors PASS');

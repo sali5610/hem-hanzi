@@ -374,7 +374,7 @@ def check_focus_policy(browser, width, height, touch):
     html = (root / 'index.html').read_text()
     detail = re.search(r'<dialog id="detail"[\s\S]*?</dialog>',html).group()
     settings = re.search(r'<dialog id="settings-dialog"[\s\S]*?</dialog>',html).group()
-    page.set_content('<!doctype html><html lang="vi"><body><button id="entry">Mở</button><h1 id="heading" tabindex="-1">Ôn đến hẹn</h1><button id="nextstage" class="primary">Tiếp</button>'+detail+settings+'<dialog id="groups" autofocus><button>Đóng</button></dialog></body></html>')
+    page.set_content('<!doctype html><html lang="vi"><body><button id="entry">Mở</button><h1 id="heading" tabindex="-1">Ôn đến hẹn</h1><button id="nextstage" class="primary">Tiếp</button>'+detail+settings+'<dialog id="groups"><div id="group-content" class="group-menu-content" tabindex="-1" autofocus><button>Đóng</button></div></dialog></body></html>')
     for name in links.styles:
         page.add_style_tag(content=(root / name).read_text())
     app = (root / 'app.js').read_text()
@@ -396,8 +396,8 @@ def check_focus_policy(browser, width, height, touch):
     if touch: entry.tap()
     else: entry.click()
     assert page.evaluate("document.activeElement.id") != 'heading'
-    for selector, expected in [('#detail','detailbody'),('#settings-dialog','settings-title'),('#groups','groups')]:
-        page.locator(selector).evaluate("e=>{e.showModal();if(e.id==='groups')e.focus({preventScroll:true})}")
+    for selector, expected in [('#detail','detailbody'),('#settings-dialog','settings-title'),('#groups','group-content')]:
+        page.locator(selector).evaluate('e=>e.showModal()')
         assert page.evaluate("document.activeElement.id") == expected, (selector,page.evaluate("document.activeElement.outerHTML"))
         assert page.locator('#'+expected).evaluate("e=>getComputedStyle(e).outlineStyle") == 'none'
         page.locator(selector).evaluate('e=>e.close()')

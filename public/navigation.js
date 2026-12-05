@@ -1295,9 +1295,9 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
  if(!playSession?.groupedCurriculum){go('#review');return}
  settleTransition();savePlayState();
  const dialog=document.createElement('dialog');
- dialog.className='group-menu';dialog.setAttribute('autofocus','');dialog.setAttribute('aria-label','Hoạt động');
- dialog.innerHTML='<button type="button" data-close>Đóng</button>'+playSession.activities.map(a=>
-  groupPicker(playSession,a)).join('');
+ dialog.className='group-menu';dialog.setAttribute('aria-label','Hoạt động');
+ dialog.innerHTML='<div class="group-menu-content" tabindex="-1" autofocus><button type="button" data-close>Đóng</button>'+playSession.activities.map(a=>
+  groupPicker(playSession,a)).join('')+'</div>';
  document.body.append(dialog);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
@@ -1309,7 +1309,6 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
   playSession.page=page;navPersist();loadPlay(playSession.id);
  };
  dialog.showModal();
- dialog.focus({preventScroll:true});
 };
 $('#restart').onclick=restartBoard;$('#enterpractice').onclick=()=>go('#review');$('#exitpractice').onclick=()=>go('#review');$('#notebook').onclick=()=>go('#collection');$('#garden').onclick=()=>go('#collection');$('#closebook').onclick=()=>go('#learn');$('#review').onclick=()=>go('#review');
 window.addEventListener('hashchange',renderRoute);window.addEventListener('pagehide',()=>{settleTransition();savePlayState()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){settleTransition();savePlayState()}});
