@@ -20,3 +20,6 @@ Nút Xem kết quả vẫn thuộc button contract khi class primary bị gỡ �
 
 ## Cài đặt chung
 Nút bánh răng 44×44 ở vị trí điều khiển nhạc nền cũ (góc trên phải), dùng button contract. Mở dialog Cài đặt có nhóm Âm thanh; hai dòng Nhạc nền (nốt nhạc) và Âm trò chơi (loa), switch độc lập, lưu ngay. Không còn checkbox âm trò chơi trong toolbar. Các nhóm cài đặt tương lai thêm vào dialog này, không thêm nút nổi riêng. Giữ cơ chế phát âm thủ công và preference hiện có.
+
+## Âm thanh tương tác
+Nhạc nền 48s nguyên tác tổng hợp, nốt thưa, âm mềm, không chuông sắc; cue giấy/gỗ/chạm/chọn/đặt/hint/đúng/sai riêng. Âm hoàn thành bàn ngắn, fanfare riêng chỉ khi hoàn thành batch/bài, không lặp khi mở kết quả hoặc restore. Không chen ngang phát âm; giữ hai preference và âm giọng đọc hiện có.

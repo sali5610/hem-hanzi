@@ -48,3 +48,6 @@ Base 2457c643047a4657efd478300ccebf28fe2c3676. CI 47550158513 PASS: prebuild (au
 ## Tranh đời thường đã duyệt
 
 Đã gắn 57 tranh đã duyệt theo nghĩa của 74 lượt chữ thành phần và 22 thẻ từ. Đối chiếu 285/285 thẻ thành phần có ảnh, 0 thẻ lấy trùng ảnh từ ghép ví dụ. Giữ bản duyệt cuối cho ba ngày và 能. PASS card-gallery và dependency-batches. Chưa kiểm tra trực tiếp trên iPhone.
+
+## Batch warm audio
+Base b07f81fcbc10d9e0b8ac4736511e24029d839c72. Thay soundtrack và 11 cue bằng WAV nguyên tác tổng hợp, mức peak/RMS được đo trên tín hiệu tạo ra, không dùng mẫu nhạc bên ngoài. Tách cue đặt/chọn mảnh, lật giấy; hạn chế chồng SFX. Hoàn thành bàn có cue ngắn; hoàn thành batch/bài có fanfare 2.6s, đợi giọng đọc và không replay khi restore/kết quả mở lại. Cập nhật test game-audio, round-results. Chưa nghe A/B trên thiết bị thật, CI mới chưa xác minh. Không thay giọng phát âm, dữ liệu, preference hoặc gameplay. Chỉ development.

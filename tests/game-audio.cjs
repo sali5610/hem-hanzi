@@ -25,7 +25,7 @@ assert.equal(context.window.navigator.audioSession.type, 'playback');
 vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf('function soundEffect')), context);
 (async () => {
  await context.gameTone('match');
- assert.match(played.at(-1), /game-match-1\.mp3\?v=2$/);
+ assert.match(played.at(-1), /warm-match\.wav\?v=1$/);
  context.activeSpeech = {};
  await context.gameTone('tap');
  assert.equal(played.length, 1);
@@ -37,12 +37,12 @@ vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf(
  context.document.hidden = false;
  listeners.visibilitychange();
  await context.gameTone('tap');
- assert.match(played.at(-1), /game-tap\.mp3\?v=2$/);
+ assert.match(played.at(-1), /warm-tap\.wav\?v=1$/);
  context.progress.sound = false;
  await context.gameTone('wrong');
  assert.equal(played.length, 2);
  context.progress.sound = true;
  await context.gameTone('wrong');
- assert.match(played.at(-1), /game-wrong\.mp3\?v=2$/);
+ assert.match(played.at(-1), /warm-wrong\.wav\?v=1$/);
  console.log('Game sounds honor visibility and saved preferences and play again after returning.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

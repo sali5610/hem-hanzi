@@ -19,12 +19,11 @@ for(const type of ['review','mix']){
    assert.equal(run("$('#complete').open"),false);
    assert.equal(run("$('#round-actions').hidden"),false);
   }
-  run("var celebrationCount=0;gameTone=kind=>{if(kind==='finish')celebrationCount++}");
+  run("var celebrationCount=0;gameTone=kind=>{if(kind==='finish'||kind==='round')celebrationCount++}");
   assert.equal(run('celebrationCount'),0);
   run("$('#show-results').onclick()");
-  assert.equal(run('celebrationCount'),1);
   run("$('#show-results').onclick()");
-  assert.equal(run('celebrationCount'),1);
+  assert.equal(run('celebrationCount'),0,'muted or restored result does not replay a cue');
   assert.equal(run("$('#complete').open"),true);
   run("$('#nextstage').onclick()");
   assert.equal(run("$('#complete').open"),false);
@@ -314,4 +313,21 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
  selectAll();
  assert.equal(run('playSession.page'),1);
  assert.equal(run('selected[0]'),0);
+}
+
+// Completion cue fires once, follows the sound preference, and waits for speech.
+{
+ const app=makeApp(),run=app.run;
+ run("var cueLog=[];gameTone=kind=>cueLog.push(kind);progress.sound=true;activeSpeech=null;round++;prepareCompletionCue('round')");
+ assert.equal(run("cueLog.join(',')"),'round');
+ run("playCompletionCue();prepareCompletionCue('finish')");
+ assert.equal(run("cueLog.join(',')"),'round');
+ run("round++;activeSpeech={};prepareCompletionCue('finish')");
+ assert.equal(run("cueLog.join(',')"),'round');
+ run("activeSpeech=null");app.advance(120);
+ assert.equal(run("cueLog.join(',')"),'round,finish');
+ run("playCompletionCue();round++;prepareCompletionCue('finish',true);playCompletionCue()");
+ assert.equal(run("cueLog.join(',')"),'round,finish');
+ run("round++;progress.sound=false;prepareCompletionCue('finish');playCompletionCue()");
+ assert.equal(run("cueLog.join(',')"),'round,finish');
 }

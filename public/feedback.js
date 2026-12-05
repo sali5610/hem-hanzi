@@ -3,8 +3,9 @@
   const cues = [
     ['.herb-drawer', 'drawer'],
     ['.shop-sign,.shop-cat,.shop-front,.street-resume,.back-link,#mainnav a,.activity-row,#startlesson,#nextstage', 'navigate'],
-    ['.archive-card,[data-roundcard],.quick-card-open,[data-piece],[data-slot]', 'paper'],
-    ['#hint', 'hint']
+    ['.archive-card,[data-roundcard],.quick-card-open', 'paper'],
+    ['#hint', 'hint'],
+    ['#open-settings,#settings-close,#continue,#grade-yes,#grade-no,#closebook,#restart', 'tap']
   ];
   document.addEventListener('click', event => {
     if (!event.isTrusted || event.target.closest(':disabled,[aria-disabled="true"]')) return;
@@ -32,7 +33,7 @@
   let resumeOnReturn = false;
   function play() {
     if (!enabled || document.hidden || activeSpeech || !ambience.paused) return;
-    if (!ambience.src) ambience.src = 'assets/audio/san-tra-dan-tranh-90s.mp3';
+    if (!ambience.src) ambience.src = 'assets/audio/warm-lane-48s.wav?v=1';
     ambience.play().then(() => { started = true; }).catch(error => {
       if (error.name === 'NotAllowedError' || error.name === 'AbortError') return;
       enabled = false;

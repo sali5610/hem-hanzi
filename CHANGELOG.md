@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Thay nhạc nền và âm tương tác bằng soundscape mềm; cue hoàn thành bàn và fanfare cuối batch/bài, tránh chen giọng đọc và phát lặp khi xem kết quả.
+
 - Bổ sung kiểm thử thao tác Cài đặt âm thanh trên Chromium/WebKit với ba viewport, dùng markup và handler thật; media/storage giả lập.
 
 - Gộp công tắc nhạc nền và âm trò chơi vào Cài đặt chung; bỏ công tắc khỏi bàn chơi, giữ preference và cơ chế phát âm. Thêm regression cài đặt âm thanh.
