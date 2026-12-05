@@ -1,8 +1,10 @@
 const {makeApp}=require('./game-harness.cjs');
 const fs=require('fs'),assert=require('assert');const app=makeApp();
 app.run(fs.readFileSync('public/context-data.js','utf8'));
-assert.equal(app.run('usageGroups.length'),21);
-assert.equal(app.run('usageGroups.flatMap(g=>g.questions).length'),55);
+assert(app.run('usageGroups.length >= 38'));
+assert(app.run('usageGroups.flatMap(g=>g.questions).length >= 97'));
+assert(app.run('hskLessons.every(l => usageGroups.some(g => g.words.some(w => hskCards.some(c => c.lesson === l.id && c.h === w.h))))'));
+assert(app.run('usageGroups.find(g => g.id === "intent").questions.some(q => q.answers.includes("想") && q.answers.includes("要"))'));
 assert(app.run('usageGroups.every(g=>g.questions.every(q=>q.answers.length&&q.answers.every(a=>g.words.some(w=>w.h===a))))'));
 assert.equal(app.run('usageGroups[0].questions[2].answers.length'),2);
 assert(!app.run('usageGroups[0].questions[3].answers.includes("没关系")'));

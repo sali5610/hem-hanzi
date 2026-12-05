@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Thêm 17 nhóm Bắt mạch với 42 tình huống cho bài 1–15, gồm 想/要 và các câu chấp nhận nhiều cách nói.
+
 - Đồng bộ button action trên học, ôn, bàn chơi, thẻ, kết quả và Bắt mạch: token chung, hierarchy và states; giữ component game/illustration đặc thù. Thêm regression contract vào prebuild.
 
 Thiết lập workflow GitHub và tài liệu bàn giao trên development. Bảng dưới ghi commit từ kho nguồn Sites theo thứ tự mới đến cũ. Một số commit cũ chỉ có mô tả chung “Update Site source”.

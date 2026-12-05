@@ -867,5 +867,693 @@ const usageGroups = [
       "why": "Bạn đang chờ ý kiến về chiếc áo vừa thử."
     }
   ]
+},
+{
+  "id": "intent",
+  "title": "Nhớ nhà, muốn đi hay chốt món?",
+  "words": [
+    {
+      "h": "想",
+      "p": "xiǎng",
+      "meaning": "nhớ; muốn",
+      "use": "Đứng trước người hoặc nơi chốn, 想 có thể là nhớ. Trước động từ, 想 thường diễn tả mong muốn."
+    },
+    {
+      "h": "要",
+      "p": "yào",
+      "meaning": "muốn lấy; định; cần",
+      "use": "Ở quầy hàng, 要 có thể đứng ngay trước món mình chọn. Trước động từ, nó có thể diễn tả ý định hoặc sự cần thiết."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Xa nhà lâu, bạn nói mình nhớ nhà. 我很___家。",
+      "answers": [
+        "想"
+      ],
+      "why": "我很想家 là tôi rất nhớ nhà."
+    },
+    {
+      "scene": "Nhân viên chờ ghi món. Bạn chốt lấy một ly trà. 我___一杯茶。",
+      "answers": [
+        "要"
+      ],
+      "why": "我要一杯茶 là lời gọi món. Muốn dùng 想 ở đây, có thể nói 我想喝一杯茶。"
+    },
+    {
+      "scene": "Bạn nói với bạn cùng phòng rằng cuối tuần mình muốn đi Bắc Kinh. 周末我___去北京。",
+      "answers": [
+        "想",
+        "要"
+      ],
+      "why": "想 thiên về mong muốn. 要 khiến chuyến đi nghe giống một dự định đã rõ hơn."
+    },
+    {
+      "scene": "Bạn nhắc bạn mình đừng quên uống thuốc theo lời dặn. 你一定___吃药。",
+      "answers": [
+        "要"
+      ],
+      "why": "一定要 diễn tả việc nhất định cần làm."
+    }
+  ]
+},
+{
+  "id": "address",
+  "title": "Chào bạn hay chào thầy?",
+  "words": [
+    {
+      "h": "你",
+      "p": "nǐ",
+      "meaning": "bạn",
+      "use": "Dùng với người ngang hàng khi trò chuyện thân mật."
+    },
+    {
+      "h": "您",
+      "p": "nín",
+      "meaning": "thầy, cô, ông, bà…",
+      "use": "Dùng khi muốn thể hiện sự kính trọng với người nghe."
+    },
+    {
+      "h": "你们",
+      "p": "nǐmen",
+      "meaning": "các bạn",
+      "use": "Dùng khi nói trực tiếp với nhiều người."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Gặp riêng thầy lần đầu, bạn muốn chào thật kính trọng. 老师，___好！",
+      "answers": [
+        "您"
+      ],
+      "why": "您好 thể hiện sự kính trọng với thầy."
+    },
+    {
+      "scene": "Bạn chào hai người bạn vừa bước vào cùng lúc. ___好！",
+      "answers": [
+        "你们"
+      ],
+      "why": "Bạn đang nói trực tiếp với cả hai người."
+    },
+    {
+      "scene": "Nhắn tin thân mật cho một đứa bạn bằng tuổi. ___在哪儿？",
+      "answers": [
+        "你"
+      ],
+      "why": "你 phù hợp với cách xưng hô thân mật giữa hai người."
+    }
+  ]
+},
+{
+  "id": "identity",
+  "title": "Giới thiệu tên hay vai trò?",
+  "words": [
+    {
+      "h": "叫",
+      "p": "jiào",
+      "meaning": "tên là",
+      "use": "Đặt tên riêng sau 叫 khi giới thiệu."
+    },
+    {
+      "h": "是",
+      "p": "shì",
+      "meaning": "là",
+      "use": "Nối người được giới thiệu với nghề nghiệp hoặc vai trò."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Trong lớp có hai bạn trùng họ. Bạn hỏi tên đầy đủ. 你___什么名字？",
+      "answers": [
+        "叫"
+      ],
+      "why": "叫 đi với 什么名字 để hỏi tên."
+    },
+    {
+      "scene": "Bạn giới thiệu nghề nghiệp của chị gái. 她___医生。",
+      "answers": [
+        "是"
+      ],
+      "why": "医生 là nghề của chị ấy."
+    }
+  ]
+},
+{
+  "id": "whose",
+  "title": "Hỏi người hay hỏi của ai?",
+  "words": [
+    {
+      "h": "谁",
+      "p": "shéi / shuí",
+      "meaning": "ai",
+      "use": "Hỏi danh tính của người."
+    },
+    {
+      "h": "的",
+      "p": "de",
+      "meaning": "của",
+      "use": "Đặt sau người sở hữu. 谁的手机 là điện thoại của ai."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Có người gọi điện, bạn hỏi người đầu dây là ai. 你是___？",
+      "answers": [
+        "谁"
+      ],
+      "why": "Câu trả lời sẽ là tên hoặc danh tính người gọi."
+    },
+    {
+      "scene": "Bạn nhặt được điện thoại, muốn hỏi máy của ai. 这是谁___手机？",
+      "answers": [
+        "的"
+      ],
+      "why": "谁 hỏi về người, 的 nối người đó với chiếc điện thoại."
+    }
+  ]
+},
+{
+  "id": "count",
+  "title": "Hỏi mấy người hay hỏi số điện thoại?",
+  "words": [
+    {
+      "h": "几",
+      "p": "jǐ",
+      "meaning": "mấy",
+      "use": "Khi đếm người, đặt lượng từ giữa 几 và danh từ."
+    },
+    {
+      "h": "多少",
+      "p": "duōshao",
+      "meaning": "bao nhiêu",
+      "use": "Hỏi số lượng hoặc một dãy số như số điện thoại."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Bạn xin số để mai gọi lại. 你的手机号是___？",
+      "answers": [
+        "多少"
+      ],
+      "why": "Bạn cần người kia đọc cả dãy số."
+    },
+    {
+      "scene": "Bạn hỏi nhà bạn mình có mấy người. 你家有___口人？",
+      "answers": [
+        "几",
+        "多少"
+      ],
+      "why": "几口人 rất tự nhiên khi dự đoán con số nhỏ. 多少口人 cũng hỏi được số thành viên."
+    }
+  ]
+},
+{
+  "id": "dates",
+  "title": "Đọc lịch hay đếm số ngày?",
+  "words": [
+    {
+      "h": "号",
+      "p": "hào",
+      "meaning": "ngày mấy",
+      "use": "Dùng sau số chỉ ngày trong tháng khi nói."
+    },
+    {
+      "h": "日",
+      "p": "rì",
+      "meaning": "ngày mấy",
+      "use": "Hay gặp trên lịch, thông báo và văn bản."
+    },
+    {
+      "h": "天",
+      "p": "tiān",
+      "meaning": "ngày",
+      "use": "Dùng sau số để đếm thời lượng."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Bạn xin nghỉ ba ngày. 我想休息三___。",
+      "answers": [
+        "天"
+      ],
+      "why": "三天 là khoảng thời gian nghỉ."
+    },
+    {
+      "scene": "Bạn báo ngày hẹn là ngày 3 tháng 5. 五月三___。",
+      "answers": [
+        "号",
+        "日"
+      ],
+      "why": "五月三号 thường dùng khi nói. 五月三日 hay gặp trong văn viết."
+    }
+  ]
+},
+{
+  "id": "ride",
+  "title": "Đi xe với tư cách nào?",
+  "words": [
+    {
+      "h": "坐",
+      "p": "zuò",
+      "meaning": "ngồi; đi bằng",
+      "use": "Dùng khi đi phương tiện với tư cách hành khách."
+    },
+    {
+      "h": "开",
+      "p": "kāi",
+      "meaning": "lái",
+      "use": "Dùng khi chính mình điều khiển xe."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Bạn đưa địa chỉ cho tài xế rồi kể mình đi taxi tới. 我___出租车来的。",
+      "answers": [
+        "坐"
+      ],
+      "why": "Tài xế cầm lái, bạn ngồi trên xe."
+    },
+    {
+      "scene": "Người bạn đang cầm vô lăng nhờ bạn xem bản đồ. 他在___车。",
+      "answers": [
+        "开"
+      ],
+      "why": "开车 là điều khiển xe."
+    }
+  ]
+},
+{
+  "id": "ability",
+  "title": "Đã học, đủ điều kiện hay được phép?",
+  "words": [
+    {
+      "h": "会",
+      "p": "huì",
+      "meaning": "biết làm",
+      "use": "Diễn tả kỹ năng đã học."
+    },
+    {
+      "h": "能",
+      "p": "néng",
+      "meaning": "có thể",
+      "use": "Xét sức khỏe, thời gian hoặc điều kiện thực tế."
+    },
+    {
+      "h": "可以",
+      "p": "kěyǐ",
+      "meaning": "có thể; được phép",
+      "use": "Thường dùng khi hỏi hoặc cho phép."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Bạn vừa học bơi thành công, muốn nhấn mạnh đã biết bơi. 我学会了游泳。 Chữ nào trong 学会 nói lên kết quả đó?",
+      "answers": [
+        "会"
+      ],
+      "why": "学会 là học đến mức biết làm."
+    },
+    {
+      "scene": "Chân đang đau nên hôm nay bạn không thể đi bộ. 我今天不___走路。",
+      "answers": [
+        "能"
+      ],
+      "why": "不能走路 ở đây nói về tình trạng của chân."
+    },
+    {
+      "scene": "Thấy ghế trống, bạn hỏi chủ nhà có thể ngồi đây không. 我___坐这儿吗？",
+      "answers": [
+        "可以",
+        "能"
+      ],
+      "why": "可以 và 能 đều dùng được để xin phép trong câu này."
+    }
+  ]
+},
+{
+  "id": "where",
+  "title": "Đang ở đâu hay đi tới đâu?",
+  "words": [
+    {
+      "h": "在",
+      "p": "zài",
+      "meaning": "ở",
+      "use": "Nêu nơi người hoặc vật đang ở."
+    },
+    {
+      "h": "到",
+      "p": "dào",
+      "meaning": "đến",
+      "use": "Nêu đích đến của việc di chuyển."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Bạn đã ngồi trong bệnh viện, nhắn vị trí cho mẹ. 我现在___医院里。",
+      "answers": [
+        "在"
+      ],
+      "why": "医院里 là vị trí hiện tại."
+    },
+    {
+      "scene": "Tàu vừa tới Bắc Kinh, bạn báo đã đến nơi. 我刚___北京。",
+      "answers": [
+        "到"
+      ],
+      "why": "刚到 nói tới thời điểm vừa tới nơi."
+    }
+  ]
+},
+{
+  "id": "home",
+  "title": "Về nhà, ở nhà hay sống ở đâu?",
+  "words": [
+    {
+      "h": "回",
+      "p": "huí",
+      "meaning": "trở về",
+      "use": "Di chuyển về nơi quen thuộc."
+    },
+    {
+      "h": "住",
+      "p": "zhù",
+      "meaning": "cư trú",
+      "use": "Nói nơi sinh sống hoặc lưu trú."
+    },
+    {
+      "h": "在",
+      "p": "zài",
+      "meaning": "ở",
+      "use": "Nêu vị trí tại thời điểm đang nói."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Bạn kết thúc ca làm và nói mình về nhà đây. 我现在___家。",
+      "answers": [
+        "回"
+      ],
+      "why": "回家 diễn tả hướng đi về nhà."
+    },
+    {
+      "scene": "Đang du lịch, bạn hỏi địa chỉ cư trú để ghi hồ sơ. 你___在哪儿？",
+      "answers": [
+        "住"
+      ],
+      "why": "住在哪儿 hỏi nơi ở."
+    },
+    {
+      "scene": "Có người bấm chuông, bạn nhắn mình đang ở nhà. 我___家呢。",
+      "answers": [
+        "在"
+      ],
+      "why": "在家 nói mình đang có mặt ở nhà."
+    }
+  ]
+},
+{
+  "id": "study",
+  "title": "Đi học, học môn gì hay đọc chữ?",
+  "words": [
+    {
+      "h": "上学",
+      "p": "shàngxué",
+      "meaning": "đi học",
+      "use": "Nói việc tới trường hoặc theo học."
+    },
+    {
+      "h": "学",
+      "p": "xué",
+      "meaning": "học",
+      "use": "Đứng trước môn hoặc kỹ năng đang học."
+    },
+    {
+      "h": "读",
+      "p": "dú",
+      "meaning": "đọc",
+      "use": "Dùng khi đọc chữ hoặc đọc thành tiếng."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Bạn chỉ vào một chữ lạ, muốn cô đọc mẫu. 这个字怎么___？",
+      "answers": [
+        "读"
+      ],
+      "why": "Bạn hỏi cách đọc chữ ấy thành tiếng."
+    },
+    {
+      "scene": "Bạn kể mình học tiếng Trung với cô Vương. 我跟王老师___汉语。",
+      "answers": [
+        "学"
+      ],
+      "why": "学汉语 diễn tả việc học ngôn ngữ."
+    },
+    {
+      "scene": "Mẹ hỏi bé đeo cặp đi đâu. 我去学校___。",
+      "answers": [
+        "上学"
+      ],
+      "why": "上学 là đi học ở trường."
+    }
+  ]
+},
+{
+  "id": "price",
+  "title": "Giá tiền hay cân nặng?",
+  "words": [
+    {
+      "h": "块",
+      "p": "kuài",
+      "meaning": "đồng; tệ",
+      "use": "Đơn vị tiền thường dùng khi nói."
+    },
+    {
+      "h": "元",
+      "p": "yuán",
+      "meaning": "tệ",
+      "use": "Đơn vị tiền thường ghi trên bảng giá."
+    },
+    {
+      "h": "斤",
+      "p": "jīn",
+      "meaning": "cân Trung Quốc",
+      "use": "Dùng khi cân hàng, một 斤 ở Trung Quốc đại lục là 500 g."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Bạn muốn mua nửa ký táo ở Bắc Kinh. 我要一___苹果。",
+      "answers": [
+        "斤"
+      ],
+      "why": "一斤苹果 là 500 g táo."
+    },
+    {
+      "scene": "Người bán báo giá mười tệ. 十___。",
+      "answers": [
+        "块",
+        "元"
+      ],
+      "why": "十块 và 十元 đều là mười tệ."
+    }
+  ]
+},
+{
+  "id": "doing",
+  "title": "Đang ở thư viện hay đang đọc sách?",
+  "words": [
+    {
+      "h": "在",
+      "p": "zài",
+      "meaning": "ở; đang",
+      "use": "Trước địa điểm là ở đâu. Trước động từ có thể diễn tả đang làm."
+    },
+    {
+      "h": "正在",
+      "p": "zhèngzài",
+      "meaning": "đang",
+      "use": "Nhấn mạnh hành động đang diễn ra đúng lúc ấy."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Bạn xác nhận sách đang ở trên bàn. 书___桌子上。",
+      "answers": [
+        "在"
+      ],
+      "why": "在 đứng trước cụm vị trí 桌子上."
+    },
+    {
+      "scene": "Gọi đúng lúc bạn mình đang đọc sách. 他___看书。",
+      "answers": [
+        "在",
+        "正在"
+      ],
+      "why": "在看书 và 正在看书 đều diễn tả hành động đang diễn ra."
+    }
+  ]
+},
+{
+  "id": "ill",
+  "title": "Bị bệnh hay đi khám?",
+  "words": [
+    {
+      "h": "生病",
+      "p": "shēngbìng",
+      "meaning": "bị bệnh",
+      "use": "Nêu tình trạng sức khỏe."
+    },
+    {
+      "h": "看病",
+      "p": "kànbìng",
+      "meaning": "khám bệnh",
+      "use": "Với bệnh nhân là đi khám. Với bác sĩ có thể là khám cho người bệnh."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Bạn sốt nên xin nghỉ, nói mình bị bệnh. 我___了。",
+      "answers": [
+        "生病"
+      ],
+      "why": "生病了 giải thích vì sao cần nghỉ."
+    },
+    {
+      "scene": "Tới bệnh viện vì đau bụng, bạn nói mục đích chuyến đi. 我来___。",
+      "answers": [
+        "看病"
+      ],
+      "why": "来 chỉ việc đến đây, 看病 là việc bạn đến để làm."
+    }
+  ]
+},
+{
+  "id": "ask",
+  "title": "Mở lời, hỏi hay nói?",
+  "words": [
+    {
+      "h": "请问",
+      "p": "qǐngwèn",
+      "meaning": "xin hỏi",
+      "use": "Mở lời lịch sự với người lạ."
+    },
+    {
+      "h": "问",
+      "p": "wèn",
+      "meaning": "hỏi",
+      "use": "Đặt câu hỏi cho ai đó."
+    },
+    {
+      "h": "说",
+      "p": "shuō",
+      "meaning": "nói",
+      "use": "Giới thiệu nội dung lời nói."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Muốn mở lời thật lịch sự với người qua đường. ___，医院在哪儿？",
+      "answers": [
+        "请问"
+      ],
+      "why": "请问 đứng trước câu hỏi đường."
+    },
+    {
+      "scene": "Bạn chưa hiểu nên định hỏi cô một câu. 我想___老师一个问题。",
+      "answers": [
+        "问"
+      ],
+      "why": "问老师一个问题 là hỏi cô một câu."
+    },
+    {
+      "scene": "Bạn kể nguyên văn lời cô. 老师___：“明天不上课。”",
+      "answers": [
+        "说"
+      ],
+      "why": "Sau 说 là lời thông báo của cô."
+    }
+  ]
+},
+{
+  "id": "collective",
+  "title": "Tất cả hay chỉ một số?",
+  "words": [
+    {
+      "h": "都",
+      "p": "dōu",
+      "meaning": "đều",
+      "use": "Đặt trước vị ngữ để nói về toàn bộ nhóm."
+    },
+    {
+      "h": "有的",
+      "p": "yǒude",
+      "meaning": "có những…",
+      "use": "Chia một tập hợp thành các nhóm nhỏ."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Cả lớp đều học tiếng Trung. 我们___学汉语。",
+      "answers": [
+        "都"
+      ],
+      "why": "都 bao gồm toàn bộ những người trong 我们."
+    },
+    {
+      "scene": "Cùng một lớp nhưng sở thích khác nhau. ___学生喜欢看书，有的学生喜欢唱歌。",
+      "answers": [
+        "有的"
+      ],
+      "why": "Hai vế 有的…有的… chia học sinh theo sở thích."
+    }
+  ]
+},
+{
+  "id": "years",
+  "title": "Kể chuyến cũ hay hẹn chuyến sau?",
+  "words": [
+    {
+      "h": "去年",
+      "p": "qùnián",
+      "meaning": "năm ngoái",
+      "use": "Năm ngay trước năm đang nói."
+    },
+    {
+      "h": "今年",
+      "p": "jīnnián",
+      "meaning": "năm nay",
+      "use": "Cùng năm với lúc đang nói."
+    },
+    {
+      "h": "明年",
+      "p": "míngnián",
+      "meaning": "năm sau",
+      "use": "Năm liền sau năm đang nói."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Đang là năm 2026, bạn kể chuyến đi năm 2025. 我___去了北京。",
+      "answers": [
+        "去年"
+      ],
+      "why": "2025 là năm ngay trước mốc nói 2026."
+    },
+    {
+      "scene": "Đang là năm 2026, bạn hẹn đón bạn ở sân bay vào năm 2027. 我___去机场接你。",
+      "answers": [
+        "明年"
+      ],
+      "why": "2027 là năm kế tiếp."
+    },
+    {
+      "scene": "Bạn điền tuổi hiện tại. 我___二十岁。",
+      "answers": [
+        "今年"
+      ],
+      "why": "今年 gắn số tuổi với năm hiện tại."
+    }
+  ]
 }
 ];

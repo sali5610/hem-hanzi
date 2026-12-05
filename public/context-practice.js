@@ -3,11 +3,11 @@ const renderUsagePage = (function () {
  const name = 'Bắt mạch dùng từ';
  const path = '#review/usage';
  const categories = [
-  { title: 'Giao tiếp', groups: ['polite'] },
-  { title: 'Hỏi đáp & phủ định', groups: ['questions', 'negation', 'how-what', 'which'] },
-  { title: 'Hành động & khả năng', groups: ['come-go', 'eat-drink', 'know', 'repeat-again', 'see', 'hear', 'trade', 'classes', 'language'] },
-  { title: 'Số lượng & vị trí', groups: ['two', 'location', 'deictic', 'quantity', 'units'] },
-  { title: 'Giờ giấc', groups: ['clock', 'minutes'] },
+  { title: 'Giao tiếp', groups: ['polite', 'address', 'identity', 'ask'] },
+  { title: 'Hỏi đáp & phủ định', groups: ['questions', 'negation', 'how-what', 'which', 'whose'] },
+  { title: 'Hành động & khả năng', groups: ['come-go', 'eat-drink', 'know', 'repeat-again', 'see', 'hear', 'trade', 'classes', 'language', 'intent', 'ride', 'ability', 'home', 'study', 'ill'] },
+  { title: 'Số lượng & vị trí', groups: ['two', 'location', 'deictic', 'quantity', 'units', 'count', 'where', 'price', 'collective'] },
+  { title: 'Giờ giấc', groups: ['clock', 'minutes', 'dates', 'doing', 'years'] },
  ];
  const wordCategories = {
   verb: 'Vàng — Động từ', grammar: 'Xám — Ngữ pháp & chức năng',

@@ -18,3 +18,6 @@ Base: f80843c48aaa0cdef46c0d62499dfa4c7a8e67d4. Ba section trang bài học, B�
 
 ## Batch button system
 Base: 180869ab1ef6edbb3ff6935d876fb7e126d30ee9. Chuẩn hoá CTA, nút phụ, xoá, tab/selection, icon, hover/active/focus/disabled bằng stylesheet chung; giữ nguyên hành vi, game feedback, dữ liệu và bố cục hiện có. Thêm tests/button-system.cjs vào prebuild. Static contract được kiểm tra trước commit; CI và QA computed style/trực quan trên iPhone, iPad, desktop còn cần xác minh trước release. Chỉ development.
+
+## Bắt mạch bài 1–15
+Base e34fe2cc26681bd5c15e640a55787276a252df6e. Thêm 17 nhóm, 42 tình huống vào dữ liệu chung cho tiệm, bài học và thẻ. PASS tests/context-practice.cjs (menu, thẻ từ, đáp án, độ phủ 15 bài). QA trực quan iPhone còn chờ.
