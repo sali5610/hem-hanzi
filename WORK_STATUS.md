@@ -77,3 +77,5 @@ Base 78df138946aa729cfa99b93d5d76c0ae4d3d8a8c. Bỏ khung lồng trên solved as
 
 ## Batch fast tile flip
 Base a39ab5e98ae2c585a37bec1dc3f5d6995ace18e2. Thay full DOM rebuild mỗi pick bằng cập nhật trạng thái/face trên node hiện có, chuẩn bị recording/markup khi tạo bàn, giảm reveal 240→120ms và match 480→200ms. Giữ hold sai 650ms, khóa chọn, grade, checkpoint, audio và khôi phục phiên. Thêm browser test identity/face/recording preparation/reset; cập nhật test lifetime match. Chưa xác minh CI và latency iPhone/PWA. Chỉ development.
+
+- Thêm thẻ từ 又 (yòu, phó từ chỉ việc lặp lại) vào bài 13 cùng 再, dùng tranh u53c8-repeat-approved đã duyệt và ví dụ 他又来了。 Kiểm tra dữ liệu bài, định danh, phân loại, ảnh và khôi phục thẻ: PASS.

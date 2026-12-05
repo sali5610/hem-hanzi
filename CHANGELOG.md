@@ -399,3 +399,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - UI Game 2: phản hồi ráp đúng phẳng trên arena, chuyển động glyph nối với mảnh vừa đặt, giữ sơ đồ cấu tạo và nội dung giải thích; bỏ các khung lồng nhau.
 
 - Game: cập nhật tile tại chỗ thay vì dựng lại toàn bàn, lật 120ms và mở thẻ sau ghép đúng 200ms; không thay logic học/ôn.
+
+- Thêm thẻ từ 又 (yòu, phó từ chỉ việc lặp lại) vào bài 13 cùng 再, dùng tranh u53c8-repeat-approved đã duyệt và ví dụ 他又来了。 Kiểm tra dữ liệu bài, định danh, phân loại, ảnh và khôi phục thẻ: PASS.

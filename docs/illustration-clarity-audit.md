@@ -96,7 +96,7 @@ Chưa thay các hình nằm trong danh sách rà soát.
 - 了 bài 12: nắng → mưa, l12-4e86-arrow.webp.
 - 还 bài 3: đọc sách từ chiều đến tối, u8fd8-arrow.webp.
 - 再 bài 13: mong được thêm một phần ăn, l13-518d-arrow.webp.
-- 又: hình lặp lại đã duyệt, u53c8-repeat-approved.webp; lưu sẵn, chưa gắn vào thẻ vì danh mục hiện chưa có thẻ từ 又 nghĩa “lại”. Không thay hình bộ Hựu và không gán hình vào 再.
+- 又 bài 13: gắn tranh u53c8-repeat-approved.webp cho nghĩa phó từ “lại”.
 - Giữ nguyên 再 bài 12 nghĩa “rồi mới/sau đó”.
 - Cả năm ảnh không có chữ hoặc số chú thích, chỉ dùng cảnh và mũi tên nét cọ.
 
