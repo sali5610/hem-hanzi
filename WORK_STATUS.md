@@ -143,3 +143,6 @@ Base 5917024636ca5d34d9ac25dbb61a729f0e765ec9. Rà nghĩa thẻ và bộ thủ c
 
 ## Batch navigation scroll restoration
 Base 145ce0d68671273e135932ee91d670925140121c. Lưu snapshot theo route trong RAM, restore sau render, giữ disclosure/collection rows; history-backed card close không rebuild parent; giữ scroll kết quả và Bắt mạch. Route lần đầu và câu/bàn tiếp theo giữ hành vi cũ. Regression round-results và harness; chưa xác minh CI/QA thiết bị thật. Không sửa SRS/dữ liệu/hosting; chỉ development.
+
+## Batch compound explanation depth
+Base 11b0221212b403089da0da2e394de28bbaf15e80. Rà 194 nội dung compoundStudyNotes, viết lại 125 mục; 69 mục giữ nguyên. Từ cố định 什么 không ép chiết nghĩa: đối chiếu MOE 異體字字典 什 (https://dict.variants.moe.edu.tw/dictView.jsp?educode=A00070), MOE 重編國語辭典 什麼 (https://dict.revised.moe.edu.tw/dictView.jsp?ID=131338), tóm tắt nghiên cứu 敦煌變文與《祖堂集》「甚」、「甚(什)摩」用法之比較 (https://dlbs.liberal.ntu.edu.tw/search/search_detail.jsp?comefrom=authorinfo&seq=338984; chỉ truy cập đoạn tóm tắt tìm kiếm, không xác định chắc chuỗi phát triển). Mẹo liên tưởng không phải từ nguyên. Nội dung chung cho thẻ và kết quả Game 3; bổ sung ô thành phần 什么, không đổi dữ liệu từ loại/SRS. Kiểm thử nội dung được nối vào prebuild, CI và QA thiết bị chưa xác minh. Chỉ development.

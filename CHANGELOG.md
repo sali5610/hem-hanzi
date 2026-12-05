@@ -452,3 +452,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Tách clue ra đề khỏi nghĩa học chứa chữ Hán: sửa các ngữ cảnh đã rà, áp dụng chung ráp chữ/ghép từ/mặt hình và fallback, kể cả phiên lưu. Giữ nguyên lời giải và gợi ý chủ động; thêm regression toàn bộ thẻ.
 
 - Khôi phục scroll khi Back/đổi lại route, kể cả đóng thẻ và quay từ kết quả. Giữ disclosure và số hàng đã tải trong Bộ sưu tập; giữ scroll khi quay về thẻ từ Bắt mạch. Thêm regression điều hướng.
+
+- Rà 194 giải thích từ ghép, viết lại 125 mục yếu/thiếu cơ chế, ưu tiên từ cố định, ngữ pháp, cấu tạo theo khối, âm đọc và mẹo đối chiếu; giữ các mục đã giải thích trực tiếp. Riêng 什么 bổ sung thông tin dạng viết cũ, vai trò âm tiết và hai ô thành phần. Thêm kiểm tra compound-notes vào prebuild.
