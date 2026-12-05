@@ -154,6 +154,47 @@ def check_settings(browser, width, height, touch):
     page.close()
     print(f'{browser.browser_type.name} {width}x{height} settings interaction PASS', flush=True)
 
+# Real arena markup: the completed state hides the instructions and status.
+# Cover either/both/no tab groups without changing the active board layout.
+def check_result_spacing(browser, width, height, touch):
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
+    html = (root / 'index.html').read_text()
+    arena = html.split('<section class="arena">', 1)[1].split('</section>', 1)[0]
+    page.set_content('<!doctype html><html lang="vi"><body class="screen-play"><main id="playpage" class="game-layout"><section class="arena">'+arena+'</section></main></body></html>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    page.locator('#gamechoices').evaluate('(e)=>e.innerHTML="<button aria-pressed=true>Ráp</button><button>Nhớ</button>"')
+    page.locator('#title').evaluate('(e)=>e.textContent="Nhận mặt bộ thủ"')
+    page.locator('#lesson').evaluate('(e)=>e.textContent="Bài 1 · Chào hỏi · lượt 1/6"')
+    def bounds(sel):
+        return page.locator(sel).bounding_box()
+    def bottom(sel):
+        box = bounds(sel)
+        return box['y'] + box['height']
+    for review in (False, True):
+        page.locator('body').evaluate('(e,v)=>e.classList.toggle("review-theme",v)',review)
+        for choices, match in [(False,True),(True,False),(True,True),(False,False)]:
+            page.locator('#gamechoices').evaluate('(e,v)=>e.hidden=!v',choices)
+            page.locator('#matchtype').evaluate('(e,v)=>e.hidden=!v',match)
+            page.locator('#board').evaluate('(e)=>e.hidden=true')
+            page.locator('#prompt').evaluate('(e)=>e.hidden=true')
+            page.locator('#round-actions').evaluate('(e)=>e.hidden=false')
+            table = bounds('.table-surface')
+            last = '#matchtype' if match else '#gamechoices' if choices else '.arena-heading'
+            gap = table['y'] - bottom(last)
+            margin = page.locator('.table-surface').evaluate('(e)=>parseFloat(getComputedStyle(e).marginBlockStart)')
+            assert margin == (16 if choices or match else 0), (review, choices, match, margin)
+            assert gap >= (15.5 if choices or match else -0.5), (review, choices, match, gap)
+            assert bounds('.toolbar')['y'] - bottom('.table-surface') >= 19.5
+            assert abs(bounds('#restart')['width'] - bounds('#show-results')['width']) < 1.5
+            # Restore the ordinary playing state; the completion margin must disappear.
+            page.locator('#round-actions').evaluate('(e)=>e.hidden=true')
+            page.locator('#board').evaluate('(e)=>e.hidden=false')
+            page.locator('#prompt').evaluate('(e)=>e.hidden=false')
+            assert not page.locator('.arena').evaluate('(e)=>e.matches(":has(#round-actions:not([hidden]))")')
+    page.close()
+    print(f'{browser.browser_type.name} {width}x{height} completed-board spacing PASS', flush=True)
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
@@ -161,6 +202,7 @@ with sync_playwright() as pw:
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
             all_failures.extend(check(browser,*size))
             check_settings(browser,*size)
+            check_result_spacing(browser,*size)
         browser.close()
 
 assert not all_failures, f'{len(all_failures)} computed-style failures across browser/viewport matrix'

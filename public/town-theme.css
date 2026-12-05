@@ -295,7 +295,7 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #playpage .arena:has(#round-actions:not([hidden])) :is(.play-options,.hud,.progress-track,#hint,.table-mark,#status) { display:none }
 #playpage .table-surface:has(#round-actions:not([hidden])) {
   background:#f6e9cf; border:1px solid #c4aa84; border-radius:8px;
-  box-shadow:none; min-height:0; padding:var(--result-inset); margin-top:16px;
+  box-shadow:none; min-height:0; padding:var(--result-inset);
 }
 #playpage .table-surface:has(#round-actions:not([hidden]))::before,
 #playpage .table-surface:has(#round-actions:not([hidden]))::after { display:none }
@@ -342,6 +342,11 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #playpage .arena:has(#round-actions:not([hidden])) #title { margin:0 }
 #playpage .arena:has(#round-actions:not([hidden])) .table-surface {
  margin-block:0; width:100%; box-sizing:border-box;
+}
+/* Hidden instructions no longer provide separation on a completed board.
+   Reserve section spacing only when the mode/format controls are visible. */
+#playpage .arena:has(#round-actions:not([hidden])):has(> .match-type:not([hidden])) > .table-surface {
+ margin-block-start:16px;
 }
 #playpage .arena:has(#round-actions:not([hidden])) .toolbar {
  margin-block:20px 0; padding-block:16px 0;

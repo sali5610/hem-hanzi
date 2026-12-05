@@ -61,3 +61,6 @@ Base 4d9b7190ab982bfe232a7ad35ccedb4325678d74. Tải/giải mã 11 cue trước,
 
 ## Batch silent correct match
 Base 995f8d693ae1903ba919be0f5cc5b24a0e23a6cf. CI #37 của mixer PASS. Bỏ cue match khỏi preload/play; tile cuối không phát cue chọn, dừng cue trước khi đọc khi đúng. Áp dụng matching mọi mode và checkAssembly; giữ cue sai, âm hoàn thành, cài đặt âm lượng và gameplay. Regression kiểm tra cue đúng không phát, cue trước dừng, cue sai còn hoạt động, hai đường success dùng chung quy tắc. CI mới chưa xác minh; chưa QA iPhone/PWA. Chỉ development.
+
+## Batch completed-board spacing
+Base 7568fcc3bf87bf52699dde8d82ed3e84835fecc8. CI #38 PASS. Sửa cascade margin-block:0 ghi đè khoảng cách trên khung hoàn thành; margin-block-start:16px chỉ khi có tab đang hiện. Áp dụng toàn bộ game/ôn dùng arena chung, không đổi layout bàn đang chơi, nút, nội dung, âm thanh hoặc dữ liệu. Thêm browser regression trên markup arena thật, cả hai theme, bốn tổ hợp tab và 3 viewport/2 engine; CI mới và QA thiết bị thật chưa xác minh. Ảnh báo lỗi có checkbox âm trò chơi và icon loa cũ, HEAD đã dùng Cài đặt chung; không sửa lại phần âm lượng. Chỉ development.

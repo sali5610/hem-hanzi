@@ -389,3 +389,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Audio: preload/decode game cues, skip stale cold cues, preload cat audio, and add independent music/effects/pronunciation volume controls with device-scoped persistence. Preserve existing recordings and gameplay.
 
 - Âm thanh: ghép đúng chỉ giữ phát âm, không phát hiệu ứng đúng hoặc tiếng chạm tile cuối; giữ âm sai và hoàn thành lượt/bài.
+
+- UI: khôi phục spacing 16px giữa cụm tab đang hiển thị và khung hoàn thành hoạt động trên màn chơi chung; không thêm khoảng trống khi tab ẩn. Bổ sung regression hình học trên Chromium/WebKit.

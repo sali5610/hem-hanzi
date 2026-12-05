@@ -28,3 +28,5 @@ Nhạc nền 48s nguyên tác tổng hợp, nốt thưa, âm mềm, không chuô
 Trong dialog Cài đặt hiện có, giữ hai switch và bổ sung ba thanh trượt 0–100% độc lập cho Nhạc nền, Âm trò chơi, Phát âm. Lưu riêng theo tài khoản trên thiết bị, mặc định 100% để giữ mức âm cũ. 0% tắt kênh; switch âm trò chơi không tắt giọng đọc. Âm lượng phát âm áp dụng cả bản ghi và TTS (TTS đã bắt đầu sẽ nhận mức mới ở lượt kế, trừ tắt âm). Hiệu ứng ngắn tải và giải mã trước; bỏ cue chưa sẵn sàng thay vì phát trễ. Không đổi gameplay hoặc dữ liệu học.
 
 Khi ghép đúng, không phát cue đúng hoặc cue chạm của tile cuối; dừng hiệu ứng tương tác còn đang phát và chỉ giữ phát âm theo cài đặt. Áp dụng chung các game học/ôn. Giữ cue sai và hoàn thành lượt/bài.
+
+Màn hoàn thành hoạt động: khoảng cách 16px giữa cụm tab chế độ/kiểu ghép đang hiện và khung kết quả; khi không có tab, giữ khoảng cách của heading, không thêm gap rỗng. Giữ khoảng cách 20px đến toolbar, nút Chơi lại căn giữa và cùng chiều rộng với CTA kết quả.
