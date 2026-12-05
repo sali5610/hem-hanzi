@@ -7,7 +7,7 @@ const renderUsagePage = (function () {
   { title: 'Giao tiếp', groups: ['polite', 'address', 'identity', 'ask'] },
   { title: 'Hỏi đáp & phủ định', groups: ['questions', 'negation', 'how-what', 'which', 'whose'] },
   { title: 'Hành động & khả năng', groups: ['come-go', 'eat-drink', 'know', 'repeat-again', 'see', 'hear', 'trade', 'classes', 'language', 'intent', 'ride', 'ability', 'home', 'study', 'ill'] },
-  { title: 'Số lượng & vị trí', groups: ['two', 'location', 'deictic', 'quantity', 'units', 'count', 'where', 'price', 'collective'] },
+  { title: 'Số lượng & vị trí', groups: ['two', 'location', 'deictic', 'quantity', 'degree-hen-tai', 'units', 'count', 'where', 'price', 'collective'] },
   { title: 'Giờ giấc', groups: ['clock', 'minutes', 'dates', 'doing', 'years'] },
  ];
  const wordCategories = {

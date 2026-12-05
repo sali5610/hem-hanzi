@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Bổ sung Bắt mạch 很／太: 5 tình huống, phân biệt miêu tả, cảm thán tích cực/tiêu cực và 不太; liên kết cả hai thẻ và bài liên quan.
+
 - Cắt bỏ phần tranh ô kế bên trong 3 minh họa 起, 对, 东; giữ nguyên pixel tranh chính, cập nhật cache và regression dùng chung thẻ/game.
 
 - Phát bản ghi sau khi giải mã xong, để lượt phát tự động của thẻ ghép đúng dùng một nguồn âm duy nhất.

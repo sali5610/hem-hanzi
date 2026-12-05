@@ -1557,6 +1557,63 @@ const usageGroups = [
   ]
 },
 {
+  "id": "degree-hen-tai",
+  "title": "Rất hay quá?",
+  "words": [
+    {
+      "h": "很",
+      "p": "hěn",
+      "meaning": "Rất; từ đệm trước tính từ",
+      "use": "Phó từ mức độ. 很 + tính từ dùng để miêu tả hoặc nhấn mức độ. Trong câu miêu tả thông thường, 很 có thể chỉ giúp câu tự nhiên, không nhất thiết nhấn mạnh 'rất'. 我很好。 Tôi khỏe."
+    },
+    {
+      "h": "太",
+      "p": "tài",
+      "meaning": "Quá; thật là",
+      "use": "Phó từ mức độ. 太 + tính từ + 了 diễn tả mức độ cao, có thể vượt mong muốn hoặc bộc lộ cảm xúc tích cực. 太贵了！ Đắt quá! 太好了！ Tuyệt quá!"
+    }
+  ],
+  "note": "很 không nhất thiết mạnh; 太 không nhất thiết tiêu cực. 我不太忙 là tôi không bận lắm; 我很忙 là tôi bận/rất bận. Cả hai thuộc nhóm Ngữ pháp & chức năng (màu xám), không phải tính từ.",
+  "questions": [
+    {
+      "scene": "Bạn trả lời câu hỏi thăm sức khỏe bằng một câu miêu tả bình thường: “Tôi khỏe.” 我___好。",
+      "answers": [
+        "很"
+      ],
+      "why": "很 giúp câu miêu tả với tính từ 好 tự nhiên. Ở đây không cần cảm thán."
+    },
+    {
+      "scene": "Chiếc áo vượt ngân sách. Bạn muốn thốt lên: “Đắt quá!” 这件衣服___贵了！",
+      "answers": [
+        "太"
+      ],
+      "why": "太贵了 diễn tả mức giá cao quá mong muốn của bạn."
+    },
+    {
+      "scene": "Bạn nhận được tin vui và reo lên: “Tuyệt quá!” ___好了！",
+      "answers": [
+        "太"
+      ],
+      "why": "太好了 là lời cảm thán tích cực, chứng tỏ 太 không chỉ diễn tả điều xấu."
+    },
+    {
+      "scene": "Bạn khá rảnh, muốn nói “Tôi không bận lắm.” 我不___忙。",
+      "answers": [
+        "太"
+      ],
+      "why": "不太 + tính từ giảm nhẹ mức độ. 不太忙 nghĩa là không bận lắm."
+    },
+    {
+      "scene": "Bạn nhận xét trời rất lạnh hoặc than rằng lạnh quá, cả hai đều phù hợp với ý định ở đây. 今天___冷。",
+      "answers": [
+        "很",
+        "太"
+      ],
+      "why": "很冷 miêu tả trời rất lạnh, 太冷 nhấn mạnh lạnh quá. Cả hai đúng với hai sắc thái đã nêu."
+    }
+  ]
+},
+{
   "id": "shape-noon-ox-sky",
   "kind": "shape",
   "title": "Xe, bò hay buổi trưa?",

@@ -106,3 +106,29 @@ for (const id of ['shape-king-life', 'shape-earth-scholar-life']) {
  assert(menu().includes('Có thể có nhiều cách nói phù hợp.'));
  assert(!menu().includes('shape-prompt'));
  console.log('Shape recognition: '+shapes.length+' groups, direct retrieval, wrong/correct feedback, coverage and unchanged situation mode.');
+
+// 很 and 太 must be reachable from both cards and both lesson scopes, and count valid alternatives.
+const degree=app.run('usageGroups.find(g=>g.id==="degree-hen-tai")');
+assert.deepEqual(Array.from(degree.words,w=>w.h),['很','太']);
+assert.equal(degree.questions.length,5);
+for(const lesson of [2,3]){
+ app.run('renderUsagePage("#review/usage?lesson='+lesson+'")');
+ assert(menu().includes('/degree-hen-tai?lesson='+lesson));
+}
+for(const h of ['很','太']){
+ const card=app.run('hskCards.find(c=>c.h==='+JSON.stringify(h)+')');
+ assert.equal(card.pos,'Phó từ');assert.equal(card.category,'grammar');
+ assert(app.run('renderLesson('+JSON.stringify(card)+')').includes('data-open-usage="degree-hen-tai"'));
+}
+app.run('renderUsagePage("#review/usage/degree-hen-tai")');
+assert(menu().includes('Luyện tình huống') && menu().includes('Phó từ · Xám'));
+clickUsage({},'data-usage-start');
+for(let i=0;i<degree.questions.length;i++){
+ const q=degree.questions.find(q=>menu().includes(q.scene));assert(q);
+ const answer=q.answers.length===2?'太':q.answers[0]==='很'?'太':q.answers[0];
+ clickUsage({usageAnswer:answer});
+ assert(app.run('feedbackNode.innerHTML').includes(q.answers.includes(answer)?'Đúng tình huống!':'Chưa hợp tình huống này'));
+ clickUsage({},'data-usage-next');
+}
+assert(menu().includes('4 / 5 câu đúng'));
+console.log('Degree comparison: both cards and lesson scopes, valid alternative and wrong feedback.');

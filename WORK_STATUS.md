@@ -173,3 +173,6 @@ CI #82 at ad4fb8208d1698ba501316bcaa970cfefd2e2dda: build/browser PASS, extended
 
 ## Batch approved scene crop repair
 Base 8fe00ed9d525ecb3d4e86fcc9b3bbdaa26589b43. Kiểm trực quan 28 ảnh modern-approved-scene; 3 ảnh rise, facing, belongings chứa mép ô dưới, 25 ảnh còn lại không thấy lỗi này. Crop lossless từ hàng 0 đến 383, giữ toàn chiều rộng. One-shot GitHub Actions 47576509639 PASS: xác minh kích thước và pixel vùng giữ lại, commit 5ef4630a733842074016857153cf2d45f96fd439; workflow tạm đã tự gỡ. Đọc và xem lại cả 3 blob mới PASS. Tăng cache riêng cho 3 ảnh qua art chung; regression hash ảnh, mapping và snapshot cũ trong shared-learning-art. CI toàn bộ và QA iPhone/PWA chưa xác minh. Chỉ development; không đổi artwork khác, layout, nội dung, SRS, hosting hoặc dữ liệu.
+
+## Batch degree comparison
+Base 55716cfab01557d216994142fc95ec4ce559d3ab. Bổ sung nhóm degree-hen-tai vào dữ liệu Bắt mạch, menu theo tình huống cùng nhóm hiện có chứa lượng/mức độ; 5 câu, có đáp án nhiều lựa chọn hợp ngữ cảnh. Cả hai là phó từ nhóm grammar màu xám. Dùng renderer chung của bài 2/3, thẻ từ và tiệm; không đổi UI, gameplay hay SRS. Bump cache context-data/context-practice và loader. Regression kiểm tra menu, thẻ, phạm vi bài, đáp án đúng/sai và câu đa đáp án. CI và QA thiết bị chưa xác minh; chỉ development.
