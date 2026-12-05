@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const read = path => fs.readFileSync(path, 'utf8');
 const css = read('public/buttons.css');
 const html = read('public/index.html');
-assert.ok(html.indexOf('buttons.css?v=3') > html.indexOf('context-practice.css'), 'shared stylesheet must follow screen styles');
+assert.ok(html.indexOf('buttons.css?v=4') > html.indexOf('context-practice.css'), 'shared stylesheet must follow screen styles');
 for (const selector of ['#checkassembly', '#grade-yes', '#nextstage', '#show-results']) {
   const source = selector === '#checkassembly' ? read('public/app.js') : html;
   assert.match(source, new RegExp('id="'+selector.slice(1)+'" class="primary"'), selector+' uses shared primary role');

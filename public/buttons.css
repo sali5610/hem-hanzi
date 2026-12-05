@@ -18,7 +18,7 @@ body {
 }
 #usage-dialog, #usagepage { --button-accent: #62402b; }
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -50,7 +50,7 @@ body {
 }
 /* Primary/secondary hierarchy, including conditional result CTA. */
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -77,7 +77,7 @@ body {
 }
 /* Tabs and filter selections indicate state, not a second primary CTA. */
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -102,7 +102,7 @@ body {
 /* This single paint rule follows the role definitions and never covers
    correct/incorrect answer feedback, which has its own semantic colors. */
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -121,7 +121,7 @@ body {
 }
 @media (hover: hover) and (pointer: fine) {
   :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -137,7 +137,7 @@ body {
   }
 }
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -154,7 +154,7 @@ body {
 }
 /* State rules scoped to action controls; board pieces keep gameplay states. */
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -175,7 +175,7 @@ body {
   transform: none;
 }
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -210,7 +210,7 @@ body {
 }
 /* Compact controls use the same height and state tokens, not CTA padding. */
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -221,7 +221,7 @@ body {
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
-):where(button.archive-icon-control, .card-context-controls button, button[data-usage-close]) {
+):where(button.archive-icon-control, .card-context-controls button, button[data-usage-close], #open-settings) {
   width: var(--button-height);
   min-width: var(--button-height);
   padding: 0;
@@ -229,7 +229,7 @@ body {
   place-items: center;
 }
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -242,7 +242,7 @@ body {
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
 ):where(.card-context-controls button) { font-size: 24px; }
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -255,7 +255,7 @@ body {
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
 ):where(.paired-word-picker button) { font-size: 18px; }
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -273,7 +273,7 @@ body {
   overflow-wrap: anywhere;
 }
 :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -291,7 +291,7 @@ body {
 :root body #complete > :is(#nextstage,#replaycomplete,#closecomplete) { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   :root body :is(
-  button.primary, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,

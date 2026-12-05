@@ -36,3 +36,6 @@ Base e5478563cd29907c5cd7cdead8363aee141f924b. Run 47548091181: build/prebuild P
 
 ## Batch remove legacy selected paint
 Base edd242c3783ea6f7587c535d8f0f46b1aaa9d9a4. Run 47548777303: Playwright install PASS trên Ubuntu 24.04; browser test FAIL tại Chromium 390px: selected game tab đỏ rgb(150,59,44) thay vì nâu rgb(98,64,43), do town-theme selector ghi đè. Gỡ selected paint cũ trong town-theme/game/assembly/hsk/study-cards/collection, giữ bố cục và role/state chung. Regression cấm tái thêm selected paint cũ; browser fixture tổng hợp sai khác trên cả 6 tổ hợp thay vì dừng ở assertion màu đầu tiên. CI mới chưa xác minh, QA thiết bị thật chưa chạy. Không release.
+
+## Batch global audio settings
+Base ffe54d8b91f1c3244276bc8404d5e0ca388f5828. CI base 47549106982: build và 6/6 browser fixture PASS. Gộp nhạc nền và âm trò chơi vào dialog Cài đặt dùng nút bánh răng tại vị trí cũ; bỏ checkbox khỏi bàn chơi, giữ #sound và progress.sound, scoped lane-audio, hành vi phát âm/nhạc và dữ liệu hiện có. Mở/đóng không đổi route; khi đổi route đóng dialog. Thêm test audio-settings.cjs vào prebuild, cập nhật cache versions. Chưa xác minh CI mới và QA thiết bị thật. Chỉ development.

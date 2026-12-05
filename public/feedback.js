@@ -37,27 +37,34 @@
       if (error.name === 'NotAllowedError' || error.name === 'AbortError') return;
       enabled = false;
       sync();
-      document.querySelector('#appnotice').textContent = 'Chưa tải được nhạc sân trà. Bật lại để thử.';
+      const message = 'Chưa tải được nhạc sân trà. Bật lại để thử.';
+      document.querySelector('#appnotice').textContent = message;
+      settingsStatus.textContent = message;
+      settingsStatus.hidden = false;
     });
   }
-  let tipTimer;
+  const settings = document.querySelector('#settings-dialog');
+  const settingsStatus = document.querySelector('#settings-audio-status');
+  document.querySelector('#open-settings').onclick = () => {
+    if (settings.open) return;
+    sync();
+    document.querySelector('#sound').checked = progress.sound !== false;
+    settings.showModal();
+  };
+  document.querySelector('#settings-close').onclick = () => settings.close();
   document.addEventListener('change', event => {
     if (!event.target.matches('[data-lane-sound]')) return;
     enabled = event.target.checked;
-    const control = event.target.closest('.lane-control');
-    control.querySelector('.lane-tip').textContent = enabled ? 'Đã bật âm nền' : 'Đã tắt âm nền';
-    control.classList.add('show-tip');
-    clearTimeout(tipTimer);
-    tipTimer = setTimeout(() => control.classList.remove('show-tip'), 1500);
+    settingsStatus.hidden = true;
+    settingsStatus.textContent = '';
     try { localStorage.setItem(scoped('lane-audio'), enabled ? 'on' : 'off'); } catch {}
     sync();
     if (enabled) play(); else ambience.pause();
   });
-  new MutationObserver(sync).observe(document.querySelector('#learnpage'), {childList:true});
   // Unlock the initial soundtrack on a game gesture, never on a pronunciation tap.
   document.addEventListener('click', event => {
     if (started || !event.isTrusted) return;
-    if (event.target.closest('[data-example],[data-pattern],#listen,#quicklisten,.lane-control')) return;
+    if (event.target.closest('[data-example],[data-pattern],#listen,#quicklisten,#open-settings,#settings-dialog')) return;
     play();
   });
   document.addEventListener('visibilitychange', () => {

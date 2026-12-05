@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Gộp công tắc nhạc nền và âm trò chơi vào Cài đặt chung; bỏ công tắc khỏi bàn chơi, giữ preference và cơ chế phát âm. Thêm regression cài đặt âm thanh.
+
 - Gỡ các quy tắc selected cũ đè Button System (lỗi tái hiện bằng Chromium); tổng hợp sai khác computed styles trên cả matrix kiểm thử.
 
 - Sửa specificity của selected và các biến thể kích thước button; bổ sung regression trạng thái chuyển đổi; cố định runner browser test Ubuntu 24.04 để tương thích Playwright.
