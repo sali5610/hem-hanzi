@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102d29"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=hanzi-tile"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=full-bleed"><title>Hẻm Hanzi</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="study-cards.css?v=radical-card-layout-1"><link rel="stylesheet" href="assembly.css?v=full-pieces-2"><link rel="stylesheet" href="collection.css"><link rel="stylesheet" href="hsk.css"><link rel="stylesheet" href="navigation.css?v=lesson-panels-2"><link rel="stylesheet" href="rewards.css?v=detail-folio-1"><link rel="stylesheet" href="town-theme.css?v=lesson-hierarchy-1"><link rel="stylesheet" href="feedback.css?v=settings-1"><link rel="stylesheet" href="context-practice.css?v=lesson-panels-1"><link rel="stylesheet" href="buttons.css?v=4"><style>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102d29"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=hanzi-tile"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=full-bleed"><title>Hẻm Hanzi</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="study-cards.css?v=radical-card-layout-1"><link rel="stylesheet" href="assembly.css?v=full-pieces-2"><link rel="stylesheet" href="collection.css"><link rel="stylesheet" href="hsk.css"><link rel="stylesheet" href="navigation.css?v=lesson-panels-2"><link rel="stylesheet" href="rewards.css?v=detail-folio-1"><link rel="stylesheet" href="town-theme.css?v=lesson-hierarchy-1"><link rel="stylesheet" href="feedback.css?v=mixer-1"><link rel="stylesheet" href="context-practice.css?v=lesson-panels-1"><link rel="stylesheet" href="buttons.css?v=4"><style>
 #app-loading {
   position: fixed;
   inset: 0;
@@ -38,7 +38,11 @@ body:has(#app-loading:not([hidden])) :is(#mainnav, #open-settings) { visibility:
   <fieldset class="settings-group">
     <legend>Âm thanh</legend>
     <label class="settings-row"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></svg><span>Nhạc nền</span><input type="checkbox" role="switch" data-lane-sound checked></label>
+    <div class="settings-volume"><input type="range" min="0" max="100" step="1" value="100" data-volume="music" aria-label="Âm lượng nhạc nền"><output data-volume-output="music">100%</output></div>
     <label class="settings-row"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg><span>Âm trò chơi</span><input type="checkbox" role="switch" id="sound" checked></label>
+    <div class="settings-volume"><input type="range" min="0" max="100" step="1" value="100" data-volume="effects" aria-label="Âm lượng âm trò chơi"><output data-volume-output="effects">100%</output></div>
+    <div class="settings-row settings-speech"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg><span>Phát âm</span></div>
+    <div class="settings-volume"><input type="range" min="0" max="100" step="1" value="100" data-volume="speech" aria-label="Âm lượng phát âm"><output data-volume-output="speech">100%</output></div>
   </fieldset>
   <p id="settings-audio-status" role="status" aria-live="polite" hidden></p>
   <button id="settings-close" type="button" class="primary">Đóng</button>
@@ -49,4 +53,4 @@ function showAppLoadingError() {
   retry.hidden = false;
   retry.onclick = () => location.reload();
 }
-</script><script src="save-merge.js?v=190"></script><script src="cloud-save.js?v=warm-audio-1" onerror="showAppLoadingError()"></script></body></html>
+</script><script src="save-merge.js?v=190"></script><script src="cloud-save.js?v=mixer-1" onerror="showAppLoadingError()"></script></body></html>

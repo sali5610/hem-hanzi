@@ -385,3 +385,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Gắn bốn tranh đã duyệt cho 第, 都, 非常 và 那 nghĩa “vậy thì” ở bài 15. PASS card-gallery và dependency-batches. Sáu tranh còn lại chờ duyệt lại phong cách.
 
 - Đã tích hợp 6 ô từ bản cuối được duyệt: 去年, 明年, 号 (ngày trong tháng), 月, 白 trong 白天, 鸡 trong 鸡蛋. Kiểm tra gallery, nhóm học và ngữ cảnh khi mở thẻ đã lưu.
+
+- Audio: preload/decode game cues, skip stale cold cues, preload cat audio, and add independent music/effects/pronunciation volume controls with device-scoped persistence. Preserve existing recordings and gameplay.

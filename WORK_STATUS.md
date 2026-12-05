@@ -55,3 +55,6 @@ Base b07f81fcbc10d9e0b8ac4736511e24029d839c72. Thay soundtrack và 11 cue bằng
 - Gắn bốn tranh đã duyệt cho 第, 都, 非常 và 那 nghĩa “vậy thì” ở bài 15. PASS card-gallery và dependency-batches. Sáu tranh còn lại chờ duyệt lại phong cách.
 
 - Đã tích hợp 6 ô từ bản cuối được duyệt: 去年, 明年, 号 (ngày trong tháng), 月, 白 trong 白天, 鸡 trong 鸡蛋. Kiểm tra gallery, nhóm học và ngữ cảnh khi mở thẻ đã lưu.
+
+## Batch audio latency + mixer
+Base 4d9b7190ab982bfe232a7ad35ccedb4325678d74. Tải/giải mã 11 cue trước, phát AudioBuffer trực tiếp, bỏ cue lạnh/khóa; fallback media preload, tải trước tiếng mèo. Ba mức âm lượng riêng theo thiết bị/tài khoản; Web Audio gain cho media cùng origin và hiệu ứng, TTS volume; giữ switch cũ, tách giọng đọc khỏi âm trò chơi. Thêm regression cold cue, mixer, dialog. Chưa xác minh CI và độ trễ/âm lượng thực tế trên iPhone/PWA; không merge/deploy.

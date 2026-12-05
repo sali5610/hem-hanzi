@@ -23,3 +23,6 @@ Nút bánh răng 44×44 ở vị trí điều khiển nhạc nền cũ (góc tr�
 
 ## Âm thanh tương tác
 Nhạc nền 48s nguyên tác tổng hợp, nốt thưa, âm mềm, không chuông sắc; cue giấy/gỗ/chạm/chọn/đặt/hint/đúng/sai riêng. Âm hoàn thành bàn ngắn, fanfare riêng chỉ khi hoàn thành batch/bài, không lặp khi mở kết quả hoặc restore. Không chen ngang phát âm; giữ hai preference và âm giọng đọc hiện có.
+
+## Bộ trộn âm lượng
+Trong dialog Cài đặt hiện có, giữ hai switch và bổ sung ba thanh trượt 0–100% độc lập cho Nhạc nền, Âm trò chơi, Phát âm. Lưu riêng theo tài khoản trên thiết bị, mặc định 100% để giữ mức âm cũ. 0% tắt kênh; switch âm trò chơi không tắt giọng đọc. Âm lượng phát âm áp dụng cả bản ghi và TTS (TTS đã bắt đầu sẽ nhận mức mới ở lượt kế, trừ tắt âm). Hiệu ứng ngắn tải và giải mã trước; bỏ cue chưa sẵn sàng thay vì phát trễ. Không đổi gameplay hoặc dữ liệu học.

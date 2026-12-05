@@ -7,6 +7,7 @@ const panel = html.match(/<dialog id="settings-dialog"[\s\S]*?<\/dialog>/)[0];
 assert.equal((html.match(/id="sound"/g)||[]).length,1);
 assert.match(panel,/id="sound"/);
 assert.match(panel,/data-lane-sound/);
+for(const channel of ['music','effects','speech'])assert.match(panel,new RegExp('data-volume="'+channel+'"'));
 assert.doesNotMatch(html.match(/<div class="toolbar">[\s\S]*?<\/div>/)[0],/id="sound"/);
 const app=makeApp();
 app.run("$('#sound').checked=false;$('#sound').onchange()");
@@ -22,7 +23,7 @@ const input={checked:true,matches:s=>s==='[data-lane-sound]'};
 const listeners={}; const values=new Map([['player:lane-audio','off']]);
 let plays=0,pauses=0;
 class Audio { constructor(){this.paused=true} play(){plays++;this.paused=false;return Promise.resolve()} pause(){pauses++;this.paused=true} }
-const context={Audio,progress:{sound:false},activeSpeech:null,scoped:k=>'player:'+k,localStorage:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},document:{hidden:false,querySelector:s=>nodes[s],querySelectorAll:s=>s==='[data-lane-sound]'?[input]:[],addEventListener:(n,fn)=>(listeners[n]??=[]).push(fn)}};
+const context={Audio,mixerLevels:{music:1,effects:1,speech:1},unlockAudio(){},setMediaVolume(a,c){a.volume=this.mixerLevels?.[c]??1},progress:{sound:false},activeSpeech:null,scoped:k=>'player:'+k,localStorage:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},document:{hidden:false,querySelector:s=>nodes[s],querySelectorAll:s=>s==='[data-lane-sound]'?[input]:[],addEventListener:(n,fn)=>(listeners[n]??=[]).push(fn)}};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync('public/feedback.js','utf8'),context);
 assert.equal(input.checked,false);

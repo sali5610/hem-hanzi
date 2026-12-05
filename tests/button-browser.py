@@ -112,6 +112,10 @@ def check_settings(browser, width, height, touch):
         function stopSpeech(){stops++}
         function stopGameSounds(){stops++}
         function gameTone(){}
+         const mixerLevels={music:1,effects:1,speech:1};
+         function unlockAudio(){}
+         function setMediaVolume(a,c){a.volume=mixerLevels[c]}
+         function setAudioLevel(c,v){mixerLevels[c]=v;saved.set('test:volume-'+c,String(v))}
         """)
     page.add_script_tag(content=handler)
     page.add_script_tag(content=(root / 'feedback.js').read_text())
@@ -136,7 +140,12 @@ def check_settings(browser, width, height, touch):
         assert music.is_checked() and sound.is_checked() and page.evaluate('progress.sound')
         sound.uncheck()
         assert music.is_checked() and not sound.is_checked() and not page.evaluate('progress.sound')
-        assert page.evaluate('stops') == (4 if review else 2)
+        assert page.evaluate('stops') == (2 if review else 1)
+        for channel, value in [('music',25),('effects',60),('speech',80)]:
+            page.locator(f'[data-volume="{channel}"]').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))}',value)
+            assert page.locator(f'[data-volume-output="{channel}"]').inner_text() == f'{value}%'
+            assert page.evaluate(f'mixerLevels.{channel}') == value/100
+        assert page.evaluate("saved.get('test:volume-speech')") == '0.8'
         music.uncheck()
         assert page.evaluate("saved.get('test:lane-audio')") == 'off'
         page.locator('#settings-close').click()

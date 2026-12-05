@@ -141,13 +141,17 @@ try { sessionStorage.setItem('lane-cat-stops',JSON.stringify([...catStops])); } 
 const catCalls = ['cat-meow', 'cat-chirp', 'cat-mew', 'cat-trill', 'cat-double'];
 let lastCatCall;
 let catVoice;
+const catAudio = new Map();
+if(typeof Audio!=='undefined') for(const name of catCalls){try{const a=new Audio('assets/audio/'+name+'.mp3');a.preload='auto';a.load?.();catAudio.set(name,a)}catch{}}
 function playCatVoice(){
- if(progress.sound===false)return;
+ if(progress.sound===false || mixerLevels.effects===0 || document.hidden || activeSpeech)return;
  const choices=catCalls.filter(call=>call!==lastCatCall);
  lastCatCall=choices[Math.floor(Math.random()*choices.length)];
  catVoice?.pause();
- catVoice=new Audio('assets/audio/'+lastCatCall+'.mp3');
- catVoice.volume=.17;
+ catVoice=catAudio.get(lastCatCall);
+ if(!catVoice || (typeof catVoice.readyState==='number' && catVoice.readyState<2))return;
+ unlockAudio();setMediaVolume(catVoice,'effects',.17);
+ catVoice.currentTime=0;
  catVoice.play().catch(()=>{});
 }
 function catReview(event){

@@ -76,3 +76,11 @@
 .settings-row input[role="switch"]:focus-visible { outline: 3px solid var(--button-focus); outline-offset: 3px; }
 #settings-audio-status { font-size: 13px; line-height: 1.4; color: var(--soft); }
 #settings-dialog #settings-close { width: 100%; margin: 0; }
+
+/* Three independent volume controls; preserve the existing switches. */
+.settings-volume { display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;gap:12px;padding:0 0 10px 36px; }
+.settings-volume input[type="range"] { width:100%;min-width:0;height:44px;margin:0;accent-color:#62402b;cursor:pointer; }
+.settings-volume output { font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:var(--soft); }
+.settings-volume input:focus-visible { outline:3px solid var(--button-focus);outline-offset:2px; }
+.settings-volume + .settings-row { border-top:1px solid var(--rim); }
+.settings-speech { cursor:default; }

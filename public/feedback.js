@@ -23,7 +23,8 @@
 (() => {
   const ambience = new Audio();
   ambience.loop = true;
-  ambience.volume = 1;
+  ambience.preload = 'auto';
+  ambience.src = 'assets/audio/warm-lane-48s.wav?v=1';
   let enabled = true;
   try { enabled = localStorage.getItem(scoped('lane-audio')) !== 'off'; } catch {}
   const sync = () => {
@@ -32,8 +33,8 @@
   let started = false;
   let resumeOnReturn = false;
   function play() {
-    if (!enabled || document.hidden || activeSpeech || !ambience.paused) return;
-    if (!ambience.src) ambience.src = 'assets/audio/warm-lane-48s.wav?v=1';
+    if (!enabled || mixerLevels.music===0 || document.hidden || activeSpeech || !ambience.paused) return;
+    unlockAudio();setMediaVolume(ambience,'music');
     ambience.play().then(() => { started = true; }).catch(error => {
       if (error.name === 'NotAllowedError' || error.name === 'AbortError') return;
       enabled = false;
@@ -45,10 +46,29 @@
     });
   }
   const settings = document.querySelector('#settings-dialog');
+  const syncVolumes = () => {
+    settings.querySelectorAll?.('[data-volume]').forEach(input=>{
+      const percent=Math.round(mixerLevels[input.dataset.volume]*100);
+      input.value=String(percent);
+      const output=settings.querySelector('[data-volume-output="'+input.dataset.volume+'"]');
+      if(output)output.textContent=percent+'%';
+    });
+  };
+  settings.addEventListener?.('input',event=>{
+    const input=event.target;
+    if(!input.matches('[data-volume]'))return;
+    const channel=input.dataset.volume;
+    setAudioLevel(channel,Number(input.value)/100);
+    syncVolumes();
+    if(channel==='music'){
+      setMediaVolume(ambience,'music');
+      if(mixerLevels.music===0)ambience.pause();else play();
+    }
+  });
   const settingsStatus = document.querySelector('#settings-audio-status');
   document.querySelector('#open-settings').onclick = () => {
     if (settings.open) return;
-    sync();
+    sync();syncVolumes();
     document.querySelector('#sound').checked = progress.sound !== false;
     settings.showModal();
   };
@@ -77,6 +97,6 @@
       play();
     }
   });
-  sync();
+  sync();syncVolumes();
   play();
 })();

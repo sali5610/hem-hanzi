@@ -158,30 +158,106 @@ function showMatchedDetail(card, pair = null, explicit = false) {
 }
 
 const gameSounds = new Map();
+const cueNames = ['tap','paper','select','place','navigate','drawer','hint','match','wrong','round','finish'];
+const audioChannels = ['music','effects','speech'];
+function audioLevel(channel) {
+ try {
+  const stored = localStorage.getItem(scoped('volume-'+channel));
+  if (stored !== null && stored !== undefined && stored !== '' && Number.isFinite(Number(stored))) return Math.max(0,Math.min(1,Number(stored)));
+ } catch {}
+ return 1;
+}
+const mixerLevels = Object.fromEntries(audioChannels.map(channel=>[channel,audioLevel(channel)]));
+const mediaGains = new WeakMap();
+let audioContext = null, effectGain = null, currentCue = null;
+const cueBuffers = new Map();
+function unlockAudio() {
+ if (audioContext && audioContext.state !== 'running') {
+  try { audioContext.resume()?.catch(()=>{}); } catch {}
+ }
+}
+function setMediaVolume(audio, channel, scale=1) {
+ if (!audio) return;
+ const level = mixerLevels[channel]*scale;
+ // iOS may ignore HTMLMediaElement.volume; use a same-origin media gain.
+ try {
+  if (audioContext && typeof audioContext.createMediaElementSource === 'function') {
+   let gain=mediaGains.get(audio);
+   if (!gain) {
+    gain=audioContext.createGain();gain.connect(audioContext.destination);
+    const source=audioContext.createMediaElementSource(audio);source.connect(gain);
+    mediaGains.set(audio,gain);
+   }
+   audio.volume=1;gain.gain.value=level;audio.muted=level===0;return;
+  }
+ } catch {}
+ audio.volume=level;audio.muted=level===0;
+}
+function setAudioLevel(channel, value) {
+ if (!audioChannels.includes(channel) || !Number.isFinite(Number(value))) return;
+ mixerLevels[channel]=Math.max(0,Math.min(1,Number(value)));
+ try { localStorage.setItem(scoped('volume-'+channel),String(mixerLevels[channel])); } catch {}
+ if(channel==='effects'){
+  if(effectGain)effectGain.gain.value=mixerLevels.effects;
+  for(const audio of gameSounds.values())setMediaVolume(audio,'effects');
+  if(mixerLevels.effects===0)stopGameSounds();
+  if(typeof catVoice!=='undefined' && catVoice)setMediaVolume(catVoice,'effects',.17);
+ }
+ if(channel==='speech' && activeSpeech){
+  if(activeSpeech.audio)setMediaVolume(activeSpeech.audio,'speech');
+  if(mixerLevels.speech===0)stopSpeech();
+ }
+}
+function preloadGameSounds() {
+ if (typeof Audio === 'undefined') return;
+ const Context=window.AudioContext||window.webkitAudioContext;
+ if(Context && typeof fetch==='function'){
+  try {
+   audioContext=new Context({latencyHint:'interactive'});
+   effectGain=audioContext.createGain();effectGain.gain.value=mixerLevels.effects;effectGain.connect(audioContext.destination);
+  } catch { audioContext=null;effectGain=null; }
+ }
+ for(const cue of cueNames){
+  const url='assets/audio/warm-'+cue+'.wav?v=1';
+  if(audioContext){
+   fetch(url).then(r=>{if(!r.ok)throw Error('cue');return r.arrayBuffer()})
+    .then(bytes=>audioContext.decodeAudioData(bytes)).then(buffer=>cueBuffers.set(cue,buffer)).catch(()=>{});
+  }else{
+   try {const audio=new Audio(url);audio.preload='auto';gameSounds.set(cue,audio);audio.load?.();}catch{}
+  }
+ }
+}
 function stopGameSounds() {
- for (const sound of gameSounds.values()) sound.pause();
+ if(currentCue){try{currentCue.stop()}catch{}currentCue=null;}
+ for(const sound of gameSounds.values()) if(sound.paused===false)sound.pause();
+ if(typeof catVoice!=='undefined' && catVoice)catVoice.pause();
 }
 function gameTone(kind) {
- if (progress.sound === false || document.hidden || activeSpeech || typeof Audio === 'undefined') return;
- const cue = kind;
- if (!['tap','paper','select','place','navigate','drawer','hint','match','wrong','round','finish'].includes(cue)) return;
+ if (progress.sound === false || mixerLevels.effects===0 || document.hidden || activeSpeech || !cueNames.includes(kind)) return;
  try {
-  let sound = gameSounds.get(cue);
-  if (!sound) {
-   sound = new Audio('assets/audio/warm-' + cue + '.wav?v=1');
-   gameSounds.set(cue, sound);
+  if(audioContext){
+   unlockAudio();
+   const buffer=cueBuffers.get(kind);
+   // Never enqueue a cold or locked sound to surprise the learner later.
+   if(!buffer || audioContext.state!=='running')return Promise.resolve(false);
+   stopGameSounds();
+   const source=audioContext.createBufferSource();source.buffer=buffer;source.connect(effectGain);
+   currentCue=source;source.onended=()=>{if(currentCue===source)currentCue=null;};source.start();
+   return Promise.resolve(true);
   }
-  for (const other of gameSounds.values()) if (other !== sound && other.paused === false) other.pause();
-  sound.currentTime = 0;
-  return sound.play().then(() => true).catch(() => false);
- } catch {}
-}
-document.addEventListener('visibilitychange', () => {
- if (document.hidden) {
+  const sound=gameSounds.get(kind);
+  if(!sound || (typeof sound.readyState==='number' && sound.readyState<2))return Promise.resolve(false);
   stopGameSounds();
-  stopSpeech();
- }
+  setMediaVolume(sound,'effects');sound.currentTime=0;
+  return sound.play().then(()=>true).catch(()=>false);
+ } catch {return Promise.resolve(false);}
+}
+document.addEventListener('pointerdown',unlockAudio,true);
+document.addEventListener('click',unlockAudio,true);
+document.addEventListener('visibilitychange', () => {
+ if (document.hidden) {stopGameSounds();stopSpeech();}
 });
+preloadGameSounds();
 function soundEffect(ok){gameTone(ok?'match':'wrong')}
 // Completion is tied to the finished board, not to a particular result button.
 // Wait for the learner's current pronunciation rather than interrupting it.
@@ -293,6 +369,7 @@ function playCardRecordings(keys, button, onEnd) {
    if (audio.currentTime) audio.currentTime = 0;
   } else audio.src = recordingURL(key);
   if (button) button.textContent = 'Đang đọc…';
+  unlockAudio();setMediaVolume(audio,'speech');
   try {audio.play()?.catch(failed)} catch {failed()}
  }
  audio.onerror = failed;
@@ -300,6 +377,7 @@ function playCardRecordings(keys, button, onEnd) {
  next();
 }
 function speakCards(cards, button = null) {
+ if(mixerLevels.speech===0)return;
  // A game-triggered reading must finish after a learner presses Listen.
  if (!button && activeSpeech?.button) return;
  const groups = [];
@@ -319,6 +397,7 @@ function speakCards(cards, button = null) {
  play(0);
 }
 function speak(h, button = null, onEnd = null) {
+ if(mixerLevels.speech===0){onEnd?.();return;}
  const synthesis = window.speechSynthesis;
  stopSpeech();
  if (button) button.dataset.speechLabel ||= button.textContent;
@@ -352,6 +431,7 @@ function speak(h, button = null, onEnd = null) {
   utterance.lang = utterance.voice?.lang || 'zh-CN';
   utterance.rate = .72;
   utterance.pitch = 1.13;
+  utterance.volume = mixerLevels.speech;
   const failed = () => {
    if (activeSpeech !== request) return;
    finish(true);
@@ -422,8 +502,8 @@ function matchingTiles(first,second){
  const radical=cardRadical(first.d);
  return !!radical && first.d.h!==second.d.h && radical===cardRadical(second.d);
 }
-function pick(i){if(locked||matched>=total()||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();return}selected.push(i);render();gameTone(mode===3?'select':variant==='memory'?'paper':'tap');document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent='Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
-const d=mode===3?activeWords[wordIndex]:tiles[ids[0]].d,pair=mode===2?ids.map(n=>tiles[n].d):null;const assisted=ids.some(n=>roundHinted.has(tiles[n].d.h));matched++;const learned=pair||[d];learned.forEach(item=>{record(item,true,assisted || isHiddenMemoryBoard());if(!roundHits.some(x=>cardId(x)===cardId(item)))roundHits.push(item)});lastMatch={d,pair};updateQuick(d,pair);animateMatch(ids);$('#status').textContent='Ghép đúng · '+matchRewardLabel(learned);updateHUD();queueTransition('match',()=>{if(epoch!==round)return;ids.forEach(n=>tiles[n].done=true);selected=[];locked=false;if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();else render()}else render();showMatchedDetail(d,pair);if(matched===total()){if($('#detail').open)pendingFinish=round;else finish()}},480);soundEffect(true);if($('#sound').checked)speakCards(pair||[d]);}
+function pick(i){if(locked||matched>=total()||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();return}selected.push(i);gameTone(mode===3?'select':variant==='memory'?'paper':'tap');render();document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent='Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
+const d=mode===3?activeWords[wordIndex]:tiles[ids[0]].d,pair=mode===2?ids.map(n=>tiles[n].d):null;const assisted=ids.some(n=>roundHinted.has(tiles[n].d.h));matched++;const learned=pair||[d];learned.forEach(item=>{record(item,true,assisted || isHiddenMemoryBoard());if(!roundHits.some(x=>cardId(x)===cardId(item)))roundHits.push(item)});lastMatch={d,pair};updateQuick(d,pair);animateMatch(ids);$('#status').textContent='Ghép đúng · '+matchRewardLabel(learned);updateHUD();queueTransition('match',()=>{if(epoch!==round)return;ids.forEach(n=>tiles[n].done=true);selected=[];locked=false;if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();else render()}else render();showMatchedDetail(d,pair);if(matched===total()){if($('#detail').open)pendingFinish=round;else finish()}},480);soundEffect(true);if(mixerLevels.speech>0)speakCards(pair||[d]);}
 function wordTiles(card){
  const parts=wordPrerequisites(card).map(d=>d.h);
  const tiles=[];
@@ -639,7 +719,7 @@ function hideRoundResults(){
  $('#playpage').hidden=false;
 }
 $('#show-results').onclick=()=>showRoundResults();
-$('#autodetail').onchange=()=>{progress.autoDetail=$('#autodetail').checked;persist()};$('#detail').addEventListener('close',()=>{if(pendingFinish===round&&!$('#detail').open){pendingFinish=0;finish()}});$('#restart').onclick=init;$('#sound').checked=progress.sound!==false;$('#sound').onchange=()=>{progress.sound=$('#sound').checked;if(!progress.sound){stopSpeech();stopGameSounds()}persist()};$('#continue').onclick=()=>$('#detail').close();$('#notebook').onclick=()=>openCollection();$('#garden').onclick=()=>openCollection();$('#closebook').onclick=()=>closeCollection();$('#review').onclick=startReview;$('#closecomplete').onclick=()=>hideRoundResults();$('#replaycomplete').onclick=init;$('#nextstage').onclick=()=>stage>=0&&stage<stages.length-1?startStage(stage+1):practice?exitPractice():startReview();
+$('#autodetail').onchange=()=>{progress.autoDetail=$('#autodetail').checked;persist()};$('#detail').addEventListener('close',()=>{if(pendingFinish===round&&!$('#detail').open){pendingFinish=0;finish()}});$('#restart').onclick=init;$('#sound').checked=progress.sound!==false;$('#sound').onchange=()=>{progress.sound=$('#sound').checked;if(!progress.sound){stopGameSounds()}persist()};$('#continue').onclick=()=>$('#detail').close();$('#notebook').onclick=()=>openCollection();$('#garden').onclick=()=>openCollection();$('#closebook').onclick=()=>closeCollection();$('#review').onclick=startReview;$('#closecomplete').onclick=()=>hideRoundResults();$('#replaycomplete').onclick=init;$('#nextstage').onclick=()=>stage>=0&&stage<stages.length-1?startStage(stage+1):practice?exitPractice():startReview();
 const assemblyData=[{h:'河',parts:['氵','可'],layout:'horizontal'},{h:'海',parts:['氵','每'],layout:'horizontal'},{h:'林',parts:['木','木'],layout:'horizontal'},{h:'森',parts:['木','林'],layout:'vertical'},{h:'喝',parts:['口','曷'],layout:'horizontal'}];
 let assemblyWords=[],assemblyIndex=0,assemblyPieces=[],assemblySlots=[],chosenPiece=null,assemblyRevealed=false;
 function renderModeControls(){
@@ -725,7 +805,7 @@ function checkAssembly(){if(locked||matched>=total()||assemblySlots.includes(nul
  return;
 }
  locked=true;assemblyRevealed=true;chosenPiece=null;matched++;const assisted=roundHinted.has(d.h);record(d,true,assisted);rememberAssemblyAttempt(d,assisted?'assisted':'independent');roundHits.push(d);lastMatch={d,pair:null};updateQuick(d,null,false);$('#status').textContent=`Ráp đúng ${d.h} · ${matchRewardLabel([d])}`;
- renderAssembly();soundEffect(true);if($('#sound').checked)speakCards([d]);
+ renderAssembly();soundEffect(true);if(mixerLevels.speech>0)speakCards([d]);
 }
 function continueAssembly(){
  if(mode!==4||!assemblyRevealed)return;
