@@ -182,3 +182,7 @@ Bài | Chữ | Từ ví dụ | Nghĩa
 15 | 小 | 小时 | chữ đầu trong từ chỉ giờ (thời lượng)
 15 | 大 | 大兴机场 | chữ đầu trong địa danh Đại Hưng
 15 | 兴 | 大兴机场 | chữ thứ hai trong địa danh Đại Hưng
+
+## Tranh đời thường đã duyệt
+
+Đã gắn 57 tranh đã duyệt theo nghĩa của 74 lượt chữ thành phần và 22 thẻ từ. Đối chiếu 285/285 thẻ thành phần có ảnh, 0 thẻ lấy trùng ảnh từ ghép ví dụ. Giữ bản duyệt cuối cho ba ngày và 能. PASS card-gallery và dependency-batches. Chưa kiểm tra trực tiếp trên iPhone.

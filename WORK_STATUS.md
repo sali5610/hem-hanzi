@@ -44,3 +44,7 @@ Base ffe54d8b91f1c3244276bc8404d5e0ca388f5828. CI base 47549106982: build và 6/
 
 ## Batch settings browser regression
 Base 2457c643047a4657efd478300ccebf28fe2c3676. CI 47550158513 PASS: prebuild (audio-settings), build, 6/6 button computed styles. Thêm browser regression dùng markup Cài đặt thật, handler app/feedback thật, media và storage giả lập; kiểm tra mở/đóng, hai switch độc lập, lưu, màu theme học/ôn, kích thước và dialog nằm trong viewport. CI mới chưa xác minh; không sửa runtime, không merge/deploy. QA thiết bị thật vẫn còn.
+
+## Tranh đời thường đã duyệt
+
+Đã gắn 57 tranh đã duyệt theo nghĩa của 74 lượt chữ thành phần và 22 thẻ từ. Đối chiếu 285/285 thẻ thành phần có ảnh, 0 thẻ lấy trùng ảnh từ ghép ví dụ. Giữ bản duyệt cuối cho ba ngày và 能. PASS card-gallery và dependency-batches. Chưa kiểm tra trực tiếp trên iPhone.
