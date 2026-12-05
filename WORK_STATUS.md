@@ -4,3 +4,6 @@ Repo private sali5610/hem-hanzi. Connector trong Work đã tạo được commit
 
 Lấy development mới nhất, đọc AGENTS.md rồi đổi đúng phạm vi đã duyệt. Handoff ghi SHA gốc, SHA cuối, danh sách thay đổi và phần cần QA. Nếu Chat chỉ xuất được patch thì gửi patch và asset kèm SHA gốc để áp dụng theo batch. Khi release, kiểm cả HEAD Sites để phát hiện các thay đổi song song. Build bằng npm run install:ci rồi npm run build (Node >=22.13). Chỉ deploy theo yêu cầu qua Sites project trong .openai/hosting.json, từ source đã QA và merge trên GitHub main.
 Theo dõi phản hồi âm thanh tải lâu, minh họa khó phân biệt; xem audit hình cho từng trường hợp. Chưa QA lại trong đợt thiết lập này. Không coi phản hồi cũ là lỗi đã tái hiện trên HEAD. Khi được yêu cầu QA, chạy build (prebuild chỉ chạy một phần tests), các regression tương ứng trong tests và kiểm tra luồng thật trên iPhone/PWA.
+
+## Batch dashboard
+Chat đã có quyền ghi development. Dashboard collection và nhãn reset đã được cập nhật; không đổi storage schema, SRS, D1 hay reset handler. Kiểm tra CI, rồi QA trực quan iPhone/iPad (trạng thái trống, có dữ liệu và đến hẹn). Chỉ merge/release khi được yêu cầu.

@@ -338,3 +338,8 @@ Thiết lập workflow GitHub và tài liệu bàn giao trên development. Bản
 - 17a5e4b Update Site source
 - bb02b54 Update Site source
 - 8a12018 Update Site source
+
+## Collection dashboard
+- Đổi nhãn nút xoá tiến trình; giữ nguyên xác nhận và chức năng.
+- Dashboard hôm nay: KPI, lịch sử thành quả 7 ngày, phân bố cấp thẻ, CTA theo trạng thái.
+- Thêm regression dữ liệu và trạng thái rỗng; cập nhật cache CSS/JS.

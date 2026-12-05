@@ -107,7 +107,47 @@ function collectionRules(){
  const steps=tierNames.map((name,i)=>`<li><span class="rank-chip rank-${i}" aria-hidden="true">${['I','II','III','IV'][i]}</span><b>${name}</b><small>${waits[i]}</small></li>`).join('');
  return `<details class="reward-rules"><summary>Cách nâng cấp thẻ</summary><p>Ghép đúng nghĩa hoặc cấu tạo, tự nhớ trọn lượt. Mỗi mốc tính từ lần đạt trước.</p><ol class="rank-steps">${steps}</ol><p><b>Khung vàng</b> · Ôn lại sau 14 ngày.</p><ul><li><b>Ghép sai</b> · Lượt đó mất cơ hội nâng cấp. Thẻ đã nâng có thể rớt 1 cấp, tối đa một lần mỗi thẻ mỗi lượt.</li><li><b>Dùng gợi ý</b> · Thẻ vào danh sách ôn lại và bỏ qua nâng cấp lượt đó.</li></ul><small>Thẻ cũ vẫn thuộc bộ sưu tập và dùng lịch ôn mới.</small></details>`;
 }
-function dailyRewards(){const today=new Date().toDateString(),same=t=>t&&new Date(t).toDateString()===today,cards=acquired(),fresh=cards.filter(d=>same(d.collectedAt)).length,up=cards.reduce((n,d)=>n+(d.upgradeTimes||[]).filter(t=>same(t.at)).length,0),need=needsReview().length;return `<section class="archive-today" aria-labelledby="today-heading"><h2 id="today-heading">Tiến độ hôm nay</h2><dl><div><dt>Thẻ mới</dt><dd>${fresh}</dd></div><div><dt>Lần nâng cấp</dt><dd>${up}</dd></div></dl>${need?`<a href="#review">${need} thẻ cần ôn <span aria-hidden="true">→</span></a>`:'<small>Đã ôn hết thẻ cần luyện.</small>'}</section>`}
+// Read-only dashboard: derive local calendar-day activity from existing reward events.
+function dailyRewardStats(cards,now=new Date()){
+ const days=Array.from({length:7},(_,i)=>{
+  const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i);
+  return {key:date.toDateString(),label:date.getDate()+'/'+(date.getMonth()+1),fresh:0,up:0};
+ });
+ const byDate=new Map(days.map(day=>[day.key,day]));
+ const tiers=[0,0,0,0];
+ const count=(at,key)=>{
+  if(!Number.isFinite(at)||at<=0||at>now.getTime())return;
+  const day=byDate.get(new Date(at).toDateString());
+  if(day)day[key]++;
+ };
+ for(const card of cards){
+  const tier=Number.isInteger(card.tier)&&card.tier>=0&&card.tier<4?card.tier:0;
+  tiers[tier]++;
+  count(card.collectedAt,'fresh');
+  for(const upgrade of card.upgradeTimes||[])count(upgrade.at,'up');
+ }
+ return {days,tiers,total:cards.length,today:days[6],activeDays:days.filter(day=>day.fresh+day.up>0).length};
+}
+function dailyRewards(){
+ const cards=acquired(),stats=dailyRewardStats(cards),{days,tiers,total,today,activeDays}=stats;
+ const need=typeof dueReviewCards==='function'?dueReviewCards().length:needsReview().length;
+ const peak=Math.max(1,...days.map(day=>day.fresh+day.up));
+ const week=days.map((day,i)=>{
+  const sum=day.fresh+day.up;
+  return `<div class="archive-day${i===6?' is-today':''}" role="listitem" aria-label="${day.label}: ${day.fresh} thẻ mới, ${day.up} lần nâng cấp"><span class="archive-day-count" aria-hidden="true">${sum||'–'}</span><span class="archive-day-track" aria-hidden="true"><i class="archive-bar-new" style="--bar:${day.fresh/peak*100}%"></i><i class="archive-bar-up" style="--bar:${day.up/peak*100}%"></i></span><span class="archive-day-label" aria-hidden="true">${day.label}</span></div>`;
+ }).join('');
+ const distribution=tiers.map((n,i)=>`<span class="archive-rank-fill rank-fill-${i}" style="--share:${total?n/total*100:0}%"></span>`).join('');
+ const rankNames=tiers.map((n,i)=>tierNames[i]+': '+n).join('; ');
+ return `<section class="archive-today archive-dashboard" aria-labelledby="today-heading">
+  <div class="archive-dashboard-heading"><h2 id="today-heading">Tiến độ hôm nay</h2><span class="archive-dashboard-date">${today.label}</span></div>
+  <dl class="archive-daily-kpis"><div class="archive-kpi is-new"><dt>Thẻ mới</dt><dd>${today.fresh}</dd></div><div class="archive-kpi is-up"><dt>Lần nâng cấp</dt><dd>${today.up}</dd></div><div class="archive-kpi is-due"><dt>Đến hẹn ôn</dt><dd>${need}</dd></div></dl>
+  <div class="archive-week"><div class="archive-week-heading"><h3>7 ngày qua</h3><span>${activeDays}/7 ngày có thành quả</span></div>
+  <div class="archive-week-chart" role="list" aria-label="Thẻ mới và lần nâng cấp trong 7 ngày qua">${week}</div>
+  <div class="archive-chart-legend"><span><i class="archive-bar-new"></i>Thẻ mới</span><span><i class="archive-bar-up"></i>Nâng cấp</span></div></div>
+  <div class="archive-mastery"><div class="archive-week-heading"><h3>Thành quả tích lũy</h3><span><b>${total}</b> thẻ</span></div><div class="archive-rank-track" role="img" aria-label="${rankNames}">${distribution}</div><div class="archive-mastery-caption"><span>${total?tiers[3]+' thẻ khung vàng':'Chưa có thẻ sưu tập'}</span>${total?'<span>'+Math.round(tiers[3]/total*100)+'% khung vàng</span>':''}</div></div>
+  ${need?`<a class="archive-dashboard-cta" href="#review">Ôn ngay <span aria-hidden="true">→</span></a>`:total?'<p class="archive-dashboard-note">Không có thẻ đến hẹn ôn.</p>':'<a class="archive-dashboard-cta" href="#learn">Học thẻ đầu tiên <span aria-hidden="true">→</span></a>'}
+ </section>`;
+}
 
 function tierOrnaments(d){const t=d.tier||0;return `<span class="tier-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="tier-medallion" aria-hidden="true">${['I','II','III','IV'][t]}</span>`}
 function tierCaption(d){return `<small>${reviewLabel(d)}</small>`}
