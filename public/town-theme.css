@@ -394,3 +394,10 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #playpage .table-surface:has(#board .assembly-result):not(:has(#round-actions:not([hidden]))) > .table-mark { display:none; }
 #playpage #board.assembly-board:has(.assembly-result) { padding:0!important;gap:0!important;min-width:0; }
 #playpage .assembly-result #nextassembly { width:100%;margin:20px 0 0; }
+
+/* Completion uses the existing green learning palette, in every group picker. */
+:root body :is(.hub-page,.group-menu) .activity-row[data-complete="true"]:not(:disabled) {
+ background:#e4efda;border-color:#78976a;color:#30583d;
+ box-shadow:0 3px 0 #78976a30;
+}
+:root body :is(.hub-page,.group-menu) .activity-row[data-complete="true"]:not(:disabled) :is(.activity-meta,small) {color:#30583d}

@@ -38,3 +38,5 @@ Bốn ngăn Ôn đến hẹn, Chữ hay nhầm, Tự bốc thuốc, Bắt mạch
 Sau khi kiểm tra đúng, giải thích cấu tạo mở ngay trên cùng arena; bỏ viền/nền bàn tối và khung card kết quả lồng trong nhau, giữ màu vai trò trên mảnh thành phần. Giữ cây vị trí của chữ (ngang, dọc, lồng nhau); glyph chuyển từ vị trí ô vừa đặt sang glyph giải thích bằng FLIP 320ms, phần thông tin hiện sau. Không replay khi restore, tôn trọng reduced motion. Không đổi nội dung, nút Mở thẻ hoặc cách tính kết quả.
 
 Lật tile: phản hồi mặt thẻ ngay trong thao tác, tái sử dụng node DOM trên cùng bàn, không tải lại các tile khác; hiệu ứng lật nhẹ 120ms, ghép đúng 200ms rồi mở thẻ. Giữ thời gian nhìn đáp án sai, giữ checkpoint đồng bộ và không chờ audio/ảnh/animation tải xong mới đổi mặt.
+
+Hàng nhóm hoạt động: tên nhóm và trạng thái/số mục nằm cùng hàng, sát nhau với gap 10px; danh sách chữ Hán ở dòng dưới dùng toàn bộ chiều ngang. Nhóm đã học dùng nền xanh nhạt và chữ xanh đậm; nhóm chưa học giữ nền giấy, nhóm khoá giữ disabled. Áp dụng trang bài học, menu hoạt động và hàng legacy; không đổi điều kiện hoàn thành/mở khóa.

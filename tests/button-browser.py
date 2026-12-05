@@ -265,6 +265,34 @@ def check_fast_flip(browser, width, height, touch):
     assert page.locator('[data-i="0"]').is_enabled()
     page.close()
 
+def check_group_status(browser, width, height, touch):
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
+    page.set_content('<body class="screen-hub"><main id="lessonpage" class="hub-page"><div class="activity-group" id="groups"></div></main><dialog class="group-menu" id="menu"></dialog></body>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    source=(root / 'navigation.js').read_text()
+    renderer=source[source.index('function groupChoiceHTML'):source.index('function lessonGroupChoices')]
+    page.add_script_tag(content=renderer+"""
+      const cards=[...'言身寸大宀豕夂口气人小門'].map(h=>({h}));
+      const rows=[['Đã học',true,true],['12 mục',false,true],['8 mục',false,true],['Chưa mở',false,false],['Còn 8 mục',false,true]];
+      const markup=rows.map(([status,done,ready],i)=>groupChoiceHTML({key:'radicals'},i,i+1,cards,status,done,ready)).join('');
+      document.querySelector('#groups').innerHTML=markup;
+      document.querySelector('#menu').innerHTML=markup;
+    """)
+    for surface in ['#groups','#menu']:
+        if surface=='#menu':
+            page.locator('#menu').evaluate('(e)=>e.showModal()')
+        rows=page.locator(surface+' .group-choice')
+        assert rows.count()==5
+        for i in range(5):
+            row=rows.nth(i)
+            assert row.evaluate('e=>{const r=e.getBoundingClientRect(),h=e.querySelector(".activity-heading b").getBoundingClientRect(),m=e.querySelector(".activity-meta").getBoundingClientRect(),s=e.querySelector("small").getBoundingClientRect();return Math.abs(h.top-m.top)<6 && m.right<=r.right-1 && s.right<=r.right-1 && s.top>=h.bottom && e.scrollWidth<=e.clientWidth+1}')
+        assert rows.nth(0).evaluate('(e)=>getComputedStyle(e).backgroundColor') == 'rgb(228, 239, 218)'
+        assert rows.nth(0).evaluate('(e)=>getComputedStyle(e.querySelector(".activity-meta")).color') == 'rgb(48, 88, 61)'
+        assert rows.nth(1).evaluate('(e)=>getComputedStyle(e).backgroundColor') != 'rgb(228, 239, 218)'
+        assert rows.nth(3).is_disabled()
+    page.close()
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
@@ -276,6 +304,7 @@ with sync_playwright() as pw:
             check_drawer_back(browser,*size)
             check_assembly_reveal(browser,*size)
             check_fast_flip(browser,*size)
+            check_group_status(browser,*size)
         browser.close()
 
 assert not all_failures, f'{len(all_failures)} computed-style failures across browser/viewport matrix'

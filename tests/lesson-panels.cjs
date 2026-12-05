@@ -26,3 +26,10 @@ console.log('Lesson panels: component quiz removed across all lessons; context p
 
 assert.ok(read('context-practice.js').includes("document.querySelector('#lesson-resources').insertAdjacentHTML"));
 assert.ok(read('town-theme.css').includes('#lessonpage .lesson-activities .group-picker + .group-picker { border-top:0; }'));
+
+for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục'],[false,false,'Chưa mở'],[false,true,'Còn 8 mục']]){
+ const html=run('groupChoiceHTML({key:"radicals"},0,2,[{h:"言"},{h:"身"}],'+JSON.stringify(status)+','+done+','+ready+')');
+ assert.match(html,new RegExp('data-complete="'+done+'"'));
+ assert.ok(html.includes('<span class="activity-heading"><b>Nhóm 2</b><span class="activity-meta">'+status+'</span></span><small>言 · 身</small>'));
+ assert.equal(html.includes('disabled'),!ready);
+}

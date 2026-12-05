@@ -253,10 +253,14 @@ button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);trans
 .play-card-notes > summary, .group-picker summary {cursor:pointer;padding:.8rem .25rem;font-weight:650}
 .group-picker + .group-picker {border-top:1px solid currentColor}
 #lessonpage .activity-group .group-picker + .group-picker {border-top:0}
-.group-choice {display:flex;justify-content:space-between;align-items:center;min-height:44px}
-.group-choice > span:first-child {min-width:0}
-.group-choice small {overflow-wrap:anywhere;line-height:1.6}
-.group-choice .activity-meta {flex-shrink:0}
+.activity-row {box-sizing:border-box;max-width:100%}
+.activity-row .activity-copy {display:block;flex:1;min-width:0;max-width:100%}
+.activity-row .activity-heading {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.activity-row .activity-heading b {min-width:0;overflow-wrap:anywhere}
+.activity-row .activity-heading .activity-meta {max-width:none;text-align:left;white-space:nowrap;flex:0 0 auto}
+.activity-row .activity-copy small {overflow-wrap:anywhere;max-width:100%}
+.group-choice {display:block;min-height:44px}
+.group-choice small {line-height:1.6}
 .group-menu {width:min(32rem,calc(100% - 2rem));max-height:80dvh;overflow:auto;padding:1rem;color:#274133;background:#f5f0df;border:1px solid #b7c2a4}
 .group-menu::backdrop {background:rgb(0 0 0 / 45%)}
 .group-menu [data-close] {display:block;margin-inline-start:auto;min-height:44px}
