@@ -121,3 +121,5 @@ Base df3576c8ccffe0902e92f9d811dd9d065325ff74. Build PASS. All Chromium checks a
 - Nút trên thẻ dẫn tới bài so nét ghi “Phân biệt nét chữ”. Đổi phiên bản tải tài nguyên Bắt mạch và kiểm tra cả hai nút trên thẻ 生 bài 1.
 
 - Rút gọn nhãn chip Bắt mạch thành “Theo tình huống”. Kiểm tra bộ lọc và tải lại tài nguyên.
+
+- Giữ lượt phát âm tự động khi bấm Nghe trên thẻ vừa ghép đúng hoặc cùng âm được gọi lại. Kiểm tra ghép chữ, ghép từ, phát lại sau khi kết thúc và phát âm thủ công.

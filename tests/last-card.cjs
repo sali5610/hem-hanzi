@@ -47,3 +47,28 @@ console.log('Final-match card keeps its full lifetime; detailed card stays until
  run("go('#collection')");
  assert.doesNotMatch(run("renderLesson(cardFor('好'))"),/play-card-notes/);
 }
+
+for (const [activity, card] of [['characters', '好'], ['words', '你好']]) {
+ const app = makeApp();
+ const {run} = app;
+ run(`
+ const plays = [];
+ Audio = class {
+  play(){plays.push(this.src);return Promise.resolve()}
+  pause(){this.paused=true}
+ };
+ startContext({type:'review',ids:[1],reviewIds:[${JSON.stringify(card)}],origin:'#review'},${JSON.stringify(activity)});
+ if (mode === 3) {
+  for (const h of activeWords[0].h) pick(tiles.findIndex((tile,i)=>tile.text===h&&!selected.includes(i)));
+ } else {pick(0);pick(1)}
+ const matchReading = activeSpeech;
+ speakCards([lastMatch.d]);
+ `);
+ app.advance(200);
+ run("$('#listen').onclick({currentTarget:$('#listen')})");
+ assert.equal(run('plays.length'), 1, activity);
+ assert.equal(run('activeSpeech === matchReading && !matchReading.audio.paused'), true, activity);
+ run("matchReading.audio.onended(); $('#listen').onclick({currentTarget:$('#listen')})");
+ assert.equal(run('plays.length'), 2, activity);
+ assert.equal(run('plays[0] === plays[1]'), true, activity);
+}

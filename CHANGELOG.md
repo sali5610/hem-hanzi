@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Giữ phát âm đang đọc khi thẻ vừa ghép đúng nhận lại yêu cầu phát cùng âm.
+
 - Rút gọn chip lọc thành “Theo tình huống”.
 
 - Thêm chip Tất cả, So nét chữ và Dùng từ theo tình huống trong Bắt mạch dùng từ.

@@ -387,12 +387,17 @@ function speakCards(cards, button = null) {
   if (!groups.length || groups.at(-1).recorded !== recorded) groups.push({recorded,items:[]});
   groups.at(-1).items.push(recorded ? key : standaloneSpeech[card.h]?.[card.p] ?? card.h);
  }
+ // The matched card appears while its automatic reading is still playing.
+ // A repeated request for that reading should leave the current audio alone.
+ const reading = JSON.stringify(groups);
+ if (activeSpeech?.cardReading === reading && (!button || !activeSpeech.button)) return;
  function play(index) {
   const group = groups[index];
   if (!group) return;
   const next = () => play(index + 1);
   if (group.recorded) playCardRecordings(group.items, button, next);
   else speak(group.items.join('，'), button, next);
+  if (activeSpeech) activeSpeech.cardReading = reading;
  }
  play(0);
 }
