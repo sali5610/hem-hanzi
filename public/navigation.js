@@ -1309,6 +1309,7 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
   playSession.page=page;navPersist();loadPlay(playSession.id);
  };
  dialog.showModal();
+ dialog.focus({preventScroll:true});
 };
 $('#restart').onclick=restartBoard;$('#enterpractice').onclick=()=>go('#review');$('#exitpractice').onclick=()=>go('#review');$('#notebook').onclick=()=>go('#collection');$('#garden').onclick=()=>go('#collection');$('#closebook').onclick=()=>go('#learn');$('#review').onclick=()=>go('#review');
 window.addEventListener('hashchange',renderRoute);window.addEventListener('pagehide',()=>{settleTransition();savePlayState()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){settleTransition();savePlayState()}});

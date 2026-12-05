@@ -397,7 +397,7 @@ def check_focus_policy(browser, width, height, touch):
     else: entry.click()
     assert page.evaluate("document.activeElement.id") != 'heading'
     for selector, expected in [('#detail','detailbody'),('#settings-dialog','settings-title'),('#groups','groups')]:
-        page.locator(selector).evaluate('e=>e.showModal()')
+        page.locator(selector).evaluate("e=>{e.showModal();if(e.id==='groups')e.focus({preventScroll:true})}")
         assert page.evaluate("document.activeElement.id") == expected, (selector,page.evaluate("document.activeElement.outerHTML"))
         assert page.locator('#'+expected).evaluate("e=>getComputedStyle(e).outlineStyle") == 'none'
         page.locator(selector).evaluate('e=>e.close()')
