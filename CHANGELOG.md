@@ -415,3 +415,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Tile: giữ mặt thẻ trong vùng nút, không để trang trí bắt sự kiện của ô bên cạnh; browser regression dùng layout bàn chơi thật và kiểm tra hit area.
 
 - QA: kiểm tra số cột theo breakpoint thật; thu thập toàn bộ lỗi browser matrix thay vì dừng ở lỗi đầu tiên.
+
+- QA: chuẩn hóa whitespace khi so sánh chữ hiển thị trên Chromium/WebKit, kiểm tra thêm DOM text và trạng thái chọn/lật úp; không thay đổi giao diện hay gameplay.

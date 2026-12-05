@@ -268,12 +268,18 @@ def check_fast_flip(browser, width, height, touch):
         else: tile.click()
     interact()
     assert page.evaluate("first===$('#board [data-i=\"0\"]') && second===$('#board [data-i=\"1\"]')")
-    assert page.locator('[data-i="0"] .tile-face').inner_text() == '亻', (browser.browser_type.name,width,touch,page.evaluate('selected'),tile.get_attribute('class'),tile.inner_text())
-    assert page.locator('[data-i="1"] .tile-face').inner_text() == '漢'
+    assert page.locator('[data-i="0"] .tile-face').inner_text().strip() == '亻', (browser.browser_type.name,width,touch,page.evaluate('selected'),tile.get_attribute('class'),tile.inner_text())
+    assert page.locator('[data-i="1"] .tile-face').inner_text().strip() == '漢'
+    assert page.evaluate('selected') == [0]
+    assert tile.get_attribute('aria-pressed') == 'true'
+    assert tile.locator('.tile-hanzi').text_content() == '亻'
     assert page.evaluate('preparations') == 2
     assert hit_areas(), (browser.browser_type.name,width,'revealed hit areas')
     interact()
-    assert page.locator('[data-i="0"] .tile-face').inner_text() == '漢'
+    assert page.locator('[data-i="0"] .tile-face').inner_text().strip() == '漢'
+    assert page.evaluate('selected') == []
+    assert tile.get_attribute('aria-pressed') == 'false'
+    assert tile.locator('.tile-back').text_content() == '漢'
     page.evaluate("selected=[0];render();tiles[0].done=true;selected=[];render()")
     assert page.locator('[data-i="0"]').is_disabled()
     page.evaluate("tiles=tiles.map(t=>({...t,done:false}));render()")
@@ -283,7 +289,7 @@ def check_fast_flip(browser, width, height, touch):
     page.evaluate("document.querySelector('#board').style.width='100px';document.querySelector('#board').style.gridTemplateColumns='repeat(2,minmax(0,1fr))'")
     assert hit_areas(), (browser.browser_type.name,width,'narrow grid hit areas')
     interact()
-    assert tile.locator('.tile-face').inner_text() == '亻'
+    assert tile.locator('.tile-face').inner_text().strip() == '亻'
     print(f'{browser.browser_type.name} {width}x{height} first-tap flip PASS',flush=True)
     page.close()
 

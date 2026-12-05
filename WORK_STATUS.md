@@ -100,3 +100,6 @@ Base e58d74705eeac0b3dcaf5b1c0df7d86d685ae0bb. #52 build PASS; Chromium 390/820 
 
 ## CI #53 responsive assertion follow-up
 Base bb4fb1717217992eba354d3f5498764995fdac70. Build PASS; Chromium 390 first-tap PASS including narrow grid. Test stopped at 820 because it incorrectly required four recognition columns at every viewport; existing CSS uses 4 on phones <=680px, 6 at tablet/desktop. Correct expected responsive count, preserve hit-area, actual tap/click and face assertions. Browser suite now executes all checks across both engines and all sizes even if one fails, then fails the job with the collected errors. No runtime or design changes. New CI pending.
+
+## CI #54 WebKit whitespace follow-up
+Base df3576c8ccffe0902e92f9d811dd9d065325ff74. Build PASS. All Chromium checks and all non-flip WebKit checks passed; exactly 3 failures in fast-flip fixture, each diagnostic confirms selected=[0], class=tile selected just-flipped, rendered text=亻 followed by a line break. Normalize only leading/trailing rendered whitespace, still require exact glyph and exact DOM text, selected state and aria-pressed on reveal and conceal. No runtime or design changes. New CI pending; no deploy.
