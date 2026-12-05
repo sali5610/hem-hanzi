@@ -92,3 +92,5 @@ Base f66e4b852ab85181750cd38d4a52c17866982a4c. Sửa cascade spacing header/HUD/
 
 ## CI #50 first-tap follow-up
 Base ad7f322be180eb660676e3a6b62b080152dcdf7e. CI #50 build PASS; Chromium 390/820/1440 completed all browser checks; WebKit 390 stopped at first-tile face assertion in touch fixture using mouse click. Root cause not yet proven on device. Remove tile hover rules for coarse pointers (including legacy style.css), use real touch tap with mobile viewport and actual arena shell in test; keep one-action face assertion and DOM identity. Desktop remains click. Add diagnostic state on failure. CI new pending; no release.
+
+- Sửa nghĩa 27 lượt chữ thành phần theo ngữ cảnh, giữ từ ví dụ. Kiểm tra 27 thẻ hiện tại và khôi phục thẻ đã lưu PASS. Ba bảng tranh tương ứng đang chờ duyệt.

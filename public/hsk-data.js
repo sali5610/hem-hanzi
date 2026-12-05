@@ -467,13 +467,14 @@ const componentUses={
   家:['nhà, gia đình','大家','u5927-5bb6'],
   生:['người học','学生','u5b66-751f'],
   老:['tiếng gọi kính trọng','老师','u8001-5e08'],
-  气:['chữ cuối trong lời đáp lại lời cảm ơn','不客气','u4e0d-5ba2-6c14'],
+  气:['hơi, khí','不客气','u4e0d-5ba2-6c14'],
   再:['lại, lần sau','再见','u518d-89c1']
  },
  2:{
-  么:['âm cuối của từ hỏi “cái gì”','什么','u4ec0-4e48'],
-  对:['chữ đầu trong lời xin lỗi','对不起','u5bf9-4e0d-8d77'],
-  起:['chữ cuối trong lời xin lỗi','对不起','u5bf9-4e0d-8d77'],
+  什:['học cùng 么: 什么 nghĩa là “cái gì?”','什么','u4ec0-4e48'],
+  么:['ghép với 什 để hỏi “cái gì?”','什么','u4ec0-4e48'],
+  对:['đối diện, hướng về phía nhau','对不起','u5bf9-4e0d-8d77'],
+  起:['đứng dậy, trỗi lên','对不起','u5bf9-4e0d-8d77'],
   关:['liên quan, có quan hệ','没关系','part-7cfb'],
   兴:['niềm vui, hứng khởi','高兴','u9ad8-5174']
  },
@@ -495,13 +496,13 @@ const componentUses={
  },
  6:{
   儿:['đuôi uốn lưỡi -r','哪儿','l6-54ea-513f'],
-  东:['âm đầu của từ chỉ đồ vật','东西','l6-4e1c-897f'],
-  西:['âm cuối đọc nhẹ xi trong từ chỉ đồ vật','东西','l6-4e1c-897f'],
+  东:['ghép với 西 (xi đọc nhẹ): đồ đạc, vật dụng','东西','l6-4e1c-897f'],
+  西:['đọc nhẹ xi khi 东西 có nghĩa “đồ đạc”','东西','l6-4e1c-897f'],
   机:['máy, thiết bị','手机','l6-624b-673a'],
   子:['hậu tố danh từ, đọc nhẹ zi','包子','l6-5305-5b50'],
   好:['ngon, dễ ăn','好吃','l6-597d-5403'],
-  么:['âm cuối của từ hỏi “thế nào”','怎么','l6-600e-4e48'],
-  安:['âm thứ hai trong địa danh Tây An','西安饭店','l6-897f-5b89-996d-5e97']
+  么:['ghép với 怎 để hỏi cách làm: “làm thế nào?”','怎么','l6-600e-4e48'],
+  安:['yên ổn, bình an; 西安 là tên thành phố Tây An','西安饭店','l6-897f-5b89-996d-5e97']
  },
  7:{
   现:['hiện tại, ngay lúc này','现在','l7-73b0-5728'],
@@ -514,9 +515,9 @@ const componentUses={
   见:['thấy, nhận ra bằng mắt','看见','context-see-cat'],
   看:['nhìn','看见','context-see-cat'],
   子:['hậu tố danh từ, đọc nhẹ zi','桌子','l8-684c-5b50'],
-  漂:['âm piào trong từ “đẹp”','漂亮','l8-6f02-4eae'],
-  亮:['âm liang trong từ “đẹp”','漂亮','l8-6f02-4eae'],
-  生:['chữ thứ hai trong từ “bác sĩ”','医生','l8-533b-751f']
+  漂:['đọc piào khi ghép với 亮 thành “xinh đẹp”','漂亮','l8-6f02-4eae'],
+  亮:['sáng; trong 漂亮 đọc nhẹ liang, cả từ nghĩa là “đẹp”','漂亮','l8-6f02-4eae'],
+  生:['医生 chỉ người khám và chữa bệnh: bác sĩ','医生','l8-533b-751f']
  },
  9:{
   子:['hậu tố danh từ, đọc nhẹ zi','椅子','l9-6905-5b50'],
@@ -524,15 +525,16 @@ const componentUses={
   好:['hay, dễ nghe','好听','l9-597d-542c']
  },
  10:{
+  苹:['ghép với 果 thành 苹果: quả táo','苹果','l10-82f9-679c'],
   子:['hậu tố danh từ, đọc nhẹ zi','杯子','l10-676f-5b50'],
   儿:['đuôi uốn lưỡi -r','这儿','l10-8fd9-513f'],
-  便:['âm pián trong từ “rẻ”','便宜','l10-4fbf-5b9c'],
-  宜:['âm yi đọc nhẹ trong từ “rẻ”','便宜','l10-4fbf-5b9c'],
-  么:['âm cuối của 怎么 trong câu hỏi “thế nào”','怎么样','l10-600e-4e48-6837']
+  便:['đọc pián trong 便宜: giá rẻ, ít tốn tiền','便宜','l10-4fbf-5b9c'],
+  宜:['thích hợp, vừa vặn; trong 便宜 đọc nhẹ yi, cả từ nghĩa là “rẻ”','便宜','l10-4fbf-5b9c'],
+  么:['怎么样 dùng để hỏi ý kiến: “thấy thế nào?”','怎么样','l10-600e-4e48-6837']
  },
  11:{
   生:['người học','大学生','l11-5927-5b66-751f'],
-  道:['chữ thứ hai trong từ “biết”','知道','l11-77e5-9053'],
+  道:['đường, lối đi; 知道 nghĩa là “biết”','知道','l11-77e5-9053'],
   正:['đúng lúc, ngay lúc việc diễn ra','正在','zhengzai-braiding'],
   开:['lái, điều khiển xe','开车','l11-5f00-8f66'],
   里:['chữ chỉ nơi chốn','那里','l11-90a3-91cc']
@@ -541,14 +543,14 @@ const componentUses={
   里:['chữ chỉ nơi chốn','这里','l12-8fd9-91cc'],
   点:['một chút, mức độ nhẹ','有点儿','l12-6709-70b9-513f'],
   儿:['đuôi uốn lưỡi -r','有点儿','l12-6709-70b9-513f'],
-  得:['âm de đọc nhẹ trong từ “cảm thấy”','觉得','l12-89c9-5f97'],
+  得:['đọc nhẹ de trong 觉得: cảm thấy, cho rằng','觉得','l12-89c9-5f97'],
   生:['phát sinh, bắt đầu mắc bệnh','生病','l12-751f-75c5']
  },
  13:{
-  以:['chữ thứ hai trong từ chỉ sự cho phép','可以','l13-53ef-4ee5'],
-  包:['chữ thứ hai trong từ “bánh mì”','面包','l13-9762-5305'],
-  先:['chữ đầu của cách xưng hô lịch sự','先生','l13-5148-751f'],
-  生:['âm sheng đọc nhẹ trong danh xưng “ông, ngài”','先生','l13-5148-751f'],
+  以:['ghép với 可 thành 可以: có thể, được phép','可以','l13-53ef-4ee5'],
+  包:['gói, bọc; 面包 nghĩa là “bánh mì”','面包','l13-9762-5305'],
+  先:['trước, trước tiên; 先生 là cách gọi “ông, ngài”','先生','l13-5148-751f'],
+  生:['先生 dùng để gọi một người đàn ông một cách lịch sự','先生','l13-5148-751f'],
   鸡:['gà, chỉ loại trứng','鸡蛋','l13-9e21-86cb']
  },
  14:{
@@ -560,14 +562,14 @@ const componentUses={
  15:{
   好:['hay, thú vị khi chơi','好玩儿','l15-597d-73a9-513f'],
   儿:['đuôi uốn lưỡi -r','好玩儿','l15-597d-73a9-513f'],
-  西:['âm đầu của địa danh Tây An','西安','l15-897f-5b89'],
-  安:['âm thứ hai trong địa danh Tây An','西安','l15-897f-5b89'],
+  西:['phía tây; 西安 là tên thành phố Tây An','西安','l15-897f-5b89'],
+  安:['bình an; 西安 là tên thành phố Tây An','西安','l15-897f-5b89'],
   飞:['bay','飞机','l15-98de-673a'],
   机:['máy, thiết bị','飞机','l15-98de-673a'],
-  小:['chữ đầu trong từ chỉ giờ (thời lượng)','小时','l15-5c0f-65f6'],
+  小:['nhỏ, bé; 小时 là đơn vị giờ','小时','l15-5c0f-65f6'],
   家:['nhà, gia đình','家人','family-household'],
-  大:['chữ đầu trong địa danh Đại Hưng','大兴机场','l15-5927-5174-673a-573a'],
-  兴:['chữ thứ hai trong địa danh Đại Hưng','大兴机场','l15-5927-5174-673a-573a']
+  大:['to, lớn; 大兴 là địa danh Đại Hưng','大兴机场','l15-5927-5174-673a-573a'],
+  兴:['hưng thịnh, phát triển; 大兴 đọc là Dàxīng','大兴机场','l15-5927-5174-673a-573a']
  }
 };
 // Keep official vocabulary counts intact while making every word playable from its own lesson.
