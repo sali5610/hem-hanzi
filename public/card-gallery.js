@@ -30,7 +30,7 @@ const fullCardLesson=renderLesson;
 renderLesson=function(d,pair){
  const content=fullCardLesson(d,pair);
  if(currentView!=='play'||!content)return content;
- return `<details class="play-card-notes"><summary>Chi tiết thẻ</summary>${content}</details>`;
+ return `<details class="play-card-notes"${mode===3 && compoundStudyNotes[d.h] ? ' open' : ''}><summary>Chi tiết thẻ</summary>${content}</details>`;
 };
 const contextDisplayCard=displayCard;
 displayCard=function(d,pair=null){
@@ -78,7 +78,7 @@ displayCard=function(d,pair=null){
    gallery.addEventListener('touchstart',e=>{start=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
    gallery.addEventListener('touchcancel',()=>{start=null},{passive:true});
    gallery.addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;start=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)move(dx<0?1:-1)},{passive:true});
-   if(focusIndex===i)gallery.focus({preventScroll:true});
+   if(focusIndex===i)focusForKeyboard(gallery);
   });
   if(preserve){body.scrollTop=top;dialog.scrollTop=dialogTop}
  }

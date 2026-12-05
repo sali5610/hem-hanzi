@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Phát bản ghi sau khi giải mã xong, để lượt phát tự động của thẻ ghép đúng dùng một nguồn âm duy nhất.
+
 - Giữ phát âm đang đọc khi thẻ vừa ghép đúng nhận lại yêu cầu phát cùng âm.
 
 - Rút gọn chip lọc thành “Theo tình huống”.
@@ -437,3 +439,12 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Tách so cách dùng khỏi so nét: thẻ bộ thủ mở luyện mặt chữ, xem mẫu rồi che và nhận lại; bổ sung 几／儿.
 
 - Nút trên thẻ dẫn tới bài so nét ghi “Phân biệt nét chữ”. Đổi phiên bản tải tài nguyên Bắt mạch và kiểm tra cả hai nút trên thẻ 生 bài 1.
+
+- Sửa focus ngoài ý muốn khi chuyển trang, mở kết quả, chọn lọc, đổi nhóm Bắt mạch và vuốt gallery; chỉ chuyển focus chủ động cho bàn phím. Dialog dùng anchor tĩnh thay vì tự focus nút đầu tiên. Giữ focus-visible và chức năng nhập liệu. Thêm regression browser Chromium/WebKit và static contract.
+
+### Thẻ từ ghép và minh họa 学
+Đã thêm lời giải và mẹo nhớ theo từ ở chi tiết thẻ và kết quả Game 3, thay cảnh học làm gốm trong 学 của 学生 Bài 1 bằng cảnh học trên lớp. Kiểm tra dữ liệu bằng `node tests/compound-notes.cjs`.
+
+- Căn hai mép khung so sánh trong chi tiết thẻ theo gutter chung của Câu ví dụ; áp dụng cả so nét và so cách dùng trong học, ôn và bộ sưu tập. Không đổi nội dung hoặc padding trong khung. Thêm regression browser cho hai loại so sánh.
+
+- Ôn đến hẹn: tách bộ thủ SRS của batch khỏi thành phần dùng để ráp. Không bắt luyện lại riêng bộ thủ đã thu thập nhưng không thuộc batch; vẫn giới thiệu tiền đề chưa học. Giữ game ráp, lịch SRS và phiên đã lưu; thêm regression phạm vi batch và unlock.

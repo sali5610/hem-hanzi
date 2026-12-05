@@ -366,12 +366,93 @@ def check_active_arena_spacing(browser, width, height, touch):
         page.locator('#difficulty').evaluate('(e)=>e.textContent=""')
     page.close()
 
+# Pointer navigation must not move focus to an unrelated heading or action.
+# Modal initial focus belongs to static content, not the first action.
+def check_focus_policy(browser, width, height, touch):
+    import re
+    page = browser.new_page(viewport={'width':width,'height':height}, has_touch=touch)
+    html = (root / 'index.html').read_text()
+    detail = re.search(r'<dialog id="detail"[\s\S]*?</dialog>',html).group()
+    settings = re.search(r'<dialog id="settings-dialog"[\s\S]*?</dialog>',html).group()
+    page.set_content('<!doctype html><html lang="vi"><body><button id="entry">Mở</button><h1 id="heading" tabindex="-1">Ôn đến hẹn</h1><button id="nextstage" class="primary">Tiếp</button>'+detail+settings+'<dialog id="groups"><div id="group-content" class="group-menu-content" tabindex="-1" autofocus><button>Đóng</button></div></dialog></body></html>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    app = (root / 'app.js').read_text()
+    helper = app.split('// Focus follows intentional keyboard navigation',1)[1].split('const roots=',1)[0]
+    page.add_script_tag(content='// Focus follows intentional keyboard navigation'+helper)
+    page.evaluate("""() => {
+        document.querySelector('#entry').onclick=()=>focusForKeyboard(document.querySelector('#heading'));
+    }""")
+    entry = page.locator('#entry')
+    if touch: entry.tap()
+    else: entry.click()
+    assert page.evaluate("document.activeElement.id") != 'heading'
+    page.evaluate("focusForKeyboard(document.querySelector('#nextstage'))")
+    assert page.evaluate("document.activeElement.id") != 'nextstage'
+    page.keyboard.press('Tab')
+    page.evaluate("focusForKeyboard(document.querySelector('#nextstage'))")
+    assert page.evaluate("document.activeElement.id") == 'nextstage'
+    assert page.locator('#nextstage').evaluate("e=>getComputedStyle(e).outlineStyle") != 'none'
+    if touch: entry.tap()
+    else: entry.click()
+    assert page.evaluate("document.activeElement.id") != 'heading'
+    for selector, expected in [('#detail','detailbody'),('#settings-dialog','settings-title'),('#groups','group-content')]:
+        page.locator(selector).evaluate('e=>e.showModal()')
+        assert page.evaluate("document.activeElement.id") == expected, (selector,page.evaluate("document.activeElement.outerHTML"))
+        assert page.locator('#'+expected).evaluate("e=>getComputedStyle(e).outlineStyle") == 'none'
+        page.locator(selector).evaluate('e=>e.close()')
+    page.close()
+
+
+# The card comparison renderer appends sibling sections outside lesson-notes.
+# Both comparison types must align to the same reader gutter as examples and CTA.
+def check_card_comparison_gutter(browser, width, height, touch):
+    import re
+    page = browser.new_page(viewport={'width':width,'height':height}, has_touch=touch)
+    html = (root / 'index.html').read_text()
+    markup = re.search(r'<dialog id="detail"[\s\S]*?</dialog>',html).group()
+    page.set_content('<!doctype html><html lang="vi"><body>'+markup+'</body></html>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    script = (root / 'context-practice.js').read_text()
+    renderer = script.split(' const oldNotes = renderLesson;',1)[1].split(" if (currentView === 'lesson')",1)[0]
+    page.add_script_tag(content="""
+        let playing=false;
+        const usageGroups=[
+            {id:'usage',words:[{h:'生'}]},
+            {id:'shape',kind:'shape',words:[{h:'生'}]}
+        ];
+        const label=()=> '生 / 土';
+        let renderLesson=()=> {
+            const notes='<div class="lesson-notes visual-lesson compact-lesson"><h3>Câu ví dụ</h3><div class="sentence-example">例句</div></div>';
+            return playing ? '<details class="play-card-notes" open><summary>Chi tiết thẻ</summary>'+notes+'</details>' : notes;
+        };
+        const oldNotes=renderLesson;
+    """+renderer)
+    page.evaluate("document.querySelector('#detail').showModal()")
+    for review in (False,True):
+        page.locator('body').evaluate('(e,v)=>e.classList.toggle("review-theme",v)',review)
+        for play in (False,True):
+            page.evaluate("""v=>{
+                playing=v;
+                document.querySelector('#detailbody').innerHTML=
+                    '<div class="study-summary"><div class="summary-copy">生</div></div>'+renderLesson({h:'生'});
+            }""",play)
+            reference=page.locator('.sentence-example').bounding_box()
+            assert page.locator('#detail .usage-entry').count()==2
+            for entry in page.locator('#detail .usage-entry').all():
+                bounds=entry.bounding_box()
+                assert abs(bounds['x']-reference['x'])<1 and abs(bounds['x']+bounds['width']-reference['x']-reference['width'])<1,(width,review,play,bounds,reference)
+                assert entry.evaluate('e=>getComputedStyle(e).marginInlineStart')==page.locator('#detail .lesson-notes').evaluate('e=>getComputedStyle(e).marginInlineStart')
+    page.close()
+
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing):
+            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter):
                 try:
                     result = test(browser,*size)
                     if result:

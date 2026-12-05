@@ -250,7 +250,7 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #detail .card-context-gallery { width: 100%; margin: 0; padding: 0; }
 #detail .card-context-controls { margin-inline: var(--reader-gutter); }
 #detail .summary-copy, #detail .lesson-notes, #detail .study-collectible,
-#detail .paired-word-picker { margin-inline: var(--reader-gutter); }
+#detail .paired-word-picker, #detail .usage-entry { margin-inline: var(--reader-gutter); }
 #detail .summary-copy { padding-block: 10px 4px; }
 #detail .summary-copy .study-top { margin: 0 0 8px; padding: 0; border: 0; }
 #detail .study-tier { padding: 6px 0; background: transparent; border: 0; }

@@ -617,6 +617,7 @@ function lessonCharacters(ids){
 
 // Approved illustrations are keyed by lesson and meaning for repeated characters.
 const approvedPartScenes = {
+ "1:学:学生": "classroom-learning",
  "1:大:大家": "basket-big",
  "1:家:大家": "family-home",
  "1:老:老师": "respect",

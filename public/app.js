@@ -7,6 +7,21 @@ try {
 }
 
 const $=s=>document.querySelector(s);
+// Focus follows intentional keyboard navigation, not touch/mouse route changes.
+let appKeyboardFocus=false;
+document.addEventListener('keydown',event=>{
+ if(!event.altKey&&!event.ctrlKey&&!event.metaKey)appKeyboardFocus=true;
+},true);
+for(const event of ['pointerdown','touchstart','mousedown']){
+ document.addEventListener(event,()=>{appKeyboardFocus=false},true);
+}
+document.addEventListener('click',event=>{
+ if(event.isTrusted&&event.detail===0)appKeyboardFocus=true;
+},true);
+function focusForKeyboard(target){
+ if(appKeyboardFocus&&target&&target.isConnected!==false)target.focus({preventScroll:true});
+}
+
 const roots=[['木','mù','cây; gỗ','','木 là bộ Mộc; xuất hiện trong 林 (rừng), 森 (rừng rậm).'],['水','shuǐ','nước','','水 là bộ Thủy. Dạng thường gặp bên trái chữ là 氵, như trong 河.'],['火','huǒ','lửa','','火 là bộ Hỏa; có biến thể 灬 trong nhiều chữ.'],['口','kǒu','miệng','','口 là bộ Khẩu, thường liên quan đến miệng hoặc hoạt động nói, ăn, uống.'],['日','rì','mặt trời; ngày','','日 là bộ Nhật. Đừng nhầm với 目 (mắt), có thêm một nét ngang bên trong.'],['山','shān','núi','','山 là bộ Sơn, liên quan đến núi.']].map(([h,p,m,e,n])=>({h,p,m,e,n,pos:'Danh từ',cat:'Danh từ & Địa điểm',color:'Hồng nhạt',bg:'#fae4e7'}));
 const families=[{r:'氵',name:'Thủy',items:[['河','hé','sông',''],['海','hǎi','biển','']],note:'河 và 海 cùng có 氵, dạng của 水. Phần này gợi lĩnh vực nghĩa nước; 可 và 每 là các thành phần còn lại. Cùng bộ không có nghĩa là đọc giống nhau.'},{r:'木',name:'Mộc',items:[['林','lín','rừng',''],['森','sēn','rừng rậm','']],note:'林 gồm hai 木; 森 gồm ba 木. Cả hai tra theo bộ 木, cùng liên quan đến cây và rừng.'},{r:'口',name:'Khẩu',items:[['吃','chī','ăn',''],['喝','hē','uống','']],note:'吃 và 喝 cùng có bộ 口, gợi hoạt động của miệng. Đây là hai chữ khác nhau, không phải hai chữ đồng nghĩa.'}];
 const words=[['水果','shuǐguǒ','trái cây','','水 (nước) + 果 (quả) → 水果 (trái cây).'],['火山','huǒshān','núi lửa','','火 (lửa) + 山 (núi) → 火山 (núi lửa).'],['人口','rénkǒu','dân số','','人 (người) + 口 (miệng; cũng dùng để đếm người trong gia đình) → 人口 (dân số).'],['木马','mùmǎ','ngựa gỗ','','木 (gỗ) + 马 (ngựa) → 木马 (ngựa gỗ).'],['火车站','huǒchēzhàn','ga tàu hỏa','','火车 (tàu hỏa) + 站 (trạm, ga) → 火车站.'],['图书馆','túshūguǎn','thư viện','','图书 (sách) + 馆 (cơ sở, tòa nhà) → 图书馆.']].map(([h,p,m,e,n])=>({h,p,m,e,n,pos:'Danh từ',cat:'Danh từ & Địa điểm',color:'Hồng nhạt',bg:'#fae4e7'}));
@@ -205,6 +220,7 @@ function setAudioLevel(channel, value) {
  }
  if(channel==='speech' && activeSpeech){
   if(activeSpeech.audio)setMediaVolume(activeSpeech.audio,'speech');
+  if(activeSpeech.gain)activeSpeech.gain.gain.value=mixerLevels.speech;
   if(mixerLevels.speech===0)stopSpeech();
  }
 }
@@ -299,6 +315,12 @@ function stopSpeech() {
    request.audio.onerror = null;
    request.audio.pause();
   }
+  if (request.source) {
+   request.source.onended = null;
+   try {request.source.stop()} catch {}
+   request.source.disconnect();
+  }
+  request.gain?.disconnect();
   if (request.button) request.button.textContent = request.label;
  }
  try {
@@ -336,45 +358,89 @@ const preparedRecordings = new Map();
 function recordingURL(key) {
  return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-volume-1';
 }
-function prepareRecording(card) {
- if (!card || typeof Audio === 'undefined') return;
- const key = recordingKey(card);
- if (!recordedMandarin.has(key) || preparedRecordings.has(key)) return;
- const audio = new Audio();
- audio.preload = 'auto';
- audio.src = recordingURL(key);
- preparedRecordings.set(key,audio);
+function recordingBuffer(key) {
+ if (!audioContext?.decodeAudioData || typeof fetch !== 'function') return null;
+ if (preparedRecordings.has(key)) return preparedRecordings.get(key);
+ const context = audioContext;
+ const loading = fetch(recordingURL(key)).then(response => {
+  if (!response.ok) throw Error('Recording unavailable');
+  return response.arrayBuffer();
+ }).then(bytes => context.decodeAudioData(bytes)).catch(() => {
+  if (preparedRecordings.get(key) === loading) preparedRecordings.delete(key);
+  return null;
+ });
+ preparedRecordings.set(key,loading);
  if (preparedRecordings.size > 24) preparedRecordings.delete(preparedRecordings.keys().next().value);
+ return loading;
+}
+function prepareRecording(card) {
+ if (!card) return;
+ const key = recordingKey(card);
+ if (recordedMandarin.has(key)) recordingBuffer(key);
 }
 function playCardRecordings(keys, button, onEnd) {
  stopSpeech();
  if (button) button.dataset.speechLabel ||= button.textContent;
- const prepared = preparedRecordings.get(keys[0]);
- const audio = prepared || new Audio();
- if (prepared && (keys.length > 1 || audio.error)) preparedRecordings.delete(keys[0]);
- const request = {audio,button,label:button?.dataset.speechLabel};
+ const request = {button,label:button?.dataset.speechLabel};
  activeSpeech = request;
- let index = 0;
+ unlockAudio();
+
  function failed() {
   if (activeSpeech !== request) return;
   stopSpeech();
   if (button) button.textContent = 'Thử nghe lại';
   $('#status').textContent = 'Chưa tải được âm. Chạm để thử lại.';
  }
- function next() {
+
+ function playMedia(key, done) {
+  const audio = new Audio();
+  audio.src = recordingURL(key);
+  request.audio = audio;
+  const mediaFailed = () => {if (request.audio === audio) failed()};
+  audio.onerror = mediaFailed;
+  audio.onended = () => {
+   audio.onerror = audio.onended = null;
+   request.audio = null;
+   done();
+  };
+  if (button) button.textContent = 'Đang đọc…';
+  setMediaVolume(audio,'speech');
+  try {audio.play()?.catch(mediaFailed)} catch {mediaFailed()}
+ }
+
+ function next(index) {
   if (activeSpeech !== request) return;
   if (index === keys.length) {stopSpeech();onEnd?.();return}
-  const key = keys[index++];
-  if (index === 1 && prepared && !audio.error) {
-   if (audio.currentTime) audio.currentTime = 0;
-  } else audio.src = recordingURL(key);
-  if (button) button.textContent = 'Đang đọc…';
-  unlockAudio();setMediaVolume(audio,'speech');
-  try {audio.play()?.catch(failed)} catch {failed()}
+  const key = keys[index];
+  const done = () => next(index + 1);
+  const loading = recordingBuffer(key);
+  if (!loading) {playMedia(key, done);return}
+  if (button) button.textContent = 'Đang tải…';
+  loading.then(buffer => {
+   if (activeSpeech !== request) return;
+   if (!buffer || audioContext.state !== 'running') {playMedia(key, done);return}
+   // Start one decoded source at offset zero. Opening the card may prefetch
+   // the same recording, but it never reloads or rewinds the playing source.
+   const source = audioContext.createBufferSource();
+   if (!request.gain) {
+    request.gain = audioContext.createGain();
+    request.gain.gain.value = mixerLevels.speech;
+    request.gain.connect(audioContext.destination);
+   }
+   source.buffer = buffer;
+   source.connect(request.gain);
+   request.source = source;
+   source.onended = () => {
+    source.disconnect();
+    request.source = null;
+    done();
+   };
+   if (button) button.textContent = 'Đang đọc…';
+   source.start();
+  }).catch(failed);
  }
- audio.onerror = failed;
- audio.onended = next;
- next();
+
+ next(0);
 }
 function speakCards(cards, button = null) {
  if(mixerLevels.speech===0)return;
@@ -575,7 +641,7 @@ function showQuickPopup() {
  $('.last-match').classList.add('popup-visible');
  quickPopupTimer = setTimeout(dismissQuickPopup, 5000);
 }
-function updateQuick(d,pair,notify=true){$('.last-match').hidden=false;d=currentCardContext(d);if(pair)pair=pair.map(currentCardContext);if(notify)showQuickPopup();$('#quickcard').innerHTML=`<div class="quick-content" style="background:${d.bg}"><button id="quickdetail" class="quick-card-open" aria-label="Xem cấu tạo ${(pair||[d]).map(x=>x.h).join(' · ')}"><span class="quick-points">${matchRewardLabel(pair||[d])}</span><div class="quick-art ${pair?'pair':''}">${(pair||[d]).map(x=>art(x)).join('')}</div><strong class="quick-hanzi">${(pair||[d]).map(x=>x.h).join(' · ')}</strong><span class="quick-pinyin">${(pair||[d]).map(x=>x.p).join(' · ')}</span><p>${(pair||[d]).map(x=>x.m).join(' · ')}</p><span class="quick-open-label">Xem cấu tạo →</span></button><div class="quick-actions"><button id="quicklisten">Nghe</button></div></div>`;$('#quicklisten').onclick=e=>speakCards(pair||[d],e.currentTarget);$('#quickdetail').onclick=()=>showDetail(d,pair)}
+function updateQuick(d,pair,notify=true){$('.last-match').hidden=false;d=currentCardContext(d);if(pair)pair=pair.map(currentCardContext);if(notify)showQuickPopup();$('#quickcard').innerHTML=`<div class="quick-content" style="background:${d.bg}"><button id="quickdetail" class="quick-card-open" aria-label="Xem cấu tạo ${(pair||[d]).map(x=>x.h).join(' · ')}"><span class="quick-points">${matchRewardLabel(pair||[d])}</span><div class="quick-art ${pair?'pair':''}">${(pair||[d]).map(x=>art(x)).join('')}</div><strong class="quick-hanzi">${(pair||[d]).map(x=>x.h).join(' · ')}</strong><span class="quick-pinyin">${(pair||[d]).map(x=>x.p).join(' · ')}</span><p>${(pair||[d]).map(x=>x.m).join(' · ')}</p><span class="quick-open-label">Xem cấu tạo →</span></button>${mode===3?compoundNotesHTML(d.h):''}<div class="quick-actions"><button id="quicklisten">Nghe</button></div></div>`;$('#quicklisten').onclick=e=>speakCards(pair||[d],e.currentTarget);$('#quickdetail').onclick=()=>showDetail(d,pair)}
 function showDetail(d,pair=null){d=canonical(cardId(d))||d;$('#detail').style.setProperty('--detail-tint',d.bg||'#efe6d2');$('#detailbody').innerHTML=studyHeader(d,pair)+renderLesson(d,pair);$('#listen').onclick=e=>speakCards(pair||[d],e.currentTarget);bindExampleAudio($('#detail'));bindComponentSounds();$('#detail').showModal();$('#detailbody').scrollTop=0;$('#detail').scrollTop=0}
 function finish(){if(practice)practiceDone[stage]=true;else if(stage>=0)progress.completed[stage]=true;persist();renderPath();$('#complete-title').textContent=stage>=0?stages[stage].name:'Lượt ôn tập';$('#roundcards').innerHTML=roundHits.map(d=>`<button data-roundcard="${d.h}">${d.h}<small>${d.p}</small></button>`).join('');document.querySelectorAll('[data-roundcard]').forEach(b=>b.onclick=()=>showDetail(roundHits.find(d=>d.h===b.dataset.roundcard)||canonical(b.dataset.roundcard)));$('#nextstage').textContent=stage>=0&&stage<stages.length-1?'Vòng tiếp theo →':practice?'Kết thúc luyện tập':'Ôn thẻ cần luyện';$('#board').hidden=true;$('#prompt').hidden=true;$('#round-actions').hidden=false;$('#status').textContent='Đã hoàn thành lượt.'}
 function updateGarden(){const cards=groupedCollectionCards(acquired()),n=cards.length;$('#saved').textContent=n;$('#garden-count').textContent=n+' / '+groupedCollectionCards(allData).length;$('#garden-caption').textContent=n?'Thêm một thẻ sau mỗi chữ mới ghép đúng.':'Ghép đúng để nhận thẻ đầu tiên.';$('#garden').style.setProperty('--growth',Math.min(n,18));$('#cardpile').innerHTML=n?cards.map((d,i)=>{const col=i%6,row=Math.floor(i/6);return `<span class="pile-card" style="--x:${16+col*34+(row%2)*8}px;--y:${30+row*29}px;--r:${((i*17)%29)-14}deg;--z:${i};--card-color:${d.bg||'#fae4e7'}">${art(d)}<b>${d.h}</b></span>`}).join(''):'<span class="pile-empty">字</span>';['new','learning','known'].forEach(k=>$('#'+k+'-count').textContent=cards.filter(d=>mastery(d)===k).length)}
@@ -591,8 +657,8 @@ function cardType(d){if(d.kind)return d.kind;return roots.some(x=>x.h===d.h)?'ra
 function cardCategory(d){if(d.category)return d.category;if(d.wordComponent&&!d.pos)return '';const p=d.pos||'';if(/đại từ|tên người/i.test(p))return 'people';if(/động từ/i.test(p))return 'verb';if(/số từ/i.test(p))return 'number';if(/lượng từ/i.test(p))return 'measure';if(/tính từ|trạng thái/i.test(p))return 'adjective';if(/thời gian/i.test(p))return 'time';if(/danh từ/i.test(p))return 'noun';return 'grammar'}
 function normalizeSearch(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim()}
 function collectionMatches(d,omit=''){if(collectionLesson!=='all'&&String(d.firstLesson||d.lesson)!==collectionLesson)return false;const q=normalizeSearch(collectionQuery);return (!q||normalizeSearch([d.h,d.p,d.m,hanziOrigins[d.h]?.[0],wordLessons[d.h]?.traditional].filter(Boolean).join(' ')).includes(q))&&(omit==='status'||bookFilter==='all'||String(d.tier||0)===bookFilter)&&(omit==='category'||collectionCategory==='all'||cardCategory(d)===collectionCategory)&&(collectionType==='all'||cardType(d)===collectionType)&&(collectionRadical==='all'||cardRadical(d)===collectionRadical)}
-function openCollection(filter='all'){bookFilter=filter;collectionScroll=window.scrollY;renderCollection();$('#book').hidden=false;document.body.classList.add('collection-open');window.scrollTo(0,0);$('#closebook').focus()}
-function closeCollection(){if($('#book').hidden)return;$('#book').hidden=true;document.body.classList.remove('collection-open');window.scrollTo(0,collectionScroll);$('#notebook').focus()}
+function openCollection(filter='all'){bookFilter=filter;collectionScroll=window.scrollY;renderCollection();$('#book').hidden=false;document.body.classList.add('collection-open');window.scrollTo(0,0);focusForKeyboard($('#closebook'))}
+function closeCollection(){if($('#book').hidden)return;$('#book').hidden=true;document.body.classList.remove('collection-open');window.scrollTo(0,collectionScroll);focusForKeyboard($('#notebook'))}
 function renderCollection(){
  $('#collectionfilters').innerHTML=`<div class="archive-search"><label for="cardsearch">Tìm trong hộp thẻ</label><input id="cardsearch" type="search" placeholder="Chữ Hán, pinyin hoặc nghĩa…" autocomplete="off"></div><details class="archive-advanced" ${window.innerWidth>600?'open':''}><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-6 7v7l-6 3V11z"/></svg>Bộ lọc</summary><div class="archive-selects"><div class="archive-picker-field"><span id="category-label">Loại từ · màu thẻ</span><details id="category-picker"><summary aria-labelledby="category-label category-value"><span id="category-value"></span></summary><div class="archive-picker-dropdown archive-category-dropdown" role="group" aria-label="Các loại từ">${collectionCategoryOptions.map(([id,label,color,hex])=>`<button type="button" data-category="${id}" aria-label="${color?label+' — '+color:label}">${categoryLabel(label,hex)}<span class="category-count"></span></button>`).join('')}</div></details></div><label>Loại thẻ<select id="cardtype"><option value="all">Tất cả loại thẻ</option><option value="radical">Bộ thủ</option><option value="character">Chữ đơn</option><option value="word">Từ ghép</option></select></label><div class="archive-picker-field"><span id="radical-label">Bộ thủ của chữ</span><details id="radical-picker"><summary aria-labelledby="radical-label radical-value"><span id="radical-value"></span></summary><div class="archive-picker-dropdown"><input id="radical-search" type="search" aria-label="Tìm bộ thủ" placeholder="Tìm bộ thủ…" autocomplete="off"><div id="radical-options" role="group" aria-label="Các bộ thủ"></div><p id="radical-empty" role="status" hidden>Không tìm thấy bộ thủ.</p></div></details></div><label>Bài học<select id="cardlesson"><option value="all">Tất cả bài</option>${hskLessons.map(l=>`<option value="${l.id}">Bài ${l.id} · ${l.name}</option>`).join('')}</select></label></div></details><div class="archive-status" role="group" aria-label="Lọc theo cấp thẻ">${[0,1,2,3].map(id=>`<button data-filter="${id}">Cấp ${id+1} <span></span></button>`).join('')}</div>`;
  $('#cardlesson').value=collectionLesson;$('#cardlesson').onchange=e=>{collectionLesson=e.target.value;renderCollectionResults()};$('#cardsearch').value=collectionQuery;$('#cardtype').value=collectionType;bindCollectionRadicals();$('#cardsort').value=collectionSort;
@@ -605,7 +671,7 @@ function renderCollection(){
   collectionCategory=button.dataset.category;
   categoryPicker.open=false;
   renderCollectionResults();
-  categorySummary.focus();
+  focusForKeyboard(categorySummary);
  });
  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{bookFilter=bookFilter===b.dataset.filter?'all':b.dataset.filter;renderCollectionResults()});$('#clearfilters').onclick=clearCollectionFilters;renderCollectionResults();
 }
@@ -630,7 +696,7 @@ function bindCollectionRadicals(){
    collectionRadical=value;
    $('#radical-value').textContent=label;
    picker.open=false;
-   summary.focus();
+   focusForKeyboard(summary);
    renderCollectionResults();
   };
   options.append(option);
@@ -659,7 +725,7 @@ function bindCollectionPicker(picker){
   if(event.key==='Escape'&&picker.open){
    event.preventDefault();
    picker.open=false;
-   picker.querySelector('summary').focus();
+   focusForKeyboard(picker.querySelector('summary'));
   }
  };
 }
@@ -689,7 +755,7 @@ collectionMore.onclick = () => {
  const previousCount = collectionGrid.childElementCount;
  collectionRows += collectionPageRows;
  renderCollectionResults(true);
- collectionGrid.children[previousCount]?.focus({preventScroll:true});
+ focusForKeyboard(collectionGrid.children[previousCount]);
 };
 new ResizeObserver(() => {
  if (collectionGrid.clientWidth && renderedColumns !== collectionColumns()) renderCollectionResults(true);
@@ -753,7 +819,7 @@ function showRoundResults(){
  playCompletionCue();
  $('#playpage').hidden=true;
  window.scrollTo(0,0);
- $('#nextstage').focus({preventScroll:true});
+ focusForKeyboard($('#nextstage'));
 }
 function hideRoundResults(){
  const panel=$('#complete');

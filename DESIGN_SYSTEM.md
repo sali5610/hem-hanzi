@@ -44,3 +44,8 @@ Hàng nhóm hoạt động: tên nhóm và trạng thái/số mục nằm cùng 
 Bàn đang chơi: 4px giữa nhãn bài và title, 16px từ header đến HUD, padding HUD 8px dọc/12px ngang, 8px từ HUD đến thanh tiến độ, 16px trước tab/hướng dẫn, 12px sau hướng dẫn, 16px sau đề bài. Cụm đề ráp chữ dùng gap 4px (8px sau nhãn lượt), không padding lồng; ẩn difficulty khi rỗng. Giữ spacing riêng màn hoàn thành và không đổi nội dung hoặc gameplay.
 
 Mỗi tile chỉ nhận tương tác trong vùng nút của mình; mặt chữ, tranh và trang trí không bắt pointer độc lập hoặc tràn sang tile khác. Hover chỉ trên chuột; test chạm thật trên mobile.
+
+## Focus điều hướng và dialog
+Không tự đưa focus vào heading, nút, bộ lọc hoặc gallery sau thao tác chạm/chuột, kể cả khi đổi route, khôi phục bàn hoặc mở kết quả. Dùng focusForKeyboard cho điều hướng và khôi phục focus chủ động bằng bàn phím; giữ focus-visible cho điều khiển và focus nhập liệu. Dialog native đặt focus ban đầu vào nội dung tĩnh hoặc chính dialog, không vào nút hành động. Anchor tĩnh không vẽ outline; không tắt focus toàn app, không đổi trạng thái selected/đúng/sai.
+
+Khung so sánh trong chi tiết thẻ (`.usage-entry`, cả phân biệt cách dùng và mặt chữ) dùng chung `--reader-gutter` với nội dung thẻ và Câu ví dụ, kể cả khi mở chi tiết từ bàn chơi. Giữ nguyên padding trong khung, hình tràn viền, bố cục và nút.

@@ -123,3 +123,17 @@ Base df3576c8ccffe0902e92f9d811dd9d065325ff74. Build PASS. All Chromium checks a
 - Rút gọn nhãn chip Bắt mạch thành “Theo tình huống”. Kiểm tra bộ lọc và tải lại tài nguyên.
 
 - Giữ lượt phát âm tự động khi bấm Nghe trên thẻ vừa ghép đúng hoặc cùng âm được gọi lại. Kiểm tra ghép chữ, ghép từ, phát lại sau khi kết thúc và phát âm thủ công.
+
+## Batch global focus policy
+Base 083517e1cd5d61e2eaa804ae2a7fec378a47a736. Rà các lệnh focus trong app/navigation/context-practice/card-gallery và các dialog native. Dùng helper theo modality, mặc định không chuyển focus sau chạm/chuột; static anchors cho detail/settings/usage/group menu; giữ focus-visible điều khiển, không đổi gameplay/SRS/dữ liệu/hosting. Bổ sung static prebuild và browser regression 3 viewport/2 engine. Chưa xác minh CI hoặc QA iPhone/PWA. Chỉ development.
+
+### Thẻ từ ghép và minh họa 学
+Đã thêm lời giải và mẹo nhớ theo từ ở chi tiết thẻ và kết quả Game 3, thay cảnh học làm gốm trong 学 của 学生 Bài 1 bằng cảnh học trên lớp. Kiểm tra dữ liệu bằng `node tests/compound-notes.cjs`.
+
+## Batch card comparison gutter
+Base bede3881f504acc2ecfd79e88f3cd3e34e94a741. Renderer Bắt mạch nối .usage-entry ngoài .lesson-notes nên không nhận gutter của reader. Bổ sung selector vào rule chung town-theme, bump cache CSS, giữ padding và nội dung. Browser regression dùng renderer thật với fixture ghi chú mở trực tiếp/trong bàn chơi, 2 theme, 2 loại so sánh, 3 viewport/2 engine. Chưa xác minh CI/QA iPhone thực tế. Chỉ development.
+
+- Kiểm tra lỗi cắt tiếng ngay lần ghép đúng đầu tiên. Đường Web Audio giải mã toàn bộ bản ghi rồi phát một lần, dùng chung prefetch giữa bàn và thẻ. Giữ fallback HTML audio nếu Web Audio không khả dụng. QA trên iPhone/PWA thực tế còn chờ.
+
+## Batch due radical scheduling
+Base a7e3ac9fc8a09a65c0c08eb88a14b68fd4d68117 (giữ commit focus song song). Chỉ đổi makeSession cho dueBatch: giữ target bộ thủ canonical và tiền đề chưa thu thập; bỏ tiền đề đã học ngoài reviewIds, không đổi task ráp hoặc SRS. Bảo toàn lượt ôn đã tạo và các mode khác. Regression round-results kiểm tra loại bộ thủ chưa đến hạn/đến hạn batch khác, target đúng, tiền đề mới, dependency unlock và restore. Chưa xác minh CI/QA thiết bị thật. Chỉ development.

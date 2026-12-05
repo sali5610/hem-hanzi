@@ -351,3 +351,61 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
  assert.equal(run("$('#reviewdrawerpage').hidden"),false);
  assert.match(run("$('#reviewdrawerpage').innerHTML"),/id="mixdrawer"/);
 }
+
+{
+ // A shared radical is collected once even when encountered in several lessons.
+ // Due words still have their complete assembly tasks, without standalone
+ // reviews of collected prerequisites that are not targets of this batch.
+ let app=makeApp();
+ let {run}=app;
+ run(`{
+  const targets=[cardFor('你好'),cardFor('好')];
+  const radicals=characterPath(targets.flatMap(d=>[...d.h].map(h=>cardFor(h)))).pieces;
+  if(radicals.length<2)throw Error('Fixture needs distinct prerequisites');
+  const now=Date.now();
+  for(const d of [...radicals,...targets]){
+   book[cardId(d)]={...d,seen:2,tier:1,memoryVersion:1,upgradeTimes:[],
+    lastQualifiedAt:now,nextReviewAt:d.radical?now+86400000:now-1000};
+  }
+  const due={type:'review',dueBatch:true,ids:[],reviewIds:targets.map(cardId),origin:'#review/due'};
+  const fresh=makeSession({...due});
+  if(fresh.activities.some(a=>a.key==='radicals'))throw Error('Collected future radicals repeated');
+  if(!fresh.activities.find(a=>a.key==='assembly')?.pool.some(d=>d.h==='好'&&d.parts.length>=2))
+   throw Error('Assembly lost its pieces');
+  // All boards remain reachable even without Game 1.
+  const positions=packedPositions(fresh);
+  for(let p=packedNextPosition(fresh);p;p=packedNextPosition(fresh)){
+   if(!groupAvailable(fresh,fresh.activities[p.index].key,p.page))throw Error('Locked board');
+   fresh.boards[p.index+':'+p.page]={complete:true};
+  }
+  if(Object.keys(fresh.boards).length!==positions.length)throw Error('Due session deadlock');
+  // A radical actually due in this batch appears exactly once, even if
+  // several characters need it. Another overdue radical is left for its own batch.
+  const selected=radicals[0],other=radicals[1];
+  book[cardId(selected)].nextReviewAt=now-1000;
+  book[cardId(other)].nextReviewAt=now-1000;
+  const mixed=makeSession({...due,reviewIds:[...due.reviewIds,cardId(selected)]});
+  const pool=mixed.activities.find(a=>a.key==='radicals').pool;
+  if(pool.length!==1||cardId(pool[0])!==cardId(selected))throw Error('Wrong radical targets');
+  const first=packedNextPosition(mixed);
+  if(mixed.activities[first.index].key!=='radicals')throw Error('Due radical prerequisite bypassed');
+  const regular=makeSession({type:'review',ids:[1],reviewIds:due.reviewIds,origin:'#review'});
+  if(!regular.activities.find(a=>a.key==='radicals')?.pool.some(d=>cardId(d)===cardId(other)))
+   throw Error('Manual review changed');
+  // A newly added unlearned prerequisite must still be introduced.
+  delete book[cardId(other)];
+  const newlyAdded=makeSession({...due});
+  if(!newlyAdded.activities.find(a=>a.key==='radicals')?.pool.some(d=>cardId(d)===cardId(other)))
+   throw Error('Unlearned prerequisite skipped');
+  // Preserve the existing plan and checkpoints rather than reshuffling a saved turn.
+  const saved=regular;
+  saved.context.dueBatch=true;saved.context.started=true;saved.id='due-existing-fixture';
+  saved.boards['0:0']={complete:true};
+  navigationData.sessions[saved.id]=saved;persist();navPersist();
+ }`);
+ const before=run("JSON.stringify(getSession('due-existing-fixture').activities)");
+ app=makeApp(app.storage);
+ assert.equal(app.run("JSON.stringify(getSession('due-existing-fixture').activities)"),before);
+ assert.equal(app.run("getSession('due-existing-fixture').boards['0:0'].complete"),true);
+ console.log('Due radical scheduling: collected future/other-batch prerequisites skipped, due and new radicals retained, assembly reachable, existing checkpoints unchanged.');
+}

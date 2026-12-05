@@ -71,5 +71,5 @@ for (const [h,p,key] of [['靥','yè','ye4'],['靦','tiǎn','tian3']]) {
  assert.equal(run('played.at(-1)'),'assets/mandarin/'+key+'.mp3');
 }
 
-run("stopSpeech();prepareRecording({h:'觉',p:'jiào'});const warmed=preparedRecordings.get('jiao4');speakCards([{h:'觉',p:'jiào'}])");
-assert.equal(run("activeSpeech.audio === warmed && warmed.preload === 'auto'"),true);
+run("stopSpeech();prepareRecording({h:'觉',p:'jiào'});speakCards([{h:'觉',p:'jiào'}]);const firstPlayer=activeSpeech.audio;stopSpeech();speakCards([{h:'觉',p:'jiào'}])");
+assert.equal(run("activeSpeech.audio !== firstPlayer && activeSpeech.audio.src === firstPlayer.src"),true);

@@ -486,7 +486,17 @@ function makeSession(ctx,only='all'){
   else if(def.key==='words')pool=wordsWithPrerequisites(cards.filter(d=>d.h.length>1));
   else if(def.key==='characters')pool=singles;
   else if(def.key==='assembly')pool=path.tasks;
-  else pool=uniqueCards([...cards.filter(d=>d.radical).map(d=>lessonRadicalCards.get(radicalByForm.get(d.h))).filter(Boolean),...path.pieces]);
+  else {
+   const targets=cards.filter(d=>d.radical).map(d=>lessonRadicalCards.get(radicalByForm.get(d.h)||d.h)).filter(Boolean);
+   // SRS schedules radical identities independently of the words they build.
+   // Keep genuinely unlearned prerequisites (including new curriculum additions),
+   // but never pull an already collected radical into a different due batch.
+   const prerequisites=ctx.dueBatch?path.pieces.filter(d=>{
+    const saved=book[cardId(d)];
+    return !(saved?.seen>0||saved?.cleanRounds>0);
+   }):path.pieces;
+   pool=uniqueCards([...targets,...prerequisites]);
+  }
   if(def.key==='words')pool=pool.filter(d=>d.h.length>=2).sort((a,b)=>a.h.length-b.h.length);
   return {...def,pool};
  }).filter(a=>a.pool.length);
@@ -1141,7 +1151,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
   hideRoundResults();settleTransition();savePlayState();
   playSession.index=next.index;playSession.page=next.page;
   navPersist();loadPlay(playSession.id);
-  window.scrollTo(0,0);$('#title').focus({preventScroll:true});
+  window.scrollTo(0,0);focusForKeyboard($('#title'));
  };
  const summary=$('#due-summary');
  summary.hidden=!playSession.context.dueBatch;
@@ -1216,7 +1226,7 @@ function renderRoute(){
  else if(currentView==='usage'){$('#usagepage').hidden=false;if(typeof renderUsagePage==='function')renderUsagePage(hash);}
  else if(currentView==='lesson'){$('#lessonpage').hidden=false;renderLessonPage(Number(path.split('/')[1]));}
  else{$('#learnpage').hidden=false;renderLearn();}
- window.scrollTo(0,0);const heading=document.querySelector(currentView==='play'?'#title':currentView==='collection'?'#book h1':currentView==='review'&&reviewDrawerKey(hash)?'#reviewdrawerpage h1':'#'+currentView+'page h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}
+ window.scrollTo(0,0);const heading=document.querySelector(currentView==='play'?'#title':currentView==='collection'?'#book h1':currentView==='review'&&reviewDrawerKey(hash)?'#reviewdrawerpage h1':'#'+currentView+'page h1');if(heading){heading.setAttribute('tabindex','-1');focusForKeyboard(heading)}
 }
 openCollection=function(filter='all'){bookFilter=filter;go('#collection')};closeCollection=function(){go('#learn')};startReview=function(){go('#review')};exitPractice=function(){go('#review')};
 let displayCard=showDetail;
@@ -1296,8 +1306,8 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
  settleTransition();savePlayState();
  const dialog=document.createElement('dialog');
  dialog.className='group-menu';dialog.setAttribute('aria-label','Hoạt động');
- dialog.innerHTML='<button type="button" data-close>Đóng</button>'+playSession.activities.map(a=>
-  groupPicker(playSession,a)).join('');
+ dialog.innerHTML='<div class="group-menu-content" tabindex="-1" autofocus><button type="button" data-close>Đóng</button>'+playSession.activities.map(a=>
+  groupPicker(playSession,a)).join('')+'</div>';
  document.body.append(dialog);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
