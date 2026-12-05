@@ -41,3 +41,6 @@ Base edd242c3783ea6f7587c535d8f0f46b1aaa9d9a4. Run 47548777303: Playwright insta
 Base ffe54d8b91f1c3244276bc8404d5e0ca388f5828. CI base 47549106982: build và 6/6 browser fixture PASS. Gộp nhạc nền và âm trò chơi vào dialog Cài đặt dùng nút bánh răng tại vị trí cũ; bỏ checkbox khỏi bàn chơi, giữ #sound và progress.sound, scoped lane-audio, hành vi phát âm/nhạc và dữ liệu hiện có. Mở/đóng không đổi route; khi đổi route đóng dialog. Thêm test audio-settings.cjs vào prebuild, cập nhật cache versions. Chưa xác minh CI mới và QA thiết bị thật. Chỉ development.
 
 - Gắn bốn tranh đã duyệt cho 昨天, 今天, 明天 và 能 vào đúng ngữ cảnh bài 11, 5, 6 và 8. Bổ sung kiểm tra ảnh cho thẻ đã lưu.
+
+## Batch settings browser regression
+Base 2457c643047a4657efd478300ccebf28fe2c3676. CI 47550158513 PASS: prebuild (audio-settings), build, 6/6 button computed styles. Thêm browser regression dùng markup Cài đặt thật, handler app/feedback thật, media và storage giả lập; kiểm tra mở/đóng, hai switch độc lập, lưu, màu theme học/ôn, kích thước và dialog nằm trong viewport. CI mới chưa xác minh; không sửa runtime, không merge/deploy. QA thiết bị thật vẫn còn.

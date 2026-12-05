@@ -84,12 +84,74 @@ def check(browser, width, height, touch):
         print(f'  {failure}', flush=True)
     return failures
 
+# Exercise the real settings markup and event handlers, with fake media and isolated
+# storage. No live account, audio playback, or progress mutation is involved.
+def check_settings(browser, width, height, touch):
+    import re
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
+    html = (root / 'index.html').read_text()
+    markup = re.search(r'<button id="open-settings"[\s\S]*?</dialog>', html).group()
+    app = (root / 'app.js').read_text()
+    start = app.index("$('#sound').checked=progress.sound!==false;$('#sound').onchange=")
+    end = app.index(";$('#continue').onclick", start)
+    handler = app[start:end] + ';'
+    page.set_content('<!doctype html><html lang="vi"><body><main id="playpage"><button id="board-probe">Bàn chơi</button></main>'+markup+'<div id="appnotice"></div></body></html>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    page.add_script_tag(content="""
+        const $ = s => document.querySelector(s);
+        let progress = {sound:false}, activeSpeech = null;
+        const saved = new Map([['test:lane-audio','off']]);
+        Object.defineProperty(window,'localStorage',{value:{
+          getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)
+        }});
+        const scoped = k => 'test:'+k;
+        let plays=0, pauses=0, saves=0, stops=0;
+        window.Audio = class {constructor(){this.paused=true} play(){plays++;this.paused=false;return Promise.resolve()} pause(){pauses++;this.paused=true}};
+        function persist(){saves++}
+        function stopSpeech(){stops++}
+        function stopGameSounds(){stops++}
+        function gameTone(){}
+        """)
+    page.add_script_tag(content=handler)
+    page.add_script_tag(content=(root / 'feedback.js').read_text())
+    gear = page.locator('#open-settings')
+    dialog = page.locator('#settings-dialog')
+    music = page.get_by_role('switch', name='Nhạc nền')
+    sound = page.get_by_role('switch', name='Âm trò chơi')
+    assert gear.bounding_box()['width'] == 44 and gear.bounding_box()['height'] == 44
+    assert not dialog.is_visible()
+    for review in (False, True):
+        page.locator('body').evaluate('(e,review)=>e.classList.toggle("review-theme",review)',review)
+        gear.click()
+        assert dialog.is_visible() and not music.is_checked() and not sound.is_checked()
+        assert page.evaluate('plays') == (1 if review else 0)
+        bounds = dialog.bounding_box()
+        assert bounds['x'] >= 0 and bounds['y'] >= 0
+        assert bounds['x']+bounds['width'] <= width+1 and bounds['y']+bounds['height'] <= height+1
+        music.check()
+        assert music.is_checked() and not sound.is_checked()
+        assert page.evaluate("saved.get('test:lane-audio')") == 'on'
+        sound.check()
+        assert music.is_checked() and sound.is_checked() and page.evaluate('progress.sound')
+        sound.uncheck()
+        assert music.is_checked() and not sound.is_checked() and not page.evaluate('progress.sound')
+        assert page.evaluate('stops') == (4 if review else 2)
+        music.uncheck()
+        assert page.evaluate("saved.get('test:lane-audio')") == 'off'
+        page.locator('#settings-close').click()
+        assert not dialog.is_visible()
+        assert page.locator('#board-probe').is_visible()
+    page.close()
+    print(f'{browser.browser_type.name} {width}x{height} settings interaction PASS', flush=True)
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
             all_failures.extend(check(browser,*size))
+            check_settings(browser,*size)
         browser.close()
 
 assert not all_failures, f'{len(all_failures)} computed-style failures across browser/viewport matrix'

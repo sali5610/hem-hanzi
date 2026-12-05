@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Bổ sung kiểm thử thao tác Cài đặt âm thanh trên Chromium/WebKit với ba viewport, dùng markup và handler thật; media/storage giả lập.
+
 - Gộp công tắc nhạc nền và âm trò chơi vào Cài đặt chung; bỏ công tắc khỏi bàn chơi, giữ preference và cơ chế phát âm. Thêm regression cài đặt âm thanh.
 
 - Gỡ các quy tắc selected cũ đè Button System (lỗi tái hiện bằng Chromium); tổng hợp sai khác computed styles trên cả matrix kiểm thử.
