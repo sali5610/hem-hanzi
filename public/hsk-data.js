@@ -690,6 +690,8 @@ const approvedPartScenes = {
  "15:兴:大兴机场": "place-name"
 };
 const approvedVocabularyScenes = {
+ "事-7": "approved-matter",
+ "不客气": "approved-welcome",
  "上午-7": "approved-morning",
  "下午-7": "approved-afternoon",
  "个": "approved-general-counter",

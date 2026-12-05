@@ -394,4 +394,4 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 - Tiệm thuốc bắc: mỗi ngăn mở page riêng, nút quay về thống nhất; vào ngăn trước khi bắt đầu game, thoát game về ngăn tương ứng, giữ liên kết ôn trộn cũ.
 
-- Gắn 9 tranh đã duyệt cho 上午, 下午, 个, 真, 在 (bài 11), 再 (bài 13), 对不起, 没关系 và 没事. Hai bản vẽ lại cho 事 và 不客气 đang chờ duyệt hình mới.
+- Gắn 9 tranh đã duyệt cho 上午, 下午, 个, 真, 在 (bài 11), 再 (bài 13), 对不起, 没关系 và 没事. Hai tranh cuối đã duyệt và đã gắn vào 事 (bài 7) và 不客气 (bài 1). Hoàn tất 11/11 ô.

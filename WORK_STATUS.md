@@ -68,4 +68,4 @@ Base 7568fcc3bf87bf52699dde8d82ed3e84835fecc8. CI #38 PASS. Sửa cascade margin
 ## Batch review drawer navigation
 Base e5bb6880dfc49619f91174f919556246ef8611fe. Tách bốn ngăn thành route riêng, dùng page shell và back action thống nhất; vào ngăn trước khi bắt đầu/tiếp tục ôn. Giữ link mix cũ, điều hướng bàn ôn về đúng ngăn (kể cả phiên cũ), giữ logic chọn bài, SRS, pool, tiến độ. Bắt mạch từ bài học giữ back về bài. Bổ sung regression route, history và browser geometry. Chưa xác minh CI/QA thiết bị thật; chỉ development.
 
-- Gắn 9 tranh đã duyệt cho 上午, 下午, 个, 真, 在 (bài 11), 再 (bài 13), 对不起, 没关系 và 没事. Hai bản vẽ lại cho 事 và 不客气 đang chờ duyệt hình mới.
+- Gắn 9 tranh đã duyệt cho 上午, 下午, 个, 真, 在 (bài 11), 再 (bài 13), 对不起, 没关系 và 没事. Hai tranh cuối đã duyệt và đã gắn vào 事 (bài 7) và 不客气 (bài 1). Hoàn tất 11/11 ô.
