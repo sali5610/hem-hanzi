@@ -63,3 +63,8 @@ body:has(#complete[open]):not(:has(#detail[open])){overflow:auto}
 
 /* Touch tiles must respond to the first tap without a synthesized hover state. */
 .tile {touch-action:manipulation}
+
+/* Keep decorative tile faces inside their own hit area, even in narrow grids. */
+#board .tile { overflow:hidden; }
+#board .tile-face { min-width:0;pointer-events:none; }
+#board .tile-back { max-width:100%;min-width:0; }

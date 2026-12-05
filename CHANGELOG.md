@@ -411,3 +411,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Tile: chỉ áp hover khi có chuột, không áp hover giả lên màn cảm ứng; regression dùng tap thật trên WebKit/Chromium mobile.
 
 - Sửa nghĩa 27 lượt chữ thành phần theo ngữ cảnh, giữ từ ví dụ. Kiểm tra 27 thẻ hiện tại và khôi phục thẻ đã lưu PASS. Ba bảng tranh tương ứng đang chờ duyệt.
+
+- Tile: giữ mặt thẻ trong vùng nút, không để trang trí bắt sự kiện của ô bên cạnh; browser regression dùng layout bàn chơi thật và kiểm tra hit area.

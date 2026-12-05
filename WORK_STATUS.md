@@ -94,3 +94,6 @@ Base f66e4b852ab85181750cd38d4a52c17866982a4c. Sửa cascade spacing header/HUD/
 Base ad7f322be180eb660676e3a6b62b080152dcdf7e. CI #50 build PASS; Chromium 390/820/1440 completed all browser checks; WebKit 390 stopped at first-tile face assertion in touch fixture using mouse click. Root cause not yet proven on device. Remove tile hover rules for coarse pointers (including legacy style.css), use real touch tap with mobile viewport and actual arena shell in test; keep one-action face assertion and DOM identity. Desktop remains click. Add diagnostic state on failure. CI new pending; no release.
 
 - Sửa nghĩa 27 lượt chữ thành phần theo ngữ cảnh, giữ từ ví dụ. Kiểm tra 27 thẻ hiện tại và khôi phục thẻ đã lưu PASS. Ba bảng tranh tương ứng đang chờ duyệt.
+
+## CI #52 hit-area follow-up
+Base e58d74705eeac0b3dcaf5b1c0df7d86d685ae0bb. #52 build PASS; Chromium 390/820 tap PASS; Chromium desktop click timeout because neighbor tile-back intercepted pointer in fixture missing screen-play and recognition-board (legacy narrow three-column grid). Correct fixture to actual layout and add real runtime clipping/max-width and pointer-events:none on decorative faces, keep actual click/tap and add center-hit checks including constrained grid. WebKit not reached in #52; latest CI not yet verified. No deploy.

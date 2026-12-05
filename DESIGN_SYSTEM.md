@@ -42,3 +42,5 @@ Lật tile: phản hồi mặt thẻ ngay trong thao tác, tái sử dụng node
 Hàng nhóm hoạt động: tên nhóm và trạng thái/số mục nằm cùng hàng, sát nhau với gap 10px; danh sách chữ Hán ở dòng dưới dùng toàn bộ chiều ngang. Nhóm đã học dùng nền xanh nhạt và chữ xanh đậm; nhóm chưa học giữ nền giấy, nhóm khoá giữ disabled. Áp dụng trang bài học, menu hoạt động và hàng legacy; không đổi điều kiện hoàn thành/mở khóa.
 
 Bàn đang chơi: 4px giữa nhãn bài và title, 16px từ header đến HUD, padding HUD 8px dọc/12px ngang, 8px từ HUD đến thanh tiến độ, 16px trước tab/hướng dẫn, 12px sau hướng dẫn, 16px sau đề bài. Cụm đề ráp chữ dùng gap 4px (8px sau nhãn lượt), không padding lồng; ẩn difficulty khi rỗng. Giữ spacing riêng màn hoàn thành và không đổi nội dung hoặc gameplay.
+
+Mỗi tile chỉ nhận tương tác trong vùng nút của mình; mặt chữ, tranh và trang trí không bắt pointer độc lập hoặc tràn sang tile khác. Hover chỉ trên chuột; test chạm thật trên mobile.

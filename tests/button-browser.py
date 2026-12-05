@@ -235,7 +235,7 @@ def check_assembly_reveal(browser, width, height, touch):
 # Exercise the production board renderer with real DOM, not a replacement mock.
 def check_fast_flip(browser, width, height, touch):
     page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, is_mobile=touch)
-    page.set_content('<!doctype html><html lang="vi"><meta name="viewport" content="width=device-width,initial-scale=1"><body><main id="playpage" class="game-layout"><section class="arena"><div class="table-surface"><div id="board" class="board"></div></div></section></main></body></html>')
+    page.set_content('<!doctype html><html lang="vi"><meta name="viewport" content="width=device-width,initial-scale=1"><body class="screen-play"><main id="playpage" class="game-layout"><section class="arena"><div class="table-surface"><div id="board" class="board recognition-board"></div></div></section><aside class="right-rail"></aside></main></body></html>')
     for name in links.styles:
         page.add_style_tag(content=(root / name).read_text())
     source=(root / 'app.js').read_text()
@@ -251,6 +251,14 @@ def check_fast_flip(browser, width, height, touch):
       function boardArt(t){return '<span>'+t.text+'</span>'}
       function pick(i){selected=selected.includes(i)?[]:[i];render();$('#board [data-i="'+i+'"]').classList.add('just-flipped')}
     """+renderer+"\nrender();window.first=$('#board [data-i=\"0\"]');window.second=$('#board [data-i=\"1\"]');")
+    # Use the live screen-play layout rather than the legacy three-column grid.
+    assert page.locator('#board').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length') == 4
+    def hit_areas():
+        return page.locator('#board').evaluate("""e=>Array.from(e.querySelectorAll('.tile:not(.done)')).every(tile=>{
+          const r=tile.getBoundingClientRect();
+          return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.tile')===tile;
+        })""")
+    assert hit_areas(), (browser.browser_type.name,width,'initial hit areas')
     tile=page.locator('[data-i="0"]')
     def interact():
         if touch: tile.tap()
@@ -260,6 +268,7 @@ def check_fast_flip(browser, width, height, touch):
     assert page.locator('[data-i="0"] .tile-face').inner_text() == '亻', (browser.browser_type.name,width,touch,page.evaluate('selected'),tile.get_attribute('class'),tile.inner_text())
     assert page.locator('[data-i="1"] .tile-face').inner_text() == '漢'
     assert page.evaluate('preparations') == 2
+    assert hit_areas(), (browser.browser_type.name,width,'revealed hit areas')
     interact()
     assert page.locator('[data-i="0"] .tile-face').inner_text() == '漢'
     page.evaluate("selected=[0];render();tiles[0].done=true;selected=[];render()")
@@ -267,6 +276,11 @@ def check_fast_flip(browser, width, height, touch):
     page.evaluate("tiles=tiles.map(t=>({...t,done:false}));render()")
     assert page.evaluate("first!==$('#board [data-i=\"0\"]')")
     assert page.locator('[data-i="0"]').is_enabled()
+    # Check the formerly overflowing face in a constrained grid, without fake clicks.
+    page.evaluate("document.querySelector('#board').style.width='100px';document.querySelector('#board').style.gridTemplateColumns='repeat(2,minmax(0,1fr))'")
+    assert hit_areas(), (browser.browser_type.name,width,'narrow grid hit areas')
+    interact()
+    assert tile.locator('.tile-face').inner_text() == '亻'
     print(f'{browser.browser_type.name} {width}x{height} first-tap flip PASS',flush=True)
     page.close()
 
