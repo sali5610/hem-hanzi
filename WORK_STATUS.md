@@ -134,3 +134,6 @@ Base 083517e1cd5d61e2eaa804ae2a7fec378a47a736. Rà các lệnh focus trong app/n
 Base bede3881f504acc2ecfd79e88f3cd3e34e94a741. Renderer Bắt mạch nối .usage-entry ngoài .lesson-notes nên không nhận gutter của reader. Bổ sung selector vào rule chung town-theme, bump cache CSS, giữ padding và nội dung. Browser regression dùng renderer thật với fixture ghi chú mở trực tiếp/trong bàn chơi, 2 theme, 2 loại so sánh, 3 viewport/2 engine. Chưa xác minh CI/QA iPhone thực tế. Chỉ development.
 
 - Kiểm tra lỗi cắt tiếng ngay lần ghép đúng đầu tiên. Đường Web Audio giải mã toàn bộ bản ghi rồi phát một lần, dùng chung prefetch giữa bàn và thẻ. Giữ fallback HTML audio nếu Web Audio không khả dụng. QA trên iPhone/PWA thực tế còn chờ.
+
+## Batch due radical scheduling
+Base a7e3ac9fc8a09a65c0c08eb88a14b68fd4d68117 (giữ commit focus song song). Chỉ đổi makeSession cho dueBatch: giữ target bộ thủ canonical và tiền đề chưa thu thập; bỏ tiền đề đã học ngoài reviewIds, không đổi task ráp hoặc SRS. Bảo toàn lượt ôn đã tạo và các mode khác. Regression round-results kiểm tra loại bộ thủ chưa đến hạn/đến hạn batch khác, target đúng, tiền đề mới, dependency unlock và restore. Chưa xác minh CI/QA thiết bị thật. Chỉ development.

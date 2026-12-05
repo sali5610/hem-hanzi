@@ -446,3 +446,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 Đã thêm lời giải và mẹo nhớ theo từ ở chi tiết thẻ và kết quả Game 3, thay cảnh học làm gốm trong 学 của 学生 Bài 1 bằng cảnh học trên lớp. Kiểm tra dữ liệu bằng `node tests/compound-notes.cjs`.
 
 - Căn hai mép khung so sánh trong chi tiết thẻ theo gutter chung của Câu ví dụ; áp dụng cả so nét và so cách dùng trong học, ôn và bộ sưu tập. Không đổi nội dung hoặc padding trong khung. Thêm regression browser cho hai loại so sánh.
+
+- Ôn đến hẹn: tách bộ thủ SRS của batch khỏi thành phần dùng để ráp. Không bắt luyện lại riêng bộ thủ đã thu thập nhưng không thuộc batch; vẫn giới thiệu tiền đề chưa học. Giữ game ráp, lịch SRS và phiên đã lưu; thêm regression phạm vi batch và unlock.

@@ -486,7 +486,17 @@ function makeSession(ctx,only='all'){
   else if(def.key==='words')pool=wordsWithPrerequisites(cards.filter(d=>d.h.length>1));
   else if(def.key==='characters')pool=singles;
   else if(def.key==='assembly')pool=path.tasks;
-  else pool=uniqueCards([...cards.filter(d=>d.radical).map(d=>lessonRadicalCards.get(radicalByForm.get(d.h))).filter(Boolean),...path.pieces]);
+  else {
+   const targets=cards.filter(d=>d.radical).map(d=>lessonRadicalCards.get(radicalByForm.get(d.h)||d.h)).filter(Boolean);
+   // SRS schedules radical identities independently of the words they build.
+   // Keep genuinely unlearned prerequisites (including new curriculum additions),
+   // but never pull an already collected radical into a different due batch.
+   const prerequisites=ctx.dueBatch?path.pieces.filter(d=>{
+    const saved=book[cardId(d)];
+    return !(saved?.seen>0||saved?.cleanRounds>0);
+   }):path.pieces;
+   pool=uniqueCards([...targets,...prerequisites]);
+  }
   if(def.key==='words')pool=pool.filter(d=>d.h.length>=2).sort((a,b)=>a.h.length-b.h.length);
   return {...def,pool};
  }).filter(a=>a.pool.length);
