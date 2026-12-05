@@ -348,3 +348,5 @@ Thiết lập workflow GitHub và tài liệu bàn giao trên development. Bản
 - Bỏ quiz nhận mặt thành phần chữ riêng khỏi tất cả trang bài học; giữ nguyên game và dữ liệu cũ.
 - Bắt mạch dùng từ dùng cùng component disclosure với Nội dung bài; giữ link theo bài, nội dung và lối vào từ Tiệm thuốc bắc/thẻ từ.
 - Bổ sung regression và cache version.
+
+- Bỏ đường phân cách giữa Ráp thành chữ và Nhớ chữ đơn trên mọi trang bài học; cập nhật phiên bản CSS.
