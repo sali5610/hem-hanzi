@@ -6,3 +6,9 @@ Minh họa tràn viền; nhiều ngữ cảnh dùng gallery vuốt và cập nh�
 Bộ sưu tập dùng tiêu đề “Bộ lọc”, dropdown loại từ/màu thẻ, lọc bộ thủ và sắp xếp mới đến cũ hoặc pinyin A–Z/Z–A. Ở màn lật dùng nhãn “Mở thẻ”. Đặt tag chữ đơn/từ ghép giữa khung, tránh viền trang trí. Hình bộ thủ dùng nền giấy ngà.
 
 Dashboard Bộ sưu tập dùng ba KPI hôm nay, biểu đồ thẻ mới/lần nâng cấp 7 ngày theo ngày địa phương, thanh phân bố cấp thẻ thực tế và CTA theo số đến hẹn. Giữ filter, dữ liệu SRS và xác nhận xóa nguyên vẹn. Không tạo XP hay streak giả. Nút “Xoá tiến trình”.
+
+Trang bài học không hiển thị quiz “Nhận mặt thành phần chữ” riêng. Bắt mạch dùng từ dùng cùng thẻ disclosure `lesson-vocabulary` như Nội dung bài: nền, viền, bán kính, padding, tiêu đề và trạng thái thu gọn thống nhất. Giữ nguyên nội dung và đích luyện tập.
+
+Trong Hoạt động trong bài, không đặt đường kẻ giữa các mục thu gọn cùng nhóm (Ráp thành chữ / Nhớ chữ đơn); giữ nguyên spacing.
+
+Trang bài học có ba section ngang cấp: tiến độ bộ thẻ, Hoạt động trong bài (ba nhóm game), Tài liệu học (Nội dung bài, Bắt mạch dùng từ, Mẫu câu nếu có). Dùng khoảng cách giữa section lớn hơn khoảng cách các mục trong section; giữ card disclosure đồng nhất, không kẻ line giữa Ráp thành chữ và Nhớ chữ đơn. CTA bắt đầu và link ôn trộn giữ nguyên.

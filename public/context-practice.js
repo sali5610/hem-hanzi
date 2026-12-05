@@ -161,8 +161,8 @@ const renderUsagePage = (function () {
  const oldLesson = renderLessonPage;
  renderLessonPage = function (lesson) {
   oldLesson.apply(this, arguments);
-  if (eligible(lesson).length) document.querySelector('#lessonpage').insertAdjacentHTML('beforeend',
-   `<section class="usage-entry"><h2>${name}</h2><p>So sánh từ · Luyện tình huống</p><a class="usage-entry-link" href="${path}?lesson=${lesson}">Luyện dùng từ</a></section>`);
+  if (eligible(lesson).length) document.querySelector('#lesson-resources').insertAdjacentHTML('beforeend',
+   `<details class="lesson-vocabulary usage-lesson-entry"><summary>${name}</summary><div class="usage-lesson-body"><p>So sánh từ · Luyện tình huống</p><a class="usage-entry-link" href="${path}?lesson=${lesson}">Luyện dùng từ</a></div></details>`);
  };
  const oldNotes = renderLesson;
  renderLesson = function (card, pair) {

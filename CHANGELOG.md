@@ -343,3 +343,15 @@ Thiết lập workflow GitHub và tài liệu bàn giao trên development. Bản
 - Đổi nhãn nút xoá tiến trình; giữ nguyên xác nhận và chức năng.
 - Dashboard hôm nay: KPI, lịch sử thành quả 7 ngày, phân bố cấp thẻ, CTA theo trạng thái.
 - Thêm regression dữ liệu và trạng thái rỗng; cập nhật cache CSS/JS.
+
+## Lesson panel cleanup
+- Bỏ quiz nhận mặt thành phần chữ riêng khỏi tất cả trang bài học; giữ nguyên game và dữ liệu cũ.
+- Bắt mạch dùng từ dùng cùng component disclosure với Nội dung bài; giữ link theo bài, nội dung và lối vào từ Tiệm thuốc bắc/thẻ từ.
+- Bổ sung regression và cache version.
+
+- Bỏ đường phân cách giữa Ráp thành chữ và Nhớ chữ đơn trên mọi trang bài học; cập nhật phiên bản CSS.
+
+## Lesson section hierarchy
+- Tách tiến độ bộ thẻ, hoạt động game và tài liệu học thành ba vùng; đưa Bắt mạch vào cùng vùng với nội dung bài/mẫu câu.
+- Điều chỉnh heading, khoảng cách section, nền nhẹ nhóm game và disclosure; không đổi luồng học hoặc dữ liệu.
+- Mở rộng regression cho thứ tự ba section và vị trí entry Bắt mạch.
