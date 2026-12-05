@@ -195,6 +195,22 @@ def check_result_spacing(browser, width, height, touch):
     page.close()
     print(f'{browser.browser_type.name} {width}x{height} completed-board spacing PASS', flush=True)
 
+def check_drawer_back(browser, width, height, touch):
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
+    page.set_content('<body class="screen-hub review-theme"><section id="reviewdrawerpage" class="hub-page"><a class="herb-back" href="#review">← Tiệm thuốc bắc</a><div class="usage-content"><h1>Ôn đến hẹn</h1></div></section><section id="usagepage" class="hub-page" hidden><nav class="usage-crumb"><a class="herb-back" href="#review">← Tiệm thuốc bắc</a></nav><div class="usage-content"><h1>Bắt mạch dùng từ</h1></div></section></body>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    def metrics(selector):
+        return page.locator(selector).evaluate('(e)=>{const c=getComputedStyle(e);return [c.height,c.padding,c.borderRadius,c.backgroundColor,c.color,c.borderColor,c.fontSize]}')
+    first = metrics('#reviewdrawerpage .herb-back')
+    page.locator('#reviewdrawerpage').evaluate('(e)=>e.hidden=true')
+    page.locator('#usagepage').evaluate('(e)=>e.hidden=false')
+    assert first == metrics('#usagepage .herb-back')
+    assert page.locator('#usagepage .herb-back').bounding_box()['height'] >= 44
+    page.locator('#usagepage .herb-back').click()
+    assert page.evaluate('location.hash') == '#review'
+    page.close()
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
@@ -203,6 +219,7 @@ with sync_playwright() as pw:
             all_failures.extend(check(browser,*size))
             check_settings(browser,*size)
             check_result_spacing(browser,*size)
+            check_drawer_back(browser,*size)
         browser.close()
 
 assert not all_failures, f'{len(all_failures)} computed-style failures across browser/viewport matrix'

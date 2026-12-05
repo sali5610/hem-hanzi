@@ -58,7 +58,7 @@ const renderUsagePage = (function () {
    const back = lesson ? '#lesson/' + lesson : '#review';
    const navigation = inDialog
     ? `<div class="usage-head"><span>${name}</span><button type="button" data-usage-close aria-label="Đóng luyện dùng từ">✕</button></div>`
-    : `<nav class="usage-crumb" aria-label="Điều hướng luyện dùng từ"><a href="${back}">${lesson ? 'Bài ' + lesson : 'Tiệm thuốc bắc'}</a>${isMenu() ? '' : backToGroups()}</nav>`;
+    : `<nav class="usage-crumb" aria-label="Điều hướng luyện dùng từ">${herbBackLink(back,lesson ? 'Bài ' + lesson : 'Tiệm thuốc bắc')}${isMenu() ? '' : backToGroups()}</nav>`;
    surface.innerHTML = navigation + '<div class="usage-content">' + html + '</div>';
    if (focus) {
     if (inDialog) surface.scrollTop = 0;

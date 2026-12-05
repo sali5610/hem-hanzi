@@ -114,3 +114,19 @@
 #lessonpage .usage-lesson-body { margin-top: 14px; }
 #lessonpage .usage-lesson-body p { margin: 0 0 12px; }
 #lessonpage .usage-lesson-body .usage-entry-link { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; background: var(--sheet); color: var(--ink); border-color: var(--rim); border-radius: 8px; font-size: 14px; }
+
+/* Cabinet destinations share the same page shell and back action. */
+#reviewpage a.herb-drawer { box-sizing:border-box;text-decoration:none;text-align:center; }
+#reviewdrawerpage { width:min(100% - 28px,840px);color:#503825; }
+:is(#reviewdrawerpage,#usagepage) .usage-content {
+ background:#faf0dc url(assets/pho/lane-paper.webp) center/360px;
+ border:3px double #aa8558;border-radius:12px 4px;
+ padding:clamp(16px,4vw,40px);box-shadow:0 6px 16px #4f342322;
+}
+#reviewdrawerpage h1 { margin:0;color:#483023;font:700 clamp(1.55rem,4vw,2.3rem)/1.25 var(--display-face,Georgia,serif); }
+#reviewdrawerpage .review-builder { margin:16px 0 0;padding:0;background:transparent;border:0;box-shadow:none; }
+#reviewdrawerpage .usage-content > .primary { display:block;width:100%;margin:20px 0 0; }
+:is(#reviewdrawerpage,#usagepage) .herb-back { display:inline-flex;align-items:center;justify-content:center;margin:0 0 12px; }
+#usagepage .usage-crumb .herb-back { margin:0; }
+#usagepage .usage-crumb a + a { border:0;padding-inline-start:0; }
+#reviewdrawerpage :is(.review-lessons legend,.review-lessons small,.review-builder p) { color:#604a39; }

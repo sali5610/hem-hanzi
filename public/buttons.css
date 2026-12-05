@@ -28,7 +28,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ) {
   --action-bg: var(--button-paper);
   --action-ink: var(--button-ink);
@@ -60,7 +60,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(button.primary, .archive-dashboard-cta, #app-loading-retry, button[data-continue]) {
   --action-bg: var(--button-accent);
   --action-border: var(--button-accent);
@@ -87,7 +87,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.match-type button, .lesson-tabs button, .archive-status button, .paired-word-picker button, .collection-filters button)[aria-pressed="true"] {
   --action-bg: #62402b;
   --action-border: #62402b;
@@ -112,7 +112,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):not(:where(.usage-valid,.usage-invalid)) {
   background: var(--action-bg);
   color: var(--action-ink);
@@ -131,7 +131,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):hover:not(:disabled):not([aria-disabled="true"]):not(:where(.usage-valid,.usage-invalid)) {
     background-color: var(--action-hover);
   }
@@ -147,7 +147,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):focus-visible {
   outline: 3px solid var(--button-focus);
   outline-offset: 3px;
@@ -164,7 +164,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):disabled:not(:where(.usage-valid,.usage-invalid)) {
   background: var(--button-muted-bg);
   color: var(--button-muted-ink);
@@ -185,7 +185,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):active:not(:disabled):not([aria-disabled="true"]):not(:where(.usage-valid,.usage-invalid)) {
   box-shadow: none;
   transform: translateY(1px);
@@ -220,7 +220,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(button.archive-icon-control, .card-context-controls button, button[data-usage-close], #open-settings) {
   width: var(--button-height);
   min-width: var(--button-height);
@@ -239,7 +239,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.card-context-controls button) { font-size: 24px; }
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
@@ -252,7 +252,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.paired-word-picker button) { font-size: 18px; }
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
@@ -265,7 +265,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.match-type button, .lesson-tabs button, .archive-status button, .mix-shortcuts button) {
   min-width: 0;
   padding: 8px 6px;
@@ -283,7 +283,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.usage-menu button[data-usage-group]) { text-align: left; }
 :root body #hint #hintsleft { color: inherit; background: #c6a77b33; }
 :root body :is(#detail #review-grade, .usage-actions) > button { margin: 0; min-width: 0; }
@@ -301,7 +301,7 @@ body {
   .match-type button, .lesson-tabs button, .paired-word-picker button,
   button[data-usage-menu], button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
-  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta
+  button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ) {
     transition-duration: 0s;
   }

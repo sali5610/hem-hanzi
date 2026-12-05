@@ -2,7 +2,7 @@
 (() => {
   const cues = [
     ['.herb-drawer', 'drawer'],
-    ['.shop-sign,.shop-cat,.shop-front,.street-resume,.back-link,#mainnav a,.activity-row,#startlesson,#nextstage', 'navigate'],
+    ['.shop-sign,.shop-cat,.shop-front,.street-resume,.back-link,.herb-back,#mainnav a,.activity-row,#startlesson,#nextstage', 'navigate'],
     ['.archive-card,[data-roundcard],.quick-card-open', 'paper'],
     ['#hint', 'hint'],
     ['#open-settings,#settings-close,#continue,#grade-yes,#grade-no,#closebook,#restart', 'tap']

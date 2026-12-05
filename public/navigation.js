@@ -390,26 +390,35 @@ function startDueTurn(){
  let session=currentDueTurn();
  if(!session){
   const reviewIds=nextDueCards().map(cardId);
-  if(!reviewIds.length){renderReview();return}
-  session=makeSession({type:'review',dueBatch:true,started:true,ids:[],reviewIds,origin:'#review'});
+  if(!reviewIds.length){go('#review/due');return}
+  session=makeSession({type:'review',dueBatch:true,started:true,ids:[],reviewIds,origin:'#review/due'});
   setPackedStart(session);
   session.id='due-turn-'+Date.now();
   navigationData.sessions[session.id]=session;
  }
+ session.context.origin='#review/due';
  navigationData.lastSession=session.id;
  navPersist();go(sessionLink(session));
 }
 function mixReviewCards(ids){
  return uniqueCards(hskCards.filter(card=>ids.includes(card.lesson)&&!card.support));
 }
-function mixReviewLink(ids){return '#review?mix='+ids.join(',');}
+function mixReviewLink(ids){return '#review/mix?mix='+ids.join(',');}
 function mixReviewId(ids){return 'mix-'+ids.join('-')+'-boards';}
 function mixResumePage(session){
  const plan=session.activities[session.index].plan||Array(activityPages(session.activities[session.index],session));
  return session.boards[session.index+':'+session.page]?.complete&&session.page+1<plan.length
   ? session.page+1 : session.page;
 }
-function renderReview(){
+function herbBackLink(href='#review',label='Tiệm thuốc bắc'){
+ return `<a class="herb-back" href="${href}">← ${label}</a>`;
+}
+function reviewDrawerKey(hash=location.hash){
+ const [path,query]=hash.split('?');
+ if(path==='#review' && new URLSearchParams(query||'').has('mix'))return 'mix';
+ return /^#review\/(due|mistakes|mix)$/.exec(path)?.[1]||'';
+}
+function renderReview(drawerKey=''){
  const recentMix=Object.values(navigationData.sessions).filter(s=>s.context.mixBatch&&!s.finished)
   .sort((a,b)=>b.updated-a.updated)[0];
  const need=reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
@@ -423,9 +432,29 @@ function renderReview(){
  const mistakeCount=resumeMistakes&&Array.isArray(mistakes.context.reviewIds)
   ? new Set(mistakes.context.reviewIds).size : tricky.length;
  const mistakeCaption=`${resumeMistakes?'Tiếp tục lượt ôn · ':''}${mistakeCount} thẻ`;
- const drawer=(id,title,caption,enabled)=>
-  `<button class="herb-drawer" id="${id}" ${enabled?'':'disabled'}><span><b>${title}</b><small>${caption}</small></span></button>`;
- $('#reviewpage').innerHTML=`<header class="herb-sign"><h1>Tiệm thuốc bắc</h1><p>Chuyên trị quên Hán tự</p></header><div class="herb-jars" aria-hidden="true"></div><div class="herb-cabinet">${drawer('startneeded','Ôn đến hẹn',dueCaption,turn||dueCount)}${drawer('startmistakes','Chữ hay nhầm',mistakeCaption,resumeMistakes||tricky.length)}<button id="openmix" class="herb-drawer" aria-controls="mixdrawer" aria-expanded="${!!draft}"><span><b>Tự bốc thuốc</b><small>${recentMix?'Có lượt đang ôn':'Chọn bài'}</small></span></button><a class="herb-drawer usage-drawer" href="#review/usage"><span><b>Bắt mạch dùng từ</b><small>So sánh từ · Luyện tình huống</small></span></a></div><section class="review-builder" id="mixdrawer" ${draft?'':'hidden'}><h2>Tự chọn bài để trộn</h2><p>Mỗi bàn tối đa ${REVIEW_BOARD_LIMIT} thẻ. Có thể nghỉ sau bất kỳ bàn nào.</p><fieldset class="review-lessons"><legend>Bài học</legend>${hskLessons.map(l=>`<label><input type="checkbox" data-review-lesson="${l.id}" ${ids.includes(l.id)?'checked':''} ${studiedLesson(l.id)?'':'disabled'}><span><b>Bài ${l.id} · ${l.name}</b><small>${studiedLesson(l.id)?l.title:'Học xong một lượt để ôn'}</small></span></label>`).join('')}</fieldset><div class="mix-shortcuts"><button id="lastthree">3 bài đã học gần nhất</button><button id="alllessons">Tất cả bài đã học</button></div><p id="mixcount" role="status"></p><button id="startmix" class="primary">Bắt đầu ôn trộn →</button></section>`;
+ const drawer=(key,title,caption)=>
+  `<a class="herb-drawer" href="#review/${key}"><span><b>${title}</b><small>${caption}</small></span></a>`;
+ if(!drawerKey){
+  $('#reviewpage').innerHTML=`<header class="herb-sign"><h1>Tiệm thuốc bắc</h1><p>Chuyên trị quên Hán tự</p></header><div class="herb-jars" aria-hidden="true"></div><div class="herb-cabinet">${drawer('due','Ôn đến hẹn',dueCaption)}${drawer('mistakes','Chữ hay nhầm',mistakeCaption)}${drawer('mix','Tự bốc thuốc',recentMix?'Có lượt đang ôn':'Chọn bài')}${drawer('usage','Bắt mạch dùng từ','So sánh từ · Luyện tình huống')}</div>`;
+  return;
+ }
+ const page=$('#reviewdrawerpage');
+ const title={due:'Ôn đến hẹn',mistakes:'Chữ hay nhầm',mix:'Tự bốc thuốc'}[drawerKey];
+ if(drawerKey==='due'||drawerKey==='mistakes'){
+  const isDue=drawerKey==='due',enabled=isDue?!!(turn||dueCount):!!(resumeMistakes||tricky.length);
+  const caption=isDue?dueCaption:mistakeCaption;
+  const label=isDue?(turn?'Tiếp tục lượt ôn':'Bắt đầu lượt ôn'):(resumeMistakes?'Tiếp tục lượt ôn':'Bắt đầu ôn');
+  const id=isDue?'startneeded':'startmistakes';
+  page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>'+title+'</h1><p>'+caption+'</p><button class="primary" id="'+id+'" '+(enabled?'':'disabled')+'>'+label+'</button></section>';
+  $('#'+id).onclick=()=>{
+   if(!enabled)return;
+   if(isDue)startDueTurn();
+   else if(resumeMistakes){mistakes.context.origin='#review/mistakes';navPersist();go(sessionLink(mistakes));}
+   else startContext({type:'review',drawer:'mistakes',ids:hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id),reviewIds:tricky.map(cardId),origin:'#review/mistakes'});
+  };
+  return;
+ }
+ page.innerHTML=herbBackLink()+'<div class="usage-content"><h1>'+title+'</h1>'+ `<section class="review-builder" id="mixdrawer"><p>Mỗi bàn tối đa ${REVIEW_BOARD_LIMIT} thẻ. Có thể nghỉ sau bất kỳ bàn nào.</p><fieldset class="review-lessons"><legend>Bài học</legend>${hskLessons.map(l=>`<label><input type="checkbox" data-review-lesson="${l.id}" ${ids.includes(l.id)?'checked':''} ${studiedLesson(l.id)?'':'disabled'}><span><b>Bài ${l.id} · ${l.name}</b><small>${studiedLesson(l.id)?l.title:'Học xong một lượt để ôn'}</small></span></label>`).join('')}</fieldset><div class="mix-shortcuts"><button id="lastthree">3 bài đã học gần nhất</button><button id="alllessons">Tất cả bài đã học</button></div><p id="mixcount" role="status"></p><button id="startmix" class="primary">Bắt đầu ôn trộn →</button></section>`+'</div>';
  const selectedMixLessons=()=>[...document.querySelectorAll('[data-review-lesson]:checked')]
   .map(e=>+e.dataset.reviewLesson).filter(studiedLesson);
  const update=()=>{
@@ -439,9 +468,6 @@ function renderReview(){
  };
  document.querySelectorAll('[data-review-lesson]').forEach(e=>e.onchange=update);
  const select=ns=>{document.querySelectorAll('[data-review-lesson]').forEach(e=>e.checked=ns.includes(+e.dataset.reviewLesson));update()};$('#lastthree').onclick=()=>select(hskLessons.filter(l=>studiedLesson(l.id)).slice(-3).map(l=>l.id));$('#alllessons').onclick=()=>select(hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id));
- $('#startneeded').onclick=startDueTurn;
- $('#startmistakes').onclick=()=>resumeMistakes?go(sessionLink(mistakes)):startContext({type:'review',drawer:'mistakes',ids:hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id),reviewIds:tricky.map(cardId),origin:'#review'});
- $('#openmix').onclick=()=>{const panel=$('#mixdrawer');panel.hidden=!panel.hidden;$('#openmix').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)panel.scrollIntoView({block:'start'})};
  $('#startmix').onclick=()=>{const selected=selectedMixLessons();if(selected.length)startContext({type:'mix',ids:selected})};update();
 }
 function makeSession(ctx,only='all'){
@@ -1075,7 +1101,7 @@ function nextSessionAction(session) {
  const {type, lesson, ids, origin}=session.context;
  if(session.context.dueBatch){
   const count=nextDueCards().length;
-  return {dueReview:true,label:count?'Bắt đầu lượt ôn · '+count+' từ':'Về Ôn tập',open:()=>count?startDueTurn():go('#review')};
+  return {dueReview:true,label:count?'Bắt đầu lượt ôn · '+count+' từ':'Về Ôn tập',open:()=>count?startDueTurn():go('#review/due')};
  }
  const lastLesson=type==='challenge'?ids.at(-1):lesson;
  if(type==='lesson' && lessonComplete(lesson) && lesson%3===0){
@@ -1151,8 +1177,8 @@ function closeDialogs(){if($('#settings-dialog').open)$('#settings-dialog').clos
 function go(hash,replace=false){if(currentView==='play')suspendPlay();if(location.hash===hash){renderRoute();return}if(replace){history.replaceState(null,'',hash);renderRoute()}else location.hash=hash;}
 function renderRoute(){
  const hash=location.hash||'#learn';if(hash.startsWith('#card/')){openCardRoute(hash);return}
- if(currentView==='play')suspendPlay();closeDialogs();for(const id of ['learnpage','lessonpage','reviewpage','usagepage','playpage','book','playbar'])$('#'+id).hidden=true;document.body.classList.remove('collection-open','screen-play','screen-hub','practice-mode','review-theme');
- const path=hash.split('?')[0];currentView=path.startsWith('#play/')?'play':path.startsWith('#lesson/')?'lesson':path==='#collection'?'collection':path==='#review'?'review':/^#review\/usage(?:\/[^/]+)?$/.test(path)?'usage':'learn';
+ if(currentView==='play')suspendPlay();closeDialogs();for(const id of ['learnpage','lessonpage','reviewpage','reviewdrawerpage','usagepage','playpage','book','playbar'])$('#'+id).hidden=true;document.body.classList.remove('collection-open','screen-play','screen-hub','practice-mode','review-theme');
+ const path=hash.split('?')[0];currentView=path.startsWith('#play/')?'play':path.startsWith('#lesson/')?'lesson':path==='#collection'?'collection':(path==='#review'||reviewDrawerKey(hash))?'review':/^#review\/usage(?:\/[^/]+)?$/.test(path)?'usage':'learn';
  document.body.classList.toggle('review-theme',['review','usage'].includes(currentView));document.body.classList.add(currentView==='play'?'screen-play':'screen-hub');$('#mainnav').hidden=currentView==='play';document.querySelectorAll('[data-nav]').forEach(a=>a.setAttribute('aria-current',(currentView===a.dataset.nav||(currentView==='lesson'&&a.dataset.nav==='learn')||(currentView==='usage'&&a.dataset.nav==='review'))?'page':'false'));
  if(currentView==='play'){
   const id=decodeURIComponent(path.slice(6));
@@ -1167,8 +1193,10 @@ function renderRoute(){
 
    const first=saved.activities.findIndex(a=>!saved.completed.includes(a.key));
    if(first>=0&&saved.index>first){saved.index=first;saved.page=0}
-   saved.context.origin='#review';
+   saved.context.origin='#review/due';
   }
+  if(saved?.context.drawer==='mistakes')saved.context.origin='#review/mistakes';
+  if(saved?.context.mixBatch)saved.context.origin=mixReviewLink(saved.context.ids);
   if(saved?.context.type==='mix'&&id.endsWith('-all')){
    playSession=null;
    go(mixReviewLink(saved.context.ids),true);
@@ -1178,13 +1206,14 @@ function renderRoute(){
  }
  else if(currentView==='collection'){$('#book').hidden=false;renderCollection();$('#closebook').textContent='← Học';}
  else if(currentView==='review'){
-  $('#reviewpage').hidden=false;
-  renderReview();
+  const drawer=reviewDrawerKey(hash);
+  $(drawer?'#reviewdrawerpage':'#reviewpage').hidden=false;
+  renderReview(drawer);
  }
  else if(currentView==='usage'){$('#usagepage').hidden=false;if(typeof renderUsagePage==='function')renderUsagePage(hash);}
  else if(currentView==='lesson'){$('#lessonpage').hidden=false;renderLessonPage(Number(path.split('/')[1]));}
  else{$('#learnpage').hidden=false;renderLearn();}
- window.scrollTo(0,0);const heading=document.querySelector(currentView==='play'?'#title':currentView==='collection'?'#book h1':'#'+currentView+'page h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}
+ window.scrollTo(0,0);const heading=document.querySelector(currentView==='play'?'#title':currentView==='collection'?'#book h1':currentView==='review'&&reviewDrawerKey(hash)?'#reviewdrawerpage h1':'#'+currentView+'page h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}
 }
 openCollection=function(filter='all'){bookFilter=filter;go('#collection')};closeCollection=function(){go('#learn')};startReview=function(){go('#review')};exitPractice=function(){go('#review')};
 let displayCard=showDetail;

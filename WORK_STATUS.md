@@ -64,3 +64,6 @@ Base 995f8d693ae1903ba919be0f5cc5b24a0e23a6cf. CI #37 của mixer PASS. Bỏ cue
 
 ## Batch completed-board spacing
 Base 7568fcc3bf87bf52699dde8d82ed3e84835fecc8. CI #38 PASS. Sửa cascade margin-block:0 ghi đè khoảng cách trên khung hoàn thành; margin-block-start:16px chỉ khi có tab đang hiện. Áp dụng toàn bộ game/ôn dùng arena chung, không đổi layout bàn đang chơi, nút, nội dung, âm thanh hoặc dữ liệu. Thêm browser regression trên markup arena thật, cả hai theme, bốn tổ hợp tab và 3 viewport/2 engine; CI mới và QA thiết bị thật chưa xác minh. Ảnh báo lỗi có checkbox âm trò chơi và icon loa cũ, HEAD đã dùng Cài đặt chung; không sửa lại phần âm lượng. Chỉ development.
+
+## Batch review drawer navigation
+Base e5bb6880dfc49619f91174f919556246ef8611fe. Tách bốn ngăn thành route riêng, dùng page shell và back action thống nhất; vào ngăn trước khi bắt đầu/tiếp tục ôn. Giữ link mix cũ, điều hướng bàn ôn về đúng ngăn (kể cả phiên cũ), giữ logic chọn bài, SRS, pool, tiến độ. Bắt mạch từ bài học giữ back về bài. Bổ sung regression route, history và browser geometry. Chưa xác minh CI/QA thiết bị thật; chỉ development.

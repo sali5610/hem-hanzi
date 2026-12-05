@@ -201,7 +201,7 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
  needsReview=()=>[cardFor('你好')];
  go('#review');`);
  assert.match(run("$('#reviewpage').innerHTML"),/Bắt đầu lượt ôn · 1 từ/);
- run("$('#startneeded').click()");
+ run("go('#review/due');$('#startneeded').click()");
  assert.equal(run('currentView'),'play');
  assert.deepEqual(Array.from(run('playSession.context.reviewIds')),['你好']);
  assert.equal(run("activeActivity().key==='radicals' && total()>0 && total()<=12"),true);
@@ -245,7 +245,7 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
  }`);
  assert.equal(run('currentView'),'review');
  assert.match(run("$('#reviewpage').innerHTML"),/120 từ đến hạn/);
- run("$('#startneeded').click()");
+ run("go('#review/due');$('#startneeded').click()");
  const ids=Array.from(run("playSession.context.reviewIds"));
  assert.equal(ids.length,12);
  const turn=run("playSession.id");
@@ -298,7 +298,7 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
 
  run("$('#leaveplay').click()");
  const origin=run('location.hash');
- assert.match(origin,/#review\?mix=1,2,3/);
+ assert.match(origin,/#review\/mix\?mix=1,2,3/);
  app=makeApp(app.storage,origin);
  run=app.run;
  enableLessons();
@@ -330,4 +330,24 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
  assert.equal(run("cueLog.join(',')"),'round,finish');
  run("round++;progress.sound=false;prepareCompletionCue('finish');playCompletionCue()");
  assert.equal(run("cueLog.join(',')"),'round,finish');
+}
+
+// Every cabinet drawer has a route; no drawer begins an activity on entry.
+{
+ const {run}=makeApp();
+ run("go('#review')");
+ for(const key of ['due','mistakes','mix','usage'])assert.ok(run("$('#reviewpage').innerHTML").includes('#review/'+key));
+ assert.doesNotMatch(run("$('#reviewpage').innerHTML"),/id="mixdrawer"|id="startneeded"|id="startmistakes"/);
+ for(const key of ['due','mistakes','mix']){
+  run("go('#review/"+key+"')");
+  assert.equal(run("$('#reviewpage').hidden"),true);
+  assert.equal(run("$('#reviewdrawerpage').hidden"),false);
+  assert.match(run("$('#reviewdrawerpage').innerHTML"),/class="herb-back" href="#review"/);
+  assert.equal(run('currentView'),'review');
+  run("history.back()");
+  assert.equal(run("$('#reviewpage').hidden"),false);
+ }
+ run("go('#review?mix=1,2')");
+ assert.equal(run("$('#reviewdrawerpage').hidden"),false);
+ assert.match(run("$('#reviewdrawerpage').innerHTML"),/id="mixdrawer"/);
 }
