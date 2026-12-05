@@ -4,3 +4,5 @@ Dùng chung component bài học và ôn trên iPhone, iPad, desktop. Tab game d
 Minh họa tràn viền; nhiều ngữ cảnh dùng gallery vuốt và cập nhật nghĩa tương ứng cả trong game. Biến thể ngang hàng chữ chính, phồn thể bên trái. Căn hàng Hán tự/pinyin với nghĩa/Hán Việt. Ví dụ xuống hàng phần nghĩa. Giữ tương phản tag; bỏ text lặp, số nét và metadata không phục vụ học. Không tự thêm nhãn, copy hay hình chưa duyệt.
 
 Bộ sưu tập dùng tiêu đề “Bộ lọc”, dropdown loại từ/màu thẻ, lọc bộ thủ và sắp xếp mới đến cũ hoặc pinyin A–Z/Z–A. Ở màn lật dùng nhãn “Mở thẻ”. Đặt tag chữ đơn/từ ghép giữa khung, tránh viền trang trí. Hình bộ thủ dùng nền giấy ngà.
+
+Dashboard Bộ sưu tập dùng ba KPI hôm nay, biểu đồ thẻ mới/lần nâng cấp 7 ngày theo ngày địa phương, thanh phân bố cấp thẻ thực tế và CTA theo số đến hẹn. Giữ filter, dữ liệu SRS và xác nhận xóa nguyên vẹn. Không tạo XP hay streak giả. Nút “Xoá tiến trình”.
