@@ -973,7 +973,39 @@ function wordTiles(card){
  }
  return tiles;
 }
-function newWord(){selected=[];const d=activeWords[wordIndex];tiles=shuffle([...wordTiles(d),'日','月','人'].map(h=>({text:h,d,done:false})));paintWordPrompt();render()}
+// Rank only eligible, already learned alternatives; the comparison catalog is shared with Bắt mạch.
+function confusionRank(candidate,targets,kind){
+ const groups=typeof usageGroups==='undefined'?[]:usageGroups;
+ const base=h=>kind==='assembly'?(radicalByForm.get(h)||h):h;
+ const matches=(w,h)=>w.h===h||(kind==='assembly'&&base(w.h)===base(h));
+ let score=0;
+ for(const group of groups){
+  if(kind==='assembly'&&group.kind!=='shape')continue;
+  if(group.words.some(w=>matches(w,candidate))&&targets.some(h=>group.words.some(w=>matches(w,h)))){
+   score=Math.max(score,group.kind==='shape'?100:80);
+  }
+ }
+ return score;
+}
+function wordDistractors(card,parts=wordTiles(card)){
+ const known=acquired().filter(d=>!d.radical && d.h && !d.legacyAlias);
+ const knownByForm=new Map(known.map(d=>[d.h,d]));
+ const lengths=new Set(parts.map(h=>h.length));
+ const candidates=shuffle([...knownByForm.keys()].filter(h=>!parts.includes(h)&&h!==card.h&&lengths.has(h.length)));
+ const readings=h=>hskCards.filter(d=>d.h===h).map(d=>d.p).filter(Boolean).flatMap(p=>p.split(/\\s*\\/\\s*/)).map(p=>p.toLowerCase().trim());
+ const targets=parts.flatMap(readings);
+ const wordCatalog=new Set(hskCards.filter(d=>d.kind==='word'&&!d.support).map(d=>d.h));
+ const offsets=parts.map((_,i)=>parts.slice(0,i).join('').length);
+ const scores=new Map(candidates.map(h=>{
+  let score=confusionRank(h,parts,'word');
+  if(readings(h).some(p=>targets.includes(p)))score=Math.max(score,85);
+  // A real word formed by replacing one tile is an especially plausible alternative.
+  if(parts.some((p,i)=>p.length===h.length&&wordCatalog.has(card.h.slice(0,offsets[i])+h+card.h.slice(offsets[i]+p.length))))score=Math.max(score,110);
+  return [h,score];
+ }));
+ return candidates.sort((a,b)=>scores.get(b)-scores.get(a)).slice(0,3);
+}
+function newWord(){selected=[];const d=activeWords[wordIndex],parts=wordTiles(d);tiles=shuffle([...parts,...wordDistractors(d,parts)].map(h=>({text:h,d,done:false})));paintWordPrompt();render()}
 function wordContext(d){
  const contexts={'听见':'外面太吵，我没＿你的话。','汉语':'她会说＿。','汉字':'这个＿怎么写？','中学':'小学毕业以后，我上＿。','小学':'弟弟六岁了，今年上＿一年级。','男朋友':'她说：“他是我的＿。”','女朋友':'他说：“她是我的＿。”'};
  return contexts[d.h] || '';
@@ -1204,11 +1236,23 @@ const similarAssemblyForms=['日目曰','土士','木本禾','口囗','人大入
 function assemblyDistractors(task){
  const family=h=>radicalByForm.get(h)||h;
  const excluded=new Set([task.h,...task.parts].map(family));
- const candidates=shuffle([...new Set(acquired().filter(card=>card.radical).map(card=>card.h))])
-  .filter(h=>!excluded.has(family(h))&&radicalInfo[family(h)]?.[1]>1);
- const near=candidates.filter(h=>similarAssemblyForms.some(group=>group.includes(h)&&task.parts.some(part=>group.includes(part))));
+ const learned=acquired();
+ const knownRadicals=new Set(learned.filter(card=>card.radical).map(card=>family(card.h)));
+ const knownChars=new Set(learned.filter(card=>!card.radical && [...card.h].length===1).map(card=>card.h));
+ const groups=typeof usageGroups==='undefined'?[]:usageGroups.filter(g=>g.kind==='shape');
+ const eligible=h=>!excluded.has(family(h))&&radicalInfo[family(h)]?.[1]!==1&&
+  (knownRadicals.has(family(h))||knownChars.has(h));
+ // Include the actual variant from a shape group when its base radical is already learned.
+ const nearForms=groups.filter(g=>g.words.some(w=>task.parts.some(part=>w.h===part||family(w.h)===family(part))))
+  .flatMap(g=>g.words.map(w=>w.h));
+ const candidates=shuffle([...new Set([...knownRadicals,...knownChars,...nearForms])]).filter(eligible);
+ const scores=new Map(candidates.map(h=>{
+  const direct=groups.some(g=>g.words.some(w=>w.h===h)&&task.parts.some(part=>g.words.some(w=>w.h===part)));
+  const legacy=similarAssemblyForms.some(group=>group.includes(h)&&task.parts.some(part=>group.includes(part)));
+  return [h,confusionRank(h,task.parts,'assembly')+(direct?10:0)+(legacy?1:0)];
+ }));
  const result=[];
- for(const h of [...near,...candidates]){
+ for(const h of candidates.sort((a,b)=>scores.get(b)-scores.get(a))){
   if(excluded.has(family(h)))continue;
   result.push(h);excluded.add(family(h));
   if(result.length===2)break;

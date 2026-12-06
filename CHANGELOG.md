@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Game 2/3 ưu tiên mảnh nhiễu dễ nhầm theo Bắt mạch, đồng âm và cụm ghép gần nhau; chỉ dùng mảnh đã học, giữ số đáp án lặp và bàn đang dở.
+
 - Thêm nhóm So nét chữ 同／问／间／司, phân biệt chấm đầu, vách trái và nét ngang bên trong; sửa regression nhận diện HTML đã escape ở bài luyện tình huống.
 
 - Bổ sung 21 nhóm tình huống theo đồng âm, gần nghĩa và từ ghép cố định, gồm 做／作; liên kết thẻ và bài học, chấp nhận đáp án tương đương theo ngữ cảnh.

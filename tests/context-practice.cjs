@@ -454,3 +454,28 @@ for(const id of auditedUsageIds){
 }
 app.run('unlockedLesson=unlockUsageAuditOriginal');
 console.log('Usage audit: '+auditedUsageIds.length+' new groups, all card links, 15 lesson scopes, correct/incorrect and alternate answers.');
+
+// Shared confusion-driven game distractors: learned cards only, no duplicate answers, exact target multiplicity.
+const smart=makeApp();smart.run(fs.readFileSync('public/context-data.js','utf8'));
+smart.run(`var ownedForDistractors=(h,radical=false)=>{const c=radical?lessonRadicalCards.get(h):hskCards.find(d=>d.h===h);if(!c)throw Error(h);book[cardId(c)]={...c,seen:1};};
+ for(const h of ['土','木','力','刀','女','文','又','口','囗','水','犬','手'])ownedForDistractors(h,true);
+ for(const h of ['作','坐','日','月','人','男','女','同','问','间','友','朋','好'])ownedForDistractors(h);
+`);
+const options=s=>Array.from(smart.run(s));
+assert(options("assemblyDistractors({h:'妈',parts:['女','马']})").some(h=>h==='文'||h==='又'));
+assert(options("assemblyDistractors({h:'加',parts:['力','口']})").includes('刀'));
+assert(options("assemblyDistractors({h:'打',parts:['扌','丁']})").includes('犭'));
+assert(!options("assemblyDistractors({h:'打',parts:['扌','丁']})").some(h=>h==='手'||h==='扌'));
+assert(options("wordDistractors({h:'做饭'},['做','饭'])").includes('作'));
+assert(options("wordDistractors({h:'同学'},['同','学'])").includes('问'));
+assert(options("wordDistractors({h:'女朋友'},['女','朋友'])").includes('男'));
+assert(!options("wordDistractors({h:'妈妈'},['妈','妈'])").includes('妈'));
+assert(options("wordDistractors({h:'做饭'},['做','饭'])").every(h=>smart.run('acquired().some(d=>!d.radical&&d.h==='+JSON.stringify(h)+')')));
+const emptyDistractors=makeApp();emptyDistractors.run(fs.readFileSync('public/context-data.js','utf8'));
+assert.equal(emptyDistractors.run("wordDistractors({h:'你好'},['你','好']).length"),0);
+assert.equal(emptyDistractors.run("assemblyDistractors({h:'好',parts:['女','子']}).length"),0);
+// The actual Game 3 board still contains repeated correct tiles and never extra copies of them.
+smart.run("startContext({type:'mix',ids:[1],origin:'#review'},'words');activeWords=[hskCards.find(d=>d.h==='妈妈')];wordIndex=0;newWord()");
+assert.equal(smart.run("tiles.filter(t=>t.text==='妈').length"),2);
+assert(smart.run("tiles.length<=5&&tiles.every(t=>t.d.h==='妈妈')"));
+console.log('Smart distractors: learned alternatives, shape/usage groups, radical forms, exact repeated word tiles and empty pools.');
