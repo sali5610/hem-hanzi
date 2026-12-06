@@ -992,7 +992,7 @@ function wordDistractors(card,parts=wordTiles(card)){
  const knownByForm=new Map(known.map(d=>[d.h,d]));
  const lengths=new Set(parts.map(h=>h.length));
  const candidates=shuffle([...knownByForm.keys()].filter(h=>!parts.includes(h)&&h!==card.h&&lengths.has(h.length)));
- const readings=h=>hskCards.filter(d=>d.h===h).map(d=>d.p).filter(Boolean).flatMap(p=>p.split(/\\s*\\/\\s*/)).map(p=>p.toLowerCase().trim());
+ const readings=h=>hskCards.filter(d=>d.h===h).map(d=>d.p).filter(Boolean).flatMap(p=>p.split(/\s*\/\s*/)).map(p=>p.toLowerCase().trim());
  const targets=parts.flatMap(readings);
  const wordCatalog=new Set(hskCards.filter(d=>d.kind==='word'&&!d.support).map(d=>d.h));
  const offsets=parts.map((_,i)=>parts.slice(0,i).join('').length);
@@ -1238,7 +1238,8 @@ function assemblyDistractors(task){
  const excluded=new Set([task.h,...task.parts].map(family));
  const learned=acquired();
  const knownRadicals=new Set(learned.filter(card=>card.radical).map(card=>family(card.h)));
- const knownChars=new Set(learned.filter(card=>!card.radical && [...card.h].length===1).map(card=>card.h));
+ const componentGlyphs=new Set(lessonPath(hskLessons.map(l=>l.id)).tasks.flatMap(t=>t.parts));
+ const knownChars=new Set(learned.filter(card=>!card.radical && componentGlyphs.has(card.h)).map(card=>card.h));
  const groups=typeof usageGroups==='undefined'?[]:usageGroups.filter(g=>g.kind==='shape');
  const eligible=h=>!excluded.has(family(h))&&radicalInfo[family(h)]?.[1]!==1&&
   (knownRadicals.has(family(h))||knownChars.has(h));

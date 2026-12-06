@@ -196,3 +196,5 @@ Base a2b4ef5f09a9d0201c50ae145b9fe1e562ef5f1c. Giả định tong/wen là 同/�
 
 ## Smart assembly and word distractors
 Base e8bf00607fd1c463743f9bcd82f6d08166b1b343; CI #91 PASS. Game 2 trước đây dùng 13 nhóm tĩnh, Game 3 luôn thêm 日/月/人. Thay bằng xếp hạng từ dữ liệu Bắt mạch chung, Game 2 giữ bổ trợ nhóm cũ, ưu tiên dạng khớp nét trực tiếp và chỉ bộ/chữ đã thu thập; biến thể từ bộ gốc đã học. Game 3 ưu tiên nhóm mặt chữ/cách dùng, âm trùng và từ tồn tại khi thay một mảnh, giữ đúng loại/độ dài mảnh và số lượng đáp án (kể cả lặp). Tối đa 2/3 nhiễu như cũ, ít hơn nếu không có đủ mảnh đã học. Loader nạp context-data trước app để dùng ngay khi restore. Bàn đã lưu giữ nguyên arrays; không đổi logic hint/chấm/SRS. Regression ở context-practice; CI mới và QA iPhone chưa xác minh. Chỉ development.
+
+- Kiểm tra lại cú pháp tách pinyin, giới hạn ứng viên chữ đơn Game 2 vào glyph thực sự là mảnh ráp trong danh mục. CI HEAD mới chưa xác minh.
