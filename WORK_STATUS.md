@@ -201,3 +201,6 @@ Base e8bf00607fd1c463743f9bcd82f6d08166b1b343; CI #91 PASS. Game 2 trước đâ
 
 ## Completed activity replay alignment
 Base 8a9208a735956c1823319e22c74b5da87ecdab7b; CI #93 PASS. Theo screenshot IMG_3332, người dùng muốn nút Chơi lại thẳng mép ngoài card hoàn thành (thay quy tắc cũ cùng chiều rộng CTA bên trong). Nguyên nhân CSS width trừ 2 lần result-inset và border; chuyển width 100%, bỏ margin ngang/max-width giới hạn tại trạng thái hoàn thành. Giữ grid, padding nội bộ card và spacing dọc, không đổi trạng thái chơi. Bump cache town-theme. Browser regression kiểm tra cả hai mép card/nút, giữ CTA bên trong, các tổ hợp tab/không tab và theme học/ôn trên Chromium/WebKit 3 viewport. CI mới và QA iPhone thật chưa xác minh; chỉ development.
+
+## Bao/Dao shape comparison
+Base a24820e4edf64d7b1376e93210b21be530ebe9a4. Hiểu bao/dao là bộ 勹/刀; chưa có nhóm trực tiếp, 刀/力/九 đã có và giữ nguyên. Bổ sung hai câu nhận mặt, phân biệt vị trí nét phẩy, liên kết thẻ bộ và bài qua renderer chung. Dữ liệu shape mới tự tham gia xếp hạng nhiễu Game 2 khi bộ đã học. Regression nhóm/thẻ/phạm vi bài và nhiễu hai chiều. Tăng cache context/loader, không đổi SRS, bàn đã lưu hoặc production. CI mới và QA thiết bị chưa xác minh.

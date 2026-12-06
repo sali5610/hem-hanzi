@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Thêm So nét chữ 勹／刀, dùng chung trong ưu tiên mảnh nhiễu Game 2.
+
 - Căn hai mép nút Chơi lại với mép ngoài card Hoàn thành hoạt động trên mọi chế độ; giữ padding CTA bên trong card và spacing dọc.
 
 - Game 2/3 ưu tiên mảnh nhiễu dễ nhầm theo Bắt mạch, đồng âm và cụm ghép gần nhau; chỉ dùng mảnh đã học, giữ số đáp án lặp và bàn đang dở.

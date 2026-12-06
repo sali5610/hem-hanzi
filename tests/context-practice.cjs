@@ -178,7 +178,7 @@ app.run('unlockedLesson=originalUnlockForTrio');
 console.log('又/文/女: radical and vocabulary links, all relevant lesson scopes, shape filter and shared quiz.');
 
 // Catalog-wide shape audit: every selected confusion group remains covered and every option resolves to an existing card or explicit radical form.
-const auditedShapeGroups=[["shape-together-question-room","同问间司"],
+const auditedShapeGroups=[["shape-wrap-blade","勹刀"],["shape-together-question-room","同问间司"],
  [
   "shape-blade-strength-nine",
   "刀力九"
@@ -479,3 +479,12 @@ smart.run("startContext({type:'mix',ids:[1],origin:'#review'},'words');activeWor
 assert.equal(smart.run("tiles.filter(t=>t.text==='妈').length"),2);
 assert(smart.run("tiles.length<=5&&tiles.every(t=>t.d.h==='妈妈')"));
 console.log('Smart distractors: learned alternatives, shape/usage groups, radical forms, exact repeated word tiles and empty pools.');
+
+// The new radical comparison feeds the shared Game 2 distractor ranking in both directions.
+const wrapApp=makeApp();wrapApp.run(fs.readFileSync('public/context-data.js','utf8'));
+wrapApp.run("for(const h of ['勹','刀','土','木']){const c=lessonRadicalCards.get(h);book[cardId(c)]={...c,seen:1}}");
+assert(wrapApp.run("assemblyDistractors({h:'包',parts:['勹','己']}).includes('刀')"));
+assert(wrapApp.run("assemblyDistractors({h:'分',parts:['八','刀']}).includes('勹')"));
+assert.equal(wrapApp.run("confusionRank('刀',['勹'],'assembly')"),100);
+assert.equal(wrapApp.run("confusionRank('勹',['刀'],'assembly')"),100);
+console.log('Bao/Dao: radical links, shape quiz and reciprocal assembly distractors.');

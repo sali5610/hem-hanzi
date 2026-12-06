@@ -5700,5 +5700,40 @@ const usageGroups = [
       "why": "Có nét ngang gập móc bao phía trên và bên phải, nhưng không có vách đứng dài bên trái như 同. Bên trong có ngang và 口."
     }
   ]
+},
+{
+  "id": "shape-wrap-blade",
+  "kind": "shape",
+  "title": "Bộ Bao hay bộ Đao?",
+  "words": [
+    {
+      "h": "勹",
+      "p": "bāo",
+      "meaning": "ôm lấy; bao bọc",
+      "use": "Nét phẩy ngắn ở trên trái, sau đó là ngang gập móc bao xuống bên phải. Lòng bên trong để trống, như phần bao của 包."
+    },
+    {
+      "h": "刀",
+      "p": "dāo",
+      "meaning": "dao; lưỡi cắt",
+      "use": "Nét ngang gập móc viết trước, nét phẩy viết sau nằm dưới ngang và kéo xuống bên trái. Không có phẩy ngắn nhô lên trên như 勹."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: ôm lấy; bao bọc · bāo",
+      "answers": [
+        "勹"
+      ],
+      "why": "Nét phẩy ngắn ở trên trái, sau đó là ngang gập móc bao xuống bên phải. Lòng bên trong để trống, như phần bao của 包."
+    },
+    {
+      "scene": "Nhận mặt: dao; lưỡi cắt · dāo",
+      "answers": [
+        "刀"
+      ],
+      "why": "Nét ngang gập móc viết trước, nét phẩy viết sau nằm dưới ngang và kéo xuống bên trái. Không có phẩy ngắn nhô lên trên như 勹."
+    }
+  ]
 }
 ];
