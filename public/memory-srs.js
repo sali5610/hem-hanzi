@@ -1,0 +1,131 @@
+/* Hẻm Hanzi memory model, FSRS-6 via integrity-pinned ts-fsrs 5.4.1.
+ * This module owns memory states, not lesson completion or collectibles.
+ * Phase 1 records real observations in parallel with the existing schedule.
+ * No production dates or tiers are changed until the activation gate is reviewed.
+ */
+const SRS_DAY=86400000;
+const SRS_TARGET=0.90;
+const SRS_HISTORY_LIMIT=8;
+const SRS_ALGORITHM='fsrs-6/ts-fsrs@5.4.1';
+const SRS_SKILLS=['face','meaning','assembly','composition'];
+const SRS_LABELS={face:'Nhận diện mặt chữ',meaning:'Ghi nhớ nghĩa',assembly:'Ráp cấu tạo chữ',composition:'Ghép từ'};
+const SRS_RATING={again:1,good:3};
+const SRS_ACTIVE=false; // activation requires integration QA; do not change in a release merge.
+let memoryScheduler;
+const srsStateCache=new WeakMap();
+function srsEngine(){
+ if(!memoryScheduler){
+  if(typeof FSRS==='undefined'||typeof FSRS.fsrs!=='function')throw Error('Pinned FSRS bundle missing');
+  memoryScheduler=FSRS.fsrs({request_retention:SRS_TARGET,enable_fuzz:false,enable_short_term:true,learning_steps:['10m'],relearning_steps:['10m']});
+ }
+ return memoryScheduler;
+}
+function srsRequiredSkills(card,hasAssembly=true){
+ if(card.radical||card.kind==='radical'||card.pos==='Bộ thủ')return ['face','meaning'];
+ if([...String(card.h||'')].length>1)return ['face','meaning','composition'];
+ return hasAssembly?['face','meaning','assembly']:['face','meaning'];
+}
+function srsPack(card){
+ return [Number(card.due),card.stability,card.difficulty,card.elapsed_days,card.scheduled_days,card.reps,card.lapses,card.learning_steps,card.state,Number(card.last_review)||null];
+}
+function srsUnpack(a){
+ return {due:a[0],stability:a[1],difficulty:a[2],elapsed_days:a[3],scheduled_days:a[4],reps:a[5],lapses:a[6],learning_steps:a[7],state:a[8],last_review:a[9]??undefined};
+}
+function srsCompare(a,b){return a[0]-b[0]||(a[1]<b[1]?-1:a[1]>b[1]?1:0)}
+function srsValidEvent(e){
+ return Array.isArray(e)&&e.length===4&&Number.isSafeInteger(e[0])&&e[0]>=0&&typeof e[1]==='string'&&e[1].length>0&&e[1].length<=96&&[1,3].includes(e[2])&&typeof e[3]==='string'&&e[3].length<=16;
+}
+function srsValidCheckpoint(c){
+ return Array.isArray(c)&&c.length===3&&Number.isSafeInteger(c[0])&&c[0]>=0&&typeof c[1]==='string'&&Array.isArray(c[2])&&c[2].length===10&&c[2].every((n,i)=>i===9?n===null||Number.isFinite(n):Number.isFinite(n))&&c[2][0]>=0&&c[2][1]>0&&c[2][2]>=1&&c[2][2]<=10;
+}
+function srsCanonicalHistory(history){
+ const base=srsValidCheckpoint(history?.base)?history.base:null;
+ const events=new Map();
+ for(const event of history?.events||[]){
+  if(!srsValidEvent(event)||base&&srsCompare(event,base)<=0)continue;
+  const old=events.get(event[1]);
+  // One board/skill = one observation. A mistake or hint beats a later success.
+  if(!old||event[2]<old[2]||event[2]===old[2]&&(srsCompare(event,old)<0||event[0]===old[0]&&event[3]<old[3]))events.set(event[1],event);
+ }
+ return {base,events:[...events.values()].sort(srsCompare)};
+}
+function srsNext(state,event){
+ const at=event[0];
+ const current=state?srsUnpack(state):FSRS.createEmptyCard(at);
+ const next=srsEngine().next(current,at,event[2]).card;
+ const packed=srsPack(next);
+ if(!srsValidCheckpoint([at,event[1],packed]))throw Error('Invalid FSRS state');
+ return packed;
+}
+function srsFold(history){
+ if(history&&srsStateCache.has(history))return srsStateCache.get(history);
+ const clean=srsCanonicalHistory(history);
+ let state=clean.base?.[2]||null;
+ for(const event of clean.events)state=srsNext(state,event);
+ if(history)srsStateCache.set(history,state);
+ return state;
+}
+function srsCompact(history){
+ const clean=srsCanonicalHistory(history);
+ let state=clean.base?.[2]||null;
+ while(clean.events.length>SRS_HISTORY_LIMIT){
+  const event=clean.events.shift();
+  state=srsNext(state,event);
+  clean.base=[event[0],event[1],state];
+ }
+ return clean;
+}
+function srsObserve(history,event){
+ if(!srsValidEvent(event))throw Error('Invalid memory observation');
+ const clean=srsCanonicalHistory(history);
+ if(clean.base&&srsCompare(event,clean.base)<=0)return history||clean;
+ const same=clean.events.find(e=>e[1]===event[1]);
+ if(same&&same[2]<=event[2])return history||clean;
+ const state=srsFold(history);
+ // Early successes are useful practice, not extra spaced repetitions.
+ // Relearning becomes eligible again once its actual FSRS due time is reached.
+ if(!same&&event[2]===SRS_RATING.good&&state&&event[0]<state[0])return history||clean;
+ if(!same&&state&&event[0]<(state[9]||0)){
+  // Offline merge replays historical events; interactive inputs must not time-travel.
+  return history||clean;
+ }
+ // Repeating an already-failed task before its relearning appointment
+ // does not keep demoting it. A later independent lapse is still recorded.
+ if(!same&&event[2]===SRS_RATING.again&&state&&event[0]<state[0]&&
+    (state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning)&&
+    clean.events.at(-1)?.[2]===SRS_RATING.again)return history||clean;
+ return srsCompact({base:clean.base,events:[...clean.events,event]});
+}
+function srsPrediction(history,now){
+ const state=srsFold(history);
+ if(!state)return null;
+ const R=srsEngine().get_retrievability(srsUnpack(state),Math.max(now,state[9]||0),false);
+ return {due:state[0],stability:state[1],difficulty:state[2],retrievability:R,reviews:state[5],lapses:state[6]};
+}
+function srsProjection(item,skills,now=Date.now()){
+ const fallback=Number.isFinite(item.memoryLegacyDue)?item.memoryLegacyDue:
+  Number.isFinite(item.nextReviewAt)?item.nextReviewAt:0;
+ const rows=skills.map(skill=>({skill,...(srsPrediction(item.memorySrs?.[skill],now)||{due:fallback,retrievability:null,stability:null,difficulty:null,reviews:0,lapses:0})}));
+ const due=rows.length?Math.min(...rows.map(row=>row.due)):fallback;
+ const dueSkills=rows.filter(row=>row.due<=now).map(row=>row.skill);
+ const assessed=rows.filter(row=>row.retrievability!==null);
+ const risk=assessed.length?Math.min(...assessed.map(row=>row.retrievability)):null;
+ // Never infer an unmeasured probability from a legacy tier.
+ return {rows,due,dueSkills,risk,complete:assessed.length===rows.length};
+}
+function srsTierCandidate(projection){
+ if(!projection.complete)return null;
+ const s=Math.min(...projection.rows.map(row=>row.stability));
+ return s>=45?3:s>=14?2:s>=3?1:0;
+}
+// The projection is read-only; the current release preserves legacy dates.
+function srsRecordItem(item,skill,event,legacyDue){
+ if(!SRS_SKILLS.includes(skill))return false;
+ const prior=item.memorySrs?.[skill];
+ const updated=srsObserve(prior,event);
+ if(prior===updated)return false;
+ if(!Number.isFinite(item.memoryLegacyDue))item.memoryLegacyDue=Number.isFinite(legacyDue)?legacyDue:event[0]+SRS_DAY;
+ item.memorySrs={...item.memorySrs,[skill]:updated};
+ item.memoryAlgorithm=SRS_ALGORITHM;
+ return true;
+}

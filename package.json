@@ -8,11 +8,12 @@
   "scripts": {
     "install:ci": "node scripts/install-ci.mjs",
     "dev": "node scripts/run-framework.mjs dev",
-    "prebuild": "node tests/shared-learning-art.cjs && node tests/context-practice.cjs && node tests/compound-notes.cjs && node tests/radical-matching.cjs && node tests/study-examples.cjs && node tests/character-structures.cjs && node tests/game-audio.cjs && node tests/round-results.cjs && node tests/last-card.cjs && node tests/assembly-review.cjs && node tests/radical-only-assembly.cjs && node tests/dependency-batches.cjs && node tests/collection-dashboard.cjs && node tests/lesson-panels.cjs && node tests/button-system.cjs && node tests/audio-settings.cjs",
+    "prebuild": "node scripts/prepare-fsrs.mjs && node tests/memory-srs.cjs && node tests/shared-learning-art.cjs && node tests/context-practice.cjs && node tests/compound-notes.cjs && node tests/radical-matching.cjs && node tests/study-examples.cjs && node tests/character-structures.cjs && node tests/game-audio.cjs && node tests/round-results.cjs && node tests/last-card.cjs && node tests/assembly-review.cjs && node tests/radical-only-assembly.cjs && node tests/dependency-batches.cjs && node tests/collection-dashboard.cjs && node tests/lesson-panels.cjs && node tests/button-system.cjs && node tests/audio-settings.cjs",
     "build": "node scripts/run-framework.mjs build",
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "postinstall": "node scripts/prepare-fsrs.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -37,6 +38,7 @@
     "recharts": "^3.8.0",
     "sonner": "^2.0.8",
     "tailwind-merge": "3.6.0",
+    "ts-fsrs": "5.4.1",
     "vaul": "^1.1.2",
     "zod": "^3.25.76"
   },

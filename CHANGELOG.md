@@ -513,3 +513,7 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Sentence disclosure regression
 - Tách class Xem thêm câu khỏi lesson-sources, giữ spacing, typography và nút nghe. Không đưa chú thích nguồn trở lại thẻ từ ghép. Bump cache và thêm kiểm thử riêng; CI #100 đã pass suite câu ví dụ nhưng build fail vì class trùng. CI mới chưa xác minh.
+
+## Adaptive SRS groundwork (shadow only)
+- Integrate pinned upstream ts-fsrs 5.4.1 / FSRS-6 and local browser bundle; add separate per-skill memory model, 90% target, genuine evidence from existing games and recall buttons, deterministic bounded history and offline merge.
+- Preserve all existing due dates, ownership, tiers and curriculum while collecting independent signals in development. Do not activate adaptive scheduling or release this foundation on its own. Add oracle comparisons and 30/90/365-day synthetic simulation to regression; CI pending.

@@ -48,6 +48,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install pinned runtime dependencies for the SRS oracle
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
       - name: Run remaining standalone regression suites
         shell: bash
         run: |

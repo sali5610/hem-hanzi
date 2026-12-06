@@ -43,3 +43,7 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+# Generated from integrity-pinned ts-fsrs dependency (never fetched by the browser).
+/public/fsrs-vendor.js
+/public/fsrs-vendor.LICENSE.txt

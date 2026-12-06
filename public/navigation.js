@@ -1506,6 +1506,9 @@ showMatchedDetail=function(d,pair=null,explicit=false){
    function grade(remembered){
     if(playSession.pendingGrade!==id)return;
     const answers=(playSession.recall||={answers:{}}).answers;
+    // Shadow SRS records each skill independently even when the legacy
+    // session-level answer has already been recorded in a different format.
+    srsCaptureRecall(id,remembered);
     if(!book[id]?.assemblyRetry&&(!playSession.context.dueBatch||playSession.context.reviewIds.includes(id))&&(!answers[id]||(!remembered&&answers[id]!=='forgotten'))){
      gradeDueRecall(id,remembered,playSession.id);
      answers[id]=remembered?'remembered':'forgotten';

@@ -8,11 +8,55 @@ for(const d of Object.values(book))if(!d.memoryVersion){
  d.nextReviewAt=d.lastQualifiedAt?d.lastQualifiedAt+reviewIntervals[0]:0;
 }
 gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));
+// Record evidence separately from the legacy reward/grade flow. Until
+// activation, no forecast changes ownership, tiers, dates or board order.
+function srsCurrentGameSkill(){
+ return mode===0?'face':mode===1?'meaning':mode===3?'composition':mode===4?'assembly':null;
+}
+function srsObservationEligible(card,owned){
+ return typeof playSession!=='undefined'&&playSession&&currentView==='play'&&
+  !!roundToken&&(!playSession.context.dueBatch||!owned||playSession.context.reviewIds?.includes(cardId(card)));
+}
+function srsCaptureEvidence(item,skill,good,source,legacyDue){
+ if(!item||!skill)return false;
+ try{
+  return srsRecordItem(item,skill,[Date.now(),roundToken,good?SRS_RATING.good:SRS_RATING.again,source],legacyDue);
+ }catch(error){
+  // Fail open to the established learner flow; CI treats model errors as failures.
+  console.error('Could not record adaptive memory evidence',error);return false;
+ }
+}
+function srsCaptureGame(card,item,success,assisted,owned,legacyDue){
+ if(!srsObservationEligible(card,owned))return false;
+ const skill=srsCurrentGameSkill();
+ if(!skill||mode===0)return false; // hidden pair matching measures exposure, not recall
+ if(mode===1){
+  // A wrong pairing does not identify which of two cards was forgotten.
+  // In review, take the learner's explicit rating instead of double-scoring.
+  if(practice||!success||assisted||item.wrongRound===roundToken)return false;
+  return srsCaptureEvidence(item,skill,true,'image-match',legacyDue);
+ }
+ return srsCaptureEvidence(item,skill,success&&!assisted,assisted?'hint':mode===4?'assembly':'word-build',legacyDue);
+}
+function srsCaptureRecall(id,remembered){
+ const item=book[id];
+ if(!item||!srsObservationEligible(item,true))return false;
+ const skill=srsCurrentGameSkill();
+ if(!skill)return false;
+ const changed=srsCaptureEvidence(item,skill,remembered,'self-rating',item.nextReviewAt);
+ if(changed)persist();
+ return changed;
+}
 function rewardRecord(d,success,assisted=false){
  const wrongAssembly = !success && mode === 4;
- if(!wrongAssembly && typeof playSession!=="undefined"&&playSession&&practice&&book[cardId(d)]&&currentView==="play")return;
+ if(!wrongAssembly && typeof playSession!=="undefined"&&playSession&&practice&&book[cardId(d)]&&currentView==="play"){
+  const item=book[cardId(d)];
+  if(srsCaptureGame(d,item,success,assisted,true,item.nextReviewAt))persist();
+  return;
+ }
  const prior=book[cardId(d)]||{},now=Date.now(),owned=(prior.seen||0)>0||(prior.cleanRounds||0)>0;
  const item=book[cardId(d)]={...d,...prior,firstLesson:Math.min(prior.firstLesson||99,d.lesson||99),memoryVersion:1,tier:prior.tier||0,seen:prior.seen||0,wrong:prior.wrong||0,upgradeTimes:prior.upgradeTimes||[]};
+ srsCaptureGame(d,item,success,assisted,owned,owned?(prior.nextReviewAt??0):now+SRS_DAY);
  // Historical recall must not permanently disable normal lesson or Tổng ôn grading.
  if (!success) {
   if (owned && !assisted && item.tier > 0 && item.lastDemotionRound !== roundToken) {
@@ -71,6 +115,7 @@ function assemblyRetention(days){
 function gradeDueRecall(id,remembered,sessionId){
  const item=book[id],now=Date.now();
  if(!item)return;
+ srsCaptureRecall(id,remembered);
  if(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === roundToken)return;
  if(remembered&&item.nextReviewAt>now)return;
  if(!remembered&&item.recallForgottenAt>now-86400000)return;
