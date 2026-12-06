@@ -112,3 +112,40 @@ for (const [activity, card] of [['characters', '好'], ['words', '你好']]) {
  assert.equal(app.run('starts.length'),1);
  console.log('First correct match plays one decoded recording through card opening.');
 })().catch(error=>{console.error(error);process.exitCode=1});
+
+// Compact quick cards never duplicate compound explanations; the full reader retains them.
+{
+ const {run}=makeApp();
+ run("mode=3;var france=hskCards.find(d=>d.h==='法国');updateQuick(france,null)");
+ assert.doesNotMatch(run("$('#quickcard').innerHTML"),/Vì sao ghép như vậy|Mẹo nhớ/);
+ assert.match(run("$('#quickcard').innerHTML"),/法国/);
+ assert.match(run("renderLesson(france)"),/Vì sao ghép như vậy/);
+ assert.match(run("renderLesson(france)"),/Mẹo nhớ/);
+}
+// Tap the just-matched card during the animation: use the same full reader and review grading.
+{
+ const app=makeApp();const {run}=app;
+ run("startContext({type:'review',ids:[1],reviewIds:['你好'],origin:'#review'},'words');for(const h of activeWords[0].h)pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)));$('#quickdetail').click()");
+ assert.equal(run("$('#detail').open"),true);
+ assert.equal(run("$('#review-grade').hidden"),false);
+ assert.equal(run("playSession.pendingGrade"),'你好');
+ app.advance(200);
+ assert.equal(run("$('#detail').open"),true);
+ run("$('#grade-yes').click()");
+ assert.equal(run("pendingMatchPreview"),null);
+ assert.equal(run("$('#round-actions').hidden"),false);
+}
+// Reload before and after the match animation in a non-due practice session.
+for(const delay of [0,200]){
+ const app=makeApp();const {run}=app;
+ run("startContext({type:'mix',ids:[1],origin:'#review'},'words');for(const h of wordTiles(activeWords[0]))pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)))");
+ const expected=run('lastMatch.d.h');app.advance(delay);
+ const restored=makeApp(app.storage,run('location.hash'));
+ assert.equal(restored.run("$('#detail').open"),true,delay);
+ assert.equal(restored.run('pendingMatchPreview.d.h'),expected);
+ restored.run("$('#continue').click()");
+ assert.equal(restored.run('pendingMatchPreview'),null);
+ const again=makeApp(restored.storage,restored.run('location.hash'));
+ assert.equal(again.run("$('#detail').open"),false,delay);
+}
+console.log('Quick cards compact; early taps retain review grading; full match preview survives reload.');

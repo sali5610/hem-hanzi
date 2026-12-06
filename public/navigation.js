@@ -1136,15 +1136,15 @@ function dueGameTitle(activity){return `Game ${activity.group+1} · ${activity.k
 function dueGroupLabel(session){
  return `Lượt ôn · ${session.context.reviewIds.length} từ`;
 }
-function captureBoard(){return {format:mode===1?'image':mode===0?'text':playSession.format,tiles,selected,matched,tries,wordIndex,hints,roundHits,roundHinted:[...roundHinted],lastMatch,roundToken,activeWords,assemblyWords,assemblyIndex,assemblyPieces,assemblySlots,chosenPiece,complete:total()>0&&matched===total()&&!queuedTransition&&!(mode===4&&assemblyRevealed),pending:mode===4&&assemblyRevealed?'assembly-reveal':queuedTransition?.kind||null,status:$('#status').textContent};}
+function captureBoard(){return {format:mode===1?'image':mode===0?'text':playSession.format,tiles,selected,matched,tries,wordIndex,hints,roundHits,roundHinted:[...roundHinted],lastMatch,roundToken,activeWords,assemblyWords,assemblyIndex,assemblyPieces,assemblySlots,chosenPiece,pendingMatchPreview,complete:total()>0&&matched===total()&&!pendingMatchPreview&&!queuedTransition&&!(mode===4&&assemblyRevealed),pending:mode===4&&assemblyRevealed?'assembly-reveal':queuedTransition?.kind||null,status:$('#status').textContent};}
 function savePlayState(){if(hydrating||!playSession||!activeActivity()||currentView!=='play')return;playSession.boards[boardKey()]=JSON.parse(JSON.stringify(captureBoard()));playSession.updated=Date.now();navigationData.sessions[playSession.id]=playSession;navigationData.lastSession=playSession.id;navPersist();}
-function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(tile.d)}));selected=s.selected;matched=s.matched;tries=s.tries;wordIndex=s.wordIndex;hints=s.hints;roundHits=s.roundHits;roundHinted=new Set(s.roundHinted);lastMatch=s.lastMatch;roundToken=s.roundToken;activeWords=s.activeWords.map(currentCardContext);assemblyWords=s.assemblyWords.map(currentCardContext);assemblyIndex=s.assemblyIndex;assemblyPieces=s.assemblyPieces;assemblySlots=s.assemblySlots;chosenPiece=s.chosenPiece;assemblyRevealed=mode===4&&s.pending==='assembly-reveal';locked=assemblyRevealed;queuedTransition=null;
+function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(tile.d)}));selected=s.selected;matched=s.matched;tries=s.tries;wordIndex=s.wordIndex;hints=s.hints;roundHits=s.roundHits;roundHinted=new Set(s.roundHinted);lastMatch=s.lastMatch;pendingMatchPreview=s.pendingMatchPreview||(s.pending==='match'?lastMatch:null);roundToken=s.roundToken;activeWords=s.activeWords.map(currentCardContext);assemblyWords=s.assemblyWords.map(currentCardContext);assemblyIndex=s.assemblyIndex;assemblyPieces=s.assemblyPieces;assemblySlots=s.assemblySlots;chosenPiece=s.chosenPiece;assemblyRevealed=mode===4&&s.pending==='assembly-reveal';locked=assemblyRevealed;queuedTransition=null;
  // A checkpoint from an older version can contain a full selection before it was judged.
  if(!s.pending && mode!==4 && selected.length >= (mode===3 ? activeWords[wordIndex]?.h.length : 2))selected=[];
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade){const matchedCard=lastMatch?.d;showMatchedDetail(matchedCard && cardId(matchedCard)===s.pendingGrade ? matchedCard : activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade));if(matched===total())pendingFinish=round;}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
 init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){
@@ -1415,6 +1415,7 @@ showMatchedDetail=function(d,pair=null,explicit=false){
  // navigate back or rebuild the board while the match is still settling.
  try{
   displayCard(d,pair);
+  pendingMatchPreview={d,pair};
   if(practice){
    const id=cardId(d);
    playSession.pendingGrade=id;
@@ -1435,9 +1436,11 @@ showMatchedDetail=function(d,pair=null,explicit=false){
    }
    $('#grade-yes').onclick=()=>grade(true);
    $('#grade-no').onclick=()=>grade(false);
-  }
+  }else resetGradeButtons();
+  savePlayState();
  }
  catch(error){
+  pendingMatchPreview=null;
   if($('#detail').open)$('#detail').close();
   console.error('Could not open matched card',error);
  }
@@ -1469,7 +1472,9 @@ $('#detail').addEventListener('close',()=>{if(!$('#detail').open)leaveCard()});
 $('#detail').addEventListener('cancel',e=>{e.preventDefault();$('#continue').click()});
 $('#continue').onclick=()=>{
  if($('#continue').hidden)return;
+ pendingMatchPreview=null;
  $('#detail').close();
+ savePlayState();
  if(pendingFinish===round){pendingFinish=0;finish()}
  leaveCard();
 };
