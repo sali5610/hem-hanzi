@@ -178,7 +178,7 @@ app.run('unlockedLesson=originalUnlockForTrio');
 console.log('又/文/女: radical and vocabulary links, all relevant lesson scopes, shape filter and shared quiz.');
 
 // Catalog-wide shape audit: every selected confusion group remains covered and every option resolves to an existing card or explicit radical form.
-const auditedShapeGroups=[
+const auditedShapeGroups=[["shape-together-question-room","同问间司"],
  [
   "shape-blade-strength-nine",
   "刀力九"
@@ -442,7 +442,8 @@ for(const id of auditedUsageIds){
  assert(menu().includes('Luyện tình huống'),id);clickUsage({},'data-usage-start');
  let score=0;
  for(let i=0;i<group.questions.length;i++){
-  const q=group.questions.find(q=>menu().includes(q.scene));assert(q,id);
+  const escapeScene=s=>s.replace(/[&<>"\']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[ch]));
+  const q=group.questions.find(q=>menu().includes(escapeScene(q.scene)));assert(q,id);
   const wrong=group.words.find(w=>!q.answers.includes(w.h));
   const answer=i===0&&wrong?wrong.h:q.answers[q.answers.length-1];
   clickUsage({usageAnswer:answer});const ok=q.answers.includes(answer);if(ok)score++;

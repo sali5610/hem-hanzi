@@ -5639,5 +5639,66 @@ const usageGroups = [
       "why": "年 là thời lượng năm."
     }
   ]
+},
+{
+  "id": "shape-together-question-room",
+  "kind": "shape",
+  "title": "Nhìn góc trên trái và lòng khung",
+  "words": [
+    {
+      "h": "同",
+      "p": "tóng",
+      "meaning": "cùng; giống nhau",
+      "use": "Khung 冂 liền ở trên, bên trong có một ngang riêng nằm trên 口. Không có chấm tách rời ở góc trên trái."
+    },
+    {
+      "h": "问",
+      "p": "wèn",
+      "meaning": "hỏi",
+      "use": "Khung ngoài là 门, có chấm riêng trên trái; bên trong chỉ có 口, không có ngang riêng phía trên 口 như 同."
+    },
+    {
+      "h": "间",
+      "p": "jiān",
+      "meaning": "gian; khoảng",
+      "use": "Cũng có khung 门 với chấm trên trái, nhưng bên trong là 日, có thêm ngang chia lòng khung nhỏ."
+    },
+    {
+      "h": "司",
+      "p": "sī",
+      "meaning": "quản lý; chữ Ti trong công ty",
+      "use": "Có nét ngang gập móc bao phía trên và bên phải, nhưng không có vách đứng dài bên trái như 同. Bên trong có ngang và 口."
+    }
+  ],
+  "questions": [
+    {
+      "scene": "Nhận mặt: cùng; giống nhau · tóng",
+      "answers": [
+        "同"
+      ],
+      "why": "Khung 冂 liền ở trên, bên trong có một ngang riêng nằm trên 口. Không có chấm tách rời ở góc trên trái."
+    },
+    {
+      "scene": "Nhận mặt: hỏi · wèn",
+      "answers": [
+        "问"
+      ],
+      "why": "Khung ngoài là 门, có chấm riêng trên trái; bên trong chỉ có 口, không có ngang riêng phía trên 口 như 同."
+    },
+    {
+      "scene": "Nhận mặt: gian; khoảng · jiān",
+      "answers": [
+        "间"
+      ],
+      "why": "Cũng có khung 门 với chấm trên trái, nhưng bên trong là 日, có thêm ngang chia lòng khung nhỏ."
+    },
+    {
+      "scene": "Nhận mặt: quản lý; chữ Ti trong công ty · sī",
+      "answers": [
+        "司"
+      ],
+      "why": "Có nét ngang gập móc bao phía trên và bên phải, nhưng không có vách đứng dài bên trái như 同. Bên trong có ngang và 口."
+    }
+  ]
 }
 ];

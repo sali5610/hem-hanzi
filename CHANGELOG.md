@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Thêm nhóm So nét chữ 同／问／间／司, phân biệt chấm đầu, vách trái và nét ngang bên trong; sửa regression nhận diện HTML đã escape ở bài luyện tình huống.
+
 - Bổ sung 21 nhóm tình huống theo đồng âm, gần nghĩa và từ ghép cố định, gồm 做／作; liên kết thẻ và bài học, chấp nhận đáp án tương đương theo ngữ cảnh.
 
 - Rà mặt chữ trên 15 bài và 214 bộ thủ; bổ sung 53 nhóm So nét chữ (gồm 力／刀／九), liên kết biến thể bộ về thẻ gốc, giữ nguyên nhóm cũ và tiến trình. Thêm regression menu/thẻ/quiz.
