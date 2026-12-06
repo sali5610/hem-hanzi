@@ -136,6 +136,16 @@ function srsDueCandidates(entries,now){
   (a.risk===null?0:a.risk-b.risk)||a.due-b.due||
   (a.id<b.id?-1:a.id>b.id?1:0));
 }
+// Reward rank is a collectible, never a scheduling input. Only fully
+// measured cards can qualify for higher ranks; grandfather old ranks until
+// actual failed evidence, with at most one rank lost per accepted lapse.
+function srsRankAfterObservation(tier,projection,rating){
+ const old=Math.max(0,Math.min(3,Number(tier)||0)),candidate=srsTierCandidate(projection);
+ if(candidate===null)return old;
+ if(rating===SRS_RATING.again)return candidate<old?old-1:old;
+ if(rating===SRS_RATING.good)return Math.max(old,candidate);
+ return old;
+}
 // The projection is read-only; the current release preserves legacy dates.
 function srsRecordItem(item,skill,event,legacyDue){
  if(!SRS_SKILLS.includes(skill))return false;

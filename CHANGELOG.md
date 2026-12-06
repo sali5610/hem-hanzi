@@ -525,3 +525,7 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 ## Adaptive review session integration
 - Connect candidate plan to resumable adaptive review sessions behind the closed activation gate. Explicit skill pages, existing group menu, stable board identity, mandatory rating and failed-attempt precedence.
 - Reconcile externally reviewed skills on resume; retain other skills, pending grade and completed boards. Add regression for game/reload/review-drawer cases. CI #103 passed; new CI pending. Legacy due schedule remains active.
+
+## Adaptive schedule and rank projection
+- Fix CI #104 adaptive restore: explicit skill pages no longer run through legacy session migrations.
+- Add gated FSRS date/reward branch, due/mistake selection, short-interval labels and collectible rank rules independent of fixed days. Preserve legacy appointments and incomplete calibration ranks. Attribute compound failures/hints to the actual prompt. Test activation path without enabling it for users; CI pending.

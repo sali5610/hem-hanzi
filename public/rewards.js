@@ -10,6 +10,36 @@ for(const d of Object.values(book))if(!d.memoryVersion){
 gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));
 // Record evidence separately from the legacy reward/grade flow. Until
 // activation, no forecast changes ownership, tiers, dates or board order.
+// Derived state is authoritative when enabled; compatibility fields are
+// projections, not inputs for a measured skill. Do not mutate on read.
+function srsCardStatus(item,card=item,now=Date.now()){
+ if(!item)return {due:0,rows:[],complete:false,risk:null,dueSkills:[]};
+ const source=card||item;
+ const skills=typeof srsCardSkills==='function'?srsCardSkills(source):srsRequiredSkills(source);
+ return srsProjection(item,skills,now);
+}
+function srsHasMistake(item,card=item){
+ if(!item)return false;
+ const projection=srsCardStatus(item,card);
+ return projection.rows.some(row=>{
+  const state=srsFold(item.memorySrs?.[row.skill]);
+  return state?(state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning)&&
+   item.memorySrs[row.skill]?.events?.at(-1)?.[2]===SRS_RATING.again:
+   !!(item.needsReview||item.assemblyRetry);
+ });
+}
+function srsApplyRewardProjection(item,rating,now=Date.now()){
+ const projection=srsCardStatus(item,item,now),previous=item.tier||0;
+ item.nextReviewAt=projection.due;
+ item.tier=srsRankAfterObservation(previous,projection,rating);
+ if(item.tier>previous){
+  (item.upgradeTimes||=[]).push({tier:item.tier,at:now});
+  item.lastReward={round:roundToken,newCard:!!(item.lastReward?.round===roundToken&&item.lastReward.newCard),upgrade:true};
+ }
+ // Do not clear historical mistake flags for unmeasured skills. The new
+ // mistake drawer derives its state from per-skill observations.
+ if(projection.complete)item.needsReview=srsHasMistake(item);
+}
 function srsCurrentGameSkill(){
  if(typeof playSession!=='undefined'&&playSession?.context.adaptiveSrs)return srsSessionSkill();
  return mode===0?'face':mode===1?'meaning':mode===3?'composition':mode===4?'assembly':null;
@@ -24,7 +54,10 @@ function srsObservationEligible(card,owned){
 function srsCaptureEvidence(item,skill,good,source,legacyDue){
  if(!item||!skill)return false;
  try{
-  return srsRecordItem(item,skill,[Date.now(),playSession?.context.adaptiveSrs?srsBoardToken(playSession):roundToken,good?SRS_RATING.good:SRS_RATING.again,source],legacyDue);
+  const rating=good?SRS_RATING.good:SRS_RATING.again,now=Date.now();
+  const changed=srsRecordItem(item,skill,[now,playSession?.context.adaptiveSrs?srsBoardToken(playSession):roundToken,rating,source],legacyDue);
+  if(changed&&SRS_ACTIVE)srsApplyRewardProjection(item,rating,now);
+  return changed;
  }catch(error){
   // Fail open to the established learner flow; CI treats model errors as failures.
   console.error('Could not record adaptive memory evidence',error);return false;
@@ -32,6 +65,7 @@ function srsCaptureEvidence(item,skill,good,source,legacyDue){
 }
 function srsCaptureGame(card,item,success,assisted,owned,legacyDue){
  if(!srsObservationEligible(card,owned))return false;
+ if(mode===3&&!success&&cardId(card)!==cardId(activeWords[wordIndex]||card))return false;
  const skill=srsCurrentGameSkill();
  if(!skill||mode===0)return false; // hidden pair matching measures exposure, not recall
  if(mode===1){
@@ -52,14 +86,50 @@ function srsCaptureRecall(id,remembered){
  const skill=srsCurrentGameSkill();
  if(!skill)return false;
  const adaptive=playSession?.context.adaptiveSrs;
- const hinted=adaptive&&roundHinted.has(item.h);
+ const hinted=(adaptive||SRS_ACTIVE)&&roundHinted.has(item.h);
  const failed=adaptive&&playSession.skillFailures?.[srsAnswerKey(id,skill)];
- if(hinted)(playSession.skillFailures||={})[srsAnswerKey(id,skill)]=true;
+ if(hinted&&adaptive)(playSession.skillFailures||={})[srsAnswerKey(id,skill)]=true;
  const changed=srsCaptureEvidence(item,skill,remembered&&!hinted&&!failed,hinted?'hint':'self-rating',item.nextReviewAt);
  if(changed)persist();
  return changed;
 }
+// Game 3 can select unrelated distractor tiles. The target owns the
+// failure; a new uncollected target may have evidence before acquisition.
+function srsCaptureWordFailure(target,assisted=false){
+ if(!target)return;
+ const id=cardId(target),prior=book[id]||{},owned=!!(prior.seen||prior.cleanRounds);
+ if(!srsObservationEligible(target,owned))return;
+ const item=book[id]={...target,...prior,memoryVersion:1,tier:prior.tier||0,seen:prior.seen||0,wrong:prior.wrong||0,upgradeTimes:prior.upgradeTimes||[]};
+ if(!Number.isFinite(item.memoryLegacyDue))item.memoryLegacyDue=Number.isFinite(item.nextReviewAt)?item.nextReviewAt:Date.now()+SRS_DAY;
+ srsCaptureGame(target,item,false,assisted,owned,item.memoryLegacyDue);
+ if(SRS_ACTIVE){
+  if(item.wrongRound!==roundToken)item.wrong++;
+  item.wrongRound=roundToken;
+ }
+ persist();
+}
+function adaptiveRewardRecord(d,success,assisted){
+ const id=cardId(d),prior=book[id]||{},now=Date.now(),owned=!!(prior.seen||prior.cleanRounds);
+ // Wrong matches are ambiguous; no memory rating for either distractor.
+ // Word-building errors are recorded once against the prompt by its caller.
+ if(!success&&(mode===1||mode===3))return;
+ const item=book[id]={...d,...prior,firstLesson:Math.min(prior.firstLesson||99,d.lesson||99),memoryVersion:1,tier:prior.tier||0,seen:prior.seen||0,wrong:prior.wrong||0,upgradeTimes:prior.upgradeTimes||[]};
+ if(!Number.isFinite(item.memoryLegacyDue))item.memoryLegacyDue=Number.isFinite(prior.nextReviewAt)?prior.nextReviewAt:now+SRS_DAY;
+ if(success){
+  if(!owned){item.collectedAt=now;item.lastReward={round:roundToken,newCard:true,upgrade:false};}
+  if(!practice||!owned)item.seen++;
+ }else{
+  if(item.wrongRound!==roundToken)item.wrong++;
+  item.wrongRound=roundToken;
+  if(mode===4&&!assisted)item.wrongAssemblyRound=roundToken;
+ }
+ srsCaptureGame(d,item,success,assisted,owned,item.memoryLegacyDue);
+ // Even exposure-only cards retain a real migration/introduction deadline.
+ item.nextReviewAt=srsCardStatus(item,d,now).due;
+ persist();
+}
 function rewardRecord(d,success,assisted=false){
+ if(SRS_ACTIVE)return adaptiveRewardRecord(d,success,assisted);
  const wrongAssembly = !success && mode === 4;
  if(!wrongAssembly && typeof playSession!=="undefined"&&playSession&&practice&&book[cardId(d)]&&currentView==="play"){
   const item=book[cardId(d)];
@@ -109,7 +179,7 @@ function rememberAssemblyAttempt(card,outcome){
   item.assemblyRetry=false;
  }else{
   item.assemblyRetry=true;
-  item.needsReview=true;item.nextReviewAt=at;
+  if(!SRS_ACTIVE){item.needsReview=true;item.nextReviewAt=at;}
  }
  persist();
 }
@@ -128,6 +198,7 @@ function gradeDueRecall(id,remembered,sessionId){
  const item=book[id],now=Date.now();
  if(!item)return;
  srsCaptureRecall(id,remembered);
+ if(SRS_ACTIVE)return;
  if(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === roundToken)return;
  if(remembered&&item.nextReviewAt>now)return;
  if(!remembered&&item.recallForgottenAt>now-86400000)return;
@@ -143,6 +214,12 @@ function gradeDueRecall(id,remembered,sessionId){
  persist();
 }
 function reviewLabel(d){
+ if(SRS_ACTIVE){
+  const now=Date.now(),status=srsCardStatus(d,d,now),wait=status.due-now;
+  if(wait<=0)return 'Đến hẹn ôn';
+  if(wait<SRS_DAY)return 'Ôn lại sau '+Math.max(1,Math.ceil(wait/60000))+' phút';
+  return 'Ôn lại sau '+Math.ceil(wait/SRS_DAY)+' ngày';
+ }
  if(d.needsReview)return d.lastDemotionRound && d.lastDemotionRound === d.wrongRound ? 'Đã xuống cấp '+(d.tier+1)+' · cần ôn lại' : 'Cần ôn lại';
  if(!d.nextReviewAt||d.nextReviewAt<=Date.now())return 'Đến hẹn ôn';
  const days=Math.ceil((d.nextReviewAt-Date.now())/86400000);
@@ -160,6 +237,7 @@ function renderRoundRewards(){
 function setStats(n){const entries=hskCards.filter(d=>d.lesson===n&&!d.support);return {entries,total:entries.length,met:entries.filter(d=>(book[cardId(d)]?.seen||0)>0||(book[cardId(d)]?.cleanRounds||0)>0).length,known:entries.filter(d=>mastery(book[cardId(d)]||{})==='known').length}}
 function lessonSetSummary(n){const s=setStats(n);return `<div class="set-summary"><b>Bộ thẻ bài ${n}</b><span>Đã gặp ${s.met}/${s.total} · Đã nhớ ${s.known}/${s.total}</span><progress value="${s.met}" max="${s.total}" aria-label="Thẻ bài ${n} đã thu thập"></progress>${s.met===s.total?'<small>Đủ bộ thẻ · tiếp tục ôn để nâng cấp</small>':`<small>Còn ${s.total-s.met} thẻ chưa gặp</small>`}</div>`}
 function collectionRules(){
+ if(SRS_ACTIVE)return '<details class="reward-rules"><summary>Cách nâng cấp thẻ</summary><p>Lịch ôn dựa trên khả năng ghi nhớ của từng kỹ năng, mục tiêu 90%. Cấp thẻ thể hiện độ bền trí nhớ, không quyết định ngày ôn.</p><p>Thẻ cũ giữ cấp khi chưa đủ đánh giá. Khi đã đo đủ kỹ năng, thẻ đủ độ bền có thể nâng cấp; một lần quên chỉ có thể hạ tối đa một cấp.</p><p>Ráp sai hoặc dùng gợi ý không được tính là tự nhớ đúng. Thẻ khung vàng vẫn được ôn khi đến hạn.</p></details>';
  const waits=['Lần đúng đầu','Sau ≥ 1 ngày','Sau ≥ 3 ngày','Sau ≥ 7 ngày'];
  const steps=tierNames.map((name,i)=>`<li><span class="rank-chip rank-${i}" aria-hidden="true">${['I','II','III','IV'][i]}</span><b>${name}</b><small>${waits[i]}</small></li>`).join('');
  return `<details class="reward-rules"><summary>Cách nâng cấp thẻ</summary><p>Ghép đúng nghĩa hoặc cấu tạo, tự nhớ trọn lượt. Mỗi mốc tính từ lần đạt trước.</p><ol class="rank-steps">${steps}</ol><p><b>Khung vàng</b> · Ôn lại sau 14 ngày.</p><ul><li><b>Ghép sai</b> · Lượt đó mất cơ hội nâng cấp. Thẻ đã nâng có thể rớt 1 cấp, tối đa một lần mỗi thẻ mỗi lượt.</li><li><b>Dùng gợi ý</b> · Thẻ vào danh sách ôn lại và bỏ qua nâng cấp lượt đó.</li></ul><small>Thẻ cũ vẫn thuộc bộ sưu tập và dùng lịch ôn mới.</small></details>`;

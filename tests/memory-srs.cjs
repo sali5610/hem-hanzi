@@ -281,3 +281,72 @@ console.log('Adaptive candidate planner: independent skills, whole-word recognit
  assert.equal(g('playSession.finished'),true);
 }
 console.log('Adaptive session integration: real matching and assembly, separate grades, pending popup restore, external skill-only pruning, stable board identity and completed checkpoints.');
+
+
+// Rank decisions are based on measured stability, never fixed rank dates.
+// Legacy ranks survive incomplete calibration and correct assessments.
+c.projection={complete:false,rows:[{stability:1}]};
+assert.equal(run('srsRankAfterObservation(3,projection,1)'),3);
+c.projection={complete:true,rows:[{stability:1},{stability:5}]};
+assert.equal(run('srsRankAfterObservation(3,projection,3)'),3);
+assert.equal(run('srsRankAfterObservation(3,projection,1)'),2);
+c.projection={complete:true,rows:[{stability:15},{stability:22}]};
+assert.equal(run('srsRankAfterObservation(0,projection,3)'),2);
+c.projection={complete:true,rows:[{stability:50},{stability:60}]};
+assert.equal(run('srsRankAfterObservation(2,projection,3)'),3);
+
+// Test the activation path without flipping the checked-in rollout gate.
+// Existing due appointments remain authoritative for unmeasured skills.
+{
+ const app=makeApp(new Map(),'#learn',null,{adaptive:true}),g=app.run;
+ assert.equal(g('SRS_ACTIVE'),true);
+ g("{const card=cardFor('你好'),id=cardId(card),now=Date.now();book[id]={...card,seen:4,tier:3,memoryVersion:1,upgradeTimes:[],nextReviewAt:now-1};for(const h of [...card.h]){const part=hskCards.find(c=>c.h===h&&c.lesson===card.lesson&&c.exampleWord===card.h)||lessonCharacters([card.lesson]).find(c=>c.h===h)||cardFor(h);book[cardId(part)]={...part,seen:2,tier:1,memoryVersion:1,nextReviewAt:now+SRS_DAY};}studiedCards=()=>new Set([coverageKey(card)]);persist();}");
+ assert.equal(g("srsCardStatus(book['你好']).risk"),null);
+ assert.equal(g('dueReviewCards().length'),1);
+ g("startDueTurn()");
+ assert.equal(g('playSession.context.adaptiveSrs'),1);
+ assert.equal(g('srsSessionSkill()'),'face');
+ const before=g("book['你好'].nextReviewAt");
+ g("pick(0);pick(1)");app.flush();g("$('#grade-yes').click()");
+ assert.equal(g("book['你好'].tier"),3);
+ assert.equal(g("book['你好'].memorySrs.face.events.length"),1);
+ assert.equal(g("book['你好'].nextReviewAt"),before,'unmeasured skills retain legacy due');
+ assert.equal(g("srsCardStatus(book['你好']).dueSkills.includes('face')"),false);
+ assert.equal(g("srsCardStatus(book['你好']).dueSkills.includes('meaning')"),true);
+ assert.equal(g("srsCardStatus(book['你好']).dueSkills.includes('composition')"),true);
+ g("$('#nextstage').click()");
+ assert.equal(g('srsSessionSkill()'),'meaning');
+ g("pick(0);pick(1)");app.flush();g("$('#grade-no').click()");
+ assert.equal(g("book['你好'].memorySrs.meaning.events[0][2]"),1);
+ assert.equal(g("srsHasMistake(book['你好'])"),true);
+ assert.equal(g("book['你好'].tier"),3,'incomplete calibration does not demote');
+ assert.equal(g("srsCardStatus(book['你好']).dueSkills.includes('meaning')"),false,'relearning waits until FSRS deadline');
+ assert.equal(g("dueReviewCards().some(c=>cardId(c)==='你好')"),true,'other skill is still due');
+}
+// Whole-word wrong answer and hint must belong to the prompt, even
+// when neither the selected glyph nor distractor is the target ID.
+{
+ const app=makeApp(new Map(),'#learn',null,{adaptive:true}),g=app.run;
+ g("{const card=cardFor('你好'),now=Date.now();book['你好']={...card,seen:2,tier:0,memoryVersion:1,upgradeTimes:[],nextReviewAt:now-1};for(const h of [...card.h]){const part=hskCards.find(c=>c.h===h&&c.lesson===card.lesson&&c.exampleWord===card.h)||lessonCharacters([card.lesson]).find(c=>c.h===h)||cardFor(h);book[cardId(part)]={...part,seen:2,tier:1,memoryVersion:1,upgradeTimes:[],nextReviewAt:now+SRS_DAY};}persist();startAdaptiveDueTurn([{id:'你好',card,rows:[{skill:'composition'}]}]);}");
+ assert.equal(g('mode'),3);
+ assert.equal(g('srsSessionSkill()'),'composition');
+ g("$('#hint').click()");
+ assert.equal(g("book['你好'].memorySrs.composition.events[0][2]"),1);
+ assert.equal(g("book['你好'].memorySrs.composition.events[0][3]"),'hint');
+ assert.equal(g("Object.entries(book).filter(([id,d])=>id!=='你好'&&d.memorySrs?.composition).length"),0);
+ assert.equal(g("book['你好'].nextReviewAt"),g("book['你好'].memoryLegacyDue"));
+ assert(g("srsPrediction(book['你好'].memorySrs.composition,Date.now()).due>Date.now()"));
+}
+// Once all skills have evidence, projected due is the minimum of actual
+// FSRS due timestamps regardless of the old reward tier or cached date.
+{
+ const app=makeApp(new Map(),'#learn',null,{adaptive:true}),g=app.run;
+ g("{const card=cardFor('你好'),now=Date.now(),item=book['你好']={...card,seen:4,tier:3,memoryVersion:1,upgradeTimes:[],nextReviewAt:now+30*SRS_DAY};for(const skill of srsCardSkills(card))srsRecordItem(item,skill,[now,'measured-'+skill,3,'self-rating'],item.nextReviewAt);studiedCards=()=>new Set([coverageKey(card)]);srsApplyRewardProjection(item,3,now);}");
+ assert.equal(g("srsCardStatus(book['你好']).complete"),true);
+ assert.equal(g("book['你好'].nextReviewAt"),g("Math.min(...srsCardStatus(book['你好']).rows.map(r=>r.due))"));
+ assert.equal(g("dueReviewCards().length"),0);
+ g("book['你好'].nextReviewAt=0");
+ assert.equal(g("dueReviewCards().length"),0,'stale compatibility date cannot force a measured card due');
+ assert.match(g("reviewLabel(book['你好'])"),/^Ôn lại sau /);
+}
+console.log('Adaptive dates and ranks: activation test path, legacy preservation, independent deadlines, target-attributed hints, cached-date isolation and rank policy.');

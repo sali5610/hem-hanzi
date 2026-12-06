@@ -418,11 +418,13 @@ function bindSyllabus(){document.querySelectorAll('[data-syllabus]').forEach(b=>
  showDetail(hskCards.find(card=>card.lesson===lesson && !card.support && cardId(card)===id) || cardFor(id));
 })}
 function reviewableCards(){
+ if(SRS_ACTIVE)return srsEligibleEntries().filter(e=>srsCardStatus(e.item,e.card).due<=Date.now()||srsHasMistake(e.item,e.card)).map(e=>e.card);
  const eligible=studiedCards();
  return needsReview().filter(card=>eligible.has(coverageKey(card)));
 }
 function dueReviewCards(cards=reviewableCards()){
  const now=Date.now();
+ if(SRS_ACTIVE){const allowed=new Set(cards.map(cardId));return srsCandidateDue(now).filter(e=>allowed.has(e.id)).map(e=>e.card);}
  return cards.filter(card=>(book[cardId(card)]?.nextReviewAt||0)<=now);
 }
 function dueReviewBatch(cards){
@@ -464,7 +466,7 @@ function reconcileDueTurn(session){
  const remaining=ids.filter(id=>{
   const item=book[id];
   // A grade in this turn must not cancel its intentional second format/game.
-  return !item||!item.nextReviewAt||item.nextReviewAt<=now||item.needsReview||item.assemblyRetry||
+  return !item||(SRS_ACTIVE?srsCardStatus(item,reviewCardFor(id),now).due<=now||srsHasMistake(item,reviewCardFor(id)):!item.nextReviewAt||item.nextReviewAt<=now||item.needsReview||item.assemblyRetry)||
    (answers[id]&&item.recallSession===session.id);
  });
  if(remaining.length===ids.length)return false;
@@ -513,6 +515,7 @@ function currentDueTurn(){
  for(const session of sessions){reconcileDueTurn(session);if(!session.finished)return session;}
 }
 function nextDueCards(){
+ if(SRS_ACTIVE)return srsCandidateDue().slice(0,REVIEW_BOARD_LIMIT).map(e=>e.card);
  const due=dueReviewCards().sort((a,b)=>Number(!!book[cardId(b)]?.assemblyRetry)-Number(!!book[cardId(a)]?.assemblyRetry));
  if(!due.length)return [];
  const kind=d=>d.h.length>1?'word':characterPath([d]).tasks.length?'assembly':'other';
@@ -562,7 +565,7 @@ function renderReview(drawerKey=''){
  const count=turn?.context.reviewIds.length||nextDueCards().length;
  const dueCount=due.length;
  const dueCaption=count?`${turn?'Tiếp tục':'Bắt đầu'} lượt ôn · ${count} từ · Còn ${dueCount} từ đến hạn chưa ôn`:'Đã ôn hết từ đến hạn';
- const tricky=need.filter(d=>book[cardId(d)]?.needsReview);
+ const tricky=need.filter(d=>SRS_ACTIVE?srsHasMistake(book[cardId(d)],d):book[cardId(d)]?.needsReview);
  const mistakes=getSession('review-mistakes');
  const resumeMistakes=mistakes&&!mistakes.finished;
  const mistakeCount=resumeMistakes&&Array.isArray(mistakes.context.reviewIds)
@@ -724,7 +727,7 @@ function makeAdaptiveDueSession(candidates=srsCandidateDue()){
  if(!targets.length||!activities.length)return null;
  const now=Date.now();
  return {id:'adaptive-'+now+'-'+Math.random().toString(36).slice(2,10),context:{type:'review',dueBatch:true,adaptiveSrs:1,started:true,ids:[],reviewIds:targets.map(t=>t.id),skillTargets:targets,origin:'#review/due'},
-  activities,groupedCurriculum:false,dualFormat:true,fullPieceBoards:true,balancedRounds:true,
+  activities,orderVersion:5,groupedCurriculum:false,dualFormat:true,fullPieceBoards:true,balancedRounds:true,
   semanticBoards:true,index:0,page:0,format:'text',boards:{},completed:[],skillAnswers:{},finished:false,updated:now};
 }
 function startAdaptiveDueTurn(candidates=srsCandidateDue()){
@@ -750,6 +753,11 @@ function srsPendingOnBoard(session,index,page){
 }
 function reconcileAdaptiveTurn(session,now=Date.now()){
  if(!session.context.adaptiveSrs||session.finished)return false;
+ // An older development snapshot may have lost its explicit plan during
+ // migration. Archive it rather than matching saved tiles to a new pool.
+ if(session.activities.some(a=>!Array.isArray(a.plan))){
+  session.reviewClosed=true;session.finished=true;session.updated=now;navPersist();return true;
+ }
  const answers=session.skillAnswers||{};
  const currentTargets=session.context.skillTargets||[];
  const due=[],remaining=[];
@@ -1008,7 +1016,7 @@ for(const [id,entry] of Object.entries(book)){
 }
 gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));
 for(const saved of Object.values(navigationData.sessions)){
- if(saved.orderVersion===5)continue;
+ if(saved.context.adaptiveSrs||saved.orderVersion===5)continue;
  if(saved.context.reviewIds)saved.context.reviewIds=[...new Set(saved.context.reviewIds.map(canonicalReviewId).filter(Boolean))];
  const only=saved.activities.length===1 && saved.context.type!=='lesson'?saved.activities[0].key:'all';
  const fresh=makeSession(saved.context,only);
@@ -1019,7 +1027,7 @@ for(const saved of Object.values(navigationData.sessions)){
  if(first>=0)saved.index=first;
 }
 for(const session of Object.values(navigationData.sessions)){
- if(session.fullPieceBoards)continue;
+ if(session.context.adaptiveSrs||session.fullPieceBoards)continue;
  const old=session.activities;
  const fresh=makeSession(session.context,old.length===1 && !session.context.dueBatch && session.context.type!=='lesson' && old[0].key!=='singleRadical'?old[0].key:'all');
  if(!fresh)continue;
@@ -1043,6 +1051,7 @@ for(const session of Object.values(navigationData.sessions)){
 }
 // Keep unrelated checkpoints when a saved assembly board contains obsolete pieces.
 for(const session of Object.values(navigationData.sessions)){
+ if(session.context.adaptiveSrs)continue; // explicit pages must keep their original pool and indices
  const index=session.activities.findIndex(a=>a.key==='assembly');
  if(index<0)continue;
  const activity=session.activities[index];
