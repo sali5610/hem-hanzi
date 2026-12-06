@@ -52,7 +52,7 @@ sentencesHTML=function(rows,{expandable=false}={}){
  // Keep a short reader on mobile; every remaining sentence is rendered
  // and its audio button is bound by the existing shared handler.
  return '<h3>Câu ví dụ</h3>'+sentenceExampleRowsHTML(rows.slice(0,4))+
-  '<details class="lesson-sources more-sentence-examples"><summary>Xem thêm '+(rows.length-4)+' câu</summary>'+sentenceExampleRowsHTML(rows.slice(4))+'</details>';
+  '<details class="more-sentence-examples"><summary>Xem thêm '+(rows.length-4)+' câu</summary>'+sentenceExampleRowsHTML(rows.slice(4))+'</details>';
 };
 renderLesson=function(d,pair){const rad=radicalLessons[d.h],family=familyLessonFor(d),word=wordLessons[d.h];if(rad)return `<div class="lesson-notes visual-lesson compact-lesson">${studyExamples(rad.chars,'Chữ chứa bộ này',true)}${sentencesHTML(rad.sentences)}${sourcesHTML([d.h,...rad.chars.map(x=>x[0])])}</div>`;
 if(family){const chars=pair?pair.map(x=>x.h):[d.h];return `<div class="lesson-notes visual-lesson compact-lesson">${pair?`<p class="shared-family">${family.shared}</p>`:'<h3>Cấu tạo chữ</h3>'}${(pair||[d]).map(card=>characterStructureHTML(card.h,card)).join('')}${studyExamples(family.examples.filter(r=>chars.some(h=>r[0].includes(h))),'Từ / cụm từ')}${sentencesHTML(chars.flatMap(h=>characterSentences[h]))}${sourcesHTML(family.sources)}</div>`}

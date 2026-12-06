@@ -510,3 +510,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Link all 233 lesson patterns to explicitly reviewed vocabulary sense IDs, merge the old sentence examples, add 82 original examples for sparse senses and intermediate words. At least two distinct examples for all 347 main vocabulary senses, 285 word components and nine intermediate words.
 - Remove two-example cap; display first four and accessible expandable remainder, sort own lesson/anchor first, deduplicate by normalized sentence, preserve pinyin, Vietnamese meaning, existing traditional forms and audio. Component examples follow the correct host word; no blind substring matching for vocabulary.
 - Preserve card IDs, game/SRS, and radical examples. Regression for all cards, lesson links, alternate senses, restored cards, audio and expansion. Repair base CI #99 lesson-panel nested-section and Han regex assertions; new CI pending.
+
+## Sentence disclosure regression
+- Tách class Xem thêm câu khỏi lesson-sources, giữ spacing, typography và nút nghe. Không đưa chú thích nguồn trở lại thẻ từ ghép. Bump cache và thêm kiểm thử riêng; CI #100 đã pass suite câu ví dụ nhưng build fail vì class trùng. CI mới chưa xác minh.

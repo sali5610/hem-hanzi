@@ -125,3 +125,17 @@ console.log('Study examples passed: repeated lessons, components, pronunciations
  assert.deepEqual(JSON.parse(run('JSON.stringify(exampleAudioCalls)')),[['我想学中文。','我想学中文。']]);
  console.log('Shared sentences: 347 vocabulary senses, 285 contextual components, 9 intermediate words, all 233 lesson patterns; uncapped reader, audio, sense isolation and saved-card recovery.');
 }
+
+ // Expanded sentences are not source annotations. Preserve the separate
+ // source panel on single characters and no source panel on compound words.
+ {
+ const {run}=makeApp();
+ const html=run("renderLesson(cardFor('学生'))");
+ assert.match(html, /<details class="more-sentence-examples">/);
+ assert.doesNotMatch(html, /lesson-sources|structure-credit/);
+ const short=run("sentencesHTML([['你好！','Nǐ hǎo!','Xin chào!','你好！']],{expandable:true})");
+ assert.doesNotMatch(short, /more-sentence-examples/);
+ const single=run("renderLesson(cardFor('我'))");
+ assert.match(single, /<details class="lesson-sources">/);
+ assert.match(single, /<details class="more-sentence-examples">/);
+ }
