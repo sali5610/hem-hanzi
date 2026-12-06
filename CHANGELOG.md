@@ -521,3 +521,7 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 ## Adaptive SRS candidate planner
 - Repair CI #102 missing VM day variable in model regression.
 - Add side-effect-free FSRS due candidate ranking and per-skill activity pages, including whole-word recognition and genuine unlearned prerequisites, keeping every page within 12 cards. Unknown legacy recall remains unknown; no change to live scheduling yet. Add planner regression, bump cache; new CI pending.
+
+## Adaptive review session integration
+- Connect candidate plan to resumable adaptive review sessions behind the closed activation gate. Explicit skill pages, existing group menu, stable board identity, mandatory rating and failed-attempt precedence.
+- Reconcile externally reviewed skills on resume; retain other skills, pending grade and completed boards. Add regression for game/reload/review-drawer cases. CI #103 passed; new CI pending. Legacy due schedule remains active.

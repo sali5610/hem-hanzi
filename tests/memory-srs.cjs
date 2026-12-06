@@ -203,3 +203,81 @@ const candidates=run('srsDueCandidates(entries,t)');
 assert.deepEqual(Array.from(candidates,x=>x.id),['measured','unknown']);
 assert.equal(candidates[1].risk,null);
 console.log('Adaptive candidate planner: independent skills, whole-word recognition, prerequisites, 12-card cap and read-only migration.');
+
+
+// Drive the real game and saved-session routes with the adaptive constructor.
+// The production activation gate is deliberately still false.
+{
+ const app=makeApp(),g=app.run;
+ g("{const card=cardFor('你好'),id=cardId(card),now=Date.now();book[id]={...card,seen:3,tier:2,memoryVersion:1,upgradeTimes:[],nextReviewAt:now-1};persist();startAdaptiveDueTurn([{id,card,rows:[{skill:'face'},{skill:'meaning'}]}]);}");
+ const id=g('playSession.id');
+ assert.equal(g('srsSessionSkill()'),'face');
+ assert.equal(g('mode'),0);
+ assert.equal(g('tiles.length'),2);
+ assert.equal(g("groupAvailable(playSession,'characters',1)"),false);
+ assert.match(g("groupPicker(playSession,activeActivity())"),/Nhận diện mặt chữ/);
+ assert.match(g("groupPicker(playSession,activeActivity())"),/Ghi nhớ nghĩa/);
+ const token=g('srsBoardToken(playSession)');
+ g("pick(0);pick(1)");app.flush();
+ assert.equal(g('playSession.pendingGrade'),'你好');
+ const restored=makeApp(app.storage,g('location.hash')),rr=restored.run;
+ assert.equal(rr('playSession.id'),id);
+ assert.equal(rr('playSession.pendingGrade'),'你好');
+ assert.equal(rr('srsBoardToken(playSession)'),token);
+ rr("$('#grade-yes').click()");
+ assert.equal(rr("book['你好'].memorySrs.face.events[0][2]"),3);
+ assert.equal(rr("book['你好'].memorySrs.face.events[0][1]"),token);
+ assert.equal(rr("book['你好'].memorySrs.meaning"),undefined);
+ assert.equal(rr("playSession.skillAnswers[srsAnswerKey('你好','face')]"),'remembered');
+ assert.equal(rr("groupAvailable(playSession,'characters',1)"),true);
+ assert.equal(rr("playSession.boards['0:0'].complete"),true);
+ rr("$('#nextstage').click()");
+ assert.equal(rr('srsSessionSkill()'),'meaning');
+ assert.equal(rr('mode'),1);
+ rr("pick(0);pick(1)");restored.flush();rr("$('#grade-no').click()");
+ assert.equal(rr("book['你好'].memorySrs.meaning.events[0][2]"),1);
+ assert.equal(rr("book['你好'].memorySrs.face.events[0][2]"),3);
+ assert.equal(rr("playSession.skillAnswers[srsAnswerKey('你好','meaning')]"),'forgotten');
+ assert.equal(rr('playSession.finished'),true);
+ assert.equal(rr("book['你好'].tier"),2,'gate preserves legacy rank');
+ assert.equal(rr("book['你好'].memorySrs.face.events.length"),1);
+}
+{
+ const app=makeApp(),g=app.run;
+ g("{const cards=[cardFor('我'),cardFor('好'),cardFor('你')],now=Date.now();for(const card of cards)book[cardId(card)]={...card,seen:2,tier:1,memoryVersion:1,upgradeTimes:[],nextReviewAt:now-1};persist();startAdaptiveDueTurn(cards.map(card=>({id:cardId(card),card,rows:[{skill:'face'},{skill:'meaning'}]})));}");
+ const session=g('playSession.id');
+ const own=g("{const i=tiles.findIndex(t=>!t.done);const j=tiles.findIndex((t,n)=>i!==n&&matchingTiles(t,tiles[i]));pick(i);pick(j);cardId(tiles[i].d)}");
+ app.flush();g("$('#grade-yes').click()");
+ const external=g("playSession.context.reviewIds.find(id=>id!=="+JSON.stringify(own)+"&&tiles.some(t=>cardId(t.d)===id))");
+ assert(external,'fixture needs a second card in the face board');
+ g("go('#review/mistakes')");
+ const x=JSON.stringify(external),o=JSON.stringify(own);
+ g("srsRecordItem(book["+x+"],'face',[Date.now(),'other-drawer',3,'self-rating'],book["+x+"].nextReviewAt);persist();go('#review/due');startDueTurn()");
+ assert.equal(g('playSession.id'),session);
+ assert.equal(g('srsSessionSkill()'),'face');
+ assert.equal(g("tiles.some(t=>cardId(t.d)==="+x+")"),false);
+ assert.equal(g("tiles.some(t=>cardId(t.d)==="+o+")"),false);
+ assert.equal(g("playSession.context.skillTargets.find(t=>t.id==="+x+").skills.join(',')"),'meaning');
+ assert(g("Object.values(playSession.reviewReplacedBoards).flat().some(b=>b.matched>0)"));
+ const restored=makeApp(app.storage,g('location.hash'));
+ assert.equal(restored.run('playSession.id'),session);
+ assert.equal(restored.run("tiles.some(t=>cardId(t.d)==="+x+")"),false);
+ assert.equal(restored.run("playSession.skillAnswers[srsAnswerKey("+o+",'face')]"),'remembered');
+}
+{
+ const app=makeApp(),g=app.run;
+ g("{const card=cardFor('好'),now=Date.now();for(const part of characterPath([card]).pieces)book[cardId(part)]={...part,seen:1,nextReviewAt:now+SRS_DAY};book['好']={...card,seen:3,tier:1,memoryVersion:1,upgradeTimes:[],nextReviewAt:now-1};persist();startAdaptiveDueTurn([{id:'好',card,rows:[{skill:'assembly'}]}]);}");
+ assert.equal(g('mode'),4);
+ const token=g('srsBoardToken(playSession)');
+ g("assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id).reverse();checkAssembly()");
+ assert.equal(g("book['好'].memorySrs.assembly.events[0][2]"),1);
+ assert.equal(g("book['好'].memorySrs.assembly.events[0][1]"),token);
+ g("go('#review/due');startDueTurn()");
+ assert.equal(g('srsBoardToken(playSession)'),token);
+ g("assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id);checkAssembly();continueAssembly();$('#grade-yes').click()");
+ assert.equal(g("book['好'].memorySrs.assembly.events.length"),1);
+ assert.equal(g("book['好'].memorySrs.assembly.events[0][2]"),1);
+ assert.equal(g("playSession.skillAnswers[srsAnswerKey('好','assembly')]"),'forgotten');
+ assert.equal(g('playSession.finished'),true);
+}
+console.log('Adaptive session integration: real matching and assembly, separate grades, pending popup restore, external skill-only pruning, stable board identity and completed checkpoints.');

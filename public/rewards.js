@@ -11,16 +11,20 @@ gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));
 // Record evidence separately from the legacy reward/grade flow. Until
 // activation, no forecast changes ownership, tiers, dates or board order.
 function srsCurrentGameSkill(){
+ if(typeof playSession!=='undefined'&&playSession?.context.adaptiveSrs)return srsSessionSkill();
  return mode===0?'face':mode===1?'meaning':mode===3?'composition':mode===4?'assembly':null;
 }
 function srsObservationEligible(card,owned){
+ if(typeof playSession!=='undefined'&&playSession?.context.adaptiveSrs){
+  return currentView==='play'&&!!roundToken&&reviewBoardCards(playSession,playSession.index,playSession.page).some(c=>cardId(c)===cardId(card));
+ }
  return typeof playSession!=='undefined'&&playSession&&currentView==='play'&&
   !!roundToken&&(!playSession.context.dueBatch||!owned||playSession.context.reviewIds?.includes(cardId(card)));
 }
 function srsCaptureEvidence(item,skill,good,source,legacyDue){
  if(!item||!skill)return false;
  try{
-  return srsRecordItem(item,skill,[Date.now(),roundToken,good?SRS_RATING.good:SRS_RATING.again,source],legacyDue);
+  return srsRecordItem(item,skill,[Date.now(),playSession?.context.adaptiveSrs?srsBoardToken(playSession):roundToken,good?SRS_RATING.good:SRS_RATING.again,source],legacyDue);
  }catch(error){
   // Fail open to the established learner flow; CI treats model errors as failures.
   console.error('Could not record adaptive memory evidence',error);return false;
@@ -36,6 +40,10 @@ function srsCaptureGame(card,item,success,assisted,owned,legacyDue){
   if(practice||!success||assisted||item.wrongRound===roundToken)return false;
   return srsCaptureEvidence(item,skill,true,'image-match',legacyDue);
  }
+ if(playSession?.context.adaptiveSrs&&(!success||assisted)){
+  (playSession.skillFailures||={})[srsAnswerKey(cardId(card),skill)]=true;
+  navPersist();
+ }
  return srsCaptureEvidence(item,skill,success&&!assisted,assisted?'hint':mode===4?'assembly':'word-build',legacyDue);
 }
 function srsCaptureRecall(id,remembered){
@@ -43,7 +51,11 @@ function srsCaptureRecall(id,remembered){
  if(!item||!srsObservationEligible(item,true))return false;
  const skill=srsCurrentGameSkill();
  if(!skill)return false;
- const changed=srsCaptureEvidence(item,skill,remembered,'self-rating',item.nextReviewAt);
+ const adaptive=playSession?.context.adaptiveSrs;
+ const hinted=adaptive&&roundHinted.has(item.h);
+ const failed=adaptive&&playSession.skillFailures?.[srsAnswerKey(id,skill)];
+ if(hinted)(playSession.skillFailures||={})[srsAnswerKey(id,skill)]=true;
+ const changed=srsCaptureEvidence(item,skill,remembered&&!hinted&&!failed,hinted?'hint':'self-rating',item.nextReviewAt);
  if(changed)persist();
  return changed;
 }

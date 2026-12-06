@@ -356,6 +356,16 @@ function groupChoiceHTML(activity,page,number,cards,status,done,ready){
 function lessonGroupChoices(session,activity){
  const index=session.activities.findIndex(a=>a.key===activity.key);
  if(index<0)return '';
+ if(session.context.adaptiveSrs){
+  return activity.plan.map((plan,page)=>{
+   const cards=reviewBoardCards(session,index,page);
+   if(!cards.length)return '';
+   const snap=session.boards[index+':'+page],done=!!snap?.complete;
+   const ready=groupAvailable(session,activity.key,page);
+   const status=done?'Đã học':!ready?'Chưa mở':snap?.matched?'Còn '+Math.max(0,cards.length-snap.matched)+' mục':cards.length+' mục';
+   return groupChoiceHTML(activity,page,page+1,cards,SRS_LABELS[plan.skill]+' · '+status,done,ready);
+  }).join('');
+ }
  const paired=recognition(activity.key);
  const groups=groupsForSession(session);
  if(groups.batchNumbers){
@@ -448,6 +458,7 @@ function nextUnfinishedDuePosition(session){
 }
 function reconcileDueTurn(session){
  if(!session?.context.dueBatch||!session.context.started||session.finished)return false;
+ if(session.context.adaptiveSrs)return reconcileAdaptiveTurn(session);
  const now=Date.now(),answers=session.recall?.answers||{};
  const ids=session.context.reviewIds||[];
  const remaining=ids.filter(id=>{
@@ -512,6 +523,7 @@ function nextDueCards(){
 }
 function startDueTurn(){
  let session=currentDueTurn();
+ if(!session&&SRS_ACTIVE)return startAdaptiveDueTurn();
  if(!session){
   const reviewIds=nextDueCards().map(cardId);
   if(!reviewIds.length){go('#review/due');return}
@@ -698,6 +710,109 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   activities.push({...def,pool,plan,missed:[]});
  }
  return {targets,activities};
+}
+// A durable adaptive session keeps explicit page/skill identities. Never
+// reinterpret a legacy saved board as one of these pages.
+function srsAnswerKey(id,skill){return JSON.stringify([id,skill]);}
+function srsBoardToken(session,index=session.index,page=session.page){return session.id+':'+index+':'+page;}
+function srsSessionSkill(session=playSession){return session?.context.adaptiveSrs?session.activities[session.index]?.plan?.[session.page]?.skill:null;}
+function srsSessionObservation(session,id,skill,index,page){
+ return book[id]?.memorySrs?.[skill]?.events?.find(e=>e[1]===srsBoardToken(session,index,page));
+}
+function makeAdaptiveDueSession(candidates=srsCandidateDue()){
+ const {targets,activities}=srsCandidatePlan(candidates);
+ if(!targets.length||!activities.length)return null;
+ const now=Date.now();
+ return {id:'adaptive-'+now+'-'+Math.random().toString(36).slice(2,10),context:{type:'review',dueBatch:true,adaptiveSrs:1,started:true,ids:[],reviewIds:targets.map(t=>t.id),skillTargets:targets,origin:'#review/due'},
+  activities,groupedCurriculum:false,dualFormat:true,fullPieceBoards:true,balancedRounds:true,
+  semanticBoards:true,index:0,page:0,format:'text',boards:{},completed:[],skillAnswers:{},finished:false,updated:now};
+}
+function startAdaptiveDueTurn(candidates=srsCandidateDue()){
+ const session=makeAdaptiveDueSession(candidates);
+ if(!session){go('#review/due');return null;}
+ navigationData.sessions[session.id]=session;
+ navigationData.lastSession=session.id;
+ navPersist();go(sessionLink(session));return session;
+}
+function srsRecordSessionAnswer(session,id,skill,remembered){
+ const key=srsAnswerKey(id,skill);
+ const observation=srsSessionObservation(session,id,skill,session.index,session.page);
+ const answer=!remembered||session.skillFailures?.[key]||observation?.[2]===SRS_RATING.again?'forgotten':'remembered';
+ session.skillAnswers||={};
+ // Restarting a page must not erase its first failed recall.
+ if(session.skillAnswers[key]!=='forgotten')session.skillAnswers[key]=answer;
+ return session.skillAnswers[key];
+}
+function srsPendingOnBoard(session,index,page){
+ const snap=session.boards[index+':'+page];
+ return !!(snap?.pendingMatchPreview||snap?.pending==='match'||snap?.pending==='assembly-reveal'||
+  (session.index===index&&session.page===page&&session.pendingGrade));
+}
+function reconcileAdaptiveTurn(session,now=Date.now()){
+ if(!session.context.adaptiveSrs||session.finished)return false;
+ const answers=session.skillAnswers||{};
+ const currentTargets=session.context.skillTargets||[];
+ const due=[],remaining=[];
+ // A review in another drawer clears only the assessed skill, never the
+ // other skills belonging to the same card. Keep our own first observation
+ // until its explicit self-rating/reveal is finished.
+ for(const target of currentTargets){
+  const card=reviewCardFor(target.id),item=book[target.id];
+  if(!card||!item)continue;
+  const projection=srsProjection(item,target.skills,now),rows=[];
+  for(const row of projection.rows){
+   const key=srsAnswerKey(target.id,row.skill);
+   if(answers[key])continue;
+   let own=false;
+   for(const [i,a] of session.activities.entries())for(const [p,plan] of a.plan.entries()){
+    if(plan.skill!==row.skill||session.boards[i+':'+p]?.complete)continue;
+    if(!reviewBoardCards(session,i,p).some(c=>cardId(c)===target.id))continue;
+    if(srsSessionObservation(session,target.id,row.skill,i,p)||
+       srsPendingOnBoard(session,i,p)){own=true;break;}
+   }
+   if(row.due<=now||own)rows.push(row);
+  }
+  const skills=target.skills.filter(skill=>answers[srsAnswerKey(target.id,skill)]||rows.some(r=>r.skill===skill));
+  if(skills.length)remaining.push({id:target.id,skills});
+  if(rows.length)due.push({id:target.id,card,rows});
+ }
+ const fresh=srsCandidatePlan(due);
+ const allowed=new Set(fresh.activities.flatMap(a=>a.plan.flatMap(p=>p.indices.map(i=>srsAnswerKey(cardId(a.pool[i]),p.skill)))));
+ let changed=JSON.stringify(remaining)!==JSON.stringify(currentTargets);
+ session.reviewBoardOverrides||={};
+ session.reviewReplacedBoards||={};
+ for(const [i,a] of session.activities.entries()){
+  for(const [p,plan] of a.plan.entries()){
+   const position=i+':'+p,snap=session.boards[position];
+   if(snap?.complete||srsPendingOnBoard(session,i,p))continue;
+   const before=reviewBoardCards(session,i,p);
+   const keep=before.filter(card=>{
+    const id=cardId(card),key=srsAnswerKey(id,plan.skill);
+    return allowed.has(key)&&!answers[key];
+   }).map(cardId);
+   if(keep.length===before.length)continue;
+   // Preserve the original checkpoint; never restore it against a
+   // changed pool. Graded cards in a partially finished page are not replayed.
+   if(snap)(session.reviewReplacedBoards[position]||=[]).push(snap);
+   session.reviewBoardOverrides[position]=keep;
+   delete session.boards[position];
+   if(!keep.length)session.boards[position]={complete:true,reviewSkipped:true};
+   changed=true;
+  }
+  if(a.plan.every((_,p)=>session.boards[i+':'+p]?.complete)&&!session.completed.includes(a.key)){
+   session.completed.push(a.key);changed=true;
+  }
+ }
+ session.context.skillTargets=remaining;
+ session.context.reviewIds=remaining.map(t=>t.id);
+ if(!session.activities.some((a,i)=>a.plan.some((_,p)=>!session.boards[i+':'+p]?.complete))){
+  session.finished=true;session.reviewClosed=true;changed=true;
+ }else if(session.boards[boardKey(session)]?.complete){
+  const next=nextUnfinishedDuePosition(session);
+  if(next){session.index=next.index;session.page=next.page;changed=true;}
+ }
+ if(changed){session.updated=now;navPersist();}
+ return changed;
 }
 function makeSession(ctx,only='all'){
  const mixBatch=ctx.type==='mix'&&only==='all';
@@ -1247,6 +1362,13 @@ function groupsForSession(session){
  return groups;
 }
 function groupAvailable(session,key,page){
+ if(session.context.adaptiveSrs){
+  const index=session.activities.findIndex(a=>a.key===key),activity=session.activities[index];
+  if(!activity?.plan?.[page]||session.boards[index+':'+page]?.reviewSkipped)return false;
+  if(session.boards[index+':'+page]?.complete)return false;
+  return session.activities.slice(0,index).every((a,i)=>a.plan.every((_,p)=>session.boards[i+':'+p]?.complete))&&
+   activity.plan.slice(0,page).every((_,p)=>session.boards[index+':'+p]?.complete);
+ }
  if(session.context.dueBatch&&session.boards[session.activities.findIndex(a=>a.key===key)+':'+page]?.reviewSkipped)return false;
  const passed=position=>session.boards[position]?.complete||session.replayedGroups?.[position];
  if(!session.groupedCurriculum)return true;
@@ -1314,10 +1436,10 @@ lessonPages=function(){return activeActivity() ? activityPages(activeActivity())
 renderHskPanel=function(){};renderPath=function(){};renderModeControls=function(){$('#gamechoices').hidden=true};
 renderPractice=function(){document.body.classList.toggle('practice-mode',practice);document.body.classList.toggle('review-theme',practice||playSession?.context.type==='mix');$('#practicebar').hidden=true};
 function configureSession(){const a=activeActivity(),ctx=playSession.context,format=a.plan?.[playSession.page]?.format || (playSession.page % 2 ? 'image' : 'text');lessonState.current=ctx.lesson||ctx.ids[ctx.ids.length-1]||1;lessonState.mode=ctx.type==='lesson'?'lesson':ctx.type==='challenge'?'challenge':'mix';lessonState.selected=ctx.ids;lessonState.withPrevious=false;practice=ctx.type==='review'||ctx.mixBatch===true;reviewPool=practice?(ctx.reviewIds||[]).map(reviewCardFor).filter(Boolean):null;stage=a.stage;progress.faceCategory=a.key==='radicals'?'radicals':'vocabulary';progress.structureMode=a.key==='assembly'?'assemble':'family';mode=a.key==='radicals'||a.key==='characters'?(format==='image'?1:0):a.key==='pairs'?2:a.key==='assembly'?4:3;lessonPage=playSession.page;}
-function playHeading(){const a=activeActivity();$('#playactivities').hidden=!playSession.groupedCurriculum&&['review','mix'].includes(playSession.context.type);$('#board').classList.toggle('recognition-board',recognition(a.key));$('#title').textContent=playSession.context.dueBatch?dueGameTitle(a):a.name;$('#lesson').textContent=playSession.context.dueBatch?dueGroupLabel(playSession):playSession.context.mixBatch?'Bàn '+(lessonPage+1)+'/'+lessonPages():sessionTitle(playSession)+' · lượt '+(lessonPage+1)+'/'+lessonPages();$('#sessionlabel').textContent=(playSession.index+1)+' / '+playSession.activities.length+' hoạt động';$('#matchtype').hidden=playSession.context.dueBatch||playSession.context.mixBatch||!recognition(a.key);$('#gamechoices').hidden=true;$('#difficulty').textContent=playSession.context.type==='challenge'?'TỔNG ÔN':'';if(!playSession.context.dueBatch&&!playSession.context.mixBatch&&mode===1&&tiles.some(t=>t.d.hsk&&!illustrations[t.d.h]))$('#instruction').textContent='Ghép chữ với hình minh họa tương ứng.';$('#leaveplay').textContent='← Lưu & thoát';updateReviewCoverage();}
+function playHeading(){const a=activeActivity();$('#playactivities').hidden=!playSession.context.adaptiveSrs&&!playSession.groupedCurriculum&&['review','mix'].includes(playSession.context.type);$('#board').classList.toggle('recognition-board',recognition(a.key));$('#title').textContent=playSession.context.adaptiveSrs?SRS_LABELS[srsSessionSkill()]:playSession.context.dueBatch?dueGameTitle(a):a.name;$('#lesson').textContent=playSession.context.dueBatch?dueGroupLabel(playSession):playSession.context.mixBatch?'Bàn '+(lessonPage+1)+'/'+lessonPages():sessionTitle(playSession)+' · lượt '+(lessonPage+1)+'/'+lessonPages();$('#sessionlabel').textContent=(playSession.index+1)+' / '+playSession.activities.length+' hoạt động';$('#matchtype').hidden=playSession.context.dueBatch||playSession.context.mixBatch||!recognition(a.key);$('#gamechoices').hidden=true;$('#difficulty').textContent=playSession.context.type==='challenge'?'TỔNG ÔN':'';if(!playSession.context.dueBatch&&!playSession.context.mixBatch&&mode===1&&tiles.some(t=>t.d.hsk&&!illustrations[t.d.h]))$('#instruction').textContent='Ghép chữ với hình minh họa tương ứng.';$('#leaveplay').textContent='← Lưu & thoát';updateReviewCoverage();}
 function dueGameTitle(activity){return `Game ${activity.group+1} · ${activity.key==='characters'?'Nhận mặt chữ':activity.name}`;}
 function dueGroupLabel(session){
- return `Lượt ôn · ${session.context.reviewIds.length} từ`;
+ return session.context.adaptiveSrs?`Lượt ôn · ${session.context.reviewIds.length} thẻ · ${session.context.skillTargets.reduce((sum,t)=>sum+t.skills.length,0)} kỹ năng`:`Lượt ôn · ${session.context.reviewIds.length} từ`;
 }
 function captureBoard(){return {format:mode===1?'image':mode===0?'text':playSession.format,tiles,selected,matched,tries,wordIndex,hints,roundHits,roundHinted:[...roundHinted],lastMatch,roundToken,activeWords,assemblyWords,assemblyIndex,assemblyPieces,assemblySlots,chosenPiece,pendingMatchPreview,complete:total()>0&&matched===total()&&!pendingMatchPreview&&!queuedTransition&&!(mode===4&&assemblyRevealed),pending:mode===4&&assemblyRevealed?'assembly-reveal':queuedTransition?.kind||null,status:$('#status').textContent};}
 function savePlayState(){if(hydrating||!playSession||!activeActivity()||currentView!=='play')return;playSession.boards[boardKey()]=JSON.parse(JSON.stringify(captureBoard()));playSession.updated=Date.now();navigationData.sessions[playSession.id]=playSession;navigationData.lastSession=playSession.id;navPersist();}
@@ -1332,6 +1454,7 @@ init=function(){if(!playSession)return;hydrating=true;configureSession();baseIni
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){
  const a=activeActivity();
+ if(playSession?.context.adaptiveSrs){$('#sessionlabel').textContent='Nhóm '+(playSession.page+1)+'/'+a.plan.length;return;}
  if(!a?.plan)return;
  const seen=new Set();
  a.plan.forEach((p,i)=>{
@@ -1396,6 +1519,7 @@ function nextPageInActivity(){
  return page+1<pages?page+1:null;
 }
 function nextPosition(){
+ if(playSession.context.adaptiveSrs)return nextUnfinishedDuePosition(playSession);
  if(playSession.groupedCurriculum){
   if(playSession.groupPlanVersion>=1&&!playSession.legacyGroupLayout)return packedNextPosition(playSession,true);
   const {index,page}=playSession;
@@ -1445,20 +1569,20 @@ function nextSessionAction(session) {
  return {label:'Về '+destination,open:()=>go(origin)};
 }
 finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();renderRoundRewards();completeCoverage();
- if(playSession.groupedCurriculum)savePlayState();
+ if(playSession.groupedCurriculum||playSession.context.adaptiveSrs)savePlayState();
  const a=activeActivity();
- if(a?.plan && a.missed.length && !a.plan.some(p=>p.retry) && nextPageInActivity()===null){
+ if(!playSession.context.adaptiveSrs && a?.plan && a.missed.length && !a.plan.some(p=>p.retry) && nextPageInActivity()===null){
   const retry=balancedReviewBoards(a.missed.map(i=>a.pool[i]),playSession.balancedRounds?16:12,'image');
   a.plan.push(...retry.map(p=>({...p,retry:true,indices:p.indices.map(i=>a.missed[i])})));
  }
- if((playSession.groupedCurriculum?Array.from({length:activityPages(a)},(_,p)=>playSession.boards[playSession.index+':'+p]?.complete).every(Boolean):nextPageInActivity()===null)&&!playSession.completed.includes(activeActivity().key))playSession.completed.push(activeActivity().key);const next=nextPosition();if(!next){
+ if(((playSession.groupedCurriculum||playSession.context.adaptiveSrs)?Array.from({length:activityPages(a)},(_,p)=>playSession.boards[playSession.index+':'+p]?.complete).every(Boolean):nextPageInActivity()===null)&&!playSession.completed.includes(activeActivity().key))playSession.completed.push(activeActivity().key);const next=nextPosition();if(!next){
  playSession.finished=!playSession.context.dueBatch||playSession.activities.every(activity=>playSession.completed.includes(activity.key));
  if(playSession.context.type==='challenge'){
   navigationData.streetStamps||={};
   navigationData.streetStamps[playSession.context.ids.join('-')]=true;
  }
 }savePlayState();$('#complete-title').textContent=playSession.context.dueBatch?dueGameTitle(a):a.name;$('#complete .eyebrow').textContent=playSession.context.dueBatch?dueGroupLabel(playSession):next||playSession.context.mixBatch?'HOÀN THÀNH LƯỢT':'HOÀN THÀNH BUỔI HỌC';const afterSession=next?null:nextSessionAction(playSession);
- $('#nextstage').textContent=next?(next.index===playSession.index?(playSession.context.dueBatch?(recognition(a.key)&&next.page%2?'Tiếp: Ghép với hình':'Bàn tiếp theo trong game này'):playSession.context.mixBatch?'Ôn lượt nữa':'Lượt tiếp theo →'):'Tiếp: '+playSession.activities[next.index].name+' →'):afterSession.label;
+ $('#nextstage').textContent=next?(next.index===playSession.index?(playSession.context.dueBatch?(!playSession.context.adaptiveSrs&&recognition(a.key)&&next.page%2?'Tiếp: Ghép với hình':'Bàn tiếp theo trong game này'):playSession.context.mixBatch?'Ôn lượt nữa':'Lượt tiếp theo →'):'Tiếp: '+playSession.activities[next.index].name+' →'):afterSession.label;
  $('#nextstage').onclick=()=>{
   playCompletionCue();
   if(!next){afterSession.open();return}
@@ -1471,9 +1595,9 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  summary.hidden=!playSession.context.dueBatch;
  $('#due-result').hidden=summary.hidden;
  if(!summary.hidden){
-  const answers=Object.values(playSession.recall?.answers||{});
+  const answers=Object.values(playSession.context.adaptiveSrs?playSession.skillAnswers||{}:playSession.recall?.answers||{});
   summary.textContent='Đã nhớ '+answers.filter(x=>x==='remembered').length+' · Chưa nhớ '+answers.filter(x=>x==='forgotten').length+' · Còn '+dueReviewCards().length+' từ đến hạn chưa ôn';
-  const forgotten=Object.keys(playSession.recall?.answers||{}).filter(id=>playSession.recall.answers[id]==='forgotten');
+  const forgotten=playSession.context.adaptiveSrs?[...new Set(Object.entries(playSession.skillAnswers||{}).filter(([,a])=>a==='forgotten').map(([key])=>JSON.parse(key)[0]))]:Object.keys(playSession.recall?.answers||{}).filter(id=>playSession.recall.answers[id]==='forgotten');
   if(forgotten.length)summary.textContent+=' · Ôn lại: '+forgotten.map(id=>cardFor(id)?.h||id).join(', ');
   for(const days of [1,7]){
    const sample=assemblyRetention(days);
@@ -1558,7 +1682,7 @@ function renderRoute(){
   if(saved?.context.dueBatch){
    reconcileDueTurn(saved);
    if(saved.reviewClosed){playSession=null;go('#review/due',true);return}
-   if(!saved.reviewBoardOverrides){
+   if(!saved.context.adaptiveSrs&&!saved.reviewBoardOverrides){
     const first=saved.activities.findIndex(a=>!saved.completed.includes(a.key));
     if(first>=0&&saved.index>first){saved.index=first;saved.page=0}
    }
@@ -1614,7 +1738,9 @@ showMatchedDetail=function(d,pair=null,explicit=false){
     // Shadow SRS records each skill independently even when the legacy
     // session-level answer has already been recorded in a different format.
     srsCaptureRecall(id,remembered);
-    if(!book[id]?.assemblyRetry&&(!playSession.context.dueBatch||playSession.context.reviewIds.includes(id))&&(!answers[id]||(!remembered&&answers[id]!=='forgotten'))){
+    if(playSession.context.adaptiveSrs){
+     srsRecordSessionAnswer(playSession,id,srsSessionSkill(),remembered);
+    }else if(!book[id]?.assemblyRetry&&(!playSession.context.dueBatch||playSession.context.reviewIds.includes(id))&&(!answers[id]||(!remembered&&answers[id]!=='forgotten'))){
      gradeDueRecall(id,remembered,playSession.id);
      answers[id]=remembered?'remembered':'forgotten';
     }
@@ -1669,7 +1795,7 @@ $('#continue').onclick=()=>{
 };
 $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playactivities').onclick=()=>{
  if(playSession?.context.type==='lesson'){go('#lesson/'+playSession.context.lesson);return}
- if(!playSession?.groupedCurriculum){go('#review');return}
+ if(!playSession?.groupedCurriculum&&!playSession?.context.adaptiveSrs){go('#review');return}
  settleTransition();savePlayState();
  const dialog=document.createElement('dialog');
  dialog.className='group-menu';dialog.setAttribute('aria-label','Hoạt động');
