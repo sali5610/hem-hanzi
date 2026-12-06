@@ -319,7 +319,7 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #playpage .arena:has(#round-actions:not([hidden])) #restart {
   grid-column:1 / -1;
   justify-self:center;
-  box-sizing:border-box; width:calc(100% - 2 * (var(--result-inset) + 1px));
+  box-sizing:border-box; width:100%; max-width:none; margin-inline:0;
 }
 
 #playpage .arena { --result-inset:clamp(16px,3vw,28px) }

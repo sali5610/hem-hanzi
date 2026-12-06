@@ -29,7 +29,7 @@ Trong dialog Cài đặt hiện có, giữ hai switch và bổ sung ba thanh tr�
 
 Khi ghép đúng, không phát cue đúng hoặc cue chạm của tile cuối; dừng hiệu ứng tương tác còn đang phát và chỉ giữ phát âm theo cài đặt. Áp dụng chung các game học/ôn. Giữ cue sai và hoàn thành lượt/bài.
 
-Màn hoàn thành hoạt động: khoảng cách 16px giữa cụm tab chế độ/kiểu ghép đang hiện và khung kết quả; khi không có tab, giữ khoảng cách của heading, không thêm gap rỗng. Giữ khoảng cách 20px đến toolbar, nút Chơi lại căn giữa và cùng chiều rộng với CTA kết quả.
+Màn hoàn thành hoạt động: khoảng cách 16px giữa cụm tab chế độ/kiểu ghép đang hiện và khung kết quả; khi không có tab, giữ khoảng cách của heading, không thêm gap rỗng. Giữ khoảng cách 20px đến toolbar, nút Chơi lại căn giữa, rộng bằng mép ngoài khung kết quả; không thụt theo padding của CTA bên trong khung.
 
 ## Điều hướng Tiệm thuốc bắc
 Bốn ngăn Ôn đến hẹn, Chữ hay nhầm, Tự bốc thuốc, Bắt mạch dùng từ là bốn page riêng. Dùng cùng nút phụ `.herb-back` (mũi tên trái, nhãn Tiệm thuốc bắc, cao tối thiểu 44px) ở đầu trang; nội dung dùng khung giấy chung. Không bung inline dưới tủ, không tự bắt đầu game khi mở ngăn. Ngăn rỗng vẫn mở được, CTA bắt đầu bị khóa. Thoát bàn chơi về đúng ngăn; Bắt mạch mở từ bài học vẫn về bài học. Giữ link cũ `#review?mix=...` tương thích.

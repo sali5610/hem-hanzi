@@ -187,7 +187,10 @@ def check_result_spacing(browser, width, height, touch):
             assert margin == (16 if choices or match else 0), (review, choices, match, margin)
             assert gap >= (15.5 if choices or match else -0.5), (review, choices, match, gap)
             assert bounds('.toolbar')['y'] - bottom('.table-surface') >= 19.5
-            assert abs(bounds('#restart')['width'] - bounds('#show-results')['width']) < 1.5
+            replay = bounds('#restart')
+            assert abs(replay['x'] - table['x']) < 1.5, (review, choices, match, replay, table)
+            assert abs(replay['x'] + replay['width'] - table['x'] - table['width']) < 1.5
+            assert bounds('#show-results')['width'] < replay['width'], 'result CTA retains its internal padding'
             # Restore the ordinary playing state; the completion margin must disappear.
             page.locator('#round-actions').evaluate('(e)=>e.hidden=true')
             page.locator('#board').evaluate('(e)=>e.hidden=false')
