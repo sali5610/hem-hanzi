@@ -18,3 +18,6 @@ Rà cách dùng song song với so nét: đối chiếu chữ đồng âm (kể 
 
 ## Mẫu câu trong bài
 Mọi bài đều có mục Mẫu câu trong bài. Đối chiếu từng phần 课文 và từng điểm 小语讲堂 trong giáo trình 新HSK教程1; lưu trang in, nhóm hội thoại/ngữ pháp theo thứ tự, hướng dẫn cách dùng, Hanzi, pinyin và nghĩa Việt. Ví dụ tự soạn bám ngữ cảnh và cấp độ bài; bổ sung dạng hỏi/phủ định khi phù hợp, không đồng nhất mẫu luyện với bản chép nguyên văn giáo trình. Không lặp câu trong một bài, không tạo thẻ SRS cho các mẫu câu. Dùng nút Nghe câu của renderer chung; kiểm tra độ phủ khi thay đổi chương trình.
+
+## Câu ví dụ trong thẻ
+Mỗi thẻ từ chính có ít nhất hai ví dụ khác nhau theo đúng nghĩa/từ loại; gắn ID nghĩa đã rà cho từng câu trong kho dùng chung (mẫu bài, ví dụ cũ, ví dụ bổ sung), không tự lấy câu theo substring. Thẻ chữ thành phần dùng từ chủ đúng ngữ cảnh bài; từ trung gian có câu độc lập theo nghĩa thực, không gán câu chứa từ dài một cách máy móc. Ưu tiên câu chỉ định của thẻ và bài đang học, cho mở toàn bộ các câu liên quan, gộp trùng mặt câu kể cả dấu câu cuối. Bảo toàn phồn thể đã biết, pinyin, nghĩa Việt và nghe câu. Câu tự soạn có thể dùng từ bổ trợ, không tạo SRS mới; bộ thủ/chi tiết cấu tạo không ép dùng như từ độc lập. Mỗi lần bổ sung mẫu câu phải rà mapping, độ phủ, ngữ nghĩa của các ID đa nghĩa và thẻ cũ.

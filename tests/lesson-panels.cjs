@@ -13,7 +13,8 @@ assert.equal(run(`hskLessons.every(l=>{
  renderLessonPage(l.id);
  const html=$('#lessonpage').innerHTML, resources=$('#lesson-resources').innerHTML;
  const progress=html.indexOf('class="lesson-section lesson-progress"'),activities=html.indexOf('class="activity-plan lesson-section lesson-activities"'),materials=html.indexOf('id="lesson-resources"');
- const end=html.indexOf('</section>',materials);
+ const start=html.lastIndexOf('<section',materials);let depth=0,end=-1;
+ for(const tag of html.slice(start).matchAll(/<section\\b[^>]*>|<\\/section>/g)){if(tag[0].startsWith('</')){if(--depth===0){end=start+tag.index;break}}else depth++;}
  if(!(progress>=0&&progress<activities&&activities<materials&&materials<end))return false;
  if(!html.slice(activities,materials).includes('Hoạt động trong bài')||!html.slice(materials,end).includes('Nội dung bài'))return false;
  const expected=usageGroups.some(group=>group.words.some(word=>hskCards.some(card=>card.h===word.h&&card.lesson===l.id)));
@@ -85,7 +86,7 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
   const sentences=groups.flatMap(g=>{
    assert(g.title.trim()&&g.note.trim()&&g.pages.trim());
    assert(g.examples.length>=2);
-   for(const [h,p,m] of g.examples){assert(/[\\p{Script=Han}]/u.test(h)&&p.trim()&&m.trim());}
+   for(const [h,p,m] of g.examples){assert(/\p{Script=Han}/u.test(h)&&p.trim()&&m.trim());}
    return g.examples;
   });
   assert.equal(new Set(sentences.map(e=>e[0])).size,sentences.length);

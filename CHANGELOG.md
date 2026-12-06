@@ -505,3 +505,8 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Bổ sung mục Mẫu câu cho bài 1–3, mở rộng toàn bộ 15 bài: 233 câu luyện, 45 nhóm hội thoại và 40 nhóm ngữ pháp theo giáo trình 新HSK教程1.
 - Mỗi nhóm có hướng dẫn cách dùng; từng câu có chữ Hán, pinyin, nghĩa tiếng Việt và nút Nghe câu. Phân biệt mẫu giao tiếp và ngữ pháp, loại trùng trong bài.
 - Sửa cách giải thích 了 và đơn vị 斤; giữ gameplay và dữ liệu học. Bổ sung regression về độ phủ và hiển thị; CI/QA thiết bị chưa xác minh.
+
+## Shared vocabulary sentence examples
+- Link all 233 lesson patterns to explicitly reviewed vocabulary sense IDs, merge the old sentence examples, add 82 original examples for sparse senses and intermediate words. At least two distinct examples for all 347 main vocabulary senses, 285 word components and nine intermediate words.
+- Remove two-example cap; display first four and accessible expandable remainder, sort own lesson/anchor first, deduplicate by normalized sentence, preserve pinyin, Vietnamese meaning, existing traditional forms and audio. Component examples follow the correct host word; no blind substring matching for vocabulary.
+- Preserve card IDs, game/SRS, and radical examples. Regression for all cards, lesson links, alternate senses, restored cards, audio and expansion. Repair base CI #99 lesson-panel nested-section and Han regex assertions; new CI pending.

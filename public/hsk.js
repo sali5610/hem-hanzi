@@ -676,22 +676,19 @@ renderLesson=function(d,pair){
  html+='<div class="radical-examples">'+studyExamples(rows,'Chữ chứa bộ này',true)+'</div>' ;}
  else if(x.h.length===1){html+=characterStructureHTML(x.h,x);const examples=hskCards.filter(c=>c.h.length>1&&c.h.includes(x.h)&&c.lesson<=Math.max(x.lesson||0,lessonState.current));if(examples.length&&!x.wordComponent)html+=studyExamples(examples.map(c=>[c.h,c.p,c.m,c.traditional]),'Từ / cụm từ');}
  else{const parts=wordParts[x.h]||[...x.h].map(h=>{const c=hskCards.find(entry=>entry.lesson===x.lesson && entry.h===h && entry.kind==='character') || cardFor(h),v=charsInWords[h];return [h,c?.p||v?.[0]||'',c?.m||v?.[1]||'Thành phần chữ',c?.traditional||v?.[2]]});html+=`<h3>Thành phần của từ</h3><div class="structure-card word-component-boxes"><div class="structure-branches">${parts.map(([h,p,m,t])=>`<div class="structure-part word-component"><div class="part-identity"><b>${h}</b><span>${p}</span></div><p>${m}</p>${t&&t!==h?compactTraditional(h,t):''}</div>`).join('')}</div></div>`;html+=compoundNotesHTML(x.h)+wordCharacterStructuresHTML(x.h,x); }
+ const isRadical=x.radical||x.kind==='radical';
  let examples;
- if(x.h==='心' && (x.radical || x.support || x.kind==='radical')){
-  // Keep the introductory examples stable in play, review and older saved cards.
-  examples=['老师，您好！','你工作还忙吗？'].map(text=>hskSentences.find(row=>row[0]===text));
- }else{
-  examples=hskSentences.filter(s=>s[0].includes(x.h)&&s[4]<=Math.max(x.lesson,...activeLessonIds()));
+ if(x.h==='心' && (isRadical || x.support)){
+  // Preserve the established introductory radical examples.
+  examples=['老师，您好！','你工作还忙吗？'].map(text=>hskSentences.find(row=>row[0]===text)).filter(Boolean);
+ }else if(isRadical){
+  const limit=Math.max(x.lesson,...activeLessonIds());
+  examples=hskSentences.filter(s=>s[0].includes(x.h)&&s[4]<=limit);
   if(x.lesson>=4||x.example)examples=examples.filter(s=>s[4]===x.lesson);
-  if(x.example)examples=examples.filter(row=>row[0]===x.example);
-  if(x.radical&&!examples.length)examples=hskSentences.filter(s=>hskCards.some(c=>cardRadical(c)===cardRadical(x)&&s[0].includes(c.h))&&s[4]<=Math.max(x.lesson,...activeLessonIds()));
- }
- if(!examples.length && !x.radical){
-  const matches=hskSentences.filter(row=>row[0].includes(x.h));
-  examples=x.example ? matches.filter(row=>row[0]===x.example) : matches;
- }
- if(x.exampleWord && !x.example)examples=examples.filter(row=>row[0].includes(x.exampleWord));
- if(examples.length)html+=sentencesHTML(uniqueStudyExamples(examples).slice(0,2));
+  if(x.example)examples=examples.filter(s=>s[0]===x.example);
+  if(!examples.length)examples=hskSentences.filter(s=>hskCards.some(c=>cardRadical(c)===cardRadical(x)&&s[0].includes(c.h))&&s[4]<=limit);
+ }else examples=cardSentenceRows(x);
+ if(examples.length)html+=isRadical?sentencesHTML(uniqueStudyExamples(examples).slice(0,2)):sentencesHTML(examples,{expandable:true});
  }
  return `<div class="lesson-notes visual-lesson compact-lesson">${html}${ds.some(x=>[...x.h].length>1||x.radical||x.kind==='radical')?'':`<details class="lesson-sources"><summary>Nguồn & ghi chú</summary><p>新HSK教程1 · ${[...new Set(ds.map(x=>x.lesson).filter(n=>hskLessons[n-1]))].map(n=>'Bài '+n+' · trang '+hskLessons[n-1].pages).join('; ')}. Hình trên thẻ từ vựng được vẽ riêng theo ngữ cảnh. Câu ví dụ có điều chỉnh ngắn theo từ đang học.</p>${ds.map(x=>`<a href="https://www.zdic.net/hans/${encodeURIComponent(x.h)}" target="_blank" rel="noopener">Tra ${x.h} · Hán Điển</a>`).join(' · ')}<p>Cấu tạo chỉ ghi lục thư khi đã đối chiếu; các ô Trái/Phải/Trên/Dưới mô tả vị trí hiện nay.</p></details>`}</div>`;
 };
@@ -882,3 +879,86 @@ hskSentences.push(
 ["我爱吃包子，也爱吃饺子。", "Wǒ ài chī bāozi, yě ài chī jiǎozi.", "Tôi thích ăn bánh bao, cũng thích ăn sủi cảo.", "我愛吃包子，也愛吃餃子。", 15],
 ["我姐姐会说中文，还会写汉字。", "Wǒ jiějie huì shuō Zhōngwén, hái huì xiě Hànzì.", "Chị tôi nói được tiếng Trung, còn viết được chữ Hán nữa.", "我姐姐會說中文，還會寫漢字。", 15]
 );
+
+
+// Vocabulary sentences are indexed by reviewed lexical sense, never by a
+// substring of the displayed glyph. Both study resources read the same
+// lesson.patternGroups entries; legacy rows and card-only practice supplement them.
+function sentenceContentKey(h){
+ return h.normalize('NFKC').trim().replace(/[。！？，.!?,\s]+$/g,'');
+}
+function buildCardSentenceIndex(){
+ const records=new Map(),traditional=new Map();
+ for(const [h,p,m,t] of hskSentences)if(t)traditional.set(sentenceContentKey(h),t);
+ function add(lesson,row,targets,priority){
+  if(!targets?.length)return;
+  const [h,p,m,t]=row;
+  const key=lesson+'|'+sentenceContentKey(h);
+  const prior=records.get(key);
+  const next={lesson,row:[h,p,m,t||traditional.get(sentenceContentKey(h))||''],targets:new Set([...(prior?.targets||[]),...targets]),priority};
+  if(prior&&prior.priority>priority){prior.targets=next.targets;return;}
+  if(!next.row[3]&&prior?.row[3])next.row[3]=prior.row[3];
+  records.set(key,next);
+ }
+ for(const row of hskSentences)add(row[4],row,cardSentenceTargets[row[4]+'|'+row[0]],1);
+ for(const lesson of hskLessons)for(const group of lesson.patternGroups||[])for(const row of group.examples){
+  add(lesson.id,row,cardSentenceTargets[lesson.id+'|'+row[0]],2);
+ }
+ for(const extra of cardExtraSentenceRows)add(extra.lesson,extra.row,extra.targets,3);
+ const index=new Map();
+ for(const record of records.values())for(const id of record.targets){
+  if(!index.has(id))index.set(id,[]);
+  index.get(id).push(record);
+ }
+ return index;
+}
+const cardSentenceIndex=buildCardSentenceIndex();
+// Historical component cards predate wordComponent/exampleWord. Only map a
+// known semantic host or equivalent sense, rather than guessing from the glyph.
+const legacyPartSentenceTargets={
+ '1:女':'女-10','1:子':'孩子','2:什':'什么','2:名':'名字','2:字':'名字',
+ '2:水':'水-12','1:学':'学-11','1:家':'家-7','2:没':'没-8',
+ '4:妈':'妈妈','4:妹':'妹妹','5:休':'休息','6:奶':'牛奶'
+};
+function sentenceCardContext(card){
+ const x=currentCardContext(card);
+ if(x.radical||x.kind==='radical'||x.pos==='Bộ thủ')return x;
+ const candidates=hskCards.filter(c=>cardId(c)===cardId(x)&&
+  (!x.lesson||c.lesson===x.lesson)&&(!x.exampleWord||c.exampleWord===x.exampleWord));
+ if(candidates.length===1)return {...x,...candidates[0]};
+ const exact=candidates.filter(c=>c.p===x.p&&c.m===x.m);
+ return exact.length===1?{...x,...exact[0]}:x;
+}
+function cardSentenceTarget(card){
+ const x=sentenceCardContext(card);
+ if(x.radical||x.kind==='radical'||x.pos==='Bộ thủ')return null;
+ if(cardId(x)==='又-repeat-13')return '又-13';
+ if(x.wordComponent){
+  const host=lessonExampleWord(x);
+  return host?cardId(host):null;
+ }
+ if(x.support&&x.kind==='word')return 'support:'+x.h;
+ if(x.support){
+  const known=legacyPartSentenceTargets[x.lesson+':'+x.h];
+  if(known)return known;
+  const contextual=hskCards.find(c=>c.wordComponent&&c.lesson===x.lesson&&c.h===x.h&&c.p===x.p&&c.m===x.m);
+  return contextual?cardSentenceTarget(contextual):null;
+ }
+ return cardId(x);
+}
+function cardSentenceRows(card){
+ const x=sentenceCardContext(card),id=cardSentenceTarget(x);
+ const records=[...(cardSentenceIndex.get(id)||[])];
+ // The original context and its explicit example come first; further
+ // reviewed uses from other lessons are accessible without a hard cap.
+ const anchor=x.example?sentenceContentKey(x.example):null;
+ records.sort((a,b)=>
+  Number(b.lesson===x.lesson&&sentenceContentKey(b.row[0])===anchor)-Number(a.lesson===x.lesson&&sentenceContentKey(a.row[0])===anchor)||
+  Number(b.lesson===x.lesson)-Number(a.lesson===x.lesson)||a.lesson-b.lesson||b.priority-a.priority);
+ const seen=new Set();
+ return records.filter(record=>{
+  const key=sentenceContentKey(record.row[0]);
+  if(seen.has(key))return false;
+  seen.add(key);return true;
+ }).map(record=>record.row);
+}
