@@ -594,6 +594,111 @@ function renderReview(drawerKey=''){
  const select=ns=>{document.querySelectorAll('[data-review-lesson]').forEach(e=>e.checked=ns.includes(+e.dataset.reviewLesson));update()};$('#lastthree').onclick=()=>select(hskLessons.filter(l=>studiedLesson(l.id)).slice(-3).map(l=>l.id));$('#alllessons').onclick=()=>select(hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id));
  $('#startmix').onclick=()=>{const selected=selectedMixLessons();if(selected.length)startContext({type:'mix',ids:selected})};update();
 }
+// Phase 2a: build a side-effect-free, skill-specific candidate plan. This
+// is intentionally separate from makeSession until the session/reward/merge
+// activation gate has passed integrated QA. It uses real curriculum IDs.
+function srsCardSkills(card){
+ return srsRequiredSkills(card,!card.radical&&[...card.h].length===1&&characterPath([card]).tasks.length>0);
+}
+function srsEligibleEntries(cards=acquired()){
+ const eligible=studiedCards();
+ const entries=new Map();
+ for(const item of cards){
+  const id=cardId(item),card=reviewCardFor(id);
+  if(!card||cardId(card)!==id||!eligible.has(coverageKey(card)))continue;
+  entries.set(id,{id,card,item,skills:srsCardSkills(card)});
+ }
+ return [...entries.values()];
+}
+function srsCandidateDue(now=Date.now(),entries=srsEligibleEntries()){
+ return srsDueCandidates(entries,now);
+}
+function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT){
+ if(!Number.isInteger(limit)||limit<1||limit>REVIEW_BOARD_LIMIT)throw Error('Invalid review board limit');
+ // Limit unique due targets; prerequisite-only cards do not consume the
+ // target quota, but every individual board is still capped.
+ const selected=candidates.slice(0,limit);
+ const targets=selected.map(({id,rows})=>({id,skills:rows.map(r=>r.skill)}));
+ const byId=new Map(),poolByKey=new Map();
+ const owned=c=>{const entry=book[cardId(c)];return !!(entry?.seen>0||entry?.cleanRounds>0)};
+ const targetSkills=new Map(targets.map(t=>[t.id,new Set(t.skills)]));
+ function put(key,card,skill,prerequisite=false){
+  if(!card)return;
+  const id=cardId(card),pairKey=JSON.stringify([key,id,skill]);
+  if(byId.has(pairKey)){
+   if(!prerequisite)byId.get(pairKey).prerequisite=false;
+   return;
+  }
+  const row={card,id,skill,prerequisite};
+  byId.set(pairKey,row);
+  if(!poolByKey.has(key))poolByKey.set(key,[]);
+  poolByKey.get(key).push(row);
+ }
+ function addRecognition(card,skill,prerequisite){
+  put(card.radical||card.kind==='radical'?'radicals':'characters',card,skill,prerequisite);
+ }
+ function needRadical(card){
+  if(owned(card))return;
+  addRecognition(card,'face',true);addRecognition(card,'meaning',true);
+ }
+ function addAssembly(card,prerequisite){
+  const path=characterPath([card]);
+  path.pieces.forEach(needRadical);
+  for(const task of path.tasks)put('assembly',task,'assembly',prerequisite);
+ }
+ function needCharacter(card){
+  if(!card||owned(card))return;
+  if(card.radical||card.kind==='radical'){needRadical(card);return;}
+  addAssembly(card,true);addRecognition(card,'face',true);addRecognition(card,'meaning',true);
+ }
+ function partCard(h,word){
+  return hskCards.find(c=>c.h===h&&c.lesson===word.lesson&&c.exampleWord===word.h)||
+   lessonCharacters([word.lesson]).find(c=>c.h===h)||cardFor(h);
+ }
+ const visitedWords=new Set();
+ function addComposition(card,prerequisite){
+  const id=cardId(card);
+  if(visitedWords.has(id))return;
+  visitedWords.add(id);
+  for(const h of new Set([...card.h]))needCharacter(partCard(h,card));
+  for(const part of wordPrerequisites(card))if(!owned(part))addComposition(part,true);
+  put('words',card,'composition',prerequisite);
+ }
+ for(const {card,id} of selected){
+  const skills=targetSkills.get(id);
+  for(const skill of skills){
+   if(skill==='face'||skill==='meaning')addRecognition(card,skill,false);
+   else if(skill==='assembly')addAssembly(card,false);
+   else if(skill==='composition')addComposition(card,false);
+  }
+ }
+ // If a prerequisite was also selected as a due target, mark only its
+ // actual due skills as targets. Extra skills remain introduction only.
+ for(const row of byId.values())if(targetSkills.get(row.id)?.has(row.skill))row.prerequisite=false;
+ const activities=[];
+ for(const def of ACTIVITY_DEFS){
+  const rows=poolByKey.get(def.key)||[];
+  if(!rows.length)continue;
+  const pool=uniqueCards(rows.map(r=>r.card));
+  const indices=new Map(pool.map((card,i)=>[cardId(card),i]));
+  const plan=[];
+  for(const skill of SRS_SKILLS){
+   let list=rows.filter(r=>r.skill===skill);
+   if(!list.length)continue;
+   const recognitionSkill=skill==='face'||skill==='meaning';
+   // Keep prerequisite words shorter than the compound that needs them.
+   if(skill==='composition')list=[...list].sort((a,b)=>a.card.h.length-b.card.h.length);
+   const boards=recognitionSkill?recognitionBoards(list.map(r=>r.card),limit,true,false):
+    Array.from({length:Math.ceil(list.length/limit)},(_,i)=>list.slice(i*limit,(i+1)*limit).map(r=>r.card));
+   const rowMap=new Map(list.map(r=>[r.id,r]));
+   for(const board of boards)plan.push({skill,format:skill==='meaning'?'image':skill==='face'?'text':'assembly',
+    indices:board.map(c=>indices.get(cardId(c))),
+    prerequisiteIds:board.filter(c=>rowMap.get(cardId(c)).prerequisite).map(cardId)});
+  }
+  activities.push({...def,pool,plan,missed:[]});
+ }
+ return {targets,activities};
+}
 function makeSession(ctx,only='all'){
  const mixBatch=ctx.type==='mix'&&only==='all';
  const reviewing=ctx.type==='review';

@@ -517,3 +517,7 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 ## Adaptive SRS groundwork (shadow only)
 - Integrate pinned upstream ts-fsrs 5.4.1 / FSRS-6 and local browser bundle; add separate per-skill memory model, 90% target, genuine evidence from existing games and recall buttons, deterministic bounded history and offline merge.
 - Preserve all existing due dates, ownership, tiers and curriculum while collecting independent signals in development. Do not activate adaptive scheduling or release this foundation on its own. Add oracle comparisons and 30/90/365-day synthetic simulation to regression; CI pending.
+
+## Adaptive SRS candidate planner
+- Repair CI #102 missing VM day variable in model regression.
+- Add side-effect-free FSRS due candidate ranking and per-skill activity pages, including whole-word recognition and genuine unlearned prerequisites, keeping every page within 12 cards. Unknown legacy recall remains unknown; no change to live scheduling yet. Add planner regression, bump cache; new CI pending.

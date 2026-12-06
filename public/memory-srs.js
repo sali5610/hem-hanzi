@@ -118,6 +118,24 @@ function srsTierCandidate(projection){
  const s=Math.min(...projection.rows.map(row=>row.stability));
  return s>=45?3:s>=14?2:s>=3?1:0;
 }
+// Keep unknown recall separate from an estimated probability. Prioritize
+// measured low recall first, then older unmeasured appointments; an
+// unmeasured card is not assigned a fictitious 0% or 100% recall.
+function srsDueCandidates(entries,now){
+ const candidates=[];
+ for(const entry of entries){
+  const projection=srsProjection(entry.item,entry.skills,now);
+  const due=projection.rows.filter(row=>row.due<=now);
+  if(!due.length)continue;
+  const assessed=due.filter(row=>row.retrievability!==null);
+  candidates.push({id:entry.id,card:entry.card,rows:due,due:Math.min(...due.map(row=>row.due)),
+   risk:assessed.length?Math.min(...assessed.map(row=>row.retrievability)):null});
+ }
+ return candidates.sort((a,b)=>
+  Number(a.risk===null)-Number(b.risk===null)||
+  (a.risk===null?0:a.risk-b.risk)||a.due-b.due||
+  (a.id<b.id?-1:a.id>b.id?1:0));
+}
 // The projection is read-only; the current release preserves legacy dates.
 function srsRecordItem(item,skill,event,legacyDue){
  if(!SRS_SKILLS.includes(skill))return false;

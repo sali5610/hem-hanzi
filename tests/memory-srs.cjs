@@ -12,7 +12,7 @@ assert.equal(run('SRS_ACTIVE'),false,'the shadow rollout gate must stay closed u
 // Migration does not invent review history, D, S or R.
 const legacy={h:'想',tier:3,nextReviewAt:t+14*day,seen:20};
 const before=JSON.stringify(legacy);
-c.legacy=legacy;c.t=t;
+c.legacy=legacy;c.t=t;c.day=day;
 const initial=run("srsProjection(legacy,['face','meaning','assembly'],t)");
 assert.equal(initial.due,legacy.nextReviewAt);
 assert.equal(initial.risk,null);
@@ -135,3 +135,71 @@ for(const days of [30,90,365]){
  console.log('Synthetic simulation',days,'days',JSON.stringify({fixed,adaptive}));
 }
 console.log('FSRS shadow: pinned oracle parity, skills, legacy preservation, early/replayed reviews, bounded history, offline merge, gameplay, 30/90/365-day simulation.');
+
+
+// Candidate review planning is pure and does not change existing dates,
+// tiers, collection, saved sessions or the current learning route.
+{
+ const app=makeApp(),g=app.run;
+ const result=JSON.parse(g(`JSON.stringify((()=>{
+  const now=Date.now(),cards=[cardFor('好'),cardFor('你好'),cardFor('想'),lessonRadicalCards.get('心')];
+  for(const card of cards)book[cardId(card)]={...card,seen:5,tier:2,nextReviewAt:now+7*SRS_DAY,memoryVersion:1};
+  // Mark all actual prerequisites collected so no unrelated learned skill
+  // sneaks into the targeted review.
+  for(const card of cards){
+   const singles=[...card.h].map(h=>hskCards.find(c=>c.h===h&&c.lesson===card.lesson&&c.exampleWord===card.h)||lessonCharacters([card.lesson]).find(c=>c.h===h)||cardFor(h)).filter(Boolean);
+   for(const x of [...singles,...characterPath(singles).pieces,...wordPrerequisites(card)])if(!book[cardId(x)])book[cardId(x)]={...x,seen:1,nextReviewAt:now+SRS_DAY};
+  }
+  const entries=cards.map(card=>({id:cardId(card),card,item:book[cardId(card)],skills:srsCardSkills(card)}));
+  const ids=Object.fromEntries(cards.map(card=>[card.h,cardId(card)]));
+  const old=now-30*SRS_DAY;
+  // Three different due skills; 想 remains future and must not be included.
+  srsRecordItem(book[ids['好']],'assembly',[old,'old-a',3,'assembly'],now+7*SRS_DAY);
+  srsRecordItem(book[ids['你好']],'meaning',[old,'old-b',3,'self-rating'],now+7*SRS_DAY);
+  srsRecordItem(book[ids['心']],'face',[old,'old-c',3,'self-rating'],now+7*SRS_DAY);
+  const before=JSON.stringify([book,navigationData]);
+  const candidates=srsCandidateDue(now,entries),plan=srsCandidatePlan(candidates);
+  return {ids,candidates:candidates.map(c=>({id:c.id,skills:c.rows.map(r=>r.skill)})),
+   targets:plan.targets,pages:plan.activities.flatMap(a=>a.plan.map(p=>({key:a.key,skill:p.skill,ids:p.indices.map(i=>cardId(a.pool[i])),prerequisiteIds:p.prerequisiteIds}))),
+   unchanged:before===JSON.stringify([book,navigationData])};
+ })())`));
+ assert.equal(result.unchanged,true);
+ assert.equal(result.targets.length,3);
+ const expected={ [result.ids['好']]: 'assembly',[result.ids['你好']]:'meaning',[result.ids['心']]:'face'};
+ for(const page of result.pages){
+  assert(page.ids.length<=12);
+  assert.equal(page.prerequisiteIds.length,0);
+  for(const id of page.ids)assert.equal(page.skill,expected[id],id+' unrelated skill');
+ }
+ assert(result.pages.some(p=>p.key==='characters'&&p.skill==='meaning'&&p.ids.includes(result.ids['你好'])),'whole word meaning has its own recognition page');
+ assert(!result.pages.some(p=>p.key==='words'),'no word composition when only meaning is due');
+ assert.deepEqual(result.targets.map(t=>t.skills.length),[1,1,1]);
+}
+{
+ const app=makeApp(),g=app.run;
+ const result=JSON.parse(g(`JSON.stringify((()=>{
+  const now=Date.now(),card=cardFor('你好'),id=cardId(card);
+  book={};book[id]={...card,seen:1,nextReviewAt:now+SRS_DAY};
+  const plan=srsCandidatePlan([{id,card,rows:[{skill:'composition'}],due:now,risk:0.4}]);
+  return {targets:plan.targets,activities:plan.activities.map(a=>({key:a.key,pages:a.plan.map(p=>({skill:p.skill,ids:p.indices.map(i=>cardId(a.pool[i])),prerequisiteIds:p.prerequisiteIds}))}))};
+ })())`));
+ assert.equal(result.targets.length,1);
+ assert(result.activities.some(a=>a.key==='radicals'));
+ assert(result.activities.some(a=>a.key==='characters'));
+ assert.equal(result.activities.at(-1).key,'words');
+ assert(result.activities.at(-1).pages.some(p=>p.skill==='composition'&&p.ids.includes(result.targets[0].id)));
+ for(const a of result.activities)for(const p of a.pages){
+  assert(p.ids.length<=12);
+  if(a.key!=='words')assert.equal(p.ids.length,p.prerequisiteIds.length);
+ }
+}
+// Unknown recall must remain unknown; ordering is deterministic.
+c.entries=[
+ {id:'unknown',card:{h:'甲'},item:{nextReviewAt:t-1},skills:['face']},
+ {id:'recent',card:{h:'乙'},item:{nextReviewAt:t+day},skills:['face']},
+ {id:'measured',card:{h:'丙'},item:{memorySrs:{face:{base:null,events:[[t-30*day,'old',3,'self-rating']]}},nextReviewAt:t+day},skills:['face']}
+];
+const candidates=run('srsDueCandidates(entries,t)');
+assert.deepEqual(Array.from(candidates,x=>x.id),['measured','unknown']);
+assert.equal(candidates[1].risk,null);
+console.log('Adaptive candidate planner: independent skills, whole-word recognition, prerequisites, 12-card cap and read-only migration.');
