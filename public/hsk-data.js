@@ -2,9 +2,9 @@ const hskLessons=[{"id": 1, "title": "AI小语，你好！", "pinyin": "AI Xiǎo
 const hskCards=[{"h": "你好", "p": "nǐ hǎo", "m": "xin chào", "pos": "Cụm giao tiếp", "category": "grammar", "bg": "#dededc", "traditional": "你好", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "大家", "p": "dàjiā", "m": "mọi người", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "大家", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "好", "p": "hǎo", "m": "tốt; khỏe", "pos": "Tính từ", "category": "adjective", "bg": "#ddd0f0", "traditional": "好", "lesson": 1, "hsk": true, "kind": "character", "proper": false, "family": "女"}, {"h": "学生", "p": "xuéshēng", "m": "học sinh", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "學生", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "们", "p": "men", "m": "hậu tố số nhiều", "pos": "Hậu tố", "category": "grammar", "bg": "#dededc", "traditional": "們", "lesson": 1, "hsk": true, "kind": "character", "proper": false, "family": "人"}, {"h": "老师", "p": "lǎoshī", "m": "thầy; cô giáo", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "老師", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "您", "p": "nín", "m": "ngài; ông; bà; thầy/cô (kính ngữ)", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "您", "lesson": 1, "hsk": true, "kind": "character", "proper": false, "family": "心"}, {"h": "你们", "p": "nǐmen", "m": "các bạn", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "你們", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "谢谢", "p": "xièxie", "m": "cảm ơn", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "謝謝", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "不客气", "p": "bú kèqi", "m": "không có gì", "pos": "Cụm giao tiếp", "category": "grammar", "bg": "#dededc", "traditional": "不客氣", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "同学", "p": "tóngxué", "m": "bạn học", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "同學", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "再见", "p": "zàijiàn", "m": "tạm biệt", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "再見", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "请问", "p": "qǐngwèn", "m": "xin hỏi", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "請問", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "你", "p": "nǐ", "m": "bạn", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "你", "lesson": 2, "hsk": true, "kind": "character", "proper": false, "family": "人"}, {"h": "叫", "p": "jiào", "m": "gọi; tên là", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "叫", "lesson": 2, "hsk": true, "kind": "character", "proper": false, "family": "口"}, {"h": "什么", "p": "shénme", "m": "gì; cái gì", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "什麼", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "名字", "p": "míngzi", "m": "tên", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "名字", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "我", "p": "wǒ", "m": "tôi", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "我", "lesson": 2, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "不", "p": "bù", "m": "không", "pos": "Phó từ", "category": "grammar", "bg": "#dededc", "traditional": "不", "lesson": 2, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "是", "p": "shì", "m": "là", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "是", "lesson": 2, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "对不起", "p": "duìbuqǐ", "m": "xin lỗi", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "對不起", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "没关系", "p": "méi guānxi", "m": "không sao", "pos": "Cụm giao tiếp", "category": "grammar", "bg": "#dededc", "traditional": "沒關係", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "没事", "p": "méishì", "m": "không sao; không có việc gì", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "沒事", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "人", "p": "rén", "m": "người", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "人", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "人"}, {"h": "的", "p": "de", "m": "trợ từ chỉ quan hệ sở hữu/bổ nghĩa", "pos": "Trợ từ", "category": "grammar", "bg": "#dededc", "traditional": "的", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "这", "p": "zhè", "m": "đây; này", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "這", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "谁", "p": "shéi / shuí", "m": "ai", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "誰", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "言"}, {"h": "女朋友", "p": "nǚpéngyou", "m": "bạn gái", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "女朋友", "lesson": 3, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "哪", "p": "nǎ", "m": "nào", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "哪", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "口"}, {"h": "国", "p": "guó", "m": "nước; quốc gia", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "國", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "囗"}, {"h": "她", "p": "tā", "m": "cô ấy", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "她", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "女"}, {"h": "喂", "p": "wèi", "m": "a lô; này", "pos": "Thán từ", "category": "grammar", "bg": "#dededc", "traditional": "喂", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "口"}, {"h": "姐姐", "p": "jiějie", "m": "chị gái", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "姐姐", "lesson": 3, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "工作", "p": "gōngzuò", "m": "công việc", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "工作", "lesson": 3, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "还", "image": "u8fd8-arrow", "p": "hái", "m": "vẫn; còn", "pos": "Phó từ", "category": "grammar", "bg": "#dededc", "traditional": "還", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "忙", "p": "máng", "m": "bận", "pos": "Tính từ", "category": "adjective", "bg": "#ddd0f0", "traditional": "忙", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "心"}, {"h": "吗", "p": "ma", "m": "trợ từ nghi vấn", "pos": "Trợ từ", "category": "grammar", "bg": "#dededc", "traditional": "嗎", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "口"}, {"h": "对", "p": "duì", "m": "đúng", "pos": "Tính từ", "category": "adjective", "bg": "#ddd0f0", "traditional": "對", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "太", "p": "tài", "m": "quá", "pos": "Phó từ", "category": "grammar", "bg": "#dededc", "traditional": "太", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "我们", "p": "wǒmen", "m": "chúng tôi; chúng ta", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "我們", "lesson": 3, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "想", "p": "xiǎng", "m": "nhớ", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "想", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "心"}, {"h": "中国", "p": "Zhōngguó", "m": "Trung Quốc", "pos": "Danh từ riêng", "category": "noun", "bg": "#fae4e7", "traditional": "中國", "lesson": 3, "hsk": true, "kind": "word", "proper": true, "family": ""}, {"h": "法国", "p": "Fǎguó", "m": "Pháp", "pos": "Danh từ riêng", "category": "noun", "bg": "#fae4e7", "traditional": "法國", "lesson": 3, "hsk": true, "kind": "word", "proper": true, "family": ""}, {"h": "中文", "p": "Zhōngwén", "m": "tiếng Trung", "pos": "Danh từ riêng", "category": "noun", "bg": "#fae4e7", "traditional": "中文", "lesson": 3, "hsk": true, "kind": "word", "proper": true, "family": ""}, {"h": "泰国", "p": "Tàiguó", "m": "Thái Lan", "pos": "Danh từ riêng", "category": "noun", "bg": "#fae4e7", "traditional": "泰國", "lesson": 3, "hsk": true, "kind": "word", "proper": true, "family": ""}, {"h": "女", "p": "nǚ", "m": "nữ", "lesson": 1, "traditional": "女", "family": "女", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "子", "p": "zǐ", "m": "con; trẻ", "lesson": 1, "traditional": "子", "family": "子", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "心", "p": "xīn", "m": "tim; lòng", "lesson": 1, "traditional": "心", "family": "心", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "什", "p": "shén", "m": "thành phần trong 什么 (gì)", "lesson": 2, "traditional": "什", "family": "人", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "名", "p": "míng", "m": "tên", "lesson": 2, "traditional": "名", "family": "口", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "字", "p": "zì", "m": "chữ", "lesson": 2, "traditional": "字", "family": "子", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "宀", "p": "mián", "m": "mái nhà", "lesson": 2, "traditional": "宀", "family": "宀", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "口", "p": "kǒu", "m": "miệng", "lesson": 2, "traditional": "口", "family": "口", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "水", "p": "shuǐ", "m": "nước", "lesson": 2, "traditional": "水", "family": "水", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "言", "p": "yán", "m": "lời nói", "lesson": 3, "traditional": "言", "family": "言", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "囗", "p": "wéi", "m": "vây quanh", "lesson": 3, "traditional": "囗", "family": "囗", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "木", "p": "mù", "m": "cây; gỗ", "lesson": 3, "traditional": "木", "family": "木", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "学", "p": "xué", "m": "học", "lesson": 1, "family": "子", "traditional": "學", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "家", "p": "jiā", "m": "nhà", "lesson": 1, "family": "宀", "traditional": "家", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "没", "p": "méi", "m": "không", "lesson": 2, "family": "水", "traditional": "沒", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "相", "p": "xiàng", "m": "nhìn; quan sát", "lesson": 3, "family": "木", "traditional": "相", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}];
 
 hskLessons.push(
-{"id": 4, "patterns": [["有 + số lượng + danh từ", "我有两个孩子。", "Wǒ yǒu liǎng ge háizi.", "Tôi có hai đứa con. Dùng 没有 khi nói mình không có."], ["几口人 · đếm người trong nhà", "你家有几口人？", "Nǐ jiā yǒu jǐ kǒu rén?", "Nhà bạn có mấy người? 口 ở đây là lượng từ dành cho thành viên gia đình."], ["多大 · hỏi tuổi", "你女儿多大？", "Nǐ nǚ’ér duō dà?", "Con gái bạn bao nhiêu tuổi? Có thể đáp 她五岁 — Bé năm tuổi."]], "title": "我有两个孩子", "pinyin": "Wǒ yǒu liǎng ge háizi", "name": "Gia đình và tuổi", "pages": "18–26", "pdfPages": "32–40", "radicals": ["人", "口", "女"], "assembly": ["他", "妈", "妹"], "pairs": [["妈", "妹"]], "sentence": ["我家有四口人。", "Wǒ jiā yǒu sì kǒu rén.", "Nhà tôi có bốn người.", "我家有四口人。"]},
-{"id": 5, "patterns": [["Thứ tự ngày tháng", "今天五月三号。", "Jīntiān wǔ yuè sān hào.", "Hôm nay là ngày 3 tháng 5. Tiếng Trung đặt tháng trước ngày."], ["星期几 · hỏi thứ", "今天星期几？", "Jīntiān xīngqī jǐ?", "Hôm nay là thứ mấy? 星期一 là thứ Hai. 星期日 và 星期天 đều là Chủ nhật."], ["会 + động từ · kỹ năng đã học", "我会做饭。", "Wǒ huì zuò fàn.", "Tôi biết nấu ăn. Đổi 会 thành 不会 để nói mình chưa biết làm."]], "title": "今天我休息", "pinyin": "Jīntiān wǒ xiūxi", "name": "Ngày tháng và sinh hoạt", "pages": "27–34", "pdfPages": "41–48", "radicals": ["人", "日", "木"], "assembly": ["休", "做"], "pairs": [["休", "做"]], "sentence": ["我会做饭。", "Wǒ huì zuò fàn.", "Tôi biết nấu ăn.", "我會做飯。"]},
-{"id": 6, "patterns": [["手机号 · đọc từng chữ số", "你的手机号是多少？", "Nǐ de shǒujīhào shì duōshao?", "Số di động của bạn là bao nhiêu? Khi đọc số điện thoại, số 1 thường đọc là yāo."], ["想 + động từ · nói điều muốn làm", "我想买牛奶。", "Wǒ xiǎng mǎi niúnǎi.", "Tôi muốn mua sữa bò. Sau 想 là hành động dự định làm."], ["去 + địa điểm + hành động", "我去超市买东西。", "Wǒ qù chāoshì mǎi dōngxi.", "Tôi đi siêu thị mua đồ. Hành động thứ hai cho biết mục đích của chuyến đi."], ["怎么去 · hỏi cách đi", "我们怎么去？", "Wǒmen zěnme qù?", "Tụi mình đi bằng cách nào? Có thể đáp 坐出租车去 — Đi bằng taxi."]], "title": "你的手机号是多少？", "pinyin": "Nǐ de shǒujīhào shì duōshao?", "name": "Số điện thoại, mua sắm và đi lại", "pages": "35–43", "pdfPages": "49–57", "radicals": ["口", "女", "子"], "assembly": ["吃", "奶"], "pairs": [["吃", "哪"]], "sentence": ["我想去超市买牛奶。", "Wǒ xiǎng qù chāoshì mǎi niúnǎi.", "Tôi muốn đi siêu thị mua sữa.", "我想去超市買牛奶。"]}
+{"id":4,"title":"我有两个孩子","pinyin":"Wǒ yǒu liǎng ge háizi","name":"Gia đình và tuổi","pages":"18–26","pdfPages":"32–40","radicals":["人","口","女"],"assembly":["他","妈","妹"],"pairs":[["妈","妹"]],"sentence":["我家有四口人。","Wǒ jiā yǒu sì kǒu rén.","Nhà tôi có bốn người.","我家有四口人。"]},
+{"id":5,"title":"今天我休息","pinyin":"Jīntiān wǒ xiūxi","name":"Ngày tháng và sinh hoạt","pages":"27–34","pdfPages":"41–48","radicals":["人","日","木"],"assembly":["休","做"],"pairs":[["休","做"]],"sentence":["我会做饭。","Wǒ huì zuò fàn.","Tôi biết nấu ăn.","我會做飯。"]},
+{"id":6,"title":"你的手机号是多少？","pinyin":"Nǐ de shǒujīhào shì duōshao?","name":"Số điện thoại, mua sắm và đi lại","pages":"35–43","pdfPages":"49–57","radicals":["口","女","子"],"assembly":["吃","奶"],"pairs":[["吃","哪"]],"sentence":["我想去超市买牛奶。","Wǒ xiǎng qù chāoshì mǎi niúnǎi.","Tôi muốn đi siêu thị mua sữa.","我想去超市買牛奶。"]}
 );
 hskCards.push(
 {"h": "有", "p": "yǒu", "m": "có", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "有", "lesson": 4, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l4-6709"},
@@ -180,9 +180,9 @@ const componentReadings={
  "店": ["diàn","cửa hàng"]
 };
 hskLessons.push(
-{"id": 7, "title": "我晚上六点半下班", "pinyin": "Wǒ wǎnshang liù diǎn bàn xiàbān", "name": "Giờ giấc và lịch sinh hoạt", "pages": "45–53", "pdfPages": "59–67", "radicals": ["口", "言", "宀"], "assembly": ["吧", "呢", "课"], "pairs": [["吧", "呢"]], "sentence": ["我们下午三点见吧！", "Wǒmen xiàwǔ sān diǎn jiàn ba!", "Ba giờ chiều mình gặp nhau nha!", "我們下午三點見吧！"], "patterns": [["几点 · hỏi mấy giờ", "现在几点？", "Xiànzài jǐ diǎn?", "Bây giờ là mấy giờ?"], ["点半 · giờ rưỡi", "我们十点半下课。", "Wǒmen shí diǎn bàn xiàkè.", "Tụi tôi tan học lúc mười giờ rưỡi."], ["吧 · rủ nhau làm gì", "我们下午三点见吧！", "Wǒmen xiàwǔ sān diǎn jiàn ba!", "Ba giờ chiều mình gặp nhau nha!"], ["Khoảng thời gian + 后", "十分钟后见！", "Shí fēnzhōng hòu jiàn!", "Mười phút nữa gặp nha!"]]},
-{"id": 8, "name": "Vị trí, nơi làm việc và hẹn gặp", "title": "我爸爸也在医院工作", "pinyin": "Wǒ bàba yě zài yīyuàn gōngzuò", "pages": "54–60", "pdfPages": "68–74", "radicals": ["口", "水", "木"], "assembly": ["校", "漂"], "pairs": [["校", "桌"]], "sentence": ["我爸爸也在医院工作。", "Wǒ bàba yě zài yīyuàn gōngzuò.", "Ba tôi cũng làm việc ở bệnh viện.", "我爸爸也在醫院工作。"], "patterns": [["Danh từ + 外 / 下 / 前", "房间外有一只小猫。", "Fángjiān wài yǒu yì zhī xiǎo māo.", "Có một con mèo nhỏ ở ngoài phòng. Đặt từ chỉ vị trí ngay sau vật làm mốc."], ["没 + động từ", "我没看见桌子下的小猫。", "Wǒ méi kànjiàn zhuōzi xià de xiǎo māo.", "Tôi chưa thấy con mèo nhỏ dưới bàn. 没 đặt trước 看见 để phủ định việc đã nhìn thấy."], ["在 + nơi chốn + động từ", "我在学校吃午饭。", "Wǒ zài xuéxiào chī wǔfàn.", "Tôi ăn trưa ở trường. Cụm 在学校 đứng trước hành động 吃午饭."], ["能 + động từ", "你下午两点能到吗？", "Nǐ xiàwǔ liǎng diǎn néng dào ma?", "Hai giờ chiều bạn đến được không? 能到 hỏi liệu người nghe có thể tới vào thời điểm đó."]]},
-{"id": 9, "title": "我明天上午在学校学习", "pinyin": "Wǒ míngtiān shàngwǔ zài xuéxiào xuéxí", "name": "Vị trí, học tập và giải trí", "pages": "61–69", "pdfPages": "75–83", "radicals": ["口", "木", "人"], "assembly": ["唱", "和", "做"], "pairs": [["唱", "和"]], "sentence": ["我明天上午在学校学习。", "Wǒ míngtiān shàngwǔ zài xuéxiào xuéxí.", "Sáng mai tôi học ở trường.", "我明天上午在學校學習。"], "patterns": [["Vị trí + 有 + sự vật", "椅子上有两本书。", "Yǐzi shang yǒu liǎng běn shū.", "Trên ghế có hai quyển sách."], ["第 + số · nói thứ tự", "那是我的第三本书。", "Nà shì wǒ de dì-sān běn shū.", "Đó là quyển sách thứ ba của tôi."], ["和 + người · cùng ai làm gì", "明天我和朋友在学校学习。", "Míngtiān wǒ hé péngyou zài xuéxiào xuéxí.", "Ngày mai tôi học cùng bạn ở trường."], ["的 · mô tả một danh từ", "你唱的歌很好听。", "Nǐ chàng de gē hěn hǎotīng.", "Bài bạn hát nghe rất hay."]]}
+{"id":7,"title":"我晚上六点半下班","pinyin":"Wǒ wǎnshang liù diǎn bàn xiàbān","name":"Giờ giấc và lịch sinh hoạt","pages":"45–53","pdfPages":"59–67","radicals":["口","言","宀"],"assembly":["吧","呢","课"],"pairs":[["吧","呢"]],"sentence":["我们下午三点见吧！","Wǒmen xiàwǔ sān diǎn jiàn ba!","Ba giờ chiều mình gặp nhau nha!","我們下午三點見吧！"]},
+{"id":8,"name":"Vị trí, nơi làm việc và hẹn gặp","title":"我爸爸也在医院工作","pinyin":"Wǒ bàba yě zài yīyuàn gōngzuò","pages":"54–60","pdfPages":"68–74","radicals":["口","水","木"],"assembly":["校","漂"],"pairs":[["校","桌"]],"sentence":["我爸爸也在医院工作。","Wǒ bàba yě zài yīyuàn gōngzuò.","Ba tôi cũng làm việc ở bệnh viện.","我爸爸也在醫院工作。"]},
+{"id":9,"title":"我明天上午在学校学习","pinyin":"Wǒ míngtiān shàngwǔ zài xuéxiào xuéxí","name":"Vị trí, học tập và giải trí","pages":"61–69","pdfPages":"75–83","radicals":["口","木","人"],"assembly":["唱","和","做"],"pairs":[["唱","和"]],"sentence":["我明天上午在学校学习。","Wǒ míngtiān shàngwǔ zài xuéxiào xuéxí.","Sáng mai tôi học ở trường.","我明天上午在學校學習。"]}
 );
 hskCards.push(
 {"h": "现在", "p": "xiànzài", "m": "bây giờ", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "現在", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-73b0-5728", "senseId": "现在-7", "example": "现在几点？"},
@@ -264,9 +264,9 @@ hskCards.push(
 const lessonReadings = {"7": {"现": ["xiàn", "hiện tại; hiện ra", "現"], "在": ["zài", "ở; hiện có"], "早": ["zǎo", "sớm"], "上": ["shàng", "trên; lên; bắt đầu"], "午": ["wǔ", "trưa"], "下": ["xià", "dưới; xuống; kết thúc"], "电": ["diàn", "điện", "電"], "影": ["yǐng", "bóng; hình ảnh"], "院": ["yuàn", "viện; cơ sở"], "课": ["kè", "tiết học", "課"], "晚": ["wǎn", "muộn; tối"], "医": ["yī", "y; chữa bệnh", "醫"], "班": ["bān", "ca làm", "班", "part-73ed"], "分": ["fēn", "phút"], "钟": ["zhōng", "đồng hồ", "鐘"]}, "8": {"房": ["fáng", "nhà, phòng"], "间": ["jiān", "gian, phòng", "間"], "看": ["kàn", "nhìn", "看", "l8-770b-89c1"], "见": ["jiàn", "thấy, gặp", "見"], "桌": ["zhuō", "bàn"], "子": ["zǐ", "con; trong 桌子 đọc nhẹ zi"], "漂": ["piào", "âm piào trong 漂亮 (đẹp)"], "亮": ["liàng", "sáng; trong 漂亮 đọc nhẹ liang"], "学": ["xué", "học", "學"], "校": ["xiào", "trường"], "书": ["shū", "sách", "書"], "店": ["diàn", "cửa hàng"], "午": ["wǔ", "buổi trưa"], "饭": ["fàn", "cơm, bữa ăn", "飯"], "病": ["bìng", "bệnh"], "人": ["rén", "người"], "医": ["yī", "y, chữa bệnh", "醫"], "生": ["shēng", "sinh; chữ thứ hai trong 医生 (bác sĩ)"], "工": ["gōng", "công, việc"], "作": ["zuò", "làm"], "胡": ["hú", "họ Hồ"]}, "9": {"前": ["qián", "phía trước"], "边": ["biān", "cạnh, mép; đọc nhẹ trong 前边 và 外边", "邊"], "那": ["nà", "kia"], "个": ["gè", "lượng từ chung", "個"], "外": ["wài", "ngoài"], "椅": ["yǐ", "ghế"], "子": ["zǐ", "con; hậu tố đọc nhẹ trong 椅子"], "学": ["xué", "học", "學"], "习": ["xí", "luyện tập", "習"], "白": ["bái", "trắng; chỉ ban ngày trong 白天"], "天": ["tiān", "trời; ngày"], "读": ["dú", "đọc", "讀"], "书": ["shū", "sách", "書"], "朋": ["péng", "bạn"], "友": ["yǒu", "bạn"], "好": ["hǎo", "tốt; hay"], "听": ["tīng", "nghe", "聽"], "电": ["diàn", "điện", "電"], "视": ["shì", "nhìn", "視"]}};
 const componentFamilies = {"校": "木", "桌": "木", "漂": "水"};
 hskLessons.push(
-{"id": 10, "title": "这儿的苹果真便宜！", "pinyin": "Zhèr de píngguǒ zhēn piányi!", "name": "Mua sắm, hỏi giá và chọn quần áo", "pages": "70–77", "pdfPages": "84–91", "radicals": ["木", "人", "女"], "assembly": ["杯", "件", "男"], "pairs": [["杯", "样"]], "sentence": ["这儿的苹果真便宜！", "Zhèr de píngguǒ zhēn piányi!", "Táo ở đây rẻ thiệt!", "這兒的蘋果真便宜！"], "patterns": [["多少钱？ · hỏi giá", "这个杯子多少钱？", "Zhège bēizi duōshao qián?", "Cái ly này bao nhiêu tiền? Đặt 多少钱 ngay sau món hàng."], ["Số lượng + đơn vị + danh từ", "我要两斤苹果。", "Wǒ yào liǎng jīn píngguǒ.", "Tôi muốn mua hai cân táo. Đơn vị 斤 đứng giữa số lượng và 苹果."], ["这些 / 那些 + danh từ", "那些衣服很贵。", "Nàxiē yīfu hěn guì.", "Mấy bộ quần áo kia mắc lắm. 那些 chỉ một nhóm ở xa, 这些 chỉ một nhóm ở gần."], ["Danh từ + 很 + tính từ", "水果很便宜。", "Shuǐguǒ hěn piányi.", "Trái cây rẻ. Tính từ có thể làm vị ngữ trực tiếp với 很."], ["怎么样？ · hỏi ý kiến", "这件衣服怎么样？", "Zhè jiàn yīfu zěnmeyàng?", "Cái áo này thế nào? Đặt 怎么样 cuối câu để hỏi nhận xét."]]},
-{"id": 11, "name": "Đang làm gì và định làm gì", "title": "我读大学呢", "pinyin": "Wǒ dú dàxué ne", "pages": "78–85", "pdfPages": "92–99", "radicals": ["言", "口", "子"], "assembly": ["找", "说"], "pairs": [["读", "说"]], "sentence": ["我读大学呢。", "Wǒ dú dàxué ne.", "Tôi đang học đại học.", "我讀大學呢。"], "patterns": [["Hỏi hai khả năng với V 不 V", "你知不知道那家饭店在哪里？", "Nǐ zhī bu zhīdào nà jiā fàndiàn zài nǎlǐ?", "Bạn có biết nhà hàng đó ở đâu không? Với 知道, có thể rút 知道不知道 thành 知不知道."], ["在 / 正在 + hành động (+ 呢)", "我在开车呢。", "Wǒ zài kāichē ne.", "Tôi đang lái xe. Ở đây 在 đứng trước 开车 để báo hành động đang diễn ra."], ["Chỉ dùng 呢 sau hành động", "我读大学呢。", "Wǒ dú dàxué ne.", "Tôi đang học đại học. Khi ngữ cảnh rõ, có thể dùng động từ cùng 呢 để nói về việc đang diễn ra."], ["要 + động từ · nói dự định", "我今天要去饭店。", "Wǒ jīntiān yào qù fàndiàn.", "Hôm nay tôi định đi nhà hàng. 要 đứng ngay trước việc mình định làm."]]},
-{"id": 12, "title": "昨天下雪了", "pinyin": "Zuótiān xià xuě le", "name": "Thời tiết và sức khỏe", "pages": "86–94", "pdfPages": "100–108", "radicals": ["雨", "口", "囗"], "assembly": ["喝", "冷"], "pairs": [["雨", "雪"]], "sentence": ["昨天下雪了。", "Zuótiān xià xuě le.", "Hôm qua trời có tuyết rơi.", "昨天下雪了。"], "patterns": [["…了", "天冷了。", "Tiān lěng le.", "Trời trở lạnh rồi. Đặt 了 cuối câu để báo một tình hình mới."], ["太 + tính từ + 了", "这杯水太热了！", "Zhè bēi shuǐ tài rè le!", "Ly nước này nóng quá! Cảm thán về mức độ cao của một tính chất."], ["Câu chỉ hiện tượng", "下雨了！", "Xià yǔ le!", "Trời bắt đầu mưa rồi! Khi nói về thời tiết, có thể bắt đầu ngay bằng 下雨 hoặc 下雪."]]}
+{"id":10,"title":"这儿的苹果真便宜！","pinyin":"Zhèr de píngguǒ zhēn piányi!","name":"Mua sắm, hỏi giá và chọn quần áo","pages":"70–77","pdfPages":"84–91","radicals":["木","人","女"],"assembly":["杯","件","男"],"pairs":[["杯","样"]],"sentence":["这儿的苹果真便宜！","Zhèr de píngguǒ zhēn piányi!","Táo ở đây rẻ thiệt!","這兒的蘋果真便宜！"]},
+{"id":11,"name":"Đang làm gì và định làm gì","title":"我读大学呢","pinyin":"Wǒ dú dàxué ne","pages":"78–85","pdfPages":"92–99","radicals":["言","口","子"],"assembly":["找","说"],"pairs":[["读","说"]],"sentence":["我读大学呢。","Wǒ dú dàxué ne.","Tôi đang học đại học.","我讀大學呢。"]},
+{"id":12,"title":"昨天下雪了","pinyin":"Zuótiān xià xuě le","name":"Thời tiết và sức khỏe","pages":"86–94","pdfPages":"100–108","radicals":["雨","口","囗"],"assembly":["喝","冷"],"pairs":[["雨","雪"]],"sentence":["昨天下雪了。","Zuótiān xià xuě le.","Hôm qua trời có tuyết rơi.","昨天下雪了。"]}
 );
 hskCards.push(
 {"h": "杯子", "p": "bēizi", "m": "cái cốc; cái ly", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "杯子", "lesson": 10, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l10-676f-5b50", "senseId": "杯子-10", "example": "这个杯子是我的。"},
@@ -359,9 +359,9 @@ function practisedIn(card, ids) {
  return ids.includes(card.lesson) || card.alsoPractisedIn?.some(n => ids.includes(n));
 }
 hskLessons.push(
-{"id": 13, "title": "请给我一杯茶", "pinyin": "Qǐng gěi wǒ yì bēi chá", "name": "Gọi món, mời và xin phép", "pages": "95–102", "pdfPages": "109–116", "radicals": ["言", "口", "木"], "assembly": ["请", "给", "杯"], "pairs": [["请", "话"]], "sentence": ["请给我一杯茶。", "Qǐng gěi wǒ yì bēi chá.", "Cho tôi một tách trà nhé.", "請給我一杯茶。"], "patterns": [["可以 + động từ + 吗？ · xin phép", "我可以坐这儿吗？", "Wǒ kěyǐ zuò zhèr ma?", "Tôi ngồi đây được không? Đặt 可以 trước hành động muốn xin phép."], ["Động từ + 一下 · làm thử, làm một chút", "我想看一下。", "Wǒ xiǎng kàn yíxià.", "Tôi muốn xem thử một chút. 一下 đặt sau 看."], ["给 + người nhận + món đồ", "请给我一杯茶。", "Qǐng gěi wǒ yì bēi chá.", "Cho tôi một tách trà nhé. Sau 给 là người nhận 我, rồi đến 一杯茶."], ["问 + người được hỏi + câu hỏi", "我想问你一个问题。", "Wǒ xiǎng wèn nǐ yí ge wèntí.", "Tôi muốn hỏi bạn một câu. Người được hỏi đứng ngay sau 问."]]},
-{"id": 14, "name": "Việc đã làm và chuyện đến trường", "title": "我看了一个电影", "pinyin": "Wǒ kàn le yí ge diànyǐng", "pages": "103–111", "pdfPages": "117–125", "radicals": ["口", "言", "日"], "assembly": ["听", "晚"], "pairs": [["说", "话"]], "sentence": ["我看了一个电影。", "Wǒ kàn le yí ge diànyǐng.", "Tôi đã xem một bộ phim.", "我看了一個電影。"], "patterns": [["Động từ + 了 + tân ngữ", "我看了一个电影。", "Wǒ kàn le yí ge diànyǐng.", "Tôi đã xem một bộ phim. 了 ngay sau 看 đánh dấu việc xem đã diễn ra trọn vẹn."], ["Từ ly hợp · 了 chen vào giữa", "我下午上了两节课。", "Wǒ xiàwǔ shàng le liǎng jié kè.", "Tôi học hai tiết chiều nay. 上课 tách thành 上 + 了两节 + 课."], ["Nhóm người + 都 + vị ngữ", "我和姐姐都会写汉字。", "Wǒ hé jiějie dōu huì xiě Hànzì.", "Tôi và chị đều biết viết chữ Hán. Đặt nhóm người trước 都 và điều đúng với cả nhóm sau 都."], ["有的……有的……", "有的在看书，有的在听歌。", "Yǒude zài kàn shū, yǒude zài tīng gē.", "Có người đang đọc sách, có người đang nghe nhạc. Hai cụm 有的 chia nhóm đang nói tới thành các phần."]]},
-{"id": 15, "title": "大兴机场见！", "pinyin": "Dàxīng Jīchǎng jiàn!", "name": "Du lịch và hẹn đón ở sân bay", "pages": "112–121", "pdfPages": "126–135", "radicals": ["人", "日", "木"], "assembly": ["住", "早"], "pairs": [["住", "他"]], "sentence": ["大兴机场见！", "Dàxīng Jīchǎng jiàn!", "Hẹn gặp ở sân bay Đại Hưng!", "大興機場見！"], "patterns": [["…, 也 + động từ…", "我爱吃包子，也爱吃饺子。", "Wǒ ài chī bāozi, yě ài chī jiǎozi.", "Tôi thích ăn bánh bao, cũng thích ăn sủi cảo. 也 đứng trước động từ ở vế sau để thêm một ý song song."], ["…, 还 + động từ…", "我姐姐会说中文，还会写汉字。", "Wǒ jiějie huì shuō Zhōngwén, hái huì xiě Hànzì.", "Chị tôi nói được tiếng Trung, còn viết được chữ Hán nữa. 还 đứng trước động từ ở vế sau, thêm ý “còn… nữa”."]]}
+{"id":13,"title":"请给我一杯茶","pinyin":"Qǐng gěi wǒ yì bēi chá","name":"Gọi món, mời và xin phép","pages":"95–102","pdfPages":"109–116","radicals":["言","口","木"],"assembly":["请","给","杯"],"pairs":[["请","话"]],"sentence":["请给我一杯茶。","Qǐng gěi wǒ yì bēi chá.","Cho tôi một tách trà nhé.","請給我一杯茶。"]},
+{"id":14,"name":"Việc đã làm và chuyện đến trường","title":"我看了一个电影","pinyin":"Wǒ kàn le yí ge diànyǐng","pages":"103–111","pdfPages":"117–125","radicals":["口","言","日"],"assembly":["听","晚"],"pairs":[["说","话"]],"sentence":["我看了一个电影。","Wǒ kàn le yí ge diànyǐng.","Tôi đã xem một bộ phim.","我看了一個電影。"]},
+{"id":15,"title":"大兴机场见！","pinyin":"Dàxīng Jīchǎng jiàn!","name":"Du lịch và hẹn đón ở sân bay","pages":"112–121","pdfPages":"126–135","radicals":["人","日","木"],"assembly":["住","早"],"pairs":[["住","他"]],"sentence":["大兴机场见！","Dàxīng Jīchǎng jiàn!","Hẹn gặp ở sân bay Đại Hưng!","大興機場見！"]}
 );
 hskCards.push(
 {"h": "可以", "p": "kěyǐ", "m": "có thể; được phép", "pos": "Động từ năng nguyện", "category": "verb", "bg": "#f8e7ad", "traditional": "可以", "lesson": 13, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l13-53ef-4ee5", "senseId": "可以-13", "example": "我可以坐这儿吗？"},
@@ -765,4 +765,1974 @@ function lessonExampleWord(card) {
  if (!card.wordComponent || !card.exampleWord) return null;
  return hskCards.find(word => word.h === card.exampleWord && word.lesson === card.lesson &&
   word.kind === 'word' && !word.support) || null;
+}
+
+// Sentence practice authored for Hẻm Hanzi, aligned to 新HSK教程1 (printed pages).
+// Three 课文 contexts per lesson; 小语讲堂 groups follow textbook order.
+// Examples are practice sentences, not a verbatim transcript of the textbook.
+const lessonPatternGroups = [
+ [
+  {
+   "title": "Chào AI và người đối diện",
+   "pages": "1",
+   "note": "Tên hoặc cách xưng hô có thể đứng trước lời chào.",
+   "examples": [
+    [
+     "小语，你好！",
+     "Xiǎoyǔ, nǐ hǎo!",
+     "Tiểu Ngữ, chào bạn!"
+    ],
+    [
+     "王老师，您好！",
+     "Wáng lǎoshī, nín hǎo!",
+     "Em chào cô/thầy Vương!"
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Chào cả lớp",
+   "pages": "2",
+   "note": "大家 chỉ mọi người; 你们 chỉ nhiều người nghe. 您 là cách gọi lịch sự.",
+   "examples": [
+    [
+     "大家好！",
+     "Dàjiā hǎo!",
+     "Chào mọi người!"
+    ],
+    [
+     "同学们，你们好！",
+     "Tóngxuémen, nǐmen hǎo!",
+     "Chào các bạn học!"
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Cảm ơn, đáp lời và tạm biệt",
+   "pages": "3",
+   "note": "谢谢 để cảm ơn; 不客气 đáp lại lời cảm ơn; 再见 khi chia tay.",
+   "examples": [
+    [
+     "谢谢老师！",
+     "Xièxie lǎoshī!",
+     "Em cảm ơn thầy/cô!"
+    ],
+    [
+     "不客气！",
+     "Bú kèqi!",
+     "Không có gì!"
+    ],
+    [
+     "老师，再见！",
+     "Lǎoshī, zàijiàn!",
+     "Em chào thầy/cô, hẹn gặp lại!"
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  }
+ ],
+ [
+  {
+   "title": "Hỏi và giới thiệu tên",
+   "pages": "5–6",
+   "note": "请问 mở đầu câu hỏi lịch sự; 叫 + tên để tự giới thiệu.",
+   "examples": [
+    [
+     "请问，你叫什么名字？",
+     "Qǐngwèn, nǐ jiào shénme míngzi?",
+     "Xin hỏi, bạn tên gì?"
+    ],
+    [
+     "我叫王明。",
+     "Wǒ jiào Wáng Míng.",
+     "Tôi tên Vương Minh."
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Nhận nhầm người và xin lỗi",
+   "pages": "7",
+   "note": "对不起 dùng để xin lỗi; 没关系 hoặc 没事 là lời đáp khi việc không nghiêm trọng.",
+   "examples": [
+    [
+     "我不是李文。",
+     "Wǒ bú shì Lǐ Wén.",
+     "Tôi không phải Lý Văn."
+    ],
+    [
+     "对不起！",
+     "Duìbuqǐ!",
+     "Xin lỗi!"
+    ],
+    [
+     "没关系。",
+     "Méi guānxi.",
+     "Không sao."
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Làm quen",
+   "pages": "8–9",
+   "note": "很高兴认识… là lời nói khi gặp và làm quen; 也 thêm ý tương tự.",
+   "examples": [
+    [
+     "很高兴认识你！",
+     "Hěn gāoxìng rènshi nǐ!",
+     "Rất vui được làm quen với bạn!"
+    ],
+    [
+     "我也很高兴。",
+     "Wǒ yě hěn gāoxìng.",
+     "Tôi cũng rất vui."
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Trật tự câu cơ bản · Chủ ngữ + vị ngữ (+ tân ngữ)",
+   "pages": "8",
+   "note": "Với câu có động từ mang tân ngữ, thường đặt chủ ngữ trước, động từ ở giữa, tân ngữ sau; 什么 giữ vị trí của phần cần hỏi. 不 đứng trước động từ hoặc 是.",
+   "examples": [
+    [
+     "我叫小林。",
+     "Wǒ jiào Xiǎolín.",
+     "Tôi tên Tiểu Lâm."
+    ],
+    [
+     "我认识王老师。",
+     "Wǒ rènshi Wáng lǎoshī.",
+     "Tôi quen cô/thầy Vương."
+    ],
+    [
+     "你叫什么？",
+     "Nǐ jiào shénme?",
+     "Bạn tên gì?"
+    ],
+    [
+     "我不认识你。",
+     "Wǒ bú rènshi nǐ.",
+     "Tôi không quen bạn."
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Giới thiệu quốc tịch và ngôn ngữ",
+   "pages": "10–11",
+   "note": "Tên nước + 人 chỉ người nước đó; 中文 là tiếng Trung.",
+   "examples": [
+    [
+     "我是法国人。",
+     "Wǒ shì Fǎguó rén.",
+     "Tôi là người Pháp."
+    ],
+    [
+     "她的中文老师是中国人。",
+     "Tā de Zhōngwén lǎoshī shì Zhōngguó rén.",
+     "Giáo viên tiếng Trung của cô ấy là người Trung Quốc."
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hỏi danh tính và quốc tịch",
+   "pages": "12–13",
+   "note": "谁 hỏi ai; 哪国人 hỏi người nước nào; 这 giới thiệu người hoặc vật ở gần.",
+   "examples": [
+    [
+     "这是谁？",
+     "Zhè shì shéi?",
+     "Đây là ai?"
+    ],
+    [
+     "你女朋友是哪国人？",
+     "Nǐ nǚpéngyou shì nǎ guó rén?",
+     "Bạn gái bạn là người nước nào?"
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Gọi điện, hỏi thăm",
+   "pages": "14",
+   "note": "还 diễn tả vẫn còn; 想 + người diễn tả nhớ ai trong ngữ cảnh này.",
+   "examples": [
+    [
+     "喂，姐姐，你还忙吗？",
+     "Wèi, jiějie, nǐ hái máng ma?",
+     "A lô, chị vẫn bận à?"
+    ],
+    [
+     "我也想你。",
+     "Wǒ yě xiǎng nǐ.",
+     "Em cũng nhớ chị."
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Câu với 是",
+   "pages": "11",
+   "note": "Chủ ngữ + 是 + danh từ/cụm danh từ; phủ định dùng 不是. Không dùng 是 như từ bắt buộc trước tính từ.",
+   "examples": [
+    [
+     "他是学生。",
+     "Tā shì xuésheng.",
+     "Anh ấy là học sinh/sinh viên."
+    ],
+    [
+     "我不是老师。",
+     "Wǒ bú shì lǎoshī.",
+     "Tôi không phải giáo viên."
+    ],
+    [
+     "这是谁的老师？",
+     "Zhè shì shéi de lǎoshī?",
+     "Đây là giáo viên của ai?"
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Trợ từ kết cấu 的",
+   "pages": "11–12",
+   "note": "A + 的 + B: A bổ nghĩa cho B. Khi chỉ người thân hoặc quan hệ gần gũi, 的 đôi khi được lược bỏ.",
+   "examples": [
+    [
+     "这是我的同学。",
+     "Zhè shì wǒ de tóngxué.",
+     "Đây là bạn học của tôi."
+    ],
+    [
+     "她是我姐姐。",
+     "Tā shì wǒ jiějie.",
+     "Cô ấy là chị tôi."
+    ],
+    [
+     "那是谁的名字？",
+     "Nà shì shéi de míngzi?",
+     "Đó là tên của ai?"
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Câu hỏi có/không với 吗",
+   "pages": "14–15",
+   "note": "Thêm 吗 vào cuối câu trần thuật để hỏi có/không. Câu đã có 谁, 什么, 哪 để hỏi thông tin thường không cần 吗.",
+   "examples": [
+    [
+     "你是中国人吗？",
+     "Nǐ shì Zhōngguó rén ma?",
+     "Bạn là người Trung Quốc phải không?"
+    ],
+    [
+     "你忙吗？",
+     "Nǐ máng ma?",
+     "Bạn bận không?"
+    ],
+    [
+     "我不忙。",
+     "Wǒ bù máng.",
+     "Tôi không bận."
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Hỏi số học sinh",
+   "pages": "19",
+   "note": "多少 hỏi số lượng, không giới hạn ở số nhỏ.",
+   "examples": [
+    [
+     "你有多少个学生？",
+     "Nǐ yǒu duōshao ge xuésheng?",
+     "Bạn có bao nhiêu học sinh?"
+    ],
+    [
+     "我有三十个学生。",
+     "Wǒ yǒu sānshí ge xuésheng.",
+     "Tôi có ba mươi học sinh."
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hỏi số người trong gia đình",
+   "pages": "21–22",
+   "note": "口 dùng để đếm số thành viên gia đình; 和 nối danh từ hoặc người.",
+   "examples": [
+    [
+     "你家有几口人？",
+     "Nǐ jiā yǒu jǐ kǒu rén?",
+     "Nhà bạn có mấy người?"
+    ],
+    [
+     "我家有三口人：爸爸、妈妈和我。",
+     "Wǒ jiā yǒu sān kǒu rén: bàba, māma hé wǒ.",
+     "Nhà tôi có ba người: ba, mẹ và tôi."
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hỏi con cái và tuổi",
+   "pages": "24–25",
+   "note": "几岁 thường dùng để hỏi tuổi trẻ nhỏ; 多大 có phạm vi hỏi tuổi rộng hơn.",
+   "examples": [
+    [
+     "你女儿多大？",
+     "Nǐ nǚ’ér duō dà?",
+     "Con gái bạn bao nhiêu tuổi?"
+    ],
+    [
+     "我儿子今年六岁。",
+     "Wǒ érzi jīnnián liù suì.",
+     "Con trai tôi năm nay sáu tuổi."
+    ],
+    [
+     "你有几个孩子？",
+     "Nǐ yǒu jǐ ge háizi?",
+     "Bạn có mấy đứa con?"
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Câu với 有 · Sở hữu",
+   "pages": "19",
+   "note": "Chủ ngữ + 有 + đối tượng sở hữu; phủ định là 没有, không phải 不有.",
+   "examples": [
+    [
+     "我有两个孩子。",
+     "Wǒ yǒu liǎng ge háizi.",
+     "Tôi có hai đứa con."
+    ],
+    [
+     "她没有妹妹。",
+     "Tā méiyǒu mèimei.",
+     "Cô ấy không có em gái."
+    ],
+    [
+     "你有哥哥吗？",
+     "Nǐ yǒu gēge ma?",
+     "Bạn có anh trai không?"
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Cách nói số · 二 và 两",
+   "pages": "20–21",
+   "note": "Dùng 二 khi đọc số thứ tự thông thường như 二十, 十二; 两 thường trước lượng từ và có thể đứng trước 百、千. Dùng 零 cho vị trí số bị khuyết khi cần.",
+   "examples": [
+    [
+     "我有二十个学生。",
+     "Wǒ yǒu èrshí ge xuésheng.",
+     "Tôi có hai mươi học sinh."
+    ],
+    [
+     "他有两个哥哥。",
+     "Tā yǒu liǎng ge gēge.",
+     "Anh ấy có hai anh trai."
+    ],
+    [
+     "一百零五。",
+     "Yì bǎi líng wǔ.",
+     "Một trăm lẻ năm."
+    ],
+    [
+     "两千三百。",
+     "Liǎng qiān sān bǎi.",
+     "Hai nghìn ba trăm."
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Trợ từ 呢 · Hỏi lại",
+   "pages": "23",
+   "note": "Nêu một người hoặc chủ đề rồi thêm 呢 để hỏi về phần tương ứng; dựa vào ngữ cảnh trước đó.",
+   "examples": [
+    [
+     "我有一个妹妹，你呢？",
+     "Wǒ yǒu yí ge mèimei, nǐ ne?",
+     "Tôi có một em gái, còn bạn?"
+    ],
+    [
+     "我是学生，她呢？",
+     "Wǒ shì xuésheng, tā ne?",
+     "Tôi là sinh viên, còn cô ấy thì sao?"
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  },
+  {
+   "title": "Số + lượng từ (+ danh từ)",
+   "pages": "23",
+   "note": "Khi đếm sự vật, thường phải dùng lượng từ giữa số và danh từ. Có thể bỏ danh từ khi đã rõ đối tượng.",
+   "examples": [
+    [
+     "我有三个哥哥。",
+     "Wǒ yǒu sān ge gēge.",
+     "Tôi có ba anh trai."
+    ],
+    [
+     "她家有五口人。",
+     "Tā jiā yǒu wǔ kǒu rén.",
+     "Nhà cô ấy có năm người."
+    ],
+    [
+     "你有几个学生？我有十个。",
+     "Nǐ yǒu jǐ ge xuésheng? Wǒ yǒu shí ge.",
+     "Bạn có mấy học sinh? Tôi có mười."
+    ]
+   ],
+   "id": "grammar-4",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Hỏi ngày và thứ",
+   "pages": "28",
+   "note": "Hỏi ngày bằng 几号; hỏi thứ bằng 星期几. Có thể nói 星期日 hoặc 星期天.",
+   "examples": [
+    [
+     "今天几号？",
+     "Jīntiān jǐ hào?",
+     "Hôm nay ngày mấy?"
+    ],
+    [
+     "今天五月三号。",
+     "Jīntiān wǔ yuè sān hào.",
+     "Hôm nay là ngày 3 tháng 5."
+    ],
+    [
+     "今天星期几？",
+     "Jīntiān xīngqī jǐ?",
+     "Hôm nay thứ mấy?"
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Nói về khả năng nấu ăn",
+   "pages": "30–31",
+   "note": "会 hỏi kỹ năng đã học; 什么 đặt ở vị trí món ăn cần hỏi.",
+   "examples": [
+    [
+     "你会做什么菜？",
+     "Nǐ huì zuò shénme cài?",
+     "Bạn biết nấu món gì?"
+    ],
+    [
+     "我会做面条儿。",
+     "Wǒ huì zuò miàntiáor.",
+     "Tôi biết làm mì."
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Tan làm và khen đồ vật",
+   "pages": "32",
+   "note": "真 + tính từ thể hiện lời khen hoặc cảm thán; 喜欢 + đối tượng mình thích.",
+   "examples": [
+    [
+     "你的新电脑真好看！",
+     "Nǐ de xīn diànnǎo zhēn hǎokàn!",
+     "Máy tính mới của bạn đẹp thật!"
+    ],
+    [
+     "我也喜欢它。",
+     "Wǒ yě xǐhuan tā.",
+     "Tôi cũng thích nó."
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Cách diễn đạt thời gian · Năm, tháng, ngày, thứ",
+   "pages": "29",
+   "note": "Thứ tự từ lớn đến nhỏ: năm → tháng → ngày → thứ. Năm thường đọc từng chữ số; 日 trang trọng hơn 号 trong cách nói ngày.",
+   "examples": [
+    [
+     "二零二六年十二月六号。",
+     "Èr líng èr liù nián shí’èr yuè liù hào.",
+     "Ngày 6 tháng 12 năm 2026."
+    ],
+    [
+     "今天星期日。",
+     "Jīntiān xīngqīrì.",
+     "Hôm nay là Chủ nhật."
+    ],
+    [
+     "今天六月二号。",
+     "Jīntiān liù yuè èr hào.",
+     "Hôm nay là ngày 2 tháng 6."
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Câu vị ngữ danh từ",
+   "pages": "29–30",
+   "note": "Trong câu xác định thời gian, ngày tháng hoặc tuổi, danh từ/cụm danh từ có thể trực tiếp làm vị ngữ, không cần 是.",
+   "examples": [
+    [
+     "今天星期一。",
+     "Jīntiān xīngqīyī.",
+     "Hôm nay là thứ Hai."
+    ],
+    [
+     "我妹妹十二岁。",
+     "Wǒ mèimei shí’èr suì.",
+     "Em gái tôi mười hai tuổi."
+    ],
+    [
+     "今天几月几号？",
+     "Jīntiān jǐ yuè jǐ hào?",
+     "Hôm nay ngày mấy tháng mấy?"
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Động từ năng nguyện 会",
+   "pages": "31",
+   "note": "会 + động từ nói về kỹ năng đã học; 不会 là chưa biết làm; 会…吗 dùng để hỏi khả năng.",
+   "examples": [
+    [
+     "我会做饭。",
+     "Wǒ huì zuò fàn.",
+     "Tôi biết nấu ăn."
+    ],
+    [
+     "我不会做饺子。",
+     "Wǒ bú huì zuò jiǎozi.",
+     "Tôi không biết làm sủi cảo."
+    ],
+    [
+     "你会做面条儿吗？",
+     "Nǐ huì zuò miàntiáor ma?",
+     "Bạn biết làm mì không?"
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Xin số điện thoại",
+   "pages": "36",
+   "note": "多少 hỏi số; trong số điện thoại, 一 thường được đọc yāo và các chữ số đọc riêng.",
+   "examples": [
+    [
+     "你的手机号是多少？",
+     "Nǐ de shǒujīhào shì duōshao?",
+     "Số di động của bạn là bao nhiêu?"
+    ],
+    [
+     "我的手机号是一三八……。",
+     "Wǒ de shǒujīhào shì yāo sān bā…",
+     "Số di động của tôi bắt đầu bằng 138…"
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Đi siêu thị mua đồ",
+   "pages": "37",
+   "note": "去 + địa điểm; 买 + thứ muốn mua; 哪儿 hỏi nơi đến.",
+   "examples": [
+    [
+     "明天你去哪儿？",
+     "Míngtiān nǐ qù nǎr?",
+     "Ngày mai bạn đi đâu?"
+    ],
+    [
+     "我想去超市买牛奶。",
+     "Wǒ xiǎng qù chāoshì mǎi niúnǎi.",
+     "Tôi muốn đi siêu thị mua sữa."
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Ăn tối và chọn phương tiện",
+   "pages": "39",
+   "note": "吃晚饭 là ăn tối; 非常 đứng trước tính từ, 怎么 hỏi phương thức.",
+   "examples": [
+    [
+     "我们去哪儿吃晚饭？",
+     "Wǒmen qù nǎr chī wǎnfàn?",
+     "Chúng ta đi đâu ăn tối?"
+    ],
+    [
+     "那边的包子非常好吃。",
+     "Nàbiān de bāozi fēicháng hǎochī.",
+     "Bánh bao bên đó rất ngon."
+    ],
+    [
+     "我们坐出租车去。",
+     "Wǒmen zuò chūzūchē qù.",
+     "Chúng ta đi bằng taxi."
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Động từ năng nguyện 想",
+   "pages": "38",
+   "note": "想 + động từ biểu thị ý muốn hoặc dự định; 不想 là không muốn. Khác 想 + người (nhớ ai).",
+   "examples": [
+    [
+     "我想买牛奶。",
+     "Wǒ xiǎng mǎi niúnǎi.",
+     "Tôi muốn mua sữa bò."
+    ],
+    [
+     "我不想吃米饭。",
+     "Wǒ bù xiǎng chī mǐfàn.",
+     "Tôi không muốn ăn cơm."
+    ],
+    [
+     "你想去哪儿？",
+     "Nǐ xiǎng qù nǎr?",
+     "Bạn muốn đi đâu?"
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Câu liên động · Mục đích và phương thức",
+   "pages": "40",
+   "note": "Hai cụm động từ nối tiếp có cùng chủ ngữ. 去 + nơi chốn + hành động chỉ mục đích; 坐 + phương tiện + 去 chỉ cách di chuyển.",
+   "examples": [
+    [
+     "我去超市买东西。",
+     "Wǒ qù chāoshì mǎi dōngxi.",
+     "Tôi đi siêu thị mua đồ."
+    ],
+    [
+     "我们去那边吃包子。",
+     "Wǒmen qù nàbiān chī bāozi.",
+     "Chúng ta qua bên đó ăn bánh bao."
+    ],
+    [
+     "他坐出租车去超市。",
+     "Tā zuò chūzūchē qù chāoshì.",
+     "Anh ấy đi taxi đến siêu thị."
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Đại từ nghi vấn 怎么",
+   "pages": "41",
+   "note": "怎么 đứng trước động từ để hỏi cách thực hiện; khác 什么 dùng để hỏi đối tượng.",
+   "examples": [
+    [
+     "我们怎么去？",
+     "Wǒmen zěnme qù?",
+     "Chúng ta đi bằng cách nào?"
+    ],
+    [
+     "这个菜怎么做？",
+     "Zhège cài zěnme zuò?",
+     "Món này làm thế nào?"
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Hỏi giờ và hẹn gặp",
+   "pages": "46",
+   "note": "几点 hỏi giờ; 见 dùng khi hẹn gặp.",
+   "examples": [
+    [
+     "现在几点？",
+     "Xiànzài jǐ diǎn?",
+     "Bây giờ mấy giờ?"
+    ],
+    [
+     "我们下午三点见吧！",
+     "Wǒmen xiàwǔ sān diǎn jiàn ba!",
+     "Ba giờ chiều mình gặp nhau nha!"
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hẹn đi xem phim và lịch học",
+   "pages": "49",
+   "note": "有事 nói có việc; 上课、下课 chỉ bắt đầu hoặc kết thúc buổi học.",
+   "examples": [
+    [
+     "你下午有事吗？",
+     "Nǐ xiàwǔ yǒu shì ma?",
+     "Chiều bạn có việc không?"
+    ],
+    [
+     "我下午两点上课。",
+     "Wǒ xiàwǔ liǎng diǎn shàngkè.",
+     "Tôi học lúc hai giờ chiều."
+    ],
+    [
+     "明天去看电影吧！",
+     "Míngtiān qù kàn diànyǐng ba!",
+     "Mai đi xem phim nha!"
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Giờ làm và việc nhà",
+   "pages": "52",
+   "note": "在家 nói ở nhà; khoảng thời gian + 后 nói sau bao lâu.",
+   "examples": [
+    [
+     "我晚上七点下班。",
+     "Wǒ wǎnshang qī diǎn xiàbān.",
+     "Tôi tan làm lúc bảy giờ tối."
+    ],
+    [
+     "十分钟后见！",
+     "Shí fēnzhōng hòu jiàn!",
+     "Mười phút nữa gặp nha!"
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Cách diễn đạt giờ · 点、分、半",
+   "pages": "47",
+   "note": "Phần ngày + giờ + phút. 两点 là hai giờ; 半 là 30 phút. 分 có thể lược khi số phút rõ, nhưng giữ khi cần tránh nhầm.",
+   "examples": [
+    [
+     "现在上午八点四十分。",
+     "Xiànzài shàngwǔ bā diǎn sìshí fēn.",
+     "Bây giờ là 8 giờ 40 sáng."
+    ],
+    [
+     "我们十点半下课。",
+     "Wǒmen shí diǎn bàn xiàkè.",
+     "Chúng tôi tan học lúc mười giờ rưỡi."
+    ],
+    [
+     "晚上九点零五分。",
+     "Wǎnshang jiǔ diǎn líng wǔ fēn.",
+     "9 giờ 05 tối."
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Trợ từ 吧 · Đề nghị",
+   "pages": "47–48",
+   "note": "Đặt 吧 cuối câu để rủ, đề nghị hoặc làm mềm lời yêu cầu; không phải trợ từ hỏi có/không như 吗.",
+   "examples": [
+    [
+     "我们去电影院吧！",
+     "Wǒmen qù diànyǐngyuàn ba!",
+     "Mình đi rạp phim nhé!"
+    ],
+    [
+     "下午两点见吧。",
+     "Xiàwǔ liǎng diǎn jiàn ba.",
+     "Hai giờ chiều gặp nhé."
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Vị trí trạng ngữ thời gian và phó từ",
+   "pages": "49–50",
+   "note": "Thời gian thường đứng trước hoặc sau chủ ngữ nhưng trước vị ngữ. Phó từ 不、也… thường đứng trước động từ/tính từ.",
+   "examples": [
+    [
+     "明天我不上班。",
+     "Míngtiān wǒ bú shàngbān.",
+     "Ngày mai tôi không đi làm."
+    ],
+    [
+     "我上午也有课。",
+     "Wǒ shàngwǔ yě yǒu kè.",
+     "Buổi sáng tôi cũng có tiết học."
+    ],
+    [
+     "她下午四点下课。",
+     "Tā xiàwǔ sì diǎn xiàkè.",
+     "Cô ấy tan học lúc bốn giờ chiều."
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  },
+  {
+   "title": "Trợ từ 呢 · Câu trần thuật",
+   "pages": "50",
+   "note": "呢 cuối câu trần thuật làm nổi bật sự việc đang được nói tới hoặc sắc thái nhấn mạnh; không phải lúc nào cũng mang nghĩa đang.",
+   "examples": [
+    [
+     "我下午还有课呢。",
+     "Wǒ xiàwǔ hái yǒu kè ne.",
+     "Chiều tôi vẫn còn tiết học đấy."
+    ],
+    [
+     "他晚上有事呢。",
+     "Tā wǎnshang yǒu shì ne.",
+     "Tối anh ấy có việc đấy."
+    ]
+   ],
+   "id": "grammar-4",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Tìm mèo và mô tả vị trí",
+   "pages": "55",
+   "note": "Dùng 哪儿 hỏi vị trí; 看见 nói đã nhìn thấy, 没看见 nói chưa nhìn thấy.",
+   "examples": [
+    [
+     "小猫在哪儿？",
+     "Xiǎomāo zài nǎr?",
+     "Mèo con ở đâu?"
+    ],
+    [
+     "它在桌子下。",
+     "Tā zài zhuōzi xià.",
+     "Nó ở dưới bàn."
+    ],
+    [
+     "我没看见它。",
+     "Wǒ méi kànjiàn tā.",
+     "Tôi không nhìn thấy nó."
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hẹn ở trường",
+   "pages": "57",
+   "note": "Ở đâu làm gì: 在 + địa điểm + hành động. 能 hỏi khả năng đến đúng giờ.",
+   "examples": [
+    [
+     "我们在学校书店前见吧。",
+     "Wǒmen zài xuéxiào shūdiàn qián jiàn ba.",
+     "Mình gặp trước hiệu sách của trường nhé."
+    ],
+    [
+     "你下午两点能到吗？",
+     "Nǐ xiàwǔ liǎng diǎn néng dào ma?",
+     "Hai giờ chiều bạn tới được không?"
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Nói về công việc và ăn trưa",
+   "pages": "59",
+   "note": "没吃饭 nói chưa ăn; 也 đứng trước vị ngữ để thêm thông tin tương tự.",
+   "examples": [
+    [
+     "你吃午饭了吗？",
+     "Nǐ chī wǔfàn le ma?",
+     "Bạn ăn trưa chưa?"
+    ],
+    [
+     "还没吃呢。",
+     "Hái méi chī ne.",
+     "Vẫn chưa ăn."
+    ],
+    [
+     "我妈妈也在医院工作。",
+     "Wǒ māma yě zài yīyuàn gōngzuò.",
+     "Mẹ tôi cũng làm việc ở bệnh viện."
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Từ chỉ phương vị",
+   "pages": "56",
+   "note": "Danh từ + phương vị: 上、下、里、外、前、后… chỉ vị trí so với vật mốc.",
+   "examples": [
+    [
+     "房间外有一只小猫。",
+     "Fángjiān wài yǒu yì zhī xiǎomāo.",
+     "Có một con mèo nhỏ ở ngoài phòng."
+    ],
+    [
+     "我没看见桌子下的小猫。",
+     "Wǒ méi kànjiàn zhuōzi xià de xiǎomāo.",
+     "Tôi không nhìn thấy con mèo nhỏ dưới bàn."
+    ],
+    [
+     "他在书店前。",
+     "Tā zài shūdiàn qián.",
+     "Anh ấy ở trước hiệu sách."
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Giới từ 在 · Địa điểm + hành động",
+   "pages": "57",
+   "note": "Chủ ngữ + 在 + địa điểm + động từ. Nếu chỉ nói ai/vật ở đâu, 在 tự làm vị ngữ.",
+   "examples": [
+    [
+     "我在学校吃午饭。",
+     "Wǒ zài xuéxiào chī wǔfàn.",
+     "Tôi ăn trưa ở trường."
+    ],
+    [
+     "爸爸不在医院工作。",
+     "Bàba bú zài yīyuàn gōngzuò.",
+     "Ba không làm việc ở bệnh viện."
+    ],
+    [
+     "你在哪儿工作？",
+     "Nǐ zài nǎr gōngzuò?",
+     "Bạn làm việc ở đâu?"
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Động từ năng nguyện 能",
+   "pages": "58",
+   "note": "能 + động từ biểu thị khả năng hoặc điều kiện thực tế; 不能 nói không thể. Không đồng nhất mọi trường hợp với 会.",
+   "examples": [
+    [
+     "我今天能去学校。",
+     "Wǒ jīntiān néng qù xuéxiào.",
+     "Hôm nay tôi có thể đến trường."
+    ],
+    [
+     "我下午不能到。",
+     "Wǒ xiàwǔ bù néng dào.",
+     "Chiều tôi không thể tới."
+    ],
+    [
+     "你能去书店吗？",
+     "Nǐ néng qù shūdiàn ma?",
+     "Bạn có thể đến hiệu sách không?"
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Hẹn trước rạp chiếu phim",
+   "pages": "62",
+   "note": "Hỏi điểm hẹn, dùng 前边、外边 để xác định vị trí.",
+   "examples": [
+    [
+     "学校前边有一家电影院。",
+     "Xuéxiào qiánbian yǒu yì jiā diànyǐngyuàn.",
+     "Trước trường có một rạp chiếu phim."
+    ],
+    [
+     "我们晚上在电影院外边见吧。",
+     "Wǒmen wǎnshang zài diànyǐngyuàn wàibian jiàn ba.",
+     "Tối mình gặp ngoài rạp nhé."
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hỏi sách của ai và lịch học",
+   "pages": "64–65",
+   "note": "本 đếm sách; 谁的 hỏi của ai; 第 đánh dấu thứ tự.",
+   "examples": [
+    [
+     "这本书是谁的？",
+     "Zhè běn shū shì shéi de?",
+     "Cuốn sách này của ai?"
+    ],
+    [
+     "那是我的第三本书。",
+     "Nà shì wǒ de dì sān běn shū.",
+     "Đó là cuốn sách thứ ba của tôi."
+    ],
+    [
+     "明天上午你在哪儿学习？",
+     "Míngtiān shàngwǔ nǐ zài nǎr xuéxí?",
+     "Sáng mai bạn học ở đâu?"
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hoạt động cuối tuần",
+   "pages": "66",
+   "note": "和 + người chỉ người cùng làm; các hoạt động có thể nối tiếp theo thời gian.",
+   "examples": [
+    [
+     "我白天在家读书。",
+     "Wǒ báitiān zài jiā dú shū.",
+     "Ban ngày tôi đọc sách ở nhà."
+    ],
+    [
+     "晚上我和朋友唱歌。",
+     "Wǎnshang wǒ hé péngyou chàng gē.",
+     "Buổi tối tôi hát cùng bạn."
+    ],
+    [
+     "你唱的歌很好听。",
+     "Nǐ chàng de gē hěn hǎotīng.",
+     "Bài hát bạn hát nghe rất hay."
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Câu tồn hiện · Nơi chốn + 有／是",
+   "pages": "63",
+   "note": "Đặt nơi chốn trước. 有 giới thiệu người/vật tồn tại; 是 nhận diện thứ ở vị trí đó. Phủ định 有 là 没有.",
+   "examples": [
+    [
+     "椅子上有两本书。",
+     "Yǐzi shang yǒu liǎng běn shū.",
+     "Trên ghế có hai cuốn sách."
+    ],
+    [
+     "学校前边是一家书店。",
+     "Xuéxiào qiánbian shì yì jiā shūdiàn.",
+     "Phía trước trường là một hiệu sách."
+    ],
+    [
+     "桌子上没有书。",
+     "Zhuōzi shang méiyǒu shū.",
+     "Trên bàn không có sách."
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Thứ tự trạng ngữ thời gian và nơi chốn",
+   "pages": "63",
+   "note": "Khi cùng xuất hiện trước động từ, thời gian thường đứng trước cụm nơi chốn.",
+   "examples": [
+    [
+     "明天我和朋友在学校学习。",
+     "Míngtiān wǒ hé péngyou zài xuéxiào xuéxí.",
+     "Ngày mai tôi học cùng bạn ở trường."
+    ],
+    [
+     "我下午在家看电视。",
+     "Wǒ xiàwǔ zài jiā kàn diànshì.",
+     "Buổi chiều tôi xem tivi ở nhà."
+    ],
+    [
+     "你今天在哪儿读书？",
+     "Nǐ jīntiān zài nǎr dú shū?",
+     "Hôm nay bạn đọc sách ở đâu?"
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Số thứ tự với 第",
+   "pages": "65",
+   "note": "第 + số + lượng từ (+ danh từ), hoặc 第 + số khi không cần danh từ.",
+   "examples": [
+    [
+     "这是第一本书。",
+     "Zhè shì dì yī běn shū.",
+     "Đây là cuốn sách thứ nhất."
+    ],
+    [
+     "她是第二个学生。",
+     "Tā shì dì èr ge xuésheng.",
+     "Cô ấy là học sinh thứ hai."
+    ],
+    [
+     "你要第几个？",
+     "Nǐ yào dì jǐ ge?",
+     "Bạn muốn cái thứ mấy?"
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Mua cốc và hỏi giá",
+   "pages": "71",
+   "note": "多少钱 hỏi giá; 这些、那些 chỉ những vật gần và xa.",
+   "examples": [
+    [
+     "这个杯子多少钱？",
+     "Zhège bēizi duōshao qián?",
+     "Cái ly này giá bao nhiêu?"
+    ],
+    [
+     "这些五块一个。",
+     "Zhèxiē wǔ kuài yí ge.",
+     "Mấy cái này năm tệ một cái."
+    ],
+    [
+     "我要这个。",
+     "Wǒ yào zhège.",
+     "Tôi lấy cái này."
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Mua trái cây",
+   "pages": "73",
+   "note": "斤 ở Trung Quốc đại lục bằng 500 g. Số lượng đứng trước đơn vị.",
+   "examples": [
+    [
+     "我要两斤苹果。",
+     "Wǒ yào liǎng jīn píngguǒ.",
+     "Tôi muốn mua một ký táo (hai 斤)."
+    ],
+    [
+     "苹果多少钱一斤？",
+     "Píngguǒ duōshao qián yì jīn?",
+     "Táo bao nhiêu tiền mỗi 500 g?"
+    ],
+    [
+     "水果很便宜。",
+     "Shuǐguǒ hěn piányi.",
+     "Trái cây rẻ."
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Chọn quần áo",
+   "pages": "75–76",
+   "note": "件 đếm quần áo; 穿 nói mặc, 怎么样 hỏi ý kiến.",
+   "examples": [
+    [
+     "这件衣服怎么样？",
+     "Zhè jiàn yīfu zěnmeyàng?",
+     "Bộ đồ này thế nào?"
+    ],
+    [
+     "那些衣服很贵。",
+     "Nàxiē yīfu hěn guì.",
+     "Mấy bộ đồ kia đắt lắm."
+    ],
+    [
+     "你能穿这件吗？",
+     "Nǐ néng chuān zhè jiàn ma?",
+     "Bạn mặc được bộ này không?"
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Cách nói số tiền · 元、角、分",
+   "pages": "72",
+   "note": "Tiền Trung Quốc: 1 元 = 10 角 = 100 分. Khẩu ngữ dùng 块 thay 元, 毛 thay 角; đơn vị nhỏ cuối có thể được lược khi ngữ cảnh rõ.",
+   "examples": [
+    [
+     "三块五毛。",
+     "Sān kuài wǔ máo.",
+     "3,5 tệ."
+    ],
+    [
+     "六块零两分。",
+     "Liù kuài líng liǎng fēn.",
+     "6,02 tệ."
+    ],
+    [
+     "这件衣服一百二十元。",
+     "Zhè jiàn yīfu yì bǎi èrshí yuán.",
+     "Bộ đồ này 120 tệ."
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Câu vị ngữ tính từ",
+   "pages": "74",
+   "note": "Tính từ có thể làm vị ngữ trực tiếp, thường có 很 hoặc phó từ mức độ; phủ định dùng 不 + tính từ, không dùng 不是 như quy tắc chung.",
+   "examples": [
+    [
+     "这个苹果很大。",
+     "Zhège píngguǒ hěn dà.",
+     "Quả táo này to."
+    ],
+    [
+     "这件衣服不贵。",
+     "Zhè jiàn yīfu bú guì.",
+     "Bộ đồ này không đắt."
+    ],
+    [
+     "这儿的水果真便宜！",
+     "Zhèr de shuǐguǒ zhēn piányi!",
+     "Trái cây ở đây rẻ thật!"
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Đại từ nghi vấn 怎么样",
+   "pages": "76",
+   "note": "Chủ đề + 怎么样 hỏi tình trạng hoặc nhận xét; có thể trả lời bằng tính từ.",
+   "examples": [
+    [
+     "这个杯子怎么样？",
+     "Zhège bēizi zěnmeyàng?",
+     "Cái ly này thế nào?"
+    ],
+    [
+     "很好看，也不贵。",
+     "Hěn hǎokàn, yě bú guì.",
+     "Rất đẹp mà cũng không đắt."
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Tìm đường đến nhà hàng",
+   "pages": "79",
+   "note": "什么时候 hỏi thời điểm; 正在 + hành động nói việc đang diễn ra.",
+   "examples": [
+    [
+     "你什么时候能到饭店？",
+     "Nǐ shénme shíhou néng dào fàndiàn?",
+     "Khi nào bạn có thể tới nhà hàng?"
+    ],
+    [
+     "我正在找饭店呢。",
+     "Wǒ zhèngzài zhǎo fàndiàn ne.",
+     "Tôi đang tìm nhà hàng."
+    ],
+    [
+     "你知不知道那家饭店在哪里？",
+     "Nǐ zhī bu zhīdào nà jiā fàndiàn zài nǎlǐ?",
+     "Bạn có biết nhà hàng đó ở đâu không?"
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hỏi việc học đại học",
+   "pages": "81",
+   "note": "读大学 là học đại học; 学医 là học ngành y.",
+   "examples": [
+    [
+     "你还在读大学吗？",
+     "Nǐ hái zài dú dàxué ma?",
+     "Bạn vẫn đang học đại học à?"
+    ],
+    [
+     "我学医，课很多。",
+     "Wǒ xué yī, kè hěn duō.",
+     "Tôi học ngành y, có nhiều tiết học."
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hỏi em trai và dự định hôm nay",
+   "pages": "83",
+   "note": "起床 là thức dậy; 睡觉 là ngủ; 要 chỉ dự định sắp thực hiện.",
+   "examples": [
+    [
+     "弟弟还在睡觉呢。",
+     "Dìdi hái zài shuìjiào ne.",
+     "Em trai vẫn đang ngủ."
+    ],
+    [
+     "他今天要去哪儿？",
+     "Tā jīntiān yào qù nǎr?",
+     "Hôm nay em ấy định đi đâu?"
+    ],
+    [
+     "他要和小朋友玩。",
+     "Tā yào hé xiǎopéngyou wán.",
+     "Em ấy định chơi với các bạn nhỏ."
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Câu hỏi chính phản",
+   "pages": "80",
+   "note": "Động từ/tính từ + 不 + động từ/tính từ; khi hỏi việc đã xảy ra dùng V + 没 + V. Không thêm 吗 vào mẫu chính phản thông thường.",
+   "examples": [
+    [
+     "你是不是学生？",
+     "Nǐ shì bu shì xuésheng?",
+     "Bạn có phải sinh viên không?"
+    ],
+    [
+     "你忙不忙？",
+     "Nǐ máng bu máng?",
+     "Bạn có bận không?"
+    ],
+    [
+     "你昨天去没去学校？",
+     "Nǐ zuótiān qù méi qù xuéxiào?",
+     "Hôm qua bạn có đến trường không?"
+    ],
+    [
+     "他知道不知道？",
+     "Tā zhīdào bu zhīdào?",
+     "Anh ấy có biết không?"
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Phó từ thời gian 在／正在",
+   "pages": "82",
+   "note": "Ba cách nói việc đang diễn ra: 在/正在 + động từ, 在/正在 + động từ + 呢, hoặc động từ + 呢 khi ngữ cảnh rõ. Phủ định hành động đang diễn ra thường dùng 没(有)在 + động từ.",
+   "examples": [
+    [
+     "我在开车呢。",
+     "Wǒ zài kāichē ne.",
+     "Tôi đang lái xe."
+    ],
+    [
+     "她正在读书。",
+     "Tā zhèngzài dú shū.",
+     "Cô ấy đang đọc sách."
+    ],
+    [
+     "我读大学呢。",
+     "Wǒ dú dàxué ne.",
+     "Tôi đang học đại học."
+    ],
+    [
+     "他没在睡觉。",
+     "Tā méi zài shuìjiào.",
+     "Anh ấy không đang ngủ."
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Động từ năng nguyện 要",
+   "pages": "84",
+   "note": "要 + động từ nói điều muốn hoặc dự định làm; 不想 hoặc 不打算 diễn tả không muốn/không định, còn 不要 thường là đừng làm hoặc không muốn nhận.",
+   "examples": [
+    [
+     "我今天要去饭店。",
+     "Wǒ jīntiān yào qù fàndiàn.",
+     "Hôm nay tôi định đến nhà hàng."
+    ],
+    [
+     "你明天要做什么？",
+     "Nǐ míngtiān yào zuò shénme?",
+     "Ngày mai bạn định làm gì?"
+    ],
+    [
+     "我今天不想开车。",
+     "Wǒ jīntiān bù xiǎng kāichē.",
+     "Hôm nay tôi không muốn lái xe."
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Hỏi thời tiết",
+   "pages": "87",
+   "note": "有点儿 trước tính từ thường diễn tả mức độ nhẹ, nhất là điều không như ý; 觉得 chỉ cảm nhận.",
+   "examples": [
+    [
+     "今天天气怎么样？",
+     "Jīntiān tiānqì zěnmeyàng?",
+     "Hôm nay thời tiết thế nào?"
+    ],
+    [
+     "我觉得有点儿冷。",
+     "Wǒ juéde yǒudiǎnr lěng.",
+     "Tôi thấy hơi lạnh."
+    ],
+    [
+     "今天雨大吗？",
+     "Jīntiān yǔ dà ma?",
+     "Hôm nay mưa lớn không?"
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hỏi thăm người bị ốm",
+   "pages": "89",
+   "note": "生病 là bị bệnh; 看病 là đi khám bệnh; 没来 nói đã không đến.",
+   "examples": [
+    [
+     "你昨天怎么没来公司？",
+     "Nǐ zuótiān zěnme méi lái gōngsī?",
+     "Sao hôm qua bạn không đến công ty?"
+    ],
+    [
+     "我生病了。",
+     "Wǒ shēngbìng le.",
+     "Tôi bị bệnh rồi."
+    ],
+    [
+     "我去医院看病。",
+     "Wǒ qù yīyuàn kànbìng.",
+     "Tôi đi bệnh viện khám bệnh."
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Nói với bác sĩ và lời dặn",
+   "pages": "91",
+   "note": "一点儿 + danh từ chỉ một ít; 再 chỉ hành động tiếp theo.",
+   "examples": [
+    [
+     "医生，我觉得很冷。",
+     "Yīshēng, wǒ juéde hěn lěng.",
+     "Bác sĩ ơi, tôi thấy rất lạnh."
+    ],
+    [
+     "你先休息，再喝一点儿热水。",
+     "Nǐ xiān xiūxi, zài hē yìdiǎnr rè shuǐ.",
+     "Bạn nghỉ trước, rồi uống một ít nước ấm."
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Câu phi chủ vị",
+   "pages": "88",
+   "note": "Một số lời chào, lời đáp, mệnh lệnh hoặc hiện tượng thời tiết có thể tạo thành câu không có cặp chủ ngữ–vị ngữ đầy đủ.",
+   "examples": [
+    [
+     "下雨了！",
+     "Xià yǔ le!",
+     "Trời mưa rồi!"
+    ],
+    [
+     "谢谢！",
+     "Xièxie!",
+     "Cảm ơn!"
+    ],
+    [
+     "请坐！",
+     "Qǐng zuò!",
+     "Mời ngồi!"
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Trợ từ ngữ khí 了 · Tình hình mới",
+   "pages": "88",
+   "note": "了 ở cuối câu báo sự thay đổi hoặc tình hình mới. Không phải dấu hiệu thì quá khứ. Phủ định việc chưa xảy ra thường dùng 没(有) và bỏ 了 trong mẫu đơn giản.",
+   "examples": [
+    [
+     "天冷了。",
+     "Tiān lěng le.",
+     "Trời trở lạnh rồi."
+    ],
+    [
+     "他起床了。",
+     "Tā qǐchuáng le.",
+     "Anh ấy dậy rồi."
+    ],
+    [
+     "他还没起床。",
+     "Tā hái méi qǐchuáng.",
+     "Anh ấy vẫn chưa dậy."
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Cấu trúc 太……了",
+   "pages": "90",
+   "note": "太 + tính từ + 了 nhấn mạnh mức độ cao, có thể là lời than hoặc lời khen tùy ngữ cảnh.",
+   "examples": [
+    [
+     "这杯水太热了！",
+     "Zhè bēi shuǐ tài rè le!",
+     "Ly nước này nóng quá!"
+    ],
+    [
+     "太好了！",
+     "Tài hǎo le!",
+     "Tốt quá!"
+    ],
+    [
+     "今天太冷了。",
+     "Jīntiān tài lěng le.",
+     "Hôm nay lạnh quá."
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Xin phép hỏi và nhờ gọi điện",
+   "pages": "96",
+   "note": "可以…吗 dùng để xin phép; 再 nói làm thêm một lần hoặc tiếp theo.",
+   "examples": [
+    [
+     "老师，我可以问您一个问题吗？",
+     "Lǎoshī, wǒ kěyǐ wèn nín yí ge wèntí ma?",
+     "Thưa thầy/cô, em có thể hỏi một câu không?"
+    ],
+    [
+     "你可以打电话问一下。",
+     "Nǐ kěyǐ dǎ diànhuà wèn yíxià.",
+     "Bạn có thể gọi điện hỏi thử."
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Gọi bữa sáng",
+   "pages": "98",
+   "note": "女士、先生 là cách xưng hô lịch sự; 还要… hỏi khách có muốn thêm gì không.",
+   "examples": [
+    [
+     "您好，您喝什么？",
+     "Nín hǎo, nín hē shénme?",
+     "Xin chào, quý khách uống gì?"
+    ],
+    [
+     "我想喝牛奶，还要一个鸡蛋。",
+     "Wǒ xiǎng hē niúnǎi, hái yào yí ge jīdàn.",
+     "Tôi muốn uống sữa, thêm một quả trứng."
+    ],
+    [
+     "请给我一个面包。",
+     "Qǐng gěi wǒ yí ge miànbāo.",
+     "Cho tôi một cái bánh mì nhé."
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Gọi món và điều chỉnh số lượng",
+   "pages": "100",
+   "note": "一半 chỉ một nửa; 太多了 diễn tả số lượng quá nhiều.",
+   "examples": [
+    [
+     "我想要一斤饺子。",
+     "Wǒ xiǎng yào yì jīn jiǎozi.",
+     "Tôi muốn 500 g sủi cảo."
+    ],
+    [
+     "太多了，我要一半吧。",
+     "Tài duō le, wǒ yào yíbàn ba.",
+     "Nhiều quá, tôi lấy một nửa thôi."
+    ],
+    [
+     "请给我一杯茶。",
+     "Qǐng gěi wǒ yì bēi chá.",
+     "Cho tôi một tách trà nhé."
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Động từ năng nguyện 可以",
+   "pages": "97",
+   "note": "可以 + động từ biểu thị khả năng hoặc sự cho phép; 不可以 khi không được phép.",
+   "examples": [
+    [
+     "我可以坐这儿吗？",
+     "Wǒ kěyǐ zuò zhèr ma?",
+     "Tôi có thể ngồi đây không?"
+    ],
+    [
+     "你可以坐那儿。",
+     "Nǐ kěyǐ zuò nàr.",
+     "Bạn có thể ngồi chỗ kia."
+    ],
+    [
+     "这里不可以吃饭。",
+     "Zhèlǐ bù kěyǐ chī fàn.",
+     "Ở đây không được ăn cơm."
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Động từ + 一下",
+   "pages": "97",
+   "note": "一下 đứng sau động từ để diễn tả làm thử, làm một chút hoặc làm trong thời gian ngắn; thường làm mềm yêu cầu.",
+   "examples": [
+    [
+     "我想看一下。",
+     "Wǒ xiǎng kàn yíxià.",
+     "Tôi muốn xem thử một chút."
+    ],
+    [
+     "请休息一下。",
+     "Qǐng xiūxi yíxià.",
+     "Mời nghỉ một chút."
+    ],
+    [
+     "我可以问一下吗？",
+     "Wǒ kěyǐ wèn yíxià ma?",
+     "Tôi có thể hỏi một chút không?"
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Câu hai tân ngữ · 给／问",
+   "pages": "99",
+   "note": "Một số động từ nhận hai tân ngữ: người nhận/được hỏi trước, vật hoặc nội dung sau. Không áp dụng cho mọi động từ.",
+   "examples": [
+    [
+     "我想问你一个问题。",
+     "Wǒ xiǎng wèn nǐ yí ge wèntí.",
+     "Tôi muốn hỏi bạn một câu."
+    ],
+    [
+     "请给他一杯水。",
+     "Qǐng gěi tā yì bēi shuǐ.",
+     "Cho anh ấy một ly nước nhé."
+    ],
+    [
+     "我给妈妈一个苹果。",
+     "Wǒ gěi māma yí ge píngguǒ.",
+     "Tôi đưa mẹ một quả táo."
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Kể lại chuyến đi và việc đã làm",
+   "pages": "104",
+   "note": "有的……有的…… chia nhóm người thành các nhóm nhỏ. 没 + động từ phủ định việc đã xảy ra.",
+   "examples": [
+    [
+     "有的在看书，有的在听歌。",
+     "Yǒude zài kàn shū, yǒude zài tīng gē.",
+     "Có người đang đọc sách, có người đang nghe nhạc."
+    ],
+    [
+     "我没看见王老师。",
+     "Wǒ méi kànjiàn Wáng lǎoshī.",
+     "Tôi đã không nhìn thấy thầy/cô Vương."
+    ],
+    [
+     "我看了一个电影。",
+     "Wǒ kàn le yí ge diànyǐng.",
+     "Tôi đã xem một bộ phim."
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Nói về việc học tiếng Trung",
+   "pages": "108",
+   "note": "哪些 hỏi những cái nào; 不要 + động từ là lời yêu cầu đừng làm.",
+   "examples": [
+    [
+     "你们会写哪些汉字？",
+     "Nǐmen huì xiě nǎxiē Hànzì?",
+     "Các bạn biết viết những chữ Hán nào?"
+    ],
+    [
+     "我们都会说汉语。",
+     "Wǒmen dōu huì shuō Hànyǔ.",
+     "Chúng tôi đều biết nói tiếng Trung."
+    ],
+    [
+     "请不要说话。",
+     "Qǐng bú yào shuōhuà.",
+     "Xin đừng nói chuyện."
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Chuyện đi học của con cái",
+   "pages": "109",
+   "note": "明年 chỉ năm sau; 上中学、上小学 nói cấp học; 他们、她们 dùng cho nhóm người.",
+   "examples": [
+    [
+     "我女儿明年上中学。",
+     "Wǒ nǚ’ér míngnián shàng zhōngxué.",
+     "Con gái tôi năm sau học trung học."
+    ],
+    [
+     "我儿子也要上小学。",
+     "Wǒ érzi yě yào shàng xiǎoxué.",
+     "Con trai tôi cũng sắp học tiểu học."
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Trợ từ động thái 了 · Sau động từ",
+   "pages": "105",
+   "note": "Động từ + 了 biểu thị hành động đã xảy ra hoặc được hoàn tất trong ngữ cảnh; không tự nó xác định thì quá khứ hay việc đã đạt mục đích. Phủ định đơn giản dùng 没(有) + động từ, bỏ 了.",
+   "examples": [
+    [
+     "我昨天买了两本书。",
+     "Wǒ zuótiān mǎi le liǎng běn shū.",
+     "Hôm qua tôi đã mua hai cuốn sách."
+    ],
+    [
+     "我昨天没看电影。",
+     "Wǒ zuótiān méi kàn diànyǐng.",
+     "Hôm qua tôi không xem phim."
+    ],
+    [
+     "你买了什么？",
+     "Nǐ mǎi le shénme?",
+     "Bạn đã mua gì?"
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  },
+  {
+   "title": "Từ ly hợp",
+   "pages": "105–106",
+   "note": "Một số từ động–tân như 上课、睡觉、吃饭、说话 có thể tách để chèn 了, số lượng hoặc phần bổ nghĩa phù hợp. Không tách mọi từ ghép.",
+   "examples": [
+    [
+     "我下午上了两节课。",
+     "Wǒ xiàwǔ shàng le liǎng jié kè.",
+     "Tôi đã học hai tiết chiều nay."
+    ],
+    [
+     "他吃了饭。",
+     "Tā chī le fàn.",
+     "Anh ấy đã ăn cơm."
+    ],
+    [
+     "她睡了一觉。",
+     "Tā shuì le yí jiào.",
+     "Cô ấy đã ngủ một giấc."
+    ]
+   ],
+   "id": "grammar-2",
+   "kind": "grammar"
+  },
+  {
+   "title": "Phó từ phạm vi 都",
+   "pages": "108",
+   "note": "Đặt 都 sau chủ ngữ số nhiều, trước vị ngữ để nói đều/tất cả. 都不 = tất cả đều không; 不都 = không phải tất cả.",
+   "examples": [
+    [
+     "我和姐姐都会写汉字。",
+     "Wǒ hé jiějie dōu huì xiě Hànzì.",
+     "Tôi và chị đều biết viết chữ Hán."
+    ],
+    [
+     "他们都不是老师。",
+     "Tāmen dōu bú shì lǎoshī.",
+     "Họ đều không phải giáo viên."
+    ],
+    [
+     "他们不都是学生。",
+     "Tāmen bù dōu shì xuésheng.",
+     "Không phải tất cả họ đều là sinh viên."
+    ]
+   ],
+   "id": "grammar-3",
+   "kind": "grammar"
+  }
+ ],
+ [
+  {
+   "title": "Mời ăn và nói sở thích",
+   "pages": "113–114",
+   "note": "哪个 hỏi lựa chọn; 多吃一点儿 là lời mời ăn thêm trong bữa.",
+   "examples": [
+    [
+     "你最喜欢哪个菜？",
+     "Nǐ zuì xǐhuan nǎge cài?",
+     "Bạn thích món nào nhất?"
+    ],
+    [
+     "我爱吃包子，也爱吃饺子。",
+     "Wǒ ài chī bāozi, yě ài chī jiǎozi.",
+     "Tôi thích ăn bánh bao, cũng thích ăn sủi cảo."
+    ],
+    [
+     "大家多吃一点儿。",
+     "Dàjiā duō chī yìdiǎnr.",
+     "Mọi người ăn thêm chút nhé."
+    ]
+   ],
+   "id": "text-1",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Kể chuyến du lịch và dự định",
+   "pages": "115",
+   "note": "去年 chỉ năm ngoái; 几年前 chỉ vài năm trước; 想 + 去 + nơi chốn nói dự định.",
+   "examples": [
+    [
+     "去年我和男朋友去了西安。",
+     "Qùnián wǒ hé nánpéngyou qù le Xī’ān.",
+     "Năm ngoái tôi đi Tây An với bạn trai."
+    ],
+    [
+     "我今年想去北京。",
+     "Wǒ jīnnián xiǎng qù Běijīng.",
+     "Năm nay tôi muốn đi Bắc Kinh."
+    ],
+    [
+     "北京很好玩儿。",
+     "Běijīng hěn hǎowánr.",
+     "Bắc Kinh rất thú vị."
+    ]
+   ],
+   "id": "text-2",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Hỏi thời gian bay và đón ở sân bay",
+   "pages": "117",
+   "note": "要 + khoảng thời gian ở đây nghĩa là cần/mất bao lâu; 接 + người là đón ai.",
+   "examples": [
+    [
+     "坐飞机要几个小时？",
+     "Zuò fēijī yào jǐ ge xiǎoshí?",
+     "Đi máy bay mất mấy tiếng?"
+    ],
+    [
+     "我要去机场接家人。",
+     "Wǒ yào qù jīchǎng jiē jiārén.",
+     "Tôi định đến sân bay đón người nhà."
+    ],
+    [
+     "我们在大兴机场见吧！",
+     "Wǒmen zài Dàxīng Jīchǎng jiàn ba!",
+     "Mình gặp ở sân bay Đại Hưng nhé!"
+    ]
+   ],
+   "id": "text-3",
+   "kind": "dialogue"
+  },
+  {
+   "title": "Câu ghép song song · ……，还／也……",
+   "pages": "114",
+   "note": "Hai vế cùng triển khai ý ngang hàng; 也 thêm ý tương tự, 还 bổ sung thông tin khác. Chủ ngữ chung có thể không lặp lại ở vế sau.",
+   "examples": [
+    [
+     "我姐姐会说中文，还会写汉字。",
+     "Wǒ jiějie huì shuō Zhōngwén, hái huì xiě Hànzì.",
+     "Chị tôi biết nói tiếng Trung, còn biết viết chữ Hán."
+    ],
+    [
+     "这家饭店的菜很好吃，也不贵。",
+     "Zhè jiā fàndiàn de cài hěn hǎochī, yě bú guì.",
+     "Món ở nhà hàng này ngon, cũng không đắt."
+    ],
+    [
+     "我想去北京，还想去西安。",
+     "Wǒ xiǎng qù Běijīng, hái xiǎng qù Xī’ān.",
+     "Tôi muốn đi Bắc Kinh, còn muốn đi Tây An."
+    ]
+   ],
+   "id": "grammar-1",
+   "kind": "grammar"
+  }
+ ]
+];
+for (const lesson of hskLessons) {
+ lesson.patternGroups = lessonPatternGroups[lesson.id-1];
+ lesson.patterns = lesson.patternGroups.flatMap(group => group.examples.map(([h,p,m]) => [group.title,h,p,m]));
 }

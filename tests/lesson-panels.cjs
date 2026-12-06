@@ -67,3 +67,44 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
  assert(legacy.run("lessonActivityProgress(1).every(a=>a.progress===1)"));
  console.log('Street progress: partial board, completed group, activity-specific dots, shared row counts, reload and historical coverage.');
 }
+
+// 新HSK教程1: three texts and every 小语讲堂 topic per lesson.
+{
+ const app=makeApp(),run=app.run;
+ const grammarCounts=[0,1,3,4,3,3,4,3,3,3,3,3,3,3,1];
+ const data=JSON.parse(run('JSON.stringify(hskLessons.map(l=>({id:l.id,groups:l.patternGroups,patterns:l.patterns})))'));
+ assert.equal(data.length,15);
+ let total=0;
+ for(const lesson of data){
+  const groups=lesson.groups, id=lesson.id;
+  assert.equal(groups.filter(g=>g.kind==='dialogue').length,3,'dialogue coverage '+id);
+  assert.equal(groups.filter(g=>g.kind==='grammar').length,grammarCounts[id-1],'grammar coverage '+id);
+  assert.equal(new Set(groups.map(g=>g.id)).size,groups.length);
+  assert.deepEqual(groups.slice(0,3).map(g=>g.id),['text-1','text-2','text-3']);
+  assert.deepEqual(groups.slice(3).map(g=>g.id),Array.from({length:grammarCounts[id-1]},(_,i)=>'grammar-'+(i+1)));
+  const sentences=groups.flatMap(g=>{
+   assert(g.title.trim()&&g.note.trim()&&g.pages.trim());
+   assert(g.examples.length>=2);
+   for(const [h,p,m] of g.examples){assert(/[\\p{Script=Han}]/u.test(h)&&p.trim()&&m.trim());}
+   return g.examples;
+  });
+  assert.equal(new Set(sentences.map(e=>e[0])).size,sentences.length);
+  assert.equal(lesson.patterns.length,sentences.length);
+  total+=sentences.length;
+  const html=run('renderLessonPatterns(hskLessons['+(id-1)+'])');
+  assert(html.includes('Mẫu câu trong bài'));
+  assert.equal((html.match(/data-pattern-group=/g)||[]).length,groups.length);
+  assert.equal((html.match(/data-pattern=/g)||[]).length,sentences.length);
+  for(const [h,p,m] of sentences){
+   for(const value of [h,p,m])assert(html.includes(run('escapeText('+JSON.stringify(value)+')')));
+  }
+  run('renderLessonPage('+id+')');
+  assert.equal((run("$('#lessonpage').innerHTML").match(/data-pattern=/g)||[]).length,sentences.length);
+ }
+ assert.equal(total,233);
+ assert.equal(grammarCounts.reduce((a,b)=>a+b,0),40);
+ // Exercise the real lesson handler without invoking a device speech engine.
+ run(`globalThis.patternAudioCalls=[];globalThis.patternTestButton={dataset:{pattern:hskLessons[0].patternGroups[0].examples[0][0]}};const originalQuery=document.querySelectorAll.bind(document);document.querySelectorAll=selector=>selector==='[data-pattern]'?[patternTestButton]:originalQuery(selector);speak=(h,b)=>patternAudioCalls.push([h,b===patternTestButton]);renderLessonPage(1);patternTestButton.onclick();`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(patternAudioCalls)')),[[data[0].groups[0].examples[0][0],true]]);
+ console.log('Sentence patterns: all 15 lessons, 45 dialogue contexts, 40 grammar topics, 233 unique per-lesson examples, pinyin/meaning, renderer and audio action.');
+}

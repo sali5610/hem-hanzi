@@ -414,3 +414,14 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #playpage #prompt .assembly-prompt { padding:0;gap:4px; }
 #playpage #prompt .assembly-prompt :is(small,strong,span) { margin:0;line-height:1.35; }
 #playpage #prompt .assembly-prompt small { margin-bottom:4px; }
+
+/* Sentence patterns share the lesson materials gutter and button system. */
+#lessonpage .sentence-pattern-group + .sentence-pattern-group { margin-top:24px; }
+#lessonpage .sentence-pattern-group > h3 { color:var(--ink);font-size:1rem;line-height:1.45;margin:0 0 6px; }
+#lessonpage .sentence-pattern-group > p { margin:0 0 12px; }
+#lessonpage .sentence-pattern-group .sentence-examples { display:grid;gap:12px; }
+#lessonpage .sentence-pattern-group .sentence-example { min-width:0;padding:12px 0;border-bottom:1px solid #9c765d40; }
+#lessonpage .sentence-pattern-group .sentence-example:last-child { border-bottom:0; }
+#lessonpage .sentence-pattern-group .sentence-hanzi { font-size:1.35rem;line-height:1.5;color:var(--ink);overflow-wrap:anywhere; }
+#lessonpage .sentence-pattern-group .sentence-example p { margin:5px 0;overflow-wrap:anywhere; }
+#lessonpage .sentence-pattern-group .sentence-example button { margin-top:6px;min-height:44px; }

@@ -500,3 +500,8 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Ôn đến hẹn đối chiếu lịch SRS chung khi mở lại lượt đang dở; bỏ target đã được ôn ở nơi khác, giữ lỗi ráp chưa xử lý và các tiền đề cần thiết.
 - Giữ checkpoint hoàn thành, tránh chơi lại phần đã giải của bàn bị lọc; đóng lượt nếu không còn target. Khắc phục guard recallSession cũ làm Tổng ôn không cập nhật lịch sau lần chấm trước.
 - Bổ sung regression cho lượt dở, reload, Đã nhớ/Chưa nhớ và chấm sau kỳ ôn; CI chưa xác minh.
+
+## Mẫu câu trong bài
+- Bổ sung mục Mẫu câu cho bài 1–3, mở rộng toàn bộ 15 bài: 233 câu luyện, 45 nhóm hội thoại và 40 nhóm ngữ pháp theo giáo trình 新HSK教程1.
+- Mỗi nhóm có hướng dẫn cách dùng; từng câu có chữ Hán, pinyin, nghĩa tiếng Việt và nút Nghe câu. Phân biệt mẫu giao tiếp và ngữ pháp, loại trùng trong bài.
+- Sửa cách giải thích 了 và đơn vị 斤; giữ gameplay và dữ liệu học. Bổ sung regression về độ phủ và hiển thị; CI/QA thiết bị chưa xác minh.
