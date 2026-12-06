@@ -129,22 +129,14 @@ function dailyRewardStats(cards,now=new Date()){
  return {days,tiers,total:cards.length,today:days[6],activeDays:days.filter(day=>day.fresh+day.up>0).length};
 }
 function dailyRewards(){
- const cards=acquired(),stats=dailyRewardStats(cards),{days,tiers,total,today,activeDays}=stats;
+ const cards=acquired(),stats=dailyRewardStats(cards),{tiers,total,today}=stats;
  const need=typeof dueReviewCards==='function'?dueReviewCards().length:needsReview().length;
- const peak=Math.max(1,...days.map(day=>day.fresh+day.up));
- const week=days.map((day,i)=>{
-  const sum=day.fresh+day.up;
-  return `<div class="archive-day${i===6?' is-today':''}" role="listitem" aria-label="${day.label}: ${day.fresh} thẻ mới, ${day.up} lần nâng cấp"><span class="archive-day-count" aria-hidden="true">${sum||'–'}</span><span class="archive-day-track" aria-hidden="true"><i class="archive-bar-new" style="--bar:${day.fresh/peak*100}%"></i><i class="archive-bar-up" style="--bar:${day.up/peak*100}%"></i></span><span class="archive-day-label" aria-hidden="true">${day.label}</span></div>`;
- }).join('');
  const distribution=tiers.map((n,i)=>`<span class="archive-rank-fill rank-fill-${i}" style="--share:${total?n/total*100:0}%"></span>`).join('');
  const rankNames=tiers.map((n,i)=>tierNames[i]+': '+n).join('; ');
  return `<section class="archive-today archive-dashboard" aria-labelledby="today-heading">
   <div class="archive-dashboard-heading"><h2 id="today-heading">Tiến độ hôm nay</h2><span class="archive-dashboard-date">${today.label}</span></div>
   <dl class="archive-daily-kpis"><div class="archive-kpi is-new"><dt>Thẻ mới</dt><dd>${today.fresh}</dd></div><div class="archive-kpi is-up"><dt>Lần nâng cấp</dt><dd>${today.up}</dd></div><div class="archive-kpi is-due"><dt>Đến hẹn ôn</dt><dd>${need}</dd></div></dl>
-  <div class="archive-week"><div class="archive-week-heading"><h3>7 ngày qua</h3><span>${activeDays}/7 ngày có thành quả</span></div>
-  <div class="archive-week-chart" role="list" aria-label="Thẻ mới và lần nâng cấp trong 7 ngày qua">${week}</div>
-  <div class="archive-chart-legend"><span><i class="archive-bar-new"></i>Thẻ mới</span><span><i class="archive-bar-up"></i>Nâng cấp</span></div></div>
-  <div class="archive-mastery"><div class="archive-week-heading"><h3>Thành quả tích lũy</h3><span><b>${total}</b> thẻ</span></div><div class="archive-rank-track" role="img" aria-label="${rankNames}">${distribution}</div><div class="archive-mastery-caption"><span>${total?tiers[3]+' thẻ khung vàng':'Chưa có thẻ sưu tập'}</span>${total?'<span>'+Math.round(tiers[3]/total*100)+'% khung vàng</span>':''}</div></div>
+  <div class="archive-mastery"><div class="archive-mastery-heading"><h3>Thành quả tích lũy</h3><span><b>${total}</b> thẻ</span></div><div class="archive-rank-track" role="img" aria-label="${rankNames}">${distribution}</div><div class="archive-mastery-caption"><span>${total?tiers[3]+' thẻ khung vàng':'Chưa có thẻ sưu tập'}</span>${total?'<span>'+Math.round(tiers[3]/total*100)+'% khung vàng</span>':''}</div></div>
   ${need?`<a class="archive-dashboard-cta" href="#review">Ôn ngay <span aria-hidden="true">→</span></a>`:total?'<p class="archive-dashboard-note">Không có thẻ đến hẹn ôn.</p>':'<a class="archive-dashboard-cta" href="#learn">Học thẻ đầu tiên <span aria-hidden="true">→</span></a>'}
  </section>`;
 }

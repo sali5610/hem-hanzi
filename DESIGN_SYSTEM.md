@@ -5,7 +5,7 @@ Minh họa tràn viền; nhiều ngữ cảnh dùng gallery vuốt và cập nh�
 
 Bộ sưu tập dùng tiêu đề “Bộ lọc”, dropdown loại từ/màu thẻ, lọc bộ thủ và sắp xếp mới đến cũ hoặc pinyin A–Z/Z–A. Ở màn lật dùng nhãn “Mở thẻ”. Đặt tag chữ đơn/từ ghép giữa khung, tránh viền trang trí. Hình bộ thủ dùng nền giấy ngà.
 
-Dashboard Bộ sưu tập dùng ba KPI hôm nay, biểu đồ thẻ mới/lần nâng cấp 7 ngày theo ngày địa phương, thanh phân bố cấp thẻ thực tế và CTA theo số đến hẹn. Giữ filter, dữ liệu SRS và xác nhận xóa nguyên vẹn. Không tạo XP hay streak giả. Nút “Xoá tiến trình”.
+Dashboard Bộ sưu tập dùng ba KPI hôm nay theo ngày địa phương, thanh phân bố cấp thẻ thực tế và CTA theo số đến hẹn; không có biểu đồ 7 ngày. Nền dashboard và KPI dùng màu giấy trơn --sheet đồng nhất với card cùng trang, không dùng ảnh texture. Giữ filter, dữ liệu SRS và xác nhận xóa nguyên vẹn. Không tạo XP hay streak giả. Nút “Xoá tiến trình”.
 
 Trang bài học không hiển thị quiz “Nhận mặt thành phần chữ” riêng. Bắt mạch dùng từ dùng cùng thẻ disclosure `lesson-vocabulary` như Nội dung bài: nền, viền, bán kính, padding, tiêu đề và trạng thái thu gọn thống nhất. Giữ nguyên nội dung và đích luyện tập.
 

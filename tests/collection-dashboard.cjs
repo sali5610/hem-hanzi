@@ -23,9 +23,14 @@ assert.equal(stats.days[4].fresh,1);
 const empty=run('dailyRewards()');
 assert.ok(empty.includes('Học thẻ đầu tiên'));
 assert.ok(!empty.includes('Đã ôn hết'));
-assert.equal((empty.match(/role="listitem"/g)||[]).length,7);
+assert.ok(!empty.includes("7 ngày qua") && !empty.includes("archive-week-chart"));
+assert.ok(empty.includes("Tiến độ hôm nay") && empty.includes("Thành quả tích lũy"));
+assert.equal((empty.match(/class="archive-kpi /g)||[]).length,3);
 assert.ok(empty.includes('Chưa có thẻ sưu tập'));
 run(`book['好']={...cardFor('好'),seen:1,tier:0,memoryVersion:1,collectedAt:Date.now(),nextReviewAt:Date.now()+86400000,upgradeTimes:[]}`);
 assert.ok(run('dailyRewards()').includes('Không có thẻ đến hẹn ôn.'));
 assert.ok(run('dailyRewards()').includes('Thẻ giấy: 1'));
 console.log('Collection dashboard: local calendar events, tier counts, empty and populated states.');
+
+assert.ok(!run('dailyRewards()').includes('archive-week'));
+assert.ok(run('dailyRewards()').includes('Thẻ giấy: 1'));

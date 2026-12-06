@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Bỏ biểu đồ 7 ngày ở Bộ sưu tập; dashboard và KPI dùng nền giấy trơn đồng nhất với các card cùng trang. Giữ số liệu hôm nay, thành quả và lịch ôn.
+
 - Rút gọn Thẻ vừa ghép của từ ghép như thẻ khác; giữ giải thích và mẹo nhớ ở thẻ full. Khôi phục thẻ sau ghép đúng khi reload, xử lý chạm popup trong animation và giữ grading của lượt ôn.
 
 - Thêm So nét chữ 勹／刀, dùng chung trong ưu tiên mảnh nhiễu Game 2.

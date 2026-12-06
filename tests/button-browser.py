@@ -451,12 +451,28 @@ def check_card_comparison_gutter(browser, width, height, touch):
     page.close()
 
 
+# Collection dashboard shares the paper surface with the other collection cards.
+def check_collection_dashboard_surface(browser, width, height, touch):
+    page = browser.new_page(viewport={'width':width,'height':height}, has_touch=touch)
+    page.set_content('<body class="screen-hub"><section id="book" class="archive-page"><div class="archive-shell"><div class="archive-heading">Bộ sưu tập</div><section class="archive-today archive-dashboard"><h2>Tiến độ hôm nay</h2><dl class="archive-daily-kpis"><div class="archive-kpi"><dt>Thẻ mới</dt><dd>168</dd></div><div class="archive-kpi"><dt>Lần nâng cấp</dt><dd>10</dd></div><div class="archive-kpi"><dt>Đến hẹn ôn</dt><dd>0</dd></div></dl><div class="archive-mastery">Thành quả tích lũy</div><p class="archive-dashboard-note">Không có thẻ đến hẹn ôn.</p></section><div class="archive-cabinet">Ngăn thẻ</div></div></section></body>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    dashboard=page.locator('.archive-dashboard')
+    paint=lambda sel: page.locator(sel).evaluate('e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).backgroundImage]')
+    assert paint('.archive-dashboard')==paint('.archive-heading')==paint('.archive-cabinet')
+    assert paint('.archive-dashboard')[1]=='none'
+    for kpi in page.locator('.archive-kpi').all():
+        assert kpi.evaluate('e=>getComputedStyle(e).backgroundImage')=='none'
+    assert dashboard.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+    page.close()
+    print(f'{browser.browser_type.name} {width}x{height} collection dashboard surface PASS',flush=True)
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter):
+            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface):
                 try:
                     result = test(browser,*size)
                     if result:

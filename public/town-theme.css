@@ -150,31 +150,19 @@ body.screen-hub.review-theme:has(#reviewpage:not([hidden])) {
 .reward-rules ul {padding-inline-start:1.25em}.reward-rules ul li {margin:.45em 0}
 
 /* Collection dashboard, isolated from the collection filters and card tiers. */
-.archive-today.archive-dashboard {--chart-new:#8b3c2e;--chart-up:#9c793c;--dashboard-line:#c9b494;--dashboard-muted:#75624d;display:grid;gap:16px;margin:0 0 16px;padding:18px;background:#fff5df url(assets/pho/lane-paper.webp) center/140px;color:#433526;border:1px solid #b49a74;border-radius:8px;}
-.archive-dashboard-heading,.archive-week-heading {display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.archive-today.archive-dashboard {--dashboard-new:#8b3c2e;--dashboard-line:#c9b494;--dashboard-muted:#75624d;display:grid;gap:16px;margin:0 0 16px;padding:18px;background:var(--sheet);color:var(--ink);border:1px solid var(--rim);border-radius:8px;}
+.archive-dashboard-heading,.archive-mastery-heading {display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
 #book .archive-dashboard h2 {margin:0;font-size:1.25rem;color:#443344;}
 .archive-dashboard-date {font-size:.82rem;color:var(--dashboard-muted);font-variant-numeric:tabular-nums;}
 .archive-dashboard .archive-daily-kpis {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;}
-.archive-dashboard .archive-kpi {display:flex;min-width:0;flex-direction:column;gap:4px;padding:10px 8px;border:1px solid var(--dashboard-line);border-radius:5px;background:#fffaf0a6;}
+.archive-dashboard .archive-kpi {display:flex;min-width:0;flex-direction:column;gap:4px;padding:10px 8px;border:1px solid var(--dashboard-line);border-radius:5px;background:var(--sheet);}
 .archive-dashboard .archive-kpi dt {font-size:.75rem;line-height:1.3;overflow-wrap:anywhere;}
 .archive-dashboard .archive-kpi dd {order:-1;margin:0;font:700 clamp(24px,6vw,34px)/1 var(--display-face);font-variant-numeric:tabular-nums;color:#58405b;}
-.archive-dashboard .archive-kpi.is-new dd {color:var(--chart-new);}
+.archive-dashboard .archive-kpi.is-new dd {color:var(--dashboard-new);}
 .archive-dashboard .archive-kpi.is-up dd {color:#805b24;}
-.archive-dashboard .archive-week,.archive-dashboard .archive-mastery {border-top:1px solid var(--dashboard-line);padding-top:14px;min-width:0;}
+.archive-dashboard .archive-mastery {border-top:1px solid var(--dashboard-line);padding-top:14px;min-width:0;}
 .archive-dashboard h3 {font:700 .94rem/1.3 var(--reading-face);margin:0;color:#443344;}
-.archive-week-heading>span,.archive-mastery-caption,.archive-chart-legend {font-size:.75rem;color:var(--dashboard-muted);}
-.archive-week-chart {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;}
-.archive-day {display:grid;grid-template-rows:18px 56px auto;justify-items:center;gap:4px;min-width:0;font-size:.72rem;font-variant-numeric:tabular-nums;}
-.archive-day-count {font-weight:650;color:#58405b;}
-.archive-day-track {display:flex;flex-direction:column-reverse;width:min(24px,85%);height:56px;overflow:hidden;border-radius:3px 3px 0 0;background:#e9dbc2;border-bottom:1px solid #bca584;}
-.archive-bar-new {background:var(--chart-new);}
-.archive-bar-up {background:var(--chart-up);}
-.archive-day-track i {display:block;width:100%;height:var(--bar);flex:none;}
-.archive-day-label {color:var(--dashboard-muted);white-space:nowrap;}
-.archive-day.is-today .archive-day-label {color:var(--chart-new);font-weight:700;border-bottom:2px solid currentColor;}
-.archive-chart-legend {display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;}
-.archive-chart-legend span {display:inline-flex;align-items:center;gap:6px;}
-.archive-chart-legend i {display:inline-block;width:9px;height:9px;border-radius:2px;}
+.archive-mastery-heading>span,.archive-mastery-caption {font-size:.75rem;color:var(--dashboard-muted);}
 .archive-rank-track {display:flex;height:10px;overflow:hidden;background:#e9dbc2;border-radius:3px;margin-top:10px;}
 .archive-rank-fill {display:block;flex:none;width:var(--share);}
 .rank-fill-0 {background:#c6ad84}.rank-fill-1 {background:#a94132}.rank-fill-2 {background:#45675c}.rank-fill-3 {background:#b88a35}
@@ -182,7 +170,7 @@ body.screen-hub.review-theme:has(#reviewpage:not([hidden])) {
 .archive-dashboard .archive-dashboard-cta {display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:10px 14px;color:#fff5df;background:#793c2c;border:1px solid #793c2c;border-radius:5px;font-size:.9rem;font-weight:650;text-decoration:none;box-sizing:border-box;}
 .archive-dashboard .archive-dashboard-cta:focus-visible {outline:2px solid #793c2c;outline-offset:3px;}
 .archive-dashboard .archive-dashboard-note {margin:0;border-top:1px solid var(--dashboard-line);padding-top:10px;color:#45604a;font-size:.85rem;}
-@media(max-width:360px){.archive-today.archive-dashboard{padding:12px;gap:12px}.archive-dashboard .archive-kpi{padding:8px 6px}.archive-week-chart{gap:3px}.archive-day{font-size:.66rem}}
+@media(max-width:360px){.archive-today.archive-dashboard{padding:12px;gap:12px}.archive-dashboard .archive-kpi{padding:8px 6px}}
 
 /* Serif display type on paper signs, open humanist text for small controls. */
 body {--display-face:Georgia,"Noto Serif","Times New Roman",serif;--reading-face:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-family:var(--reading-face);font-size:1rem;line-height:1.45}

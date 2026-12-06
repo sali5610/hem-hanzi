@@ -211,3 +211,6 @@ Base 1fb1e0ec50676676272150b650022df760d3e683. Theo IMG_3334, quickcard mode 3 c
 
 ## Shared review scheduling
 Base 820a7ad7766ab4774a2c3e9e9a5724751742b619. Ôn đến hẹn dùng lịch nextReviewAt chung nhưng snapshot target cũ không được kiểm tra lại; recallSession lịch sử còn chặn rewardRecord ở học/Tổng ôn. Đối chiếu target khi mở ngăn hoặc route bàn cũ; giữ lỗi ráp và kết quả của chính lượt, giữ plan gốc, checkpoint hoàn thành và tiền đề; chỉ dựng lại phần chưa giải của bàn bị lọc, lưu checkpoint thay thế. Đóng lượt nếu hết target. Không sửa trực tiếp SRS đã lưu, không đổi khoảng ôn, schema/hosting/dữ liệu. Regression round-results và rewards-flow, cache loader; CI và QA thiết bị chưa xác minh. Chỉ development.
+
+## Collection dashboard simplification
+Base 2440fc53f785c9485f2a63e0c3777338cfb8ec78; CI #97 PASS. Theo IMG_3335, bỏ markup và CSS biểu đồ 7 ngày, giữ hàm tính lịch sử và dữ liệu đã lưu, 3 KPI hôm nay, thành quả tích lũy, CTA/empty states. Nền dashboard và KPI dùng --sheet, viền dashboard --rim, không texture; không thay background trang hoặc artwork khác. Bump cache rewards/town-theme/loader, regression markup và browser computed-style 6 tổ hợp. CI HEAD mới và QA iPhone chưa xác minh; chỉ development.
