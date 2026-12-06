@@ -363,11 +363,12 @@ function lessonGroupChoices(session,activity){
    const page=pages.find(p=>!session.boards[index+':'+p]?.complete)??pages.at(-1);
    const done=activityGroupDone(session,index,pages);
    const ready=groupAvailable(session,activity.key,page);
-   const cards=rounds.flatMap(i=>groups[activity.key][i]);
+   const cards=session.reviewBoardOverrides?uniqueCards(pages.flatMap(p=>reviewBoardCards(session,index,p))):rounds.flatMap(i=>groups[activity.key][i]);
+   if(!cards.length)return '';
    const remaining=rounds.reduce((sum,i)=>{
     const last=paired?2*i+1:i;
     const snap=session.boards[index+':'+last];
-    return sum+(snap?.complete?0:Math.max(0,groups[activity.key][i].length-(snap?.matched||0)));
+    return sum+(snap?.complete?0:Math.max(0,(session.reviewBoardOverrides?reviewBoardCards(session,index,last):groups[activity.key][i]).length-(snap?.matched||0)));
    },0);
    const started=pages.some(p=>session.boards[index+':'+p]?.complete||session.boards[index+':'+p]?.matched>0);
    const status=done?'Đã học':!ready?'Chưa mở':started?'Còn '+remaining+' mục':cards.length+' mục';
@@ -421,9 +422,78 @@ function dueGroups(){
  return Object.values(navigationData.sessions).filter(session=>session.context.dueBatch)
   .sort((a,b)=>(a.context.groupNumber||1)-(b.context.groupNumber||1));
 }
+// Preserve the original group/page layout; only prune externally resolved
+// targets from unfinished boards. Never restore a snapshot against new cards.
+function reviewBoardCards(session,index,page){
+ const activity=session.activities[index];
+ const original=activity.plan?(activity.plan[page]?.indices||[]).map(i=>activity.pool[i]):
+  activityBoards(activity,session)[recognition(activity.key)?Math.floor(page/2):page]||[];
+ const override=session.reviewBoardOverrides?.[index+':'+page];
+ return override?original.filter(card=>override.includes(cardId(card))):original;
+}
+function nextUnfinishedDuePosition(session){
+ if(session.groupedCurriculum&&session.groupPlanVersion>=1&&!session.legacyGroupLayout)return packedNextPosition(session);
+ for(const [index,a] of session.activities.entries()){
+  for(let page=0;page<activityPages(a,session);page++){
+   if(!session.boards[index+':'+page]?.complete&&groupAvailable(session,a.key,page))return {index,page};
+  }
+ }
+ return null;
+}
+function reconcileDueTurn(session){
+ if(!session?.context.dueBatch||!session.context.started||session.finished)return false;
+ const now=Date.now(),answers=session.recall?.answers||{};
+ const ids=session.context.reviewIds||[];
+ const remaining=ids.filter(id=>{
+  const item=book[id];
+  // A grade in this turn must not cancel its intentional second format/game.
+  return !item||!item.nextReviewAt||item.nextReviewAt<=now||item.needsReview||item.assemblyRetry||
+   (answers[id]&&item.recallSession===session.id);
+ });
+ if(remaining.length===ids.length)return false;
+ const fresh=remaining.length?makeSession({...session.context,reviewIds:remaining}):null;
+ const allowed=new Map((fresh?.activities||[]).map(a=>[a.key,new Set(a.pool.map(cardId))]));
+ session.context.reviewIds=remaining;
+ session.reviewBoardOverrides||={};
+ session.reviewReplacedBoards||={};
+ for(const [index,activity] of session.activities.entries()){
+  const valid=allowed.get(activity.key)||new Set();
+  for(let page=0;page<activityPages(activity,session);page++){
+   const position=index+':'+page,snap=session.boards[position];
+   if(snap?.complete)continue;
+   const before=reviewBoardCards(session,index,page);
+   if(before.every(card=>valid.has(cardId(card))))continue;
+   // Keep the old checkpoint as history; preserve closed, solved cards on
+   // a partial board by excluding them from its replacement.
+   const pending=snap?.pendingMatchPreview?.d||((snap?.pending==='match'||snap?.pending==='assembly-reveal')?snap.lastMatch?.d:null);
+   const solved=new Set((snap?.roundHits||[]).map(cardId));
+   if(pending)solved.delete(cardId(pending));
+   if(position===session.index+':'+session.page&&session.pendingGrade)solved.delete(session.pendingGrade);
+   const keep=before.filter(card=>valid.has(cardId(card))&&!solved.has(cardId(card))).map(cardId);
+   if(snap)(session.reviewReplacedBoards[position]||=[]).push(snap);
+   session.reviewBoardOverrides[position]=keep;
+   delete session.boards[position];
+   if(!keep.length)session.boards[position]={complete:true,reviewSkipped:true};
+   if(position===session.index+':'+session.page)delete session.pendingGrade;
+  }
+  if(Array.from({length:activityPages(activity,session)},(_,page)=>session.boards[index+':'+page]?.complete).every(Boolean)&&!session.completed.includes(activity.key))session.completed.push(activity.key);
+ }
+ const current=session.index+':'+session.page;
+ if(!remaining.length||session.activities.every(a=>session.completed.includes(a.key))){
+  session.finished=true;
+  session.reviewClosed=true;
+ }else if(session.boards[current]?.complete){
+  const next=nextUnfinishedDuePosition(session);
+  if(next){session.index=next.index;session.page=next.page}
+ }
+ session.updated=now;
+ navPersist();
+ return true;
+}
 function currentDueTurn(){
- return dueGroups().filter(s=>!s.finished&&(Object.keys(s.boards).length||s.context.started))
-  .sort((a,b)=>b.updated-a.updated)[0];
+ const sessions=dueGroups().filter(s=>!s.finished&&(Object.keys(s.boards).length||s.context.started))
+  .sort((a,b)=>b.updated-a.updated);
+ for(const session of sessions){reconcileDueTurn(session);if(!session.finished)return session;}
 }
 function nextDueCards(){
  const due=dueReviewCards().sort((a,b)=>Number(!!book[cardId(b)]?.assemblyRetry)-Number(!!book[cardId(a)]?.assemblyRetry));
@@ -1066,6 +1136,7 @@ function groupsForSession(session){
  return groups;
 }
 function groupAvailable(session,key,page){
+ if(session.context.dueBatch&&session.boards[session.activities.findIndex(a=>a.key===key)+':'+page]?.reviewSkipped)return false;
  const passed=position=>session.boards[position]?.complete||session.replayedGroups?.[position];
  if(!session.groupedCurriculum)return true;
  if(session.groupPlanVersion>=1&&!session.legacyGroupLayout)return packedGroupAvailable(session,key,page,groupsForSession(session));
@@ -1123,6 +1194,7 @@ function activityBoards(activity,session=playSession) {
 lessonChunk=function(kind){
  const activity=playSession.activities.find(a=>a.key===kind);
  if(!activity)return [];
+ if(playSession.context.dueBatch&&playSession.reviewBoardOverrides)return reviewBoardCards(playSession,playSession.activities.indexOf(activity),lessonPage);
  if(activity.plan)return (activity.plan[lessonPage]?.indices||[]).map(i=>activity.pool[i]);
  const chunk = recognition(kind) ? Math.floor(lessonPage / 2) : lessonPage;
  return activityBoards(activity)[chunk] || [];
@@ -1144,7 +1216,7 @@ function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
 init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){
@@ -1373,9 +1445,12 @@ function renderRoute(){
   }
   const saved=getSession(id);
   if(saved?.context.dueBatch){
-
-   const first=saved.activities.findIndex(a=>!saved.completed.includes(a.key));
-   if(first>=0&&saved.index>first){saved.index=first;saved.page=0}
+   reconcileDueTurn(saved);
+   if(saved.reviewClosed){playSession=null;go('#review/due',true);return}
+   if(!saved.reviewBoardOverrides){
+    const first=saved.activities.findIndex(a=>!saved.completed.includes(a.key));
+    if(first>=0&&saved.index>first){saved.index=first;saved.page=0}
+   }
    saved.context.origin='#review/due';
   }
   if(saved?.context.drawer==='mistakes')saved.context.origin='#review/mistakes';

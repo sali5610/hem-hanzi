@@ -473,3 +473,53 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
  assert.equal(run('window.scrollY'),380);
  console.log('Route scroll: first entry, app/browser Back, card close, collection rows and result return.');
 }
+
+
+// Shared SRS across review drawers: prune only the unfinished external targets.
+{
+ const app=makeApp(),run=app.run;
+ run(`{
+  const cards=uniqueCards([...lessonRadicalCards.values()]).slice(0,5);
+  const now=Date.now();
+  for(const card of cards)book[cardId(card)]={...card,seen:1,tier:0,memoryVersion:1,upgradeTimes:[],lastQualifiedAt:now-86400000,nextReviewAt:now-1};
+  studiedCards=()=>new Set(cards.map(coverageKey));
+  persist();go('#review/due');startDueTurn();
+ }`);
+ const id=run('playSession.id');
+ const own=run(`{const i=tiles.findIndex(t=>!t.done);const j=tiles.findIndex((t,n)=>i!==n&&!t.done&&matchingTiles(tiles[i],t));pick(i);pick(j);cardId(tiles[i].d)}`);
+ app.flush();run("$('#grade-yes').click()");
+ const external=run(`playSession.context.reviewIds.find(id=>id!==${JSON.stringify(own)}&&tiles.some(t=>cardId(t.d)===id))`);
+ assert.ok(external,'fixture has two targets on the partial board');
+ run("go('#review/mistakes')");
+ run(`gradeDueRecall(${JSON.stringify(external)},true,'review-mistakes');go('#review/due');startDueTurn()`);
+ assert.equal(run('playSession.id'),id);
+ assert.equal(run(`playSession.context.reviewIds.includes(${JSON.stringify(external)})`),false);
+ assert.equal(run(`playSession.context.reviewIds.includes(${JSON.stringify(own)})`),true);
+ assert.equal(run(`tiles.some(t=>cardId(t.d)===${JSON.stringify(external)})`),false);
+ assert.equal(run(`tiles.some(t=>cardId(t.d)===${JSON.stringify(own)})`),false);
+ assert.ok(run('Object.values(playSession.reviewReplacedBoards).flat().some(b=>b.matched>0)'));
+ assert.equal(run(`packedPositions(playSession).filter(p=>!playSession.boards[p.index+':'+p.page]?.complete).some(p=>reviewBoardCards(playSession,p.index,p.page).some(d=>cardId(d)===${JSON.stringify(external)}))`),false);
+ const restored=makeApp(app.storage,run('location.hash'));
+ assert.equal(restored.run('playSession.id'),id);
+ assert.equal(restored.run(`tiles.some(t=>cardId(t.d)===${JSON.stringify(external)})`),false);
+}
+{
+ const {run}=makeApp();
+ run(`{
+  const card=[...lessonRadicalCards.values()][0],id=cardId(card),now=Date.now();
+  book[id]={...card,seen:1,tier:1,memoryVersion:1,upgradeTimes:[],lastQualifiedAt:now-3*86400000,nextReviewAt:now-1,needsReview:true};
+  studiedCards=()=>new Set([coverageKey(card)]);
+  go('#review/due');startDueTurn();
+  var oldDue=playSession.id;
+  go('#review/mistakes');
+  gradeDueRecall(id,false,'review-mistakes');
+  go('#review/due');
+ }`);
+ assert.equal(run('getSession(oldDue).reviewClosed'),true);
+ assert.equal(run('currentDueTurn()'),undefined);
+ assert.equal(run('dueReviewCards().length'),0);
+ assert.match(run("$('#reviewdrawerpage').innerHTML"),/Đã ôn hết từ đến hạn/);
+ run("go('#play/'+oldDue)");
+ assert.equal(run('location.hash'),'#review/due');
+}
+console.log('PASS: externally reviewed targets pruned from suspended due turns; own grades and saved work remain.');

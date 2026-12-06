@@ -492,3 +492,9 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - QA #81: cập nhật test thứ tự từ theo nhóm V2 nhưng giữ kiểm tra tiền đề; sửa khai báo trùng 又 bài 13, giữ định danh cũ cho bản lưu, chỉ một thẻ bổ sung trong bài học mới. Không sửa dữ liệu đã lưu.
 
 - QA #82: ngăn alias từ vựng đã ngừng dùng tạo fallback ảnh bộ phận không tồn tại; giữ tranh theo định danh cũ và mới, tách ảnh bộ thủ. Thêm regression cho thẻ lưu thiếu metadata.
+
+
+## Đồng bộ lịch ôn giữa các luồng
+- Ôn đến hẹn đối chiếu lịch SRS chung khi mở lại lượt đang dở; bỏ target đã được ôn ở nơi khác, giữ lỗi ráp chưa xử lý và các tiền đề cần thiết.
+- Giữ checkpoint hoàn thành, tránh chơi lại phần đã giải của bàn bị lọc; đóng lượt nếu không còn target. Khắc phục guard recallSession cũ làm Tổng ôn không cập nhật lịch sau lần chấm trước.
+- Bổ sung regression cho lượt dở, reload, Đã nhớ/Chưa nhớ và chấm sau kỳ ôn; CI chưa xác minh.

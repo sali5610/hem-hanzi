@@ -13,7 +13,7 @@ function rewardRecord(d,success,assisted=false){
  if(!wrongAssembly && typeof playSession!=="undefined"&&playSession&&practice&&book[cardId(d)]&&currentView==="play")return;
  const prior=book[cardId(d)]||{},now=Date.now(),owned=(prior.seen||0)>0||(prior.cleanRounds||0)>0;
  const item=book[cardId(d)]={...d,...prior,firstLesson:Math.min(prior.firstLesson||99,d.lesson||99),memoryVersion:1,tier:prior.tier||0,seen:prior.seen||0,wrong:prior.wrong||0,upgradeTimes:prior.upgradeTimes||[]};
- if(item.recallSession && !wrongAssembly){if(success)item.seen++;else item.wrong++;persist();return}
+ // Historical recall must not permanently disable normal lesson or Tổng ôn grading.
  if (!success) {
   if (owned && !assisted && item.tier > 0 && item.lastDemotionRound !== roundToken) {
    item.tier -= 1;

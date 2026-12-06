@@ -20,3 +20,14 @@ assert.equal(run('JSON.stringify([1,2,3].map(n=>setStats(n).total))'),'[13,15,23
 const legacy=new Map([['hanzi-garden-v1',JSON.stringify({'好':{h:'好',seen:5,cleanRounds:3}})],['hanzi-garden-progress-v2',JSON.stringify({xp:345,completed:{},current:0})]]);
 const old=makeApp(legacy);assert.equal(old.run('acquired().length'),1);assert.equal(old.run('progress.xp'),345);assert.equal(old.run('book["好"].tier'),0);assert.equal(old.run('book["好"].collectedAt'),undefined);
 console.log('PASS: spaced upgrades, no same-day farming, assisted/error exclusion, one demotion per round, review schedule, set counts and legacy migration.');
+
+
+// Historical recall does not permanently block a new qualifying lesson round.
+{
+ const {run}=makeApp();
+ run(`Date.now=()=>1800000000000;book={};roundToken='new';record(cardFor('好'),true);
+ Date.now=()=>1800000000000+86400000;gradeDueRecall('好',true,'review-mistakes');
+ Date.now=()=>1800000000000+4*86400000;roundToken='later';record(cardFor('好'),true)`);
+ assert.equal(run('book["好"].tier'),2);
+ assert.equal(run('book["好"].nextReviewAt'),1800000000000+11*86400000);
+}
