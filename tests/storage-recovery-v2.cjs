@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+(async()=>{
+ const {sealRecovery,openRecovery,recoveryCompatibility,rollbackCompatibility}=await import('../public/storage-recovery-v2.mjs');
+ const {legacyToRecords}=await import('../public/storage-model-v2.mjs');
+ const {recordDelta}=await import('../public/storage-rebase-v2.mjs');
+ const owner='a',generation='g',epoch='e',k='hanzi-garden-progress-v2';
+ const before=legacyToRecords({[k]:{xp:1}},null,{}).records,after=legacyToRecords({[k]:{xp:2}},null,{}).records;
+ const patch=recordDelta(before,after),wire={generation,epoch,baseRevision:7,mutationId:'m',...patch};
+ const account={owner,generation,epoch,state:'imported',localRevision:1,metadata:{},sync:{revision:7,cursor:0}};
+ const entry={owner,generation,epoch,mutationId:'m',sequence:1,...patch,inverse:recordDelta(after,before),wire};
+ const archive=await sealRecovery('local',{account,records:after,outbox:[entry],backup:null});
+ assert.equal((await openRecovery(archive,owner)).save[k].xp,2);
+ const bad=structuredClone(archive);bad.payload.outbox[0].wire.mutationId='other';
+ await assert.rejects(openRecovery(bad,owner),e=>e.code==='recovery-checksum');
+ const corrupt=await sealRecovery('local',bad.payload);
+ await assert.rejects(openRecovery(corrupt,owner),e=>e.code==='recovery-wire');
+ assert.throws(()=>recoveryCompatibility(account,{owner,generation,epoch:'reset',revision:9,cursor:0}),e=>e.code==='recovery-generation-changed');
+ assert.throws(()=>recoveryCompatibility(account,{owner,generation,epoch,revision:6,cursor:0}),e=>e.code==='recovery-revision');
+ assert.equal(rollbackCompatibility({storageV2:true}).compatible,false);
+ assert.equal(rollbackCompatibility({storageV2:true,legacyWriteFence:true,epochCAS:true,durableOutbox:true,largeMutation:true,receiptReplay:true}).compatible,true);
+ console.log('V2 recovery PASS: exact local archive, pending frozen wire, tamper detection, epoch/revision fence, rollback capability requirements');
+})().catch(e=>{console.error(e);process.exitCode=1});

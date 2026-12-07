@@ -3,7 +3,7 @@ The server's real D1 transaction is tested separately by storage-sync-v2.cjs."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]/'public'
-allowed={'storage-local-v2.mjs','storage-model-v2.mjs','storage-identity-hsk1.mjs','storage-legacy-registry.mjs','storage-legacy-catalog.mjs','storage-sync-v2.mjs','storage-rebase-v2.mjs','storage-reconcile-v2.mjs'}
+allowed={'storage-local-v2.mjs','storage-model-v2.mjs','storage-identity-hsk1.mjs','storage-legacy-registry.mjs','storage-legacy-catalog.mjs','storage-sync-v2.mjs','storage-rebase-v2.mjs','storage-reconcile-v2.mjs','storage-recovery-v2.mjs'}
 def serve(route):
     path=route.request.url.split('/')[-1]
     if path in allowed:
@@ -152,11 +152,11 @@ def check(engine):
      assert(localStorage.getItem('hanzi-user:guest:'+guestKey)!==null,'guest original retained');
      // Large client upload: retry missing parts after interrupted network.
      const bigWire={generation:'g-big',epoch:'e-big',baseRevision:4,mutationId:'large',puts:Array.from({length:25},(_,i)=>({path:['r',String(i)],kind:'unknown',value:'中文'.repeat(10000)})),deletes:[]};
-     const uploaded=new Map();let nextOp=0,failed=false,receipt=null;
+     const uploaded=new Map();let nextOp=0,failed=false,largeReceipt=null;
      const large=s.createSyncTransport(async(path,opts)=>{
       assert(path.endsWith('/large'),'large endpoint');const b=JSON.parse(opts.body);
       const reply=x=>new Response(JSON.stringify({version:2,...x}));
-      if(receipt)return reply(receipt);
+      if(largeReceipt)return reply(largeReceipt);
       if(b.action==='begin')return reply({status:'staging',ordinals:[...uploaded.keys()],nextOp});
       if(b.action==='part'){if(b.ordinal===1&&!failed){failed=true;throw Object.assign(Error('offline'),{code:'offline'});}uploaded.set(b.ordinal,b.data);return reply({status:'staging'});}
       if(b.action==='prepare'){nextOp=Math.min(b.opCount,nextOp+10);return reply({status:'staging',nextOp});}
@@ -164,19 +164,40 @@ def check(engine):
        const bytes=Uint8Array.from([...uploaded.entries()].sort((a,c)=>a[0]-c[0]).map(x=>atob(x[1])).join(''),c=>c.charCodeAt(0));
        const raw=new TextDecoder().decode(bytes);assert(raw===JSON.stringify(bigWire),'exact upload bytes');
        assert(await hash(raw)===b.requestDigest,'upload checksum');
-       receipt={mutationId:b.mutationId,requestDigest:b.requestDigest,generation:b.generation,epoch:b.epoch,revision:5,cursor:25};return reply(receipt);
+       largeReceipt={mutationId:b.mutationId,requestDigest:b.requestDigest,generation:b.generation,epoch:b.epoch,revision:5,cursor:25};return reply(largeReceipt);
       }
       throw Error('unexpected action');
      });
      await reject(large.push(bigWire),'offline');
      assert(uploaded.size===1,'partial upload retained');
      const bigAck=await large.push(bigWire);assert(bigAck.revision===5&&bigAck.cursor===25,'resume publication');
-     assert((await large.push(bigWire)).requestDigest===bigAck.requestDigest,'receipt replay');
+     assert((await large.push(bigWire)).requestDigest===bigAck.requestDigest,'largeReceipt replay');
+     // Recovery must keep pending requests, not only the last cloud snapshot.
+     const recovery=await import('/storage-recovery-v2.mjs');
+     const archive=await repo.exportRecovery(owner,generation,epoch);
+     const opened=await recovery.openRecovery(archive,owner);
+     assert(opened.save[k].xp===6&&opened.payload.outbox[0].mutationId==='m4','local archive pending evidence');
+     const tampered=structuredClone(archive);tampered.payload.records[0].kind='corrupt';
+     await reject(recovery.openRecovery(tampered,owner),'recovery-checksum');
+     await reject(recovery.openRecovery(archive,'wrong'),'recovery-identity');
+     const restoreRepo=await m.openProgressV2({name:'recovery-test'});
+     const current={owner,generation,epoch,revision:13,cursor:opened.payload.account.sync.cursor+1};
+     await reject(restoreRepo.restoreRecovery(archive,{owner,current:{...current,epoch:'reset'},confirmed:true}),'recovery-generation-changed');
+     await reject(restoreRepo.restoreRecovery(archive,{owner,current}),'recovery-confirmation-required');
+     const restored=await restoreRepo.restoreRecovery(archive,{owner,current,confirmed:true});
+     assert(restored.save[k].xp===6,'local recovery exact');
+     const recoveredWire=await restoreRepo.prepareSyncMutation(owner,generation,epoch);
+     assert(JSON.stringify(recoveredWire)===JSON.stringify(opened.payload.outbox[0].wire),'frozen mutation retained');
+     await reject(restoreRepo.restoreRecovery(archive,{owner,current,confirmed:true}),'recovery-existing-account');
+     assert(!recovery.rollbackCompatibility({storageV2:true}).compatible,'old binary blocked');
+     const cloudArchive=await recovery.exportCloudRecovery(freshTransport,newOwner);
+     assert((await recovery.openRecovery(cloudArchive,newOwner)).save[k].xp===5,'cloud archive exact');
+     restoreRepo.close();
      repo.close();
     }""")
     ctx.close()
     browser.close()
-    print(engine.name+' V2 sync client PASS: durable retry, digest receipt, delayed ack, revision conflict, pending checkpoint guard, verified delta and stale view')
+    print(engine.name+' V2 sync client PASS: durable retry, digest largeReceipt, delayed ack, revision conflict, pending checkpoint guard, verified delta and stale view')
 with sync_playwright() as p:
     for engine in [p.chromium,p.webkit]:
         check(engine)

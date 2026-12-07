@@ -3,6 +3,7 @@ import { legacyToRecords, recordsToLegacy } from './storage-model-v2.mjs';
 import { legacyIdentityRegistry } from './storage-legacy-registry.mjs';
 import { recordDelta, reconstructSyncBase, planRebase } from './storage-rebase-v2.mjs';
 import { planLegacyReconciliation, planGuestClaim } from './storage-reconcile-v2.mjs';
+import { sealRecovery, openRecovery, recoveryCompatibility } from './storage-recovery-v2.mjs';
 const SAVE_KEYS=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
 const STORES=['accounts','records','outbox','imports'];
 const NAME='hanzi-progress-v2';
@@ -284,6 +285,42 @@ class ProgressRepository{
    await req(accounts.put({...g,state:'claimed',claim:{owner,generation,epoch,mutationId,localRevision:nextRevision}}));
   });
   return {status:'claimed',view:await this.hydrate(owner,generation,epoch)};
+ }
+ // Capture records, account metadata, exact frozen requests and import backup
+ // from one read-only transaction. No save data is logged or sent elsewhere.
+ async exportRecovery(owner,generation,epoch){
+  const payload=await this.run(['accounts','records','outbox','imports'],'readonly',async tx=>{
+   const account=await req(tx.objectStore('accounts').get(owner));accountCheck(account,generation,epoch);
+   if(!['imported','claimed'].includes(account.state))throw fail('import-not-verified');
+   const records=(await req(tx.objectStore('records').index('account').getAll([owner,generation]))).map(r=>r.record);
+   const outbox=await req(tx.objectStore('outbox').index('sequence').getAll(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER])));
+   const backup=await req(tx.objectStore('imports').get([owner,generation]));
+   return {account,records,outbox,backup:backup??null};
+  });
+  const archive=await sealRecovery('local',payload);await openRecovery(archive,owner);return archive;
+ }
+ // Restore only to an empty owner scope, with fresh remote identity checked.
+ // Never replace an existing account or automatically replay a frozen request.
+ async restoreRecovery(archive,{owner,current,confirmed=false}={}){
+  if(!confirmed)throw fail('recovery-confirmation-required');
+  const opened=await openRecovery(archive,owner);
+  if(opened.kind!=='local')throw fail('recovery-local-required');
+  const {account,records,outbox,backup}=opened.payload;
+  if(account.state!=='imported'||owner==='guest')throw fail('recovery-account-not-restorable');
+  recoveryCompatibility(account,current);
+  if(current.revision===account.sync.revision&&Array.isArray(current.records)){
+   const base=reconstructSyncBase({records,metadata:account.metadata},outbox);
+   const d=recordDelta(base,current.records);
+   if(d.puts.length||d.deletes.length)throw fail('recovery-baseline-conflict');
+  }else if(current.revision===account.sync.revision)throw fail('recovery-baseline-required');
+  await this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),s=tx.objectStore('records'),o=tx.objectStore('outbox'),imports=tx.objectStore('imports');
+   if(await req(accounts.get(owner)))throw fail('recovery-existing-account');
+   if((await req(s.index('account').count([owner,account.generation])))||(await req(o.index('sequence').count(IDBKeyRange.bound([owner,account.generation,0],[owner,account.generation,Number.MAX_SAFE_INTEGER]))))||await req(imports.get([owner,account.generation])))throw fail('recovery-existing-account');
+   await req(accounts.add(account));
+   await Promise.all([...records.map(r=>req(s.add(row(owner,account.generation,r)))),...outbox.map(e=>req(o.add(e))),...(backup?[req(imports.add(backup))]:[])]);
+  });
+  return this.hydrate(owner,account.generation,account.epoch);
  }
  async importBackup(owner,generation){
   identity(owner,generation);

@@ -614,3 +614,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Add bounded resumable upload, staged preparation and single set-based atomic publish, shared idempotent receipt and reset/stale cleanup; keep small mutation protocol. No production migration or activation.
 
 - Correct nested staged-mutation repository import path.
+
+## Storage V2 Phase 5f recovery
+- Fix duplicate large-upload browser fixture declaration. Add checksummed cloud/local logical recovery archives, non-overwriting local restore with stale epoch guard and preserved outbox, V2 rollback capability gate and recovery runbook.
