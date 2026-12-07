@@ -66,3 +66,5 @@ Bắt mạch dùng từ thêm chip So âm chữ và mục Đồng âm / Khác th
 Mẫu câu trong bài: ngữ pháp chính trước, hội thoại sau; trong mỗi nhóm, từng card cấu trúc có tiêu đề, công thức dạng ô màu 8 nhóm từ vựng, biến thể mỗi dòng và ví dụ Hanzi/pinyin/nghĩa/Nghe câu bên dưới. Vai trò cú pháp không tương ứng một từ loại (chủ ngữ, tân ngữ, vế) dùng ô trung tính. Công thức tự wrap trên mobile; số từ xanh đậm dùng chữ trắng. Giữ disclosure và button contract, không thêm game hoặc SRS.
 
 Card mẫu cấp cụm dùng chính bố cục mẫu hiện có, ví dụ chỉ là cụm, CTA Nghe cụm từ; mẫu cấp câu vẫn Nghe câu. Không thêm câu bao quanh chỉ để minh họa cụm.
+
+Cụm giao tiếp cố định không hiện hàng công thức giả; dùng cùng card ví dụ và nút Nghe. Ô trong ngoặc là thành phần tùy chọn theo ngữ cảnh, không phải bắt buộc nối vào mọi câu.

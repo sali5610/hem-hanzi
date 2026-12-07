@@ -579,3 +579,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Phrase-level grammar examples
 - 13 mẫu cấp cụm/biểu thức dùng 38 ví dụ cụm riêng, sửa công thức cho đúng phạm vi; giữ 314 câu trong kho thẻ từ, không ép thành câu. Renderer/CTA và regression phân biệt cấp cụm/câu.
+
+## Grammar scope and formula accuracy
+- Audit all 139 patterns, explicitly classify 121 sentence, 14 phrase, 4 fixed-expression cards. Correct 19 formula entries and add phrase-level duration examples. Keep all 314 corpus rows/sense mappings unchanged; no game or storage change.

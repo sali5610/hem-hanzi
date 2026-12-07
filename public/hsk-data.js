@@ -797,7 +797,7 @@ const lessonPatternGroups = [
      "forms": [
       [
        {
-        "text": "Cách xưng hô",
+        "text": "(Cách xưng hô)",
         "category": "people"
        },
        {
@@ -809,7 +809,9 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence",
+     "note": "Có thể gọi người nghe trước lời chào; 您好 lịch sự hơn 你好."
     }
    ]
   },
@@ -850,7 +852,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -911,23 +914,19 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
      "title": "Đáp lời cảm ơn",
-     "forms": [
-      [
-       {
-        "text": "不客气",
-        "category": "grammar"
-       }
-      ]
-     ],
+     "forms": [],
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "expression",
+     "note": "不客气 là lời đáp khi được cảm ơn; học nguyên cụm."
     },
     {
      "id": "text-3-3",
@@ -935,7 +934,7 @@ const lessonPatternGroups = [
      "forms": [
       [
        {
-        "text": "Cách xưng hô",
+        "text": "(Cách xưng hô)",
         "category": "people"
        },
        {
@@ -947,7 +946,9 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence",
+     "note": "Có thể nói 再见 riêng hoặc gọi người nghe trước."
     }
    ]
   }
@@ -992,6 +993,10 @@ const lessonPatternGroups = [
       ],
       [
        {
+        "text": "(请问)",
+        "category": "grammar"
+       },
+       {
         "text": "Chủ ngữ",
         "category": null
        },
@@ -1012,7 +1017,9 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence",
+     "note": "请问 mở đầu lời hỏi lịch sự; đặt 什么 ở vị trí thông tin cần hỏi."
     }
    ]
   },
@@ -1081,39 +1088,30 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
      "title": "Xin lỗi",
-     "forms": [
-      [
-       {
-        "text": "对不起",
-        "category": "grammar"
-       }
-      ]
-     ],
+     "forms": [],
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "expression",
+     "note": "对不起 là lời xin lỗi cố định; có thể gọi người nghe trước lời xin lỗi."
     },
     {
      "id": "text-2-3",
      "title": "Đáp lời xin lỗi",
-     "forms": [
-      [
-       {
-        "text": "没关系",
-        "category": "grammar"
-       }
-      ]
-     ],
+     "forms": [],
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "expression",
+     "note": "没关系 là lời đáp lịch sự khi người khác xin lỗi."
     }
    ]
   },
@@ -1172,7 +1170,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
@@ -1200,7 +1199,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -1289,7 +1289,8 @@ const lessonPatternGroups = [
       1,
       2,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   }
@@ -1340,7 +1341,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -1407,7 +1409,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -1446,6 +1449,10 @@ const lessonPatternGroups = [
      "forms": [
       [
        {
+        "text": "(Cách xưng hô)",
+        "category": "people"
+       },
+       {
         "text": "Chủ ngữ",
         "category": null
        },
@@ -1466,7 +1473,9 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence",
+     "note": "还 hỏi tình trạng còn tiếp diễn không; có thể gọi người nghe trước câu hỏi."
     },
     {
      "id": "text-3-2",
@@ -1494,7 +1503,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -1585,7 +1595,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -1740,7 +1751,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   }
@@ -1817,7 +1829,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -1900,7 +1913,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -1957,7 +1971,7 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "今年",
+        "text": "(今年)",
         "category": "time"
        },
        {
@@ -1973,7 +1987,9 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence",
+     "note": "多大 hỏi tuổi; 今年 có thể lược nếu ngữ cảnh rõ."
     },
     {
      "id": "text-3-2",
@@ -2005,7 +2021,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -2088,7 +2105,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -2187,11 +2205,33 @@ const lessonPatternGroups = [
         "category": "number"
        },
        {
-        "text": "百／千",
+        "text": "百",
         "category": "number"
        },
        {
-        "text": "Số tiếp theo (零 nếu cần)",
+        "text": "零",
+        "category": "number"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       }
+      ],
+      [
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "千",
+        "category": "number"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "百",
         "category": "number"
        }
       ]
@@ -2213,7 +2253,7 @@ const lessonPatternGroups = [
        "hai nghìn ba trăm"
       ]
      ],
-     "note": "零 chỉ hàng bị khuyết khi cần."
+     "note": "一百零五 có hàng chục bằng 0 nên thêm 零; 两千三百 không có hàng nhỏ hơn phía sau nên không thêm 零."
     }
    ]
   },
@@ -2258,7 +2298,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -2434,7 +2475,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -2505,7 +2547,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -2560,7 +2603,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
@@ -2588,7 +2632,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -2781,7 +2826,9 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence",
+     "note": "Ngày, thứ và tuổi có thể làm vị ngữ trực tiếp, không cần 是."
     }
    ]
   },
@@ -2868,7 +2915,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   }
@@ -2929,7 +2977,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -2988,7 +3037,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
@@ -3020,7 +3070,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -3089,7 +3140,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
@@ -3113,7 +3165,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-3",
@@ -3141,7 +3194,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -3228,7 +3282,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -3288,7 +3343,8 @@ const lessonPatternGroups = [
       0,
       1
      ],
-     "note": "Đi đến đâu trước, làm gì tại đó sau. Cụm hành động thứ hai cho biết mục đích."
+     "note": "Đi đến đâu trước, làm gì tại đó sau. Cụm hành động thứ hai cho biết mục đích.",
+     "kind": "sentence"
     },
     {
      "id": "grammar-2-2",
@@ -3321,7 +3377,8 @@ const lessonPatternGroups = [
       2,
       3
      ],
-     "note": "坐 + phương tiện đứng trước 去 để nói cách đến nơi."
+     "note": "坐 + phương tiện đứng trước 去 để nói cách đến nơi.",
+     "kind": "sentence"
     }
    ]
   },
@@ -3350,7 +3407,7 @@ const lessonPatternGroups = [
      "forms": [
       [
        {
-        "text": "S／Chủ đề",
+        "text": "Chủ ngữ / chủ đề",
         "category": null
        },
        {
@@ -3358,7 +3415,7 @@ const lessonPatternGroups = [
         "category": "people"
        },
        {
-        "text": "Động từ",
+        "text": "Hành động",
         "category": "verb"
        }
       ]
@@ -3366,7 +3423,9 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence",
+     "note": "怎么 đứng trước hành động để hỏi cách thực hiện; chủ đề có thể là đối tượng được làm."
     }
    ]
   }
@@ -3441,7 +3500,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-2",
@@ -3469,7 +3529,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -3542,7 +3603,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
@@ -3566,7 +3628,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-3",
@@ -3594,7 +3657,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -3649,11 +3713,12 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
-     "title": "Sau một khoảng thời gian",
+     "title": "Cụm thời gian sau bao lâu",
      "forms": [
       [
        {
@@ -3667,17 +3732,27 @@ const lessonPatternGroups = [
        {
         "text": "后",
         "category": "time"
-       },
-       {
-        "text": "Hành động",
-        "category": "verb"
        }
       ]
      ],
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "十分钟后",
+       "shí fēnzhōng hòu",
+       "mười phút sau"
+      ],
+      [
+       "五分钟后",
+       "wǔ fēnzhōng hòu",
+       "năm phút sau"
+      ]
+     ],
+     "note": "Đặt 后 sau khoảng thời gian. Cả cụm chỉ mốc thời gian sau đó."
     }
    ]
   },
@@ -3828,7 +3903,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -3915,7 +3991,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -3948,8 +4025,12 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "Thời gian",
+        "text": "(Thời gian)",
         "category": "time"
+       },
+       {
+        "text": "(还)",
+        "category": "grammar"
        },
        {
         "text": "Hành động",
@@ -3964,7 +4045,9 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence",
+     "note": "呢 cuối câu nhấn mạnh tình hình hiện tại, không nhất thiết chỉ hành động đang diễn ra."
     }
    ]
   }
@@ -4039,7 +4122,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-2",
@@ -4067,7 +4151,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -4130,7 +4215,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
@@ -4162,7 +4248,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -4239,7 +4326,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
@@ -4271,7 +4359,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -4450,7 +4539,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -4488,6 +4578,10 @@ const lessonPatternGroups = [
         "category": null
        },
        {
+        "text": "(Thời gian)",
+        "category": "time"
+       },
+       {
         "text": "能",
         "category": "verb"
        },
@@ -4500,6 +4594,10 @@ const lessonPatternGroups = [
        {
         "text": "Chủ ngữ",
         "category": null
+       },
+       {
+        "text": "(Thời gian)",
+        "category": "time"
        },
        {
         "text": "不",
@@ -4520,6 +4618,10 @@ const lessonPatternGroups = [
         "category": null
        },
        {
+        "text": "(Thời gian)",
+        "category": "time"
+       },
+       {
         "text": "能",
         "category": "verb"
        },
@@ -4537,7 +4639,9 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence",
+     "note": "Thời gian nếu có đứng trước 能／不能. 能 nói khả năng hoặc điều kiện thực tế."
     }
    ]
   }
@@ -4602,7 +4706,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-2",
@@ -4638,7 +4743,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -4707,7 +4813,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
@@ -4789,7 +4896,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -4862,7 +4970,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
@@ -4913,7 +5022,8 @@ const lessonPatternGroups = [
       1,
       4
      ],
-     "note": "和 + người chỉ người cùng làm; có thể thêm thời gian hoặc nơi chốn trước hành động."
+     "note": "和 + người chỉ người cùng làm; có thể thêm thời gian hoặc nơi chốn trước hành động.",
+     "kind": "sentence"
     },
     {
      "id": "text-3-3",
@@ -5035,7 +5145,8 @@ const lessonPatternGroups = [
       1,
       2
      ],
-     "note": "有 giới thiệu sự tồn tại; 是 nhận diện thứ ở vị trí ấy; 没有 phủ định sự tồn tại."
+     "note": "有 giới thiệu sự tồn tại; 是 nhận diện thứ ở vị trí ấy; 没有 phủ định sự tồn tại.",
+     "kind": "sentence"
     }
    ]
   },
@@ -5077,12 +5188,8 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "和",
-        "category": "grammar"
-       },
-       {
-        "text": "Người",
-        "category": "people"
+        "text": "(和 + người)",
+        "category": null
        },
        {
         "text": "在",
@@ -5147,7 +5254,8 @@ const lessonPatternGroups = [
       1,
       2
      ],
-     "note": "Thời gian có thể trước hoặc sau chủ ngữ, nhưng trước 在 + địa điểm."
+     "note": "Thời gian có thể trước hoặc sau chủ ngữ nhưng đứng trước cụm 在 + địa điểm. 和 + người là thành phần đi cùng, không bắt buộc.",
+     "kind": "sentence"
     }
    ]
   },
@@ -5348,7 +5456,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-2",
@@ -5372,7 +5481,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -5457,7 +5567,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
@@ -5481,7 +5592,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -5546,7 +5658,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
@@ -5578,7 +5691,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -5648,11 +5762,33 @@ const lessonPatternGroups = [
         "category": "measure"
        },
        {
-        "text": "Số hoặc 零",
+        "text": "零",
         "category": "number"
        },
        {
-        "text": "角 (nếu có)",
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "分",
+        "category": "measure"
+       }
+      ],
+      [
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "元／块",
+        "category": "measure"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "角／毛",
         "category": "measure"
        },
        {
@@ -5688,7 +5824,7 @@ const lessonPatternGroups = [
        "120 tệ"
       ]
      ],
-     "note": "Đơn vị tiền xếp từ lớn đến nhỏ, có thể bỏ đơn vị nhỏ không có giá trị."
+     "note": "元、角、分 theo thứ tự giảm dần; 块、毛 là cách gọi khẩu ngữ. Nếu không có hàng hào nhưng còn xu, có thể dùng 零 như 六块零两分."
     }
    ]
   },
@@ -5753,7 +5889,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -5804,7 +5941,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   }
@@ -5879,7 +6017,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-2",
@@ -5907,7 +6046,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-3",
@@ -5931,7 +6071,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -5994,7 +6135,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
@@ -6006,11 +6148,15 @@ const lessonPatternGroups = [
         "category": null
        },
        {
+        "text": "(在 + địa điểm)",
+        "category": null
+       },
+       {
         "text": "学",
         "category": "verb"
        },
        {
-        "text": "Ngành học",
+        "text": "Ngành học / môn học",
         "category": "noun"
        }
       ]
@@ -6018,7 +6164,9 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence",
+     "note": "学 đi với môn/ngành học; nơi học có thể đặt trước động từ bằng 在 + địa điểm."
     }
    ]
   },
@@ -6081,7 +6229,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
@@ -6135,7 +6284,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -6178,7 +6328,7 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "V",
+        "text": "Động từ",
         "category": "verb"
        },
        {
@@ -6186,7 +6336,7 @@ const lessonPatternGroups = [
         "category": "grammar"
        },
        {
-        "text": "V",
+        "text": "Động từ",
         "category": "verb"
        },
        {
@@ -6200,7 +6350,7 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "A",
+        "text": "Tính từ",
         "category": "adjective"
        },
        {
@@ -6208,7 +6358,7 @@ const lessonPatternGroups = [
         "category": "grammar"
        },
        {
-        "text": "A",
+        "text": "Tính từ",
         "category": "adjective"
        }
       ],
@@ -6218,11 +6368,11 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "Thời gian",
+        "text": "(Thời gian)",
         "category": "time"
        },
        {
-        "text": "V",
+        "text": "Động từ",
         "category": "verb"
        },
        {
@@ -6230,7 +6380,7 @@ const lessonPatternGroups = [
         "category": "grammar"
        },
        {
-        "text": "V",
+        "text": "Động từ",
         "category": "verb"
        },
        {
@@ -6244,7 +6394,9 @@ const lessonPatternGroups = [
       1,
       2,
       3
-     ]
+     ],
+     "kind": "sentence",
+     "note": "Lặp động từ hoặc tính từ qua 不; dùng 没 để hỏi việc đã xảy ra. Với động từ hai âm tiết có thể lặp âm đầu như 知不知道. Không thêm 吗."
     }
    ]
   },
@@ -6352,7 +6504,8 @@ const lessonPatternGroups = [
       2,
       3
      ],
-     "note": "在／正在 trước hành động; 呢 cuối câu có thể đi cùng hoặc đứng riêng. 没(有)在 phủ định hành động đang diễn ra."
+     "note": "在／正在 trước hành động; 呢 cuối câu có thể đi cùng hoặc đứng riêng. 没(有)在 phủ định hành động đang diễn ra.",
+     "kind": "sentence"
     }
    ]
   },
@@ -6390,7 +6543,7 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "Thời gian",
+        "text": "(Thời gian)",
         "category": "time"
        },
        {
@@ -6408,7 +6561,7 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "Thời gian",
+        "text": "(Thời gian)",
         "category": "time"
        },
        {
@@ -6430,7 +6583,7 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "Thời gian",
+        "text": "(Thời gian)",
         "category": "time"
        },
        {
@@ -6451,7 +6604,9 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence",
+     "note": "要 diễn đạt dự định/ý muốn; 不想 là không muốn làm. Không tự động coi 不要 là phủ định tương đương vì nó thường là lời cấm/khuyên đừng làm."
     }
    ]
   }
@@ -6526,7 +6681,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-2",
@@ -6554,7 +6710,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -6627,7 +6784,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
@@ -6651,7 +6809,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-3",
@@ -6679,7 +6838,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -6718,6 +6878,10 @@ const lessonPatternGroups = [
      "forms": [
       [
        {
+        "text": "(Cách xưng hô)",
+        "category": "people"
+       },
+       {
         "text": "Chủ ngữ",
         "category": null
        },
@@ -6738,7 +6902,9 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence",
+     "note": "觉得 giới thiệu cảm nhận của người nói; có thể gọi người nghe ở đầu câu."
     },
     {
      "id": "text-3-2",
@@ -6770,7 +6936,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -6831,23 +6998,19 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "grammar-1-2",
      "title": "Cụm giao tiếp độc lập",
-     "forms": [
-      [
-       {
-        "text": "Lời cảm ơn / đáp lời",
-        "category": null
-       }
-      ]
-     ],
+     "forms": [],
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "expression",
+     "note": "谢谢 và 不客气 có thể tự đứng thành lượt lời; không cần thêm chủ ngữ hay tân ngữ."
     },
     {
      "id": "grammar-1-3",
@@ -6867,7 +7030,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -6951,7 +7115,8 @@ const lessonPatternGroups = [
       1,
       2
      ],
-     "note": "了 cuối câu báo tình hình mới, không phải dấu hiệu thì quá khứ. Phân biệt 了 sau động từ ở bài 14."
+     "note": "了 cuối câu báo tình hình mới, không phải dấu hiệu thì quá khứ. Phân biệt 了 sau động từ ở bài 14.",
+     "kind": "sentence"
     }
    ]
   },
@@ -7006,7 +7171,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   }
@@ -7075,7 +7241,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-2",
@@ -7103,7 +7270,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -7168,7 +7336,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
@@ -7204,7 +7373,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-3",
@@ -7232,7 +7402,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -7305,7 +7476,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
@@ -7345,7 +7517,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-3",
@@ -7381,7 +7554,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -7468,7 +7642,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -7568,15 +7743,41 @@ const lessonPatternGroups = [
      "forms": [
       [
        {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "(想)",
+        "category": "verb"
+       },
+       {
+        "text": "问",
+        "category": "verb"
+       },
+       {
+        "text": "Người được hỏi",
+        "category": "people"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ],
+      [
+       {
         "text": "(Chủ ngữ)",
         "category": null
        },
        {
-        "text": "给／问",
+        "text": "(请)",
+        "category": "grammar"
+       },
+       {
+        "text": "给",
         "category": "verb"
        },
        {
-        "text": "Người nhận / được hỏi",
+        "text": "Người nhận",
         "category": "people"
        },
        {
@@ -7589,7 +7790,9 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence",
+     "note": "问 và 给 đặt người trước, nội dung hoặc vật sau. 想／请 có thể thêm theo ngữ cảnh."
     }
    ]
   }
@@ -7660,7 +7863,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-2",
@@ -7688,7 +7892,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-3",
@@ -7716,7 +7921,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -7789,7 +7995,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
@@ -7817,7 +8024,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-3",
@@ -7841,7 +8049,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -7900,7 +8109,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       2
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
@@ -7932,7 +8142,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       3
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -7970,7 +8181,7 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "Thời gian",
+        "text": "(Thời gian)",
         "category": "time"
        },
        {
@@ -7992,7 +8203,7 @@ const lessonPatternGroups = [
         "category": null
        },
        {
-        "text": "Thời gian",
+        "text": "(Thời gian)",
         "category": "time"
        },
        {
@@ -8004,7 +8215,7 @@ const lessonPatternGroups = [
         "category": "verb"
        },
        {
-        "text": "Tân ngữ",
+        "text": "(Tân ngữ)",
         "category": null
        }
       ],
@@ -8012,6 +8223,10 @@ const lessonPatternGroups = [
        {
         "text": "Chủ ngữ",
         "category": null
+       },
+       {
+        "text": "(Thời gian)",
+        "category": "time"
        },
        {
         "text": "Động từ",
@@ -8031,7 +8246,9 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence",
+     "note": "Thời gian là thành phần tùy chọn. 了 sau động từ đánh dấu sự kiện đã xảy ra; phủ định thường dùng 没 và bỏ 了."
     }
    ]
   },
@@ -8211,7 +8428,8 @@ const lessonPatternGroups = [
       1,
       2
      ],
-     "note": "都不 nghĩa là tất cả đều không; 不都 nghĩa là không phải tất cả."
+     "note": "都不 nghĩa là tất cả đều không; 不都 nghĩa là không phải tất cả.",
+     "kind": "sentence"
     }
    ]
   }
@@ -8286,7 +8504,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-2",
@@ -8322,7 +8541,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-1-3",
@@ -8330,7 +8550,7 @@ const lessonPatternGroups = [
      "forms": [
       [
        {
-        "text": "Người nghe",
+        "text": "(Người nghe)",
         "category": "people"
        },
        {
@@ -8344,13 +8564,19 @@ const lessonPatternGroups = [
        {
         "text": "一点儿",
         "category": "number"
+       },
+       {
+        "text": "(Tân ngữ)",
+        "category": null
        }
       ]
      ],
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence",
+     "note": "多 + động từ + 一点儿 mời hoặc khuyên làm thêm chút; tân ngữ có thể đứng sau 一点儿."
     }
    ]
   },
@@ -8431,7 +8657,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-2",
@@ -8463,7 +8690,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-2-3",
@@ -8487,7 +8715,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -8560,7 +8789,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       3
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-2",
@@ -8596,7 +8826,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "sentence"
     },
     {
      "id": "text-3-3",
@@ -8628,7 +8859,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       5
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   },
@@ -8679,7 +8911,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "sentence"
     }
    ]
   }

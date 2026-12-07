@@ -75,7 +75,7 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
  const grammarCounts=[0,1,3,4,3,3,4,3,3,3,3,3,3,3,1];
  const data=JSON.parse(run('JSON.stringify(hskLessons.map(l=>({id:l.id,groups:l.patternGroups,patterns:l.patterns})))'));
  assert.equal(data.length,15);
- let total=0, structureCount=0, phraseCount=0, phraseRows=0;
+ let total=0, structureCount=0, phraseCount=0, phraseRows=0, expressionCount=0;
  for(const lesson of data){
   const groups=lesson.groups, id=lesson.id;
   assert.equal(groups.filter(g=>g.kind==='dialogue').length,3,'dialogue coverage '+id);
@@ -90,7 +90,9 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
    assert.equal(new Set(g.structures.map(p=>p.id)).size,g.structures.length);
    assert.deepEqual(g.structures.flatMap(p=>p.exampleIndices).sort((a,b)=>a-b),g.examples.map((_,i)=>i),'example partition '+id+' '+g.id);
    for(const p of g.structures){
-    assert(p.title.trim()&&p.forms.length&&p.exampleIndices.length>=2);
+    assert(p.title.trim()&&p.exampleIndices.length>=2);
+    assert(['sentence','phrase','expression'].includes(p.kind));
+    if(p.kind==='expression'){assert.equal(p.forms.length,0);assert(p.note.trim());expressionCount++;}else assert(p.forms.length);
     for(const form of p.forms){assert(form.length);for(const slot of form){assert(slot.text.trim());assert([null,'time','people','verb','noun','number','measure','adjective','grammar'].includes(slot.category));}}
     if(p.kind==='phrase'){assert(p.phraseExamples.length>=2);for(const [h,py,m] of p.phraseExamples){assert(h.trim()&&py.trim()&&m.trim());assert(!/[。！？!?]$/.test(h),'phrase has sentence punctuation '+h);}phraseCount++;phraseRows+=p.phraseExamples.length;}
     structureCount++;
@@ -116,8 +118,15 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
   assert.equal((run("$('#lessonpage').innerHTML").match(/data-pattern=/g)||[]).length,displayed.length);
  }
  assert.equal(total,314);
- assert.equal(phraseCount,13);
- assert.equal(phraseRows,38);
+ assert.equal(phraseCount,14);
+ assert.equal(expressionCount,4);
+ assert.equal(phraseRows,40);
+ const fixedHTML=run('renderLessonPatterns(hskLessons[0])');
+ assert(fixedHTML.includes('data-pattern-kind="expression"'));
+ assert(fixedHTML.includes('data-pattern="不客气！">Nghe</button>'));
+ const after=data[6].groups.find(g=>g.id==='text-3').structures.find(p=>p.id==='text-3-2');
+ assert.equal(after.kind,'phrase');
+ assert.deepEqual(after.phraseExamples.map(r=>r[0]),['十分钟后','五分钟后']);
  const phraseHTML=run('renderLessonPatterns(hskLessons[8])');
  assert(phraseHTML.includes('data-pattern-kind="phrase"'));
  assert(phraseHTML.includes('data-pattern="你唱的歌"'));

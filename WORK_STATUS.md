@@ -292,3 +292,8 @@ Rebased onto 6dd058b3ee3560b73bc6995aef5570cd1d6192bf, preserving concurrent pho
 
 ## Neutral tone and 一/不 listening
 Base 7afdbbabd59415e81b4c3526611bd7408839bb63. CI #120 cancelled after parallel grammar commit, #121 running at inspection. Add two So âm chữ groups with 51 neutral/control words and 6 一/不 word questions, reviewed from actual catalog pinyin and full-word recording manifest. Include middle syllable cases 对不起/怎么样, non-neutral 小朋友 and other controls; four choices including neutral, specific syllable position, feedback after listening, no new cards or grading. Direct pure evaluation: 98 groups, 57 added questions, full key coverage, no invalid options, empty acquisition returns no questions. CI and actual-device sound quality not verified. Longer sequences not guessed: catalog has no 3 consecutive third-tone lexical syllables in a single word (arbitrary sentences depend on prosodic grouping). Preserve other development work, no production/hosting/D1/FSRS changes.
+
+## Grammar scope and formula accuracy
+Base 7afdbbabd59415e81b4c3526611bd7408839bb63. Review current 139 pattern formulas, fix scope/optional elements/word order (19 edited formula entries), distinguish 4 fixed communication cards from generated structures and convert 后 time phrase. Explicit kinds: 121 sentence, 14 phrase, 4 expression. 317 displayed examples; all 314 original linked corpus rows unchanged. Data integrity/count audit PASS; lesson-panels regression extended; CI/device QA pending. No new game, progress, SRS, storage, hosting or production change.
+
+Rebased onto 809998e82ce966431576ec2adeeb3401a03322a4, preserving concurrent phonetics changes.
