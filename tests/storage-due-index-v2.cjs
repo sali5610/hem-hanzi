@@ -6,7 +6,7 @@ for(const part of [pick('const SRS_DAY=','const SRS_ACTIVE='),pick('let memorySc
 const inline=p=>ts.transpileModule(read(p).replace(/^import[^\n]*\n/gm,''),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/^export \{[^}]*\};?\s*$/gm,'').replace(/^export (?=(?:async )?(?:const|class|function)\b)/gm,'');
 const script=[read('public/fsrs-vendor.js'),inline('public/storage-identity-hsk1.mjs'),inline('public/storage-model-v2.mjs'),inline('public/storage-legacy-catalog.mjs'),inline('public/storage-legacy-registry.mjs'),inline('app/api/progress/v2/repository.ts'),inline('app/api/progress/v2/due-projection.mjs'),inline('app/api/progress/v2/due-index.mjs'),`
 export default {async fetch(req,env){const x=await req.json();try{
- const result=x.action==='init'?await initializeDueIndex(env.DB,x.owner):x.action==='refresh'?await refreshDueIndex(env.DB,x.owner):await readMeasuredDue(env.DB,x.owner,{now:x.now,limit:x.limit});
+ const result=x.action==='init'?await initializeDueIndex(env.DB,x.owner):x.action==='refresh'?await refreshDueIndex(env.DB,x.owner):x.action==='maintain'?await maintainDueIndex(env.DB,x.owner,{limit:16}):await readMeasuredDue(env.DB,x.owner,{now:x.now,limit:x.limit});
  return Response.json(result??{ok:true});
 }catch(e){return Response.json({error:String(e)},{status:409});}}};`].join('\n');
 (async()=>{
@@ -32,7 +32,7 @@ export default {async fetch(req,env){const x=await req.json();try{
  assert.equal((await call('read')).status,'incomplete');
  await call('init');await call('init');
  assert.equal((await call('read')).status,'incomplete');
- for(let i=0;i<3;i++)await call('refresh');
+ const maintained=await call('maintain');assert.equal(maintained.status,'indexed');assert.equal(maintained.cards,2);assert.equal(maintained.skills,1);assert.equal((await call('maintain')).status,'clean');
  const result=await call('read');
  assert.equal(result.status,'ready');assert.equal(result.rows.length,1);assert.equal(result.rows[0].due_at,expected[0].dueAt);assert.equal(result.rows[0].card_id,registry.resolve('水',a));
  assert.equal((await call('read','a',t-1)).rows.length,0);

@@ -21,44 +21,55 @@ export async function initializeDueIndex(db,owner){
   db.prepare("INSERT OR IGNORE INTO hh_v2_due_dirty SELECT DISTINCT owner,generation,card_id FROM hh_v2_records WHERE owner=? AND generation=? AND card_id IS NOT NULL").bind(owner,g)
  ]);
 }
-// One canonical sense per invocation. Bounded read and fail closed on an
-// oversized history; no evidence deletion and no partial due publication.
-export async function refreshDueIndex(db,owner){
+// Process bounded groups of dirty senses with one indexed manifest query
+// and one atomic revision-fenced publication. Single-card callers retain
+// the old return shape. The cache is disposable, observations are not.
+export async function refreshDueIndex(db,owner,{limit=1}={}){
+ if(!Number.isSafeInteger(limit)||limit<1||limit>16)throw Error('invalid-due-limit');
  const a=await dueScope(db,owner),g=a.generation;
  const meta=await db.prepare('SELECT epoch,algorithm FROM hh_v2_due_meta WHERE owner=? AND generation=?').bind(owner,g).first();
  if(!meta||meta.epoch!==a.reset_epoch||meta.algorithm!==DUE_ALGORITHM)throw Error('due-index-not-initialized');
- const dirty=await db.prepare('SELECT card_id FROM hh_v2_due_dirty WHERE owner=? AND generation=? ORDER BY card_id LIMIT 1').bind(owner,g).first();
- if(!dirty)return {status:'clean'};
- const id=dirty.card_id;
- const manifests=(await db.prepare("SELECT * FROM hh_v2_records WHERE owner=? AND generation=? AND card_id=? ORDER BY record_id LIMIT 10001").bind(owner,g,id).all()).results;
+ const dirty=(await db.prepare('SELECT card_id FROM hh_v2_due_dirty WHERE owner=? AND generation=? ORDER BY card_id LIMIT ?').bind(owner,g,limit).all()).results.map(r=>r.card_id);
+ if(!dirty.length)return {status:'clean'};
+ const manifests=(await db.prepare("SELECT * FROM hh_v2_records WHERE owner=? AND generation=? AND card_id IN (SELECT value FROM json_each(?)) ORDER BY card_id,record_id LIMIT 10001").bind(owner,g,JSON.stringify(dirty)).all()).results;
  if(manifests.length>10000)throw Error('due-history-too-large');
- const records=[];
+ const byId=new Map(dirty.map(id=>[id,[]]));
  let chunked=0,bytes=0;
  for(const m of manifests){
   bytes+=m.bytes;if(bytes>16000000)throw Error('due-history-too-large');
   if(m.parts&&++chunked>20)throw Error('due-history-too-large');
   const chunks=m.parts?(await db.prepare('SELECT data_base64 FROM hh_v2_chunks WHERE owner=? AND generation=? AND record_id=? ORDER BY part').bind(owner,g,m.record_id).all()).results.map(c=>c.data_base64):[];
   const r=await unpackRecord(m,chunks);
-  if(r.cardId!==id)throw Error('due-card-identity');
-  records.push(r);
+  if(r.cardId!==m.card_id||!byId.has(r.cardId))throw Error('due-card-identity');
+  byId.get(r.cardId).push(r);
  }
- const ids=records.filter(r=>r.kind==='card').map(r=>r.path[1]);
- const book='hanzi-garden-v1';
+ const book='hanzi-garden-v1',registry=legacyIdentityRegistry();
  const container=(path,kind,keys)=>({path,kind,keys,children:keys,fields:[]});
- const save=recordsToLegacy({version:2,accountMetadata:{},records:[container([],'save-root',[book]),container([book],'card-index',ids),...records]}).save;
- const registry=legacyIdentityRegistry();
- for(const legacyId of ids)if(registry.resolve(legacyId,save[book][legacyId])!==id)throw Error('due-card-identity');
- const projected=projectMeasuredSkills(Object.values(save[book]));
- // CAS via a NOT NULL owner in a temporary dirty row. It is deleted in
- // the same transaction, and a stale revision aborts the whole batch.
+ const rows=[];
+ for(const [id,records] of byId){
+  const ids=records.filter(r=>r.kind==='card').map(r=>r.path[1]);
+  const save=recordsToLegacy({version:2,accountMetadata:{},records:[container([],'save-root',[book]),container([book],'card-index',ids),...records]}).save;
+  for(const legacyId of ids)if(registry.resolve(legacyId,save[book][legacyId])!==id)throw Error('due-card-identity');
+  for(const p of projectMeasuredSkills(Object.values(save[book])))rows.push({id,...p});
+ }
+ // First statement provides a NOT NULL revision/epoch CAS, all remaining
+ // writes are set-based and atomic. No partial cache can become ready.
+ const idsJson=JSON.stringify(dirty);
  const statements=[
-  db.prepare("INSERT INTO hh_v2_due_dirty(owner,generation,card_id) VALUES((SELECT owner FROM hh_v2_accounts WHERE owner=? AND generation=? AND state='active' AND revision=? AND reset_epoch=?),?,?) ON CONFLICT(owner,generation,card_id) DO NOTHING").bind(owner,g,a.revision,a.reset_epoch,g,id),
-  db.prepare('DELETE FROM hh_v2_due_cache WHERE owner=? AND generation=? AND card_id=?').bind(owner,g,id)
+  db.prepare("INSERT INTO hh_v2_due_dirty(owner,generation,card_id) VALUES((SELECT owner FROM hh_v2_accounts WHERE owner=? AND generation=? AND state='active' AND revision=? AND reset_epoch=?),?,?) ON CONFLICT(owner,generation,card_id) DO NOTHING").bind(owner,g,a.revision,a.reset_epoch,g,dirty[0]),
+  db.prepare('DELETE FROM hh_v2_due_cache WHERE owner=? AND generation=? AND card_id IN (SELECT value FROM json_each(?))').bind(owner,g,idsJson),
+  db.prepare("INSERT INTO hh_v2_due_cache(owner,generation,card_id,skill,due_at,state_json,conflict) SELECT ?,?,json_extract(value,'$.id'),json_extract(value,'$.skill'),json_extract(value,'$.dueAt'),json_extract(value,'$.stateJson'),json_extract(value,'$.conflict') FROM json_each(?)").bind(owner,g,JSON.stringify(rows.map(p=>({id:p.id,skill:p.skill,dueAt:p.dueAt,stateJson:JSON.stringify(p.state),conflict:Number(p.conflict)})))),
+  db.prepare('DELETE FROM hh_v2_due_dirty WHERE owner=? AND generation=? AND card_id IN (SELECT value FROM json_each(?))').bind(owner,g,idsJson)
  ];
- for(const p of projected)statements.push(db.prepare('INSERT INTO hh_v2_due_cache VALUES(?,?,?,?,?,?,?)').bind(owner,g,id,p.skill,p.dueAt,JSON.stringify(p.state),Number(p.conflict)));
- statements.push(db.prepare('DELETE FROM hh_v2_due_dirty WHERE owner=? AND generation=? AND card_id=?').bind(owner,g,id));
  await db.batch(statements);
- return {status:'indexed',cardId:id,skills:projected.length};
+ return limit===1?{status:'indexed',cardId:dirty[0],skills:rows.length}:{status:'indexed',cards:dirty.length,skills:rows.length};
+}
+// Bounded lazy maintenance for future trusted caller. Missing/dirty cache
+// does not affect gameplay. Do not register a production background job.
+export async function maintainDueIndex(db,owner,{limit=16}={}){
+ await initializeDueIndex(db,owner);
+ try{return await refreshDueIndex(db,owner,{limit});}
+ catch(e){if(e.message==='due-history-too-large'&&limit>1)return refreshDueIndex(db,owner,{limit:1});throw e;}
 }
 export async function readMeasuredDue(db,owner,{now,limit=50}={}){
  if(!Number.isSafeInteger(now)||!Number.isSafeInteger(limit)||limit<1||limit>100)throw Error('invalid-due-query');

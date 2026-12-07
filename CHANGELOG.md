@@ -672,3 +672,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Safely restart obsolete unpublished stream after revision change; preserve verified local data. Cache shared skill projection and filter due deadlines before calculating recall; add equivalence and staging restart regression.
 
 - Add internal server-derived canonical measured-skill due index, dirty invalidation and epoch fence with exact browser FSRS parity test. No activation.
+
+- Batch verified snapshot pages into bounded strict IDB transactions and add bounded set-based canonical index maintenance; benchmark full synthetic D1 graph and 30k measured skill deadlines. No activation.

@@ -220,17 +220,34 @@ class ProgressRepository{
   // Reopening a finished-but-unpublished stage still verifies the remote
   // revision. If it changed, preserve staging and fail closed.
   if(!a.stream.complete){
-   await transport.streamSnapshot(owner,{identity,after:a.stream.after,onPage:async page=>{
-    if(!Array.isArray(page.records)||page.records.length>200||page.after!==a.stream.after||typeof page.next!=='string'||typeof page.complete!=='boolean'||(!page.complete&&page.next<=page.after))throw fail('snapshot-cursor');
-    a=await this.run(['accounts','records'],'readwrite',async tx=>{
-     const accounts=tx.objectStore('accounts'),current=await req(accounts.get(owner));
-     if(!matches(current)||!exact(current.stream,a.stream))throw fail('stale-view');
-     const s=tx.objectStore('records');
-     await Promise.all(page.records.map(r=>req(s.add(row(owner,generation,r)))));
-     const next={...current,stream:{scope,after:page.next,count:current.stream.count+page.records.length,complete:page.complete}};
-     await req(accounts.put(next));return next;
-    });
-   }});
+   // Network pages stay bounded to 200; amortize the strict-durable
+   // IndexedDB transaction over up to five verified pages. Flush on
+   // interruption as well, so a successful prefix is still resumable.
+   let buffer=[],bufferBytes=0,last=a.stream.after,complete=false,writeFailed=false;
+   const flush=async()=>{
+    if(!buffer.length&&!complete)return;
+    try{
+     a=await this.run(['accounts','records'],'readwrite',async tx=>{
+      const accounts=tx.objectStore('accounts'),current=await req(accounts.get(owner));
+      if(!matches(current)||!exact(current.stream,a.stream))throw fail('stale-view');
+      const s=tx.objectStore('records');
+      await Promise.all(buffer.map(r=>req(s.add(row(owner,generation,r)))));
+      const next={...current,stream:{scope,after:last,count:current.stream.count+buffer.length,complete}};
+      await req(accounts.put(next));return next;
+     });
+     buffer=[];bufferBytes=0;
+    }catch(e){writeFailed=true;throw e;}
+   };
+   try{
+    await transport.streamSnapshot(owner,{identity,after:a.stream.after,onPage:async page=>{
+     if(complete||!Array.isArray(page.records)||page.records.length>200||page.after!==last||typeof page.next!=='string'||typeof page.complete!=='boolean'||(!page.complete&&page.next<=page.after))throw fail('snapshot-cursor');
+     const size=page.records.reduce((n,r)=>n+JSON.stringify(r).length*3,0);
+     if(buffer.length&&(buffer.length+page.records.length>1000||bufferBytes+size>4*1024*1024))await flush();
+     buffer.push(...page.records);bufferBytes+=size;last=page.next;complete=page.complete;
+     if(complete||buffer.length>=1000||bufferBytes>=4*1024*1024)await flush();
+    }});
+    if(!complete)throw fail('snapshot-incomplete');
+   }catch(e){if(!writeFailed&&buffer.length)await flush();throw e;}
   }
   const end=await transport.discover(owner);
   if(!exact(end,identity)||!a.stream.complete)throw fail('snapshot-changed');

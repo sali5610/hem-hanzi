@@ -7,6 +7,13 @@ let env,testOwner;async function getChatGPTUser(){return testOwner?{userId:testO
 export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get('x-test-owner');
  return ({GET,POST})[req.method](req);
 }};`].join('\n');
+const inlineDue=p=>ts.transpileModule(read(p).replace(/^import[^\n]*\n/gm,''),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/^export \{[^}]*\};?\s*$/gm,'').replace(/^export (?=(?:async )?(?:const|class|function)\b)/gm,'');
+const dueWorker=[read('public/fsrs-vendor.js'),inlineDue('public/storage-identity-hsk1.mjs'),inlineDue('public/storage-model-v2.mjs'),inlineDue('public/storage-legacy-catalog.mjs'),inlineDue('public/storage-legacy-registry.mjs'),inlineDue('app/api/progress/v2/repository.ts'),inlineDue('app/api/progress/v2/due-projection.mjs'),inlineDue('app/api/progress/v2/due-index.mjs'),`
+export default {async fetch(req,env){const x=await req.json();try{
+ const result=x.action==='maintain'?await maintainDueIndex(env.DB,x.owner,{limit:16}):await readMeasuredDue(env.DB,x.owner,{now:x.now,limit:x.limit});
+ return Response.json(result??{ok:true});
+}catch(e){return Response.json({error:String(e)},{status:409});}}};`].join('\n');
+
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const elapsed=t=>Math.round(performance.now()-t);
 (async()=>{
@@ -92,4 +99,58 @@ const elapsed=t=>Math.round(performance.now()-t);
   assert.equal((await db.prepare("SELECT count(*) n FROM hh_v2_records WHERE owner='scale'").first()).n,10003);
   console.log('SCALE D1',JSON.stringify({seededRecords:graph.length,seedMs,mutationMs,changedRecords:2,mutationBytes:Buffer.byteLength(JSON.stringify([indexNext,newCard])),rowsReadWriteNote:'Miniflare wall-clock only; production D1 billing and query counts unverified'}));
  }finally{await mf.dispose();}
+ // Full synthetic graph and measured-index build, not just thin cards.
+ const full=new Miniflare({modules:true,script:dueWorker,compatibilityDate:'2026-05-15',d1Databases:{DB:'full-scale-due-only'}});
+ try{
+  const db=await full.getD1Database('DB'),owner='full-scale',generation='g-full';
+  for(const sql of read('db/storage-v2/0001-additive.sql').replace(/^--.*$/gm,'').split(';').map(x=>x.trim()).filter(Boolean))await db.prepare(sql).run();
+  for(const sql of read('db/storage-v2/0005-due-cache.sql').replace(/^--.*$/gm,'').match(/CREATE TRIGGER[\s\S]*?\bEND;|CREATE (?:TABLE|INDEX)[\s\S]*?;/g))await db.prepare(sql).run();
+  await db.prepare("INSERT INTO hh_v2_accounts(owner,generation,state,revision,reset_epoch) VALUES(?,?,'active',1,'epoch')").bind(owner,generation).run();
+  const seedT=performance.now();
+  let batch=[],rows=[],size=0,insertCalls=0,chunkCount=0;
+  const flushRows=()=>{
+   if(!rows.length)return;
+   batch.push(db.prepare("INSERT INTO hh_v2_records(owner,generation,record_id,path_json,kind,card_id,bytes,digest,parts,inline_json) SELECT ?,?,json_extract(value,'$.id'),json_extract(value,'$.path'),json_extract(value,'$.kind'),json_extract(value,'$.cardId'),json_extract(value,'$.bytes'),json_extract(value,'$.digest'),json_extract(value,'$.parts'),json_extract(value,'$.inline') FROM json_each(?)").bind(owner,generation,JSON.stringify(rows)));
+   rows=[];size=0;
+  };
+  const flush=async()=>{flushRows();if(batch.length){await db.batch(batch);insertCalls+=batch.length;batch=[];}};
+  for(const r of bundle.records){
+   const path=JSON.stringify(r.path),raw=JSON.stringify(r),bytes=Buffer.from(raw),id=hash(path),parts=[];
+   if(bytes.length>98304)for(let j=0;j<bytes.length;j+=262144)parts.push(bytes.subarray(j,j+262144).toString('base64'));
+   const row={id,path,kind:r.kind,cardId:r.cardId??null,bytes:bytes.length,digest:hash(bytes),parts:parts.length,inline:parts.length?null:raw};
+   const n=Buffer.byteLength(JSON.stringify(row));
+   if(size+n>64000)flushRows();
+   rows.push(row);size+=n;
+   if(parts.length){flushRows();for(const [j,p] of parts.entries()){batch.push(db.prepare('INSERT INTO hh_v2_chunks VALUES(?,?,?,?,?)').bind(owner,generation,id,j,p));chunkCount++;}}
+   if(batch.length>=16)await flush();
+  }
+  await flush();
+  assert.equal((await db.prepare('SELECT count(*) n FROM hh_v2_records WHERE owner=?').bind(owner).first()).n,bundle.records.length);
+  const fullSeedMs=elapsed(seedT);
+  const call=async(action,now=1800000000000)=>{const r=await full.dispatchFetch('http://localhost/',{method:'POST',body:JSON.stringify({action,owner,now,limit:100})});assert.equal(r.status,200,await r.clone().text());return r.json();};
+  const rebuild=performance.now();let groups=0,indexedCards=0,indexedSkills=0;
+  for(let i=0;i<10001;i++){
+   const r=await call('maintain');groups++;
+   if(r.status==='clean')break;
+   assert.equal(r.status,'indexed');indexedCards+=r.cards??1;indexedSkills+=r.skills;
+  }
+  const rebuildMs=elapsed(rebuild);
+  assert.equal(indexedCards,10000);assert.equal(indexedSkills,30000);
+  const readT=performance.now(),result=await call('read'),queryMs=elapsed(readT);
+  assert.equal(result.status,'ready');assert.equal(result.rows.length,100);
+  const actual=(await db.prepare('SELECT card_id,skill,due_at FROM hh_v2_due_cache WHERE owner=? ORDER BY card_id,skill').bind(owner).all()).results;
+  const {projectMeasuredSkills}=await import('../app/api/progress/v2/due-projection.mjs');
+  const expected=Object.entries(save[bk]).flatMap(([id,item])=>projectMeasuredSkills([item]).map(p=>({card_id:registry.resolve(id,item),skill:p.skill,due_at:p.dueAt}))).sort((a,b)=>a.card_id<b.card_id?-1:a.card_id>b.card_id?1:a.skill<b.skill?-1:a.skill>b.skill?1:0);
+  assert.deepEqual(actual,expected);
+  const plan=(await db.prepare("EXPLAIN QUERY PLAN SELECT card_id,skill,due_at FROM hh_v2_due_cache WHERE owner=? AND generation=? AND due_at<=? ORDER BY due_at,card_id,skill LIMIT 100").bind(owner,generation,1800000000000).all()).results;
+  assert(plan.some(r=>r.detail.includes('hh_v2_due_cache_order')));
+  // A single record mutation invalidates only that canonical card; all
+  // other 29,997 skills remain, but ready queries refuse incomplete data.
+  const changedId=expected[0].card_id;
+  await db.batch([db.prepare("UPDATE hh_v2_records SET card_id=card_id WHERE owner=? AND card_id=? AND kind='card'").bind(owner,changedId),db.prepare('UPDATE hh_v2_accounts SET revision=2 WHERE owner=?').bind(owner)]);
+  assert.equal((await call('read')).status,'incomplete');
+  const refreshT=performance.now(),refresh=await call('maintain'),refreshMs=elapsed(refreshT);
+  assert.equal(refresh.cards,1);assert.equal(refresh.skills,3);assert.equal((await call('read')).status,'ready');
+  console.log('SCALE D1 FULL',JSON.stringify({records:bundle.records.length,logicalBytes:stats.logicalBytes,fullSeedMs,seedStatements:insertCalls,chunks:chunkCount,indexedCards,indexedSkills,groups,rebuildMs,queryMs,refreshMs,cacheRows:actual.length,plan:plan.map(x=>x.detail),providerBillingVerified:false}));
+ }finally{await full.dispose();}
 })().catch(e=>{console.error(e);process.exitCode=1});
