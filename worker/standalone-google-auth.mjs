@@ -1,3 +1,4 @@
+import { issueSession, sessionActive, revokeSession } from "./standalone-session-store.mjs";
 // Isolated OAuth staging. No database or application API access is enabled here.
 const AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN = "https://oauth2.googleapis.com/token";
@@ -37,7 +38,7 @@ function response(status,body=null,headers={}) {
   return new Response(body===null?null:JSON.stringify(body),{status,headers:{"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer","Content-Type":"application/json; charset=utf-8","X-Content-Type-Options":"nosniff",...headers}});
 }
 function config(env) {
-  if(env.HH_GOOGLE_STAGING!=="1" || typeof env.HH_SESSION_SECRET!=="string" || env.HH_SESSION_SECRET.length<43 || !env.HH_GOOGLE_CLIENT_ID || !env.HH_GOOGLE_CLIENT_SECRET) return null;
+  if(!env.HH_AUTH_DB || env.HH_GOOGLE_STAGING!=="1" || typeof env.HH_SESSION_SECRET!=="string" || env.HH_SESSION_SECRET.length<43 || !env.HH_GOOGLE_CLIENT_ID || !env.HH_GOOGLE_CLIENT_SECRET) return null;
   const origin=new URL(env.HH_AUTH_ORIGIN);
   if(origin.protocol!=="https:" || origin.origin!==env.HH_AUTH_ORIGIN || !origin.hostname.endsWith(".workers.dev")) return null;
   return {origin:origin.origin,clientId:env.HH_GOOGLE_CLIENT_ID,clientSecret:env.HH_GOOGLE_CLIENT_SECRET,secret:env.HH_SESSION_SECRET};
@@ -79,6 +80,9 @@ export async function standaloneGoogleAuth(req,env,fetcher=fetch) {
   try {
     if(path.endsWith("/logout")) {
       if(req.method!=="POST" || req.headers.get("origin")!==c.origin) return response(403);
+      const previous=await unseal(c.secret,cookie(req,SESSION),"session",c.origin);
+      if(previous.clientId!==c.clientId) throw Error("session");
+      await revokeSession(env.HH_AUTH_DB,previous.sid);
       const out=response(200,{signedIn:false});
       out.headers.append("Set-Cookie",setCookie(SESSION,"",0));
       out.headers.append("Set-Cookie",setCookie(FLOW,"",0));
@@ -103,14 +107,16 @@ export async function standaloneGoogleAuth(req,env,fetcher=fetch) {
       if(!tokens.ok) throw Error("exchange");
       const {id_token}=await tokens.json();
       const sub=await verifyGoogleIdToken(id_token,c.clientId,flow.nonce,fetcher);
-      const session=await seal(c.secret,{purpose:"session",origin:c.origin,clientId:c.clientId,exp:now()+3600,sub});
+      const sid=random(),expires=now()+3600;
+      await issueSession(env.HH_AUTH_DB,sid,sub,c.clientId,expires);
+      const session=await seal(c.secret,{purpose:"session",origin:c.origin,clientId:c.clientId,exp:expires,sub,sid});
       const out=response(303,null,{"Location":"/auth/google/session"});
       out.headers.append("Set-Cookie",setCookie(FLOW,"",0));
       out.headers.append("Set-Cookie",setCookie(SESSION,session,3600));
       return out;
     }
     const session=await unseal(c.secret,cookie(req,SESSION),"session",c.origin);
-    if(session.clientId!==c.clientId || typeof session.sub!=="string") throw Error("session");
+    if(session.clientId!==c.clientId || typeof session.sub!=="string" || !await sessionActive(env.HH_AUTH_DB,session.sid,session.sub,c.clientId,now())) throw Error("session");
     // Subject is visible only to its signed-in holder; operator needs it to set the private binding.
     // Do not return the old owner or any progress. No app-level access is granted yet.
     return response(200,{signedIn:true,googleSubject:session.sub,linked:linkedOwner(session.sub,env)!==null,progressEnabled:false});

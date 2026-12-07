@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
+import { Miniflare } from "miniflare";
+import { readFileSync } from "node:fs";
 import { standaloneGoogleAuth, verifyGoogleIdToken, linkedOwner } from "../worker/standalone-google-auth.mjs";
 const origin="https://hanzi-test.example.workers.dev", env={HH_GOOGLE_STAGING:"1",HH_AUTH_ORIGIN:origin,HH_GOOGLE_CLIENT_ID:"synthetic-client",HH_GOOGLE_CLIENT_SECRET:"synthetic-only",HH_SESSION_SECRET:"x".repeat(64),HH_LINKED_GOOGLE_SUB:"subject1",HH_LEGACY_OWNER:"legacy1"};
+const mf=new Miniflare({modules:true,script:"export default {fetch(){return new Response(null,{status:404})}}",compatibilityDate:"2026-05-15",d1Databases:{HH_AUTH_DB:"synthetic-auth"}});
+try {
+env.HH_AUTH_DB=await mf.getD1Database("HH_AUTH_DB");
+for(const sql of readFileSync("db/standalone/0001-staging.sql","utf8").replace(/^--.*$/gm,"").split(";").map(s=>s.trim()).filter(Boolean))await env.HH_AUTH_DB.prepare(sql).run();
 const call=(path,init={},fetcher)=>standaloneGoogleAuth(new Request(origin+path,init),env,fetcher);
 const keypair=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
 const jwk={...await crypto.subtle.exportKey("jwk",keypair.publicKey),kid:"test-key",alg:"RS256",use:"sig"};
@@ -53,4 +59,7 @@ assert.equal((await call("/auth/google/session",{headers:{cookie:session+"; "+se
 assert.equal((await call("/auth/google/logout",{method:"POST",headers:{origin:"https://evil.invalid",cookie:session}})).status,403);
 const logout=await call("/auth/google/logout",{method:"POST",headers:{origin,cookie:session}});
 assert.equal(logout.status,200);assert.ok(logout.headers.getSetCookie().every(x=>x.includes("Max-Age=0")));
-console.log("Synthetic Google OAuth signature, claims, PKCE, state, session, binding and logout PASS.");
+assert.equal((await call("/auth/google/session",{headers:{cookie:session}})).status,401);
+assert.equal((await env.HH_AUTH_DB.prepare("SELECT COUNT(*) AS n FROM hh_auth_sessions").first()).n,0);
+console.log("Synthetic Google OAuth signature, claims, PKCE, state, D1-backed session, binding, logout and replay rejection PASS.");
+} finally { await mf.dispose(); }
