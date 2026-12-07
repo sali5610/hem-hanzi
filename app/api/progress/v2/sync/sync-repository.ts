@@ -1,5 +1,5 @@
 // Incremental V2 protocol. Active generation only; no account activation here.
-import { activeAccount, packRecord } from "../repository";
+import { activeAccount, packRecord, validateMutationGraph, RecordGraphError } from "../repository";
 const SYNC_MAX_BYTES=1048576, SYNC_MAX_OPS=20;
 type Wire={generation:string,epoch:string,baseRevision:number,mutationId:string,puts:any[],deletes:string[]};
 class SyncFault extends Error{constructor(public code:string,public status=409){super(code);}}
@@ -56,6 +56,12 @@ export async function applySyncMutation(db:D1Database,owner:string,input:Wire){
  for(let i=0;i<ops.length;i++){
   const old=existing[i].results[0] as {kind:string,digest:string}|undefined,op=ops[i];
   if(old?.kind==='review-event'&&(!op.packed||op.packed.digest!==old.digest))throw new SyncFault('immutable-review-event');
+ }
+ try{await validateMutationGraph(db,owner,generation,wire.puts,wire.deletes);}catch(e){
+  const current=await activeAccount(db,owner);
+  if(!current||current.generation!==generation||current.reset_epoch!==epoch)throw new SyncFault('generation-changed');
+  if(current.revision!==baseRevision)throw new SyncFault('revision-conflict');
+  if(e instanceof RecordGraphError)throw new SyncFault(e.message,400);throw e;
  }
  const revision=baseRevision+1,cursor=account.change_cursor+ops.length;
  if(!validInt(revision)||!validInt(cursor))throw new SyncFault('counter-overflow');

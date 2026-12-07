@@ -65,3 +65,99 @@ export async function readActivePart(db:D1Database,owner:string,generation:strin
  const chunk=await db.prepare(`SELECT c.data_base64 FROM hh_v2_chunks c JOIN hh_v2_records r USING(owner,generation,record_id) WHERE r.owner=? AND r.generation=? AND r.record_id=? AND c.part=? AND ${visible}`).bind(owner,generation,id,part).first<{data_base64:string}>();
  return chunk?{manifest,encoding:'base64',data:chunk.data_base64}:null;
 }
+
+
+// Validate changed graph edges before the revision-CAS publication. The
+// unchanged graph is trusted only after verified migration or reset.
+export class RecordGraphError extends Error {constructor(){super('invalid-record-graph');}}
+const graphAssert=(ok:unknown)=>{if(!ok)throw new RecordGraphError();};
+const gOwn=(o:any,k:string)=>Object.prototype.hasOwnProperty.call(o,k);
+const gContainers=new Set(['save-root','card-index','card','skill-index','skill','review-history','navigation','session-index','session','board-index','override-index','coverage-index','streetStamps-index','componentPractice-index','usageMisses-index','curriculum','lesson-index']);
+function graphKind(p:string[]):string{
+ const [a,b,c,d,e,f]=p,n=p.length;
+ if(!n)return 'save-root';
+ if(a==='hanzi-garden-v1'){
+  if(n===1)return 'card-index';if(n===2)return 'card';
+  if(c==='memorySrs'){if(n===3)return 'skill-index';if(n===4)return 'skill';if(e==='events'){if(n===5)return 'review-history';if(n===6&&/^(0|[1-9][0-9]*)$/.test(f))return 'review-event';}}
+ }else if(a==='hanzi-garden-progress-v2'&&n===1)return 'legacy-progress';
+ else if(a==='hanzi-match-hsk-v1'){
+  if(n===1)return 'curriculum';if(b==='done'){if(n===2)return 'lesson-index';if(n===3)return 'lesson-progress';}
+ }else if(a==='hanzi-match-navigation-v1'){
+  if(n===1)return 'navigation';
+  if(b==='sessions'){if(n===2)return 'session-index';if(n===3)return 'session';if(d==='boards'||d==='reviewBoardOverrides'){if(n===4)return d==='boards'?'board-index':'override-index';if(n===5)return d==='boards'?'board':'board-override';}}
+  else if(['coverage','streetStamps','componentPractice','usageMisses'].includes(b)){if(n===2)return b+'-index';if(n===3)return b==='coverage'?'lesson-coverage':'practice-state';}
+ }else if(n===1)return 'unknown-save-field';
+ throw new RecordGraphError();
+}
+function graphChildren(r:any):string[]{
+ graphAssert(r&&Array.isArray(r.path)&&r.path.every((x:any)=>typeof x==='string')&&r.kind===graphKind(r.path));
+ const value=gOwn(r,'value'),array=gOwn(r,'arrayLength'),container=['keys','children','fields'].some(k=>gOwn(r,k));
+ graphAssert(Number(value)+Number(array)+Number(container)===1);
+ if(r.path[0]==='hanzi-garden-v1'&&r.path.length>=2)graphAssert(typeof r.cardId==='string'&&/^hh:(radical|character|word|legacy):/.test(r.cardId));else graphAssert(r.cardId===undefined);
+ if(value){
+  graphAssert(r.path.length>0&&!gOwn(r,'legacyContext'));
+  if(gContainers.has(r.kind))graphAssert(r.value===null||typeof r.value!=='object'||(Array.isArray(r.value)&&r.kind!=='review-history'));
+  return [];
+ }
+ if(array){graphAssert(r.kind==='review-history'&&Number.isSafeInteger(r.arrayLength)&&r.arrayLength>=0&&r.arrayLength<=100000&&!gOwn(r,'legacyContext'));return Array.from({length:r.arrayLength},(_,i)=>String(i));}
+ graphAssert(gContainers.has(r.kind)&&r.kind!=='review-history'&&Array.isArray(r.keys)&&Array.isArray(r.children)&&Array.isArray(r.fields)&&(!gOwn(r,'legacyContext')||(r.kind==='card'&&Array.isArray(r.legacyContext))));
+ const keys=new Set(r.keys),children=new Set(r.children),fields=new Set();
+ graphAssert(keys.size===r.keys.length&&children.size===r.children.length&&r.keys.every((k:any)=>typeof k==='string')&&r.children.every((k:any)=>keys.has(k)));
+ for(const pair of [...r.fields,...(r.legacyContext||[])]){graphAssert(Array.isArray(pair)&&pair.length===2&&keys.has(pair[0])&&!children.has(pair[0])&&!fields.has(pair[0]));fields.add(pair[0]);}
+ graphAssert(fields.size+children.size===keys.size);
+ for(const k of r.keys){
+  let split=r.kind.endsWith('-index')||r.kind==='save-root';
+  if(r.kind==='card')split=k==='memorySrs';
+  if(r.kind==='skill')split=k==='events';
+  if(r.kind==='navigation')split=['sessions','coverage','streetStamps','componentPractice','usageMisses'].includes(k);
+  if(r.kind==='session')split=['boards','reviewBoardOverrides'].includes(k);
+  if(r.kind==='curriculum')split=k==='done';
+  graphAssert(children.has(k)===split);
+ }
+ return r.children;
+}
+type GraphMeta={path_json:string,kind:string,card_id:string|null,record_id:string,bytes:number,digest:string,parts:number,inline_json?:string|null};
+export async function validateMutationGraph(db:D1Database,owner:string,generation:string,puts:LogicalRecord[],deletes:string[]){
+ const changed=new Map<string,LogicalRecord|null>(),key=(p:string[])=>JSON.stringify(p);
+ for(const r of puts){graphChildren(r);const k=key(r.path);graphAssert(!changed.has(k));changed.set(k,r);}
+ for(const k of deletes){let p:any;try{p=JSON.parse(k);}catch{throw new RecordGraphError();}graphAssert(Array.isArray(p)&&p.length>0&&p.every((x:any)=>typeof x==='string')&&key(p)===k&&!changed.has(k));graphKind(p);changed.set(k,null);}
+ const parents=new Set<string>(['[]']);
+ for(const k of changed.keys()){const p=JSON.parse(k);if(p.length)parents.add(key(p.slice(0,-1)));}
+ const old=new Map<string,GraphMeta>(),before=new Map<string,any>();
+ async function meta(paths:string[],full=false){
+  const list=[...new Set(paths)];
+  for(let i=0;i<list.length;i+=32){
+   const rows=(await db.prepare("SELECT record_id,path_json,kind,card_id,bytes,digest,parts"+(full?",CASE WHEN kind IN ("+[...gContainers].map(k=>"'"+k+"'").join(",")+") THEN inline_json ELSE NULL END AS inline_json":"")+" FROM hh_v2_records WHERE owner=? AND generation=? AND path_json IN (SELECT value FROM json_each(?))").bind(owner,generation,JSON.stringify(list.slice(i,i+32))).all<GraphMeta>()).results;
+   for(const row of rows)old.set(row.path_json,row);
+  }
+ }
+ await meta([...changed.keys(),...parents],true);
+ for(const [k,m] of old){
+  if(!gContainers.has(m.kind))continue;
+  let chunks:string[]=[];
+  if(m.parts)chunks=(await db.prepare("SELECT data_base64 FROM hh_v2_chunks WHERE owner=? AND generation=? AND record_id=? ORDER BY part").bind(owner,generation,m.record_id).all<{data_base64:string}>()).results.map(x=>x.data_base64);
+  before.set(k,await unpackRecord(m as Manifest,chunks));
+ }
+ const after=(k:string)=>changed.has(k)?changed.get(k):before.get(k);
+ const needed=new Map<string,{parent:any,exists:boolean}>();
+ for(const k of new Set([...changed.keys(),...parents])){
+  const p=JSON.parse(k),a=after(k),b=before.get(k);
+  if(k==='[]')graphAssert(a&&a.kind==='save-root');
+  if(changed.has(k)&&!a)graphAssert(old.has(k));
+  if(changed.has(k)&&p.length){
+   const parent=after(key(p.slice(0,-1)));
+   if(a){graphAssert(parent&&graphChildren(parent).includes(p.at(-1)));if(parent.cardId!==undefined)graphAssert(a.cardId===parent.cardId);}
+   else graphAssert(!parent||!graphChildren(parent).includes(p.at(-1)));
+  }
+  if(!changed.has(k))continue;
+  const kids=new Set(a?graphChildren(a):[]);
+  for(const child of kids)needed.set(key([...p,child]),{parent:a,exists:true});
+  if(b)for(const child of graphChildren(b))if(!kids.has(child))needed.set(key([...p,child]),{parent:null,exists:false});
+ }
+ await meta([...needed.keys()].filter(k=>!changed.has(k)&&!old.has(k)));
+ for(const [k,n] of needed){
+  const rec=changed.has(k)?changed.get(k):old.get(k);
+  graphAssert(!!rec===n.exists);
+  if(rec){graphAssert(rec.kind===graphKind(JSON.parse(k)));const id='path' in rec?rec.cardId:rec.card_id;if(n.parent?.cardId!==undefined)graphAssert(id===n.parent.cardId);}
+ }
+}

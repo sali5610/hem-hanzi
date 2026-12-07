@@ -13,7 +13,7 @@ export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get
  for(const owner of ['a','b'])await db.prepare("INSERT INTO hh_v2_accounts(owner,generation,state,revision,reset_epoch) VALUES(?,?,'active',7,'e')").bind(owner,'g-'+owner).run();
  const send=(body,owner='a',origin='http://localhost')=>mf.dispatchFetch('http://localhost/large',{method:'POST',headers:{'x-test-owner':owner,origin,'content-type':'application/json'},body:JSON.stringify(body)});
  const hash=b=>createHash('sha256').update(b).digest('hex');
- const wire={generation:'g-a',epoch:'e',baseRevision:7,mutationId:'large-1',puts:[...Array.from({length:43},(_,i)=>({path:['book',String(i)],kind:'card',value:{tier:i}})),{path:['board'],kind:'board',value:'中文😀'.repeat(230000)}],deletes:[]};
+ const wire={generation:'g-a',epoch:'e',baseRevision:7,mutationId:'large-1',puts:[{path:[],kind:'save-root',keys:['hanzi-garden-v1','blob'],children:['hanzi-garden-v1','blob'],fields:[]},{path:['hanzi-garden-v1'],kind:'card-index',keys:Array.from({length:43},(_,i)=>String(i)),children:Array.from({length:43},(_,i)=>String(i)),fields:[]},...Array.from({length:43},(_,i)=>({path:['hanzi-garden-v1',String(i)],kind:'card',cardId:'hh:legacy:'+i,keys:['tier'],children:[],fields:[['tier',i]]})),{path:['blob'],kind:'unknown-save-field',value:'中文😀'.repeat(230000)}],deletes:[]};
  const build=w=>{const b=Buffer.from(JSON.stringify(w)),partCount=Math.ceil(b.length/262144);return {b,h:{generation:w.generation,epoch:w.epoch,baseRevision:w.baseRevision,mutationId:w.mutationId,requestDigest:hash(b),bytes:b.length,partCount,opCount:w.puts.length+w.deletes.length}}};
  const {b,h}=build(wire),req=(action,extra={})=>send({...h,action,...extra});
  assert(h.bytes>2000000&&h.opCount>20);
@@ -40,6 +40,14 @@ export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get
  assert.equal((await db.prepare("SELECT count(*) n FROM hh_v2_uploads WHERE owner='a'").first()).n,0);
  const chunks=(await db.prepare("SELECT data_base64 FROM hh_v2_chunks WHERE owner='a' ORDER BY part").all()).results;
  assert.equal(Buffer.concat(chunks.map(x=>Buffer.from(x.data_base64,'base64'))).toString(),JSON.stringify(wire.puts.at(-1)));
+ const badGraph=build({...wire,mutationId:'bad-graph',baseRevision:8,puts:[{path:['orphan'],kind:'unknown-save-field',value:1}]});
+ const badReq=(action,extra={})=>send({...badGraph.h,action,...extra});
+ assert.equal((await badReq('begin')).status,200);
+ assert.equal((await badReq('part',{ordinal:0,data:badGraph.b.toString('base64')})).status,200);
+ assert.equal((await badReq('prepare')).status,200);
+ assert.equal((await badReq('publish')).status,400);
+ assert.equal((await db.prepare("SELECT revision FROM hh_v2_accounts WHERE owner='a'").first()).revision,8);
+ assert.equal((await badReq('abandon')).status,200);
  const stale=build({...wire,mutationId:'stale',baseRevision:8,puts:[{path:['x'],kind:'unknown',value:1}]});
  assert.equal((await send({...stale.h,action:'begin'})).status,200);
  await db.prepare("UPDATE hh_v2_accounts SET revision=9 WHERE owner='a'").run();
@@ -48,6 +56,6 @@ export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get
  assert.equal((await send({...newer.h,action:'begin'})).status,200);
  assert.equal((await send({...newer.h,action:'abandon'})).status,200);
  assert.equal((await db.prepare("SELECT revision FROM hh_v2_accounts WHERE owner='b'").first()).revision,7);
- console.log('V2 large mutation local PASS: >2MB/44 records, resume, duplicate part, incomplete fence, atomic failure/retry, exact chunk restore, receipt replay, stale revision/owner');
+ console.log('V2 large mutation local PASS: >2MB/46 records, resume, duplicate part, incomplete fence, atomic failure/retry, exact chunk restore, receipt replay, stale revision/owner');
  }finally{await mf.dispose();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,5 +1,5 @@
 // Bounded upload and staged set-based publication. No partial active writes.
-import { activeAccount, packRecord } from "../../repository";
+import { activeAccount, packRecord, validateMutationGraph, RecordGraphError } from "../../repository";
 const LARGE_BYTES=16777216,LARGE_OPS=512,UPLOAD_PART=262144;
 const lenc=new TextEncoder();
 const lhash=async(b:Uint8Array)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength) as ArrayBuffer))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -107,6 +107,11 @@ async function publish(db:D1Database,owner:string,h:Header){
  const receipt={version:2,generation:h.generation,epoch:h.epoch,mutationId:h.mutationId,requestDigest:h.requestDigest,revision,cursor};
  const immutable="EXISTS(SELECT 1 FROM hh_v2_upload_ops o JOIN hh_v2_records r USING(owner,generation,record_id) WHERE o.owner=? AND o.generation=? AND o.mutation_id=? AND r.kind='review-event' AND (o.operation='delete' OR o.digest<>r.digest))";
  if(await db.prepare("SELECT 1 WHERE "+immutable).bind(...args(owner,h)).first())throw new LargeFault('immutable-review-event');
+ const wire=await loadWire(db,owner,h);
+ try{await validateMutationGraph(db,owner,h.generation,wire.puts,wire.deletes);}catch(e){
+  const after=await context(db,owner,h);if(after.receipt)return after.receipt;
+  if(e instanceof RecordGraphError)throw new LargeFault(e.message,400);throw e;
+ }
  const guard="(SELECT a.owner FROM hh_v2_accounts a JOIN hh_v2_uploads u USING(owner,generation) WHERE a.owner=? AND a.generation=? AND a.state='active' AND a.revision=? AND a.reset_epoch=? AND a.change_cursor=? AND u.mutation_id=? AND u.request_digest=? AND u.next_op=u.op_count AND u.op_count=? AND (SELECT count(*) FROM hh_v2_upload_ops o WHERE o.owner=u.owner AND o.generation=u.generation AND o.mutation_id=u.mutation_id)=u.op_count AND NOT "+immutable+")";
  const cols="owner,generation,record_id,path_json,kind,card_id,skill,due_at,lesson_id,event_id,bytes,digest,parts,inline_json";
  const statements=[

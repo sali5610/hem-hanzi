@@ -40,3 +40,6 @@ CI #144 all four jobs PASS. Extend real app tests (Chromium/WebKit, isolated gue
 
 ## Phase 5h.1 guest/reset lifecycle
 CI #146 all four jobs PASS, including Chromium/WebKit full-mode traversal. Atomic guest generation rotation after claim preserves old guest rows/outbox and retired account metadata for export. Confirmed guest-only reset deletes current generation records/outbox/import and creates fresh empty generation; claimed archives remain. Do not reimport retained legacy source while V2 account exists. Legacy local source cleanup and old cached-client fence still required. Reset CAS conflict cancellation requires explicit server revision-conflict plus fresh same-generation/epoch higher revision; preserve local data/outbox and never automatically reset newer revision. Unknown failure keeps frozen intent. Guest reset UI only in gated experiment; authenticated reset route/UI disabled. Browser regressions and syntax PASS, CI pending. No actual data changes, migration or FSRS.
+
+## Final batch: graph validation
+Shared preflight checks changed graph structure and references for both mutation paths, with revision CAS. Existing graph assumed verified by migration/reset; no full save scan. Bound query path groups; measure large fan-out and quota in Phase 7. CI pending. No activation.

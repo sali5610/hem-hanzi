@@ -649,3 +649,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 5h.1 lifecycle completion slice
 - Rotate claimed guest to new empty generation without reimport, keep retired claim recovery, explicit transactional guest-only reset and stale generation fence; cancel definitely rejected reset intent without replaying against newer revision.
+
+- Validate changed record graph before small and large atomic publication; add malformed graph regression cases.
