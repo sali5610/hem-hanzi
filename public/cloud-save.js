@@ -47,6 +47,7 @@ function generationChanged(){return activeEpoch !== (store.getItem(scoped('reset
 const gameStorage={
   // Called only from the real gameplay action wrappers when V2 is active.
   get atomicActions(){return !!v2Gameplay},
+  get fenced(){return v2Gameplay?.state().error?.code==='generation-changed'||v2Gameplay?.state().closed===true},
   runAction(action,checkpoint){return v2Gameplay?v2Gameplay.runAction(action,checkpoint):action()},
   getItem(key){return v2Gameplay?v2Gameplay.getItem(key):store.getItem(scoped(key))},
   setItem(key,value){

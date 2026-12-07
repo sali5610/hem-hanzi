@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
-import functools, shutil, subprocess
+import functools, shutil, subprocess, time
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 def prepare(folder):
@@ -15,6 +15,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Cache-Control','no-store')
         super().end_headers()
     def do_GET(self):
+        self.server.requested.append(self.path.split('?')[0])
         if self.path.startswith('/api/') or self.path.startswith('/auth/'):
             self.send_response(401);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(b'{}');return
         return super().do_GET()
@@ -31,6 +32,7 @@ def check(engine):
         cloud.write_text(cloud.read_text().replace('const STORAGE_V2_GAMEPLAY_ENABLED=false;','const STORAGE_V2_GAMEPLAY_ENABLED=true;'))
         prepare(folder)
         server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=tmp))
+        server.requested=[]
         thread=Thread(target=server.serve_forever,daemon=True);thread.start()
         origin='http://127.0.0.1:'+str(server.server_port)
         browser=engine.launch()
@@ -48,9 +50,35 @@ def check(engine):
                 const r=await fetch('/api/progress/v2?discover=1');
                 return r.status===401 && !(await caches.match('/api/progress/v2?discover=1')) && !(await caches.match('/auth/google/session'));
             }""")
+            # Optional media: verify exact image and recorded speech bytes, then
+            # exercise offline replay including Safari-style byte ranges.
+            media=['/assets/hsk/approved-today.webp','/assets/mandarin/4e00-4e0b.mp3','/assets/audio/warm-lane-48s.wav']
+            sizes=page.evaluate("""async paths=>Promise.all(paths.map(async p=>{
+              const r=await fetch(p+'?v=qa');if(!r.ok)throw Error('media '+p);
+              const b=await r.arrayBuffer();return b.byteLength;
+            }))""",media)
+            assert all(n>0 for n in sizes)
             page.locator('#startlesson').click()
             page.wait_for_function("currentView==='play' && !v2Gameplay.state().pending")
             # Actual browser network offline, no Playwright route fulfillment.
+            ctx.set_offline(True)
+            page.evaluate("""async ({paths,sizes})=>{
+              for(let i=0;i<paths.length;i++){
+                const r=await fetch(paths[i]+'?v=offline');if(!r.ok||(await r.arrayBuffer()).byteLength!==sizes[i])throw Error('offline media missing '+paths[i]);
+              }
+              const p=paths[1],range=await fetch(p,{headers:{Range:'bytes=0-15'}});
+              if(range.status!==206||range.headers.get('Content-Range')!=='bytes 0-15/'+sizes[1]||(await range.arrayBuffer()).byteLength!==16)throw Error('offline range failed');
+              const full=await fetch(p),bytes=await full.arrayBuffer();
+              const a=new OfflineAudioContext(1,44100,44100);if(!(await a.decodeAudioData(bytes)).duration)throw Error('offline recording decode failed');
+              const bad=await fetch(p,{headers:{Range:'bytes='+sizes[1]+'-'}});if(bad.status!==416)throw Error('invalid range accepted');
+              const cache=await caches.open((await caches.keys()).find(k=>k.startsWith('hh-static-shell-v1-')));
+              await cache.delete('/style.css');
+              let missing=false;try{await fetch('/style.css?v=qa')}catch{missing=true}if(!missing)throw Error('missing offline shell accepted');
+            }""",{'paths':media,'sizes':sizes})
+            # Restore only a byte-identical core entry while online, then
+            # disconnect again before gameplay checkpoint and reload.
+            ctx.set_offline(False)
+            assert page.evaluate("async()=> (await fetch('/style.css?v=repair')).ok")
             ctx.set_offline(True)
             state=page.evaluate("""async()=>{
               const i=tiles.findIndex(t=>!t.done);pick(i);await v2Gameplay.settled();
@@ -64,6 +92,19 @@ def check(engine):
               if(scope!=='guest'||playSession.id!==s.session||roundToken!==s.token||JSON.stringify(selected)!==s.selected)throw Error('offline checkpoint lost');
             }""",state)
             ctx.set_offline(False)
+            # Reject a partially served release, without corrupting the active one.
+            original=html.read_text();css=folder/'style.css';original_css=css.read_bytes()
+            html.write_text(original.replace('<title>Hẻm Hanzi</title>','<title>Hẻm Hanzi broken QA</title>'))
+            prepare(folder);css.write_bytes(original_css+b'\n/* corrupt release */')
+            server.requested.clear()
+            page.evaluate("async()=>{const r=await navigator.serviceWorker.getRegistration();try{await r.update()}catch{}}")
+            for _ in range(120):
+                if '/style.css' in server.requested:break
+                page.wait_for_timeout(250)
+            assert '/style.css' in server.requested,'failed install was not exercised'
+            page.wait_for_function("async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting&&(await caches.keys()).filter(k=>k.startsWith('hh-static-shell-v1-')).length===1}")
+            assert page.title()=='Hẻm Hanzi'
+            css.write_bytes(original_css);html.write_text(original)
             # Simulate next release on same HTTP origin. Old client must not
             # mix new shell assets before natural activation.
             html.write_text(html.read_text().replace('<title>Hẻm Hanzi</title>','<title>Hẻm Hanzi QA next</title>'))
@@ -76,6 +117,7 @@ def check(engine):
             assert page.title()=='Hẻm Hanzi'
             assert len(page.evaluate("async()=> (await caches.keys()).filter(k=>k.startsWith('hh-static-shell-v1-'))"))==2
             page.close()
+            time.sleep(1)
             # New empty page in same profile; wait for old clients to leave.
             page=ctx.new_page()
             page.goto(origin+'/index.html#play/'+state['session'])
@@ -83,7 +125,8 @@ def check(engine):
             # Worker activation is asynchronous; a new navigation can race it.
             for _ in range(20):
                 if page.title()=='Hẻm Hanzi QA next':break
-                page.wait_for_timeout(250);page.reload()
+                page.close();time.sleep(.5);page=ctx.new_page()
+                page.goto(origin+'/index.html#play/'+state['session'])
                 page.wait_for_function("appReady && !v2Gameplay.state().pending")
             assert page.title()=='Hẻm Hanzi QA next'
             page.evaluate("""s=>{

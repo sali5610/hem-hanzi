@@ -1456,7 +1456,7 @@ function dueGroupLabel(session){
  return session.context.adaptiveSrs?`Lượt ôn · ${session.context.reviewIds.length} thẻ · ${session.context.skillTargets.reduce((sum,t)=>sum+t.skills.length,0)} kỹ năng`:`Lượt ôn · ${session.context.reviewIds.length} từ`;
 }
 function captureBoard(){return {format:mode===1?'image':mode===0?'text':playSession.format,tiles,selected,matched,tries,wordIndex,hints,roundHits,roundHinted:[...roundHinted],lastMatch,roundToken,activeWords,assemblyWords,assemblyIndex,assemblyPieces,assemblySlots,chosenPiece,pendingMatchPreview,complete:total()>0&&matched===total()&&!pendingMatchPreview&&!queuedTransition&&!(mode===4&&assemblyRevealed),pending:mode===4&&assemblyRevealed?'assembly-reveal':queuedTransition?.kind||null,status:$('#status').textContent};}
-function savePlayState(strict=false){if(hydrating||!playSession||!activeActivity()||currentView!=='play')return;playSession.boards[boardKey()]=JSON.parse(JSON.stringify(captureBoard()));playSession.updated=Date.now();navigationData.sessions[playSession.id]=playSession;navigationData.lastSession=playSession.id;if(strict)gameStorage.setItem(NAV_KEY,JSON.stringify(navigationData));else navPersist();}
+function savePlayState(strict=false){if(gameStorage.fenced||hydrating||!playSession||!activeActivity()||currentView!=='play')return;playSession.boards[boardKey()]=JSON.parse(JSON.stringify(captureBoard()));playSession.updated=Date.now();navigationData.sessions[playSession.id]=playSession;navigationData.lastSession=playSession.id;if(strict)gameStorage.setItem(NAV_KEY,JSON.stringify(navigationData));else navPersist();}
 function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(tile.d)}));selected=s.selected;matched=s.matched;tries=s.tries;wordIndex=s.wordIndex;hints=s.hints;roundHits=s.roundHits;roundHinted=new Set(s.roundHinted);lastMatch=s.lastMatch;pendingMatchPreview=s.pendingMatchPreview||(s.pending==='match'?lastMatch:null);roundToken=s.roundToken;activeWords=s.activeWords.map(currentCardContext);assemblyWords=s.assemblyWords.map(currentCardContext);assemblyIndex=s.assemblyIndex;assemblyPieces=s.assemblyPieces;assemblySlots=s.assemblySlots;chosenPiece=s.chosenPiece;assemblyRevealed=mode===4&&s.pending==='assembly-reveal';locked=assemblyRevealed;queuedTransition=null;
  // A checkpoint from an older version can contain a full selection before it was judged.
  if(!s.pending && mode!==4 && selected.length >= (mode===3 ? activeWords[wordIndex]?.h.length : 2))selected=[];
@@ -1637,7 +1637,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  $('#closecomplete').textContent='Lưu & về '+(playSession.context.type==='lesson'?'bài học':'ôn tập');$('#closecomplete').onclick=()=>go(playSession.context.origin);$('#replaycomplete').onclick=restartBoard;
 };
 function restartBoard(){queuedTransition=null;pendingFinish=0;hideRoundResults();if(!playSession)return;playSession.finished=false;delete playSession.boards[boardKey()];init()}
-function suspendPlay(){if(!playSession||currentView!=='play')return;settleTransition();if(total()>0&&matched===total())completeCoverage();savePlayState();round++;pendingFinish=0;queuedTransition=null;locked=false;}
+function suspendPlay(){if(gameStorage.fenced||!playSession||currentView!=='play')return;settleTransition();if(total()>0&&matched===total())completeCoverage();savePlayState();round++;pendingFinish=0;queuedTransition=null;locked=false;}
 function closeDialogs(){const usage=$('#usage-dialog');if(usage?.open)usage.close();if($('#settings-dialog').open)$('#settings-dialog').close();resetGradeButtons();cardClosing=true;$('#detail').close();hideRoundResults();cardClosing=false;cardHistory=false;}
 // Keep view state by route, not by the URL of an open card.
 const pageScrollMemory=new Map();
@@ -1669,8 +1669,9 @@ function restoreRouteScroll(hash,restoreDisclosures=true){
  window.scrollTo(0,snapshot?.y||0);
 }
 
-function go(hash,replace=false){rememberRouteScroll();routeDepartureSaved=true;if(currentView==='play')suspendPlay();if(location.hash===hash){renderRoute();return}if(replace){history.replaceState(null,'',hash);renderRoute()}else location.hash=hash;}
+function go(hash,replace=false){if(gameStorage.fenced)return;rememberRouteScroll();routeDepartureSaved=true;if(currentView==='play')suspendPlay();if(location.hash===hash){renderRoute();return}if(replace){history.replaceState(null,'',hash);renderRoute()}else location.hash=hash;}
 function renderRoute(){
+ if(gameStorage.fenced)return;
  const hash=location.hash||'#learn';if(hash.startsWith('#card/')){routeDepartureSaved=false;openCardRoute(hash);return}
  // Closing a history-backed detail is not a fresh render of its parent.
  if(routeCardOverlay&&hash===activePageRoute){
@@ -1829,7 +1830,8 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
  dialog.showModal();
 };
 $('#restart').onclick=restartBoard;$('#enterpractice').onclick=()=>go('#review');$('#exitpractice').onclick=()=>go('#review');$('#notebook').onclick=()=>go('#collection');$('#garden').onclick=()=>go('#collection');$('#closebook').onclick=()=>go('#learn');$('#review').onclick=()=>go('#review');
-window.addEventListener('hashchange',renderRoute);window.addEventListener('pagehide',()=>{settleTransition();savePlayState()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){settleTransition();savePlayState()}});
+function checkpointOnDeparture(){if(gameStorage.fenced)return;settleTransition();savePlayState()}
+window.addEventListener('hashchange',renderRoute);window.addEventListener('pagehide',checkpointOnDeparture);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')checkpointOnDeparture()});
 // Explicit action boundary for the V2 repository. Legacy path is unchanged.
 // Nested callbacks (e.g. settleTransition -> finish) share the outer action.
 function gameplayAction(action){
@@ -1841,7 +1843,8 @@ if(gameStorage.atomicActions){
  pick=wrap(pick);
  checkAssembly=wrap(checkAssembly);
  continueAssembly=wrap(continueAssembly);
- settleTransition=wrap(settleTransition);
+ const settleActive=wrap(settleTransition);
+ settleTransition=function(...args){if(gameStorage.fenced)return;return settleActive.apply(this,args)};
  placeAssembly=wrap(placeAssembly);
  finish=wrap(finish);
  restartBoard=wrap(restartBoard);

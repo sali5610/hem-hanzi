@@ -51,8 +51,25 @@ jobs:
       - run: node scripts/prepare-fsrs.mjs
       - run: python tests/storage-gameplay-v2-browser.py
       - run: python tests/storage-e2e-v2-browser.py
-      - run: python tests/pwa-shell-browser.py
       - run: python tests/button-browser.py
+
+  pwa-shell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm run install:ci
+      - run: node scripts/prepare-fsrs.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python tests/pwa-shell-browser.py
 
   extended-regression:
     runs-on: ubuntu-latest
