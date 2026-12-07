@@ -205,7 +205,7 @@ async function sync(start=false){
 (async()=>{
   if(STORAGE_V2_GAMEPLAY_ENABLED){
     const {openLocalGameplayV2,progressStorageError}=await import('./storage-gameplay-v2.mjs');
-    v2Gameplay=await openLocalGameplayV2({storage:store,device,onState:state=>{
+    v2Gameplay=await openLocalGameplayV2({storage:store,device,confirmClaim:()=>confirm('Chuyển tiến trình khách trên thiết bị này vào tài khoản vừa đăng nhập?'),onState:state=>{
       if(state.error){status(state.error.code==='gameplay-action-failed'?'Lượt chơi bị gián đoạn · Mở lại từ bản đã lưu':progressStorageError(state.error));document.querySelector('#sync-now').hidden=false;}
       else if(state.pending)status('Đang lưu trên thiết bị…');
       else status('Đã lưu trên thiết bị này');
@@ -224,6 +224,7 @@ async function sync(start=false){
       const state=v2Gameplay.state();
       if(state.pending||state.error){event.preventDefault();event.returnValue='';}
     });
+    scope=store.getItem('hanzi-active-player')||'guest';
     onlineOwner=scope==='guest'?null:scope;
     status('Đã lưu trên thiết bị này');
   }else{
@@ -242,9 +243,15 @@ async function sync(start=false){
   appReady=true;
   activeEpoch=store.getItem(scoped('reset-epoch')) || '';
   const reset=document.querySelector('#reset-progress');
-  if(v2Gameplay){reset.hidden=true;reset.disabled=true;}
+  if(v2Gameplay){reset.hidden=true;reset.disabled=true;} // V2 reset UI remains gated until server approval
   reset.onclick=async()=>{
-    if(v2Gameplay)return;
+    if(v2Gameplay){
+      if(scope==='guest'||resetting||!canRefresh()||!confirm('Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?'))return;
+      resetting=true;reset.disabled=true;clearTimeout(timer);
+      try{await v2Gameplay.resetAccount({confirmed:true,safeToRefresh:true});location.replace(location.pathname+'#learn');location.reload();}
+      catch{status('Chưa xác nhận được việc xoá tiến trình · Mở lại để kiểm tra');document.querySelector('#sync-now').hidden=false;}
+      return;
+    }
     if(resetting || !confirm(scope==='guest'
       ? 'Xoá toàn bộ tiến trình học của khách trên thiết bị này?'
       : 'Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?'))return;
@@ -273,12 +280,13 @@ async function sync(start=false){
       reset.disabled=false;
     }
   };
+  addEventListener('pageshow',event=>{if(v2Gameplay&&event.persisted)location.reload()});
   addEventListener('storage',event=>{
     if(v2Gameplay&&event.key==='hanzi-active-player'&&event.newValue!==scope){v2Gameplay.close();location.reload();return}
     if(event.key===scoped('reset-epoch') && generationChanged())location.reload()
   });
   document.querySelector('#sync-now').onclick=()=>{
-    if(v2Gameplay){if(v2Gameplay.state().error?.code==='gameplay-action-failed'){location.reload();return}v2Gameplay.retry().then(()=>sync()).catch(syncError);return}
+    if(v2Gameplay){if(['gameplay-action-failed','reset-recovery-required'].includes(v2Gameplay.state().error?.code)){location.reload();return}v2Gameplay.retry().then(()=>sync()).catch(syncError);return}
     status('Đang đồng bộ…');sync().catch(syncError)
   };
   addEventListener('hashchange',()=>{if(canRefresh())schedule()});

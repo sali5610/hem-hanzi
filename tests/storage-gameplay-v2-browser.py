@@ -8,6 +8,9 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]/'public'
 def serve(route):
     p=unquote(urlparse(route.request.url).path).lstrip('/') or 'index.html'
+    if p=='api/progress/v2':
+        route.fulfill(status=401,content_type='application/json',body='{}')
+        return
     file=root/p
     if not file.is_file() or not file.resolve().is_relative_to(root):
         route.fulfill(status=404,body='missing')
@@ -32,6 +35,11 @@ def check(engine):
     page.wait_for_function("typeof appReady!=='undefined' && appReady && v2Gameplay && !v2Gameplay.state().pending || !document.getElementById('app-loading-retry').hidden")
     assert page.evaluate("appReady && !v2Gameplay.state().pending"),errors
     assert not errors,errors
+    second=ctx.new_page()
+    second.goto('http://localhost:9473/#lesson/1')
+    second.wait_for_function("!document.getElementById('app-loading-retry').hidden")
+    assert not second.evaluate('appReady'), 'second gameplay tab acquired writer lock'
+    second.close()
     page.locator('#startlesson').click()
     page.wait_for_function("location.hash.startsWith('#play/') && !v2Gameplay.state().pending && !!playSession")
     before=page.evaluate("""async()=>{

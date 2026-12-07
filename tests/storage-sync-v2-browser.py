@@ -3,7 +3,7 @@ The server's real D1 transaction is tested separately by storage-sync-v2.cjs."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]/'public'
-allowed={'storage-local-v2.mjs','storage-model-v2.mjs','storage-identity-hsk1.mjs','storage-legacy-registry.mjs','storage-legacy-catalog.mjs','storage-sync-v2.mjs','storage-rebase-v2.mjs','storage-reconcile-v2.mjs','storage-recovery-v2.mjs','storage-gameplay-v2.mjs'}
+allowed={'storage-local-v2.mjs','storage-model-v2.mjs','storage-identity-hsk1.mjs','storage-legacy-registry.mjs','storage-legacy-catalog.mjs','storage-sync-v2.mjs','storage-rebase-v2.mjs','storage-reconcile-v2.mjs','storage-recovery-v2.mjs','storage-gameplay-v2.mjs','storage-lifecycle-v2.mjs'}
 def serve(route):
     path=route.request.url.split('/')[-1]
     if path in allowed:
@@ -221,6 +221,29 @@ def check(engine):
      const resetGame=await gp.prepareAccountGameplay(repo,remote,{owner:gameOwner,readSource:sourceGame});
      assert(resetGame.epoch==='reset-gameplay'&&!Object.keys(resetGame.save).length,'reset on boot');
      assert((await ga.syncCloud()).status==='deferred-reset','stale adapter cannot upload old epoch');
+     // Persist reset intent, simulate lost response and resume exact ID on boot.
+     const resetLife=await import('/storage-lifecycle-v2.mjs');
+     const intentOwner='intent-owner',intentGen='g-intent',intentEpoch='e-intent';
+     let intentServer={owner:intentOwner,generation:intentGen,epoch:intentEpoch,revision:1,cursor:0,records:empty},intentAck=null,resetCalls=0;
+     const intentTransport={discover:async()=>({...intentServer}),snapshot:async()=>structuredClone(intentServer),reset:async(o,w)=>{
+      assert(o===intentOwner,'reset scope');resetCalls++;
+      if(!intentAck){intentAck={owner:o,generation:intentGen,epoch:'e-next',revision:w.baseRevision+1,cursor:0,resetId:w.resetId};
+       intentServer={...intentServer,...intentAck};throw new TypeError('lost response');}
+      assert(w.resetId===intentAck.resetId,'same reset request');return intentAck;
+     }};
+     const intentSource=()=>m.captureLegacyLocal(localStorage,intentOwner);
+     let iv=await gp.prepareAccountGameplay(repo,intentTransport,{owner:intentOwner,readSource:intentSource});
+     iv=await repo.commitSave(iv,{[k]:{xp:8}},{mutationId:'pending-reset-local'});
+     const ri=await repo.beginAccountReset(iv,{confirmed:true,remote:intentServer,resetId:'reset-once'});
+     await reject(repo.commitSave(iv,{[k]:{xp:9}}),'reset-pending');
+     await reject(repo.prepareSyncMutation(intentOwner,intentGen,intentEpoch),'reset-pending');
+     try{await resetLife.finishAccountReset(repo,intentTransport,iv,ri);throw Error('expected lost response')}catch(e){assert(e instanceof TypeError,'network failure');}
+     assert((await repo.currentAccount(intentOwner)).pendingReset.resetId==='reset-once','intent retained');
+     const resumed=await gp.prepareAccountGameplay(repo,intentTransport,{owner:intentOwner,readSource:intentSource});
+     assert(resumed.epoch==='e-next'&&!Object.keys(resumed.save).length&&resetCalls===2,'reset resumed once');
+     assert(!(await repo.currentAccount(intentOwner)).pendingReset,'intent removed after snapshot adoption');
+     // Existing claimed guest is not imported again, even with confirmation.
+     assert((await resetLife.claimGuestAtBoot(repo,intentTransport,resumed,{readGuest:()=>{throw Error('claimed guest reread')},confirmClaim:()=>true})).epoch==='e-next','claimed guest fenced');
      repo.close();
     }""")
     ctx.close()

@@ -634,3 +634,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 5g.3 gameplay action checkpoint
 - Add gated synchronous grading/reward/checkpoint action boundary, fail closed on action exception, immediate hint checkpoint across legacy/V2 and actual interrupted animation regression. No scoring change.
+
+## Storage V2 Phase 5g.4 lifecycle
+- Add gated exclusive gameplay writer lock, authenticated boot identity and explicit guest claim, durable confirmed account reset intent and disabled reset HTTP endpoint; keep reset UI gated. Add two-tab and lost-response regression.

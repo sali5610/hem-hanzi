@@ -210,6 +210,21 @@ class ProgressRepository{
  // Only a freshly verified remote snapshot of a different epoch may replace
  // local state. Old queued writes and receipts cannot cross the reset fence.
  // Caller must stop gameplay before this transaction; no automatic live caller.
+ // Freeze a confirmed account reset in the same account record. Normal
+ // gameplay writes cannot overtake it; the exact request survives restart.
+ async beginAccountReset(view,{confirmed=false,remote,resetId=crypto.randomUUID()}={}){
+  if(!confirmed||view.owner==='guest')throw fail('invalid-reset');
+  const {owner,generation,epoch,localRevision}=view;
+  if(!remote||remote.owner!==owner||remote.generation!==generation||remote.epoch!==epoch||!Number.isSafeInteger(remote.revision)||typeof resetId!=='string'||!resetId||resetId.length>64)throw fail('generation-changed');
+  return this.run(['accounts'],'readwrite',async tx=>{
+   const s=tx.objectStore('accounts'),a=await req(s.get(owner));accountCheck(a,generation,epoch);
+   if(a.state!=='imported'||a.localRevision!==localRevision||!a.sync)throw fail('stale-view');
+   if(a.pendingReset)return a.pendingReset;
+   if(a.sync.revision!==remote.revision||a.sync.cursor!==remote.cursor)throw fail('revision-conflict');
+   const pendingReset={generation,epoch,baseRevision:remote.revision,resetId,confirmed:true};
+   await req(s.put({...a,pendingReset}));return pendingReset;
+  });
+ }
  async adoptResetSnapshot(view,snapshot,{safeToRefresh=false}={}){
   if(!safeToRefresh)throw fail('gameplay-active');
   const {owner,generation,epoch,localRevision}=view;
@@ -348,6 +363,7 @@ class ProgressRepository{
   const result=await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),account=await req(accounts.get(owner));accountCheck(account,generation,epoch);
    if(account.state!=='imported')throw fail('import-not-verified');
+   if(account.pendingReset)throw fail('reset-pending');
    if(account.localRevision!==localRevision)throw fail('stale-view');
    if(!puts.length&&!deletes.length)return false;
    const records=tx.objectStore('records'),outbox=tx.objectStore('outbox');
@@ -379,7 +395,7 @@ class ProgressRepository{
  }
  async prepareSyncMutation(owner,generation,epoch){
   return this.run(['accounts','outbox'],'readwrite',async tx=>{
-   const a=await req(tx.objectStore('accounts').get(owner));accountCheck(a,generation,epoch);
+   const a=await req(tx.objectStore('accounts').get(owner));accountCheck(a,generation,epoch);if(a.pendingReset)throw fail('reset-pending');
    if(a.state!=='imported'||!a.sync)throw fail('sync-base-required');
    const out=tx.objectStore('outbox'),entries=await req(out.index('sequence').getAll(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER]),1));
    const entry=entries[0];if(!entry)return null;

@@ -2,12 +2,13 @@
 // All synchronous writes in one turn are combined; no saved badge before IDB commit.
 import { openProgressV2, captureLegacyWithMetadata, progressStorageError } from './storage-local-v2.mjs';
 import { createSyncTransport, syncWithRebase } from './storage-sync-v2.mjs';
+import { acquireGameplayLock, finishAccountReset, claimGuestAtBoot } from './storage-lifecycle-v2.mjs';
 const KEYS=new Set(['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1']);
 const clone=x=>JSON.parse(JSON.stringify(x));
 function fault(code){const e=new Error(code);e.code=code;return e;}
-export function createGameplayStorage(repo,initial,{onState=()=>{},transport=null}={}){
- let view=initial,draft=clone(initial.save),dirty=false,scheduled=false,inflight=null,failure=null,closed=false,network=null,actionDepth=0;
- const emit=()=>onState({pending:dirty||scheduled||!!inflight,error:failure,revision:view.localRevision});
+export function createGameplayStorage(repo,initial,{onState=()=>{},transport=null,releaseLock=()=>{}}={}){
+ let view=initial,draft=clone(initial.save),dirty=false,scheduled=false,inflight=null,failure=null,closed=false,network=null,actionDepth=0,resetting=false;
+ const emit=()=>onState({pending:dirty||scheduled||!!inflight||resetting,error:failure,revision:view.localRevision});
  const queue=()=>{
   if(scheduled||inflight||failure||closed||actionDepth)return;
   scheduled=true;
@@ -42,6 +43,7 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
   getItem(key){if(!KEYS.has(key))throw fault('unsupported-save-key');return Object.prototype.hasOwnProperty.call(draft,key)?JSON.stringify(draft[key]):null;},
   setItem(key,raw){
    if(closed)throw fault('gameplay-storage-closed');
+   if(resetting)throw fault('reset-pending');
    if(!KEYS.has(key))throw fault('unsupported-save-key');
    // Preserve latest in-memory draft even if a prior write failed. UI is
    // blocked by the caller on failure; explicit retry must save all changes.
@@ -54,6 +56,7 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
   runAction(action,checkpoint){
    if(closed)throw fault('gameplay-storage-closed');
    if(failure)throw failure;
+   if(resetting)throw fault('reset-pending');
    if(actionDepth)return action();
    const prior=clone(draft),wasDirty=dirty;
    actionDepth++;
@@ -70,6 +73,7 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
   settled,
   // Upload only durable changes while the game is running. No hot install.
   async syncCloud({safeToRefresh=()=>false}={}){
+   if(resetting)return {status:'reset-pending'};
    if(!transport)return {status:'local-only'};
    if(network)return network;
    const canReload=()=>safeToRefresh()&&!dirty&&!inflight&&!scheduled&&!failure&&!closed;
@@ -91,14 +95,28 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
    network=job;
    try{return await job;}finally{network=null;}
   },
-  async retry(){if(closed)throw fault('gameplay-storage-closed');if(failure?.code==='stale-view'||failure?.code==='generation-changed'||failure?.code==='repository-closed'||failure?.code==='gameplay-action-failed')throw failure;failure=null;emit();return settled();},
+  async resetAccount({confirmed=false,safeToRefresh=false}={}){
+   if(!confirmed||!safeToRefresh||!transport||view.owner==='guest')throw fault('invalid-reset');
+   if(resetting)throw fault('reset-pending');
+   resetting=true;emit();
+   try{
+    if(network)await network;
+    const current=await settled();
+    const remote=await transport.discover(current.owner);
+    const intent=await repo.beginAccountReset(current,{confirmed,remote});
+    await finishAccountReset(repo,transport,current,intent);
+    return {status:'reset'};
+   }catch(e){failure=fault('reset-recovery-required');failure.cause=e;throw e;}
+   finally{resetting=false;emit();}
+  },
+  async retry(){if(closed)throw fault('gameplay-storage-closed');if(failure?.code==='stale-view'||failure?.code==='generation-changed'||failure?.code==='repository-closed'||failure?.code==='gameplay-action-failed'||failure?.code==='reset-recovery-required')throw failure;failure=null;emit();return settled();},
   state(){return {pending:dirty||scheduled||!!inflight,error:failure,revision:view.localRevision};},
   async replaceVerifiedView(next){
    await settled();
    if(next.owner!==view.owner||next.generation!==view.generation||next.epoch!==view.epoch||next.localRevision<view.localRevision)throw fault('generation-changed');
    view=next;draft=clone(next.save);emit();
   },
-  close(){closed=true;repo.close();}
+  close(){if(closed)return;closed=true;repo.close();releaseLock();}
  };
 }
 // Incoming records may be installed only before gameplay scripts run.
@@ -107,7 +125,7 @@ export async function prepareAccountGameplay(repo,transport,{owner,readSource,de
  let identity;
  try{identity=await transport.discover(owner);}
  catch(e){
-  if(!(e instanceof TypeError)||!current||current.state!=='imported')throw e;
+  if(!(e instanceof TypeError)||!current||current.state!=='imported'||current.pendingReset)throw e;
   await repo.syncBase(owner,current.generation,current.epoch);
   return repo.hydrate(owner,current.generation,current.epoch);
  }
@@ -123,6 +141,7 @@ export async function prepareAccountGameplay(repo,transport,{owner,readSource,de
  }
  if(current.state!=='imported'||current.generation!==identity.generation)throw fault('generation-changed');
  let view=await repo.hydrate(owner,current.generation,current.epoch);
+ if(current.pendingReset)return finishAccountReset(repo,transport,view,current.pendingReset);
  if(current.epoch!==identity.epoch){
   const snapshot=await transport.snapshot(owner);
   if(snapshot.owner!==owner||snapshot.generation!==identity.generation||snapshot.epoch!==identity.epoch)throw fault('generation-changed');
@@ -145,18 +164,34 @@ export async function prepareAccountGameplay(repo,transport,{owner,readSource,de
  }
  return view;
 }
-export async function openLocalGameplayV2({storage=localStorage,onState=()=>{},onVersionChange=()=>{},transport=createSyncTransport(),device}={}){
- const owner=storage.getItem('hanzi-active-player')||'guest';
- const repo=await openProgressV2({onVersionChange});
+export async function openLocalGameplayV2({storage=localStorage,onState=()=>{},onVersionChange=()=>{},transport=createSyncTransport(),device,confirmClaim=()=>false,locks=globalThis.navigator?.locks}={}){
+ const releaseLock=await acquireGameplayLock(locks);
+ let repo;
  try{
+  repo=await openProgressV2({onVersionChange});
+  let owner=storage.getItem('hanzi-active-player')||'guest',verified=false;
+  // A guest must not silently become a different authenticated account
+  // without the server's identity response. Explicit unauthorized != offline.
+  try{
+   const remote=await transport.discover();
+   if(typeof remote.owner!=='string'||!remote.owner||remote.owner==='guest')throw fault('snapshot-identity');
+   owner=remote.owner;verified=true;
+  }catch(e){
+   if(e.code==='sync-http-401'){owner='guest';}
+   else if(!(e instanceof TypeError))throw e;
+  }
   const readSource=()=>captureLegacyWithMetadata(storage,owner);
   if(owner!=='guest'){
-   const view=await prepareAccountGameplay(repo,transport,{owner,readSource,device});
-   return createGameplayStorage(repo,view,{onState,transport});
+   let view=await prepareAccountGameplay(repo,transport,{owner,readSource,device});
+   if(verified)view=await claimGuestAtBoot(repo,transport,view,{readGuest:()=>captureLegacyWithMetadata(storage,'guest'),confirmClaim});
+   storage.setItem('hanzi-active-player',owner);
+   return createGameplayStorage(repo,view,{onState,transport,releaseLock});
   }
   const current=await repo.currentAccount(owner);
+  if(current?.state==='claimed')throw fault('guest-already-claimed');
   const view=current?await repo.hydrate(owner,current.generation,current.epoch):await repo.importLegacy({capture:await readSource(),generation:'guest-'+crypto.randomUUID(),readSource});
-  return createGameplayStorage(repo,view,{onState});
- }catch(e){repo.close();throw e;}
+  storage.setItem('hanzi-active-player',owner);
+  return createGameplayStorage(repo,view,{onState,releaseLock});
+ }catch(e){repo?.close();releaseLock();throw e;}
 }
 export {progressStorageError};
