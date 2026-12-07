@@ -544,3 +544,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - CI #107 PASS; full synthetic save 3.04 MB exceeded 1.9 MB storage cap; experimental gzip envelope ~281 KB.
 - Add server-only versioned gzip/base64 codec for oversized saves with unchanged stored row cap, decoded-size bounds, plain JSON HTTP contract, and safe error handling. Keep existing raw JSON rows readable and small saves unchanged; no schema migration. New client rejects accidental internal envelope responses and shows local quota failures.
 - Add actual synthetic Worker/D1 route regression and full fixture round-trip. CI pending; local quota/real-device and compatible rollback validation remain required. SRS activation remains closed.
+
+## Multi-level storage decision
+- Record approved long-term D1 multi-record + IndexedDB architecture for future HSK levels, replacing single-save scaling as the target. Define migration/compatibility, incremental sync, global card identity and QA gates. Documentation only; no runtime change or migration.
