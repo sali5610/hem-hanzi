@@ -697,3 +697,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Phase 8i: optimize bounded strict IDB staging and inline digest verification, instrument first-import cost, test native transaction rollback. No activation.
 
 - Phase 8j: retain first native IDB error on transaction abort; stream exact remote baseline verification for local archive recovery without a second full snapshot. No activation.
+
+- Phase 8k: resumable bounded local archive restore, exact publication verification and scale recovery benchmark; freeze archive before checksum. No activation.

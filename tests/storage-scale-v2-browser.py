@@ -85,6 +85,56 @@ def check(engine):
     }""")
     assert report['records']==restored['records'] and report['cards']==10000
     print('SCALE IDB '+engine.name+' '+json.dumps({**report,**restored}),flush=True)
+    ctx.set_offline(False)
+    recovery=page.evaluate("""async()=>{
+      const {openProgressV2}=window.scaleStorage;
+      const owner='scale-idb',generation='g-scale',epoch='e-scale';
+      const repo=await openProgressV2({name:'scale-test'});
+      const wire=await repo.prepareSyncMutation(owner,generation,epoch);
+      const t=performance.now(),archive=await repo.exportRecovery(owner,generation,epoch);
+      const exportMs=Math.round(performance.now()-t);
+      const {reconstructSyncBase}=await import('/storage-rebase-v2.mjs');
+      const baseline=reconstructSyncBase({records:archive.payload.records,metadata:archive.payload.account.metadata},archive.payload.outbox);
+      const identity={owner,generation,epoch,...archive.payload.account.sync};
+      const transport={discover:async()=>identity,snapshot:async()=>{throw Error('bounded snapshot called')},streamSnapshot:async(o,{onPage})=>{
+       for(let i=0;i<baseline.length;i+=200){
+        const end=Math.min(i+200,baseline.length);
+        await onPage({after:i?String(i).padStart(64,'0'):'',next:String(end).padStart(64,'0'),records:baseline.slice(i,end),complete:end===baseline.length});
+       }
+      }};
+      if(baseline.length<=100000)throw Error('fixture did not exceed bounded snapshot');
+      let target=await openProgressV2({name:'scale-recovery'});
+      const original=target.run.bind(target);let interrupted=false;
+      target.run=async(names,mode,fn)=>{
+       const result=await original(names,mode,fn);
+       if(!interrupted&&mode==='readwrite'&&names.length===2&&names.includes('records')){
+        interrupted=true;throw new TypeError('recovery interrupted after durable batch');
+       }
+       return result;
+      };
+      const start=performance.now();
+      try{await target.restoreRecovery(archive,{owner,transport,confirmed:true});throw Error('expected interruption')}catch(e){if(!(e instanceof TypeError))throw e;}
+      const staged=await target.currentAccount(owner);
+      if(staged.state!=='staging'||staged.recoveryStage.count<=0||staged.recoveryStage.count>=baseline.length)throw Error('recovery checkpoint not durable');
+      try{await target.hydrate(owner,generation,epoch);throw Error('incomplete recovery exposed')}catch(e){if(e.code!=='import-not-verified')throw e;}
+      target.close();target=await openProgressV2({name:'scale-recovery'});
+      const result=await target.restoreRecovery(archive,{owner,transport,confirmed:true});
+      const restoreMs=Math.round(performance.now()-start);
+      if(result.records.length!==baseline.length||result.save['hanzi-match-navigation-v1'].sessions['scale-session-99'].boards['0:0'].matched!==2)throw Error('recovery lost checkpoint');
+      const retry=await target.prepareSyncMutation(owner,generation,epoch);
+      if(JSON.stringify(retry)!==JSON.stringify(wire))throw Error('recovery lost frozen wire');
+      target.close();target=await openProgressV2({name:'scale-recovery'});
+      const v=await target.hydrate(owner,generation,epoch);
+      const source=await repo.hydrate(owner,generation,epoch);
+      if(JSON.stringify(v.save)!==JSON.stringify(source.save))throw Error('restored save differs');
+      const {recordDelta}=await import('/storage-rebase-v2.mjs');
+      const delta=recordDelta(source.records,v.records);
+      if(delta.puts.length||delta.deletes.length)throw Error('restored records differ');
+      target.close();repo.close();
+      return {records:baseline.length,exportMs,restoreMs,checkpoint:staged.recoveryStage.count,exactWire:true};
+    }""")
+    assert recovery['records']==report['records'] and recovery['exactWire']
+    print('SCALE RECOVERY '+engine.name+' '+json.dumps(recovery),flush=True)
     ctx.close();browser.close()
 with sync_playwright() as p:
     for engine in [p.chromium,p.webkit]:check(engine)

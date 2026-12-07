@@ -466,6 +466,7 @@ class ProgressRepository{
  // Never replace an existing account or automatically replay a frozen request.
  async restoreRecovery(archive,{owner,current,transport,confirmed=false}={}){
   if(!confirmed)throw fail('recovery-confirmation-required');
+  const recoveryDigest=archive?.digest;
   const opened=await openRecovery(archive,owner);
   if(opened.kind!=='local')throw fail('recovery-local-required');
   const {account,records,outbox,backup}=opened.payload;
@@ -489,14 +490,52 @@ class ProgressRepository{
    const d=recordDelta(base,current.records);
    if(d.puts.length||d.deletes.length)throw fail('recovery-baseline-conflict');
   }else if(!transport&&current.revision===account.sync.revision)throw fail('recovery-baseline-required');
+  // Publish only after every archive record is staged. A crash/quota error
+  // leaves a non-playable owner scope which can resume with the exact archive.
+  // Do not replace existing or different staged accounts.
+  const matches=a=>a?.state==='staging'&&a.owner===owner&&a.generation===account.generation&&a.epoch===account.epoch&&a.localRevision===0&&a.recoveryStage?.digest===recoveryDigest&&Number.isSafeInteger(a.recoveryStage.count)&&a.recoveryStage.count>=0&&a.recoveryStage.count<=records.length;
+  let stage=await this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),s=tx.objectStore('records'),o=tx.objectStore('outbox'),imports=tx.objectStore('imports');
+   const old=await req(accounts.get(owner));
+   if(old&&!matches(old))throw fail('recovery-existing-account');
+   const count=await req(s.index('account').count([owner,account.generation]));
+   if(count!==(old?.recoveryStage.count??0)||(await req(o.index('sequence').count(IDBKeyRange.bound([owner,account.generation,0],[owner,account.generation,Number.MAX_SAFE_INTEGER]))))||await req(imports.get([owner,account.generation])))throw fail('recovery-existing-account');
+   if(old)return old;
+   const fresh={owner,generation:account.generation,epoch:account.epoch,state:'staging',localRevision:0,metadata:{},recoveryStage:{digest:recoveryDigest,count:0}};
+   await req(accounts.add(fresh));return fresh;
+  });
+  while(stage.recoveryStage.count<records.length){
+   const first=stage.recoveryStage.count;
+   let end=first,bytes=0;
+   while(end<records.length&&end-first<STREAM_WRITE_RECORDS){
+    const size=JSON.stringify(records[end]).length*3;
+    if(end>first&&bytes+size>STREAM_WRITE_BYTES)break;
+    bytes+=size;end++;
+   }
+   stage=await this.run(['accounts','records'],'readwrite',async tx=>{
+    const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));
+    if(!matches(a)||a.recoveryStage.count!==first)throw fail('stale-view');
+    const s=tx.objectStore('records');
+    for(let i=first;i<end;i++)s.add(row(owner,account.generation,records[i]));
+    const next={...a,recoveryStage:{digest:recoveryDigest,count:end}};
+    await req(accounts.put(next));return next;
+   });
+  }
+  // Recheck remote identity after the potentially long staging process.
+  // If it moved, retain the unpublished exact archive for explicit retry.
+  if(transport&&!exact(await transport.discover(owner),current))throw fail('snapshot-changed');
   await this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),s=tx.objectStore('records'),o=tx.objectStore('outbox'),imports=tx.objectStore('imports');
-   if(await req(accounts.get(owner)))throw fail('recovery-existing-account');
-   if((await req(s.index('account').count([owner,account.generation])))||(await req(o.index('sequence').count(IDBKeyRange.bound([owner,account.generation,0],[owner,account.generation,Number.MAX_SAFE_INTEGER]))))||await req(imports.get([owner,account.generation])))throw fail('recovery-existing-account');
-   await req(accounts.add(account));
-   await Promise.all([...records.map(r=>req(s.add(row(owner,account.generation,r)))),...outbox.map(e=>req(o.add(e))),...(backup?[req(imports.add(backup))]:[])]);
+   const a=await req(accounts.get(owner));
+   if(!matches(a)||a.recoveryStage.count!==records.length)throw fail('stale-view');
+   const rows=await req(s.index('account').getAll([owner,account.generation]));
+   const actual=rows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});
+   const d=recordDelta(records,actual);
+   if(d.puts.length||d.deletes.length||actual.length!==records.length)throw fail('recovery-verification');
+   if((await req(o.index('sequence').count(IDBKeyRange.bound([owner,account.generation,0],[owner,account.generation,Number.MAX_SAFE_INTEGER]))))||await req(imports.get([owner,account.generation])))throw fail('recovery-existing-account');
+   await Promise.all([...outbox.map(e=>req(o.add(e))),...(backup?[req(imports.add(backup))]:[]),req(accounts.put(account))]);
   });
-  return this.hydrate(owner,account.generation,account.epoch);
+  return {owner,generation:account.generation,epoch:account.epoch,localRevision:account.localRevision,metadata:account.metadata,records,save:opened.save};
  }
  async importBackup(owner,generation){
   identity(owner,generation);

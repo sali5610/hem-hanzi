@@ -206,6 +206,11 @@ def check(engine):
      await reject(streamedRepo.restoreRecovery(archive,{owner,transport:streamRecovery([...baseRecords,baseRecords[0]]),confirmed:true}),'recovery-baseline-conflict');
      await reject(streamedRepo.restoreRecovery(archive,{owner,transport:streamRecovery(baseRecords,true),confirmed:true}),'snapshot-changed');
      assert(!await streamedRepo.currentAccount(owner),'failed verification published no account');
+     // Freeze verified archive contents across the async checksum.
+     const mutable=structuredClone(archive);
+     const opening=recovery.openRecovery(mutable,owner);
+     mutable.payload.records[0].kind='changed-after-hash-start';
+     assert((await opening).payload.records[0].kind===archive.payload.records[0].kind,'verified archive cannot mutate during hash');
      const streamed=await streamedRepo.restoreRecovery(archive,{owner,transport:streamRecovery(baseRecords),confirmed:true});
      assert(streamed.save[k].xp===6,'streamed recovery exact');
      assert(JSON.stringify(await streamedRepo.prepareSyncMutation(owner,generation,epoch))===JSON.stringify(opened.payload.outbox[0].wire),'streamed recovery frozen wire');

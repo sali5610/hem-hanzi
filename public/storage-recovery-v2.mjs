@@ -14,9 +14,11 @@ export async function sealRecovery(kind,payload){
 export async function openRecovery(envelope,owner){
  if(!obj(envelope)||envelope.format!=='hh-storage-recovery'||envelope.version!==1||!['local','cloud'].includes(envelope.kind)||!obj(envelope.payload))throw fail('invalid-recovery');
  const {format,version,kind,payload,digest}=envelope;
- if(await checksum({format,version,kind,payload})!==digest)throw fail('recovery-checksum');
- // Clone verified bytes; callers cannot mutate returned contents via input.
- const p=JSON.parse(JSON.stringify(payload)),a=kind==='local'?p.account:p;
+ // Freeze payload before asynchronous hashing so the verified contents are
+ // exactly the contents returned even if caller mutates input during await.
+ const p=JSON.parse(JSON.stringify(payload));
+ if(await checksum({format,version,kind,payload:p})!==digest)throw fail('recovery-checksum');
+ const a=kind==='local'?p.account:p;
  if(!obj(a)||a.owner!==owner||typeof a.generation!=='string'||!a.generation||typeof a.epoch!=='string'||!Array.isArray(p.records))throw fail('recovery-identity');
  const metadata=kind==='local'?a.metadata:{};
  const restored=recordsToLegacy({version:2,accountMetadata:metadata,records:p.records});
