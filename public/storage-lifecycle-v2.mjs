@@ -27,6 +27,11 @@ export async function finishAccountReset(repo,transport,view,intent){
   throw fail('reset-conflict-cancelled');
  }
  if(ack.owner!==owner||ack.generation!==generation||ack.resetId!==intent.resetId||ack.epoch===epoch||ack.revision!==intent.baseRevision+1||ack.cursor!==0)throw fail('reset-receipt-invalid');
+ if(typeof transport.streamSnapshot==='function'){
+  const identity=await transport.discover(owner);
+  if(identity.owner!==owner||identity.generation!==generation||identity.epoch!==ack.epoch||identity.revision<ack.revision)throw fail('reset-snapshot-changed');
+  return repo.adoptResetStream(view,identity,transport,{safeToRefresh:true});
+ }
  const snapshot=await transport.snapshot(owner);
  if(snapshot.owner!==owner||snapshot.generation!==generation||snapshot.epoch!==ack.epoch||snapshot.revision<ack.revision)throw fail('reset-snapshot-changed');
  return repo.adoptResetSnapshot(view,snapshot,{safeToRefresh:true});

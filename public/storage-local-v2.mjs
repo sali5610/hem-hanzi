@@ -363,6 +363,90 @@ class ProgressRepository{
   });
   return view;
  }
+ // Verified remote epoch staging. Use an isolated physical record scope,
+ // never expose it to gameplay, and preserve the old epoch until publication.
+ async adoptResetStream(view,identity,transport,{safeToRefresh=false}={}){
+  if(!safeToRefresh)throw fail('gameplay-active');
+  const {owner,generation,epoch,localRevision}=view;
+  if(owner==='guest'||identity.owner!==owner||identity.generation!==generation||typeof identity.epoch!=='string'||!identity.epoch||identity.epoch===epoch||!Number.isSafeInteger(identity.revision)||identity.revision<0||!Number.isSafeInteger(identity.cursor)||identity.cursor<0||typeof transport.streamSnapshot!=='function')throw fail('invalid-reset-snapshot');
+  const scope={owner,generation,epoch:identity.epoch,revision:identity.revision,cursor:identity.cursor};
+  const same=r=>r&&Object.keys(scope).every(k=>r[k]===scope[k]);
+  const oldMatches=a=>a?.owner===owner&&a.generation===generation&&a.epoch===epoch&&a.localRevision===localRevision&&a.sync&&scope.revision>a.sync.revision;
+  const matches=a=>oldMatches(a)&&a.state==='reset-staging'&&exact(a.resetStage?.scope,scope)&&!a.resetStage.discarding;
+  if(!same(await transport.discover(owner)))throw fail('snapshot-changed');
+  const prior=await this.currentAccount(owner);
+  if(prior?.state==='reset-staging'&&!matches(prior)){
+   if(!oldMatches(prior)||!prior.resetStage?.storageGeneration||prior.resetStage.storageGeneration===generation)throw fail('stale-view');
+   let done=false;
+   while(!done)done=await this.run(['accounts','records'],'readwrite',async tx=>{
+    const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));
+    if(!oldMatches(a)||a.state!=='reset-staging'||a.resetStage.storageGeneration!==prior.resetStage.storageGeneration||!exact(a.resetStage.scope,prior.resetStage.scope))throw fail('stale-view');
+    const s=tx.objectStore('records'),keys=await req(s.index('account').getAllKeys([owner,a.resetStage.storageGeneration],1000));
+    for(const k of keys)s.delete(k);
+    // Keep the old epoch fenced even if cleanup finishes before restart.
+    await req(accounts.put({...a,resetStage:{...a.resetStage,discarding:true}}));
+    return !keys.length;
+   });
+  }
+  let stage=await this.run(['accounts','records'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));
+   if(!oldMatches(a))throw fail('stale-view');
+   if(matches(a))return a;
+   if(a.state!=='imported'&&!(a.state==='reset-staging'&&a.resetStage.discarding&&a.resetStage.storageGeneration===prior?.resetStage?.storageGeneration))throw fail('stale-view');
+   const s=tx.objectStore('records');
+   if(a.resetStage&&await req(s.index('account').count([owner,a.resetStage.storageGeneration])))throw fail('stale-view');
+   const storageGeneration='reset-stage-'+crypto.randomUUID();
+   if(await req(s.index('account').count([owner,storageGeneration])))throw fail('generation-exists');
+   const next={...a,state:'reset-staging',resetStage:{scope,storageGeneration,after:'',count:0,complete:false}};
+   await req(accounts.put(next));return next;
+  });
+  if(!stage.resetStage.complete){
+   let buffer=[],bytes=0,last=stage.resetStage.after,complete=false,writeFailed=false;
+   const flush=async()=>{
+    if(!buffer.length&&!complete)return;
+    try{
+     stage=await this.run(['accounts','records'],'readwrite',async tx=>{
+      const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));
+      if(!matches(a)||!exact(a.resetStage,stage.resetStage))throw fail('stale-view');
+      const s=tx.objectStore('records');
+      for(const r of buffer)s.add(row(owner,a.resetStage.storageGeneration,r));
+      const next={...a,resetStage:{...a.resetStage,after:last,count:a.resetStage.count+buffer.length,complete}};
+      await req(accounts.put(next));return next;
+     });buffer=[];bytes=0;
+    }catch(e){writeFailed=true;throw e;}
+   };
+   try{
+    await transport.streamSnapshot(owner,{identity,after:last,onPage:async page=>{
+     if(complete||!Array.isArray(page.records)||page.records.length>200||page.after!==last||typeof page.next!=='string'||typeof page.complete!=='boolean'||(page.records.length&&page.next<=last)||(!page.records.length&&(!page.complete||page.next!==last)))throw fail('snapshot-cursor');
+     const size=page.records.reduce((n,r)=>n+JSON.stringify(r).length*3,0);
+     if(buffer.length&&(buffer.length+page.records.length>STREAM_WRITE_RECORDS||bytes+size>STREAM_WRITE_BYTES))await flush();
+     buffer.push(...page.records);bytes+=size;last=page.next;complete=page.complete;
+     if(complete||buffer.length>=STREAM_WRITE_RECORDS||bytes>=STREAM_WRITE_BYTES)await flush();
+    }});
+    if(!complete)throw fail('snapshot-incomplete');
+   }catch(e){if(!writeFailed&&buffer.length)await flush();throw e;}
+  }
+  if(!same(await transport.discover(owner))||!stage.resetStage.complete)throw fail('snapshot-changed');
+  // Keep the existing physical active scope for pinned V2 compatibility.
+  // Final atomic replacement still materializes/re-writes the new projection.
+  return this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));
+   if(!matches(a)||!exact(a.resetStage,stage.resetStage))throw fail('stale-view');
+   const s=tx.objectStore('records'),out=tx.objectStore('outbox');
+   const rows=await req(s.index('account').getAll([owner,a.resetStage.storageGeneration]));
+   if(rows.length!==a.resetStage.count)throw fail('snapshot-verification-failed');
+   const records=rows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});
+   const {save}=recordsToLegacy({version:2,accountMetadata:{},records});
+   const oldKeys=await req(s.index('account').getAllKeys([owner,generation]));
+   const outKeys=await req(out.index('sequence').getAllKeys(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER])));
+   for(const k of oldKeys)s.delete(k);
+   for(const k of outKeys)out.delete(k);
+   tx.objectStore('imports').delete([owner,generation]);
+   for(const r of rows){s.delete([owner,a.resetStage.storageGeneration,r.pathKey]);s.add(row(owner,generation,r.record));}
+   await req(accounts.put({owner,generation,epoch:scope.epoch,localRevision:localRevision+1,state:'imported',metadata:{},sync:{revision:scope.revision,cursor:scope.cursor}}));
+   return {owner,generation,epoch:scope.epoch,localRevision:localRevision+1,metadata:{},records,save};
+  });
+ }
  async adoptResetSnapshot(view,snapshot,{safeToRefresh=false}={}){
   if(!safeToRefresh)throw fail('gameplay-active');
   const {owner,generation,epoch,localRevision}=view;
@@ -611,6 +695,7 @@ class ProgressRepository{
   if(receipt?.version!==2||receipt.generation!==generation||receipt.epoch!==epoch||receipt.mutationId!==mutationId||receipt.requestDigest!==await digest(wire)||receipt.revision!==baseRevision+1||!Number.isSafeInteger(receipt.cursor))throw fail('invalid-receipt');
   return this.run(['accounts','outbox'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));accountCheck(a,generation,epoch);
+   if(a.state==='reset-staging')throw fail('reset-pending');
    const out=tx.objectStore('outbox'),entry=await req(out.get([owner,generation,mutationId]));
    if(!entry)return false; // delayed duplicate ack cannot remove any later mutation
    if(!exact(entry.wire,wire)||a.sync?.revision!==baseRevision||receipt.cursor!==a.sync.cursor+wire.puts.length+wire.deletes.length)throw fail('invalid-receipt');

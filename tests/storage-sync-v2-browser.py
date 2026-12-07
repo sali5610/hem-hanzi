@@ -320,6 +320,35 @@ def check(engine):
      const resumed=await gp.prepareAccountGameplay(repo,intentTransport,{owner:intentOwner,readSource:intentSource});
      assert(resumed.epoch==='e-next'&&!Object.keys(resumed.save).length&&resetCalls===2,'reset resumed once');
      assert(!(await repo.currentAccount(intentOwner)).pendingReset,'intent removed after snapshot adoption');
+     // Streamed reset with post-reset learning on another device.
+     {
+      const so='stream-reset-owner',sg='stream-reset-g',se='stream-reset-old';
+      const source=()=>m.captureLegacyLocal(localStorage,so);
+      let ident={owner:so,generation:sg,epoch:se,revision:1,cursor:0},rs=empty,interruption=false;
+      const tr={discover:async()=>({...ident}),snapshot:async()=>{throw Error('bounded snapshot used')},streamSnapshot:async(o,{after,onPage})=>{
+       for(let i=Number(after||0);i<rs.length;i++){
+        await onPage({after:i?String(i).padStart(64,'0'):'',next:String(i+1).padStart(64,'0'),records:[rs[i]],complete:i+1===rs.length});
+        if(interruption){interruption=false;throw new TypeError('reset interrupted');}
+       }
+      }};
+      let v=await gp.prepareAccountGameplay(repo,tr,{owner:so,readSource:source});
+      v=await repo.commitSave(v,{[k]:{xp:80}},{mutationId:'old-epoch-unsynced'});
+      ident={...ident,epoch:'stream-reset-new',revision:3,cursor:1};rs=model.legacyToRecords({[k]:{xp:5}},null,{}).records;interruption=true;
+      await reject(gp.prepareAccountGameplay(repo,tr,{owner:so,readSource:source}),'TypeError');
+      const stage=await repo.currentAccount(so);
+      assert(stage.state==='reset-staging'&&stage.resetStage.count===1,'reset stage persisted');
+      await reject(repo.hydrate(so,sg,se),'import-not-verified');
+      await reject(repo.commitSave(v,{[k]:{xp:81}}),'import-not-verified');
+      await reject(gp.prepareAccountGameplay(repo,{...tr,discover:async()=>{throw new TypeError('offline')}},{owner:so,readSource:source}),'TypeError');
+      const count=q=>new Promise((resolve,reject)=>{q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+      const oldRows=await repo.run(['records','outbox'],'readonly',async tx=>[await count(tx.objectStore('records').index('account').count([so,sg])),await count(tx.objectStore('outbox').index('sequence').count(IDBKeyRange.bound([so,sg,0],[so,sg,Number.MAX_SAFE_INTEGER])))]);
+      assert(oldRows[0]===v.records.length&&oldRows[1]===1,'old learning retained until publication');
+      ident={...ident,revision:4,cursor:2};rs=model.legacyToRecords({[k]:{xp:6}},null,{}).records;
+      const refreshed=await gp.prepareAccountGameplay(repo,tr,{owner:so,readSource:source});
+      assert(refreshed.epoch===ident.epoch&&refreshed.save[k].xp===6,'new epoch exact');
+      assert((await repo.readOutbox(so,sg,refreshed.epoch)).entries.length===0,'old outbox cannot cross epoch');
+      assert(await repo.run(['records'],'readonly',tx=>count(tx.objectStore('records').index('account').count([so,stage.resetStage.storageGeneration])))===0,'obsolete stage cleaned');
+     }
      // Existing claimed guest is not imported again, even with confirmation.
      assert((await resetLife.claimGuestAtBoot(repo,intentTransport,resumed,{readGuest:()=>{throw Error('claimed guest reread')},confirmClaim:()=>true})).epoch==='e-next','claimed guest fenced');
      // A claimed guest generation remains exportable but cannot be replayed

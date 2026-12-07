@@ -152,10 +152,17 @@ export async function prepareAccountGameplay(repo,transport,{owner,readSource,de
   if(result.status!=='reconciled')throw fault('legacy-reconciliation-required');
   return result.view;
  }
- if(current.state!=='imported'||current.generation!==identity.generation)throw fault('generation-changed');
+ if(!['imported','reset-staging'].includes(current.state)||current.generation!==identity.generation)throw fault('generation-changed');
+ if(current.state==='reset-staging'){
+  const old={owner,generation:current.generation,epoch:current.epoch,localRevision:current.localRevision};
+  if(current.pendingReset)return finishAccountReset(repo,transport,old,current.pendingReset);
+  if(identity.epoch===old.epoch||typeof transport.streamSnapshot!=='function')throw fault('reset-recovery-required');
+  return repo.adoptResetStream(old,identity,transport,{safeToRefresh:true});
+ }
  let view=await repo.hydrate(owner,current.generation,current.epoch);
  if(current.pendingReset)return finishAccountReset(repo,transport,view,current.pendingReset);
  if(current.epoch!==identity.epoch){
+  if(typeof transport.streamSnapshot==='function')return repo.adoptResetStream(view,identity,transport,{safeToRefresh:true});
   const snapshot=await transport.snapshot(owner);
   if(snapshot.owner!==owner||snapshot.generation!==identity.generation||snapshot.epoch!==identity.epoch)throw fault('generation-changed');
   return repo.adoptResetSnapshot(view,snapshot,{safeToRefresh:true});
