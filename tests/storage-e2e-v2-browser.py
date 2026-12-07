@@ -202,6 +202,67 @@ def check(engine,origin):
       repo.close();
     }""",ack)
     print(engine.name+' Phase 8 authenticated offline checkpoint -> remote reset -> stale writer fence -> verified reopen PASS',flush=True)
+    # Same physical browser profile, distinct authenticated owners.
+    # Header changes simulate provider identity only; actual route/IDB/game
+    # code runs unchanged. A network failure is not a confirmed sign-out.
+    page.goto(origin+'/#lesson/1')
+    page.wait_for_function("appReady && !v2Gameplay.state().pending")
+    page.evaluate("clearTimeout(timer); schedule=()=>{}")
+    page.locator('#startlesson').click()
+    page.wait_for_function("currentView==='play' && !v2Gameplay.state().pending")
+    account_a=page.evaluate("""async()=>{
+      const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+      pick(i);pick(j);settleTransition();
+      if($('#detail').open)$('#continue').onclick();
+      await v2Gameplay.settled();
+      const id=cardId(lastMatch.d),repo=await (await import('/storage-local-v2.mjs')).openProgressV2(),a=await repo.currentAccount(scope);
+      const wire=await repo.prepareSyncMutation(scope,a.generation,a.epoch);
+      repo.close();
+      if(!wire)throw Error('account switch test missing durable outbox');
+      return {id,seen:book[id].seen,session:playSession.id,token:roundToken,wire,owner:scope};
+    }""")
+    other='other-e2e'
+    before_other=ctx.request.get(origin+'/api/progress/v2?discover=1',headers={'x-test-owner':other}).json()
+    ctx.set_extra_http_headers({'x-test-owner':other})
+    fence_test="""async()=>{
+      const r=await v2Gameplay.syncCloud();
+      if(r.status!=='deferred-reset'||v2Gameplay.state().error?.code!=='generation-changed')throw Error('confirmed identity change did not fence board');
+      let ran=false;
+      try{gameStorage.runAction(()=>{ran=true},()=>{});throw Error('old action allowed')}catch(e){if(e.code!=='generation-changed')throw e}
+      if(ran)throw Error('old action executed');
+      try{await v2Gameplay.retry();throw Error('old retry allowed')}catch(e){if(e.code!=='generation-changed')throw e}
+    }"""
+    page.evaluate(fence_test)
+    page.goto(origin+'/#learn')
+    page.reload()
+    page.wait_for_function("appReady && !v2Gameplay.state().pending")
+    assert page.evaluate("scope")==other
+    page.evaluate("""async a=>{
+      if(acquired().length!==0||book[a.id]||navigationData.sessions[a.session])throw Error('previous account state exposed');
+      const repo=await (await import('/storage-local-v2.mjs')).openProgressV2(),old=await repo.currentAccount(a.owner);
+      const q=await repo.readOutbox(a.owner,old.generation,old.epoch);
+      if(!q.entries.some(e=>e.mutationId===a.wire.mutationId))throw Error('old outbox lost on switch');
+      repo.close();
+    }""",account_a)
+    after_other=ctx.request.get(origin+'/api/progress/v2?discover=1',headers={'x-test-owner':other}).json()
+    assert before_other['revision']==after_other['revision']
+    ctx.set_extra_http_headers({'x-test-owner':owner})
+    page.goto(origin+'/#play/'+account_a['session'])
+    page.reload()
+    page.wait_for_function("appReady && !v2Gameplay.state().pending && !!playSession")
+    page.evaluate("""a=>{
+      if(scope!==a.owner||book[a.id]?.seen!==a.seen||playSession.id!==a.session||roundToken!==a.token)throw Error('original account failed to restore');
+    }""",account_a)
+    page.evaluate("clearTimeout(timer); schedule=()=>{}")
+    # Confirmed 401 is deliberately distinct from a TypeError offline path.
+    ctx.set_extra_http_headers({'x-test-owner':'signed-out'})
+    page.evaluate(fence_test)
+    page.goto(origin+'/#learn')
+    page.reload()
+    page.wait_for_function("appReady && !v2Gameplay.state().pending")
+    assert page.evaluate("scope==='guest' && acquired().length===0")
+    assert not errors,errors
+    print(engine.name+' Phase 8 same-browser account switch, original restore and confirmed sign-out fence PASS',flush=True)
     ctx.close();browser.close()
     print(engine.name+' V2 actual browser -> API -> D1 -> second device PASS (lost receipt, owner isolation, reward and checkpoint)',flush=True)
 if __name__=='__main__':

@@ -677,3 +677,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Phase 8 integrated QA
 - Close Phase 7 development scale benchmark on CI #160; fence stale live gameplay after verified reset or account identity mismatch, exercise offline checkpoint and real local D1 reset/restore in browser E2E. No live activation.
+
+- Phase 8b: fence confirmed unauthorized live storage and test same-profile owner switching, outbox retention, restoration and guest isolation with synthetic identities. No activation.

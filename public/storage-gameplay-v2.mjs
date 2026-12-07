@@ -95,7 +95,7 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
     return {status:pending||dirty||inflight||scheduled?'pending':'synced'};
    })();
    network=job;
-   try{return await job;}catch(e){if(e.code==='generation-changed'||e.code==='snapshot-identity')return fence();throw e;}finally{network=null;}
+   try{return await job;}catch(e){if(e.code==='generation-changed'||e.code==='snapshot-identity'||e.code==='sync-http-401')return fence();throw e;}finally{network=null;}
   },
   async resetAccount({confirmed=false,safeToRefresh=false}={}){
    if(!confirmed||!safeToRefresh||(!transport&&view.owner!=='guest'))throw fault('invalid-reset');
