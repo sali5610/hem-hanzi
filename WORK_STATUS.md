@@ -318,3 +318,5 @@ CI #127 build and button-browser PASS; logs explicitly confirm Chromium and WebK
 
 ## Storage V2 Phase 5b conservative rebase
 Base 17c0d2318d402a2add1cdae6c59424184503c899. CI #129 all three jobs PASS (actual D1 and Chromium/WebKit sync). Persist inverse deltas, reconstruct acknowledged base, safe three-way merge disjoint paths after explicit server CAS rejection, atomic new mutation/revision, retain ambiguous session/skill/counter or delete/edit conflicts. Pure and browser regression added; new CI pending. Stable event identity/semantic merge, large atomic batches, reset/guest claim/bootstrap/rollback and runtime wiring remain gates. No production/FSRS changes.
+
+Phase 5b review: descend equal changed object containers before equality shortcut, so equal concurrent aggregate counter increments still require evidence. CI pending.

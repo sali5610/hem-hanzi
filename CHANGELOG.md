@@ -600,3 +600,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 5b rebase
 - Add inverse delta and conservative three-way rebase for independent changes after definitive revision conflict, with new mutation ID and transactional outbox replacement; divergent sessions, skills and counters remain unsynced rather than lose evidence.
+
+- Ensure equal-valued concurrent counters cannot bypass the evidence guard through parent object equality.

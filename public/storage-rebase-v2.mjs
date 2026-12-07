@@ -31,8 +31,8 @@ export function reconstructSyncBase(view,entries){
 }
 // Disjoint changes merge. Unknown divergent values, deletes versus edits,
 // and divergent boards/skill histories are not guessed or last-writer-wins.
-// Legacy counters are additive only when both monotonic increments are distinct
-// and the caller proved the original wire never committed (server CAS rejection).
+// Legacy aggregate counters lack event identities; concurrent increments are
+// unresolved even when both devices report the same value.
 export function mergeSaveV2(base,local,remote){
  const conflicts=[];
  function visit(b,l,r,p){
@@ -42,12 +42,11 @@ export function mergeSaveV2(base,local,remote){
   // same board on two devices; never silently sum or deduplicate them.
   const counter=p[0]==='hanzi-garden-progress-v2'&&p.length===2&&['xp','seen','wrong','cleanRounds'].includes(p[1]);
   if(counter){conflicts.push({path:p,reason:'counter-evidence-required'});return copy(l);}
-  if(eq(l,r))return copy(l);
   const session=p[0]==='hanzi-match-navigation-v1'&&p[1]==='sessions'&&p.length===3;
   const skill=p[0]==='hanzi-garden-v1'&&p[2]==='memorySrs'&&p.length===4;
   // Entire session is atomic: board, override, position and pending grade
   // must stay associated. Entire skill is atomic until canonical event IDs.
-  if(session||skill){conflicts.push({path:p,reason:session?'session-diverged':'skill-evidence-diverged'});return copy(l);}
+  if(session||skill){if(eq(l,r))return copy(l);conflicts.push({path:p,reason:session?'session-diverged':'skill-evidence-diverged'});return copy(l);}
   if(obj(l)&&obj(r)&&(obj(b)||b===undefined)){
    const out={};
    for(const k of new Set([...Object.keys(b||{}),...Object.keys(r),...Object.keys(l)])){
@@ -56,6 +55,7 @@ export function mergeSaveV2(base,local,remote){
    }
    return out;
   }
+  if(eq(l,r))return copy(l);
   conflicts.push({path:p,reason:'divergent-value'});return copy(l);
  }
  const save=visit(base,local,remote,[]);

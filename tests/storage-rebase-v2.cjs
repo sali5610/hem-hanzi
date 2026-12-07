@@ -18,6 +18,7 @@ const assert=require('node:assert/strict');
  assert(mergeSaveV2(b,l,r).conflicts.some(x=>x.reason==='session-diverged'));
  const a=structuredClone(b),c=structuredClone(b);a[p].xp=2;c[p].xp=2;
  assert(mergeSaveV2(b,a,c).conflicts.some(x=>x.reason==='counter-evidence-required'));
+ c[p].xp=4;assert(mergeSaveV2(b,a,c).conflicts.some(x=>x.reason==='counter-evidence-required'));
  const d=structuredClone(b),e=structuredClone(b);d[k].a.memorySrs={face:{events:[[1,'x',3,0]]}};e[k].a.memorySrs={face:{events:[[1,'x',1,0]]}};
  assert(mergeSaveV2(b,d,e).conflicts.some(x=>x.reason==='skill-evidence-diverged'));
  const f=structuredClone(b),g=structuredClone(b);delete f[k].a;g[k].a.tier=9;assert(mergeSaveV2(b,f,g).conflicts.length);
