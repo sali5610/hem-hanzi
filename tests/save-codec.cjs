@@ -8,9 +8,12 @@ const {randomBytes}=require('node:crypto');
 const codecFile='app/api/progress/save-codec.ts';
 const routeFile='app/api/progress/route.ts';
 const compile=s=>ts.transpileModule(s,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-const codec=compile(fs.readFileSync(codecFile,'utf8'));
+// The concatenated Worker fixture exposes only the default fetch handler.
+// Named exports of application modules are not Worker entrypoints.
+const inline=s=>compile(s).replace(/^export \{\};\s*$/gm,'').replace(/^export (?=(?:async )?(?:const|class|function)\b)/gm,'');
+const codec=inline(fs.readFileSync(codecFile,'utf8'));
 const routeSource=fs.readFileSync(routeFile,'utf8');
-const route=compile(routeSource.replace(/^import[^\n]*\n/gm,''));
+const route=inline(routeSource.replace(/^import[^\n]*\n/gm,''));
 const script=codec+'\n'+route+'\n'+
 'let env; async function getChatGPTUser(){return {userId:"synthetic-player"}};'+
 'export default {async fetch(req,bindings){env=bindings;return ({GET,POST,DELETE})[req.method](req)}};';

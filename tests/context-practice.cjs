@@ -522,7 +522,8 @@ console.log('Phonetic practice: '+sg.length+' catalog groups, exact/near/tone no
 app.run('var soundFixtureGroup=buildSoundGroups(hskCards).find(g=>g.soundMode==="tone"&&g.words.some(w=>w.p==="shí")&&g.words.some(w=>w.p==="shì"));var originalAcquired=acquired;');
 app.run('for(const w of soundFixtureGroup.words)for(const c of w.cards)book[cardId(c)]={...c,seen:1};');
 app.run('var Audio=function(){};var savedRecordingPlayer=playCardRecordings;var soundPlaybackDone;playCardRecordings=(keys,button,done)=>{soundPlaybackDone=done;};var soundStatusNode={textContent:""};document.querySelector("#usagepage").querySelector=s=>s===".usage-feedback"?feedbackNode:s==="[data-usage-audio-status]"?soundStatusNode:{focus(){}};');
-app.run('renderUsagePage("#review/usage/"+soundFixtureGroup.id)');
+// Direct renderer calls bypass navigation's show/hide handling.
+app.run('document.querySelector("#usagepage").hidden=false;renderUsagePage("#review/usage/"+soundFixtureGroup.id)');
 clickUsage({},'data-usage-start');
 assert(menu().includes('Nghe và chọn âm đúng'));
 assert(menu().includes('data-usage-listen'));

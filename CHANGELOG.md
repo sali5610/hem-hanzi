@@ -547,3 +547,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Multi-level storage decision
 - Record approved long-term D1 multi-record + IndexedDB architecture for future HSK levels, replacing single-save scaling as the target. Define migration/compatibility, incremental sync, global card identity and QA gates. Documentation only; no runtime change or migration.
+
+## Storage V2 Phase 0
+- Inventory legacy storage, identity, gameplay and sync dependencies. Correct direct-render audio fixture visibility and Worker test entrypoint exports; production runtime unchanged. CI pending.
