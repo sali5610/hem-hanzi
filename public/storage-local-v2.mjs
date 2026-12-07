@@ -123,6 +123,10 @@ class ProgressRepository{
   try{const result=await fn(tx);await done;return result;}
   catch(error){try{tx.abort();}catch{}await done.catch(()=>{});throw error;}
  }
+ async currentAccount(owner){
+  if(typeof owner!=='string'||!owner)throw fail('invalid-account');
+  return this.run(['accounts'],'readonly',tx=>req(tx.objectStore('accounts').get(owner)));
+ }
  async importLegacy({capture,generation,registry=legacyIdentityRegistry(),readSource}){
   const {owner,epoch,save,sync}=capture;
   identity(owner,generation);

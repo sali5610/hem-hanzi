@@ -41,6 +41,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium webkit
       - run: python tests/storage-local-v2-browser.py
       - run: python tests/storage-sync-v2-browser.py
+      - run: python tests/storage-gameplay-v2-browser.py
       - run: python tests/button-browser.py
 
   extended-regression:

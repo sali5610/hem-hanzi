@@ -617,3 +617,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 5f recovery
 - Fix duplicate large-upload browser fixture declaration. Add checksummed cloud/local logical recovery archives, non-overwriting local restore with stale epoch guard and preserved outbox, V2 rollback capability gate and recovery runbook.
+
+## Storage V2 Phase 5g.1 local gameplay adapter
+- Wire shared gameplay persistence to compile-time-disabled, guest-only IndexedDB adapter with hydration, grouped same-turn commits, durable outbox, honest pending/failure state and retry. Add actual app boot/lesson/reopen regression. Existing legacy default unchanged.
