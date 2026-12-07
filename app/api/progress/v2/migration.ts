@@ -29,6 +29,34 @@ function sameSource(m:Migration,s:Snapshot){
 }
 const sourceExists="EXISTS(SELECT 1 FROM player_saves p WHERE p.owner=? AND p.revision=? AND p.payload=? AND p.mutation=?)";
 function sourceArgs(owner:string,s:Snapshot){return [owner,s.row.revision,s.row.payload,s.row.mutation] as const;}
+// Read-only admission estimate for an explicit operator, not a billing
+// guarantee or a production migration entrypoint. Account-wide headroom
+// must come from current provider metrics, with normal gameplay reserved.
+export async function inspectMigrationBudget(db:D1Database,owner:string,budget?:{remainingWrites:number,remainingReads:number,remainingStorageBytes:number,queryLimit:number,reservedWrites:number,reservedReads:number,reservedStorageBytes:number}){
+ const s=await sourceSnapshot(db,owner);
+ let logicalBytes=0,chunks=0,maxRecordQueries=0,estimatedWrites=0;
+ for(const record of s.bundle.records){
+  const p=await packRecord(record);
+  logicalBytes+=p.bytes;chunks+=p.parts.length;
+  // Table, PK/unique and secondary indexes; deliberately budget generously.
+  // Includes per-record migration cursor amortized at worst one per record.
+  estimatedWrites+=12+4*p.parts.length;
+  maxRecordQueries=Math.max(maxRecordQueries,8+p.parts.length+(p.parts.length?1:0));
+ }
+ const records=s.bundle.records.length;
+ const estimate={records,chunks,logicalBytes,minimumWrites:records+chunks+3,estimatedWrites:estimatedWrites+20,estimatedReads:records*16+chunks*4+50,estimatedStorageBytes:logicalBytes*4+chunks*4096+65536,maxRecordQueries};
+ const fields=['remainingWrites','remainingReads','remainingStorageBytes','queryLimit','reservedWrites','reservedReads','reservedStorageBytes'] as const;
+ const valid=budget&&fields.every(k=>Number.isSafeInteger(budget[k])&&budget[k]>=0);
+ const blockers:string[]=[];
+ if(!valid)blockers.push('provider-headroom-unverified');
+ else if(budget){
+  if(budget.remainingWrites-budget.reservedWrites<estimate.estimatedWrites)blockers.push('write-budget');
+  if(budget.remainingReads-budget.reservedReads<estimate.estimatedReads)blockers.push('read-budget');
+  if(budget.remainingStorageBytes-budget.reservedStorageBytes<estimate.estimatedStorageBytes)blockers.push('storage-budget');
+  if(budget.queryLimit<estimate.maxRecordQueries)blockers.push('query-budget');
+ }
+ return {status:blockers.length?'blocked':'estimate-fits',sourceRevision:s.row.revision,sourceDigest:s.digest,estimate,blockers,providerVerified:false};
+}
 export async function beginMigration(db:D1Database,owner:string,generation:string){
  if(!owner||!generation||generation.length>128)throw Error('Invalid migration identity');
  const s=await sourceSnapshot(db,owner),prior=await migrationStatus(db,owner,generation);

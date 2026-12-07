@@ -711,3 +711,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Closure batch: stream legacy reconciliation baseline with exact receipt proof; normalize live transport offline, use server-authoritative PWA navigation by default and reject protected standalone worker registration.
 
 - Closure batch: full-scale streamed reconciliation/reset regression and bounded internal due-cache maintenance cursor, with explicit provider budget gate.
+
+- Closure candidate: read-only D1 migration budget preflight and exact build checksum evidence; start consolidated seven-job QA, retain external activation gates.

@@ -13,6 +13,7 @@ const script=[
  try{
  const {owner,generation,data}=await req.json();
  if(p==='/encode')return Response.json(await encodeSavePayload(data));
+ if(p==='/budget')return Response.json(await inspectMigrationBudget(env.DB,owner,data));
  if(p==='/begin')return Response.json(await beginMigration(env.DB,owner,generation));
  if(p==='/step')return Response.json(await advanceMigration(env.DB,owner,generation,3));
  if(p==='/activate'){await activateVerifiedMigration(env.DB,owner,generation);return Response.json(true);}
@@ -42,11 +43,17 @@ const script=[
  const save={'hanzi-garden-v1':{'水':{h:'水',tier:3,nextReviewAt:111,memorySrs:{face:{base:null,events:[[1,'a',3,'self-rating'],[1,'a',3,'self-rating']]}}},'水-12':{h:'水',tier:1,nextReviewAt:222},'part-儿':{h:'儿',tier:2}},'hanzi-match-navigation-v1':{sessions:{s:{pendingGrade:'水',boards:{'0:0':{tiles:['水'],future:{x:1}}}}}},future:{empty:[],unicode:'中文😀'}};
  const insert=(owner,payload)=>db.prepare('INSERT INTO player_saves VALUES(?,?,?,?)').bind(owner,7,payload,JSON.stringify(receipts)).run();
  await insert('raw',JSON.stringify(save));
+ const unknown=await ok('budget','raw','g-raw');assert.equal(unknown.status,'blocked');assert.deepEqual(unknown.blockers,['provider-headroom-unverified']);
+ const ample={remainingWrites:100000,remainingReads:5000000,remainingStorageBytes:500000000,queryLimit:50,reservedWrites:20000,reservedReads:100000,reservedStorageBytes:50000000};
+ const fits=await ok('budget','raw','g-raw',ample);assert.equal(fits.status,'estimate-fits');assert.equal(fits.providerVerified,false);assert(fits.estimate.minimumWrites>=fits.estimate.records);
+ const limited=await ok('budget','raw','g-raw',{...ample,remainingWrites:0,remainingReads:0,remainingStorageBytes:0,queryLimit:0});assert.equal(limited.status,'blocked');assert.deepEqual(limited.blockers,['write-budget','read-budget','storage-budget','query-budget']);
+ assert.equal((await db.prepare("SELECT count(*) n FROM hh_v2_accounts WHERE owner='raw'").first()).n,0,'admission inspection must not write');
  const gzipSave={...save,future:{large:'中文😀'.repeat(220000),empty:[]}};
  const gzip=await ok('encode','unused','unused',gzipSave);assert.equal(JSON.parse(gzip)[0],'hanzi-gzip-json-v1');await insert('gzip',gzip);
  for(const [owner,data] of [['raw',save],['gzip',gzipSave]]){
   const generation='g-'+owner,before=await row(owner);
-  let m=await ok('begin',owner,generation);assert.equal(m.next_index,0);
+  const admission=await ok('budget',owner,generation,ample);
+  let m=await ok('begin',owner,generation);assert.equal(m.next_index,0);assert.equal(admission.sourceDigest,m.source_digest);assert.equal(admission.estimate.records,m.expected_records);
   assert.equal((await call('activate',owner,generation)).status,409);
   await ok('interrupted-write',owner,generation);assert.equal((await ok('begin',owner,generation)).next_index,0);
   for(let n=0;m.status!=='verified'&&n<100;n++)m=await ok('step',owner,generation);
