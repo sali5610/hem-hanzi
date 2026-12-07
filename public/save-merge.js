@@ -14,12 +14,66 @@ function mergeSrsHistory(local,remote){
  return {base,events:[...events.values()].sort(cmp)};
 }
 const sameSave = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+function mergeAdaptiveSession(base,local,remote){
+ const newer=(local.updated||0)>(remote.updated||0)?local:(local.updated||0)<(remote.updated||0)?remote:
+  JSON.stringify(local)>=JSON.stringify(remote)?local:remote;
+ // Never mix board indices across different immutable plans.
+ if(local.id!==remote.id||!sameSave(local.activities,remote.activities))return newer;
+ const out={...newer,context:{...newer.context},boards:{},reviewBoardOverrides:{},skillAnswers:{},skillFailures:{}};
+ const sessions=[local,remote];
+ for(const session of sessions){
+  for(const [key,value] of Object.entries(session.skillAnswers||{})){
+   if(value==='forgotten'||!out.skillAnswers[key])out.skillAnswers[key]=value;
+  }
+  for(const [key,value] of Object.entries(session.skillFailures||{}))if(value)out.skillFailures[key]=true;
+ }
+ for(const key of Object.keys(out.skillFailures))if(out.skillAnswers[key])out.skillAnswers[key]='forgotten';
+ const allKeys=new Set([...Object.keys(local.boards||{}),...Object.keys(remote.boards||{}),...Object.keys(local.reviewBoardOverrides||{}),...Object.keys(remote.reviewBoardOverrides||{})]);
+ for(const key of [...allKeys].sort()){
+  const a=local.boards?.[key],b=remote.boards?.[key],ao=local.reviewBoardOverrides?.[key],bo=remote.reviewBoardOverrides?.[key];
+  let source=newer;
+  // Select the checkpoint AND its override together.
+  if(a?.complete&&!a.reviewSkipped&&!(b?.complete&&!b.reviewSkipped))source=local;
+  else if(b?.complete&&!b.reviewSkipped&&!(a?.complete&&!a.reviewSkipped))source=remote;
+  else if(a?.complete&&!b?.complete)source=local;
+  else if(b?.complete&&!a?.complete)source=remote;
+  else if(sameSave(ao,bo)){
+   const old=base?.boards?.[key];
+   if(sameSave(a,old)&&!sameSave(b,old))source=remote;
+   else if(sameSave(b,old)&&!sameSave(a,old))source=local;
+  }
+  const chosen=source.boards?.[key],override=source.reviewBoardOverrides?.[key];
+  if(chosen)out.boards[key]=chosen;
+  if(override)out.reviewBoardOverrides[key]=override;
+ }
+ // Union unresolved target sets; actual skill deadlines are reconciled
+ // on resume, rather than losing a target due to another device's view.
+ const targets=new Map();
+ for(const session of sessions)for(const target of session.context.skillTargets||[]){
+  if(!targets.has(target.id))targets.set(target.id,new Set());
+  for(const skill of target.skills)targets.get(target.id).add(skill);
+ }
+ out.context.skillTargets=[...targets].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([id,skills])=>({id,skills:[...skills].sort()}));
+ out.context.reviewIds=out.context.skillTargets.map(t=>t.id);
+ out.completed=out.activities.filter((activity,i)=>activity.plan?.every((_,p)=>out.boards[i+':'+p]?.complete)).map(a=>a.key);
+ out.finished=out.completed.length===out.activities.length;
+ out.reviewClosed=out.finished&&!!(local.reviewClosed||remote.reviewClosed);
+ const pos=out.index+':'+out.page;
+ if(out.boards[pos]!==newer.boards?.[pos]||out.boards[pos]?.complete)delete out.pendingGrade;
+ // Keep ordering stable across reversed local/remote inputs.
+ out.skillAnswers=Object.fromEntries(Object.entries(out.skillAnswers).sort(([a],[b])=>a<b?-1:a>b?1:0));
+ out.skillFailures=Object.fromEntries(Object.entries(out.skillFailures).sort(([a],[b])=>a<b?-1:a>b?1:0));
+ return out;
+}
 function mergeSave(base, local, remote, path=[]) {
   if (local === undefined || sameSave(local,base)) return remote;
   if (remote === undefined || sameSave(remote,base) || sameSave(local,remote)) return local;
   if(path[0]==='hanzi-garden-v1'&&path[2]==='memorySrs'&&path.length===4)return mergeSrsHistory(local,remote);
   if(path[0]==='hanzi-garden-v1'&&path.at(-1)==='memoryLegacyDue'&&Number.isFinite(local)&&Number.isFinite(remote))return Math.min(local,remote);
-  if (path[1]==='sessions' && path.length===3) return (local.updated||0) >= (remote.updated||0) ? local : remote;
+  if (path[1]==='sessions' && path.length===3){
+    if(local.context?.adaptiveSrs&&remote.context?.adaptiveSrs)return mergeAdaptiveSession(base,local,remote);
+    return (local.updated||0) >= (remote.updated||0) ? local : remote;
+  }
   if (Array.isArray(local)) {
     if (path[1]==='coverage' || path.at(-1)==='upgradeTimes') return [...new Set([...remote,...local])];
     return local;

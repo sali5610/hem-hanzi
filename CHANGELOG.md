@@ -529,3 +529,7 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 ## Adaptive schedule and rank projection
 - Fix CI #104 adaptive restore: explicit skill pages no longer run through legacy session migrations.
 - Add gated FSRS date/reward branch, due/mistake selection, short-interval labels and collectible rank rules independent of fixed days. Preserve legacy appointments and incomplete calibration ranks. Attribute compound failures/hints to the actual prompt. Test activation path without enabling it for users; CI pending.
+
+## Memory status and adaptive sync
+- Add read-only per-skill memory estimates, stability and next appointment to collected card detail, without adding clutter to play popups or fabricating unknown recall.
+- Merge independent adaptive review answers and completed checkpoints across devices when plans match; keep overrides paired with snapshots, reconcile on resume. Preserve legacy sync path. CI #105 passed; new UI/merge tests and synthetic catalog size audit pending. Activation remains gated.

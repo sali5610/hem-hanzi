@@ -350,3 +350,61 @@ assert.equal(run('srsRankAfterObservation(2,projection,3)'),3);
  assert.match(g("reviewLabel(book['你好'])"),/^Ôn lại sau /);
 }
 console.log('Adaptive dates and ranks: activation test path, legacy preservation, independent deadlines, target-attributed hints, cached-date isolation and rank policy.');
+
+
+// UI uses actual model output, never invents a percent for an unmeasured
+// skill, and never scores a review or clutters the matched-card popup.
+{
+ const app=makeApp(new Map(),'#learn',null,{adaptive:true}),g=app.run;
+ g("{const card=cardFor('你好'),now=Date.now();book['你好']={...card,seen:4,tier:3,memoryVersion:1,upgradeTimes:[],nextReviewAt:now+SRS_DAY};srsRecordItem(book['你好'],'face',[now-SRS_DAY,'measured-face',3,'self-rating'],now+SRS_DAY);}");
+ const before=g("JSON.stringify(book)");
+ const html=g("srsMemoryPanel(cardFor('你好'))");
+ assert.match(html,/Trạng thái trí nhớ/);
+ assert.match(html,/Nhận diện mặt chữ/);
+ assert.match(html,/Ghi nhớ nghĩa/);
+ assert.match(html,/Ghép từ/);
+ assert.doesNotMatch(html,/Ráp cấu tạo chữ/);
+ assert.equal((html.match(/<progress /g)||[]).length,1);
+ assert.equal((html.match(/Chưa đủ dữ liệu/g)||[]).length,2);
+ assert.match(html,/Mục tiêu 90%/);
+ assert.equal(g("srsMemoryPanel(cardFor('好'))"),'');
+ assert.equal(g("JSON.stringify(book)"),before);
+ g("go('#collection');showDetail(cardFor('你好'))");
+ assert.match(g("$('#detailbody').innerHTML"),/class="study-memory"/);
+ g("currentView='play'");
+ assert.doesNotMatch(g("studyHeader(cardFor('你好'),null)"),/class="study-memory"/);
+}
+// Two devices on the same plan preserve independent completed pages and
+// first-attempt failures; a board snapshot must retain its own override.
+{
+ const navKey='hanzi-match-navigation-v1',sessionId='adaptive-test';
+ const skillKey=JSON.stringify(['好','assembly']);
+ const base={id:sessionId,context:{adaptiveSrs:1,skillTargets:[{id:'好',skills:['face','assembly']}],reviewIds:['好']},activities:[{key:'characters',plan:[{skill:'face',indices:[0]}],pool:[{h:'好'}]},{key:'assembly',plan:[{skill:'assembly',indices:[0]}],pool:[{h:'好'}]}],boards:{},skillAnswers:{},skillFailures:{},completed:[],index:0,page:0,updated:1};
+ const a={...base,updated:2,boards:{'0:0':{complete:true,matched:1}},reviewBoardOverrides:{'0:0':['好']},skillAnswers:{[skillKey]:'remembered'},completed:['characters']};
+ const b={...base,updated:3,index:1,boards:{'1:0':{complete:true,matched:1}},skillAnswers:{[skillKey]:'forgotten'},skillFailures:{[skillKey]:true},completed:['assembly'],pendingGrade:'好'};
+ const wrap=s=>({[navKey]:{sessions:{[sessionId]:s}}});
+ c.adaptiveBase=wrap(base);c.adaptiveA=wrap(a);c.adaptiveB=wrap(b);
+ const result=run('mergeSave(adaptiveBase,adaptiveA,adaptiveB)')[navKey].sessions[sessionId];
+ const reverse=run('mergeSave(adaptiveBase,adaptiveB,adaptiveA)')[navKey].sessions[sessionId];
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),JSON.parse(JSON.stringify(reverse)));
+ assert.equal(result.boards['0:0'].complete,true);
+ assert.equal(result.boards['1:0'].complete,true);
+ assert.deepEqual(Array.from(result.reviewBoardOverrides['0:0']),['好']);
+ assert.equal(result.skillAnswers[skillKey],'forgotten');
+ assert.equal(result.finished,true);
+ assert.equal(result.pendingGrade,undefined);
+}
+// Size audit: actual current vocabulary/radical card records plus a mature
+// synthetic history for each applicable skill. This is NOT live user data.
+// Report byte cost separately from saved sessions; no unsupported claim
+// that an arbitrarily large navigation history fits the existing D1 limit.
+{
+ const app=makeApp(),g=app.run;
+ const report=JSON.parse(g("JSON.stringify((()=>{const cards=uniqueCards([...hskCards.filter(x=>!x.legacyAlias),...lessonRadicalCards.values()]);const now=Date.now(),legacy={},adaptive={};for(const card of cards){const id=cardId(card);legacy[id]={...card,seen:8,tier:2,memoryVersion:1,upgradeTimes:[],nextReviewAt:now+7*SRS_DAY};const item=adaptive[id]={...legacy[id]};for(const skill of srsCardSkills(card)){let time=now-400*SRS_DAY;for(let i=0;i<12;i++){srsRecordItem(item,skill,[time,'audit-'+i,i%5===0?1:3,'simulation'],item.nextReviewAt);time=srsFold(item.memorySrs[skill])[0];}}}return {cards:cards.length,legacy,adaptive};})())"));
+ const bytes=x=>Buffer.byteLength(JSON.stringify(x),'utf8');
+ const legacyBytes=bytes(report.legacy),adaptiveBytes=bytes(report.adaptive);
+ assert(adaptiveBytes>legacyBytes);
+ assert(Object.values(report.adaptive).every(item=>Object.values(item.memorySrs||{}).every(h=>h.events.length<=8)));
+ console.log('SRS payload audit (synthetic full catalog, excluding navigation/session history)',JSON.stringify({cards:report.cards,legacyBytes,adaptiveBytes,addedBytes:adaptiveBytes-legacyBytes,remainingBeforeLimit:1900000-adaptiveBytes}));
+}
+console.log('Adaptive memory UI and concurrent session merge regression; full-catalog payload audit.');

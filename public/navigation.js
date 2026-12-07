@@ -1690,7 +1690,8 @@ function renderRoute(){
   const saved=getSession(id);
   if(saved?.context.dueBatch){
    reconcileDueTurn(saved);
-   if(saved.reviewClosed){playSession=null;go('#review/due',true);return}
+   if(saved.reviewClosed||saved.context.adaptiveSrs&&saved.finished){playSession=null;go('#review/due',true);return}
+   if(saved.context.adaptiveSrs&&saved.boards[boardKey(saved)]?.complete){const next=nextUnfinishedDuePosition(saved);if(next){saved.index=next.index;saved.page=next.page;delete saved.pendingGrade;navPersist();}}
    if(!saved.context.adaptiveSrs&&!saved.reviewBoardOverrides){
     const first=saved.activities.findIndex(a=>!saved.completed.includes(a.key));
     if(first>=0&&saved.index>first){saved.index=first;saved.page=0}

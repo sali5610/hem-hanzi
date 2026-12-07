@@ -213,6 +213,29 @@ function gradeDueRecall(id,remembered,sessionId){
  item.nextReviewAt=now+(remembered?(previous===3?30*86400000:reviewIntervals[item.tier]):86400000);
  persist();
 }
+function srsWaitLabel(due,now){
+ const wait=due-now;
+ if(wait<=0)return 'Đến hẹn ôn';
+ if(wait<3600000)return 'Sau '+Math.max(1,Math.ceil(wait/60000))+' phút';
+ if(wait<SRS_DAY)return 'Sau '+Math.ceil(wait/3600000)+' giờ';
+ return 'Sau '+Math.ceil(wait/SRS_DAY)+' ngày';
+}
+// Only collected cards have a memory panel; keep game popups compact.
+function srsMemoryPanel(card,now=Date.now()){
+ const item=book[cardId(card)];
+ if(!item||!(item.seen>0||item.cleanRounds>0))return '';
+ const status=srsCardStatus(item,card,now);
+ const rows=status.rows.map(row=>{
+  const measured=row.retrievability!==null&&Number.isFinite(row.retrievability);
+  const value=measured?Math.max(0,Math.min(100,Math.round(row.retrievability*100))):null;
+  const label=SRS_LABELS[row.skill];
+  return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+label+'</b><span>'+(measured?value+'%':'Chưa đủ dữ liệu')+'</span></div>'+
+   (measured?'<progress max="100" value="'+value+'" aria-label="'+label+': khả năng nhớ ước tính '+value+'%"></progress>':'')+
+   '<small>'+srsWaitLabel(row.due,now)+(measured?' · Độ bền '+(row.stability<1?Math.max(1,Math.round(row.stability*24))+' giờ':Math.round(row.stability*10)/10+' ngày'):' · Giữ lịch hẹn cũ')+'</small></div>';
+ }).join('');
+ return '<section class="study-memory" aria-label="Trạng thái trí nhớ"><h3>Trạng thái trí nhớ</h3><p>Khả năng nhớ ước tính · Mục tiêu '+Math.round(SRS_TARGET*100)+'%</p>'+rows+
+  '<p class="memory-note">Lịch ôn theo từng kỹ năng, độc lập với cấp thẻ.'+(status.complete?'':' Kỹ năng chưa được đánh giá vẫn giữ lịch hẹn cũ.')+'</p></section>';
+}
 function reviewLabel(d){
  if(SRS_ACTIVE){
   const now=Date.now(),status=srsCardStatus(d,d,now),wait=status.due-now;
@@ -279,4 +302,4 @@ function dailyRewards(){
 function tierOrnaments(d){const t=d.tier||0;return `<span class="tier-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="tier-medallion" aria-hidden="true">${['I','II','III','IV'][t]}</span>`}
 function tierCaption(d){return `<small>${reviewLabel(d)}</small>`}
 const tierStudyHeader=studyHeader;
-studyHeader=function(d,pair){const cards=(pair||[d]).map(x=>book[cardId(x)]).filter(x=>x&&(x.seen>0||x.cleanRounds>0));return tierStudyHeader(d,pair)+(cards.length?`<div class="study-collectible">${cards.map(x=>`<div class="study-tier tier-${x.tier||0}"><span class="study-tier-seal" aria-hidden="true">${['I','II','III','IV'][x.tier||0]}</span><span><b>${pair?x.h+' · ':''}Cấp ${(x.tier||0)+1}</b><small>${reviewLabel(x)}</small></span></div>`).join('')}</div>`:'')};
+studyHeader=function(d,pair){const cards=(pair||[d]).map(x=>book[cardId(x)]).filter(x=>x&&(x.seen>0||x.cleanRounds>0));return tierStudyHeader(d,pair)+(cards.length?`<div class="study-collectible">${cards.map(x=>`<div class="study-tier tier-${x.tier||0}"><span class="study-tier-seal" aria-hidden="true">${['I','II','III','IV'][x.tier||0]}</span><span><b>${pair?x.h+' · ':''}Cấp ${(x.tier||0)+1}</b><small>${reviewLabel(x)}</small></span></div>`).join('')}</div>`:'')+(SRS_ACTIVE&&typeof currentView!=='undefined'&&currentView!=='play'&&!pair?srsMemoryPanel(d):'')};

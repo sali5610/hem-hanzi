@@ -56,3 +56,7 @@ Lưu vị trí cuộn theo route đầy đủ, trạng thái mở các disclosur
 Tiến trình bảng hiệu Dạo hẻm: giữ một chấm cho mỗi hoạt động hiện có (bộ thủ, ráp chữ, nhớ chữ, ghép từ), không đếm tuần tự số game đã xong. Chấm tô một phần theo tiến độ nhóm/bàn tương ứng; tô kín khi đủ các nhóm. Dùng cùng phép kiểm tra checkpoint với hàng nhóm trong bài; header và mô tả trợ năng nêu số nhóm đã học khi có phiên grouped. Nếu không có checkpoint, dùng coverage lịch sử. Giữ dấu tick hoàn thành lịch sử, bố cục bảng hiệu và SRS.
 
 Thẻ vừa ghép là bản tóm tắt chung cho mọi game (tranh, chữ, pinyin, nghĩa, hành động hiện có); không lặp Vì sao ghép/Mẹo nhớ hoặc giải thích chi tiết trong popup. Giữ nội dung đầy đủ ở thẻ chi tiết. Mở thẻ sau ghép đúng theo luồng hiện có, không làm mất thẻ khi chạm popup trong animation hoặc khôi phục bàn.
+
+
+## SRS trạng thái trí nhớ (chỉ khi kích hoạt FSRS)
+Chi tiết thẻ đã thu thập có mục Trạng thái trí nhớ với hàng tên kỹ năng, xác suất nhớ ước tính, thanh tiến độ, độ bền và thời điểm ôn. Kỹ năng chưa đo hiện Chưa đủ dữ liệu và lịch hẹn cũ, không vẽ tỷ lệ giả. Dùng nền giấy và màu xanh hiện có; không thêm cấp/màu thẻ, không đổi dashboard. Không hiện panel trong popup sau ghép hoặc thẻ chưa thu thập; xem chi tiết không chấm SRS.
