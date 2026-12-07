@@ -1,0 +1,37 @@
+const fs=require('node:fs'),ts=require('typescript'),http=require('node:http');
+const {Miniflare}=require('miniflare');
+const read=p=>fs.readFileSync(p,'utf8');
+const inline=(p,suffix='')=>{
+ let c=read(p).replace(/^import[^\n]*\n/gm,'');
+ if(suffix)c=c.replace(/\b(GET|POST|DELETE|reply|dynamic)\b/g,m=>m+'_'+suffix);
+ return ts.transpileModule(c,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/^export \{[^}]*\};\s*$/gm,'').replace(/^export (?=(?:async )?(?:const|class|function)\b)/gm,'');
+};
+const script=[inline('app/api/progress/v2/repository.ts'),inline('app/api/progress/v2/sync/sync-repository.ts'),inline('app/api/progress/v2/sync/large/large-repository.ts'),inline('app/api/progress/v2/route.ts','snapshot'),inline('app/api/progress/v2/sync/route.ts','sync'),inline('app/api/progress/v2/sync/large/route.ts','large'),`
+let env,testOwner;async function getChatGPTUser(){return testOwner?{userId:testOwner}:null;}
+export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get('x-test-owner');const path=new URL(req.url).pathname;
+ if(path==='/api/progress/v2')return GET_snapshot(req);
+ if(path==='/api/progress/v2/sync')return req.method==='GET'?GET_sync(req):POST_sync(req);
+ if(path==='/api/progress/v2/sync/large')return POST_large(req);
+ return new Response('not found',{status:404});
+}};`].join('\n');
+(async()=>{
+ const mf=new Miniflare({modules:true,script,compatibilityDate:'2026-05-15',d1Databases:{DB:'browser-e2e-local'}});
+ const db=await mf.getD1Database('DB'),hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');
+ for(const file of ['0001-additive.sql','0002-migration.sql','0004-large-mutation.sql'])for(const s of read('db/storage-v2/'+file).replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean))await db.prepare(s).run();
+ const root=JSON.stringify({path:[],kind:'save-root',keys:[],children:[],fields:[]});
+ for(const owner of ['e2e-chromium','e2e-webkit','other-e2e']){
+  await db.prepare("INSERT INTO hh_v2_accounts(owner,generation,state,revision,reset_epoch) VALUES(?,?,'active',1,'epoch-e2e')").bind(owner,'gen-'+owner).run();
+  await db.prepare("INSERT INTO hh_v2_records(owner,generation,record_id,path_json,kind,bytes,digest,parts,inline_json) VALUES(?,?,?,?,?,?,?,0,?)").bind(owner,'gen-'+owner,hash('[]'),'[]','save-root',Buffer.byteLength(root),hash(root),root).run();
+ }
+ const server=http.createServer(async(req,res)=>{
+  try{
+   const owner=req.headers['x-test-owner'];if(!['e2e-chromium','e2e-webkit','other-e2e'].includes(owner)){res.writeHead(401);res.end('{}');return;}
+   const chunks=[];for await(const chunk of req)chunks.push(chunk);
+   const method=req.method,body=Buffer.concat(chunks),headers={'x-test-owner':owner,origin:'http://127.0.0.1:'+server.address().port,'content-type':'application/json'};
+   const reply=await mf.dispatchFetch('http://127.0.0.1:'+server.address().port+req.url,{method,headers,...(method==='POST'?{body}:{})});
+   res.writeHead(reply.status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(Buffer.from(await reply.arrayBuffer()));
+  }catch(e){console.error(e);res.writeHead(500);res.end('{}');}
+ });
+ server.listen(0,'127.0.0.1',()=>console.log('PORT '+server.address().port));
+ process.on('SIGTERM',async()=>{server.close();await mf.dispose();process.exit(0)});
+})().catch(e=>{console.error(e);process.exit(1)});

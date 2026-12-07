@@ -375,3 +375,6 @@ Base 65fb01d6692028ac63c4cb6606aa566356eeb9ce. CI #148 standalone-qa and normal 
 
 ## Storage V2 Phase 5 final batch: graph safety
 CI #148 build/browser/standalone PASS, extended cancelled by parallel portability commit. Validate changed graph edges in both small and staged publication under revision CAS; shape/path/kind/card identity, split child membership and orphan/dangling rejection. Protocol fixtures now real logical graph. JS fixture syntax PASS; CI pending. Fan-out costs Phase 7; verified starting graph assumed. No activation/release.
+
+## Storage V2 Phase 5 final batch: E2E
+Add isolated actual app -> IndexedDB -> actual V2 HTTP route handlers -> temporary Miniflare D1 -> second browser profile. Test committed response loss/retry, owner isolation and restored board/reward. Synthetic server identity only. Syntax PASS, CI pending. Legacy API 426 and DB trigger fence already tested in migration/reset; old cached offline clients require release compatibility guard and no implicit reimport. Stable review event replay Phase 6, scale/quota Phase 7, device/provider QA Phase 8. Keep gates false; no production operations.

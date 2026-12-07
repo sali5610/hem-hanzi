@@ -651,3 +651,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Rotate claimed guest to new empty generation without reimport, keep retired claim recovery, explicit transactional guest-only reset and stale generation fence; cancel definitely rejected reset intent without replaying against newer revision.
 
 - Validate changed record graph before small and large atomic publication; add malformed graph regression cases.
+
+- Add actual browser-to-D1 E2E with lost committed receipt, cross-profile restore and owner isolation.

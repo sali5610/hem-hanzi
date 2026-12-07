@@ -43,3 +43,6 @@ CI #146 all four jobs PASS, including Chromium/WebKit full-mode traversal. Atomi
 
 ## Final batch: graph validation
 Shared preflight checks changed graph structure and references for both mutation paths, with revision CAS. Existing graph assumed verified by migration/reset; no full save scan. Bound query path groups; measure large fan-out and quota in Phase 7. CI pending. No activation.
+
+## Final batch: integrated D1 regression
+Actual V2 route handlers served by temporary Miniflare D1 and a loopback-only test proxy, synthetic identities, two isolated browser contexts. Verify durable gameplay sync, lost receipt retry and exact remote restore. CI pending; no live auth or device claim. Prior legacy API 426 and SQL trigger regression covers server old-client writes. Offline cached clients still require release compatibility and safe reimport fencing. Canonical replay Phase 6, scale Phase 7, real-device/provider QA Phase 8. No activation.
