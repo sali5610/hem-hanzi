@@ -378,3 +378,5 @@ CI #148 build/browser/standalone PASS, extended cancelled by parallel portabilit
 
 ## Storage V2 Phase 5 final batch: E2E
 Add isolated actual app -> IndexedDB -> actual V2 HTTP route handlers -> temporary Miniflare D1 -> second browser profile. Test committed response loss/retry, owner isolation and restored board/reward. Synthetic server identity only. Syntax PASS, CI pending. Legacy API 426 and DB trigger fence already tested in migration/reset; old cached offline clients require release compatibility guard and no implicit reimport. Stable review event replay Phase 6, scale/quota Phase 7, device/provider QA Phase 8. Keep gates false; no production operations.
+
+Final batch regression follow-up: CI #149 extended cloud-save fixture failed because standalone response-header detection assumed real Response.headers, absent from legacy mock. Supply Fetch-compatible headers in all mocked responses (including replacements); runtime unchanged. CI pending.

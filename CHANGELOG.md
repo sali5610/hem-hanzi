@@ -653,3 +653,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Validate changed record graph before small and large atomic publication; add malformed graph regression cases.
 
 - Add actual browser-to-D1 E2E with lost committed receipt, cross-profile restore and owner isolation.
+
+- Repair cloud-save regression mock to include standard Fetch response headers after standalone integration.

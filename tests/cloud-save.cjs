@@ -7,6 +7,9 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
   if(opts.method==='POST'){writes++;if(post)return post(ctx);return {ok:true,status:200}}
   return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:remote}},receipts:{}})};
  }};
+ // The real Fetch API always supplies Headers, including on 401/error responses.
+ let fetchImpl=ctx.fetch;
+ Object.defineProperty(ctx,'fetch',{get:()=>async(...args)=>{const r=await fetchImpl(...args);return {headers:{get:()=>null},...r}},set:fn=>{fetchImpl=fn}});
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('public/save-merge.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('public/cloud-save.js','utf8').split('(async()=>{')[0]+'\nappReady=true;',ctx);
  vm.runInContext("const metadataMemory=new Map(); metadata=async(action,key,value)=>{const id=scoped(key);if(action==='get')return metadataMemory.get(id);if(action==='put')metadataMemory.set(id,value);else metadataMemory.delete(id)}",ctx);
