@@ -477,26 +477,55 @@ class ProgressRepository{
   const wire={generation,epoch,baseRevision:revision,mutationId,puts:patch.puts,deletes:patch.deletes};
   if(patch.puts.length+patch.deletes.length>512||new TextEncoder().encode(JSON.stringify(wire)).length>16777216)throw fail('batch-too-large');
   if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
-  await this.run(['accounts','records','imports'],'readwrite',async tx=>{
+  // Freeze the exact legacy source and plan identity before writing any
+  // records. Publish the merged view/outbox only after every batch verifies.
+  const matches=a=>a?.state==='staging'&&a.generation===generation&&a.epoch===epoch&&a.localRevision===0&&a.reconcileSource===sourceDigest&&a.reconcileSnapshot===snapshotDigest;
+  let stage=await this.run(['accounts','records','imports','outbox'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),old=await req(accounts.get(owner));
+   const s=tx.objectStore('records'),imports=tx.objectStore('imports');
+   const n=await req(s.index('account').count([owner,generation]));
+   const pending=await req(tx.objectStore('outbox').index('sequence').count(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER])));
+   if(pending)throw fail('reconciliation-existing-account');
    if(old){
     accountCheck(old,generation,epoch);
-    if(old.state!=='staging'||old.reconcileSource!==sourceDigest||old.reconcileSnapshot!==snapshotDigest)throw fail('reconciliation-existing-account');
-    return;
+    if(!matches(old))throw fail('reconciliation-existing-account');
+    const backup=await req(imports.get([owner,generation]));
+    if(!backup||backup.sourceDigest!==sourceDigest||!exact(backup.capture,capture))throw fail('reconciliation-verification');
+    // An earlier client staged every record in one atomic transaction.
+    const count=old.reconcileCount??plan.records.length;
+    if(!Number.isSafeInteger(count)||count<0||count>plan.records.length||n!==count)throw fail('reconciliation-verification');
+    if(old.reconcileCount===undefined){const next={...old,reconcileCount:count};await req(accounts.put(next));return next;}
+    return old;
    }
-   await req(accounts.add({owner,generation,epoch,localRevision:0,state:'staging',metadata:{},sourceDigest,reconcileSource:sourceDigest,reconcileSnapshot:snapshotDigest,sync:{revision,cursor}}));
-   const records=tx.objectStore('records');
-   await Promise.all([req(tx.objectStore('imports').add({owner,generation,sourceDigest,capture})),...plan.records.map(r=>req(records.add(row(owner,generation,r))))]);
+   if(n||await req(imports.get([owner,generation])))throw fail('reconciliation-existing-account');
+   const fresh={owner,generation,epoch,localRevision:0,state:'staging',metadata:{},sourceDigest,reconcileSource:sourceDigest,reconcileSnapshot:snapshotDigest,reconcileCount:0,sync:{revision,cursor}};
+   await req(accounts.add(fresh));await req(imports.add({owner,generation,sourceDigest,capture}));return fresh;
   });
+  while(stage.reconcileCount<plan.records.length){
+   const first=stage.reconcileCount;let last=first,bytes=0;
+   while(last<plan.records.length&&last-first<STREAM_WRITE_RECORDS){
+    const size=JSON.stringify(plan.records[last]).length*3;
+    if(last>first&&bytes+size>STREAM_WRITE_BYTES)break;
+    bytes+=size;last++;
+   }
+   stage=await this.run(['accounts','records'],'readwrite',async tx=>{
+    const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));
+    if(!matches(a)||a.reconcileCount!==first)throw fail('stale-view');
+    const s=tx.objectStore('records');
+    for(let i=first;i<last;i++)s.add(row(owner,generation,plan.records[i]));
+    const next={...a,reconcileCount:last};await req(accounts.put(next));return next;
+   });
+  }
   if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
   await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));accountCheck(a,generation,epoch);
-   if(a.state!=='staging'||a.localRevision!==0||a.reconcileSource!==sourceDigest||a.reconcileSnapshot!==snapshotDigest)throw fail('stale-view');
+   if(!matches(a)||a.reconcileCount!==plan.records.length)throw fail('stale-view');
    const actual=(await req(tx.objectStore('records').index('account').getAll([owner,generation]))).map(r=>r.record);
    const diff=recordDelta(plan.records,actual);
    if(diff.puts.length||diff.deletes.length||!exact(recordsToLegacy({version:2,accountMetadata:{},records:actual}).save,plan.save))throw fail('reconciliation-verification');
    if(changed)await req(tx.objectStore('outbox').add({owner,generation,epoch,mutationId,sequence:1,baseLocalRevision:0,puts:patch.puts,deletes:patch.deletes,inverse:plan.inverse}));
-   await req(accounts.put({...a,state:'imported',localRevision:changed?1:0}));
+   const {reconcileCount,...published}=a;
+   await req(accounts.put({...published,state:'imported',localRevision:changed?1:0}));
   });
   return {status:'reconciled',view:await this.hydrate(owner,generation,epoch)};
  }

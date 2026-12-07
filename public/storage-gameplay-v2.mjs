@@ -75,6 +75,8 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
   // Upload only durable changes while the game is running. No hot install.
   async syncCloud({safeToRefresh=()=>false}={}){
    if(resetting)return {status:'reset-pending'};
+   if(closed)throw fault('gameplay-storage-closed');
+   if(failure?.code==='generation-changed')return {status:'deferred-reset'};
    if(!transport)return {status:'local-only'};
    if(network)return network;
    const canReload=()=>safeToRefresh()&&!dirty&&!inflight&&!scheduled&&!failure&&!closed;
@@ -94,8 +96,15 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
     const pending=(await repo.readOutbox(owner,generation,epoch,{limit:1})).entries.length;
     return {status:pending||dirty||inflight||scheduled?'pending':'synced'};
    })();
-   network=job;
-   try{return await job;}catch(e){if(e.code==='generation-changed'||e.code==='snapshot-identity'||e.code==='sync-http-401')return fence();throw e;}finally{network=null;}
+   // Every concurrent caller must share the *handled* promise, not the
+   // raw request. Otherwise only the first caller fences on a 401 while
+   // a second caller observes an unhandled rejection during sign-out.
+   const handled=job.catch(e=>{
+    if(e.code==='generation-changed'||e.code==='snapshot-identity'||e.code==='sync-http-401')return fence();
+    throw e;
+   }).finally(()=>{if(network===handled)network=null;});
+   network=handled;
+   return handled;
   },
   async resetAccount({confirmed=false,safeToRefresh=false}={}){
    if(!confirmed||!safeToRefresh||(!transport&&view.owner!=='guest'))throw fault('invalid-reset');

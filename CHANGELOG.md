@@ -703,3 +703,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Phase 8l: bounded cloud-only archive frame export/verification and full synthetic scale test; keep existing v1 and all release gates.
 
 - Phase 8m: streamed reset adoption with durable epoch staging, old data fence and atomic replacement.
+
+- Phase 8n: share normalized in-flight sync fence; stage legacy reconciliation plan in durable bounded groups, retain exact source/outbox verification.

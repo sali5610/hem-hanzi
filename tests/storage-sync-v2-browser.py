@@ -259,6 +259,30 @@ def check(engine):
      assert(migQueue.entries.length===1,'one reconciliation mutation');
      const migArchive=await repo.exportRecovery(migOwner,migGen,migEpoch);
      assert(JSON.stringify(migArchive.payload.backup.capture)===originalSource,'exact migration source archived');
+     // Interrupt at the end of a durable reconciliation batch, not only
+     // after the complete plan. Existing source/snapshot digests gate retry.
+     {
+      const o='partial-reconcile',g='partial-g',e='partial-e';
+      const src=()=>({owner:o,epoch:e,save:{[k]:{xp:3}},sync:{baseline:{[k]:{xp:2}}}});
+      const snap={owner:o,generation:g,epoch:e,revision:1,cursor:0,records:model.legacyToRecords({[k]:{xp:2}},null,{}).records};
+      const rr=await m.openProgressV2({name:'partial-reconcile-test'});
+      const original=rr.run.bind(rr);let stopped=false;
+      rr.run=async(names,mode,fn)=>{
+       const v=await original(names,mode,fn);
+       if(!stopped&&mode==='readwrite'&&names.length===2&&names.includes('records')){stopped=true;throw new TypeError('interrupted batch');}
+       return v;
+      };
+      await reject(rr.reconcileLegacy(snap,{readSource:src}),'TypeError');
+      const stage=await rr.currentAccount(o);
+      assert(stage.state==='staging'&&stage.reconcileCount>0,'reconciliation batch durable');
+      await reject(rr.hydrate(o,g,e),'import-not-verified');
+      rr.run=original;
+      await reject(rr.reconcileLegacy({...snap,revision:2},{readSource:src}),'reconciliation-existing-account');
+      const restored=await rr.reconcileLegacy(snap,{readSource:src});
+      assert(restored.view.save[k].xp===3,'reconciliation exact resume');
+      assert((await rr.readOutbox(o,g,e)).entries.length===1,'one outbox after partial resume');
+      rr.close();
+     }
      // Also resume older bounded empty-device snapshot path.
      const emptyOwner='resume-empty',emptySnapshot={owner:emptyOwner,generation:'empty-g',epoch:'empty-e',revision:1,cursor:0,records:model.legacyToRecords({},null,{}).records};
      const emptySource=()=>m.captureLegacyLocal(localStorage,emptyOwner);
@@ -299,6 +323,28 @@ def check(engine):
      assert(!ran,'stale action never executed');
      try{ga.setItem(k,'{"xp":999}');throw Error('stale write allowed')}catch(e){if(e.code!=='generation-changed')throw e}
      await reject(ga.retry(),'generation-changed');
+     // Concurrent callers must both receive the normalized 401 fence,
+     // including sign-out during the second discovery after a sync.
+     {
+      const o='concurrent-auth',g='concurrent-g',e='concurrent-e';
+      const id={owner:o,generation:g,epoch:e,revision:1,cursor:0};
+      const source=()=>m.captureLegacyLocal(localStorage,o);
+      const vv=await repo.bootstrapSnapshot({...id,records:empty},{readSource:source});
+      let calls=0,release,started;
+      const blocked=new Promise(resolve=>{release=resolve});
+      const second=new Promise(resolve=>{started=resolve});
+      const tr={discover:async()=>{
+       if(++calls===1)return id;
+       started();await blocked;throw Object.assign(Error('sync-http-401'),{code:'sync-http-401'});
+      }};
+      const a=gp.createGameplayStorage(repo,vv,{transport:tr});
+      const first=a.syncCloud();await second;const other=a.syncCloud();release();
+      const results=await Promise.all([first,other]);
+      assert(results.every(r=>r.status==='deferred-reset')&&calls===2,'all concurrent callers fenced');
+      assert(a.state().error?.code==='generation-changed','401 fences old writer');
+      assert((await a.syncCloud()).status==='deferred-reset'&&calls===2,'fenced writer does not retry network');
+      await reject(a.retry(),'generation-changed');
+     }
      // Persist reset intent, simulate lost response and resume exact ID on boot.
      const resetLife=await import('/storage-lifecycle-v2.mjs');
      const intentOwner='intent-owner',intentGen='g-intent',intentEpoch='e-intent';
