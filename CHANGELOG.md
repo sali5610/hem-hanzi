@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Chuẩn bị chuyển hosting Cloudflare Workers Free: tài liệu bảo toàn tài khoản/tiến trình và công cụ kiểm tra bản backup Sites chỉ đọc; chưa chuyển hosting, chưa thay đổi runtime hay dữ liệu.
+
 - Ổn định luồng nghe So âm chữ: chống bấm lặp, khóa đáp án khi replay, báo lỗi tại câu, retry và hủy audio khi rời màn.
 
 - Thêm luyện âm nhẹ (kể cả âm giữa và đối chứng) và biến thanh 一／不 bằng bản ghi nguyên từ, theo vị trí âm tiết.
