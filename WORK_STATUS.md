@@ -278,3 +278,6 @@ Base 078e22b4b495483294a652f1ac16320a1657b956. CI #114 all three jobs PASS. Manu
 
 ## Storage V2 Phase 2 D1 foundation
 Base 475427024799f29b9bc09dded52a35a9da7137dc; preserve concurrent grammar changes. Phase 1 manifest audit commit a8646ea4216a109845e11e5f53f46df8d4378d49. Add standalone SQL outside production journal, staged D1 repository and authenticated GET V2, inline/chunks/checksum, indexes and metadata tables. Miniflare regression added to prebuild; CI pending. Canonical consolidation, due/lesson projections, migration resume/rollback/old-client fencing and V2 mutations still gated. No production migration, main changes or FSRS activation.
+
+## Concurrent regression follow-up
+CI #117 build failed at the erhua fixture demanding a separate 一点儿 component; lesson 12 already shares 儿 via 有点儿. Fix the fixture to verify both the actual shared component and the contextual host rule without creating duplicate cards. No gameplay/content/storage runtime change. CI pending.

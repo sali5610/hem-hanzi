@@ -595,8 +595,14 @@ for(const [h,host,p] of [['西','东西','xi'],['西','西安','xī'],['友','�
  assert.deepEqual(Array.from(app.run('soundCardReadings('+JSON.stringify(card)+')')),[p],h+host);
 }
 for(const host of ['哪儿','这儿','面条儿','好玩儿','有点儿','一点儿']){
- const card=soundContextCard('儿',host);assert(card,host);
+ const word=app.run('hskCards.find(c=>!c.support&&c.h==='+JSON.stringify(host)+')');assert(word,host);
+ // The curriculum deliberately creates one component per glyph per lesson.
+ // 一点儿 shares the lesson-12 儿 component already introduced by 有点儿.
+ const card=soundContextCard('儿',host)||(host==='一点儿'?soundContextCard('儿','有点儿'):null);
+ assert(card&&card.lesson===word.lesson,host);
  assert.equal(app.run('soundCardReadings('+JSON.stringify(card)+').length'),0,host);
+ // Test the host pronunciation rule independently without creating a new learning card.
+ assert.equal(app.run('soundCardReadings('+JSON.stringify({...card,exampleWord:host})+').length'),0,host);
 }
 assert(app.run("!soundSenseConflict({h:'他们',m:'họ (nhóm có nam)'},{h:'她们',m:'họ (toàn nữ)'})"));
 assert(app.run("soundSenseConflict({h:'做',m:'làm; chế tạo'},{h:'作',m:'làm'})"));
