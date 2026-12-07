@@ -51,6 +51,7 @@ jobs:
       - run: node scripts/prepare-fsrs.mjs
       - run: python tests/storage-gameplay-v2-browser.py
       - run: python tests/storage-e2e-v2-browser.py
+      - run: python tests/pwa-shell-browser.py
       - run: python tests/button-browser.py
 
   extended-regression:

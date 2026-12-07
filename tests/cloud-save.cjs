@@ -35,5 +35,6 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/full/);
  assert.match(t.ui['#save-status'].textContent,/chưa được lưu/);assert.equal(t.xp(),45);
  t=setup({local:45});t.ctx.fetch=async()=>({ok:false,status:426});await assert.rejects(t.run('sync(true)'),/read:426/);assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/upgrade-required/);assert.equal(t.xp(),45);assert.equal(t.writes(),0);
+ t=setup({local:45,base:10,post:async()=>({ok:false,status:426})});await assert.rejects(t.run('sync()'),/write:426/);assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/upgrade-required/);assert.equal(t.xp(),45);assert.equal(t.writes(),1);
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

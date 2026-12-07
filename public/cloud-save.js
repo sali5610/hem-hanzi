@@ -32,7 +32,7 @@ function syncError(error){
 async function cloudRequest(options={},timeout=15000){
   const controller=new AbortController();
   const deadline=setTimeout(()=>controller.abort(),timeout);
-  try{return await fetch('/api/progress',{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal})}
+  try{const response=await fetch('/api/progress',{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===426)upgradeBlocked=true;return response}
   finally{clearTimeout(deadline)}
 }
 function canRefresh(){return !location.hash.startsWith('#play/') && !document.querySelector('dialog[open]')}

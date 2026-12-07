@@ -11,3 +11,6 @@ const license = await readFile(join(root,'LICENSE'),'utf8');
 const bundle = await readFile(join(root,'dist','index.umd.js'),'utf8');
 await writeFile(new URL('../public/fsrs-vendor.js',import.meta.url),'/* ts-fsrs@5.4.1, MIT. See fsrs-vendor.LICENSE.txt */\n'+bundle.replace(/\/\/# sourceMappingURL=.*$/m,''));
 await writeFile(new URL('../public/fsrs-vendor.LICENSE.txt',import.meta.url),license);
+
+// Shell manifest includes the actual pinned vendor bundle, after it is generated.
+await import('./prepare-pwa-shell.mjs').then(m=>m.preparePwaShell(new URL('../public/',import.meta.url)));

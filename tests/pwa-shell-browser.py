@@ -1,0 +1,98 @@
+"""Real HTTP + service worker + Cache Storage + native IndexedDB (no route mocks).
+Test-only V2 and shell flags, synthetic guest API. Not an installed iOS test."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+import functools, shutil, subprocess
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+def prepare(folder):
+    subprocess.run(['node',str(root/'scripts/prepare-pwa-shell.mjs'),str(folder)],check=True)
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+    def end_headers(self):
+        self.send_header('Cache-Control','no-store')
+        super().end_headers()
+    def do_GET(self):
+        if self.path.startswith('/api/') or self.path.startswith('/auth/'):
+            self.send_response(401);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(b'{}');return
+        return super().do_GET()
+def check(engine):
+    with TemporaryDirectory() as tmp:
+        folder=Path(tmp)
+        for f in (root/'public').iterdir():
+            if f.is_file():shutil.copyfile(f,folder/f.name)
+        (folder/'assets').symlink_to(root/'public/assets',target_is_directory=True)
+        html=folder/'index.html';cloud=folder/'cloud-save.js'
+        assert 'const PWA_SHELL_ENABLED=false;' in html.read_text()
+        assert 'const STORAGE_V2_GAMEPLAY_ENABLED=false;' in cloud.read_text()
+        html.write_text(html.read_text().replace('const PWA_SHELL_ENABLED=false;','const PWA_SHELL_ENABLED=true;'))
+        cloud.write_text(cloud.read_text().replace('const STORAGE_V2_GAMEPLAY_ENABLED=false;','const STORAGE_V2_GAMEPLAY_ENABLED=true;'))
+        prepare(folder)
+        server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=tmp))
+        thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+        origin='http://127.0.0.1:'+str(server.server_port)
+        browser=engine.launch()
+        ctx=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',service_workers='allow')
+        try:
+            page=ctx.new_page()
+            page.goto(origin+'/index.html#lesson/1')
+            page.wait_for_function("appReady && !v2Gameplay.state().pending")
+            page.evaluate("navigator.serviceWorker.ready")
+            page.reload()
+            page.wait_for_function("navigator.serviceWorker.controller && appReady && !v2Gameplay.state().pending")
+            old=page.evaluate("async()=> (await caches.keys()).filter(k=>k.startsWith('hh-static-shell-v1-'))")
+            assert len(old)==1,old
+            assert page.evaluate("""async()=>{
+                const r=await fetch('/api/progress/v2?discover=1');
+                return r.status===401 && !(await caches.match('/api/progress/v2?discover=1')) && !(await caches.match('/auth/google/session'));
+            }""")
+            page.locator('#startlesson').click()
+            page.wait_for_function("currentView==='play' && !v2Gameplay.state().pending")
+            # Actual browser network offline, no Playwright route fulfillment.
+            ctx.set_offline(True)
+            state=page.evaluate("""async()=>{
+              const i=tiles.findIndex(t=>!t.done);pick(i);await v2Gameplay.settled();
+              let rejected=false;try{await fetch('/api/progress/v2?discover=1')}catch{rejected=true}
+              if(!rejected)throw Error('API unexpectedly available offline');
+              return {session:playSession.id,token:roundToken,selected:JSON.stringify(selected)};
+            }""")
+            page.reload()
+            page.wait_for_function("appReady && !v2Gameplay.state().pending && !!playSession")
+            page.evaluate("""s=>{
+              if(scope!=='guest'||playSession.id!==s.session||roundToken!==s.token||JSON.stringify(selected)!==s.selected)throw Error('offline checkpoint lost');
+            }""",state)
+            ctx.set_offline(False)
+            # Simulate next release on same HTTP origin. Old client must not
+            # mix new shell assets before natural activation.
+            html.write_text(html.read_text().replace('<title>Hẻm Hanzi</title>','<title>Hẻm Hanzi QA next</title>'))
+            prepare(folder)
+            page.evaluate("async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}")
+            page.wait_for_function("async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting")
+            assert page.title()=='Hẻm Hanzi'
+            page.reload()
+            page.wait_for_function("appReady && !v2Gameplay.state().pending")
+            assert page.title()=='Hẻm Hanzi'
+            assert len(page.evaluate("async()=> (await caches.keys()).filter(k=>k.startsWith('hh-static-shell-v1-'))"))==2
+            page.close()
+            # New empty page in same profile; wait for old clients to leave.
+            page=ctx.new_page()
+            page.goto(origin+'/index.html#play/'+state['session'])
+            page.wait_for_function("appReady && !v2Gameplay.state().pending")
+            # Worker activation is asynchronous; a new navigation can race it.
+            for _ in range(20):
+                if page.title()=='Hẻm Hanzi QA next':break
+                page.wait_for_timeout(250);page.reload()
+                page.wait_for_function("appReady && !v2Gameplay.state().pending")
+            assert page.title()=='Hẻm Hanzi QA next'
+            page.evaluate("""s=>{
+              if(playSession.id!==s.session||roundToken!==s.token||JSON.stringify(selected)!==s.selected)throw Error('update lost checkpoint');
+            }""",state)
+            page.wait_for_function("async()=> (await caches.keys()).filter(k=>k.startsWith('hh-static-shell-v1-')).length===1")
+            print(engine.name+' verified offline shell/checkpoint and natural update PASS',flush=True)
+        finally:
+            ctx.close();browser.close();server.shutdown();server.server_close();thread.join()
+if __name__=='__main__':
+    with sync_playwright() as p:
+        for engine in [p.chromium,p.webkit]:check(engine)

@@ -47,3 +47,5 @@ yarn-error.log*
 # Generated from integrity-pinned ts-fsrs dependency (never fetched by the browser).
 /public/fsrs-vendor.js
 /public/fsrs-vendor.LICENSE.txt
+
+/public/pwa-shell-sw.js
