@@ -43,6 +43,40 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
   async reset(owner,intent){
    return request('/api/progress/v2/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,...intent})});
   },
+  // Bounded streaming for an empty new device. No aggregate record cap:
+  // a verified revision/epoch and a monotonically advancing cursor fence
+  // every page. The caller must stage, never expose incomplete state.
+  async streamSnapshot(owner,{identity,after='',onPage}={}){
+   if(!identity||identity.owner!==owner||typeof onPage!=='function')throw error('snapshot-identity');
+   const {generation,epoch,revision,cursor}=identity;
+   const same=x=>x.owner===owner&&x.generation===generation&&x.resetEpoch===epoch&&x.revision===revision&&x.cursor===cursor;
+   let previous=after;
+   do{
+    const page=await query('/api/progress/v2',{generation,revision:String(revision),after:previous,limit:'200',inline:'1',stream:'1'});
+    if(!same(page)||!Array.isArray(page.records)||page.records.length>200)throw error('snapshot-changed');
+    let next=previous;
+    const records=[];
+    for(const m of page.records){
+     const id=m.record_id;
+     if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||id<=next||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>12000000)throw error('snapshot-cursor');
+     next=id;
+     let record;
+     if(typeof m.inline_json==='string'){
+      const bytes=enc.encode(m.inline_json);
+      if(m.parts!==0||bytes.length!==m.bytes||await hash(bytes)!==m.digest||await hash(enc.encode(m.path_json))!==id)throw error('record-checksum');
+      record=JSON.parse(m.inline_json);
+      if(key(record)!==m.path_json||record.kind!==m.kind)throw error('record-identity');
+     }else record=await getRecord(generation,epoch,revision,id,owner);
+     records.push(record);
+    }
+    if(page.next!==null&&(!records.length||page.next!==next))throw error('snapshot-cursor');
+    await onPage({after:previous,next,records,complete:page.next===null});
+    previous=next;
+    if(page.next===null)break;
+   }while(true);
+   const end=await query('/api/progress/v2',{discover:'1'});
+   if(!same(end))throw error('snapshot-changed');
+  },
   async snapshot(owner,{legacyDevice}={}){
    if(typeof owner!=='string'||!owner||owner==='guest')throw error('invalid-owner');
    const discovery={discover:'1',...(legacyDevice?{legacyDevice}:{})};

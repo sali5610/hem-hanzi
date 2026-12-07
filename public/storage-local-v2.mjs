@@ -177,6 +177,58 @@ class ProgressRepository{
  }
  // Bootstrap an authenticated new device only if it has no legacy progress or
  // pending metadata for that owner. Guest data is not implicitly claimed.
+ // Stream a verified snapshot into durable bounded staging transactions.
+ // No legacy import, guest claim, or live writes can use the staging view.
+ async bootstrapStream(identity,transport,{readSource}={}){
+  const {owner,generation,epoch,revision,cursor}=identity;
+  if(owner==='guest'||typeof readSource!=='function'||!Number.isSafeInteger(revision)||revision<0||!Number.isSafeInteger(cursor)||cursor<0)throw fail('invalid-snapshot');
+  const source=await readSource();
+  if(source.owner!==owner||Object.keys(source.save).length||Object.keys(source.sync).length||(source.epoch&&source.epoch!==epoch))throw fail('legacy-reconciliation-required');
+  const sourceDigest=await digest(source);
+  const scope={owner,generation,epoch,revision,cursor,sourceDigest};
+  const matches=a=>a?.state==='staging'&&exact(a.stream?.scope,scope)&&a.localRevision===0;
+  let a=await this.run(['accounts'],'readwrite',async tx=>{
+   const s=tx.objectStore('accounts'),old=await req(s.get(owner));
+   if(old){
+    if(!matches(old))throw fail('snapshot-stage-changed');
+    return old;
+   }
+   const fresh={owner,generation,epoch,state:'staging',localRevision:0,metadata:{},sourceDigest,sync:{revision,cursor},stream:{scope,after:'',count:0,complete:false}};
+   await req(s.add(fresh));return fresh;
+  });
+  // Reopening a finished-but-unpublished stage still verifies the remote
+  // revision. If it changed, preserve staging and fail closed.
+  if(!a.stream.complete){
+   await transport.streamSnapshot(owner,{identity,after:a.stream.after,onPage:async page=>{
+    if(!Array.isArray(page.records)||page.records.length>200||page.after!==a.stream.after||typeof page.next!=='string'||typeof page.complete!=='boolean'||(!page.complete&&page.next<=page.after))throw fail('snapshot-cursor');
+    a=await this.run(['accounts','records'],'readwrite',async tx=>{
+     const accounts=tx.objectStore('accounts'),current=await req(accounts.get(owner));
+     if(!matches(current)||!exact(current.stream,a.stream))throw fail('stale-view');
+     const s=tx.objectStore('records');
+     await Promise.all(page.records.map(r=>req(s.add(row(owner,generation,r)))));
+     const next={...current,stream:{scope,after:page.next,count:current.stream.count+page.records.length,complete:page.complete}};
+     await req(accounts.put(next));return next;
+    });
+   }});
+  }
+  const end=await transport.discover(owner);
+  if(!exact(end,identity)||!a.stream.complete)throw fail('snapshot-changed');
+  if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
+  // Single full reconstruction at final publication, no second full getAll
+  // or duplicate record comparison. Earlier pages were verified and each
+  // cursor advance committed atomically with its records.
+  return this.run(['accounts','records'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),current=await req(accounts.get(owner));
+   if(!matches(current)||!exact(current.stream,a.stream))throw fail('stale-view');
+   const rows=await req(tx.objectStore('records').index('account').getAll([owner,generation]));
+   if(rows.length!==a.stream.count)throw fail('snapshot-verification-failed');
+   const records=rows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});
+   const {save}=recordsToLegacy({version:2,accountMetadata:{},records});
+   const {stream,...published}=current;
+   await req(accounts.put({...published,state:'imported'}));
+   return {owner,generation,epoch,localRevision:0,metadata:{},records,save};
+  });
+ }
  async bootstrapSnapshot(snapshot,{readSource}={}){
   const {owner,generation,epoch,revision,cursor,records}=snapshot;
   identity(owner,generation);
@@ -398,12 +450,15 @@ class ProgressRepository{
   const {owner,generation,epoch,localRevision}=view;
   identity(owner,generation);
   if(!Number.isSafeInteger(localRevision)||localRevision<0||typeof mutationId!=='string'||!mutationId||mutationId.length>64||!plain(nextSave))throw fail('invalid-mutation');
-  const next=legacyToRecords(clone(nextSave),registry,view.metadata);
-  if(!exact(recordsToLegacy(next).save,nextSave))throw fail('lossy-mutation');
-  const before=new Map(view.records.map(r=>[pathKey(r),r])),after=new Map(next.records.map(r=>[pathKey(r),r]));
-  const puts=next.records.filter(r=>!before.has(pathKey(r))||!exact(before.get(pathKey(r)),r));
-  const deletes=[...before.keys()].filter(k=>!after.has(k));
-  const inverse=recordDelta(next.records,view.records);
+  const keys=Object.keys(nextSave),changedKeys=new Set([...Object.keys(view.save),...keys].filter(k=>own(view.save,k)!==own(nextSave,k)||!exact(view.save[k],nextSave[k])));
+  const partial=Object.fromEntries(keys.filter(k=>changedKeys.has(k)).map(k=>[k,nextSave[k]]));
+  const projected=legacyToRecords(clone(partial),registry,view.metadata);
+  if(!exact(recordsToLegacy(projected).save,partial))throw fail('lossy-mutation');
+  const root={path:[],kind:'save-root',keys,children:keys,fields:[]};
+  const touched=view.records.filter(r=>!r.path.length||changedKeys.has(r.path[0]));
+  const replacement=[root,...projected.records.filter(r=>r.path.length)];
+  const {puts,deletes}=recordDelta(touched,replacement),inverse=recordDelta(replacement,touched);
+  const next={records:[root,...view.records.filter(r=>r.path.length&&!changedKeys.has(r.path[0])),...replacement.slice(1)]};
   const nextRevision=localRevision+1;
   const result=await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),account=await req(accounts.get(owner));accountCheck(account,generation,epoch);

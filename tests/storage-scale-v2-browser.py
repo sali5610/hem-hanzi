@@ -26,25 +26,44 @@ def check(engine):
       const {legacyIdentityRegistry}=await import('/storage-legacy-registry.mjs');
       const records=legacyToRecords(save,legacyIdentityRegistry(),{}).records;
       const repo=await openProgressV2({name:'scale-test'}),source=()=>captureLegacyLocal(localStorage,owner),t=performance.now();
-      let view=await repo.bootstrapSnapshot({owner,generation,epoch,revision:1,cursor:0,records},{readSource:source});
+      const identity={owner,generation,epoch,revision:1,cursor:0};
+      const sorted=records.map((record,i)=>({record,id:String(i+1).padStart(64,'0')}));
+      let stopped=false;
+      const transport={discover:async()=>identity,streamSnapshot:async(o,{after,onPage})=>{
+       let i=Number(after||0);
+       for(;i<sorted.length;){
+        const batch=sorted.slice(i,i+200),next=batch.at(-1).id;
+        await onPage({after:i?sorted[i-1].id:'',next,records:batch.map(x=>x.record),complete:i+batch.length===sorted.length});
+        i+=batch.length;
+        if(!stopped&&i>=400){stopped=true;throw new TypeError('test interruption');}
+       }
+      }};
+      try{await repo.bootstrapStream(identity,transport,{readSource:source});throw Error('expected interruption');}catch(e){if(!(e instanceof TypeError))throw e;}
+      const staged=await repo.currentAccount(owner);
+      if(staged.state!=='staging'||staged.stream.count!==400)throw Error('stage cursor not durable');
+      try{await repo.hydrate(owner,generation,epoch);throw Error('stage exposed');}catch(e){if(e.code!=='import-not-verified')throw e;}
+      repo.close();
+      const resumed=await openProgressV2({name:'scale-test'});
+      let view=await resumed.bootstrapStream(identity,transport,{readSource:source});
       const bootstrapMs=Math.round(performance.now()-t);
       if(JSON.stringify(view.save)!==JSON.stringify(save))throw Error('scale boot lost data');
       const next=structuredClone(view.save);
       next['hanzi-match-navigation-v1'].sessions['scale-session-99'].boards['0:0'].matched=2;
       const commitStart=performance.now();
-      view=await repo.commitSave(view,next,{mutationId:'scale-checkpoint'});
+      view=await resumed.commitSave(view,next,{mutationId:'scale-checkpoint'});
       const commitMs=Math.round(performance.now()-commitStart);
-      const out=await repo.readOutbox(owner,generation,epoch);
+      const out=await resumed.readOutbox(owner,generation,epoch);
       if(out.entries.length!==1||out.entries[0].puts.length!==1)throw Error('not incremental');
       const bytes=new TextEncoder().encode(JSON.stringify(out.entries[0])).length;
-      repo.close();return {cards:Object.keys(view.save['hanzi-garden-v1']).length,records:records.length,bootstrapMs,commitMs,outboxBytes:bytes};
+      resumed.close();return {cards:Object.keys(view.save['hanzi-garden-v1']).length,records:records.length,bootstrapMs,commitMs,outboxBytes:bytes};
     }""")
     page.reload()
+    # Load module code before switching offline. WebKit rejects a new
+    # module network request offline even when the route is intercepted.
+    page.evaluate("async()=>{window.scaleStorage=await import('/storage-local-v2.mjs')}")
     ctx.set_offline(True)
-    # Route-intercepted modules are still provided by test fixture while
-    # browser network is offline; no backend or cloud requests.
     restored=page.evaluate("""async()=>{
-      const {openProgressV2}=await import('/storage-local-v2.mjs');
+      const {openProgressV2}=window.scaleStorage;
       const t=performance.now(),repo=await openProgressV2({name:'scale-test'});
       const view=await repo.hydrate('scale-idb','g-scale','e-scale');
       if(view.save['hanzi-match-navigation-v1'].sessions['scale-session-99'].boards['0:0'].matched!==2)throw Error('checkpoint lost');

@@ -7,8 +7,9 @@ export async function GET(req:Request){
  const user=await getChatGPTUser();
  if(!user)return reply({},401);
  const p=new URL(req.url).searchParams;
+ const stream=p.get('stream')==='1';
  const id=p.get('record'),after=p.get('after')??'',part=Number(p.get('part')??'0'),limit=Number(p.get('limit')??'50');
- if((id!==null&&!/^[a-f0-9]{64}$/.test(id))||(after&&!/^[a-f0-9]{64}$/.test(after))||!Number.isSafeInteger(part)||part<0||part>=64||!Number.isSafeInteger(limit)||limit<1||limit>50)return reply({version:2,error:'invalid-request'},400);
+ if((id!==null&&!/^[a-f0-9]{64}$/.test(id))||(after&&!/^[a-f0-9]{64}$/.test(after))||!Number.isSafeInteger(part)||part<0||part>=64||!Number.isSafeInteger(limit)||limit<1||limit>(stream?200:50))return reply({version:2,error:'invalid-request'},400);
  try{
   const db=env.DB!;
   const account=await activeAccount(db,user.userId);
@@ -32,7 +33,7 @@ export async function GET(req:Request){
   const expected=p.has('revision')?Number(p.get('revision')):undefined;
   if(expected!==undefined&&(!Number.isSafeInteger(expected)||expected<0))return reply({version:2,error:'invalid-revision'},400);
   if(expected!==undefined&&expected!==account.revision)return reply({version:2,error:'revision-conflict'},409);
-  const result=id?await readActivePart(db,user.userId,account.generation,id,part):await listActiveRecords(db,user.userId,account.generation,after,limit,p.get('inline')==='1');
+  const result=id?await readActivePart(db,user.userId,account.generation,id,part):await listActiveRecords(db,user.userId,account.generation,after,limit,p.get('inline')==='1',stream);
   const current=await activeAccount(db,user.userId);
   if(!current||current.generation!==account.generation||current.reset_epoch!==account.reset_epoch||current.revision!==account.revision)return reply({version:2,error:'revision-conflict'},409);
   if(!result)return reply({version:2,error:'not-found'},404);

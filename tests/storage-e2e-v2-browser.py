@@ -37,6 +37,9 @@ def check(engine,origin):
     page.goto(origin+'/#lesson/1')
     page.wait_for_function("appReady && !v2Gameplay.state().pending")
     assert page.evaluate("scope")==owner
+    # Disable only automatic scheduling in this sequential harness; explicit
+    # syncCloud still uses the production outbox/transport/retry path.
+    page.evaluate("clearTimeout(timer); schedule=()=>{}")
     page.locator('#startlesson').click()
     page.wait_for_function("currentView==='play' && !v2Gameplay.state().pending")
     result=page.evaluate("""async()=>{
