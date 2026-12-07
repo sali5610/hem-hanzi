@@ -595,3 +595,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 5a incremental protocol
 - Active-generation bounded transactional mutations, revision/epoch CAS, digest-bound idempotent receipts, change feed, revision-fenced record reads, durable client wire/ack and safe remote delta. Conflicts fail closed; gameplay cutover, reset, guest claim and merge/replay pending.
+
+- Add real Chromium/WebKit client protocol regression with mock network, delayed acknowledgements and safe remote-delta checks. Phase 4 browser tests verified in CI #127.

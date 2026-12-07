@@ -312,3 +312,6 @@ CI #126 build PASS; browser failed on fixture root key ordering (capture uses ex
 
 ## Storage V2 Phase 5a incremental protocol
 Base b7580d14fef59f0a3bbb0108c446e761bfe58224. Add active-generation authenticated sync GET/POST, D1 CAS receipt transaction, bounded record/chunk deltas, cursor and revision fences, local durable request/receipt and safe refresh delta transport. Synthetic Miniflare regression added, CI pending. Phase 4 browser recheck pending. Conflict merge, structural validation, large atomic mutation staging, legacy pending reconciliation, reset/guest claim, post-cutover rollback and actual gameplay wiring remain gates. No FSRS activation, real migration or deploy. See docs/storage-v2-phase5.md.
+
+## Phase 4 verified / Phase 5a browser protocol regression
+CI #127 build and button-browser PASS; logs explicitly confirm Chromium and WebKit IndexedDB migration/checkpoint/outbox/quota/isolation/offline DB tests. Extended job pending at inspection. Add browser sync protocol regression: durable wire retry after lost response/reopen, receipt digest validation, delayed duplicate acknowledgement with newer local mutation, revision conflict retained, remote delta verified, no replacement during active play or pending outbox, stale view rejected. Uses synthetic mock transport; actual D1 server tested separately. New integrated CI pending.
