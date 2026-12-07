@@ -717,3 +717,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Fix shared merge ordering so partial ancestors cannot reorder remote container keys; retain exact one-record reconciliation delta and add regression assertions.
 
 - QA repair: isolate independent large browser fixtures, report quota/reset stage evidence, enforce server-side read-only test profiles and retry focused jobs.
+
+- Avoid full physical rewrite on streamed reset: exact delta, atomic epoch/outbox publication, resumable private-shadow cleanup and focused lifecycle regression.

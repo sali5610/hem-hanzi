@@ -422,6 +422,25 @@ def check(engine):
       assert(refreshed.epoch===ident.epoch&&refreshed.save[k].xp===6,'new epoch exact');
       assert((await repo.readOutbox(so,sg,refreshed.epoch)).entries.length===0,'old outbox cannot cross epoch');
       assert(await repo.run(['records'],'readonly',tx=>count(tx.objectStore('records').index('account').count([so,stage.resetStage.storageGeneration])))===0,'obsolete stage cleaned');
+      assert(!(await repo.currentAccount(so)).resetGarbage,'published shadow cleaned');
+      const realRun=repo.run.bind(repo),realCleanup=repo.cleanupResetGarbage.bind(repo);
+      let failedCleanup=false;
+      repo.cleanupResetGarbage=async(...args)=>{
+       if(!failedCleanup){failedCleanup=true;repo.run=async(names,mode,fn)=>{if(mode==='readwrite'&&names.length===2&&names.includes('records'))throw new DOMException('synthetic quota','QuotaExceededError');return realRun(names,mode,fn);};try{return await realCleanup(...args)}finally{repo.run=realRun;}}
+       return realCleanup(...args);
+      };
+      ident={...ident,epoch:'stream-reset-third',revision:5,cursor:3};rs=model.legacyToRecords({[k]:{xp:7}},null,{}).records;
+      const third=await gp.prepareAccountGameplay(repo,tr,{owner:so,readSource:source});
+      assert(third.save[k].xp===7&&third.epoch===ident.epoch,'cleanup failure does not undo verified epoch');
+      const garbage=(await repo.currentAccount(so)).resetGarbage;
+      assert(garbage&&garbage!==sg,'cleanup pointer durable');
+      assert((await repo.hydrate(so,sg,third.epoch)).save[k].xp===7,'new epoch playable');
+      assert(!(await repo.exportRecovery(so,sg,third.epoch)).payload.account.resetGarbage,'cleanup pointer not exported');
+      repo.cleanupResetGarbage=realCleanup;
+      assert(await repo.cleanupResetGarbage(so),'resume cleanup');
+      assert(!(await repo.currentAccount(so)).resetGarbage,'cleanup marker cleared');
+      assert(await repo.run(['records'],'readonly',tx=>count(tx.objectStore('records').index('account').count([so,garbage])))===0,'shadow only deleted');
+      assert((await repo.hydrate(so,sg,third.epoch)).save[k].xp===7,'active scope retained');
      }
      // Existing claimed guest is not imported again, even with confirmation.
      assert((await resetLife.claimGuestAtBoot(repo,intentTransport,resumed,{readGuest:()=>{throw Error('claimed guest reread')},confirmClaim:()=>true})).epoch==='e-next','claimed guest fenced');

@@ -1,7 +1,7 @@
 """Native IndexedDB benchmark: 10,000 synthetic cards, 30k skill histories."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import json
+import json,sys
 root=Path(__file__).resolve().parents[1]
 def serve(route):
     name=route.request.url.split('/')[-1]
@@ -11,6 +11,10 @@ def serve(route):
     else:
         route.fulfill(status=200,content_type='text/html',body='<!doctype html><title>Scale QA</title>')
 def check(engine):
+    if '--lifecycle-only' not in sys.argv:
+        check_recovery(engine)
+    check_lifecycle(engine)
+def check_recovery(engine):
     browser=engine.launch()
     ctx=browser.new_context()
     ctx.route('http://localhost:9475/**',serve)
@@ -157,10 +161,9 @@ def check(engine):
     }""")
     assert recovery['records']==report['records'] and recovery['exactWire']
     print('SCALE RECOVERY '+engine.name+' '+json.dumps(recovery),flush=True)
-    # Recovery and reset/reconciliation are independent scenarios. Do not
-    # retain two unrelated full databases (and their indexes/journals) in
-    # the same origin quota while testing the reset's actual two generations.
     ctx.close();browser.close()
+def check_lifecycle(engine):
+    # Independent full-size reconciliation and reset scenario.
     browser=engine.launch()
     ctx=browser.new_context()
     ctx.route('http://localhost:9475/**',serve)
@@ -254,6 +257,7 @@ def check(engine):
        throw e;
       }
       await mark('reset-published');
+      if((await repo.currentAccount(owner)).resetGarbage)throw Error('published reset cleanup incomplete');
       const resetMs=Math.round(performance.now()-resetStart);
       const resetDiff=recordDelta(remoteRecords,view.records);
       if(view.epoch!==identity.epoch||resetDiff.puts.length||resetDiff.deletes.length||view.records.length!==records.length||view.save[k].xp!==20)throw Error('reset projection mismatch');
@@ -264,7 +268,7 @@ def check(engine):
       repo.close();
       return {records:records.length,reconcileMs,resetMs,publishMs:Math.round(publishMs),checkpoint:400,exact:true};
     }""")
-    assert lifecycle['records']==report['records'] and lifecycle['exact']
+    assert lifecycle['records']==147207 and lifecycle['exact']
     print('SCALE LIFECYCLE '+engine.name+' '+json.dumps(lifecycle),flush=True)
     ctx.close();browser.close()
 with sync_playwright() as p:

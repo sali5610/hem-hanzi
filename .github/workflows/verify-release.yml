@@ -20,8 +20,8 @@ permissions:
 # Each candidate SHA has independent concurrency; a routine push cannot
 # cancel the expensive suite of an earlier candidate.
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')) && format('full-qa-{0}', github.sha) || contains(github.event.head_commit.message, '[qa repair]') && format('repair-qa-{0}', github.sha) || format('quick-qa-{0}', github.ref) }}
-  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]') && !contains(github.event.head_commit.message, '[qa repair]') }}
+  group: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')) && format('full-qa-{0}', github.sha) || (contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]')) && format('repair-qa-{0}', github.sha) || format('quick-qa-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]') && !contains(github.event.head_commit.message, '[qa repair]') && !contains(github.event.head_commit.message, '[qa reset]') }}
 jobs:
   quick-check:
     if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]')
@@ -73,7 +73,7 @@ jobs:
           retention-days: 30
 
   button-browser:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -185,7 +185,7 @@ jobs:
           HH_STAGING_D1_ID: 12345678-1234-1234-1234-123456789abc
 
   storage-scale:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]')
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -195,10 +195,20 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm run install:ci
-      - run: node tests/storage-scale-v2.cjs
+      - if: "!contains(github.event.head_commit.message, '[qa reset]')"
+        run: node tests/storage-scale-v2.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install playwright==1.56.0
       - run: python -m playwright install --with-deps chromium webkit
-      - run: python tests/storage-scale-v2-browser.py
+      - name: Run browser scale scenarios
+        shell: bash
+        env:
+          LIFECYCLE_ONLY: ${{ contains(github.event.head_commit.message, '[qa reset]') && '1' || '0' }}
+        run: |
+          if [ "$LIFECYCLE_ONLY" = 1 ]; then
+            python tests/storage-scale-v2-browser.py --lifecycle-only
+          else
+            python tests/storage-scale-v2-browser.py
+          fi

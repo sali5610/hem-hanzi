@@ -25,3 +25,5 @@ Giữ secrets ngoài Git. Không đưa database, bản lưu tiến độ hay d�
 - Release vẫn cần 7/7 full jobs SUCCESS trên candidate được nghiệm thu, kiểm tra thiết bị/provider và các blocker tương ứng. Không merge/deploy/đổi flag nếu chưa được yêu cầu. Không bỏ qua assertion, không dùng skipped làm bằng chứng PASS.
 
 - Khi sửa fixture cho ba job storage/browser còn lỗi sau full QA, dùng marker [qa repair] để chạy quick-check, button-browser, migration-rehearsal và storage-scale thôi. Không coi đây là full QA hoặc chấp nhận release khi thiếu 7/7 cùng SHA. Chỉ chạy full QA cuối sau khi các job lỗi đã qua hoặc khi nghiệm thu release.
+
+- Marker [qa reset] dùng để kiểm tra đúng reset fix: quick-check, button-browser và full-size lifecycle-only (147207 records); không lặp bootstrap/recovery/D1 benchmark đã qua để debug reset. Full QA vẫn chạy toàn bộ khi nghiệm thu release.

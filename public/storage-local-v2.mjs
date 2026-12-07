@@ -365,6 +365,27 @@ class ProgressRepository{
  }
  // Verified remote epoch staging. Use an isolated physical record scope,
  // never expose it to gameplay, and preserve the old epoch until publication.
+ // Private shadow cleanup after verified atomic publication. A failed
+ // cleanup cannot invalidate the published epoch or touch active records.
+ async cleanupResetGarbage(owner,{maxBatches=Number.MAX_SAFE_INTEGER}={}){
+  if(typeof owner!=='string'||!owner||!Number.isSafeInteger(maxBatches)||maxBatches<1)throw fail('invalid-cleanup');
+  for(let i=0;i<maxBatches;i++){
+   let done;
+   try{
+    done=await this.run(['accounts','records'],'readwrite',async tx=>{
+     const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner)),g=a?.resetGarbage;
+     if(!g)return true;
+     if(a.state!=='imported'||typeof g!=='string'||!g.startsWith('reset-stage-')||g===a.generation)throw fail('invalid-reset-cleanup');
+     const s=tx.objectStore('records'),keys=await req(s.index('account').getAllKeys([owner,g],STREAM_WRITE_RECORDS));
+     for(const k of keys)s.delete(k);
+     if(keys.length<STREAM_WRITE_RECORDS){const {resetGarbage,...clean}=a;await req(accounts.put(clean));return true;}
+     return false;
+    });
+   }catch(e){if(e.name==='QuotaExceededError'||e.name==='AbortError')return false;throw e;}
+   if(done)return true;
+  }
+  return false;
+ }
  async adoptResetStream(view,identity,transport,{safeToRefresh=false}={}){
   if(!safeToRefresh)throw fail('gameplay-active');
   const {owner,generation,epoch,localRevision}=view;
@@ -375,6 +396,7 @@ class ProgressRepository{
   const matches=a=>oldMatches(a)&&a.state==='reset-staging'&&exact(a.resetStage?.scope,scope)&&!a.resetStage.discarding;
   if(!same(await transport.discover(owner)))throw fail('snapshot-changed');
   const prior=await this.currentAccount(owner);
+  if(prior?.resetGarbage&&!await this.cleanupResetGarbage(owner))throw fail('reset-cleanup-pending');
   if(prior?.state==='reset-staging'&&!matches(prior)){
    if(!oldMatches(prior)||!prior.resetStage?.storageGeneration||prior.resetStage.storageGeneration===generation)throw fail('stale-view');
    let done=false;
@@ -427,9 +449,10 @@ class ProgressRepository{
    }catch(e){if(!writeFailed&&buffer.length)await flush();throw e;}
   }
   if(!same(await transport.discover(owner))||!stage.resetStage.complete)throw fail('snapshot-changed');
-  // Keep the existing physical active scope for pinned V2 compatibility.
-  // Final atomic replacement still materializes/re-writes the new projection.
-  return this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
+  // Preserve the active scope for pinned V2 compatibility. Publish only
+  // the verified delta atomically with epoch and outbox. Clean the private
+  // shadow separately in bounded transactions.
+  const published=await this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));
    if(!matches(a)||!exact(a.resetStage,stage.resetStage))throw fail('stale-view');
    const s=tx.objectStore('records'),out=tx.objectStore('outbox');
@@ -437,21 +460,26 @@ class ProgressRepository{
    if(rows.length!==a.resetStage.count)throw fail('snapshot-verification-failed');
    const records=rows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});
    const {save}=recordsToLegacy({version:2,accountMetadata:{},records});
-   const oldKeys=await req(s.index('account').getAllKeys([owner,generation]));
+   const oldRows=await req(s.index('account').getAll([owner,generation]));
+   const old=oldRows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});
+   const patch=recordDelta(old,records);
    const outKeys=await req(out.index('sequence').getAllKeys(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER])));
-   for(const k of oldKeys)s.delete(k);
+   for(const k of patch.deletes)s.delete([owner,generation,k]);
+   for(const r of patch.puts)s.put(row(owner,generation,r));
    for(const k of outKeys)out.delete(k);
    tx.objectStore('imports').delete([owner,generation]);
-   for(const r of rows){s.delete([owner,a.resetStage.storageGeneration,r.pathKey]);s.add(row(owner,generation,r.record));}
-   await req(accounts.put({owner,generation,epoch:scope.epoch,localRevision:localRevision+1,state:'imported',metadata:{},sync:{revision:scope.revision,cursor:scope.cursor}}));
+   await req(accounts.put({owner,generation,epoch:scope.epoch,localRevision:localRevision+1,state:'imported',metadata:{},sync:{revision:scope.revision,cursor:scope.cursor},resetGarbage:a.resetStage.storageGeneration}));
    return {owner,generation,epoch:scope.epoch,localRevision:localRevision+1,metadata:{},records,save};
   });
+  await this.cleanupResetGarbage(owner);
+  return published;
  }
  async adoptResetSnapshot(view,snapshot,{safeToRefresh=false}={}){
   if(!safeToRefresh)throw fail('gameplay-active');
   const {owner,generation,epoch,localRevision}=view;
   if(snapshot.owner!==owner||snapshot.generation!==generation||typeof snapshot.epoch!=='string'||!snapshot.epoch||snapshot.epoch===epoch||!Number.isSafeInteger(snapshot.revision)||!Number.isSafeInteger(snapshot.cursor)||snapshot.cursor<0||!Array.isArray(snapshot.records))throw fail('invalid-reset-snapshot');
   const next=clone(snapshot),restored=recordsToLegacy({version:2,accountMetadata:{},records:next.records});
+  if((await this.currentAccount(owner))?.resetGarbage&&!await this.cleanupResetGarbage(owner))throw fail('reset-cleanup-pending');
   await this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));accountCheck(a,generation,epoch);
    if(a.state!=='imported'||a.localRevision!==localRevision||!a.sync||next.revision<=a.sync.revision)throw fail('stale-view');
@@ -652,7 +680,8 @@ class ProgressRepository{
    const outbox=await req(tx.objectStore('outbox').index('sequence').getAll(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER])));
    const backup=await req(tx.objectStore('imports').get([owner,generation]));
    const cleanBackup=backup?.capture?{owner:backup.owner,generation:backup.generation,sourceDigest:backup.sourceDigest,capture:backup.capture}:null;
-   return {account,records,outbox,backup:cleanBackup};
+   const {resetGarbage,...cleanAccount}=account;
+   return {account:cleanAccount,records,outbox,backup:cleanBackup};
   });
   const archive=await sealRecovery('local',payload);await openRecovery(archive,owner);return archive;
  }

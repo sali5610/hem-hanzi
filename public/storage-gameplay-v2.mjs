@@ -147,6 +147,7 @@ export async function prepareAccountGameplay(repo,transport,{owner,readSource,de
   return repo.hydrate(owner,current.generation,current.epoch);
  }
  if(identity.owner!==owner)throw fault('snapshot-identity');
+ if(current?.state==='imported'&&current.resetGarbage&&current.generation===identity.generation&&current.epoch===identity.epoch)await repo.cleanupResetGarbage(owner,{maxBatches:4});
  if((!current||current.state==='staging'&&current.stream)&&typeof transport.streamSnapshot==='function'){
   const capture=await readSource();
   if(!Object.keys(capture.save).length&&!Object.keys(capture.sync).length&&(!capture.epoch||capture.epoch===identity.epoch))return repo.bootstrapStream(identity,transport,{readSource});
