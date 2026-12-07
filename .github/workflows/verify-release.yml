@@ -91,4 +91,5 @@ jobs:
       - run: npm run install:ci
       - run: node tests/standalone-google-auth.mjs
       - run: node tests/standalone-import.cjs
+      - run: node tests/standalone-progress.mjs
       - run: npm run build:standalone-qa

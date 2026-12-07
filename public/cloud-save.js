@@ -3,6 +3,7 @@ const store = localStorage;
 // Development-only integration gate. No query parameter, preference or remote flag can enable it.
 const STORAGE_V2_GAMEPLAY_ENABLED=false;
 let v2Gameplay=null;
+let standaloneHosting=false;
 let scope=store.getItem('hanzi-active-player') || 'guest';
 let onlineOwner=null, timer, running=false, queued=false, appReady=false;
 const device=store.getItem('hanzi-device') || crypto.randomUUID();
@@ -25,7 +26,7 @@ function syncError(error){
     message?.startsWith('write:') || message?.startsWith('read:') ? 'Chưa đồng bộ được ('+message.split(':')[1]+') · Thử lại' :
     'Chưa kết nối được · Đã giữ dữ liệu trên máy · Thử lại');
   document.querySelector('#sync-now').hidden=false;
-  if(message==='write:401')document.querySelector('#signin-save').hidden=false;
+  if(message==='write:401'||(standaloneHosting&&message==='read:401'))document.querySelector('#signin-save').hidden=false;
 }
 async function cloudRequest(options={},timeout=15000){
   const controller=new AbortController();
@@ -111,7 +112,13 @@ async function writeMetadata(key,value){
 async function clearMetadata(key){await metadata('delete',key);store.removeItem(scoped(key))}
 async function readCloud(){
   const r=await cloudRequest();
-  if(r.status===401)return null;
+  if(r.headers.get('X-HH-Hosting')==='standalone'){
+    standaloneHosting=true;
+    document.querySelector('#signin-save').href='/auth/google/start';
+    document.querySelector('#reset-progress').hidden=true;
+    document.querySelector('#reset-progress').disabled=true;
+  }
+  if(r.status===401&&!standaloneHosting)return null;
   if(!r.ok)throw Error('read:'+r.status);
   const cloud=await r.json();
   // A rollback to an old server may expose an internal encoded envelope.
@@ -128,7 +135,7 @@ async function sync(start=false){
       const state=v2Gameplay.state();
       if(result.status==='refresh-required'&&canRefresh()&&!state.pending&&!state.error){location.reload();return}
       if(!state.pending&&!state.error){
-        if(result.status==='synced')status('Đã đồng bộ với tài khoản ChatGPT');
+        if(result.status==='synced')status(standaloneHosting?'Đã đồng bộ với tài khoản Google':'Đã đồng bộ với tài khoản ChatGPT');
         else if(result.status==='local-only')status('Đã lưu trên thiết bị này');
         else {status('Đã lưu trên máy · Chờ đồng bộ');document.querySelector('#sync-now').hidden=false;}
       }
@@ -147,13 +154,13 @@ async function sync(start=false){
     document.querySelector('#signin-save').hidden=!!cloud;
     if(!cloud){onlineOwner=null;status('Đã lưu trên thiết bị này · Đăng nhập để đồng bộ');return}
     onlineOwner=owner;
-    // First sign-in claims guest progress on this browser only once.
+    // Standalone migration never automatically claims guest progress.
     const guest={};
     for(const key of saveKeys){
       const raw=store.getItem('hanzi-user:guest:'+key);
       if(raw)guest[key]=JSON.parse(raw);
     }
-    if(Object.keys(guest).length){
+    if(!standaloneHosting&&Object.keys(guest).length){
       install(mergeSave({},guest,snapshot()));
       for(const key of saveKeys)store.removeItem('hanzi-user:guest:'+key);
     }
@@ -196,7 +203,7 @@ async function sync(start=false){
         await writeMetadata('baseline',local);
       }
       if(!sameSave(latest,local))queued=true;
-      status(hasIncoming && !start ? 'Đã gửi tiến độ · Dữ liệu mới sẽ cập nhật khi thoát bàn chơi' : 'Đã đồng bộ với tài khoản ChatGPT');
+      status(hasIncoming && !start ? 'Đã gửi tiến độ · Dữ liệu mới sẽ cập nhật khi thoát bàn chơi' : standaloneHosting?'Đã đồng bộ với tài khoản Google':'Đã đồng bộ với tài khoản ChatGPT');
       return;
     }
     throw Error('busy');
@@ -232,7 +239,7 @@ async function sync(start=false){
       for(const key of saveKeys){const raw=store.getItem(key);if(raw)store.setItem('hanzi-user:guest:'+key,raw)}
       store.setItem('hanzi-legacy-imported','1');
     }
-    try{await sync(true)}catch(error){syncError(error)}
+    try{await sync(true)}catch(error){syncError(error);if(standaloneHosting){showAppLoadingError();return}}
   }
   document.querySelector('#signin-save').hidden=!!onlineOwner;
   for(const src of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback']){
@@ -245,6 +252,7 @@ async function sync(start=false){
   const reset=document.querySelector('#reset-progress');
   if(v2Gameplay&&scope!=='guest'){reset.hidden=true;reset.disabled=true;} // Authenticated reset remains gated; guest reset is local only.
   reset.onclick=async()=>{
+    if(standaloneHosting)return;
     if(v2Gameplay){
       if(resetting||!canRefresh()||!confirm(scope==='guest'?'Xoá toàn bộ tiến trình học của khách trên thiết bị này?':'Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?'))return;
       resetting=true;reset.disabled=true;clearTimeout(timer);

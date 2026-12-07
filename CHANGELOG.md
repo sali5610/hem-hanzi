@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Nối tài khoản Google với API đồng bộ thử nghiệm Cloudflare, kiểm tra bản nhập trước khi đọc/ghi, khóa reset và tự nhận tiến trình khách.
+
 - Chuẩn bị phiên Google có thể thu hồi trên D1 và phục hồi backup vào D1 thử nghiệm theo đúng ID, revision, reset epoch; từ chối ghi đè dữ liệu khác.
 
 - Thêm nền đăng nhập Google cho bản Cloudflare thử nghiệm: OAuth/PKCE, xác minh chữ ký và ánh xạ định danh phía server; chưa mở API tiến trình.

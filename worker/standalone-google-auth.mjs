@@ -48,6 +48,16 @@ export function linkedOwner(subject,env) {
   if(typeof subject!=="string" || !subject || subject!==env.HH_LINKED_GOOGLE_SUB || typeof env.HH_LEGACY_OWNER!=="string" || !env.HH_LEGACY_OWNER.trim() || env.HH_LEGACY_OWNER==="guest") return null;
   return env.HH_LEGACY_OWNER;
 }
+// Verify the cookie and active server-side session before resolving an owner.
+export async function verifiedStandaloneSession(req,env) {
+  const c=config(env);
+  if(!c || new URL(req.url).origin!==c.origin) return null;
+  let session;
+  try { session=await unseal(c.secret,cookie(req,SESSION),"session",c.origin); }
+  catch { return null; }
+  if(session.clientId!==c.clientId || typeof session.sub!=="string" || !await sessionActive(env.HH_AUTH_DB,session.sid,session.sub,c.clientId,now())) return null;
+  return {owner:linkedOwner(session.sub,env),subject:session.sub,sid:session.sid,clientId:c.clientId};
+}
 export async function verifyGoogleIdToken(token,clientId,nonce,fetcher=fetch) {
   if(typeof token!=="string" || token.length>24000) throw Error("token");
   const parts=token.split(".");

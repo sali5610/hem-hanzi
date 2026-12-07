@@ -1,12 +1,18 @@
 import handler from "vinext/server/fetch-handler";
 import { standaloneRequestGuard } from "./standalone-guard.mjs";
 import { standaloneGoogleAuth } from "./standalone-google-auth.mjs";
+import { standaloneProgress } from "./standalone-progress.mjs";
+import { standaloneEntry } from "./standalone-entry.mjs";
 
 // Local build QA only. No Sites dispatcher, mock identity, connector or D1 binding.
 export default {
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
     const auth = await standaloneGoogleAuth(request, env);
     if (auth) return auth;
+    const progress = await standaloneProgress(request, env);
+    if (progress) return progress;
+    const entry = await standaloneEntry(request, env);
+    if (entry) return entry;
     const result = standaloneRequestGuard(request);
     if (result instanceof Response) return result;
     return handler.fetch(result, env, ctx);

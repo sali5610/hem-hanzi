@@ -1,0 +1,15 @@
+import { standaloneProgressContext } from "./standalone-progress.mjs";
+const page=(message,login,status=200)=>new Response('<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hẻm Hanzi</title><body><main><h1>Hẻm Hanzi</h1><p>'+message+'</p>'+(login?'<a href="/auth/google/start">Đăng nhập bằng Google</a>':'<a href="/auth/google/session">Kiểm tra tài khoản</a>')+'</main></body></html>',{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"private, no-store","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'; base-uri 'none'","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}});
+export async function standaloneEntry(req,env){
+  const url=new URL(req.url);
+  if(env.HH_GOOGLE_STAGING!=="1"||!["/","/index.html"].includes(url.pathname)||req.method!=="GET")return null;
+  if(url.origin!==env.HH_AUTH_ORIGIN)return page("Địa chỉ thử nghiệm không hợp lệ.",false,403);
+  // Until the verified import gate is open the login/diagnostic page is useful,
+  // but the learner shell must never start a new guest save by accident.
+  try {
+    const result=await standaloneProgressContext(req,env);
+    if(!result.error)return null;
+    if(result.error===401||result.error===403||env.HH_PROGRESS_STAGING!=="1")return page("Đăng nhập để liên kết tài khoản cũ. Chưa mở tiến trình cho đến khi xác minh bản lưu.",true);
+    return page("Chưa xác minh được bản lưu cũ. Không tạo tiến trình mới.",true,503);
+  }catch{return page("Chưa đọc được bản lưu cũ. Dữ liệu không bị thay đổi.",true,503)}
+}
