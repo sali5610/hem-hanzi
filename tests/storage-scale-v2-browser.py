@@ -194,7 +194,7 @@ def check(engine):
       const reconcileMs=Math.round(performance.now()-start);
       const expected=structuredClone(save);expected[k].xp=11;
       const diff=recordDelta(legacyToRecords(expected,legacyIdentityRegistry(),{}).records,view.records);
-      if(diff.puts.length||diff.deletes.length||view.records.length!==records.length)throw Error('reconciliation differs from expected');
+      if(diff.puts.length||diff.deletes.length||view.records.length!==records.length)throw Error('reconciliation differs from expected: '+JSON.stringify({puts:diff.puts.slice(0,3).map(r=>r.path),deletes:diff.deletes.slice(0,3),expected:records.length,actual:view.records.length}));
       const queue=await repo.readOutbox(owner,generation,epoch);
       if(queue.entries.length!==1||queue.entries[0].puts.length!==1||queue.entries[0].deletes.length)throw Error('reconciliation uploaded more than local delta');
       const archive=await repo.importBackup(owner,generation);

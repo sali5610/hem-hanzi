@@ -69,7 +69,10 @@ export function mergeSaveV2(base,local,remote){
   if(session||skill){if(eq(l,r))return copy(l);conflicts.push({path:p,reason:session?'session-diverged':'skill-evidence-diverged'});return copy(l);}
   if(obj(l)&&obj(r)&&(obj(b)||b===undefined)){
    const out={};
-   for(const k of new Set([...Object.keys(b||{}),...Object.keys(r),...Object.keys(l)])){
+   // Preserve the current remote container order, then append local-only
+   // keys. An older partial ancestor must not reorder remote-only siblings
+   // or generate an otherwise unnecessary container mutation.
+   for(const k of new Set([...Object.keys(r),...Object.keys(l),...Object.keys(b||{})])){
     const v=visit(b&&own(b,k)?b[k]:undefined,own(l,k)?l[k]:undefined,own(r,k)?r[k]:undefined,[...p,k]);
     if(v!==undefined)Object.defineProperty(out,k,{value:v,enumerable:true,writable:true,configurable:true});
    }

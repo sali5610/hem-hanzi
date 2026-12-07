@@ -16,5 +16,15 @@ const assert=require('node:assert/strict');
  const a={[book]:{a:{h:'水',tier:2}}},b={[book]:{b:{h:'火',tier:3}}};
  p=planGuestClaim({owner:'guest',save:a},{owner:'a',save:b,records:records(b),metadata:{}});assert.equal(p.conflicts.length,0);assert.equal(p.save[book].a.tier,2);assert.equal(p.save[book].b.tier,3);
  p=planGuestClaim({owner:'guest',save:sent},{owner:'a',save:sent,records:records(sent),metadata:{}});assert(p.conflicts.some(c=>c.reason==='counter-evidence-required'));
+ // A small old device with an acknowledged partial ancestor must not
+ // reorder the remote root and create a second spurious wire operation.
+ const wide={[book]:{water:{h:'水',tier:2}},'hanzi-match-navigation-v1':{sessions:{}},[k]:{xp:2}};
+ const expected=structuredClone(wide);expected[k].xp=3;
+ const ordered=planLegacyReconciliation(cap,{...snap,records:records(wide)},device);
+ assert.equal(ordered.conflicts.length,0);
+ assert.deepEqual(Object.keys(ordered.save),Object.keys(expected));
+ assert.deepEqual(ordered.records,records(expected));
+ assert.deepEqual(ordered.patch,{puts:records(expected).filter(r=>r.path.length===1&&r.path[0]===k),deletes:[]});
+ assert.equal(ordered.inverse.puts.length,1);
  console.log('V2 reconciliation PASS: legacy receipt proof, unproven/epoch guard, guest disjoint merge, ambiguous counters retained');
 })().catch(e=>{console.error(e);process.exitCode=1});
