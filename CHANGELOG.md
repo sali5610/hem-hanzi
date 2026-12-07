@@ -562,3 +562,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 1 identity audit
 - Freeze current HSK1 identity manifest, explicit reviewed groups and mixed legacy keys; preserve source records and reject silent ambiguity. CI #114 baseline PASS; new audit pending.
+
+## Grammar substitution examples
+- Bổ sung 81 câu luyện, tổng 314; mỗi cấu trúc/cụm giao tiếp có ít nhất hai ví dụ. Giữ kho cũ, thêm sense links; làm rõ một số công thức và ghi chú theo pattern.

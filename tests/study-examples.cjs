@@ -68,7 +68,7 @@ console.log('Study examples passed: repeated lessons, components, pronunciations
  })`));
  assert.equal(data.cards.filter(c=>!c.part).length,347);
  assert.equal(data.cards.filter(c=>c.part).length,285);
- assert.equal(data.patterns.length,233);
+ assert.equal(data.patterns.length,314);
  assert.equal(data.extras,82);
  for(const card of data.cards){
   assert(card.rows.length>=2,card.id+' @ '+card.lesson+' lacks examples');
@@ -123,7 +123,7 @@ console.log('Study examples passed: repeated lessons, components, pronunciations
  // Exercise the shared sentence audio handler, including an expanded example.
  run(`globalThis.exampleAudioCalls=[];speak=(text,button)=>exampleAudioCalls.push([text,button.dataset.example]);globalThis.extraAudioButton={dataset:{example:'我想学中文。'},closest:()=>({querySelector:()=>({textContent:'我想学中文。'})})};bindExampleAudio({querySelectorAll:()=>[extraAudioButton]});extraAudioButton.onclick();`);
  assert.deepEqual(JSON.parse(run('JSON.stringify(exampleAudioCalls)')),[['我想学中文。','我想学中文。']]);
- console.log('Shared sentences: 347 vocabulary senses, 285 contextual components, 9 intermediate words, all 233 lesson patterns; uncapped reader, audio, sense isolation and saved-card recovery.');
+ console.log('Shared sentences: 347 vocabulary senses, 285 contextual components, 9 intermediate words, all 314 lesson examples; uncapped reader, audio, sense isolation and saved-card recovery.');
 }
 
  // Expanded sentences are not source annotations. Preserve the separate

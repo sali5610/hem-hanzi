@@ -873,6 +873,21 @@ const lessonPatternGroups = [
      "老师，再见！",
      "Lǎoshī, zàijiàn!",
      "Em chào thầy/cô, hẹn gặp lại!"
+    ],
+    [
+     "谢谢你！",
+     "Xièxie nǐ!",
+     "Cảm ơn bạn!"
+    ],
+    [
+     "谢谢！不客气！",
+     "Xièxie! Bú kèqi!",
+     "Cảm ơn! Không có gì!"
+    ],
+    [
+     "同学们，再见！",
+     "Tóngxuémen, zàijiàn!",
+     "Tạm biệt các bạn học!"
     ]
    ],
    "id": "text-3",
@@ -894,7 +909,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -909,7 +925,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -928,7 +945,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -1017,6 +1035,21 @@ const lessonPatternGroups = [
      "没关系。",
      "Méi guānxi.",
      "Không sao."
+    ],
+    [
+     "他不是王老师。",
+     "Tā bú shì Wáng lǎoshī.",
+     "Anh ấy không phải thầy Vương."
+    ],
+    [
+     "老师，对不起！",
+     "Lǎoshī, duìbuqǐ!",
+     "Thưa thầy/cô, em xin lỗi!"
+    ],
+    [
+     "对不起！没关系。",
+     "Duìbuqǐ! Méi guānxi.",
+     "Xin lỗi! Không sao."
     ]
    ],
    "id": "text-2",
@@ -1046,7 +1079,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -1061,7 +1095,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -1076,7 +1111,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -1095,6 +1131,16 @@ const lessonPatternGroups = [
      "我也很高兴。",
      "Wǒ yě hěn gāoxìng.",
      "Tôi cũng rất vui."
+    ],
+    [
+     "很高兴认识您！",
+     "Hěn gāoxìng rènshi nín!",
+     "Rất vui được làm quen với thầy/cô!"
+    ],
+    [
+     "老师也很高兴。",
+     "Lǎoshī yě hěn gāoxìng.",
+     "Thầy/cô cũng rất vui."
     ]
    ],
    "id": "text-3",
@@ -1124,7 +1170,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -1151,7 +1198,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -1377,6 +1425,16 @@ const lessonPatternGroups = [
      "我也想你。",
      "Wǒ yě xiǎng nǐ.",
      "Em cũng nhớ chị."
+    ],
+    [
+     "你还好吗？",
+     "Nǐ hái hǎo ma?",
+     "Bạn vẫn khỏe chứ?"
+    ],
+    [
+     "我也想姐姐。",
+     "Wǒ yě xiǎng jiějie.",
+     "Tôi cũng nhớ chị gái."
     ]
    ],
    "id": "text-3",
@@ -1406,7 +1464,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -1433,7 +1492,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -1600,7 +1660,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "note": "A đứng trước 的, B là danh từ trung tâm; với người thân có thể bỏ 的 như 我姐姐."
     }
    ]
   },
@@ -1844,6 +1905,11 @@ const lessonPatternGroups = [
      "你有几个孩子？",
      "Nǐ yǒu jǐ ge háizi?",
      "Bạn có mấy đứa con?"
+    ],
+    [
+     "她有几个哥哥？",
+     "Tā yǒu jǐ ge gēge?",
+     "Cô ấy có mấy anh trai?"
     ]
    ],
    "id": "text-3",
@@ -1913,13 +1979,14 @@ const lessonPatternGroups = [
         "category": "measure"
        },
        {
-        "text": "孩子",
-        "category": "people"
+        "text": "Danh từ",
+        "category": "noun"
        }
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      3
      ]
     }
    ]
@@ -2386,6 +2453,16 @@ const lessonPatternGroups = [
      "我也喜欢它。",
      "Wǒ yě xǐhuan tā.",
      "Tôi cũng thích nó."
+    ],
+    [
+     "你的电脑真新！",
+     "Nǐ de diànnǎo zhēn xīn!",
+     "Máy tính của bạn mới thật!"
+    ],
+    [
+     "我也喜欢做饭。",
+     "Wǒ yě xǐhuan zuò fàn.",
+     "Tôi cũng thích nấu ăn."
     ]
    ],
    "id": "text-3",
@@ -2411,7 +2488,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -2432,13 +2510,14 @@ const lessonPatternGroups = [
         "category": "verb"
        },
        {
-        "text": "Tân ngữ",
+        "text": "Đối tượng / hành động",
         "category": null
        }
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -2761,6 +2840,16 @@ const lessonPatternGroups = [
      "我想去超市买牛奶。",
      "Wǒ xiǎng qù chāoshì mǎi niúnǎi.",
      "Tôi muốn đi siêu thị mua sữa."
+    ],
+    [
+     "今天你去哪儿？",
+     "Jīntiān nǐ qù nǎr?",
+     "Hôm nay bạn đi đâu?"
+    ],
+    [
+     "我想去饭店吃包子。",
+     "Wǒ xiǎng qù fàndiàn chī bāozi.",
+     "Tôi muốn đến quán ăn ăn bánh bao."
     ]
    ],
    "id": "text-2",
@@ -2790,7 +2879,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -2821,7 +2911,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -2845,6 +2936,21 @@ const lessonPatternGroups = [
      "我们坐出租车去。",
      "Wǒmen zuò chūzūchē qù.",
      "Chúng ta đi bằng taxi."
+    ],
+    [
+     "你们去哪儿买东西？",
+     "Nǐmen qù nǎr mǎi dōngxi?",
+     "Các bạn đi đâu mua đồ?"
+    ],
+    [
+     "米饭非常好吃。",
+     "Mǐfàn fēicháng hǎochī.",
+     "Cơm rất ngon."
+    ],
+    [
+     "姐姐坐出租车去。",
+     "Jiějie zuò chūzūchē qù.",
+     "Chị gái đi bằng taxi."
     ]
    ],
    "id": "text-3",
@@ -2874,7 +2980,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -2897,7 +3004,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -2924,7 +3032,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -3035,6 +3144,11 @@ const lessonPatternGroups = [
      "他坐出租车去超市。",
      "Tā zuò chūzūchē qù chāoshì.",
      "Anh ấy đi taxi đến siêu thị."
+    ],
+    [
+     "我坐出租车去饭店。",
+     "Wǒ zuò chūzūchē qù fàndiàn.",
+     "Tôi đi taxi đến quán ăn."
     ]
    ],
    "id": "grammar-2",
@@ -3066,7 +3180,8 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "note": "Đi đến đâu trước, làm gì tại đó sau. Cụm hành động thứ hai cho biết mục đích."
     },
     {
      "id": "grammar-2-2",
@@ -3096,8 +3211,10 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
-     ]
+      2,
+      3
+     ],
+     "note": "坐 + phương tiện đứng trước 去 để nói cách đến nơi."
     }
    ]
   },
@@ -3162,6 +3279,16 @@ const lessonPatternGroups = [
      "我们下午三点见吧！",
      "Wǒmen xiàwǔ sān diǎn jiàn ba!",
      "Ba giờ chiều mình gặp nhau nha!"
+    ],
+    [
+     "现在几点了？",
+     "Xiànzài jǐ diǎn le?",
+     "Bây giờ mấy giờ rồi?"
+    ],
+    [
+     "我们上午九点见吧！",
+     "Wǒmen shàngwǔ jiǔ diǎn jiàn ba!",
+     "Chín giờ sáng chúng ta gặp nhé!"
     ]
    ],
    "id": "text-1",
@@ -3184,10 +3311,29 @@ const lessonPatternGroups = [
         "text": "点",
         "category": "measure"
        }
+      ],
+      [
+       {
+        "text": "现在",
+        "category": "time"
+       },
+       {
+        "text": "几",
+        "category": "people"
+       },
+       {
+        "text": "点",
+        "category": "measure"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       }
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -3214,7 +3360,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -3238,6 +3385,21 @@ const lessonPatternGroups = [
      "明天去看电影吧！",
      "Míngtiān qù kàn diànyǐng ba!",
      "Mai đi xem phim nha!"
+    ],
+    [
+     "你晚上有事吗？",
+     "Nǐ wǎnshang yǒu shì ma?",
+     "Tối nay bạn có việc không?"
+    ],
+    [
+     "我上午八点上课。",
+     "Wǒ shàngwǔ bā diǎn shàngkè.",
+     "Tôi vào học lúc tám giờ sáng."
+    ],
+    [
+     "晚上去吃晚饭吧！",
+     "Wǎnshang qù chī wǎnfàn ba!",
+     "Tối đi ăn cơm nhé!"
     ]
    ],
    "id": "text-2",
@@ -3271,7 +3433,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -3294,7 +3457,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -3321,7 +3485,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -3340,6 +3505,16 @@ const lessonPatternGroups = [
      "十分钟后见！",
      "Shí fēnzhōng hòu jiàn!",
      "Mười phút nữa gặp nha!"
+    ],
+    [
+     "我下午五点下班。",
+     "Wǒ xiàwǔ wǔ diǎn xiàbān.",
+     "Tôi tan làm lúc năm giờ chiều."
+    ],
+    [
+     "五分钟后见！",
+     "Wǔ fēnzhōng hòu jiàn!",
+     "Năm phút nữa gặp nhé!"
     ]
    ],
    "id": "text-3",
@@ -3365,7 +3540,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -3392,7 +3568,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -3686,6 +3863,11 @@ const lessonPatternGroups = [
      "我没看见它。",
      "Wǒ méi kànjiàn tā.",
      "Tôi không nhìn thấy nó."
+    ],
+    [
+     "我没看见小猫。",
+     "Wǒ méi kànjiàn xiǎomāo.",
+     "Tôi không nhìn thấy mèo con."
     ]
    ],
    "id": "text-1",
@@ -3757,7 +3939,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      3
      ]
     }
    ]
@@ -3776,6 +3959,16 @@ const lessonPatternGroups = [
      "你下午两点能到吗？",
      "Nǐ xiàwǔ liǎng diǎn néng dào ma?",
      "Hai giờ chiều bạn tới được không?"
+    ],
+    [
+     "我们在医院前见吧。",
+     "Wǒmen zài yīyuàn qián jiàn ba.",
+     "Chúng ta gặp trước bệnh viện nhé."
+    ],
+    [
+     "你上午十点能到吗？",
+     "Nǐ shàngwǔ shí diǎn néng dào ma?",
+     "Bạn có thể đến lúc mười giờ sáng không?"
     ]
    ],
    "id": "text-2",
@@ -3809,7 +4002,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -3840,7 +4034,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -3864,6 +4059,11 @@ const lessonPatternGroups = [
      "我妈妈也在医院工作。",
      "Wǒ māma yě zài yīyuàn gōngzuò.",
      "Mẹ tôi cũng làm việc ở bệnh viện."
+    ],
+    [
+     "我哥哥也在学校工作。",
+     "Wǒ gēge yě zài xuéxiào gōngzuò.",
+     "Anh trai tôi cũng làm việc ở trường."
     ]
    ],
    "id": "text-3",
@@ -3943,7 +4143,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      3
      ]
     }
    ]
@@ -4211,6 +4412,16 @@ const lessonPatternGroups = [
      "我们晚上在电影院外边见吧。",
      "Wǒmen wǎnshang zài diànyǐngyuàn wàibian jiàn ba.",
      "Tối mình gặp ngoài rạp nhé."
+    ],
+    [
+     "书店前边有一只小狗。",
+     "Shūdiàn qiánbian yǒu yì zhī xiǎogǒu.",
+     "Trước hiệu sách có một chú chó con."
+    ],
+    [
+     "我们下午在学校外边见吧。",
+     "Wǒmen xiàwǔ zài xuéxiào wàibian jiàn ba.",
+     "Chiều chúng ta gặp bên ngoài trường nhé."
     ]
    ],
    "id": "text-1",
@@ -4244,7 +4455,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -4279,7 +4491,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -4303,6 +4516,21 @@ const lessonPatternGroups = [
      "明天上午你在哪儿学习？",
      "Míngtiān shàngwǔ nǐ zài nǎr xuéxí?",
      "Sáng mai bạn học ở đâu?"
+    ],
+    [
+     "这个电脑是谁的？",
+     "Zhège diànnǎo shì shéi de?",
+     "Máy tính này là của ai?"
+    ],
+    [
+     "这是我的第二本书。",
+     "Zhè shì wǒ de dì èr běn shū.",
+     "Đây là quyển sách thứ hai của tôi."
+    ],
+    [
+     "今天下午你在哪儿看书？",
+     "Jīntiān xiàwǔ nǐ zài nǎr kàn shū?",
+     "Chiều nay bạn đọc sách ở đâu?"
     ]
    ],
    "id": "text-2",
@@ -4332,7 +4560,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -4367,7 +4596,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -4398,7 +4628,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -4422,6 +4653,21 @@ const lessonPatternGroups = [
      "你唱的歌很好听。",
      "Nǐ chàng de gē hěn hǎotīng.",
      "Bài hát bạn hát nghe rất hay."
+    ],
+    [
+     "我晚上在家唱歌。",
+     "Wǒ wǎnshang zài jiā chàng gē.",
+     "Tối tôi hát ở nhà."
+    ],
+    [
+     "我和朋友读书。",
+     "Wǒ hé péngyou dú shū.",
+     "Tôi đọc sách cùng bạn."
+    ],
+    [
+     "你买的书很好看。",
+     "Nǐ mǎi de shū hěn hǎokàn.",
+     "Quyển sách bạn mua rất hay."
     ]
    ],
    "id": "text-3",
@@ -4455,7 +4701,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -4504,8 +4751,10 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
-     ]
+      1,
+      4
+     ],
+     "note": "和 + người chỉ người cùng làm; có thể thêm thời gian hoặc nơi chốn trước hành động."
     },
     {
      "id": "text-3-3",
@@ -4531,8 +4780,10 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
-     ]
+      2,
+      5
+     ],
+     "note": "你唱 hoặc 你买 bổ nghĩa cho danh từ đứng sau 的. Cả cụm có thể làm chủ ngữ hoặc tân ngữ."
     }
    ]
   },
@@ -4611,7 +4862,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "note": "有 giới thiệu sự tồn tại; 是 nhận diện thứ ở vị trí ấy; 没有 phủ định sự tồn tại."
     }
    ]
   },
@@ -4722,7 +4974,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "note": "Thời gian có thể trước hoặc sau chủ ngữ, nhưng trước 在 + địa điểm."
     }
    ]
   },
@@ -4815,7 +5068,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "note": "第 đứng trước số; thêm lượng từ rồi danh từ khi nói vật cụ thể. Có thể lược danh từ khi đã rõ."
     }
    ]
   }
@@ -4840,6 +5094,11 @@ const lessonPatternGroups = [
      "我要这个。",
      "Wǒ yào zhège.",
      "Tôi lấy cái này."
+    ],
+    [
+     "我要那个。",
+     "Wǒ yào nàge.",
+     "Tôi lấy cái kia."
     ]
    ],
    "id": "text-1",
@@ -4911,7 +5170,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      3
      ]
     }
    ]
@@ -4935,6 +5195,11 @@ const lessonPatternGroups = [
      "水果很便宜。",
      "Shuǐguǒ hěn piányi.",
      "Trái cây rẻ."
+    ],
+    [
+     "这个苹果很便宜。",
+     "Zhège píngguǒ hěn piányi.",
+     "Quả táo này rất rẻ."
     ]
    ],
    "id": "text-2",
@@ -5014,7 +5279,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      3
      ]
     }
    ]
@@ -5038,6 +5304,11 @@ const lessonPatternGroups = [
      "你能穿这件吗？",
      "Nǐ néng chuān zhè jiàn ma?",
      "Bạn mặc được bộ này không?"
+    ],
+    [
+     "你能穿那件衣服吗？",
+     "Nǐ néng chuān nà jiàn yīfu ma?",
+     "Bạn mặc được bộ quần áo kia không?"
     ]
    ],
    "id": "text-3",
@@ -5105,7 +5376,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      3
      ]
     }
    ]
@@ -5310,6 +5582,21 @@ const lessonPatternGroups = [
      "你知不知道那家饭店在哪里？",
      "Nǐ zhī bu zhīdào nà jiā fàndiàn zài nǎlǐ?",
      "Bạn có biết nhà hàng đó ở đâu không?"
+    ],
+    [
+     "你什么时候能到学校？",
+     "Nǐ shénme shíhou néng dào xuéxiào?",
+     "Khi nào bạn có thể đến trường?"
+    ],
+    [
+     "我正在找手机呢。",
+     "Wǒ zhèngzài zhǎo shǒujī ne.",
+     "Tôi đang tìm điện thoại."
+    ],
+    [
+     "你知不知道书店在哪里？",
+     "Nǐ zhī bu zhīdào shūdiàn zài nǎlǐ?",
+     "Bạn có biết hiệu sách ở đâu không?"
     ]
    ],
    "id": "text-1",
@@ -5343,7 +5630,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -5370,7 +5658,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -5393,7 +5682,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -5412,6 +5702,16 @@ const lessonPatternGroups = [
      "我学医，课很多。",
      "Wǒ xué yī, kè hěn duō.",
      "Tôi học ngành y, có nhiều tiết học."
+    ],
+    [
+     "你还在上课吗？",
+     "Nǐ hái zài shàngkè ma?",
+     "Bạn vẫn đang học trên lớp à?"
+    ],
+    [
+     "我在大学学中文。",
+     "Wǒ zài dàxué xué Zhōngwén.",
+     "Tôi học tiếng Trung ở đại học."
     ]
    ],
    "id": "text-2",
@@ -5445,7 +5745,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -5468,7 +5769,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -5492,6 +5794,11 @@ const lessonPatternGroups = [
      "他要和小朋友玩。",
      "Tā yào hé xiǎopéngyou wán.",
      "Em ấy định chơi với các bạn nhỏ."
+    ],
+    [
+     "姐姐还在看电视呢。",
+     "Jiějie hái zài kàn diànshì ne.",
+     "Chị gái vẫn đang xem tivi."
     ]
    ],
    "id": "text-3",
@@ -5525,7 +5832,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -5796,7 +6104,8 @@ const lessonPatternGroups = [
       1,
       2,
       3
-     ]
+     ],
+     "note": "在／正在 trước hành động; 呢 cuối câu có thể đi cùng hoặc đứng riêng. 没(有)在 phủ định hành động đang diễn ra."
     }
    ]
   },
@@ -5920,6 +6229,11 @@ const lessonPatternGroups = [
      "今天雨大吗？",
      "Jīntiān yǔ dà ma?",
      "Hôm nay mưa lớn không?"
+    ],
+    [
+     "我觉得有点儿热。",
+     "Wǒ juéde yǒudiǎnr rè.",
+     "Tôi thấy hơi nóng."
     ]
    ],
    "id": "text-1",
@@ -5991,7 +6305,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -6015,6 +6330,21 @@ const lessonPatternGroups = [
      "我去医院看病。",
      "Wǒ qù yīyuàn kànbìng.",
      "Tôi đi bệnh viện khám bệnh."
+    ],
+    [
+     "你昨天怎么没去学校？",
+     "Nǐ zuótiān zěnme méi qù xuéxiào?",
+     "Sao hôm qua bạn không đến trường?"
+    ],
+    [
+     "妈妈生病了。",
+     "Māma shēngbìng le.",
+     "Mẹ bị bệnh rồi."
+    ],
+    [
+     "我去超市买苹果。",
+     "Wǒ qù chāoshì mǎi píngguǒ.",
+     "Tôi đi siêu thị mua táo."
     ]
    ],
    "id": "text-2",
@@ -6048,7 +6378,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -6071,7 +6402,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -6098,7 +6430,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -6117,6 +6450,16 @@ const lessonPatternGroups = [
      "你先休息，再喝一点儿热水。",
      "Nǐ xiān xiūxi, zài hē yìdiǎnr rè shuǐ.",
      "Bạn nghỉ trước, rồi uống một ít nước ấm."
+    ],
+    [
+     "我觉得很热。",
+     "Wǒ juéde hěn rè.",
+     "Tôi thấy rất nóng."
+    ],
+    [
+     "我先回家，再吃饭。",
+     "Wǒ xiān huí jiā, zài chī fàn.",
+     "Tôi về nhà trước, rồi ăn cơm."
     ]
    ],
    "id": "text-3",
@@ -6146,7 +6489,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -6177,7 +6521,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -6201,6 +6546,21 @@ const lessonPatternGroups = [
      "请坐！",
      "Qǐng zuò!",
      "Mời ngồi!"
+    ],
+    [
+     "下雪了！",
+     "Xià xuě le!",
+     "Trời có tuyết rồi!"
+    ],
+    [
+     "不客气！",
+     "Bú kèqi!",
+     "Không có gì!"
+    ],
+    [
+     "请休息！",
+     "Qǐng xiūxi!",
+     "Mời nghỉ ngơi!"
     ]
    ],
    "id": "grammar-1",
@@ -6222,7 +6582,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -6231,13 +6592,14 @@ const lessonPatternGroups = [
      "forms": [
       [
        {
-        "text": "谢谢",
-        "category": "grammar"
+        "text": "Lời cảm ơn / đáp lời",
+        "category": null
        }
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -6256,7 +6618,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -6340,7 +6703,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "note": "了 cuối câu báo tình hình mới, không phải dấu hiệu thì quá khứ. Phân biệt 了 sau động từ ở bài 14."
     }
    ]
   },
@@ -6415,6 +6779,16 @@ const lessonPatternGroups = [
      "你可以打电话问一下。",
      "Nǐ kěyǐ dǎ diànhuà wèn yíxià.",
      "Bạn có thể gọi điện hỏi thử."
+    ],
+    [
+     "我可以问你两个问题吗？",
+     "Wǒ kěyǐ wèn nǐ liǎng ge wèntí ma?",
+     "Tôi có thể hỏi bạn hai câu không?"
+    ],
+    [
+     "你可以看一下。",
+     "Nǐ kěyǐ kàn yíxià.",
+     "Bạn có thể xem thử."
     ]
    ],
    "id": "text-1",
@@ -6452,7 +6826,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -6479,7 +6854,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -6503,6 +6879,21 @@ const lessonPatternGroups = [
      "请给我一个面包。",
      "Qǐng gěi wǒ yí ge miànbāo.",
      "Cho tôi một cái bánh mì nhé."
+    ],
+    [
+     "先生，您喝什么？",
+     "Xiānsheng, nín hē shénme?",
+     "Thưa ông, ông uống gì?"
+    ],
+    [
+     "我想喝茶，还要一个包子。",
+     "Wǒ xiǎng hē chá, hái yào yí ge bāozi.",
+     "Tôi muốn uống trà, thêm một cái bánh bao."
+    ],
+    [
+     "请给我两个鸡蛋。",
+     "Qǐng gěi wǒ liǎng ge jīdàn.",
+     "Xin cho tôi hai quả trứng."
     ]
    ],
    "id": "text-2",
@@ -6528,7 +6919,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -6563,7 +6955,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -6590,7 +6983,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -6614,6 +7008,21 @@ const lessonPatternGroups = [
      "请给我一杯茶。",
      "Qǐng gěi wǒ yì bēi chá.",
      "Cho tôi một tách trà nhé."
+    ],
+    [
+     "我想要两斤苹果。",
+     "Wǒ xiǎng yào liǎng jīn píngguǒ.",
+     "Tôi muốn một ký táo."
+    ],
+    [
+     "太多了，我要一斤吧。",
+     "Tài duō le, wǒ yào yì jīn ba.",
+     "Nhiều quá, tôi lấy nửa ký nhé."
+    ],
+    [
+     "请给我两杯牛奶。",
+     "Qǐng gěi wǒ liǎng bēi niúnǎi.",
+     "Xin cho tôi hai ly sữa."
     ]
    ],
    "id": "text-3",
@@ -6647,7 +7056,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -6676,8 +7086,8 @@ const lessonPatternGroups = [
         "category": "verb"
        },
        {
-        "text": "一半",
-        "category": "number"
+        "text": "Lượng mong muốn",
+        "category": null
        },
        {
         "text": "吧",
@@ -6686,7 +7096,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -6721,7 +7132,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -6976,6 +7388,21 @@ const lessonPatternGroups = [
      "我看了一个电影。",
      "Wǒ kàn le yí ge diànyǐng.",
      "Tôi đã xem một bộ phim."
+    ],
+    [
+     "有的在写字，有的在读书。",
+     "Yǒude zài xiě zì, yǒude zài dú shū.",
+     "Có người đang viết chữ, có người đang đọc sách."
+    ],
+    [
+     "我没看见李文。",
+     "Wǒ méi kànjiàn Lǐ Wén.",
+     "Tôi không nhìn thấy Lý Văn."
+    ],
+    [
+     "我买了一个杯子。",
+     "Wǒ mǎi le yí ge bēizi.",
+     "Tôi đã mua một cái ly."
     ]
    ],
    "id": "text-1",
@@ -7005,7 +7432,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -7032,7 +7460,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -7059,7 +7488,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -7083,6 +7513,21 @@ const lessonPatternGroups = [
      "请不要说话。",
      "Qǐng bú yào shuōhuà.",
      "Xin đừng nói chuyện."
+    ],
+    [
+     "你会读哪些汉字？",
+     "Nǐ huì dú nǎxiē Hànzì?",
+     "Bạn biết đọc những chữ Hán nào?"
+    ],
+    [
+     "他们都会写汉字。",
+     "Tāmen dōu huì xiě Hànzì.",
+     "Họ đều biết viết chữ Hán."
+    ],
+    [
+     "请不要看手机。",
+     "Qǐng bú yào kàn shǒujī.",
+     "Xin đừng xem điện thoại."
     ]
    ],
    "id": "text-2",
@@ -7116,7 +7561,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -7143,7 +7589,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -7166,7 +7613,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -7185,6 +7633,16 @@ const lessonPatternGroups = [
      "我儿子也要上小学。",
      "Wǒ érzi yě yào shàng xiǎoxué.",
      "Con trai tôi cũng sắp học tiểu học."
+    ],
+    [
+     "我弟弟明年上小学。",
+     "Wǒ dìdi míngnián shàng xiǎoxué.",
+     "Em trai tôi năm sau vào tiểu học."
+    ],
+    [
+     "我妹妹也要上中学。",
+     "Wǒ mèimei yě yào shàng zhōngxué.",
+     "Em gái tôi cũng sắp vào trung học."
     ]
    ],
    "id": "text-3",
@@ -7214,7 +7672,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      2
      ]
     },
     {
@@ -7245,7 +7704,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      3
      ]
     }
    ]
@@ -7426,7 +7886,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "note": "Chỉ một số từ động–tân tách được; chèn 了 hoặc số lượng ở giữa, như 上了两节课."
     }
    ]
   },
@@ -7513,7 +7974,8 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "note": "都不 nghĩa là tất cả đều không; 不都 nghĩa là không phải tất cả."
     }
    ]
   }
@@ -7538,6 +8000,21 @@ const lessonPatternGroups = [
      "大家多吃一点儿。",
      "Dàjiā duō chī yìdiǎnr.",
      "Mọi người ăn thêm chút nhé."
+    ],
+    [
+     "你最喜欢哪个电影？",
+     "Nǐ zuì xǐhuan nǎge diànyǐng?",
+     "Bạn thích bộ phim nào nhất?"
+    ],
+    [
+     "我爱读书，也爱看电影。",
+     "Wǒ ài dú shū, yě ài kàn diànyǐng.",
+     "Tôi thích đọc sách, cũng thích xem phim."
+    ],
+    [
+     "您多喝一点儿水。",
+     "Nín duō hē yìdiǎnr shuǐ.",
+     "Ông/bà uống thêm chút nước nhé."
     ]
    ],
    "id": "text-1",
@@ -7571,7 +8048,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -7606,7 +8084,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -7633,7 +8112,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -7657,6 +8137,21 @@ const lessonPatternGroups = [
      "北京很好玩儿。",
      "Běijīng hěn hǎowánr.",
      "Bắc Kinh rất thú vị."
+    ],
+    [
+     "去年我和朋友去了北京。",
+     "Qùnián wǒ hé péngyou qù le Běijīng.",
+     "Năm ngoái tôi đi Bắc Kinh với bạn."
+    ],
+    [
+     "我明年想去西安。",
+     "Wǒ míngnián xiǎng qù Xī’ān.",
+     "Năm sau tôi muốn đi Tây An."
+    ],
+    [
+     "西安很好玩儿。",
+     "Xī’ān hěn hǎowánr.",
+     "Tây An rất thú vị."
     ]
    ],
    "id": "text-2",
@@ -7698,7 +8193,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -7729,7 +8225,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -7752,7 +8249,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -7776,6 +8274,21 @@ const lessonPatternGroups = [
      "我们在大兴机场见吧！",
      "Wǒmen zài Dàxīng Jīchǎng jiàn ba!",
      "Mình gặp ở sân bay Đại Hưng nhé!"
+    ],
+    [
+     "坐火车要几个小时？",
+     "Zuò huǒchē yào jǐ ge xiǎoshí?",
+     "Đi tàu hỏa mất mấy tiếng?"
+    ],
+    [
+     "我要去机场接妈妈。",
+     "Wǒ yào qù jīchǎng jiē māma.",
+     "Tôi định đến sân bay đón mẹ."
+    ],
+    [
+     "我们在机场外边见吧！",
+     "Wǒmen zài jīchǎng wàibian jiàn ba!",
+     "Chúng ta gặp bên ngoài sân bay nhé!"
     ]
    ],
    "id": "text-3",
@@ -7799,13 +8312,18 @@ const lessonPatternGroups = [
         "category": "people"
        },
        {
-        "text": "小时",
+        "text": "个",
         "category": "measure"
+       },
+       {
+        "text": "小时",
+        "category": "time"
        }
       ]
      ],
      "exampleIndices": [
-      0
+      0,
+      3
      ]
     },
     {
@@ -7840,7 +8358,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      1
+      1,
+      4
      ]
     },
     {
@@ -7871,7 +8390,8 @@ const lessonPatternGroups = [
       ]
      ],
      "exampleIndices": [
-      2
+      2,
+      5
      ]
     }
    ]
@@ -10684,6 +11204,343 @@ const cardSentenceTargets = {
   "北京-15",
   "还",
   "西安-15"
+ ],
+ "1|谢谢你！": [
+  "谢谢"
+ ],
+ "1|谢谢！不客气！": [
+  "不客气"
+ ],
+ "2|他不是王老师。": [
+  "不",
+  "是"
+ ],
+ "2|老师，对不起！": [
+  "对不起"
+ ],
+ "2|对不起！没关系。": [
+  "没关系"
+ ],
+ "2|很高兴认识您！": [
+  "高兴",
+  "认识"
+ ],
+ "2|老师也很高兴。": [
+  "也",
+  "高兴"
+ ],
+ "3|你还好吗？": [
+  "还",
+  "吗"
+ ],
+ "3|我也想姐姐。": [
+  "也",
+  "想"
+ ],
+ "4|她有几个哥哥？": [
+  "有",
+  "几",
+  "个"
+ ],
+ "5|你的电脑真新！": [
+  "真",
+  "电脑",
+  "新"
+ ],
+ "5|我也喜欢做饭。": [
+  "也",
+  "喜欢"
+ ],
+ "6|今天你去哪儿？": [
+  "去",
+  "哪儿"
+ ],
+ "6|我想去饭店吃包子。": [
+  "想-6",
+  "去",
+  "吃-6"
+ ],
+ "6|你们去哪儿买东西？": [
+  "去",
+  "哪儿"
+ ],
+ "6|米饭非常好吃。": [
+  "非常",
+  "好吃"
+ ],
+ "6|姐姐坐出租车去。": [
+  "坐",
+  "出租车",
+  "去"
+ ],
+ "6|我坐出租车去饭店。": [
+  "坐",
+  "出租车",
+  "去"
+ ],
+ "7|现在几点了？": [
+  "现在-7",
+  "几",
+  "点-7"
+ ],
+ "7|我们上午九点见吧！": [
+  "见-7",
+  "吧-7"
+ ],
+ "7|你晚上有事吗？": [
+  "事-7",
+  "有",
+  "吗"
+ ],
+ "7|我上午八点上课。": [
+  "点-7",
+  "上课-7"
+ ],
+ "7|晚上去吃晚饭吧！": [
+  "去",
+  "吧-7"
+ ],
+ "7|我下午五点下班。": [
+  "点-7",
+  "下班"
+ ],
+ "7|五分钟后见！": [
+  "分钟-7",
+  "后-7",
+  "见-7"
+ ],
+ "8|我没看见小猫。": [
+  "没-8",
+  "看见-8"
+ ],
+ "8|我们在医院前见吧。": [
+  "在-8",
+  "前-8",
+  "见-7",
+  "吧-7"
+ ],
+ "8|你上午十点能到吗？": [
+  "能-8",
+  "到-8",
+  "吗"
+ ],
+ "8|我哥哥也在学校工作。": [
+  "也",
+  "在-8",
+  "工作-8"
+ ],
+ "9|书店前边有一只小狗。": [
+  "前边-9",
+  "有"
+ ],
+ "9|我们下午在学校外边见吧。": [
+  "在-8",
+  "外边-9",
+  "见-7",
+  "吧-7"
+ ],
+ "9|这个电脑是谁的？": [
+  "谁",
+  "的"
+ ],
+ "9|这是我的第二本书。": [
+  "第-9",
+  "本-9",
+  "书-9"
+ ],
+ "9|今天下午你在哪儿看书？": [
+  "在-8",
+  "哪儿"
+ ],
+ "9|我晚上在家唱歌。": [
+  "在-8",
+  "家-7",
+  "唱-9"
+ ],
+ "9|我和朋友读书。": [
+  "和-9",
+  "朋友-9"
+ ],
+ "9|你买的书很好看。": [
+  "的",
+  "书-9"
+ ],
+ "10|我要那个。": [
+  "要-13"
+ ],
+ "10|这个苹果很便宜。": [
+  "便宜-10"
+ ],
+ "10|你能穿那件衣服吗？": [
+  "能-8",
+  "穿-10",
+  "件-10"
+ ],
+ "11|你什么时候能到学校？": [
+  "时候-11",
+  "能-8",
+  "到-8"
+ ],
+ "11|我正在找手机呢。": [
+  "正在-11",
+  "找-11"
+ ],
+ "11|你知不知道书店在哪里？": [
+  "知道-11",
+  "哪里-11",
+  "在-7"
+ ],
+ "11|你还在上课吗？": [
+  "还",
+  "在-11",
+  "吗"
+ ],
+ "11|我在大学学中文。": [
+  "学-11"
+ ],
+ "11|姐姐还在看电视呢。": [
+  "还",
+  "在-11",
+  "呢-7"
+ ],
+ "12|我觉得有点儿热。": [
+  "觉得-12",
+  "有点儿-12"
+ ],
+ "12|你昨天怎么没去学校？": [
+  "怎么",
+  "没-8"
+ ],
+ "12|妈妈生病了。": [
+  "生病-12",
+  "了-12"
+ ],
+ "12|我去超市买苹果。": [
+  "去"
+ ],
+ "12|我觉得很热。": [
+  "觉得-12",
+  "很"
+ ],
+ "12|下雪了！": [
+  "了-12"
+ ],
+ "12|不客气！": [
+  "不客气"
+ ],
+ "12|请休息！": [
+  "请-13"
+ ],
+ "13|我可以问你两个问题吗？": [
+  "可以-13",
+  "问-11",
+  "问题-13",
+  "吗"
+ ],
+ "13|你可以看一下。": [
+  "可以-13",
+  "一下-13"
+ ],
+ "13|先生，您喝什么？": [
+  "喝-12",
+  "什么"
+ ],
+ "13|我想喝茶，还要一个包子。": [
+  "想-6",
+  "还",
+  "要-13"
+ ],
+ "13|请给我两个鸡蛋。": [
+  "请-13",
+  "给-13",
+  "鸡蛋-13"
+ ],
+ "13|我想要两斤苹果。": [
+  "想-6",
+  "要-13",
+  "斤-10"
+ ],
+ "13|太多了，我要一斤吧。": [
+  "太",
+  "了-12",
+  "要-13",
+  "吧-7"
+ ],
+ "13|请给我两杯牛奶。": [
+  "请-13",
+  "给-13",
+  "杯-13"
+ ],
+ "14|有的在写字，有的在读书。": [
+  "有的-14",
+  "在-11"
+ ],
+ "14|我没看见李文。": [
+  "没-8",
+  "看见-8"
+ ],
+ "14|我买了一个杯子。": [
+  "了-14"
+ ],
+ "14|你会读哪些汉字？": [
+  "会",
+  "哪些-14",
+  "汉字-14"
+ ],
+ "14|他们都会写汉字。": [
+  "都-14",
+  "会"
+ ],
+ "14|请不要看手机。": [
+  "请-13",
+  "不要-14"
+ ],
+ "14|我弟弟明年上小学。": [
+  "明年-14",
+  "上-14-school"
+ ],
+ "14|我妹妹也要上中学。": [
+  "也",
+  "要-11",
+  "上-14-school"
+ ],
+ "15|你最喜欢哪个电影？": [
+  "喜欢",
+  "哪个-15"
+ ],
+ "15|我爱读书，也爱看电影。": [
+  "爱-15",
+  "也"
+ ],
+ "15|您多喝一点儿水。": [
+  "一点儿-12"
+ ],
+ "15|去年我和朋友去了北京。": [
+  "去年-15",
+  "和-9",
+  "了-14"
+ ],
+ "15|我明年想去西安。": [
+  "想-6",
+  "去"
+ ],
+ "15|西安很好玩儿。": [
+  "好玩儿-15"
+ ],
+ "15|坐火车要几个小时？": [
+  "要-15",
+  "几-15",
+  "小时-15"
+ ],
+ "15|我要去机场接妈妈。": [
+  "要-11",
+  "机场-15",
+  "接-15"
+ ],
+ "15|我们在机场外边见吧！": [
+  "在-8",
+  "见-7",
+  "吧-7"
  ]
 };
 // Additional original practice sentences for sparse senses and intermediate words.

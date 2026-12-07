@@ -90,14 +90,14 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
    assert.equal(new Set(g.structures.map(p=>p.id)).size,g.structures.length);
    assert.deepEqual(g.structures.flatMap(p=>p.exampleIndices).sort((a,b)=>a-b),g.examples.map((_,i)=>i),'example partition '+id+' '+g.id);
    for(const p of g.structures){
-    assert(p.title.trim()&&p.forms.length&&p.exampleIndices.length);
+    assert(p.title.trim()&&p.forms.length&&p.exampleIndices.length>=2);
     for(const form of p.forms){assert(form.length);for(const slot of form){assert(slot.text.trim());assert([null,'time','people','verb','noun','number','measure','adjective','grammar'].includes(slot.category));}}
     structureCount++;
    }
    for(const [h,p,m] of g.examples){assert(/\p{Script=Han}/u.test(h)&&p.trim()&&m.trim());}
    return g.examples;
   });
-  assert.equal(new Set(sentences.map(e=>e[0])).size,sentences.length);
+  assert.equal(new Set(sentences.map(e=>e[0].normalize('NFKC').trim().replace(/[。！？，.!?,\s]+$/g,''))).size,sentences.length);
   assert.equal(lesson.patterns.length,sentences.length);
   total+=sentences.length;
   const html=run('renderLessonPatterns(hskLessons['+(id-1)+'])');
@@ -113,7 +113,7 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
   run('renderLessonPage('+id+')');
   assert.equal((run("$('#lessonpage').innerHTML").match(/data-pattern=/g)||[]).length,sentences.length);
  }
- assert.equal(total,233);
+ assert.equal(total,314);
  assert.equal(structureCount,139);
  const ninth=data[8].groups;
  assert(ninth.find(g=>g.id==='grammar-3').structures[0].forms[0].some(s=>s.text==='第'));
@@ -124,5 +124,5 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
  // Exercise the real lesson handler without invoking a device speech engine.
  run(`globalThis.patternAudioCalls=[];globalThis.patternTestButton={dataset:{pattern:hskLessons[0].patternGroups[0].examples[0][0]}};const originalQuery=document.querySelectorAll.bind(document);document.querySelectorAll=selector=>selector==='[data-pattern]'?[patternTestButton]:originalQuery(selector);speak=(h,b)=>patternAudioCalls.push([h,b===patternTestButton]);renderLessonPage(1);patternTestButton.onclick();`);
  assert.deepEqual(JSON.parse(run('JSON.stringify(patternAudioCalls)')),[[data[0].groups[0].examples[0][0],true]]);
- console.log('Sentence patterns: all 15 lessons, 45 dialogue contexts, 40 grammar topics, 233 unique per-lesson examples, pinyin/meaning, renderer and audio action.');
+ console.log('Sentence patterns: all 15 lessons, 45 dialogue contexts, 40 grammar topics, 314 unique per-lesson examples, pinyin/meaning, renderer and audio action.');
 }

@@ -267,3 +267,8 @@ Base 739b8e52d043e93192b3f018185c3831d58e2fd8; preserve concurrent storage chang
 
 ## Storage V2 Phase 1 identity audit
 Base 6d175ab51fe7b903addbca93747927cc5d0c13b5; CI #114 all three jobs PASS, prior full fixture 23,829 logical records, 1,205 aliases, zero conflicts. Freeze HSK1 manifest and lesson namespace, preserve mixed historical IDs and alias source paths; regression checks all catalog IDs, group equivalence, distinct senses, alias round-trip. New CI pending. Migration must reconcile conflicting alias evidence without loss; no runtime cutover, production changes or FSRS activation.
+
+## Grammar substitution examples
+Base 6d175ab51fe7b903addbca93747927cc5d0c13b5; CI #114 all three jobs PASS. Add 81 explicitly linked examples to single-example structures, total 314, keep 139 structures and all 85 textbook groups. Data preparation checked normalized per-lesson duplicates and known target IDs; regression lesson-panels and study-examples updated. New CI and actual-device QA pending. No gameplay, SRS, storage, main or hosting changes.
+
+Rebased onto a8646ea4216a109845e11e5f53f46df8d4378d49, preserving concurrent storage identity commit.
