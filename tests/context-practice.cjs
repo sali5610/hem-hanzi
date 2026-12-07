@@ -638,3 +638,35 @@ assert(!menu().includes('Pinyin gốc:'));
 assert(menu().includes('data-usage-answer="2"')&&menu().includes('data-usage-answer="3"'));
 assert(menu().includes('disabled'));
 console.log('Third-tone practice: 5 sandhi and 5 control words, full recording keys, learned gate, card links and hidden answers.');
+
+// Whole-word neutral-tone and 一/不 listening groups, with non-neutral controls.
+const prosodyGroups=app.run('buildSoundGroups(hskCards).filter(g=>g.soundMode==="prosody")');
+assert.equal(prosodyGroups.length,2);
+for(const g of prosodyGroups){
+ const qs=app.run('soundQuestions('+JSON.stringify(g)+',allSoundKnown)');
+ assert.equal(qs.length,g.words.length);
+ assert.equal(app.run('soundQuestions('+JSON.stringify(g)+',[]).length'),0);
+ for(const q of qs){
+  assert.equal(q.options.length,4);
+  assert(q.options.some(o=>o.value==='0'));
+  assert(q.options.some(o=>o.value===q.answer));
+  assert(q.key&&q.prompt.includes('âm thứ'));
+  assert(app.run('recordedMandarin.has('+JSON.stringify(q.key)+')'));
+ }
+ for(const w of g.words)assert(app.run('renderLesson('+JSON.stringify(w.cards[0])+')').includes('data-open-usage="'+g.id+'"'));
+}
+const neutralGroup=prosodyGroups.find(g=>g.id==='sound-neutral-tone');
+const yiBuGroup=prosodyGroups.find(g=>g.id==='sound-yi-bu');
+assert.equal(neutralGroup.words.length,51);
+assert.equal(yiBuGroup.words.length,6);
+for(const [h,position,answer] of [['东西',2,'0'],['对不起',2,'0'],['怎么样',2,'0'],['小朋友',3,'3'],['牛奶',2,'3'],['学生',2,'1']]){
+ const w=neutralGroup.words.find(w=>w.h===h);assert(w,h);assert.equal(w.position,position);assert.equal(w.answer,answer);
+}
+for(const [h,answer] of [['一些','4'],['一点儿','4'],['一下','2'],['一半','2'],['不客气','2'],['不要','2']])assert.equal(yiBuGroup.words.find(w=>w.h===h).answer,answer,h);
+app.run('for(const g of buildSoundGroups(hskCards).filter(g=>g.soundMode==="prosody"))for(const w of g.words)for(const c of w.cards)book[cardId(c)]={...c,seen:1};renderUsagePage("#review/usage/sound-neutral-tone")');
+clickUsage({},'data-usage-start');
+assert(menu().includes('Nghe và chọn thanh của âm thứ'));
+assert(menu().includes('data-usage-listen'));
+assert(menu().includes('Âm nhẹ'));
+assert(menu().includes('disabled'));
+console.log('Prosody practice: recorded neutral-tone words, controls and 一/不; position, keys, acquisition, card links and answer gate.');

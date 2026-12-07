@@ -13,6 +13,19 @@ function soundThirdToneGroup(cards){
  }
  return words.length?{id:'sound-third-tone-sandhi',kind:'sound',soundMode:'sandhi',title:'Biến thanh 3',words}:null;
 }
+// Whole-word recordings and explicit syllable positions; no arbitrary segmentation.
+const soundNeutralWords={"不客气":["bú kèqi",3,"0"],"什么":["shénme",2,"0"],"名字":["míngzi",2,"0"],"没关系":["méi guānxi",3,"0"],"女朋友":["nǚpéngyou",3,"0"],"姐姐":["jiějie",2,"0"],"我们":["wǒmen",2,"0"],"多少":["duōshao",2,"0"],"哥哥":["gēge",2,"0"],"爸爸":["bàba",2,"0"],"妈妈":["māma",2,"0"],"妹妹":["mèimei",2,"0"],"儿子":["érzi",2,"0"],"孩子":["háizi",2,"0"],"休息":["xiūxi",2,"0"],"饺子":["jiǎozi",2,"0"],"喜欢":["xǐhuan",2,"0"],"东西":["dōngxi",2,"0"],"包子":["bāozi",2,"0"],"怎么":["zěnme",2,"0"],"早上":["zǎoshang",2,"0"],"晚上":["wǎnshang",2,"0"],"桌子":["zhuōzi",2,"0"],"漂亮":["piàoliang",2,"0"],"前边":["qiánbian",2,"0"],"那个":["nàge",2,"0"],"外边":["wàibian",2,"0"],"椅子":["yǐzi",2,"0"],"朋友":["péngyou",2,"0"],"杯子":["bēizi",2,"0"],"便宜":["piányi",2,"0"],"衣服":["yīfu",2,"0"],"时候":["shíhou",2,"0"],"弟弟":["dìdi",2,"0"],"觉得":["juéde",2,"0"],"男朋友":["nánpéngyou",3,"0"],"这个":["zhège",2,"0"],"先生":["xiānsheng",2,"0"],"他们":["tāmen",2,"0"],"她们":["tāmen",2,"0"],"它们":["tāmen",2,"0"],"哪个":["nǎge",2,"0"],"认识":["rènshi",2,"0"],"对不起":["duìbuqǐ",2,"0"],"怎么样":["zěnmeyàng",2,"0"],"小朋友":["xiǎopéngyǒu",3,"3"],"牛奶":["niúnǎi",2,"3"],"学生":["xuéshēng",2,"1"],"中文":["Zhōngwén",2,"2"],"早饭":["zǎofàn",2,"4"],"西安":["Xī’ān",2,"1"]};
+const soundYiBuWords={"不客气":["bú kèqi",1,"2","不 đứng trước 客 (thanh 4) nên đọc bú."],"不要":["búyào",1,"2","不 đứng trước 要 (thanh 4) nên đọc bú."],"一些":["yìxiē",1,"4","一 đứng trước 些 (thanh 1) nên đọc yì."],"一点儿":["yìdiǎnr",1,"4","一 đứng trước 点 (thanh 3) nên đọc yì; 儿 hóa không tạo thêm âm tiết."],"一下":["yíxià",1,"2","一 đứng trước 下 (thanh 4) nên đọc yí."],"一半":["yíbàn",1,"2","一 đứng trước 半 (thanh 4) nên đọc yí."]};
+function soundProsodyGroup(cards,id,title,table){
+ const words=[];
+ for(const [h,[written,position,answer,note]] of Object.entries(table)){
+  const p=soundReadings(written)[0];
+  const senses=cards.filter(c=>c.h===h&&c.hsk&&c.kind==='word'&&!c.support&&!c.radical&&!c.legacyAlias&&soundReadings(c.p).includes(p));
+  if(!senses.length||!recordedMandarin.has(recordingKey(senses[0])))continue;
+  words.push({h,p,written,position,answer,note,meaning:senses[0].m,use:senses[0].m,cards:senses});
+ }
+ return words.length?{id,kind:'sound',soundMode:'prosody',title,words}:null;
+}
 function buildSoundGroups(cards){
  const entries=new Map();
  for(const c of cards){
@@ -45,6 +58,7 @@ function buildSoundGroups(cards){
  }
  const sandhi=soundThirdToneGroup(cards);
  if(sandhi)groups.push(sandhi);
+ for(const group of [soundProsodyGroup(cards,'sound-neutral-tone','Âm nhẹ',soundNeutralWords),soundProsodyGroup(cards,'sound-yi-bu','Biến thanh 一／不',soundYiBuWords)])if(group)groups.push(group);
  return groups;
 }
 function soundCardMatch(word,card){return !card.radical&&word.h===card.h&&soundCardReadings(card).includes(word.p);}
@@ -77,6 +91,15 @@ function soundQuestions(group,known){
  const knownIds=new Set(usable.map(cardId));
  const knownGlyphs=new Set(usable.flatMap(c=>[...c.h]));
  const clean=soundGloss,questions=[];
+ if(group.soundMode==='prosody'){
+  return learned.map(w=>{
+   const tones=['0',w.answer,...shuffle(['1','2','3','4'].filter(n=>n!==w.answer))];
+   const options=[...new Set(tones)].slice(0,4).map(n=>({value:n,label:n==='0'?'Âm nhẹ':'Thanh '+n}));
+   return {id:'prosody:'+w.h+':'+w.position,answer:w.answer,options,key:recordingKey(w.senses[0]),clue:clean(w.senses[0].m),
+    prompt:'Nghe và chọn thanh của âm thứ '+w.position,
+    why:w.h+' · '+w.written+'. '+(w.note||(w.answer==='0'?'Âm thứ '+w.position+' là âm nhẹ (không có dấu thanh trong pinyin). Độ cao phụ thuộc âm trước, thường ngắn và nhẹ.':'Âm thứ '+w.position+' vẫn mang thanh '+w.answer+' theo pinyin của từ này, không phải âm nhẹ.'))};
+  });
+ }
  if(group.soundMode==='sandhi'){
   return learned.map(w=>({id:'sandhi:'+w.h,answer:w.answer,
    options:[1,2,3,4].map(n=>({value:String(n),label:'Thanh '+n})),
@@ -154,7 +177,7 @@ const renderUsagePage = (function () {
  const categories = [
   { kind: 'sound', title: 'Đồng âm', groups: soundGroups.filter(g=>g.soundMode==='same').map(g=>g.id) },
   { kind: 'sound', title: 'Khác thanh & gần âm', groups: soundGroups.filter(g=>g.soundMode==='tone').map(g=>g.id) },
-  { kind: 'sound', title: 'Biến thanh', groups: soundGroups.filter(g=>g.soundMode==='sandhi').map(g=>g.id) },
+  { kind: 'sound', title: 'Biến thanh', groups: soundGroups.filter(g=>g.soundMode==='sandhi'||g.soundMode==='prosody').map(g=>g.id) },
   { kind: 'shape', title: 'Chữ gần giống nhau', groups: usageGroups.filter(group => group.kind === 'shape').map(group => group.id) },
   { title: 'Giao tiếp', groups: ['polite', 'address', 'identity', 'ask', 'copula-matter', 'third-person', 'pretty-looking', 'hot-cold'] },
   { title: 'Hỏi đáp & phủ định', groups: ['questions', 'negation', 'how-what', 'which', 'whose', 'demonstratives', 'demonstratives-plural'] },
@@ -193,6 +216,7 @@ const renderUsagePage = (function () {
  function comparison(group) {
   if (group.kind === 'shape') return '<div class="usage-comparison shape-comparison">' + group.words.map(word =>
    `<article><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)} · ${esc(word.meaning)}</span><p>${esc(word.use)}</p></article>`).join('') + '</div>';
+  if(group.soundMode==='prosody')return '<div class="usage-comparison">'+group.words.map(word=>`<article style="--word-color:${esc(word.cards[0]?.bg||'#dededc')}"><h3 lang="zh-CN">${esc(word.h)}</h3><p>${esc(word.meaning)} · ${esc(word.written)}</p><p>Âm thứ ${word.position}: ${word.answer==='0'?'âm nhẹ':'thanh '+esc(word.answer)}</p>${word.note?'<p>'+esc(word.note)+'</p>':''}</article>`).join('')+'</div>';
   if(group.soundMode==='sandhi')return '<div class="usage-comparison">'+group.words.map(word=>
    `<article style="--word-color:${esc(word.cards[0]?.bg||'#dededc')}"><h3 lang="zh-CN">${esc(word.h)}</h3><p>${esc(word.meaning)}</p><p>Pinyin gốc: ${esc(word.written)}</p><p>Cách đọc liền: ${esc(word.spoken)}</p></article>`).join('')+'</div>';
   if(group.kind==='sound')return '<div class="usage-comparison">'+group.words.map(word=>{
@@ -272,7 +296,7 @@ const renderUsagePage = (function () {
    if(group.kind==='sound'){
     const count=soundQuestions(group,acquired()).length;
     render((inDialog?backToGroups():'')+heading(group.title)
-     +(group.soundMode==='sandhi'?'<p>Nghe cả từ và chọn thanh của âm đầu khi nói liền. Pinyin gốc không đổi. Chỉ luyện từ đã học.</p>':'<p>Chỉ luyện các thẻ đã học. Cùng âm phải dựa vào nghĩa hoặc từ ghép; khác thanh nghe trước khi chọn.</p>')
+     +(group.soundMode==='prosody'?'<p>Nghe cả từ, chú ý âm tiết được hỏi. Chọn thanh hoặc âm nhẹ. Chỉ luyện từ đã học.</p>':group.soundMode==='sandhi'?'<p>Nghe cả từ và chọn thanh của âm đầu khi nói liền. Pinyin gốc không đổi. Chỉ luyện từ đã học.</p>':'<p>Chỉ luyện các thẻ đã học. Cùng âm phải dựa vào nghĩa hoặc từ ghép; khác thanh nghe trước khi chọn.</p>')
      +'<button type="button" class="primary" data-usage-start'+(count?'':' disabled')+'>Luyện so âm</button>'
      +(count?'':'<p>Chưa đủ thẻ đã học để tạo câu luyện cho nhóm này.</p>')
      +'<details><summary>Xem bảng so sánh</summary>'+comparison(group)+'</details>');
@@ -289,7 +313,7 @@ const renderUsagePage = (function () {
    if(active.kind==='sound'){
     heard=!(question.key||question.speech);
     const options=shuffle([...question.options]).map(option=>`<button type="button" data-usage-answer="${esc(option.value)}"${heard?'':' disabled'}><b${active.soundMode==='same'?' lang="zh-CN"':''}>${esc(option.label)}</b></button>`).join('');
-    render(`<p>Câu ${index+1} / ${queue.length}</p>`+heading(active.soundMode==='sandhi'?'Nghe và chọn thanh của âm đầu':active.soundMode==='tone'?'Nghe và chọn âm đúng':'Chọn chữ theo ngữ cảnh')
+    render(`<p>Câu ${index+1} / ${queue.length}</p>`+heading(question.prompt||(active.soundMode==='sandhi'?'Nghe và chọn thanh của âm đầu':active.soundMode==='tone'?'Nghe và chọn âm đúng':'Chọn chữ theo ngữ cảnh'))
      +(question.clue?`<p><strong>${esc(question.clue)}</strong></p>`:'')
      +(question.masked?`<p lang="zh-CN" class="shape-prompt">${esc(question.masked)}</p>`:'')
      +(question.masked?.split('＿').length>2?'<p>Điền cùng một chữ vào các ô trống.</p>':'')
