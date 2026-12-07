@@ -715,3 +715,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Closure candidate: read-only D1 migration budget preflight and exact build checksum evidence; start consolidated seven-job QA, retain external activation gates.
 
 - Fix shared merge ordering so partial ancestors cannot reorder remote container keys; retain exact one-record reconciliation delta and add regression assertions.
+
+- QA repair: isolate independent large browser fixtures, report quota/reset stage evidence, enforce server-side read-only test profiles and retry focused jobs.

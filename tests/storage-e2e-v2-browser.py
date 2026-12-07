@@ -7,8 +7,10 @@ root=Path(__file__).resolve().parents[1]/'public'
 def check(engine,origin):
     browser=engine.launch()
     owner='e2e-'+engine.name
-    def new_context():
-        return browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',extra_http_headers={'x-test-owner':owner},service_workers='block')
+    def new_context(read_only=False):
+        headers={'x-test-owner':owner}
+        if read_only:headers['x-qa-restore-only']='1'
+        return browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',extra_http_headers=headers,service_workers='block')
     def serve(route):
         p=unquote(urlparse(route.request.url).path).lstrip('/') or 'index.html'
         if p.startswith('api/progress/v2'):
@@ -76,13 +78,13 @@ def check(engine,origin):
     }""")
     # The restore-only profile must not become a competing writer while
     # the first profile is still testing its next sequential mutation.
-    def restore_only(route):
-        if route.request.method=='POST':
-            route.abort()
-        else:
-            serve(route)
-    ctx2=new_context()
-    ctx2.route(origin+'/**',restore_only)
+    # Server-enforced read-only fixture, including any request that escapes
+    # Playwright interception. Prove revision stays fixed, not just UI state.
+    before_restore=ctx.request.get(origin+'/api/progress/v2?discover=1').json()
+    ctx2=new_context(read_only=True)
+    ctx2.route(origin+'/**',serve)
+    denied=ctx2.request.post(origin+'/api/progress/v2/sync',data={})
+    assert denied.status==503 and denied.json()['error']=='qa-restore-only'
     page2=ctx2.new_page()
     page2.goto(origin+'/#play/'+result['session'])
     page2.wait_for_function("appReady && !v2Gameplay.state().pending")
@@ -92,6 +94,8 @@ def check(engine,origin):
     response=ctx2.request.get(origin+'/api/progress/v2?generation=gen-'+owner,headers={'x-test-owner':'other-e2e'})
     assert response.status==409
     ctx2.close()
+    after_restore=ctx.request.get(origin+'/api/progress/v2?discover=1').json()
+    assert before_restore['revision']==after_restore['revision'],(before_restore,after_restore)
     assert page.evaluate("SRS_ACTIVE && gameStorage.atomicActions")
     # Start a genuine skill-specific review of the actually collected card.
     # Explicit candidate is necessary because an unfinished lesson is not
@@ -129,7 +133,8 @@ def check(engine,origin):
       for(let i=0;i<40;i++){const r=await v2Gameplay.syncCloud();if(r.status==='synced')return;if(r.status!=='pending')throw Error('adaptive sync '+r.status);}
       throw Error('adaptive outbox not drained');
     }""")
-    ctx2=new_context();ctx2.route(origin+'/**',restore_only);page2=ctx2.new_page()
+    before_restore=ctx.request.get(origin+'/api/progress/v2?discover=1').json()
+    ctx2=new_context(read_only=True);ctx2.route(origin+'/**',serve);page2=ctx2.new_page()
     page2.goto(origin+'/#play/'+pending)
     page2.wait_for_function("appReady && !v2Gameplay.state().pending")
     page2.evaluate("""e=>{
@@ -138,8 +143,10 @@ def check(engine,origin):
       if(navigationData.sessions[e.session].skillAnswers[srsAnswerKey(e.id,'face')]!=='remembered')throw Error('remote grade missing');
     }""",evidence)
     assert not errors,errors
-    print(engine.name+' adaptive FSRS active test-only -> D1 -> second profile PASS',flush=True)
     ctx2.close()
+    after_restore=ctx.request.get(origin+'/api/progress/v2?discover=1').json()
+    assert before_restore['revision']==after_restore['revision'],(before_restore,after_restore)
+    print(engine.name+' adaptive FSRS active test-only -> D1 -> second profile PASS',flush=True)
     # Authenticated offline reopen with actual durable gameplay checkpoint.
     # Block API only, keep static fixtures available; this is not SW cache QA.
     api_pattern=origin+'/api/progress/v2**'

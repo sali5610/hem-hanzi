@@ -54,6 +54,8 @@ export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get
  const server=http.createServer(async(req,res)=>{
   try{
    const owner=req.headers['x-test-owner'];if(!['e2e-chromium','e2e-webkit','other-e2e','other-e2e-chromium','other-e2e-webkit','migration-chromium','migration-webkit'].includes(owner)){res.writeHead(401);res.end('{}');return;}
+   // Synthetic read-only profile guard; never included in deployed routes.
+   if(req.headers['x-qa-restore-only']==='1'&&req.method!=='GET'){res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:'qa-restore-only'}));return;}
    const chunks=[];for await(const chunk of req)chunks.push(chunk);
    const method=req.method,body=Buffer.concat(chunks),headers={'x-test-owner':owner,origin:'http://127.0.0.1:'+server.address().port,'content-type':'application/json'};
    const rollback=req.headers['x-qa-release']==='rollback';

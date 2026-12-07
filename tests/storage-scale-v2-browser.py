@@ -157,7 +157,22 @@ def check(engine):
     }""")
     assert recovery['records']==report['records'] and recovery['exactWire']
     print('SCALE RECOVERY '+engine.name+' '+json.dumps(recovery),flush=True)
+    # Recovery and reset/reconciliation are independent scenarios. Do not
+    # retain two unrelated full databases (and their indexes/journals) in
+    # the same origin quota while testing the reset's actual two generations.
+    ctx.close();browser.close()
+    browser=engine.launch()
+    ctx=browser.new_context()
+    ctx.route('http://localhost:9475/**',serve)
+    page=ctx.new_page()
+    page.goto('http://localhost:9475/')
+    page.on('console',lambda msg: print(engine.name+' '+msg.text,flush=True) if msg.text.startswith('SCALE STAGE') else None)
     lifecycle=page.evaluate("""async()=>{
+      const mark=async phase=>{
+       let estimate=null;try{estimate=await navigator.storage.estimate()}catch{}
+       console.log('SCALE STAGE '+JSON.stringify({phase,usage:estimate?.usage??null,quota:estimate?.quota??null}));
+      };
+      await mark('clean-profile');
       const {openProgressV2}=await import('/storage-local-v2.mjs');
       const {makeScaleFixture}=await import('/storage-scale-fixture.mjs');
       const {legacyToRecords}=await import('/storage-model-v2.mjs');
@@ -192,6 +207,7 @@ def check(engine):
       repo.close();repo=await openProgressV2({name:'scale-reconcile-test'});
       let view=await gp.prepareAccountGameplay(repo,transport,options);
       const reconcileMs=Math.round(performance.now()-start);
+      await mark('reconciliation-published');
       const expected=structuredClone(save);expected[k].xp=11;
       const diff=recordDelta(legacyToRecords(expected,legacyIdentityRegistry(),{}).records,view.records);
       if(diff.puts.length||diff.deletes.length||view.records.length!==records.length)throw Error('reconciliation differs from expected: '+JSON.stringify({puts:diff.puts.slice(0,3).map(r=>r.path),deletes:diff.deletes.slice(0,3),expected:records.length,actual:view.records.length}));
@@ -199,6 +215,7 @@ def check(engine):
       if(queue.entries.length!==1||queue.entries[0].puts.length!==1||queue.entries[0].deletes.length)throw Error('reconciliation uploaded more than local delta');
       const archive=await repo.importBackup(owner,generation);
       if(JSON.stringify(archive.capture)!==JSON.stringify(capture))throw Error('legacy source lost');
+      console.log('SCALE STAGE '+JSON.stringify({phase:'reconciliation-verified',records:view.records.length,reconcileMs,puts:queue.entries[0].puts.length}));
       // A different epoch contains a full collection learned elsewhere.
       // Old pending writes must not resurrect into that epoch.
       identity={...identity,epoch:'e-scale-reset-next',revision:8,cursor:0};
@@ -206,17 +223,37 @@ def check(engine):
       remoteRecords=legacyToRecords(resetExpected,legacyIdentityRegistry(),{}).records;
       interrupt=true;
       const resetStart=performance.now();
+      await mark('reset-start');
       try{await gp.prepareAccountGameplay(repo,transport,options);throw Error('expected reset interruption');}catch(e){if(!(e instanceof TypeError))throw e;}
       stage=await repo.currentAccount(owner);
       if(stage.state!=='reset-staging'||stage.resetStage.count!==400)throw Error('reset checkpoint missing');
       try{await repo.hydrate(owner,generation,epoch);throw Error('old epoch exposed');}catch(e){if(e.code!=='import-not-verified')throw e;}
       repo.close();repo=await openProgressV2({name:'scale-reconcile-test'});
+      await mark('reset-checkpoint');
       let publishMs=0;const run=repo.run.bind(repo);
       repo.run=async(names,mode,fn)=>{
        const t=performance.now();
        try{return await run(names,mode,fn);}finally{if(mode==='readwrite'&&names.includes('imports')&&names.includes('records')&&names.includes('outbox'))publishMs+=performance.now()-t;}
       };
-      view=await gp.prepareAccountGameplay(repo,transport,options);
+      try{view=await gp.prepareAccountGameplay(repo,transport,options);}
+      catch(e){
+       await mark('reset-error-'+e.name);
+       const current=await repo.currentAccount(owner);
+       console.log('SCALE STAGE '+JSON.stringify({phase:'reset-error-state',state:current?.state,count:current?.resetStage?.count,complete:current?.resetStage?.complete}));
+       // A quota failure is not a pass. Confirm that the unpublished
+       // generation still fences gameplay and the old outbox/rows survived.
+       if(e.name==='QuotaExceededError'){
+        if(current?.state!=='reset-staging')throw Error('quota failure did not preserve reset fence');
+        const n=await repo.run(['records','outbox'],'readonly',async tx=>{
+         const count=q=>new Promise((ok,bad)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>bad(q.error)});
+         return [await count(tx.objectStore('records').index('account').count([owner,generation])),await count(tx.objectStore('outbox').index('sequence').count(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER])))];
+        });
+        if(n[0]!==records.length||n[1]!==1)throw Error('quota failure lost old records or outbox');
+        console.log('SCALE STAGE quota failure preserved old records/outbox');
+       }
+       throw e;
+      }
+      await mark('reset-published');
       const resetMs=Math.round(performance.now()-resetStart);
       const resetDiff=recordDelta(remoteRecords,view.records);
       if(view.epoch!==identity.epoch||resetDiff.puts.length||resetDiff.deletes.length||view.records.length!==records.length||view.save[k].xp!==20)throw Error('reset projection mismatch');

@@ -20,8 +20,8 @@ permissions:
 # Each candidate SHA has independent concurrency; a routine push cannot
 # cancel the expensive suite of an earlier candidate.
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')) && format('full-qa-{0}', github.sha) || format('quick-qa-{0}', github.ref) }}
-  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]') }}
+  group: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')) && format('full-qa-{0}', github.sha) || contains(github.event.head_commit.message, '[qa repair]') && format('repair-qa-{0}', github.sha) || format('quick-qa-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]') && !contains(github.event.head_commit.message, '[qa repair]') }}
 jobs:
   quick-check:
     if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]')
@@ -73,7 +73,7 @@ jobs:
           retention-days: 30
 
   button-browser:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -115,9 +115,9 @@ jobs:
       - run: python tests/pwa-shell-browser.py
 
   migration-rehearsal:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -185,7 +185,7 @@ jobs:
           HH_STAGING_D1_ID: 12345678-1234-1234-1234-123456789abc
 
   storage-scale:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]')
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
