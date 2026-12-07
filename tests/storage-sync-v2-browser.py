@@ -197,10 +197,10 @@ def check(engine):
      const gameOwner='gameplay-owner',gameGen='g-gameplay',gameEpoch='e-gameplay';
      const empty=model.legacyToRecords({},null,{}).records;
      const identity={owner:gameOwner,generation:gameGen,epoch:gameEpoch,revision:1,cursor:0};
-     let server={...identity,records:empty},sent=0,offline=false;
+     let server={...identity,records:empty},gameSent=0,offline=false;
      const remote={discover:async owner=>{if(offline)throw new TypeError('offline');if(owner!==gameOwner)throw Object.assign(Error('identity'),{code:'snapshot-identity'});return {...server};},
        snapshot:async()=>structuredClone(server),
-       push:async wire=>{sent++;const ack={version:2,generation:wire.generation,epoch:wire.epoch,mutationId:wire.mutationId,requestDigest:await hash(JSON.stringify(wire)),revision:wire.baseRevision+1,cursor:server.cursor+wire.puts.length+wire.deletes.length};server={...server,revision:ack.revision,cursor:ack.cursor};return ack;},
+       push:async wire=>{gameSent++;const ack={version:2,generation:wire.generation,epoch:wire.epoch,mutationId:wire.mutationId,requestDigest:await hash(JSON.stringify(wire)),revision:wire.baseRevision+1,cursor:server.cursor+wire.puts.length+wire.deletes.length};server={...server,revision:ack.revision,cursor:ack.cursor};return ack;},
        pull:async(v,b)=>({generation:v.generation,epoch:v.epoch,baseRevision:b.revision,baseCursor:b.cursor,revision:server.revision,cursor:server.cursor,puts:[],deletes:[]})};
      const sourceGame=()=>m.captureLegacyLocal(localStorage,gameOwner);
      let gv=await gp.prepareAccountGameplay(repo,remote,{owner:gameOwner,readSource:sourceGame});
@@ -208,7 +208,7 @@ def check(engine):
      const ga=gp.createGameplayStorage(repo,gv,{transport:remote});
      ga.setItem(k,'{"xp":1}');
      await ga.settled();
-     assert((await ga.syncCloud()).status==='synced'&&sent===1,'gameplay outbox push');
+     assert((await ga.syncCloud()).status==='synced'&&gameSent===1,'gameplay outbox push');
      server.revision++;server.cursor++;
      assert((await ga.syncCloud()).status==='deferred','incoming during board deferred');
      assert((await ga.syncCloud({safeToRefresh:()=>true})).status==='refresh-required','incoming safe reload');

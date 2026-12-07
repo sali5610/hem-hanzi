@@ -625,3 +625,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 5g.2 authenticated lifecycle
 - Prepare generated pinned FSRS bundle in actual-app browser job and log boot failures. Add gated authenticated hydration, offline reopen, durable upload and safe reload for incoming/reset progress; no hot replacement.
+
+- Fix duplicate lifecycle fixture variable before browser regression.

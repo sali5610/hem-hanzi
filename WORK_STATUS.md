@@ -343,3 +343,5 @@ Base 01a5241f5f3f6b28ab8b98dc3588d1aa6b3cb904. User approved Workers Free + D1 +
 
 ## Storage V2 Phase 5g.2 authenticated sync lifecycle
 CI #137 build and extended PASS; repository browser suites PASS, actual gameplay startup timed out. Checkout lacks generated fsrs-vendor.js and browser job lacked preparation; add pinned runtime install/bundle and diagnostics, CI confirmation pending. Preserve concurrent portability commit. Gated account boot verifies owner, hydrates verified scope or bootstraps/reconciles legacy, resumes pending outbox/rebases before game scripts, applies reset epoch only at boot, network TypeError offline reopen. Live sync pushes durable outbox only, incoming deferred to safe reload. Mock lifecycle regression added. Implicit guest claim, actual auth transitions/reset UI, timer-boundary atomicity, stale-tab fence, structural validation, real-device QA remain open. Flag false, no production operations.
+
+Phase 5g.2 static fixture review: rename overlapping sent variable in account lifecycle test; full browser evaluation JS syntax checked PASS. CI pending.
