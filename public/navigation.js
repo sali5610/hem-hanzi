@@ -429,7 +429,7 @@ function reviewableCards(){
 }
 function dueReviewCards(cards=reviewableCards()){
  const now=Date.now();
- if(SRS_ACTIVE){const allowed=new Set(cards.map(cardId));return srsCandidateDue(now).filter(e=>allowed.has(e.id)).map(e=>e.card);}
+ if(SRS_ACTIVE){const allowed=new Set(cards.map(c=>srsIdentity(cardId(c),c)));return srsCandidateDue(now).filter(e=>allowed.has(srsIdentity(e.id,e.item||e.card))).map(e=>e.card);}
  return cards.filter(card=>(book[cardId(card)]?.nextReviewAt||0)<=now);
 }
 function dueReviewBatch(cards){
@@ -628,7 +628,7 @@ function srsEligibleEntries(cards=acquired()){
   if(!card||cardId(card)!==id||!eligible.has(coverageKey(card)))continue;
   entries.set(id,{id,card,item,skills:srsCardSkills(card)});
  }
- return [...entries.values()];
+ return srsUniqueEntries([...entries.values()]);
 }
 function srsCandidateDue(now=Date.now(),entries=srsEligibleEntries()){
  return srsDueCandidates(entries,now);
@@ -637,7 +637,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
  if(!Number.isInteger(limit)||limit<1||limit>REVIEW_BOARD_LIMIT)throw Error('Invalid review board limit');
  // Limit unique due targets; prerequisite-only cards do not consume the
  // target quota, but every individual board is still capped.
- const selected=candidates.slice(0,limit);
+ const selected=srsUniqueEntries(candidates).slice(0,limit);
  const targets=selected.map(({id,rows})=>({id,skills:rows.map(r=>r.skill)}));
  const byId=new Map(),poolByKey=new Map();
  const owned=c=>{const entry=book[cardId(c)];return !!(entry?.seen>0||entry?.cleanRounds>0)};
@@ -725,7 +725,7 @@ function srsAnswerKey(id,skill){return JSON.stringify([id,skill]);}
 function srsBoardToken(session,index=session.index,page=session.page){return session.id+':'+index+':'+page;}
 function srsSessionSkill(session=playSession){return session?.context.adaptiveSrs?session.activities[session.index]?.plan?.[session.page]?.skill:null;}
 function srsSessionObservation(session,id,skill,index,page){
- return book[id]?.memorySrs?.[skill]?.events?.find(e=>e[1]===srsBoardToken(session,index,page));
+ return srsCanonicalHistory(srsSharedItem(book[id],id)?.memorySrs?.[skill]).events.find(e=>e[1]===srsBoardToken(session,index,page));
 }
 function makeAdaptiveDueSession(candidates=srsCandidateDue()){
  const {targets,activities}=srsCandidatePlan(candidates);

@@ -18,6 +18,11 @@ def check(engine,origin):
         if not file.is_file() or not file.resolve().is_relative_to(root):
             route.fulfill(status=404,body='missing')
             return
+        if p=='memory-srs.js':
+            src=file.read_text()
+            assert 'const SRS_ACTIVE=false;' in src
+            route.fulfill(status=200,content_type='text/javascript',body=src.replace('const SRS_ACTIVE=false;','const SRS_ACTIVE=true;'))
+            return
         if p=='cloud-save.js':
             src=file.read_text()
             assert 'const STORAGE_V2_GAMEPLAY_ENABLED=false;' in src
@@ -74,7 +79,47 @@ def check(engine,origin):
     }""",result)
     response=ctx2.request.get(origin+'/api/progress/v2?generation=gen-'+owner,headers={'x-test-owner':'other-e2e'})
     assert response.status==409
+    assert page.evaluate("SRS_ACTIVE && gameStorage.atomicActions")
+    # Start a genuine skill-specific review of the actually collected card.
+    # Explicit candidate is necessary because an unfinished lesson is not
+    # eligible for the ordinary due drawer yet.
+    pending=page.evaluate("""async r=>{
+      const card=reviewCardFor(r.id);
+      const session=startAdaptiveDueTurn([{id:r.id,card,rows:[{skill:'face'}],due:0,risk:null}]);
+      if(!session)throw Error('no adaptive review session');
+      await v2Gameplay.settled();
+      clearTimeout(timer);
+      return session.id;
+    }""",result)
+    page.wait_for_function("currentView==='play' && playSession.context.adaptiveSrs && !v2Gameplay.state().pending")
+    evidence=page.evaluate("""async()=>{
+      const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+      pick(i);pick(j);settleTransition();await v2Gameplay.settled();
+      if(!playSession.pendingGrade||!$('#detail').open)throw Error('adaptive grade not shown');
+      const id=playSession.pendingGrade;$('#grade-yes').onclick();await v2Gameplay.settled();
+      clearTimeout(timer);
+      const h=book[id].memorySrs?.face,events=Object.values(h?.observations||{});
+      if(!events.some(e=>e[2]===3&&e[1]===srsBoardToken(playSession)))throw Error('adaptive evidence missing');
+      const due=srsCardStatus(book[id],reviewCardFor(id)).rows.find(r=>r.skill==='face').due;
+      if(due<=Date.now())throw Error('adaptive due did not advance');
+      return {id,due,history:JSON.stringify(h),session:playSession.id};
+    }""")
+    page.evaluate("""async()=>{
+      clearTimeout(timer);
+      for(let i=0;i<40;i++){const r=await v2Gameplay.syncCloud();if(r.status==='synced')return;if(r.status!=='pending')throw Error('adaptive sync '+r.status);}
+      throw Error('adaptive outbox not drained');
+    }""")
+    ctx2.close()
+    ctx2=new_context();ctx2.route(origin+'/**',serve);page2=ctx2.new_page()
+    page2.goto(origin+'/#play/'+pending)
+    page2.wait_for_function("appReady && !v2Gameplay.state().pending")
+    page2.evaluate("""e=>{
+      const h=book[e.id].memorySrs.face;
+      if(JSON.stringify(h)!==e.history||srsCardStatus(book[e.id],reviewCardFor(e.id)).rows.find(r=>r.skill==='face').due!==e.due)throw Error('remote adaptive history/deadline mismatch');
+      if(navigationData.sessions[e.session].skillAnswers[srsAnswerKey(e.id,'face')]!=='remembered')throw Error('remote grade missing');
+    }""",evidence)
     assert not errors,errors
+    print(engine.name+' adaptive FSRS active test-only -> D1 -> second profile PASS',flush=True)
     ctx2.close();ctx.close();browser.close()
     print(engine.name+' V2 actual browser -> API -> D1 -> second device PASS (lost receipt, owner isolation, reward and checkpoint)',flush=True)
 if __name__=='__main__':

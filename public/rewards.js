@@ -27,6 +27,7 @@ function srsCardStatus(item,card=item,now=Date.now()){
 function srsHasMistake(item,card=item){
  if(!item)return false;
  const projection=srsCardStatus(item,card);
+ item=srsSharedItem(item);
  return projection.rows.some(row=>{
   const state=srsFold(item.memorySrs?.[row.skill]);
   return state?(state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning)&&
@@ -235,9 +236,9 @@ function srsMemoryPanel(card,now=Date.now()){
   const measured=row.retrievability!==null&&Number.isFinite(row.retrievability);
   const value=measured?Math.max(0,Math.min(100,Math.round(row.retrievability*100))):null;
   const label=SRS_LABELS[row.skill];
-  return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+label+'</b><span>'+(measured?value+'%':'Chưa đủ dữ liệu')+'</span></div>'+
-   (measured?'<progress max="100" value="'+value+'" aria-label="'+label+': khả năng nhớ ước tính '+value+'%"></progress>':'')+
-   '<small>'+srsWaitLabel(row.due,now)+(measured?' · Độ bền '+(row.stability<1?Math.max(1,Math.round(row.stability*24))+' giờ':Math.round(row.stability*10)/10+' ngày'):' · Giữ lịch hẹn cũ')+'</small></div>';
+  return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+label+'</b><span>'+(row.historyConflict?'Ước tính từ mốc gần nhất':measured?value+'%':'Chưa đủ dữ liệu')+'</span></div>'+
+   (measured&&!row.historyConflict?'<progress max="100" value="'+value+'" aria-label="'+label+': khả năng nhớ ước tính '+value+'%"></progress>':'')+
+   '<small>'+srsWaitLabel(row.due,now)+(row.historyConflict?' · Lịch sử cũ có mốc khác nhau':measured?' · Độ bền '+(row.stability<1?Math.max(1,Math.round(row.stability*24))+' giờ':Math.round(row.stability*10)/10+' ngày'):' · Giữ lịch hẹn cũ')+'</small></div>';
  }).join('');
  return '<section class="study-memory" aria-label="Trạng thái trí nhớ"><h3>Trạng thái trí nhớ</h3><p>Khả năng nhớ ước tính · Mục tiêu '+Math.round(SRS_TARGET*100)+'%</p>'+rows+
   '<p class="memory-note">Lịch ôn theo từng kỹ năng, độc lập với cấp thẻ.'+(status.complete?'':' Kỹ năng chưa được đánh giá vẫn giữ lịch hẹn cũ.')+'</p></section>';

@@ -44,6 +44,35 @@ const t=1800000000000,day=86400000;
  assert.equal(Object.keys(c.h.observations).length,2);
  assert.equal(run('srsCanonicalHistory(h).events[0][2]'),1);
  const delta=recordDelta(bundle.records,legacyToRecords(restored,null,{}).records);assert.deepEqual(delta,{puts:[],deletes:[]});
+ // Reviewed aliases share a projection without changing source history.
+ const {legacyIdentityRegistry}=await import('../public/storage-legacy-registry.mjs');
+ c.registry=legacyIdentityRegistry();c.gameStorage={atomicActions:true};c.cardId=x=>x.senseId||x.h;
+ run('srsSetIdentityRegistry(registry)');
+ c.book={'水':{h:'水',senseId:'水',seen:2,nextReviewAt:t+day,memorySrs:{face:{base:null,events:[[t,'old-water',3,'self-rating']]}}},
+ '水-12':{h:'水',senseId:'水-12',seen:1,nextReviewAt:t+2*day},
+ '家':{h:'家',senseId:'家',seen:1,nextReviewAt:t+day},
+ '家-4':{h:'家',senseId:'家-4',seen:1,nextReviewAt:t+2*day}};
+ assert.equal(run("srsIdentity('水',book['水'])"),run("srsIdentity('水-12',book['水-12'])"));
+ assert.notEqual(run("srsIdentity('家',book['家'])"),run("srsIdentity('家-4',book['家-4'])"));
+ const legacyWater=JSON.stringify(c.book['水'].memorySrs);
+ assert.equal(run("srsProjection(book['水-12'],['face'],1800000000000).rows[0].reviews"),1);
+ c.e=[run("srsProjection(book['水'],['face'],1800000000000).due"),'alias-review',3,'self-rating'];
+ assert.equal(run("srsRecordItem(book['水-12'],'face',e,book['水-12'].nextReviewAt)"),true);
+ assert.equal(JSON.stringify(c.book['水'].memorySrs),legacyWater);
+ assert.equal(run("srsProjection(book['水'],['face'],1800000000000).rows[0].reviews"),2);
+ assert.equal(run("srsProjection(book['水-12'],['face'],1800000000000).due"),run("srsProjection(book['水'],['face'],1800000000000).due"));
+ c.entries=['水','水-12','家','家-4'].map(id=>({id,item:c.book[id],card:c.book[id],skills:['face']}));
+ assert.equal(run('srsUniqueEntries(entries).length'),3);
+ c.e=[c.e[0]+1,'early-alias',3,'self-rating'];assert.equal(run("srsRecordItem(book['水'],'face',e,0)"),false);
+ assert.equal(run("srsProjection(book['家-4'],['face'],1800000000000).rows[0].retrievability"),null);
+ // Contradictory compacted checkpoints are retained but not double counted.
+ const first=run("srsFold(book['水'].memorySrs.face)");
+ const second=run("srsFold(srsSharedItem(book['水']).memorySrs.face)");
+ c.book['水'].memorySrs.face={base:[first[9],'old-water',Array.from(first)],events:[]};
+ c.book['水-12'].memorySrs.face={base:[second[9],'alias-review',Array.from(second)],events:[]};
+ assert.equal(run("srsProjection(book['水'],['face'],1800000000000).rows[0].historyConflict"),true);
+ assert.equal(run("srsProjection(book['水'],['face'],1800000000000).complete"),false);
+ assert.equal(run("srsProjection(book['水-12'],['face'],1800000000000).due"),second[0]);
  assert.equal(run('SRS_ACTIVE'),false);
  console.log('V2 FSRS retained observations PASS: 48 reviews, exact legacy preservation, stable records, roundtrip, concurrent replay, first failure precedence');
 })().catch(e=>{console.error(e);process.exitCode=1});

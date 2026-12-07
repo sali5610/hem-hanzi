@@ -126,6 +126,70 @@ function srsObserve(history,event,retain=srsRetainsEvidence()||!!history?.observ
  }
  return srsCompact({base:clean.base,events:[...clean.events,event]});
 }
+
+// Canonical memory is a read projection over reviewed aliases, never a
+// destructive rewrite of collection IDs or historical boards.
+let srsIdentityRegistry=null,srsAliasGroups=new Map();
+function srsSetIdentityRegistry(registry){
+ srsIdentityRegistry=registry;srsAliasGroups=new Map();
+ for(const [id,canonical] of registry.aliases){
+  if(!srsAliasGroups.has(canonical))srsAliasGroups.set(canonical,[]);
+  srsAliasGroups.get(canonical).push(id);
+ }
+}
+function srsIdentity(id,item){
+ return srsRetainsEvidence()&&srsIdentityRegistry?srsIdentityRegistry.resolve(id,item):id;
+}
+function srsAliasItems(item,id){
+ if(!item||!srsRetainsEvidence()||!srsIdentityRegistry||typeof book==='undefined')return item?[item]:[];
+ const canonical=srsIdentity(id,item),ids=srsAliasGroups.get(canonical)||[];
+ const result=[item],seen=new Set([item]);
+ for(const otherId of ids){
+  const other=book[otherId];
+  if(other&&!seen.has(other)&&srsIdentity(otherId,other)===canonical){seen.add(other);result.push(other);}
+ }
+ return result;
+}
+function srsMergeAliasHistory(histories){
+ const valid=histories.filter(h=>h&&typeof h==='object');
+ if(!valid.length)return {history:undefined,conflict:false};
+ if(valid.length===1)return {history:valid[0],conflict:false};
+ const bases=[...new Map(valid.map(h=>srsValidCheckpoint(h.base)?[JSON.stringify(h.base),h.base]:['null',null])).values()].filter(Boolean);
+ // A compacted history cannot be unfolded. Use the most recent actual
+ // checkpoint; ties choose lower stability, then deterministic tuple order.
+ // Older checkpoints and every source event remain stored, never summed.
+ bases.sort((a,b)=>b[0]-a[0]||a[2][1]-b[2][1]||a[2][0]-b[2][0]||JSON.stringify(a).localeCompare(JSON.stringify(b)));
+ const base=bases[0]||null,events=new Map();
+ for(const h of valid)for(const e of [...(Array.isArray(h.events)?h.events:[]),...srsRetainedEvents(h)])if(srsValidEvent(e))events.set(JSON.stringify(e),e);
+ return {history:{base,events:[...events.values()].sort((a,b)=>srsCompare(a,b)||a[2]-b[2]||a[3].localeCompare(b[3]))},conflict:bases.length>1};
+}
+function srsSharedItem(item,id){
+ if(!item)return item;
+ const items=srsAliasItems(item,id??(typeof cardId==='function'?cardId(item):item.senseId||item.h));
+ if(items.length<2)return item;
+ const memorySrs={},memoryConflicts=[];
+ for(const skill of SRS_SKILLS){
+  const merged=srsMergeAliasHistory(items.map(x=>x.memorySrs?.[skill]));
+  if(merged.history)memorySrs[skill]=merged.history;
+  if(merged.conflict)memoryConflicts.push(skill);
+ }
+ const dates=items.map(x=>Number.isFinite(x.memoryLegacyDue)?x.memoryLegacyDue:x.nextReviewAt).filter(Number.isFinite);
+ return {...item,memorySrs,memoryConflicts,memoryLegacyDue:dates.length?Math.min(...dates):0,
+  needsReview:items.some(x=>x.needsReview),assemblyRetry:items.some(x=>x.assemblyRetry)};
+}
+// Choose a stable representative for each reviewed sense. Preserve the
+// actual legacy ID in a board/session; never re-key a saved checkpoint.
+function srsUniqueEntries(entries){
+ const map=new Map();
+ for(const e of entries){
+  const key=srsIdentity(e.id,e.item||e.card),old=map.get(key);
+  const rank=x=>[Number(!!x.card.support||!!x.card.wordComponent),x.id];
+  const a=rank(e),b=old&&rank(old);
+  if(!old||a[0]<b[0]||a[0]===b[0]&&a[1]<b[1])map.set(key,e);
+ }
+ return [...map.values()];
+}
+
 function srsPrediction(history,now){
  const state=srsFold(history);
  if(!state)return null;
@@ -133,15 +197,16 @@ function srsPrediction(history,now){
  return {due:state[0],stability:state[1],difficulty:state[2],retrievability:R,reviews:state[5],lapses:state[6]};
 }
 function srsProjection(item,skills,now=Date.now()){
+ item=srsSharedItem(item);
  const fallback=Number.isFinite(item.memoryLegacyDue)?item.memoryLegacyDue:
   Number.isFinite(item.nextReviewAt)?item.nextReviewAt:0;
- const rows=skills.map(skill=>({skill,...(srsPrediction(item.memorySrs?.[skill],now)||{due:fallback,retrievability:null,stability:null,difficulty:null,reviews:0,lapses:0})}));
+ const rows=skills.map(skill=>({skill,...(srsPrediction(item.memorySrs?.[skill],now)||{due:fallback,retrievability:null,stability:null,difficulty:null,reviews:0,lapses:0}),historyConflict:!!item.memoryConflicts?.includes(skill)}));
  const due=rows.length?Math.min(...rows.map(row=>row.due)):fallback;
  const dueSkills=rows.filter(row=>row.due<=now).map(row=>row.skill);
  const assessed=rows.filter(row=>row.retrievability!==null);
  const risk=assessed.length?Math.min(...assessed.map(row=>row.retrievability)):null;
  // Never infer an unmeasured probability from a legacy tier.
- return {rows,due,dueSkills,risk,complete:assessed.length===rows.length};
+ return {rows,due,dueSkills,risk,complete:assessed.length===rows.length&&!rows.some(row=>row.historyConflict)};
 }
 function srsTierCandidate(projection){
  if(!projection.complete)return null;
@@ -153,7 +218,7 @@ function srsTierCandidate(projection){
 // unmeasured card is not assigned a fictitious 0% or 100% recall.
 function srsDueCandidates(entries,now){
  const candidates=[];
- for(const entry of entries){
+ for(const entry of srsUniqueEntries(entries)){
   const projection=srsProjection(entry.item,entry.skills,now);
   const due=projection.rows.filter(row=>row.due<=now);
   if(!due.length)continue;
@@ -180,7 +245,13 @@ function srsRankAfterObservation(tier,projection,rating){
 function srsRecordItem(item,skill,event,legacyDue){
  if(!SRS_SKILLS.includes(skill))return false;
  const prior=item.memorySrs?.[skill];
- const updated=srsObserve(prior,event);
+ let updated;
+ const shared=srsSharedItem(item);
+ if(shared!==item){
+  const aggregate=shared.memorySrs?.[skill];
+  if(srsObserve(aggregate,event,true)===aggregate)return false;
+  updated={...(prior||{base:null,events:[]}),observations:{...prior?.observations,[srsObservationId(event)]:event}};
+ }else updated=srsObserve(prior,event);
  if(prior===updated)return false;
  if(!Number.isFinite(item.memoryLegacyDue))item.memoryLegacyDue=Number.isFinite(legacyDue)?legacyDue:event[0]+SRS_DAY;
  item.memorySrs={...item.memorySrs,[skill]:updated};

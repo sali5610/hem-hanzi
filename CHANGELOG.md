@@ -658,3 +658,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Phase 6 FSRS retained evidence
 - Close Phase 5 development acceptance on CI #152; retain long-lived immutable V2 observations, deterministic replay and conservative union; protect legacy history and reject forged or deleted observation records. Add FSRS persistence regressions, 426 client write fence and V2 sync scheduling. Both feature gates remain false.
+
+## Phase 6 shared skill scheduling
+- Read shared FSRS state across reviewed aliases without rewriting legacy records or checkpoints; deduplicate due targets, admit against shared history, label conflicting compacted baselines. Add active adaptive V2 browser/D1 grade and alias regression. Gates remain false.
