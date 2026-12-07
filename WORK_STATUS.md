@@ -284,3 +284,8 @@ CI #117 build failed at the erhua fixture demanding a separate 一点儿 compone
 
 ## Third-tone listening QA
 Base 8017192690e8babf10473c60dd0814f3c2f37303. CI #117 verified 95 groups, 360 questions, 114 sentence-linked questions and playback/grade gates before failing an erhua fixture for shared 一点儿 component; preserve parallel fixture fix. Add 5 reviewed sandhi words and 5 non-sandhi controls to So âm chữ, using complete existing recording keys, learned word ID gating, four tone choices, hidden answers until playback and unchanged citation pinyin. Direct pure evaluation: 96 groups, 10 sandhi/control questions; empty and one-card acquisition tests PASS. Longer prosodic chains not automatically inferred; actual recording listening/device audio and integrated CI pending. Canonical third-tone rule reference: https://twpl.library.utoronto.ca/index.php/twpl/article/view/6409 . No storage/FSRS/hosting or progress changes, no deploy.
+
+## Phrase-level grammar examples
+Base 8017192690e8babf10473c60dd0814f3c2f37303. User clarified phrase patterns need no full sentences. Explicit phrase kind for 13 patterns, 38 standalone examples; 314 corpus rows preserved, 317 displayed examples across all structures. No change to sentence sense links, gameplay, SRS, storage or production. Data shape/count check PASS; lesson-panels regression updated, CI/device QA pending. Prior CI #116 cancelled, #117 build failed in concurrent context-practice.cjs:598 (一点儿), not marked PASS.
+
+Rebased onto 6dd058b3ee3560b73bc6995aef5570cd1d6192bf, preserving concurrent phonetics fixes.

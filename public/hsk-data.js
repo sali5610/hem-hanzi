@@ -1615,7 +1615,7 @@ const lessonPatternGroups = [
    "structures": [
     {
      "id": "grammar-2-1",
-     "title": "Sở hữu và quan hệ",
+     "title": "Cụm sở hữu và quan hệ",
      "forms": [
       [
        {
@@ -1661,7 +1661,25 @@ const lessonPatternGroups = [
       1,
       2
      ],
-     "note": "A đứng trước 的, B là danh từ trung tâm; với người thân có thể bỏ 的 như 我姐姐."
+     "note": "的 nối phần sở hữu với danh từ; có thể lược 的 khi nói quan hệ thân thuộc.",
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "我的同学",
+       "wǒ de tóngxué",
+       "bạn học của tôi"
+      ],
+      [
+       "我姐姐",
+       "wǒ jiějie",
+       "chị gái tôi"
+      ],
+      [
+       "谁的名字",
+       "shéi de míngzi",
+       "tên của ai"
+      ]
+     ]
     }
    ]
   },
@@ -2143,7 +2161,21 @@ const lessonPatternGroups = [
      "exampleIndices": [
       0,
       1
-     ]
+     ],
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "二十个学生",
+       "èrshí ge xuésheng",
+       "hai mươi học sinh"
+      ],
+      [
+       "两个哥哥",
+       "liǎng ge gēge",
+       "hai anh trai"
+      ]
+     ],
+     "note": "Dùng 二 trong 二十; dùng 两 trước lượng từ trong 两个."
     },
     {
      "id": "grammar-2-2",
@@ -2167,7 +2199,21 @@ const lessonPatternGroups = [
      "exampleIndices": [
       2,
       3
-     ]
+     ],
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "一百零五",
+       "yì bǎi líng wǔ",
+       "một trăm lẻ năm"
+      ],
+      [
+       "两千三百",
+       "liǎng qiān sān bǎi",
+       "hai nghìn ba trăm"
+      ]
+     ],
+     "note": "零 chỉ hàng bị khuyết khi cần."
     }
    ]
   },
@@ -2242,7 +2288,7 @@ const lessonPatternGroups = [
    "structures": [
     {
      "id": "grammar-4-1",
-     "title": "Đếm người và vật",
+     "title": "Cụm số lượng",
      "forms": [
       [
        {
@@ -2287,7 +2333,31 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "三个哥哥",
+       "sān ge gēge",
+       "ba anh trai"
+      ],
+      [
+       "五口人",
+       "wǔ kǒu rén",
+       "năm thành viên gia đình"
+      ],
+      [
+       "几个学生",
+       "jǐ ge xuésheng",
+       "mấy học sinh"
+      ],
+      [
+       "十个",
+       "shí ge",
+       "mười người/cái (đã rõ đối tượng)"
+      ]
+     ],
+     "note": "Danh từ có thể lược khi đã rõ đối tượng."
     }
    ]
   }
@@ -2548,7 +2618,7 @@ const lessonPatternGroups = [
    "structures": [
     {
      "id": "grammar-1-1",
-     "title": "Đọc ngày tháng và thứ",
+     "title": "Cụm ngày tháng và thứ",
      "forms": [
       [
        {
@@ -2578,12 +2648,30 @@ const lessonPatternGroups = [
       ],
       [
        {
+        "text": "Tháng",
+        "category": "number"
+       },
+       {
+        "text": "月",
+        "category": "time"
+       },
+       {
+        "text": "Ngày",
+        "category": "number"
+       },
+       {
+        "text": "日／号",
+        "category": "time"
+       }
+      ],
+      [
+       {
         "text": "星期",
         "category": "time"
        },
        {
         "text": "Số／日／天",
-        "category": "number"
+        "category": null
        }
       ]
      ],
@@ -2591,7 +2679,26 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "二零二六年十二月六号",
+       "èr líng èr liù nián shí’èr yuè liù hào",
+       "ngày 6 tháng 12 năm 2026"
+      ],
+      [
+       "星期日",
+       "xīngqīrì",
+       "chủ nhật"
+      ],
+      [
+       "六月二号",
+       "liù yuè èr hào",
+       "ngày 2 tháng 6"
+      ]
+     ],
+     "note": "Nói theo thứ tự năm, tháng, ngày; có thể bỏ cả phần năm."
     }
    ]
   },
@@ -3600,7 +3707,7 @@ const lessonPatternGroups = [
    "structures": [
     {
      "id": "grammar-1-1",
-     "title": "Nói giờ, phút hoặc nửa giờ",
+     "title": "Cụm giờ, phút hoặc nửa giờ",
      "forms": [
       [
        {
@@ -3643,7 +3750,26 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "上午八点四十分",
+       "shàngwǔ bā diǎn sìshí fēn",
+       "8 giờ 40 sáng"
+      ],
+      [
+       "十点半",
+       "shí diǎn bàn",
+       "10 giờ rưỡi"
+      ],
+      [
+       "晚上九点零五分",
+       "wǎnshang jiǔ diǎn líng wǔ fēn",
+       "9 giờ 05 tối"
+      ]
+     ],
+     "note": "两点 là hai giờ; 半 là nửa giờ."
     }
    ]
   },
@@ -4175,7 +4301,7 @@ const lessonPatternGroups = [
    "structures": [
     {
      "id": "grammar-1-1",
-     "title": "Vị trí tương đối",
+     "title": "Cụm chỉ vị trí tương đối",
      "forms": [
       [
        {
@@ -4210,7 +4336,26 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "房间外",
+       "fángjiān wài",
+       "bên ngoài phòng"
+      ],
+      [
+       "桌子下的小猫",
+       "zhuōzi xià de xiǎomāo",
+       "mèo con dưới bàn"
+      ],
+      [
+       "书店前",
+       "shūdiàn qián",
+       "trước hiệu sách"
+      ]
+     ],
+     "note": "Phương vị đứng sau vật mốc; thêm 的 để bổ nghĩa danh từ."
     }
    ]
   },
@@ -4566,7 +4711,7 @@ const lessonPatternGroups = [
     },
     {
      "id": "text-2-2",
-     "title": "Số thứ tự trong cụm sở hữu",
+     "title": "Cụm sở hữu có số thứ tự",
      "forms": [
       [
        {
@@ -4598,7 +4743,21 @@ const lessonPatternGroups = [
      "exampleIndices": [
       1,
       4
-     ]
+     ],
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "我的第三本书",
+       "wǒ de dì sān běn shū",
+       "quyển sách thứ ba của tôi"
+      ],
+      [
+       "我的第二本书",
+       "wǒ de dì èr běn shū",
+       "quyển sách thứ hai của tôi"
+      ]
+     ],
+     "note": "Phần sở hữu đứng trước cụm số thứ tự."
     },
     {
      "id": "text-2-3",
@@ -4783,7 +4942,20 @@ const lessonPatternGroups = [
       2,
       5
      ],
-     "note": "你唱 hoặc 你买 bổ nghĩa cho danh từ đứng sau 的. Cả cụm có thể làm chủ ngữ hoặc tân ngữ."
+     "note": "Phần mô tả đứng trước 的, danh từ trung tâm đứng sau.",
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "你唱的歌",
+       "nǐ chàng de gē",
+       "bài hát bạn hát"
+      ],
+      [
+       "你买的书",
+       "nǐ mǎi de shū",
+       "quyển sách bạn mua"
+      ]
+     ]
     }
    ]
   },
@@ -5005,7 +5177,7 @@ const lessonPatternGroups = [
    "structures": [
     {
      "id": "grammar-3-1",
-     "title": "Số thứ tự",
+     "title": "Cụm số thứ tự",
      "forms": [
       [
        {
@@ -5069,7 +5241,35 @@ const lessonPatternGroups = [
       1,
       2
      ],
-     "note": "第 đứng trước số; thêm lượng từ rồi danh từ khi nói vật cụ thể. Có thể lược danh từ khi đã rõ."
+     "note": "第 đứng trước số. Có thể lược danh từ hoặc cả lượng từ khi phù hợp.",
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "第一本书",
+       "dì yī běn shū",
+       "quyển sách thứ nhất"
+      ],
+      [
+       "第二个学生",
+       "dì èr ge xuésheng",
+       "học sinh thứ hai"
+      ],
+      [
+       "第几个",
+       "dì jǐ ge",
+       "cái thứ mấy"
+      ],
+      [
+       "第三",
+       "dì sān",
+       "thứ ba"
+      ],
+      [
+       "第三本",
+       "dì sān běn",
+       "quyển thứ ba"
+      ]
+     ]
     }
    ]
   }
@@ -5408,8 +5608,18 @@ const lessonPatternGroups = [
    "structures": [
     {
      "id": "grammar-1-1",
-     "title": "Đọc số tiền",
+     "title": "Cụm chỉ số tiền",
      "forms": [
+      [
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "元／块",
+        "category": "measure"
+       }
+      ],
       [
        {
         "text": "Số",
@@ -5426,13 +5636,31 @@ const lessonPatternGroups = [
        {
         "text": "角／毛",
         "category": "measure"
+       }
+      ],
+      [
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "元／块",
+        "category": "measure"
+       },
+       {
+        "text": "Số hoặc 零",
+        "category": "number"
+       },
+       {
+        "text": "角 (nếu có)",
+        "category": "measure"
        },
        {
         "text": "Số",
         "category": "number"
        },
        {
-        "text": "分 (nếu có)",
+        "text": "分",
         "category": "measure"
        }
       ]
@@ -5441,7 +5669,26 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "三块五毛",
+       "sān kuài wǔ máo",
+       "3 tệ 5 hào"
+      ],
+      [
+       "六块零两分",
+       "liù kuài líng liǎng fēn",
+       "6 tệ 2 xu"
+      ],
+      [
+       "一百二十元",
+       "yì bǎi èrshí yuán",
+       "120 tệ"
+      ]
+     ],
+     "note": "Đơn vị tiền xếp từ lớn đến nhỏ, có thể bỏ đơn vị nhỏ không có giá trị."
     }
    ]
   },
@@ -7251,55 +7498,15 @@ const lessonPatternGroups = [
    "structures": [
     {
      "id": "grammar-2-1",
-     "title": "Làm một chút hoặc làm thử",
+     "title": "Cụm động từ + 一下",
      "forms": [
       [
        {
-        "text": "(Chủ ngữ)",
-        "category": null
-       },
-       {
         "text": "Động từ",
         "category": "verb"
        },
        {
         "text": "一下",
-        "category": "grammar"
-       }
-      ],
-      [
-       {
-        "text": "请",
-        "category": "grammar"
-       },
-       {
-        "text": "Động từ",
-        "category": "verb"
-       },
-       {
-        "text": "一下",
-        "category": "grammar"
-       }
-      ],
-      [
-       {
-        "text": "Chủ ngữ",
-        "category": null
-       },
-       {
-        "text": "可以",
-        "category": "verb"
-       },
-       {
-        "text": "Động từ",
-        "category": "verb"
-       },
-       {
-        "text": "一下",
-        "category": "grammar"
-       },
-       {
-        "text": "吗",
         "category": "grammar"
        }
       ]
@@ -7308,7 +7515,26 @@ const lessonPatternGroups = [
       0,
       1,
       2
-     ]
+     ],
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "看一下",
+       "kàn yíxià",
+       "xem thử một chút"
+      ],
+      [
+       "休息一下",
+       "xiūxi yíxià",
+       "nghỉ một chút"
+      ],
+      [
+       "问一下",
+       "wèn yíxià",
+       "hỏi thử"
+      ]
+     ],
+     "note": "一下 đứng sau động từ để làm nhẹ yêu cầu hoặc chỉ hành động ngắn."
     }
    ]
   },
@@ -7835,13 +8061,9 @@ const lessonPatternGroups = [
    "structures": [
     {
      "id": "grammar-2-1",
-     "title": "Từ ly hợp",
+     "title": "Cụm từ ly hợp có 了",
      "forms": [
       [
-       {
-        "text": "Chủ ngữ",
-        "category": null
-       },
        {
         "text": "Phần động từ",
         "category": "verb"
@@ -7856,10 +8078,6 @@ const lessonPatternGroups = [
        }
       ],
       [
-       {
-        "text": "Chủ ngữ",
-        "category": null
-       },
        {
         "text": "Phần động từ",
         "category": "verb"
@@ -7887,7 +8105,25 @@ const lessonPatternGroups = [
       1,
       2
      ],
-     "note": "Chỉ một số từ động–tân tách được; chèn 了 hoặc số lượng ở giữa, như 上了两节课."
+     "note": "Chèn 了 và lượng vào giữa phần động từ và phần tân ngữ; chỉ áp dụng với từ ly hợp phù hợp.",
+     "kind": "phrase",
+     "phraseExamples": [
+      [
+       "上了两节课",
+       "shàng le liǎng jié kè",
+       "đã học hai tiết"
+      ],
+      [
+       "吃了饭",
+       "chī le fàn",
+       "đã ăn cơm"
+      ],
+      [
+       "睡了一觉",
+       "shuì le yì jiào",
+       "đã ngủ một giấc"
+      ]
+     ]
     }
    ]
   },
