@@ -32,3 +32,6 @@ Decision 2026-12-07: user approved moving Hẻm Hanzi from ChatGPT Sites to Clou
 References: https://developers.cloudflare.com/d1/best-practices/import-export-data/ ; https://developers.cloudflare.com/workers/wrangler/configuration/ ; https://developers.cloudflare.com/workers/ci-cd/builds/configuration/
 
 Status: preflight and migration decision only. No live backup, account linking, credentials, Cloudflare resources, deployment, or data transfer completed.
+
+## Standalone build scaffold (development only)
+Use `npm run build:standalone-qa` in a separate clean checkout (generated dist may replace the ordinary local build output). No remote deployment or credentials needed. Excludes Sites and connector preview plugins, intentionally has no D1 binding, disables workers.dev and preview URLs, and uses a distinct Worker name. API/auth routes denied, untrusted identity headers removed, read requests only reach guest shell/assets. Not a usable authenticated production app. Do not deploy scaffold. CI runs guard tests and separate build; verify artifacts before adding staging-only D1 and OAuth. Default Sites build unchanged. Reference: https://developers.cloudflare.com/workers/vite-plugin/reference/programmatic-configuration/ .
