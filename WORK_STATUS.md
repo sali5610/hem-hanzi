@@ -306,3 +306,6 @@ Base 6c1402dafed417897c80726da39e9ce39e9997a0. CI #124 all jobs PASS (prior 98-g
 
 ## Storage V2 Phase 4 local repository
 Base 703ce58d3306f99b4ab4587e011d093d4cb5f30d. CI #124 all 3 jobs PASS, Phase 3 actual Worker/D1 migration regression confirmed. Add native IndexedDB stores, shared registry, legacy capture including existing metadata IDB, source digest and backup, hydrate and atomic commitSave/outbox, owner/generation/epoch fence and stale view CAS. Chromium/WebKit test added to CI. New CI pending. No gameplay runtime cutover, server mutation, reset/guest claim or FSRS activation. Actual app shell offline reopen, real iOS, full physical migration and rollback after V2 writes remain gates. See docs/storage-v2-phase4.md.
+
+## Storage V2 Phase 4 follow-up
+CI #126 build PASS; browser failed on fixture root key ordering (capture uses existing four-key order). Fix test against captured snapshot and guard unverified staged imports from hydration, commits and outbox reads. New CI pending; no runtime cutover.

@@ -36,13 +36,13 @@ def check(engine):
       assert(!source.save[k].secret,'account separation');
       window.repo=await m.openProgressV2();
       const view=await repo.importLegacy({capture:source,generation:'g-a',readSource:capture});
-      assert(JSON.stringify(view.save)===JSON.stringify(save),'lossless import');
+      assert(JSON.stringify(view.save)===JSON.stringify(source.save),'lossless import');
       assert((await repo.importBackup('a','g-a')).capture.sync.pending.id==='pending-legacy','backup');
       assert((await repo.importLegacy({capture:source,generation:'g-a',readSource:capture})).localRevision===0,'idempotent import');
       assert(localStorage.getItem(prefix+k)===JSON.stringify(save[k]),'source retained');
       await reject(repo.hydrate('b','g-a','epoch-a'),'generation-changed');
       await reject(repo.hydrate('a','g-a','wrong'),'generation-changed');
-      const next=structuredClone(save);next[k]['水'].tier=4;next[nav].sessions.s.pendingGrade.rating=3;
+      const next=structuredClone(view.save);next[k]['水'].tier=4;next[nav].sessions.s.pendingGrade.rating=3;
       window.next=next;
       window.view=await repo.commitSave(view,next,{mutationId:'m1'});
       assert(window.view.localRevision===1,'revision');
@@ -73,6 +73,7 @@ def check(engine):
       const c=m.captureLegacyLocal(localStorage,'c');let reads=0;
       await reject(repo.importLegacy({capture:c,generation:'g-c',readSource:()=>{if(++reads===2)localStorage.setItem('hanzi-user:c:'+k,'{"late":true}');return m.captureLegacyLocal(localStorage,'c')}}),'legacy-source-changed');
       assert(localStorage.getItem('hanzi-user:c:'+k)==='{"late":true}','changed source retained');
+      await reject(repo.hydrate('c','g-c',''),'import-not-verified');
       await reject(repo.importLegacy({capture:m.captureLegacyLocal(localStorage,'c'),generation:'g-c',readSource:()=>m.captureLegacyLocal(localStorage,'c')}),'legacy-source-changed');
       repo.close();
     }""")

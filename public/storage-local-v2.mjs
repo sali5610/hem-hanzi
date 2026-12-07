@@ -128,7 +128,7 @@ class ProgressRepository{
   const bundle=legacyToRecords(frozen.save,registry,{legacySync:frozen.sync});
   if(!exact(recordsToLegacy(bundle).save,frozen.save))throw fail('lossy-import');
   if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
-  const account={owner,generation,epoch,localRevision:0,state:'imported',sourceDigest,metadata:bundle.accountMetadata};
+  const account={owner,generation,epoch,localRevision:0,state:'staging',sourceDigest,metadata:bundle.accountMetadata};
   await this.run(['accounts','records','imports'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),existing=await req(accounts.get(owner));
    if(existing){
@@ -144,14 +144,24 @@ class ProgressRepository{
   // A source can change after the transaction. Do not report verified import in that case.
   // The original and staged copy remain intact for explicit reconciliation.
   if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
-  const restored=await this.hydrate(owner,generation,epoch);
-  if(restored.localRevision===0&&(!exact(restored.save,frozen.save)||!exact(restored.metadata,bundle.accountMetadata)))throw fail('import-verification-failed');
-  return restored;
+  await this.run(['accounts','records'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),existing=await req(accounts.get(owner));
+   accountCheck(existing,generation,epoch);
+   if(existing.sourceDigest!==sourceDigest)throw fail('legacy-source-changed');
+   if(existing.state==='imported')return;
+   if(existing.state!=='staging'||existing.localRevision!==0)throw fail('import-verification-failed');
+   const rows=await req(tx.objectStore('records').index('account').getAll([owner,generation]));
+   const restored=recordsToLegacy({version:2,accountMetadata:existing.metadata,records:rows.map(r=>r.record)});
+   if(!exact(restored.save,frozen.save)||!exact(restored.accountMetadata,bundle.accountMetadata))throw fail('import-verification-failed');
+   await req(accounts.put({...existing,state:'imported'}));
+  });
+  return this.hydrate(owner,generation,epoch);
  }
  async hydrate(owner,generation,epoch){
   identity(owner,generation);
   return this.run(['accounts','records'],'readonly',async tx=>{
    const account=await req(tx.objectStore('accounts').get(owner));accountCheck(account,generation,epoch);
+   if(account.state!=='imported')throw fail('import-not-verified');
    const rows=await req(tx.objectStore('records').index('account').getAll([owner,generation]));
    const records=rows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});
    const {save,accountMetadata}=recordsToLegacy({version:2,accountMetadata:account.metadata,records});
@@ -178,6 +188,7 @@ class ProgressRepository{
   const nextRevision=localRevision+1;
   const result=await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),account=await req(accounts.get(owner));accountCheck(account,generation,epoch);
+   if(account.state!=='imported')throw fail('import-not-verified');
    if(account.localRevision!==localRevision)throw fail('stale-view');
    if(!puts.length&&!deletes.length)return false;
    const records=tx.objectStore('records'),outbox=tx.objectStore('outbox');
@@ -195,7 +206,8 @@ class ProgressRepository{
   identity(owner,generation);
   if(!Number.isSafeInteger(after)||after<0||!Number.isSafeInteger(limit)||limit<1||limit>50)throw fail('invalid-cursor');
   return this.run(['accounts','outbox'],'readonly',async tx=>{
-   accountCheck(await req(tx.objectStore('accounts').get(owner)),generation,epoch);
+   const account=await req(tx.objectStore('accounts').get(owner));accountCheck(account,generation,epoch);
+   if(account.state!=='imported')throw fail('import-not-verified');
    const range=IDBKeyRange.bound([owner,generation,after],[owner,generation,Number.MAX_SAFE_INTEGER],true,false);
    const rows=await req(tx.objectStore('outbox').index('sequence').getAll(range,limit+1));
    if(rows.some(r=>r.epoch!==epoch))throw fail('outbox-epoch-mismatch');

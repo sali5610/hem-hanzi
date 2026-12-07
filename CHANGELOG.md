@@ -590,3 +590,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 4 local repository
 - Shared frozen import registry, account-scoped IndexedDB, verified legacy import and retained backup, atomic logical-record changes/outbox with local CAS, blocked upgrade and persistence/failure handling. Add Chromium/WebKit regression. Runtime integration and real-device QA pending; no production change.
+
+- Fix IndexedDB fixture to use captured key order; gate hydration and mutation on verified import publication.
