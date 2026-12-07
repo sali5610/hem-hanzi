@@ -96,15 +96,20 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
    try{return await job;}finally{network=null;}
   },
   async resetAccount({confirmed=false,safeToRefresh=false}={}){
-   if(!confirmed||!safeToRefresh||!transport||view.owner==='guest')throw fault('invalid-reset');
+   if(!confirmed||!safeToRefresh||(!transport&&view.owner!=='guest'))throw fault('invalid-reset');
    if(resetting)throw fault('reset-pending');
    resetting=true;emit();
    try{
     if(network)await network;
     const current=await settled();
-    const remote=await transport.discover(current.owner);
-    const intent=await repo.beginAccountReset(current,{confirmed,remote});
-    await finishAccountReset(repo,transport,current,intent);
+    if(current.owner==='guest')await repo.rotateGuest(current,{reason:'reset',confirmed,safeToRefresh});
+    else{
+     const remote=await transport.discover(current.owner);
+     const intent=await repo.beginAccountReset(current,{confirmed,remote});
+     await finishAccountReset(repo,transport,current,intent);
+    }
+    // The live globals still refer to the old generation. Require reload.
+    failure=fault('generation-changed');
     return {status:'reset'};
    }catch(e){failure=fault('reset-recovery-required');failure.cause=e;throw e;}
    finally{resetting=false;emit();}
@@ -188,8 +193,9 @@ export async function openLocalGameplayV2({storage=localStorage,onState=()=>{},o
    return createGameplayStorage(repo,view,{onState,transport,releaseLock});
   }
   const current=await repo.currentAccount(owner);
-  if(current?.state==='claimed')throw fault('guest-already-claimed');
-  const view=current?await repo.hydrate(owner,current.generation,current.epoch):await repo.importLegacy({capture:await readSource(),generation:'guest-'+crypto.randomUUID(),readSource});
+  const view=current?.state==='claimed'
+   ?await repo.rotateGuest(current,{reason:'claimed',safeToRefresh:true})
+   :current?await repo.hydrate(owner,current.generation,current.epoch):await repo.importLegacy({capture:await readSource(),generation:'guest-'+crypto.randomUUID(),readSource});
   storage.setItem('hanzi-active-player',owner);
   return createGameplayStorage(repo,view,{onState,releaseLock});
  }catch(e){repo?.close();releaseLock();throw e;}

@@ -642,3 +642,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 5g.5 integrated regression
 - Extend real gameplay storage regression across actual prerequisite order, assembly, compound and explicit review rating restores; propagate synchronous V2 persistence failures, expose pending reset and avoid blocking declined guest claim. CI pending.
+
+## Storage V2 Phase 5h.1 lifecycle completion slice
+- Rotate claimed guest to new empty generation without reimport, keep retired claim recovery, explicit transactional guest-only reset and stale generation fence; cancel definitely rejected reset intent without replaying against newer revision.

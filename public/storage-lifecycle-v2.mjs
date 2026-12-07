@@ -17,7 +17,15 @@ export async function acquireGameplayLock(locks=globalThis.navigator?.locks){
 export async function finishAccountReset(repo,transport,view,intent){
  const {owner,generation,epoch}=view;
  if(!intent||intent.generation!==generation||intent.epoch!==epoch||intent.confirmed!==true)throw fail('reset-intent-invalid');
- const ack=await transport.reset(owner,intent);
+ let ack;
+ try{ack=await transport.reset(owner,intent);}
+ catch(e){
+  if(e.code!=='revision-conflict')throw e;
+  const remote=await transport.discover(owner);
+  await repo.cancelRejectedReset(view,intent,remote,{code:e.code,intent});
+  // Do not generate another reset ID or silently target the newer revision.
+  throw fail('reset-conflict-cancelled');
+ }
  if(ack.owner!==owner||ack.generation!==generation||ack.resetId!==intent.resetId||ack.epoch===epoch||ack.revision!==intent.baseRevision+1||ack.cursor!==0)throw fail('reset-receipt-invalid');
  const snapshot=await transport.snapshot(owner);
  if(snapshot.owner!==owner||snapshot.generation!==generation||snapshot.epoch!==ack.epoch||snapshot.revision<ack.revision)throw fail('reset-snapshot-changed');

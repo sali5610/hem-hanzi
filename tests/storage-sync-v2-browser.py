@@ -244,6 +244,37 @@ def check(engine):
      assert(!(await repo.currentAccount(intentOwner)).pendingReset,'intent removed after snapshot adoption');
      // Existing claimed guest is not imported again, even with confirmation.
      assert((await resetLife.claimGuestAtBoot(repo,intentTransport,resumed,{readGuest:()=>{throw Error('claimed guest reread')},confirmClaim:()=>true})).epoch==='e-next','claimed guest fenced');
+     // A claimed guest generation remains exportable but cannot be replayed
+     // into a fresh guest or a second account.
+     const retiredGuest=await repo.currentAccount('guest');
+     assert(retiredGuest.state==='claimed','claimed guest before rotation');
+     const retiredArchive=await repo.exportRecovery('guest',retiredGuest.generation,retiredGuest.epoch);
+     const freshGuest=await repo.rotateGuest(retiredGuest,{reason:'claimed',safeToRefresh:true,generation:'guest-fresh',epoch:'guest-fresh-epoch'});
+     assert(!Object.keys(freshGuest.save).length,'fresh guest no duplicate learning');
+     const archivedGuest=await repo.exportRecovery('guest',retiredGuest.generation,retiredGuest.epoch);
+     assert(JSON.stringify(archivedGuest)===JSON.stringify(retiredArchive),'retired guest exact recoverable');
+     await reject(repo.commitSave(guest,{[k]:{xp:99}}),'generation-changed');
+     await reject(repo.rotateGuest(freshGuest,{reason:'reset',safeToRefresh:true}),'invalid-guest-rotation');
+     const newGuest=await repo.commitSave(freshGuest,{[k]:{xp:3}},{mutationId:'guest-new-learning'});
+     const clearedGuest=await repo.rotateGuest(newGuest,{reason:'reset',confirmed:true,safeToRefresh:true,generation:'guest-reset',epoch:'guest-reset-epoch'});
+     assert(!Object.keys(clearedGuest.save).length,'explicit guest reset');
+     await reject(repo.commitSave(newGuest,{[k]:{xp:100}}),'generation-changed');
+     await reject(repo.exportRecovery('guest',newGuest.generation,newGuest.epoch),'generation-changed');
+     assert((await repo.exportRecovery('guest',retiredGuest.generation,retiredGuest.epoch)).digest===retiredArchive.digest,'claimed recovery not destroyed by guest reset');
+     // A definite reset CAS conflict is not a license to reset a newer revision.
+     const conflictOwner='reset-conflict-owner',conflictGen='reset-conflict-gen',conflictEpoch='reset-conflict-epoch';
+     let conflictRemote={owner:conflictOwner,generation:conflictGen,epoch:conflictEpoch,revision:1,cursor:0,records:empty},conflictCalls=0;
+     const conflictTransport={discover:async()=>({...conflictRemote}),snapshot:async()=>structuredClone(conflictRemote),reset:async()=>{conflictCalls++;throw Object.assign(Error('revision-conflict'),{code:'revision-conflict'});}};
+     const conflictSource=()=>m.captureLegacyLocal(localStorage,conflictOwner);
+     let cv=await gp.prepareAccountGameplay(repo,conflictTransport,{owner:conflictOwner,readSource:conflictSource});
+     cv=await repo.commitSave(cv,{[k]:{xp:17}},{mutationId:'keep-progress'});
+     const ci=await repo.beginAccountReset(cv,{confirmed:true,remote:conflictRemote,resetId:'conflict-reset'});
+     await reject(repo.cancelRejectedReset(cv,ci,{...conflictRemote,revision:2},{code:'timeout',intent:ci}),'reset-rejection-proof-required');
+     conflictRemote={...conflictRemote,revision:2,cursor:1};
+     await reject(resetLife.finishAccountReset(repo,conflictTransport,cv,ci),'reset-conflict-cancelled');
+     assert(conflictCalls===1&&!(await repo.currentAccount(conflictOwner)).pendingReset,'no automatic reset retry at new revision');
+     assert((await repo.hydrate(conflictOwner,conflictGen,conflictEpoch)).save[k].xp===17,'local progress kept');
+     assert((await repo.readOutbox(conflictOwner,conflictGen,conflictEpoch)).entries.length===1,'local outbox kept');
      repo.close();
     }""")
     ctx.close()

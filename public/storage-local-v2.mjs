@@ -225,6 +225,45 @@ class ProgressRepository{
    await req(s.put({...a,pendingReset}));return pendingReset;
   });
  }
+ // A claimed guest is immutable. Start another generation without importing
+ // the retained legacy source again. Preserve the old claim and records.
+ async rotateGuest(view,{confirmed=false,safeToRefresh=false,reason,generation='guest-'+crypto.randomUUID(),epoch=crypto.randomUUID()}={}){
+  if(!safeToRefresh||view.owner!=='guest'||!['claimed','reset'].includes(reason)||(reason==='reset'&&!confirmed))throw fail('invalid-guest-rotation');
+  identity('guest',generation);
+  if(generation===view.generation||typeof epoch!=='string'||!epoch||epoch===view.epoch)throw fail('invalid-guest-rotation');
+  const root=legacyToRecords({},legacyIdentityRegistry(),{});
+  await this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),old=await req(accounts.get('guest'));
+   accountCheck(old,view.generation,view.epoch);
+   if(old.localRevision!==view.localRevision||old.state!==(reason==='claimed'?'claimed':'imported'))throw fail('stale-view');
+   const s=tx.objectStore('records'),out=tx.objectStore('outbox'),imports=tx.objectStore('imports');
+   if(await req(s.index('account').count(['guest',generation]))||await req(imports.get(['guest',generation]))||await req(out.index('sequence').count(IDBKeyRange.bound(['guest',generation,0],['guest',generation,Number.MAX_SAFE_INTEGER]))))throw fail('generation-exists');
+   if(reason==='claimed'){
+    const backup=await req(imports.get(['guest',old.generation]));
+    // Retired metadata is separate from the original checksummed capture.
+    await req(imports.put({...backup,owner:'guest',generation:old.generation,retiredAccount:old}));
+   }else{
+    const keys=await req(s.index('account').getAllKeys(['guest',old.generation]));
+    const queue=await req(out.index('sequence').getAllKeys(IDBKeyRange.bound(['guest',old.generation,0],['guest',old.generation,Number.MAX_SAFE_INTEGER])));
+    await Promise.all([...keys.map(k=>req(s.delete(k))),...queue.map(k=>req(out.delete(k))),req(imports.delete(['guest',old.generation]))]);
+   }
+   await Promise.all(root.records.map(r=>req(s.add(row('guest',generation,r)))));
+   await req(accounts.put({owner:'guest',generation,epoch,localRevision:0,state:'imported',metadata:{},legacyImportClosed:true}));
+  });
+  return this.hydrate('guest',generation,epoch);
+ }
+ // A rejected reset may be cancelled only with a definite server CAS conflict
+ // and a fresh same-epoch revision that has advanced beyond the frozen request.
+ async cancelRejectedReset(view,intent,remote,rejection){
+  const {owner,generation,epoch,localRevision}=view;
+  if(rejection?.code!=='revision-conflict'||!exact(rejection.intent,intent)||remote?.owner!==owner||remote.generation!==generation||remote.epoch!==epoch||!Number.isSafeInteger(remote.revision)||remote.revision<=intent.baseRevision)throw fail('reset-rejection-proof-required');
+  await this.run(['accounts'],'readwrite',async tx=>{
+   const s=tx.objectStore('accounts'),a=await req(s.get(owner));accountCheck(a,generation,epoch);
+   if(a.state!=='imported'||a.localRevision!==localRevision||!exact(a.pendingReset,intent))throw fail('stale-view');
+   const {pendingReset,...next}=a;await req(s.put(next));
+  });
+  return view;
+ }
  async adoptResetSnapshot(view,snapshot,{safeToRefresh=false}={}){
   if(!safeToRefresh)throw fail('gameplay-active');
   const {owner,generation,epoch,localRevision}=view;
@@ -309,12 +348,18 @@ class ProgressRepository{
  // from one read-only transaction. No save data is logged or sent elsewhere.
  async exportRecovery(owner,generation,epoch){
   const payload=await this.run(['accounts','records','outbox','imports'],'readonly',async tx=>{
-   const account=await req(tx.objectStore('accounts').get(owner));accountCheck(account,generation,epoch);
+   let account=await req(tx.objectStore('accounts').get(owner));
+   if(owner==='guest'&&account?.generation!==generation){
+    const retired=await req(tx.objectStore('imports').get([owner,generation]));
+    account=retired?.retiredAccount;
+   }
+   accountCheck(account,generation,epoch);
    if(!['imported','claimed'].includes(account.state))throw fail('import-not-verified');
    const records=(await req(tx.objectStore('records').index('account').getAll([owner,generation]))).map(r=>r.record);
    const outbox=await req(tx.objectStore('outbox').index('sequence').getAll(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER])));
    const backup=await req(tx.objectStore('imports').get([owner,generation]));
-   return {account,records,outbox,backup:backup??null};
+   const cleanBackup=backup?.capture?{owner:backup.owner,generation:backup.generation,sourceDigest:backup.sourceDigest,capture:backup.capture}:null;
+   return {account,records,outbox,backup:cleanBackup};
   });
   const archive=await sealRecovery('local',payload);await openRecovery(archive,owner);return archive;
  }

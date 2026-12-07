@@ -243,10 +243,10 @@ async function sync(start=false){
   appReady=true;
   activeEpoch=store.getItem(scoped('reset-epoch')) || '';
   const reset=document.querySelector('#reset-progress');
-  if(v2Gameplay){reset.hidden=true;reset.disabled=true;} // V2 reset UI remains gated until server approval
+  if(v2Gameplay&&scope!=='guest'){reset.hidden=true;reset.disabled=true;} // Authenticated reset remains gated; guest reset is local only.
   reset.onclick=async()=>{
     if(v2Gameplay){
-      if(scope==='guest'||resetting||!canRefresh()||!confirm('Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?'))return;
+      if(resetting||!canRefresh()||!confirm(scope==='guest'?'Xoá toàn bộ tiến trình học của khách trên thiết bị này?':'Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?'))return;
       resetting=true;reset.disabled=true;clearTimeout(timer);
       try{await v2Gameplay.resetAccount({confirmed:true,safeToRefresh:true});location.replace(location.pathname+'#learn');location.reload();}
       catch{status('Chưa xác nhận được việc xoá tiến trình · Mở lại để kiểm tra');document.querySelector('#sync-now').hidden=false;}
@@ -286,7 +286,7 @@ async function sync(start=false){
     if(event.key===scoped('reset-epoch') && generationChanged())location.reload()
   });
   document.querySelector('#sync-now').onclick=()=>{
-    if(v2Gameplay){if(['gameplay-action-failed','reset-recovery-required'].includes(v2Gameplay.state().error?.code)){location.reload();return}v2Gameplay.retry().then(()=>sync()).catch(syncError);return}
+    if(v2Gameplay){if(['gameplay-action-failed','reset-recovery-required','generation-changed','stale-view'].includes(v2Gameplay.state().error?.code)){location.reload();return}v2Gameplay.retry().then(()=>sync()).catch(syncError);return}
     status('Đang đồng bộ…');sync().catch(syncError)
   };
   addEventListener('hashchange',()=>{if(canRefresh())schedule()});
