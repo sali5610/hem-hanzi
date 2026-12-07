@@ -73,6 +73,25 @@ const t=1800000000000,day=86400000;
  assert.equal(run("srsProjection(book['水'],['face'],1800000000000).rows[0].historyConflict"),true);
  assert.equal(run("srsProjection(book['水'],['face'],1800000000000).complete"),false);
  assert.equal(run("srsProjection(book['水-12'],['face'],1800000000000).due"),second[0]);
+ // Deadline filtering must exactly match the full projection, including
+ // unknown skills, same-sense aliases, changes to fallback and history.
+ c.entries=['水','水-12','家','家-4'].map(id=>({id,item:c.book[id],card:c.book[id],skills:['face','meaning']}));
+ c.times=[t-1,t,t+day,t+500*day];
+ const compareDue=()=>run(`times.every(now=>{
+  const full=srsUniqueEntries(entries).flatMap(e=>{
+   const rows=srsProjection(e.item,e.skills,now).rows.filter(r=>r.due<=now);
+   if(!rows.length)return [];
+   const known=rows.filter(r=>r.retrievability!==null);
+   return [{id:e.id,card:e.card,rows,due:Math.min(...rows.map(r=>r.due)),risk:known.length?Math.min(...known.map(r=>r.retrievability)):null}];
+  }).sort((a,b)=>Number(a.risk===null)-Number(b.risk===null)||(a.risk===null?0:a.risk-b.risk)||a.due-b.due||(a.id<b.id?-1:a.id>b.id?1:0));
+  return JSON.stringify(full)===JSON.stringify(srsDueCandidates(entries,now));
+ })`);
+ assert(compareDue());
+ c.book['水-12'].memorySrs={face:{base:null,events:[[t+10*day,'updated-other-alias',1,'self-rating']]}};
+ c.book['水-12'].memoryLegacyDue=t-100;
+ assert(compareDue());
+ c.book['水'].memorySrs={face:{base:null,events:[]}};
+ assert(compareDue());
  assert.equal(run('SRS_ACTIVE'),false);
  console.log('V2 FSRS retained observations PASS: 48 reviews, exact legacy preservation, stable records, roundtrip, concurrent replay, first failure precedence');
 })().catch(e=>{console.error(e);process.exitCode=1});

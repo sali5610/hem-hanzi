@@ -129,9 +129,9 @@ function srsObserve(history,event,retain=srsRetainsEvidence()||!!history?.observ
 
 // Canonical memory is a read projection over reviewed aliases, never a
 // destructive rewrite of collection IDs or historical boards.
-let srsIdentityRegistry=null,srsAliasGroups=new Map();
+let srsIdentityRegistry=null,srsAliasGroups=new Map(),srsSharedCache=new WeakMap();
 function srsSetIdentityRegistry(registry){
- srsIdentityRegistry=registry;srsAliasGroups=new Map();
+ srsIdentityRegistry=registry;srsAliasGroups=new Map();srsSharedCache=new WeakMap();
  for(const [id,canonical] of registry.aliases){
   if(!srsAliasGroups.has(canonical))srsAliasGroups.set(canonical,[]);
   srsAliasGroups.get(canonical).push(id);
@@ -167,6 +167,12 @@ function srsSharedItem(item,id){
  if(!item)return item;
  const items=srsAliasItems(item,id??(typeof cardId==='function'?cardId(item):item.senseId||item.h));
  if(items.length<2)return item;
+ // Alias history objects are immutable on accepted observation. Include
+ // every constituent reference and fallback/mistake flag so a change on
+ // another alias invalidates the projection, even within the same session.
+ const signature=items.flatMap(x=>[x,...SRS_SKILLS.map(skill=>x.memorySrs?.[skill]),x.memoryLegacyDue,x.nextReviewAt,x.needsReview,x.assemblyRetry]);
+ const cached=srsSharedCache.get(item);
+ if(cached&&cached.signature.length===signature.length&&signature.every((x,i)=>Object.is(x,cached.signature[i])))return cached.value;
  const memorySrs={},memoryConflicts=[];
  for(const skill of SRS_SKILLS){
   const merged=srsMergeAliasHistory(items.map(x=>x.memorySrs?.[skill]));
@@ -174,8 +180,10 @@ function srsSharedItem(item,id){
   if(merged.conflict)memoryConflicts.push(skill);
  }
  const dates=items.map(x=>Number.isFinite(x.memoryLegacyDue)?x.memoryLegacyDue:x.nextReviewAt).filter(Number.isFinite);
- return {...item,memorySrs,memoryConflicts,memoryLegacyDue:dates.length?Math.min(...dates):0,
+ const value={...item,memorySrs,memoryConflicts,memoryLegacyDue:dates.length?Math.min(...dates):0,
   needsReview:items.some(x=>x.needsReview),assemblyRetry:items.some(x=>x.assemblyRetry)};
+ srsSharedCache.set(item,{signature,value});
+ return value;
 }
 // Choose a stable representative for each reviewed sense. Preserve the
 // actual legacy ID in a board/session; never re-key a saved checkpoint.
@@ -198,6 +206,9 @@ function srsPrediction(history,now){
 }
 function srsProjection(item,skills,now=Date.now()){
  item=srsSharedItem(item);
+ return srsProjectShared(item,skills,now);
+}
+function srsProjectShared(item,skills,now){
  const fallback=Number.isFinite(item.memoryLegacyDue)?item.memoryLegacyDue:
   Number.isFinite(item.nextReviewAt)?item.nextReviewAt:0;
  const rows=skills.map(skill=>({skill,...(srsPrediction(item.memorySrs?.[skill],now)||{due:fallback,retrievability:null,stability:null,difficulty:null,reviews:0,lapses:0}),historyConflict:!!item.memoryConflicts?.includes(skill)}));
@@ -219,8 +230,14 @@ function srsTierCandidate(projection){
 function srsDueCandidates(entries,now){
  const candidates=[];
  for(const entry of srsUniqueEntries(entries)){
-  const projection=srsProjection(entry.item,entry.skills,now);
-  const due=projection.rows.filter(row=>row.due<=now);
+  const item=srsSharedItem(entry.item,entry.id);
+  const fallback=Number.isFinite(item.memoryLegacyDue)?item.memoryLegacyDue:Number.isFinite(item.nextReviewAt)?item.nextReviewAt:0;
+  // Index deadlines by cached immutable FSRS state; compute time-varying
+  // recall probability only for due skills. No persisted derived data can
+  // become stale after merge/reset; rebuilding is deterministic.
+  const dueSkills=entry.skills.filter(skill=>(srsFold(item.memorySrs?.[skill])?.[0]??fallback)<=now);
+  if(!dueSkills.length)continue;
+  const due=srsProjectShared(item,dueSkills,now).rows;
   if(!due.length)continue;
   const assessed=due.filter(row=>row.retrievability!==null);
   candidates.push({id:entry.id,card:entry.card,rows:due,due:Math.min(...due.map(row=>row.due)),

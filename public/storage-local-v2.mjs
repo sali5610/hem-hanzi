@@ -186,7 +186,28 @@ class ProgressRepository{
   if(source.owner!==owner||Object.keys(source.save).length||Object.keys(source.sync).length||(source.epoch&&source.epoch!==epoch))throw fail('legacy-reconciliation-required');
   const sourceDigest=await digest(source);
   const scope={owner,generation,epoch,revision,cursor,sourceDigest};
-  const matches=a=>a?.state==='staging'&&exact(a.stream?.scope,scope)&&a.localRevision===0;
+  const matches=a=>a?.state==='staging'&&!a.stream?.discarding&&exact(a.stream?.scope,scope)&&a.localRevision===0;
+  // An obsolete stream has never been playable or writable. Only discard
+  // that unpublished staging generation, never a verified local account,
+  // legacy source, or any queued learning. Cleanup is itself resumable.
+  const prior=await this.currentAccount(owner);
+  if(prior?.state==='staging'&&prior.stream&&!matches(prior)){
+   if(prior.localRevision!==0||prior.stream.scope?.owner!==owner||prior.sourceDigest!==sourceDigest||prior.stream.scope.sourceDigest!==sourceDigest)throw fail('snapshot-stage-changed');
+   if(!exact(await transport.discover(owner),identity)||await digest(await readSource())!==sourceDigest)throw fail('snapshot-changed');
+   let done=false;
+   while(!done){
+    done=await this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
+     const accounts=tx.objectStore('accounts'),old=await req(accounts.get(owner));
+     if(!old||old.state!=='staging'||old.localRevision!==0||old.generation!==prior.generation||old.epoch!==prior.epoch||old.sourceDigest!==sourceDigest||!exact(old.stream?.scope,prior.stream.scope))throw fail('stale-view');
+     const pending=await req(tx.objectStore('outbox').index('sequence').count(IDBKeyRange.bound([owner,old.generation,0],[owner,old.generation,Number.MAX_SAFE_INTEGER])));
+     if(pending||await req(tx.objectStore('imports').get([owner,old.generation])))throw fail('snapshot-stage-has-local-data');
+     const records=tx.objectStore('records'),keys=await req(records.index('account').getAllKeys([owner,old.generation],1000));
+     await Promise.all(keys.map(k=>req(records.delete(k))));
+     if(keys.length){await req(accounts.put({...old,stream:{...old.stream,discarding:true}}));return false;}
+     await req(accounts.delete(owner));return true;
+    });
+   }
+  }
   let a=await this.run(['accounts'],'readwrite',async tx=>{
    const s=tx.objectStore('accounts'),old=await req(s.get(owner));
    if(old){

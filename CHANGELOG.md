@@ -668,3 +668,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Isolate restore-only adaptive E2E profile from sequential writes; add 10k synthetic card logical, native IndexedDB, FSRS and wide D1 mutation benchmarks. Skip redundant unchanged graph-edge lookups with unchanged parent identity. Report snapshot capacity gaps, do not activate.
 
 - Stream empty-device snapshots in bounded revision-fenced pages with durable cursor, resume same snapshot, validate before publish. Diff changed save partitions only; fix WebKit offline module/lost receipt fixtures.
+
+- Safely restart obsolete unpublished stream after revision change; preserve verified local data. Cache shared skill projection and filter due deadlines before calculating recall; add equivalence and staging restart regression.

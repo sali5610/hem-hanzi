@@ -24,6 +24,33 @@ def check(engine):
       const k='hanzi-garden-v1',nav='hanzi-match-navigation-v1',prefix='hanzi-user:a:';
       window.keys={k,nav,prefix};
       const save={[k]:{'水':{h:'水',tier:3,nextReviewAt:123,memorySrs:{face:{events:[[1,'same',3],[1,'same',3]]}}},'水-12':{h:'水',tier:1},'unknown':{h:'未知',future:{emoji:'中文😀'}}},[nav]:{sessions:{s:{pendingGrade:{card:'水',rating:null},boards:{'1:0':{tiles:['水','水'],future:{x:1}}}}}},'hanzi-match-hsk-v1':{done:{1:true}},'hanzi-garden-progress-v2':{xp:15}};
+      // Obsolete incomplete snapshot restart: discard only staging rows,
+      // keep verified sibling account and refuse changed legacy sources.
+      {
+       const sr=await m.openProgressV2({name:'stream-restart-test'});
+       const owner='stage-owner',epoch='stage-epoch',generation='stage-gen';
+       const root={path:[],kind:'save-root',keys:[],children:[],fields:[]};
+       const previous={owner,generation,epoch,revision:1,cursor:0};
+       let current=previous;
+       const readSource=()=>m.captureLegacyLocal(localStorage,owner);
+       const tr={discover:async()=>current,streamSnapshot:async(o,{after,onPage})=>{
+        assert(!after,'obsolete stage cursor reused');
+        await onPage({after:'',next:'1'.repeat(64),records:[root],complete:current.revision===2});
+        if(current.revision===1)throw new TypeError('lost connection');
+       }};
+       await reject(sr.bootstrapStream(previous,tr,{readSource}),'TypeError');
+       assert((await sr.currentAccount(owner)).stream.count===1,'old stream staged');
+       current={...previous,revision:2,cursor:1};
+       localStorage.setItem('hanzi-user:'+owner+':hanzi-garden-progress-v2','{"xp":5}');
+       await reject(sr.bootstrapStream(current,tr,{readSource}),'legacy-reconciliation-required');
+       assert((await sr.currentAccount(owner)).stream.count===1,'stage preserved with new local source');
+       localStorage.removeItem('hanzi-user:'+owner+':hanzi-garden-progress-v2');
+       const restored=await sr.bootstrapStream(current,tr,{readSource});
+       assert(!Object.keys(restored.save).length,'fresh snapshot restored');
+       await reject(sr.bootstrapStream({...current,revision:3},tr,{readSource}),'snapshot-stage-changed');
+       assert((await sr.currentAccount(owner)).state==='imported','verified account retained');
+       sr.close();
+      }
       window.original=save;
       for(const [key,value] of Object.entries(save))localStorage.setItem(prefix+key,JSON.stringify(value));
       localStorage.setItem(prefix+'reset-epoch','epoch-a');

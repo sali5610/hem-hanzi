@@ -38,6 +38,10 @@ const elapsed=t=>Math.round(performance.now()-t);
  const dueStart=performance.now();
  const due=vm.runInContext('srsDueCandidates(entries, 1800000000000)',ctx);
  stats.dueMs=elapsed(dueStart);stats.dueCards=due.length;assert(due.length>0&&due.length<=10000);
+ const warm=performance.now(),again=vm.runInContext('srsDueCandidates(entries, 1800000000000)',ctx);
+ stats.warmDueMs=elapsed(warm);assert.equal(JSON.stringify(again),JSON.stringify(due));
+ const futureStart=performance.now(),future=vm.runInContext('srsDueCandidates(entries, 1600000000000)',ctx);
+ stats.noDueMs=elapsed(futureStart);assert.equal(future.length,0);
  // Long traces using actual pinned FSRS engine. Deterministic synthetic
  // recall model; no claims about empirical learner recall.
  ctx.simulate=undefined;
