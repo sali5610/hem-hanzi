@@ -179,7 +179,7 @@ jobs:
   storage-scale:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

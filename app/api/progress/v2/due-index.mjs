@@ -34,10 +34,15 @@ export async function refreshDueIndex(db,owner,{limit=1}={}){
  const manifests=(await db.prepare("SELECT * FROM hh_v2_records WHERE owner=? AND generation=? AND card_id IN (SELECT value FROM json_each(?)) ORDER BY card_id,record_id LIMIT 10001").bind(owner,g,JSON.stringify(dirty)).all()).results;
  if(manifests.length>10000)throw Error('due-history-too-large');
  const byId=new Map(dirty.map(id=>[id,[]]));
+ // Preflight the complete group BEFORE any chunk reads. A group that is
+ // too large can fall back to a single card without spending the first
+ // group's chunk-query budget or decoding a discarded prefix.
  let chunked=0,bytes=0;
  for(const m of manifests){
   bytes+=m.bytes;if(bytes>16000000)throw Error('due-history-too-large');
   if(m.parts&&++chunked>20)throw Error('due-history-too-large');
+ }
+ for(const m of manifests){
   const chunks=m.parts?(await db.prepare('SELECT data_base64 FROM hh_v2_chunks WHERE owner=? AND generation=? AND record_id=? ORDER BY part').bind(owner,g,m.record_id).all()).results.map(c=>c.data_base64):[];
   const r=await unpackRecord(m,chunks);
   if(r.cardId!==m.card_id||!byId.has(r.cardId))throw Error('due-card-identity');
@@ -70,6 +75,22 @@ export async function maintainDueIndex(db,owner,{limit=16}={}){
  await initializeDueIndex(db,owner);
  try{return await refreshDueIndex(db,owner,{limit});}
  catch(e){if(e.message==='due-history-too-large'&&limit>1)return refreshDueIndex(db,owner,{limit:1});throw e;}
+}
+// One bounded maintenance tick for an internal QA/operator caller.
+// Only already-initialized dirty accounts participate; initialization can
+// scan a large collection and requires its own quota/admission decision.
+// The caller persists nextAfter across ticks. No cron, no public endpoint,
+// no production binding, no learner-data writes.
+export async function runDueMaintenanceStep(db,{after='',limit=16}={}){
+ if(typeof after!=='string'||after.length>512||!Number.isSafeInteger(limit)||limit<1||limit>16)throw Error('invalid-due-limit');
+ const row=await db.prepare("SELECT d.owner FROM hh_v2_due_dirty d JOIN hh_v2_accounts a ON a.owner=d.owner AND a.generation=d.generation JOIN hh_v2_due_meta m ON m.owner=d.owner AND m.generation=d.generation WHERE d.owner>? AND a.state='active' AND a.reset_epoch=m.epoch AND m.algorithm=? ORDER BY d.owner LIMIT 1").bind(after,DUE_ALGORITHM).first();
+ if(!row)return {status:'end',nextAfter:''};
+ // A poisoned or concurrently changed owner must not starve other owners.
+ // Failure is explicit; the dirty index remains incomplete and retryable.
+ try{
+  const result=await maintainDueIndex(db,row.owner,{limit});
+  return {status:result.status,nextAfter:row.owner,result};
+ }catch(e){return {status:'blocked',nextAfter:row.owner,error:e.message};}
 }
 export async function readMeasuredDue(db,owner,{now,limit=50}={}){
  if(!Number.isSafeInteger(now)||!Number.isSafeInteger(limit)||limit<1||limit>100)throw Error('invalid-due-query');

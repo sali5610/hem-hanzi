@@ -157,6 +157,78 @@ def check(engine):
     }""")
     assert recovery['records']==report['records'] and recovery['exactWire']
     print('SCALE RECOVERY '+engine.name+' '+json.dumps(recovery),flush=True)
+    lifecycle=page.evaluate("""async()=>{
+      const {openProgressV2}=await import('/storage-local-v2.mjs');
+      const {makeScaleFixture}=await import('/storage-scale-fixture.mjs');
+      const {legacyToRecords}=await import('/storage-model-v2.mjs');
+      const {legacyIdentityRegistry}=await import('/storage-legacy-registry.mjs');
+      const {recordDelta}=await import('/storage-rebase-v2.mjs');
+      const gp=await import('/storage-gameplay-v2.mjs');
+      const owner='scale-reconcile',generation='g-scale-reconcile',epoch='e-scale-reconcile',k='hanzi-garden-progress-v2';
+      const save=makeScaleFixture({matureCards:100,matureReviews:24});
+      const records=legacyToRecords(save,legacyIdentityRegistry(),{}).records;
+      const device='11111111-1111-1111-1111-111111111111';
+      let identity={owner,generation,epoch,revision:7,cursor:0};
+      const proof={device,epoch,revision:7,mutation:'scale-legacy-receipt'};
+      // The old device had only a small save; the cloud accumulated a
+      // large independent collection. One pending local scalar delta.
+      const capture={owner,epoch,save:{[k]:{xp:11}},sync:{pending:{id:proof.mutation,local:{[k]:{xp:10}}}}};
+      const source=()=>structuredClone(capture);
+      let remoteRecords=records,interrupt=true;
+      const transport={discover:async()=>({...identity}),discoverLegacy:async()=>({...identity,legacyProof:proof}),snapshot:async()=>{throw Error('bounded snapshot used')},streamSnapshot:async(o,{after='',onPage})=>{
+       for(let i=Number(after||0);i<remoteRecords.length;i+=200){
+        const end=Math.min(i+200,remoteRecords.length);
+        await onPage({after:i?String(i).padStart(64,'0'):'',next:String(end).padStart(64,'0'),records:remoteRecords.slice(i,end),complete:end===remoteRecords.length});
+        if(interrupt&&end>=400){interrupt=false;throw new TypeError('scale lifecycle interruption');}
+       }
+      }};
+      let repo=await openProgressV2({name:'scale-reconcile-test'});
+      const options={owner,device,readSource:source};
+      const start=performance.now();
+      try{await gp.prepareAccountGameplay(repo,transport,options);throw Error('expected interruption');}catch(e){if(!(e instanceof TypeError))throw e;}
+      let stage=await repo.currentAccount(owner);
+      if(stage.state!=='staging'||stage.reconcileFetch.count!==400)throw Error('reconciliation checkpoint missing');
+      try{await repo.hydrate(owner,generation,epoch);throw Error('reconciliation exposed');}catch(e){if(e.code!=='import-not-verified')throw e;}
+      repo.close();repo=await openProgressV2({name:'scale-reconcile-test'});
+      let view=await gp.prepareAccountGameplay(repo,transport,options);
+      const reconcileMs=Math.round(performance.now()-start);
+      const expected=structuredClone(save);expected[k].xp=11;
+      const diff=recordDelta(legacyToRecords(expected,legacyIdentityRegistry(),{}).records,view.records);
+      if(diff.puts.length||diff.deletes.length||view.records.length!==records.length)throw Error('reconciliation differs from expected');
+      const queue=await repo.readOutbox(owner,generation,epoch);
+      if(queue.entries.length!==1||queue.entries[0].puts.length!==1||queue.entries[0].deletes.length)throw Error('reconciliation uploaded more than local delta');
+      const archive=await repo.importBackup(owner,generation);
+      if(JSON.stringify(archive.capture)!==JSON.stringify(capture))throw Error('legacy source lost');
+      // A different epoch contains a full collection learned elsewhere.
+      // Old pending writes must not resurrect into that epoch.
+      identity={...identity,epoch:'e-scale-reset-next',revision:8,cursor:0};
+      const resetExpected=structuredClone(save);resetExpected[k].xp=20;
+      remoteRecords=legacyToRecords(resetExpected,legacyIdentityRegistry(),{}).records;
+      interrupt=true;
+      const resetStart=performance.now();
+      try{await gp.prepareAccountGameplay(repo,transport,options);throw Error('expected reset interruption');}catch(e){if(!(e instanceof TypeError))throw e;}
+      stage=await repo.currentAccount(owner);
+      if(stage.state!=='reset-staging'||stage.resetStage.count!==400)throw Error('reset checkpoint missing');
+      try{await repo.hydrate(owner,generation,epoch);throw Error('old epoch exposed');}catch(e){if(e.code!=='import-not-verified')throw e;}
+      repo.close();repo=await openProgressV2({name:'scale-reconcile-test'});
+      let publishMs=0;const run=repo.run.bind(repo);
+      repo.run=async(names,mode,fn)=>{
+       const t=performance.now();
+       try{return await run(names,mode,fn);}finally{if(mode==='readwrite'&&names.includes('imports')&&names.includes('records')&&names.includes('outbox'))publishMs+=performance.now()-t;}
+      };
+      view=await gp.prepareAccountGameplay(repo,transport,options);
+      const resetMs=Math.round(performance.now()-resetStart);
+      const resetDiff=recordDelta(remoteRecords,view.records);
+      if(view.epoch!==identity.epoch||resetDiff.puts.length||resetDiff.deletes.length||view.records.length!==records.length||view.save[k].xp!==20)throw Error('reset projection mismatch');
+      if((await repo.readOutbox(owner,generation,identity.epoch)).entries.length)throw Error('old outbox resurrected');
+      repo.close();repo=await openProgressV2({name:'scale-reconcile-test'});
+      const reopened=await repo.hydrate(owner,generation,identity.epoch);
+      if(reopened.save[k].xp!==20||reopened.records.length!==records.length)throw Error('reset not durable');
+      repo.close();
+      return {records:records.length,reconcileMs,resetMs,publishMs:Math.round(publishMs),checkpoint:400,exact:true};
+    }""")
+    assert lifecycle['records']==report['records'] and lifecycle['exact']
+    print('SCALE LIFECYCLE '+engine.name+' '+json.dumps(lifecycle),flush=True)
     ctx.close();browser.close()
 with sync_playwright() as p:
     for engine in [p.chromium,p.webkit]:check(engine)

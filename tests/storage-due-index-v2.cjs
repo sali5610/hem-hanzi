@@ -6,7 +6,7 @@ for(const part of [pick('const SRS_DAY=','const SRS_ACTIVE='),pick('let memorySc
 const inline=p=>ts.transpileModule(read(p).replace(/^import[^\n]*\n/gm,''),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/^export \{[^}]*\};?\s*$/gm,'').replace(/^export (?=(?:async )?(?:const|class|function)\b)/gm,'');
 const script=[read('public/fsrs-vendor.js'),inline('public/storage-identity-hsk1.mjs'),inline('public/storage-model-v2.mjs'),inline('public/storage-legacy-catalog.mjs'),inline('public/storage-legacy-registry.mjs'),inline('app/api/progress/v2/repository.ts'),inline('app/api/progress/v2/due-projection.mjs'),inline('app/api/progress/v2/due-index.mjs'),`
 export default {async fetch(req,env){const x=await req.json();try{
- const result=x.action==='init'?await initializeDueIndex(env.DB,x.owner):x.action==='refresh'?await refreshDueIndex(env.DB,x.owner):x.action==='maintain'?await maintainDueIndex(env.DB,x.owner,{limit:16}):await readMeasuredDue(env.DB,x.owner,{now:x.now,limit:x.limit});
+ const result=x.action==='tick'?await runDueMaintenanceStep(env.DB,{after:x.after??'',limit:16}):x.action==='init'?await initializeDueIndex(env.DB,x.owner):x.action==='refresh'?await refreshDueIndex(env.DB,x.owner):x.action==='maintain'?await maintainDueIndex(env.DB,x.owner,{limit:16}):await readMeasuredDue(env.DB,x.owner,{now:x.now,limit:x.limit});
  return Response.json(result??{ok:true});
 }catch(e){return Response.json({error:String(e)},{status:409});}}};`].join('\n');
 (async()=>{
@@ -43,6 +43,14 @@ export default {async fetch(req,env){const x=await req.json();try{
  await db.batch([db.prepare('UPDATE hh_v2_records SET card_id=card_id WHERE owner=? AND path_json=?').bind('a',path),db.prepare('UPDATE hh_v2_accounts SET revision=2 WHERE owner=?').bind('a')]);
  assert.equal((await call('read')).status,'incomplete');assert.equal((await db.prepare("SELECT count(*) n FROM hh_v2_due_cache WHERE owner='a' AND card_id=?").bind(id).first()).n,0);
  await call('refresh');assert.equal((await call('read')).rows.length,1);
+ // Internal tick advances a durable caller cursor across eligible accounts.
+ await seed('c',save);await call('init','c');
+ await db.prepare('UPDATE hh_v2_records SET card_id=card_id WHERE owner=? AND path_json=?').bind('a',path).run();
+ const tick=async after=>{const res=await mf.dispatchFetch('http://localhost/',{method:'POST',body:JSON.stringify({action:'tick',after})});assert.equal(res.status,200,await res.clone().text());return res.json();};
+ const first=await tick('');assert.equal(first.nextAfter,'a');assert.equal(first.status,'indexed');
+ const second=await tick(first.nextAfter);assert.equal(second.nextAfter,'c');assert.equal(second.status,'indexed');
+ assert.deepEqual(await tick(second.nextAfter),{status:'end',nextAfter:''});
+ assert.equal((await call('read','a')).status,'ready');assert.equal((await call('read','c')).status,'ready');
  const plan=await db.prepare("EXPLAIN QUERY PLAN SELECT card_id,skill,due_at FROM hh_v2_due_cache WHERE owner=? AND generation=? AND due_at<=? ORDER BY due_at,card_id,skill LIMIT ?").bind('a','g-a',t+365*86400000,50).all();
  assert(plan.results.some(r=>r.detail.includes('hh_v2_due_cache_order')));
  await db.prepare("UPDATE hh_v2_accounts SET reset_epoch='next',revision=3 WHERE owner='a'").run();
