@@ -7,6 +7,12 @@ for(const d of Object.values(book))if(!d.memoryVersion){
  d.lastQualifiedAt=d.cleanRounds>0?Date.now():null;
  d.nextReviewAt=d.lastQualifiedAt?d.lastQualifiedAt+reviewIntervals[0]:0;
 }
+// Merged histories can temporarily contain more than eight observations.
+// Fold excess observations into the checkpoint before writing the next local
+// snapshot. Do not change ownership, rank or legacy due dates during load.
+for(const item of Object.values(book))for(const [skill,history] of Object.entries(item.memorySrs||{})){
+ if(SRS_SKILLS.includes(skill)&&history?.events?.length>SRS_HISTORY_LIMIT)item.memorySrs[skill]=srsCompact(history);
+}
 gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));
 // Record evidence separately from the legacy reward/grade flow. Until
 // activation, no forecast changes ownership, tiers, dates or board order.

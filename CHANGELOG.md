@@ -533,3 +533,7 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 ## Memory status and adaptive sync
 - Add read-only per-skill memory estimates, stability and next appointment to collected card detail, without adding clutter to play popups or fabricating unknown recall.
 - Merge independent adaptive review answers and completed checkpoints across devices when plans match; keep overrides paired with snapshots, reconcile on resume. Preserve legacy sync path. CI #105 passed; new UI/merge tests and synthetic catalog size audit pending. Activation remains gated.
+
+## Adaptive SRS capacity and offline replay QA
+- CI #106 PASS; card-only size audit leaves about 544 KB for other state. Extend to representative full saves with curriculum and adaptive board snapshots; experimentally measure lossless gzip without changing the production save format.
+- Prevent simultaneous early offline ratings from multiplying FSRS stability or lapses on replay. Compact merged long histories on load with identical projected state; preserve legacy rank and date. Regression and full payload report pending CI. Activation remains closed.

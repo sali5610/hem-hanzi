@@ -394,17 +394,83 @@ console.log('Adaptive dates and ranks: activation test path, legacy preservation
  assert.equal(result.finished,true);
  assert.equal(result.pendingGrade,undefined);
 }
-// Size audit: actual current vocabulary/radical card records plus a mature
-// synthetic history for each applicable skill. This is NOT live user data.
-// Report byte cost separately from saved sessions; no unsupported claim
-// that an arbitrarily large navigation history fits the existing D1 limit.
+
+// Cross-device replay must enforce the same spacing policy as local input.
 {
+ const first=[t,'first-device',3,'self-rating'];
+ const initial={base:null,events:[first]};
+ c.history=initial;
+ const state=run('srsFold(history)');
+ c.left={base:null,events:[first,[state[0],'phone',3,'self-rating']]};
+ c.right={base:null,events:[first,[state[0]+1000,'tablet',3,'self-rating']]};
+ c.history=run('mergeSrsHistory(left,right)');
+ const merged=run('srsFold(history)');
+ c.history=c.left;
+ const expected=run('srsFold(history)');
+ assert.deepEqual(Array.from(merged),Array.from(expected),'two offline devices cannot farm stability with simultaneous Good');
+ c.left={base:null,events:[[t,'fail-phone',1,'hint']]};
+ c.right={base:null,events:[[t+1000,'fail-tablet',1,'hint']]};
+ c.history=run('mergeSrsHistory(left,right)');
+ const both=run('srsFold(history)');
+ c.history=c.left;
+ assert.deepEqual(Array.from(both),Array.from(run('srsFold(history)')),'two early failed attempts cannot multiply lapses');
+ // Compact the exact same accepted sequence, even with early raw events
+ // retained for board identity and conflict resolution.
+ const events=[];
+ let state2=FSRS.createEmptyCard(t);
+ for(let i=0;i<12;i++){
+  const at=i?Number(state2.due):t;
+  events.push([at,'primary-'+i,3,'self-rating'],[at+100,'extra-'+i,3,'self-rating']);
+  state2=oracle.next(state2,at,3).card;
+ }
+ c.history={base:null,events};
+ const before=JSON.stringify(run('srsFold(history)'));
+ const compact=run('srsCompact(history)');
+ assert.equal(compact.events.length,8);
+ c.history=compact;
+ assert.equal(JSON.stringify(run('srsFold(history)')),before);
+ assert.equal(run('srsFold(history)')[5],state2.reps);
+ const app=makeApp(),g=app.run;
+ g("book['好']={...cardFor('好'),seen:2,tier:3,memoryVersion:1,nextReviewAt:123456789,upgradeTimes:[],memorySrs:{face:"+JSON.stringify({base:null,events})+"}};persist()");
+ const restored=makeApp(app.storage),rr=restored.run;
+ assert.equal(rr("book['好'].memorySrs.face.events.length"),8);
+ assert.equal(rr("JSON.stringify(srsFold(book['好'].memorySrs.face))"),before);
+ assert.equal(rr("book['好'].tier"),3);
+ assert.equal(rr("book['好'].nextReviewAt"),123456789);
+}
+console.log('Offline replay admission and bounded restore: same FSRS state, no multiplied early grades.');
+
+// Capacity audit: actual catalog records with mature synthetic memory;
+// real board constructors across every lesson and challenge. Snapshots
+// are generated at board start (not fabricated as successful reviews).
+// Include representative 12-card adaptive review sessions, plus the other
+// existing save keys and coverage. No production data is read or changed.
+{
+ const {gzipSync,gunzipSync}=require('node:zlib');
  const app=makeApp(),g=app.run;
  const report=JSON.parse(g("JSON.stringify((()=>{const cards=uniqueCards([...hskCards.filter(x=>!x.legacyAlias),...lessonRadicalCards.values()]);const now=Date.now(),legacy={},adaptive={};for(const card of cards){const id=cardId(card);legacy[id]={...card,seen:8,tier:2,memoryVersion:1,upgradeTimes:[],nextReviewAt:now+7*SRS_DAY};const item=adaptive[id]={...legacy[id]};for(const skill of srsCardSkills(card)){let time=now-400*SRS_DAY;for(let i=0;i<12;i++){srsRecordItem(item,skill,[time,'audit-'+i,i%5===0?1:3,'simulation'],item.nextReviewAt);time=srsFold(item.memorySrs[skill])[0];}}}return {cards:cards.length,legacy,adaptive};})())"));
  const bytes=x=>Buffer.byteLength(JSON.stringify(x),'utf8');
  const legacyBytes=bytes(report.legacy),adaptiveBytes=bytes(report.adaptive);
  assert(adaptiveBytes>legacyBytes);
  assert(Object.values(report.adaptive).every(item=>Object.values(item.memorySrs||{}).every(h=>h.events.length<=8)));
- console.log('SRS payload audit (synthetic full catalog, excluding navigation/session history)',JSON.stringify({cards:report.cards,legacyBytes,adaptiveBytes,addedBytes:adaptiveBytes-legacyBytes,remainingBeforeLimit:1900000-adaptiveBytes}));
+ g("book="+JSON.stringify(report.adaptive)+";navigationData.sessions={};currentView='play';hydrating=true");
+ // Sample one real board per activity in each of the 20 curriculum
+ // sessions, and one board per activity in ten new adaptive batches.
+ // This is a representative workload, not a worst-case bound.
+ const fixture=JSON.parse(g("JSON.stringify((()=>{const sessions=[];let boards=0;const cases=hskLessons.map(l=>lessonContext(l.id));cases.push(...[1,4,7,10,13].map(i=>({type:'challenge',ids:[i,i+1,i+2],origin:'#learn'})));for(const ctx of cases){const s=makeSession(ctx);if(s)sessions.push(s);}const cards=uniqueCards(hskCards.filter(c=>!c.support&&!c.radical));for(let i=0;i<10;i++){const batch=cards.slice(i*12,(i+1)*12).map(card=>({id:cardId(card),card,rows:srsCardSkills(card).map(skill=>({skill}))}));const s=makeAdaptiveDueSession(batch);if(s)sessions.push(s);}for(const s of sessions){for(let i=0;i<s.activities.length;i++){s.index=i;s.page=0;playSession=s;configureSession();baseInit();s.boards[i+':0']=JSON.parse(JSON.stringify(captureBoard()));boards++;}navigationData.sessions[s.id]=s;}return {sessions:sessions.length,boards,nav:navigationData,progress,lessonState};})())"));
+ assert.equal(fixture.sessions,30);
+ assert(fixture.boards>=30);
+ const save={'hanzi-garden-v1':report.adaptive,'hanzi-garden-progress-v2':fixture.progress,'hanzi-match-hsk-v1':fixture.lessonState,'hanzi-match-navigation-v1':fixture.nav};
+ const raw=JSON.stringify(save),compressed=gzipSync(raw),encoded=compressed.toString('base64');
+ assert.equal(gunzipSync(Buffer.from(encoded,'base64')).toString('utf8'),raw,'lossless compression must restore exact serialized state');
+ const envelopeBytes=bytes({format:'gzip-json-v1',payload:encoded});
+ const fullBytes=Buffer.byteLength(raw,'utf8');
+ const capacity={cards:report.cards,sessions:fixture.sessions,boards:fixture.boards,legacyBytes,adaptiveBytes,navBytes:bytes(fixture.nav),fullBytes,limit:1900000,remainingBeforeLimit:1900000-fullBytes,experimentalGzipEnvelopeBytes:envelopeBytes};
+ console.log('SRS full save capacity audit (synthetic, no storage format changes)',JSON.stringify(capacity));
+ assert(envelopeBytes<fullBytes);
+ // A compressed experiment is not the production format. The gate stays
+ // closed even if this fixture fits, until the chosen storage strategy is
+ // verified including real-device offline and rollback behavior.
+ assert.equal(g('SRS_ACTIVE'),false);
 }
-console.log('Adaptive memory UI and concurrent session merge regression; full-catalog payload audit.');
+console.log('Adaptive memory UI, merge, replay and representative full-save capacity audit.');

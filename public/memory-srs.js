@@ -57,11 +57,24 @@ function srsNext(state,event){
  if(!srsValidCheckpoint([at,event[1],packed]))throw Error('Invalid FSRS state');
  return packed;
 }
+// Replay the same admission policy after offline merge as on interactive
+// input. Two devices may independently accept a good rating against an
+// outdated deadline; replay must not give both spaced-review credit.
+function srsReplayStep(state,event){
+ if(state){
+  if(event[0]<(state[9]||0))return state;
+  if(event[0]<state[0]){
+   if(event[2]===SRS_RATING.good)return state;
+   if(state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning)return state;
+  }
+ }
+ return srsNext(state,event);
+}
 function srsFold(history){
  if(history&&srsStateCache.has(history))return srsStateCache.get(history);
  const clean=srsCanonicalHistory(history);
  let state=clean.base?.[2]||null;
- for(const event of clean.events)state=srsNext(state,event);
+ for(const event of clean.events)state=srsReplayStep(state,event);
  if(history)srsStateCache.set(history,state);
  return state;
 }
@@ -70,7 +83,7 @@ function srsCompact(history){
  let state=clean.base?.[2]||null;
  while(clean.events.length>SRS_HISTORY_LIMIT){
   const event=clean.events.shift();
-  state=srsNext(state,event);
+  state=srsReplayStep(state,event);
   clean.base=[event[0],event[1],state];
  }
  return clean;
@@ -92,8 +105,7 @@ function srsObserve(history,event){
  // Repeating an already-failed task before its relearning appointment
  // does not keep demoting it. A later independent lapse is still recorded.
  if(!same&&event[2]===SRS_RATING.again&&state&&event[0]<state[0]&&
-    (state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning)&&
-    clean.events.at(-1)?.[2]===SRS_RATING.again)return history||clean;
+    (state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning))return history||clean;
  return srsCompact({base:clean.base,events:[...clean.events,event]});
 }
 function srsPrediction(history,now){
