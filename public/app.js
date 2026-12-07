@@ -494,7 +494,7 @@ const allData=[...hskCards,...roots,...familyData,...words].filter((d,i,a)=>a.fi
 const canonical=h=>allData.find(d=>cardId(d)===h)||book[h]||allData.find(d=>d.h===h);
 const acquired=()=>Object.values(book).filter(d=>d.seen>0||d.cleanRounds>0);
 function mastery(d){return d.tier===3&&!(typeof SRS_ACTIVE!=='undefined'&&SRS_ACTIVE?srsHasMistake(d):d.needsReview)?'known':d.tier>0||d.wrong>0||d.seen>1?'learning':'new'}
-function persist(){try{gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));gameStorage.setItem('hanzi-garden-progress-v2',JSON.stringify(progress))}catch{}updateGarden()}
+function persist(){try{gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));gameStorage.setItem('hanzi-garden-progress-v2',JSON.stringify(progress))}catch(error){if(gameStorage.atomicActions)throw error}updateGarden()}
 function record(d,success,assisted=false){rewardRecord(d,success,assisted)}
 let roundToken='',pendingFinish=0,queuedTransition=null,pendingMatchPreview=null;
 function queueTransition(kind, fn, ms) {

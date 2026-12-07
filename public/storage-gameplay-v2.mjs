@@ -110,7 +110,7 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
    finally{resetting=false;emit();}
   },
   async retry(){if(closed)throw fault('gameplay-storage-closed');if(failure?.code==='stale-view'||failure?.code==='generation-changed'||failure?.code==='repository-closed'||failure?.code==='gameplay-action-failed'||failure?.code==='reset-recovery-required')throw failure;failure=null;emit();return settled();},
-  state(){return {pending:dirty||scheduled||!!inflight,error:failure,revision:view.localRevision};},
+  state(){return {pending:dirty||scheduled||!!inflight||resetting,error:failure,revision:view.localRevision};},
   async replaceVerifiedView(next){
    await settled();
    if(next.owner!==view.owner||next.generation!==view.generation||next.epoch!==view.epoch||next.localRevision<view.localRevision)throw fault('generation-changed');

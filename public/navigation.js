@@ -10,7 +10,7 @@ const NAV_KEY='hanzi-match-navigation-v1';
 let navigationData={version:1,coverage:{},sessions:{},lastSession:null,unlocked:1},playSession=null,hydrating=false,currentView='',cardHistory=false,cardClosing=false;
 try{const saved=JSON.parse(gameStorage.getItem(NAV_KEY)||'null');if(saved?.version===1)navigationData=saved;else {for(let i=1;i<=3;i++)if(i===1||lessonState.done[i-1]&&[0,1,2].every(k=>lessonState.done[i-1][k]))navigationData.unlocked=i;}}catch{}
 navigationData.coverage||={};navigationData.sessions||={};navigationData.unlocked=Math.max(1,Math.min(hskLessons.length,navigationData.unlocked||1));
-function navPersist(){try{gameStorage.setItem(NAV_KEY,JSON.stringify(navigationData));$('#appnotice').textContent=''}catch{$('#appnotice').textContent='Chưa lưu được tiến độ trên thiết bị. Đừng đóng trang lúc đang chơi.'}}
+function navPersist(){try{gameStorage.setItem(NAV_KEY,JSON.stringify(navigationData));$('#appnotice').textContent=''}catch(error){if(gameStorage.atomicActions)throw error;$('#appnotice').textContent='Chưa lưu được tiến độ trên thiết bị. Đừng đóng trang lúc đang chơi.'}}
 // Build the component and assembly boards from the same target characters.
 function characterPath(cards){
  const tasks=[],pieces=[],visited=new Set();

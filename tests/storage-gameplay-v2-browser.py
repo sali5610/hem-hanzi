@@ -107,6 +107,121 @@ def check(engine):
       if(b.hints!==previous-1||!b.roundHinted.length)throw Error('hint checkpoint delayed');
     }""",action)
     assert not errors,errors
+    # Traverse actual lesson prerequisites, without seeding progress or
+    # overriding unlocks. Drive the real game handlers and verify IDB on reload.
+    def reopen():
+        page.reload()
+        page.wait_for_function("appReady && !v2Gameplay.state().pending")
+        assert not errors,errors
+    def advance_to(target):
+        page.evaluate("""async target=>{
+          const flush=()=>v2Gameplay.settled();
+          const close=async()=>{if($('#detail').open){if(playSession.pendingGrade)$('#grade-yes').onclick();else $('#continue').onclick();await flush();}};
+          for(let board=0;board<60;board++){
+            if(mode===target)return;
+            await close();
+            for(let i=0;i<40 && matched<total();i++){
+              if(mode===4){
+                if(!assemblyRevealed){
+                  const used=new Set();
+                  for(const [slot,h] of assemblyWords[assemblyIndex].parts.entries()){
+                    if(assemblySlots[slot]!==null){chosenPiece=null;placeAssembly(slot);}
+                    const p=assemblyPieces.find(x=>x.h===h&&!used.has(x.id));
+                    if(!p)throw Error('missing component');used.add(p.id);chosenPiece=p.id;placeAssembly(slot);
+                  }
+                  checkAssembly();await flush();
+                }
+                continueAssembly();
+              }else if(mode===3){
+                const parts=wordTiles(activeWords[wordIndex]);
+                for(const h of parts){const idx=tiles.findIndex((t,n)=>t.text===h&&!selected.includes(n));pick(idx);}
+                settleTransition();
+              }else{
+                const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+                if(i<0||j<0)throw Error('missing match');
+                if(selected.length&&selected[0]!==i)pick(selected[0]);
+                if(!selected.length)pick(i);
+                pick(j);settleTransition();
+              }
+              await flush();await close();
+            }
+            await close();
+            if(matched!==total())throw Error('board did not complete');
+            if(!$('#nextstage').onclick)throw Error('no progression');
+            $('#nextstage').onclick();await flush();
+            if(currentView!=='play')throw Error('left lesson before mode '+target);
+          }
+          throw Error('prerequisite traversal stalled');
+        }""",target)
+    advance_to(4)
+    partial=page.evaluate("""async()=>{
+      const t=assemblyWords[assemblyIndex],piece=assemblyPieces.find(p=>p.h===t.parts[0]);
+      chosenPiece=piece.id;placeAssembly(0);
+      await v2Gameplay.settled();
+      return {slots:JSON.stringify(assemblySlots),pieces:JSON.stringify(assemblyPieces),token:roundToken};
+    }""")
+    reopen()
+    page.evaluate("""p=>{if(mode!==4||JSON.stringify(assemblySlots)!==p.slots||JSON.stringify(assemblyPieces)!==p.pieces||roundToken!==p.token)throw Error('partial assembly not restored');}""",partial)
+    reveal=page.evaluate("""async()=>{
+      const used=new Set();
+      for(const [slot,h] of assemblyWords[assemblyIndex].parts.entries()){
+        if(assemblySlots[slot]!==null){chosenPiece=null;placeAssembly(slot);}
+        const p=assemblyPieces.find(x=>x.h===h&&!used.has(x.id));used.add(p.id);chosenPiece=p.id;placeAssembly(slot);
+      }
+      checkAssembly();await v2Gameplay.settled();
+      if(!assemblyRevealed)throw Error('assembly not revealed');
+      const id=cardId(lastMatch.d);return {id,seen:book[id].seen,matched,token:roundToken};
+    }""")
+    reopen()
+    page.evaluate("""r=>{if(!assemblyRevealed||matched!==r.matched||roundToken!==r.token||book[r.id].seen!==r.seen||!$('#nextassembly'))throw Error('assembly reward or reveal replayed');}""",reveal)
+    # Continue the revealed card first, then traverse remaining prerequisites.
+    page.evaluate("""async()=>{continueAssembly();if($('#detail').open)$('#continue').onclick();await v2Gameplay.settled();}""")
+    advance_to(3)
+    word=page.evaluate("""async()=>{
+      const target=activeWords[wordIndex],parts=wordTiles(target);
+      if(parts.length<2)throw Error('missing compound');
+      pick(tiles.findIndex(t=>t.text===parts[0]));await v2Gameplay.settled();
+      return {tiles:JSON.stringify(tiles),selection:JSON.stringify(selected),token:roundToken,id:cardId(target),index:wordIndex};
+    }""")
+    reopen()
+    page.evaluate("""w=>{if(mode!==3||JSON.stringify(tiles)!==w.tiles||JSON.stringify(selected)!==w.selection||roundToken!==w.token||wordIndex!==w.index)throw Error('partial word lost');}""",word)
+    word_reward=page.evaluate("""async()=>{
+      const parts=wordTiles(activeWords[wordIndex]),id=cardId(activeWords[wordIndex]);
+      for(const h of parts.slice(selected.length))pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)));
+      settleTransition();await v2Gameplay.settled();
+      return {id,seen:book[id].seen,matched,token:roundToken};
+    }""")
+    reopen()
+    page.evaluate("""w=>{if(matched!==w.matched||roundToken!==w.token||book[w.id].seen!==w.seen)throw Error('word reward replayed or lost');}""",word_reward)
+    # Selected-card review uses an actually collected single-character card.
+    page.evaluate("""async()=>{
+      if($('#detail').open)$('#continue').onclick();
+      const card=acquired().find(d=>!d.radical&&d.h.length===1);
+      if(!card)throw Error('no collected single');
+      startContext({type:'review',selection:true,reviewIds:[cardId(card)],ids:[1],origin:'#collection'},'characters');
+      await v2Gameplay.settled();
+    }""")
+    page.wait_for_function("currentView==='play' && practice && playSession.context.selection && !v2Gameplay.state().pending")
+    grade=page.evaluate("""async()=>{
+      const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+      pick(i);pick(j);settleTransition();await v2Gameplay.settled();
+      if(!playSession.pendingGrade||!$('#detail').open)throw Error('missing explicit grade');
+      return {id:playSession.pendingGrade,token:roundToken,session:playSession.id};
+    }""")
+    reopen()
+    graded=page.evaluate("""async g=>{
+      if(playSession.pendingGrade!==g.id||!$('#detail').open||roundToken!==g.token)throw Error('pending grade not restored');
+      $('#grade-no').onclick();await v2Gameplay.settled();
+      if(playSession.pendingGrade||playSession.recall.answers[g.id]!=='forgotten')throw Error('forgotten grade not saved');
+      return {wrong:book[g.id].wrong,tier:book[g.id].tier,session:g.session,id:g.id};
+    }""",grade)
+    reopen()
+    page.evaluate("""g=>{
+      const s=navigationData.sessions[g.session];
+      if(s.pendingGrade||s.recall.answers[g.id]!=='forgotten'||book[g.id].wrong!==g.wrong||book[g.id].tier!==g.tier)throw Error('grade duplicated or lost');
+    }""",graded)
+    assert not errors,errors
+    print(engine.name+' V2 full-mode traversal PASS: actual prerequisite sequence, partial assembly, reveal, partial compound, reward, pending grade and grade once',flush=True)
     # Repository-level fault injection checks same adapter without modifying app.
     page.evaluate("""async()=>{
       const {createGameplayStorage}=await import('/storage-gameplay-v2.mjs');

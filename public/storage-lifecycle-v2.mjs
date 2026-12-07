@@ -34,12 +34,12 @@ export async function claimGuestAtBoot(repo,transport,target,{readGuest,confirmC
  }
  const source=await repo.hydrate('guest',guest.generation,guest.epoch);
  if(!Object.keys(source.save).length)return target;
+ if(!await confirmClaim(target.owner))return target;
  const pending=await repo.readOutbox(target.owner,target.generation,target.epoch,{limit:1});
  if(pending.entries.length)throw fail('guest-claim-target-pending');
  const base=await repo.syncBase(target.owner,target.generation,target.epoch);
  const remote=await transport.discover(target.owner);
  if(remote.generation!==target.generation||remote.epoch!==target.epoch||remote.revision!==base.revision||remote.cursor!==base.cursor)throw fail('guest-claim-target-changed');
- if(!await confirmClaim(target.owner))return target;
  const result=await repo.claimGuest(source,target,{confirmed:true,safeToRefresh:true});
  if(result.status!=='claimed')throw fail('guest-claim-conflict');
  return result.view;

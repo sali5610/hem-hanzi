@@ -639,3 +639,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 5g.4 lifecycle
 - Add gated exclusive gameplay writer lock, authenticated boot identity and explicit guest claim, durable confirmed account reset intent and disabled reset HTTP endpoint; keep reset UI gated. Add two-tab and lost-response regression.
+
+## Storage V2 Phase 5g.5 integrated regression
+- Extend real gameplay storage regression across actual prerequisite order, assembly, compound and explicit review rating restores; propagate synchronous V2 persistence failures, expose pending reset and avoid blocking declined guest claim. CI pending.
