@@ -1,4 +1,5 @@
 // Storage V2 pure conversion. Not loaded by gameplay; no live persistence or SRS changes.
+import { HSK1_IDENTITY } from './storage-identity-hsk1.mjs';
 const SAVE_KEYS=["hanzi-garden-v1","hanzi-garden-progress-v2","hanzi-match-hsk-v1","hanzi-match-navigation-v1"];
 const STATIC_FIELDS=new Set(["h","p","m","n","pos","category","bg","traditional","lesson","hsk","kind","proper","family","image","componentImage","senseId","example","exampleWord","posWord","support","wordComponent","supplemental","legacyAlias","distinctComponentSense","coverageId","radical","globalSenseId"]);
 const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
@@ -27,7 +28,8 @@ function buildIdentityRegistry(cards,radicalForms=[]){
  for(const c of cards){
   const id=c.senseId||c.h,kind=kindOf(c);
   if(c.legacyAlias&&id==='又-repeat-13')continue;
-  const canonical=c.globalSenseId||seedIdentity(kind,id);
+  const canonical=c.globalSenseId||(c.hsk&&own(HSK1_IDENTITY.cards,id)?HSK1_IDENTITY.cards[id]:seedIdentity(kind,id));
+  if(canonical.startsWith('hh:legacy:')){add(id,canonical,'legacy');continue;}
   if(!canonical.startsWith('hh:'+kind+':'))throw new Error('Invalid canonical kind');
   add(id,canonical,kind);
   if(kind==='radical')radicalIds.set(c.h,canonical);
@@ -42,10 +44,16 @@ function buildIdentityRegistry(cards,radicalForms=[]){
  const ambiguous=new Set(conflicts);
  return {aliases,conflicts:[...ambiguous].sort(),resolve(id,entry){
   if(entry&&kindOf({...entry,h:entry.h||id})==='radical'){
+   if(entry.h==='阝'&&!['radical-阜','radical-邑'].includes(id))return seedIdentity('legacy',id);
+   if(['radical-阜','radical-邑'].includes(id)&&entry.h==='阝')return aliases.get(id)||seedIdentity('legacy',id);
    const target=radicalIds.get(entry.h)||aliases.get('radical-'+entry.h);
    if(target)return target;
   }
-  if(!ambiguous.has(id)&&aliases.has(id))return aliases.get(id);
+  if(!ambiguous.has(id)&&aliases.has(id)){
+   const target=aliases.get(id);
+   if(entry&& !target.startsWith('hh:legacy:') && !target.startsWith('hh:'+kindOf({...entry,h:entry.h||id})+':'))return seedIdentity('legacy',id);
+   return target;
+  }
   return seedIdentity('legacy',id); // retain rather than silently merge
  }};
 }

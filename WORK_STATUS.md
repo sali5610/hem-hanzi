@@ -264,3 +264,6 @@ Base 405f0d4bf700529183bdecdfeb01139e60befdc8. CI #111 build and button-browser 
 
 ## Formula-first sentence patterns
 Base 739b8e52d043e93192b3f018185c3831d58e2fd8; preserve concurrent storage changes. All 15 lessons, 85 groups (40 grammar, 45 dialogue), 139 structure/expression cards, 233 existing examples and sense links preserved. Explicit alternative formulas, lexical category colors/neutral syntactic roles, grammar before dialogue, wrapped mobile layout. Partition and count check PASS in data preparation; lesson-panels regression added, CI and actual-device QA not verified. No changes to SRS/gameplay/storage/main/hosting/production.
+
+## Storage V2 Phase 1 identity audit
+Base 6d175ab51fe7b903addbca93747927cc5d0c13b5; CI #114 all three jobs PASS, prior full fixture 23,829 logical records, 1,205 aliases, zero conflicts. Freeze HSK1 manifest and lesson namespace, preserve mixed historical IDs and alias source paths; regression checks all catalog IDs, group equivalence, distinct senses, alias round-trip. New CI pending. Migration must reconcile conflicting alias evidence without loss; no runtime cutover, production changes or FSRS activation.

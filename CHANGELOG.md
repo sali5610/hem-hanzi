@@ -559,3 +559,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 ## Formula-first sentence patterns
 - Tách 139 cấu trúc/cụm giao tiếp trong 85 nhóm, giữ 233 câu và liên kết nghĩa của thẻ. Ngữ pháp trước hội thoại, công thức màu theo nhóm từ vựng, biến thể và ví dụ đúng cấu trúc.
 - Regression độ phủ, phân vùng ví dụ, category, thứ tự, renderer/audio; cache bust hsk-data/navigation/CSS.
+
+## Storage V2 Phase 1 identity audit
+- Freeze current HSK1 identity manifest, explicit reviewed groups and mixed legacy keys; preserve source records and reject silent ambiguity. CI #114 baseline PASS; new audit pending.
