@@ -44,8 +44,21 @@ def check(engine):
       try{await repo.hydrate(owner,generation,epoch);throw Error('stage exposed');}catch(e){if(e.code!=='import-not-verified')throw e;}
       repo.close();
       const resumed=await openProgressV2({name:'scale-test'});
+      let stageTransactions=0,stageWriteMs=0,finalReadMs=0;
+      const run=resumed.run.bind(resumed);
+      resumed.run=async(names,mode,fn)=>{
+       const start=performance.now();
+       try{return await run(names,mode,fn)}finally{
+        if(mode==='readwrite'&&names.includes('records')){
+         const a=await resumed.currentAccount(owner);
+         if(a.state==='staging'){stageTransactions++;stageWriteMs+=performance.now()-start;}
+         else finalReadMs+=performance.now()-start;
+        }
+       }
+      };
       let view=await resumed.bootstrapStream(identity,transport,{readSource:source});
       const bootstrapMs=Math.round(performance.now()-t);
+      resumed.run=run;
       if(JSON.stringify(view.save)!==JSON.stringify(save))throw Error('scale boot lost data');
       const next=structuredClone(view.save);
       next['hanzi-match-navigation-v1'].sessions['scale-session-99'].boards['0:0'].matched=2;
@@ -55,7 +68,7 @@ def check(engine):
       const out=await resumed.readOutbox(owner,generation,epoch);
       if(out.entries.length!==1||out.entries[0].puts.length!==1)throw Error('not incremental');
       const bytes=new TextEncoder().encode(JSON.stringify(out.entries[0])).length;
-      resumed.close();return {cards:Object.keys(view.save['hanzi-garden-v1']).length,records:records.length,bootstrapMs,commitMs,outboxBytes:bytes};
+      resumed.close();return {cards:Object.keys(view.save['hanzi-garden-v1']).length,records:records.length,bootstrapMs,stageTransactions,stageWriteMs:Math.round(stageWriteMs),finalReadMs:Math.round(finalReadMs),commitMs,outboxBytes:bytes};
     }""")
     page.reload()
     # Load module code before switching offline. WebKit rejects a new

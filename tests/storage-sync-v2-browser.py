@@ -101,6 +101,13 @@ def check(engine):
      manifests.sort((a,b)=>a.record_id<b.record_id?-1:1);
      const info={version:2,owner:newOwner,generation:newGeneration,resetEpoch:newEpoch,revision:20,cursor:4};
      const freshTransport=s.createSyncTransport(async path=>{const u=new URL(path,'http://localhost:9472');return new Response(JSON.stringify(u.searchParams.has('discover')?info:{...info,records:manifests,next:null}));});
+     // Both bounded and streaming paths reject corrupt inline records before
+     // exposing the page; independent hash completion preserves manifest order.
+     const streamPages=[];
+     const streamIdentity=await freshTransport.discover(newOwner);
+     await freshTransport.streamSnapshot(newOwner,{identity:streamIdentity,onPage:async p=>streamPages.push(p)});
+     assert(streamPages.length===1&&streamPages[0].complete,'stream page complete');
+     assert(JSON.stringify(streamPages[0].records)===JSON.stringify(manifests.map(m=>JSON.parse(m.inline_json))),'stream order');
      const snap=await freshTransport.snapshot(newOwner);
      await reject(freshTransport.snapshot('wrong-user'),'snapshot-identity');
      const newSource=()=>m.captureLegacyLocal(localStorage,newOwner);

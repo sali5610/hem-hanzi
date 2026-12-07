@@ -34,6 +34,35 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
   if(key(record)!==m.path_json||record.kind!==m.kind)throw error('record-identity');
   return record;
  }
+ // Hash independent inline records in small bounded groups. Validate the
+ // whole manifest order before reading any page; never publish a partial page.
+ // Non-inline records stay serial to bound memory and network fan-out.
+ async function verifyPage(manifests,after,generation,epoch,revision,owner){
+  let next=after;
+  for(const m of manifests){
+   const id=m.record_id;
+   if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||id<=next||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>12000000)throw error('snapshot-cursor');
+   next=id;
+  }
+  const records=[];
+  for(let i=0;i<manifests.length;){
+   const m=manifests[i];
+   if(typeof m.inline_json!=='string'){records.push(await getRecord(generation,epoch,revision,m.record_id,owner));i++;continue;}
+   const batch=[];
+   while(i<manifests.length&&batch.length<16&&typeof manifests[i].inline_json==='string')batch.push(manifests[i++]);
+   const checked=await Promise.all(batch.map(async m=>{
+    const bytes=enc.encode(m.inline_json);
+    if(m.parts!==0||bytes.length!==m.bytes)throw error('record-checksum');
+    const [dataDigest,pathDigest]=await Promise.all([hash(bytes),hash(enc.encode(m.path_json))]);
+    if(dataDigest!==m.digest||pathDigest!==m.record_id)throw error('record-checksum');
+    const record=JSON.parse(m.inline_json);
+    if(key(record)!==m.path_json||record.kind!==m.kind)throw error('record-identity');
+    return record;
+   }));
+   records.push(...checked);
+  }
+  return {next,records};
+ }
  return {
   async discover(owner){
    const info=await query('/api/progress/v2',{discover:'1'});
@@ -54,21 +83,7 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
    do{
     const page=await query('/api/progress/v2',{generation,revision:String(revision),after:previous,limit:'200',inline:'1',stream:'1'});
     if(!same(page)||!Array.isArray(page.records)||page.records.length>200)throw error('snapshot-changed');
-    let next=previous;
-    const records=[];
-    for(const m of page.records){
-     const id=m.record_id;
-     if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||id<=next||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>12000000)throw error('snapshot-cursor');
-     next=id;
-     let record;
-     if(typeof m.inline_json==='string'){
-      const bytes=enc.encode(m.inline_json);
-      if(m.parts!==0||bytes.length!==m.bytes||await hash(bytes)!==m.digest||await hash(enc.encode(m.path_json))!==id)throw error('record-checksum');
-      record=JSON.parse(m.inline_json);
-      if(key(record)!==m.path_json||record.kind!==m.kind)throw error('record-identity');
-     }else record=await getRecord(generation,epoch,revision,id,owner);
-     records.push(record);
-    }
+    const {next,records}=await verifyPage(page.records,previous,generation,epoch,revision,owner);
     if(page.next!==null&&(!records.length||page.next!==next))throw error('snapshot-cursor');
     await onPage({after:previous,next,records,complete:page.next===null});
     previous=next;
@@ -87,20 +102,15 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
    for(;;){
     const page=await query('/api/progress/v2',{generation,revision:String(revision),after,limit:'50',inline:'1'});
     if(page.owner!==owner||page.generation!==generation||page.resetEpoch!==epoch||page.revision!==revision||page.cursor!==cursor||!Array.isArray(page.records)||page.records.length>50)throw error('snapshot-changed');
+    // Keep the existing aggregate limits: this path materializes everything
+    // for reconciliation/reset/recovery, unlike durable streamed bootstrap.
+    if(records.length+page.records.length>100000)throw error('snapshot-too-large');
     for(const m of page.records){
-     const id=m.record_id;
-     if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||id<=after||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>12000000)throw error('snapshot-cursor');
-     after=id;bytesTotal+=m.bytes;
-     if(records.length>=100000||bytesTotal>134217728)throw error('snapshot-too-large');
-     let record;
-     if(typeof m.inline_json==='string'){
-      const bytes=enc.encode(m.inline_json);
-      if(m.parts!==0||bytes.length!==m.bytes||await hash(bytes)!==m.digest||await hash(enc.encode(m.path_json))!==id)throw error('record-checksum');
-      record=JSON.parse(m.inline_json);
-      if(key(record)!==m.path_json||record.kind!==m.kind)throw error('record-identity');
-     }else record=await getRecord(generation,epoch,revision,id,owner);
-     records.push(record);
+     if(!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>12000000)throw error('snapshot-cursor');
+     bytesTotal+=m.bytes;if(bytesTotal>134217728)throw error('snapshot-too-large');
     }
+    const verified=await verifyPage(page.records,after,generation,epoch,revision,owner);
+    after=verified.next;records.push(...verified.records);
     if(page.next===null)break;
     if(!page.records.length||page.next!==after)throw error('snapshot-cursor');
    }

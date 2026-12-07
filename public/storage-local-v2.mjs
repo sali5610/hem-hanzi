@@ -1,4 +1,5 @@
 // IndexedDB V2 repository. Not selected by live gameplay until sync integration passes.
+const STREAM_WRITE_RECORDS=4000,STREAM_WRITE_BYTES=8*1024*1024;
 import { legacyToRecords, recordsToLegacy } from './storage-model-v2.mjs';
 import { legacyIdentityRegistry } from './storage-legacy-registry.mjs';
 import { recordDelta, reconstructSyncBase, planRebase } from './storage-rebase-v2.mjs';
@@ -221,7 +222,7 @@ class ProgressRepository{
   // revision. If it changed, preserve staging and fail closed.
   if(!a.stream.complete){
    // Network pages stay bounded to 200; amortize the strict-durable
-   // IndexedDB transaction over up to five verified pages. Flush on
+   // IndexedDB transaction over up to twenty verified pages. Flush on
    // interruption as well, so a successful prefix is still resumable.
    let buffer=[],bufferBytes=0,last=a.stream.after,complete=false,writeFailed=false;
    const flush=async()=>{
@@ -231,7 +232,11 @@ class ProgressRepository{
       const accounts=tx.objectStore('accounts'),current=await req(accounts.get(owner));
       if(!matches(current)||!exact(current.stream,a.stream))throw fail('stale-view');
       const s=tx.objectStore('records');
-      await Promise.all(buffer.map(r=>req(s.add(row(owner,generation,r)))));
+      // Queue the native add requests without one JS promise/callback per row.
+      // Unhandled IDB request errors abort this strict transaction by default;
+      // the account cursor is in the SAME transaction and run awaits completion.
+      // A synchronous add failure also aborts through run's catch.
+      for(const r of buffer)s.add(row(owner,generation,r));
       const next={...current,stream:{scope,after:last,count:current.stream.count+buffer.length,complete}};
       await req(accounts.put(next));return next;
      });
@@ -242,9 +247,9 @@ class ProgressRepository{
     await transport.streamSnapshot(owner,{identity,after:a.stream.after,onPage:async page=>{
      if(complete||!Array.isArray(page.records)||page.records.length>200||page.after!==last||typeof page.next!=='string'||typeof page.complete!=='boolean'||(!page.complete&&page.next<=page.after))throw fail('snapshot-cursor');
      const size=page.records.reduce((n,r)=>n+JSON.stringify(r).length*3,0);
-     if(buffer.length&&(buffer.length+page.records.length>1000||bufferBytes+size>4*1024*1024))await flush();
+     if(buffer.length&&(buffer.length+page.records.length>STREAM_WRITE_RECORDS||bufferBytes+size>STREAM_WRITE_BYTES))await flush();
      buffer.push(...page.records);bufferBytes+=size;last=page.next;complete=page.complete;
-     if(complete||buffer.length>=1000||bufferBytes>=4*1024*1024)await flush();
+     if(complete||buffer.length>=STREAM_WRITE_RECORDS||bufferBytes>=STREAM_WRITE_BYTES)await flush();
     }});
     if(!complete)throw fail('snapshot-incomplete');
    }catch(e){if(!writeFailed&&buffer.length)await flush();throw e;}

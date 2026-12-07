@@ -24,6 +24,23 @@ def check(engine):
       const k='hanzi-garden-v1',nav='hanzi-match-navigation-v1',prefix='hanzi-user:a:';
       window.keys={k,nav,prefix};
       const save={[k]:{'水':{h:'水',tier:3,nextReviewAt:123,memorySrs:{face:{events:[[1,'same',3],[1,'same',3]]}}},'水-12':{h:'水',tier:1},'unknown':{h:'未知',future:{emoji:'中文😀'}}},[nav]:{sessions:{s:{pendingGrade:{card:'水',rating:null},boards:{'1:0':{tiles:['水','水'],future:{x:1}}}}}},'hanzi-match-hsk-v1':{done:{1:true}},'hanzi-garden-progress-v2':{xp:15}};
+      // Native asynchronous duplicate add must abort the entire batch,
+      // including its account cursor, even without per-record callbacks.
+      {
+       const owner='duplicate-stream',generation='g-dup',epoch='e-dup';
+       const id={owner,generation,epoch,revision:1,cursor:0};
+       const root={path:[],kind:'save-root',keys:[],children:[],fields:[]};
+       const sr=await m.openProgressV2({name:'stream-duplicate-test'});
+       const source=()=>m.captureLegacyLocal(localStorage,owner);
+       const duplicate={discover:async()=>id,streamSnapshot:async(o,{onPage})=>onPage({after:'',next:'b',records:[root,root],complete:true})};
+       await reject(sr.bootstrapStream(id,duplicate,{readSource:source}),'ConstraintError');
+       const staged=await sr.currentAccount(owner);
+       assert(staged.state==='staging'&&staged.stream.count===0&&!staged.stream.complete,'duplicate batch cursor rolled back');
+       const valid={discover:async()=>id,streamSnapshot:async(o,{onPage})=>onPage({after:'',next:'a',records:[root],complete:true})};
+       const v=await sr.bootstrapStream(id,valid,{readSource:source});
+       assert(!Object.keys(v.save).length&&v.records.length===1,'duplicate batch rows rolled back');
+       sr.close();
+      }
       // Obsolete incomplete snapshot restart: discard only staging rows,
       // keep verified sibling account and refuse changed legacy sources.
       {
