@@ -85,3 +85,62 @@ export async function exportCloudRecovery(transport,owner){
  await openRecovery(envelope,owner);
  return envelope;
 }
+
+
+// Version 2 cloud-only archive: ordered JSON frames, one verified network
+// page per frame, hash chain including identity and final count. The caller
+// owns the sink; finish is the only completion marker. No learner writes.
+// Integrity detects corruption/truncation, not a malicious re-signing party.
+function cloudIdentity(a,owner){
+ if(!obj(a)||a.owner!==owner||typeof owner!=='string'||!owner||owner==='guest'||typeof a.generation!=='string'||!a.generation||typeof a.epoch!=='string'||!integer(a.revision)||!integer(a.cursor))throw fail('recovery-identity');
+ return {owner,generation:a.generation,epoch:a.epoch,revision:a.revision,cursor:a.cursor};
+}
+function cloudPage(page,after,complete){
+ if(complete||!obj(page)||!Array.isArray(page.records)||page.records.length>200||page.after!==after||typeof page.next!=='string'||typeof page.complete!=='boolean'||(page.records.length&&page.next<=after)||(!page.records.length&&(!page.complete||page.next!==after)))throw fail('snapshot-cursor');
+}
+export async function exportCloudRecoveryStream(transport,owner,{write}={}){
+ if(typeof write!=='function'||typeof transport?.streamSnapshot!=='function')throw fail('recovery-stream-required');
+ const identity=cloudIdentity(await transport.discover(owner),owner);
+ let previous='',after='',complete=false,count=0,pages=0;
+ const emit=async body=>{
+  const frame={...body,previous},digest=await checksum(frame);
+  await write({...frame,digest});previous=digest;
+ };
+ await emit({format:'hh-cloud-recovery-stream',version:2,type:'header',identity});
+ await transport.streamSnapshot(owner,{identity,after,onPage:async page=>{
+  cloudPage(page,after,complete);
+  // Clone before writing/hashing across an asynchronous sink.
+  const records=JSON.parse(JSON.stringify(page.records));
+  await emit({type:'page',index:pages,after,next:page.next,complete:page.complete,records});
+  count+=records.length;pages++;after=page.next;complete=page.complete;
+ }});
+ if(!complete||!eq(cloudIdentity(await transport.discover(owner),owner),identity))throw fail('snapshot-changed');
+ await emit({type:'finish',pages,count,after});
+ return {identity,pages,count,digest:previous};
+}
+// Read an iterable of frames without retaining a second complete archive.
+// onPage is for staging only: the caller must not publish until this
+// function returns, and must separately validate the reconstructed graph.
+export async function verifyCloudRecoveryStream(frames,owner,{onPage=()=>{}}={}){
+ let identity,previous='',after='',complete=false,finished=false,count=0,pages=0;
+ for await(const input of frames){
+  if(finished||!obj(input))throw fail('recovery-stream-order');
+  const {digest,...frame}=JSON.parse(JSON.stringify(input));
+  if(frame.previous!==previous||typeof digest!=='string'||await checksum(frame)!==digest)throw fail('recovery-checksum');
+  if(!identity){
+   if(frame.type!=='header'||frame.format!=='hh-cloud-recovery-stream'||frame.version!==2)throw fail('invalid-recovery');
+   identity=cloudIdentity(frame.identity,owner);
+  }else if(frame.type==='page'){
+   if(frame.index!==pages)throw fail('recovery-stream-order');
+   cloudPage(frame,after,complete);
+   await onPage({identity,after,next:frame.next,complete:frame.complete,records:frame.records});
+   count+=frame.records.length;pages++;after=frame.next;complete=frame.complete;
+  }else if(frame.type==='finish'){
+   if(!complete||frame.pages!==pages||frame.count!==count||frame.after!==after)throw fail('recovery-stream-incomplete');
+   finished=true;
+  }else throw fail('recovery-stream-order');
+  previous=digest;
+ }
+ if(!finished)throw fail('recovery-stream-incomplete');
+ return {identity,pages,count,digest:previous};
+}

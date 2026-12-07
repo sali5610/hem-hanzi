@@ -103,6 +103,28 @@ def check(engine):
        }
       }};
       if(baseline.length<=100000)throw Error('fixture did not exceed bounded snapshot');
+      // Exercise the new cloud archive protocol at full scale without a
+      // second in-memory array of all frames. Use a native Cache Storage
+      // sink on the test origin; never persist real account data in a cache.
+      const {exportCloudRecoveryStream,verifyCloudRecoveryStream}=await import('/storage-recovery-v2.mjs');
+      const cache=await caches.open('synthetic-scale-cloud-archive');
+      let frameCount=0;const cloudStart=performance.now();
+      const cloud=await exportCloudRecoveryStream(transport,owner,{write:async frame=>{
+       await cache.put('/qa-frame/'+frameCount++,new Response(JSON.stringify(frame)));
+      }});
+      async function* frames(){
+       for(let i=0;i<frameCount;i++){
+        const response=await cache.match('/qa-frame/'+i);
+        if(!response)throw Error('missing frame');yield await response.json();
+       }
+      }
+      let verifiedCount=0;
+      const check=await verifyCloudRecoveryStream(frames(),owner,{onPage:async p=>{
+       for(const r of p.records){if(JSON.stringify(r)!==JSON.stringify(baseline[verifiedCount++]))throw Error('stream archive changed record');}
+      }});
+      if(verifiedCount!==baseline.length||check.digest!==cloud.digest)throw Error('stream archive incomplete');
+      const cloudStreamMs=Math.round(performance.now()-cloudStart);
+      await caches.delete('synthetic-scale-cloud-archive');
       let target=await openProgressV2({name:'scale-recovery'});
       const original=target.run.bind(target);let interrupted=false;
       target.run=async(names,mode,fn)=>{
@@ -131,7 +153,7 @@ def check(engine):
       const delta=recordDelta(source.records,v.records);
       if(delta.puts.length||delta.deletes.length)throw Error('restored records differ');
       target.close();repo.close();
-      return {records:baseline.length,exportMs,restoreMs,checkpoint:staged.recoveryStage.count,exactWire:true};
+      return {records:baseline.length,exportMs,restoreMs,cloudStreamMs,cloudFrames:frameCount,checkpoint:staged.recoveryStage.count,exactWire:true};
     }""")
     assert recovery['records']==report['records'] and recovery['exactWire']
     print('SCALE RECOVERY '+engine.name+' '+json.dumps(recovery),flush=True)

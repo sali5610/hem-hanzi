@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 (async()=>{
- const {sealRecovery,openRecovery,recoveryCompatibility,rollbackCompatibility}=await import('../public/storage-recovery-v2.mjs');
+ const {sealRecovery,openRecovery,recoveryCompatibility,rollbackCompatibility,exportCloudRecoveryStream,verifyCloudRecoveryStream}=await import('../public/storage-recovery-v2.mjs');
  const {legacyToRecords}=await import('../public/storage-model-v2.mjs');
  const {recordDelta}=await import('../public/storage-rebase-v2.mjs');
  const owner='a',generation='g',epoch='e',k='hanzi-garden-progress-v2';
@@ -18,5 +18,28 @@ const assert=require('node:assert/strict');
  assert.throws(()=>recoveryCompatibility(account,{owner,generation,epoch,revision:6,cursor:0}),e=>e.code==='recovery-revision');
  assert.equal(rollbackCompatibility({storageV2:true}).compatible,false);
  assert.equal(rollbackCompatibility({storageV2:true,legacyWriteFence:true,epochCAS:true,durableOutbox:true,largeMutation:true,receiptReplay:true}).compatible,true);
+ const identity={owner,generation,epoch,revision:7,cursor:0},frames=[];
+ const transport={discover:async()=>identity,snapshot:async()=>{throw Error('bounded snapshot called')},streamSnapshot:async(o,{onPage})=>{
+  await onPage({after:'',next:'a',records:before.slice(0,1),complete:false});
+  await onPage({after:'a',next:'b',records:before.slice(1),complete:true});
+ }};
+ const written=await exportCloudRecoveryStream(transport,owner,{write:async f=>frames.push(f)});
+ const received=[];
+ const checked=await verifyCloudRecoveryStream(frames,owner,{onPage:async p=>received.push(...p.records)});
+ assert.deepEqual(checked,written);assert.deepEqual(received,before);
+ await assert.rejects(verifyCloudRecoveryStream(frames.slice(0,-1),owner),e=>e.code==='recovery-stream-incomplete');
+ await assert.rejects(verifyCloudRecoveryStream(frames,'other'),e=>e.code==='recovery-identity');
+ const altered=structuredClone(frames);altered[1].records[0].kind='corrupt';
+ await assert.rejects(verifyCloudRecoveryStream(altered,owner),e=>e.code==='recovery-checksum');
+ await assert.rejects(verifyCloudRecoveryStream([frames[0],frames[2],frames[1],frames[3]],owner),e=>e.code==='recovery-checksum');
+ await assert.rejects(verifyCloudRecoveryStream([...frames,frames.at(-1)],owner),e=>e.code==='recovery-stream-order');
+ const partial=[];let discoveries=0;
+ await assert.rejects(exportCloudRecoveryStream({...transport,discover:async()=>({...identity,revision:++discoveries===1?7:8})},owner,{write:async f=>partial.push(f)}),e=>e.code==='snapshot-changed');
+ assert(!partial.some(f=>f.type==='finish'));
+ await assert.rejects(verifyCloudRecoveryStream(partial,owner),e=>e.code==='recovery-stream-incomplete');
+ const interrupted=[];
+ await assert.rejects(exportCloudRecoveryStream(transport,owner,{write:async f=>{if(f.type==='page')throw new TypeError('sink failed');interrupted.push(f)}}),TypeError);
+ assert.equal(interrupted.length,1);
+ console.log('V2 cloud streaming archive PASS: ordered frames, integrity, completeness, owner, revision and sink failure');
  console.log('V2 recovery PASS: exact local archive, pending frozen wire, tamper detection, epoch/revision fence, rollback capability requirements');
 })().catch(e=>{console.error(e);process.exitCode=1});
