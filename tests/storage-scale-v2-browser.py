@@ -11,9 +11,10 @@ def serve(route):
     else:
         route.fulfill(status=200,content_type='text/html',body='<!doctype html><title>Scale QA</title>')
 def check(engine):
-    if '--lifecycle-only' not in sys.argv:
+    curriculum='--curriculum-lifecycle' in sys.argv
+    if not curriculum and '--lifecycle-only' not in sys.argv:
         check_recovery(engine)
-    check_lifecycle(engine)
+    check_lifecycle(engine,curriculum=curriculum)
 def check_recovery(engine):
     browser=engine.launch()
     ctx=browser.new_context()
@@ -162,15 +163,16 @@ def check_recovery(engine):
     assert recovery['records']==report['records'] and recovery['exactWire']
     print('SCALE RECOVERY '+engine.name+' '+json.dumps(recovery),flush=True)
     ctx.close();browser.close()
-def check_lifecycle(engine):
-    # Independent full-size reconciliation and reset scenario.
+def check_lifecycle(engine,curriculum=False):
+    # Explicit curriculum-sized safety check, or unchanged 10k stress.
+    # Both modes use the same native IndexedDB, reset and exact assertions.
     browser=engine.launch()
     ctx=browser.new_context()
     ctx.route('http://localhost:9475/**',serve)
     page=ctx.new_page()
     page.goto('http://localhost:9475/')
     page.on('console',lambda msg: print(engine.name+' '+msg.text,flush=True) if msg.text.startswith('SCALE STAGE') else None)
-    lifecycle=page.evaluate("""async()=>{
+    lifecycle=page.evaluate("""async curriculum=>{
       const mark=async phase=>{
        let estimate=null;try{estimate=await navigator.storage.estimate()}catch{}
        console.log('SCALE STAGE '+JSON.stringify({phase,usage:estimate?.usage??null,quota:estimate?.quota??null}));
@@ -183,7 +185,11 @@ def check_lifecycle(engine):
       const {recordDelta}=await import('/storage-rebase-v2.mjs');
       const gp=await import('/storage-gameplay-v2.mjs');
       const owner='scale-reconcile',generation='g-scale-reconcile',epoch='e-scale-reconcile',k='hanzi-garden-progress-v2';
-      const save=makeScaleFixture({matureCards:100,matureReviews:24});
+      const {LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS}=await import('/storage-legacy-catalog.mjs');
+      // At least the frozen HSK1 catalogue plus radicals, rounded up with
+      // headroom. Keep 100 mature cards, and all interruption assertions.
+      const cardCount=curriculum?Math.max(1000,Math.ceil((LEGACY_CARD_DESCRIPTORS.length+LEGACY_RADICALS.length)/100)*100):10000;
+      const save=makeScaleFixture({count:cardCount,matureCards:100,matureReviews:24});
       const records=legacyToRecords(save,legacyIdentityRegistry(),{}).records;
       const device='11111111-1111-1111-1111-111111111111';
       let identity={owner,generation,epoch,revision:7,cursor:0};
@@ -233,10 +239,16 @@ def check_lifecycle(engine):
       try{await repo.hydrate(owner,generation,epoch);throw Error('old epoch exposed');}catch(e){if(e.code!=='import-not-verified')throw e;}
       repo.close();repo=await openProgressV2({name:'scale-reconcile-test'});
       await mark('reset-checkpoint');
-      let publishMs=0;const run=repo.run.bind(repo);
+      let publishMs=0,writeBatches=0;const run=repo.run.bind(repo);
       repo.run=async(names,mode,fn)=>{
        const t=performance.now();
-       try{return await run(names,mode,fn);}finally{if(mode==='readwrite'&&names.includes('imports')&&names.includes('records')&&names.includes('outbox'))publishMs+=performance.now()-t;}
+       try{return await run(names,mode,fn);}finally{
+        if(mode==='readwrite'&&names.includes('records')){
+         const a=await repo.currentAccount(owner);
+         if(names.includes('imports')&&names.includes('outbox'))publishMs+=performance.now()-t;
+         if(++writeBatches%5===0||names.includes('imports'))console.log('SCALE STAGE '+JSON.stringify({phase:'reset-progress',state:a?.state,count:a?.resetStage?.count??null,complete:a?.resetStage?.complete??null,cleanup:!!a?.resetGarbage,writeBatches,ms:Math.round(performance.now()-t)}));
+        }
+       }
       };
       try{view=await gp.prepareAccountGameplay(repo,transport,options);}
       catch(e){
@@ -266,10 +278,12 @@ def check_lifecycle(engine):
       const reopened=await repo.hydrate(owner,generation,identity.epoch);
       if(reopened.save[k].xp!==20||reopened.records.length!==records.length)throw Error('reset not durable');
       repo.close();
-      return {records:records.length,reconcileMs,resetMs,publishMs:Math.round(publishMs),checkpoint:400,exact:true};
-    }""")
-    assert lifecycle['records']==147207 and lifecycle['exact']
-    print('SCALE LIFECYCLE '+engine.name+' '+json.dumps(lifecycle),flush=True)
+      return {cards:cardCount,records:records.length,reconcileMs,resetMs,publishMs:Math.round(publishMs),checkpoint:400,exact:true};
+    }""",curriculum)
+    assert lifecycle['exact'] and lifecycle['records']==14*lifecycle['cards']+7207
+    if not curriculum:assert lifecycle['cards']==10000 and lifecycle['records']==147207
+    else:assert lifecycle['cards']>=1000
+    print(('CURRICULUM LIFECYCLE ' if curriculum else 'SCALE LIFECYCLE ')+engine.name+' '+json.dumps(lifecycle),flush=True)
     ctx.close();browser.close()
 with sync_playwright() as p:
     for engine in [p.chromium,p.webkit]:check(engine)

@@ -27,3 +27,5 @@ Giữ secrets ngoài Git. Không đưa database, bản lưu tiến độ hay d�
 - Khi sửa fixture cho ba job storage/browser còn lỗi sau full QA, dùng marker [qa repair] để chạy quick-check, button-browser, migration-rehearsal và storage-scale thôi. Không coi đây là full QA hoặc chấp nhận release khi thiếu 7/7 cùng SHA. Chỉ chạy full QA cuối sau khi các job lỗi đã qua hoặc khi nghiệm thu release.
 
 - Marker [qa reset] dùng để kiểm tra đúng reset fix: quick-check, button-browser và full-size lifecycle-only (147207 records); không lặp bootstrap/recovery/D1 benchmark đã qua để debug reset. Full QA vẫn chạy toàn bộ khi nghiệm thu release.
+
+- Marker [qa curriculum] chỉ chạy quick-check và bài lifecycle theo quy mô chương trình (ít nhất 1000 thẻ giả lập, có lịch sử dài), không chạy lại 10000-card stress. Full QA vẫn giữ stress cũ và điều kiện 7/7; không dùng kết quả curriculum để tuyên bố stress 10000-card PASS. Ghi rõ blocker WebKit tải lớn nếu chưa hoàn thành. Không tự mở rộng scope, không bật Storage V2 nếu chưa được nghiệm thu.

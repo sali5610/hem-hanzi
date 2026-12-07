@@ -20,8 +20,8 @@ permissions:
 # Each candidate SHA has independent concurrency; a routine push cannot
 # cancel the expensive suite of an earlier candidate.
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')) && format('full-qa-{0}', github.sha) || (contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]')) && format('repair-qa-{0}', github.sha) || format('quick-qa-{0}', github.ref) }}
-  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]') && !contains(github.event.head_commit.message, '[qa repair]') && !contains(github.event.head_commit.message, '[qa reset]') }}
+  group: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')) && format('full-qa-{0}', github.sha) || (contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]') || contains(github.event.head_commit.message, '[qa curriculum]')) && format('repair-qa-{0}', github.sha) || format('quick-qa-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]') && !contains(github.event.head_commit.message, '[qa repair]') && !contains(github.event.head_commit.message, '[qa reset]') && !contains(github.event.head_commit.message, '[qa curriculum]') }}
 jobs:
   quick-check:
     if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]')
@@ -185,7 +185,7 @@ jobs:
           HH_STAGING_D1_ID: 12345678-1234-1234-1234-123456789abc
 
   storage-scale:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]') || contains(github.event.head_commit.message, '[qa curriculum]')
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -195,7 +195,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm run install:ci
-      - if: "!contains(github.event.head_commit.message, '[qa reset]')"
+      - if: "!contains(github.event.head_commit.message, '[qa reset]') && !contains(github.event.head_commit.message, '[qa curriculum]')"
         run: node tests/storage-scale-v2.cjs
       - uses: actions/setup-python@v5
         with:
@@ -206,8 +206,11 @@ jobs:
         shell: bash
         env:
           LIFECYCLE_ONLY: ${{ contains(github.event.head_commit.message, '[qa reset]') && '1' || '0' }}
+          CURRICULUM_ONLY: ${{ contains(github.event.head_commit.message, '[qa curriculum]') && '1' || '0' }}
         run: |
-          if [ "$LIFECYCLE_ONLY" = 1 ]; then
+          if [ "$CURRICULUM_ONLY" = 1 ]; then
+            python tests/storage-scale-v2-browser.py --curriculum-lifecycle
+          elif [ "$LIFECYCLE_ONLY" = 1 ]; then
             python tests/storage-scale-v2-browser.py --lifecycle-only
           else
             python tests/storage-scale-v2-browser.py
