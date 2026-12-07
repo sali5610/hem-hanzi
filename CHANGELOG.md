@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Thêm luyện nghe biến thanh 3 trong So âm chữ, 5 từ biến thanh và 5 từ đối chứng có bản ghi, giữ pinyin gốc.
+
 - Rà So âm chữ: sửa nhóm âm nhẹ/biến thanh theo từ chủ, không tách âm 儿 hóa, thêm nghĩa riêng đã học, giữ đối chiếu đại từ đồng âm và giải thích từ ghép.
 
 - Siết So âm chữ theo từng nghĩa đã học; loại nhiễu trùng nghĩa và từ ghép thay thế hợp lệ trong danh mục, giữ ID câu và lịch sử sai.

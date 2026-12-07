@@ -281,3 +281,6 @@ Base 475427024799f29b9bc09dded52a35a9da7137dc; preserve concurrent grammar chang
 
 ## Concurrent regression follow-up
 CI #117 build failed at the erhua fixture demanding a separate 一点儿 component; lesson 12 already shares 儿 via 有点儿. Fix the fixture to verify both the actual shared component and the contextual host rule without creating duplicate cards. No gameplay/content/storage runtime change. CI pending.
+
+## Third-tone listening QA
+Base 8017192690e8babf10473c60dd0814f3c2f37303. CI #117 verified 95 groups, 360 questions, 114 sentence-linked questions and playback/grade gates before failing an erhua fixture for shared 一点儿 component; preserve parallel fixture fix. Add 5 reviewed sandhi words and 5 non-sandhi controls to So âm chữ, using complete existing recording keys, learned word ID gating, four tone choices, hidden answers until playback and unchanged citation pinyin. Direct pure evaluation: 96 groups, 10 sandhi/control questions; empty and one-card acquisition tests PASS. Longer prosodic chains not automatically inferred; actual recording listening/device audio and integrated CI pending. Canonical third-tone rule reference: https://twpl.library.utoronto.ca/index.php/twpl/article/view/6409 . No storage/FSRS/hosting or progress changes, no deploy.

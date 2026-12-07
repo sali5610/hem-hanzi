@@ -613,3 +613,28 @@ assert(corrected.filter(q=>q.answer==='他们'||q.answer==='她们').some(q=>q.o
 assert(corrected.some(q=>q.answer==='哥'&&q.masked==='＿＿'));
 assert(!corrected.some(q=>q.answer==='西'&&q.id.includes('东西')&&q.why.includes('xī')));
 console.log('Contextual sound audit: neutral tones, sandhi, erhua, distinct senses, pronoun contrast, repeated characters.');
+
+// Third-tone sandhi: recorded whole words only, not isolated fake tone 2.
+const sandhi=app.run('buildSoundGroups(hskCards).find(g=>g.soundMode==="sandhi")');
+assert(sandhi&&sandhi.words.length===10);
+const sandhiQs=app.run('soundQuestions(buildSoundGroups(hskCards).find(g=>g.soundMode==="sandhi"),allSoundKnown)');
+assert.equal(sandhiQs.length,10);
+for(const q of sandhiQs){
+ const w=sandhi.words.find(w=>q.id==='sandhi:'+w.h);
+ assert(w);
+ assert.equal(q.key,[...w.h].map(h=>h.codePointAt(0).toString(16)).join('-'));
+ assert.equal(q.answer,['你好','水果','哪里','可以','有点儿'].includes(w.h)?'2':'3');
+ assert(q.why.includes(w.written)&&q.why.includes(w.spoken));
+ assert.equal(q.options.length,4);
+ assert(app.run('renderLesson('+JSON.stringify(w.cards[0])+')').includes('data-open-usage="'+sandhi.id+'"'));
+}
+assert.equal(app.run('soundQuestions(buildSoundGroups(hskCards).find(g=>g.soundMode==="sandhi"),[]).length'),0);
+assert.equal(app.run('soundQuestions(buildSoundGroups(hskCards).find(g=>g.soundMode==="sandhi"),[hskCards.find(c=>c.h==="你好")]).length'),1);
+app.run('for(const w of buildSoundGroups(hskCards).find(g=>g.soundMode==="sandhi").words)for(const c of w.cards)book[cardId(c)]={...c,seen:1};renderUsagePage("#review/usage/sound-third-tone-sandhi")');
+clickUsage({},'data-usage-start');
+assert(menu().includes('Nghe và chọn thanh của âm đầu'));
+assert(menu().includes('data-usage-listen'));
+assert(!menu().includes('Pinyin gốc:'));
+assert(menu().includes('data-usage-answer="2"')&&menu().includes('data-usage-answer="3"'));
+assert(menu().includes('disabled'));
+console.log('Third-tone practice: 5 sandhi and 5 control words, full recording keys, learned gate, card links and hidden answers.');

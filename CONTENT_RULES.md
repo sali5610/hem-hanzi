@@ -31,3 +31,5 @@ Mẫu câu: lấy cấu trúc có thể thay thế làm đơn vị học. Mỗi 
 Mỗi cấu trúc có ít nhất hai ví dụ khác nhau về nội dung, không chỉ khác dấu câu. Cụm giao tiếp cố định dùng lượt đối thoại hoặc cách xưng hô khác; không coi là công thức sinh câu. Câu bổ sung gắn sense ID được rà thủ công, không dò theo substring. Ưu tiên từ đã học, một số câu có thể dùng từ bổ trợ theo bối cảnh.
 
 So âm chữ phân biệt pinyin gốc của thẻ với âm thực tế trong từ chủ (âm nhẹ, biến thanh 一/不 đã ghi trong pinyin từ, 儿 hóa không tách âm tiết). Thẻ thành phần chỉ luyện nghĩa với từ chủ đã học; giữ đối chiếu đại từ đồng âm có đối tượng phân biệt, và tách nghĩa theo ID ổn định. Không đổi pinyin gốc hoặc tiến trình.
+
+Biến thanh 3: pinyin gốc trên thẻ giữ nguyên. Trong cụm hai thanh 3 liền nhau đã xác định, âm đầu đọc như thanh 2. Trước thanh không phải 3, âm đầu giữ thanh 3 nhưng thường chỉ xuống thấp; không bắt phải uốn giọng đầy đủ. Câu nghe dùng nguyên bản ghi từ đã học; kèm câu đối chứng và giải thích sau đáp án. Không suy diễn biến thanh trên chuỗi dài hoặc ranh giới ngữ điệu chưa rà.
