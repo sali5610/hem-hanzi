@@ -400,11 +400,16 @@ function groupPicker(session,activity){
  const choices=lessonGroupChoices(session,activity);
  return choices?`<details class="group-picker"><summary>${activity.name}</summary>${choices}</details>`:'';
 }
-// Each textbook lesson has three dialogue contexts and its own grammar topics.
+// Formula-first learning. Roles without a single lexical category stay neutral.
+function renderPatternFormula(form){
+ const colors={time:'#d4e9f9',people:'#f4b6c3',verb:'#f8e7ad',noun:'#fae4e7',number:'#306447',measure:'#dcebbd',adjective:'#ddd0f0',grammar:'#dededc'};
+ return '<div class="pattern-formula">'+form.map((slot,i)=>`${i?'<span class="pattern-plus" aria-hidden="true">+</span>':''}<span class="pattern-slot" data-category="${escapeText(slot.category||'neutral')}"${slot.category&&colors[slot.category]?` style="--pattern-color:${colors[slot.category]}"`:''}>${escapeText(slot.text)}</span>`).join('')+'</div>';
+}
 function renderLessonPatterns(lesson){
  const groups=lesson.patternGroups||[];
  if(!groups.length)return '';
- return `<details class="lesson-vocabulary"><summary>Mẫu câu trong bài</summary><p>Mẫu luyện theo giáo trình, gồm giao tiếp và ngữ pháp.</p><div class="lesson-pattern-groups">${groups.map(group=>`<section class="sentence-pattern-group" data-pattern-group="${escapeText(group.id)}"><h3>${group.kind==='dialogue'?'Hội thoại '+group.id.slice(5):'Ngữ pháp '+group.id.slice(8)} · ${escapeText(group.title)}</h3><p>${escapeText(group.note)}</p><div class="sentence-examples">${group.examples.map(([h,p,m])=>`<article class="sentence-example"><div class="sentence-hanzi" lang="zh-CN">${escapeText(h)}</div><p class="example-pinyin">${escapeText(p)}</p><p>${escapeText(m)}</p><button type="button" data-pattern="${escapeText(h)}">Nghe câu</button></article>`).join('')}</div></section>`).join('')}</div></details>`;
+ const example=([h,p,m])=>`<article class="sentence-example"><div class="sentence-hanzi" lang="zh-CN">${escapeText(h)}</div><p class="example-pinyin">${escapeText(p)}</p><p>${escapeText(m)}</p><button type="button" data-pattern="${escapeText(h)}">Nghe câu</button></article>`;
+ return `<details class="lesson-vocabulary"><summary>Mẫu câu trong bài</summary><p>Học cấu trúc, thay thành phần để tạo câu mới. Các ô màu là nhóm từ vựng; ô không màu là vai trò trong câu.</p><div class="lesson-pattern-groups">${[...groups].sort((a,b)=>Number(b.kind==='grammar')-Number(a.kind==='grammar')).map(group=>`<section class="sentence-pattern-group" data-pattern-group="${escapeText(group.id)}"><h3>${group.kind==='dialogue'?'Hội thoại '+group.id.slice(5):'Ngữ pháp '+group.id.slice(8)} · ${escapeText(group.title)}</h3><p>${escapeText(group.note)}</p>${group.structures.map(pattern=>`<article class="pattern-card" data-structure="${escapeText(pattern.id)}"><h4>${escapeText(pattern.title)}</h4><div class="pattern-forms">${pattern.forms.map(renderPatternFormula).join('')}</div><div class="sentence-examples">${pattern.exampleIndices.map(i=>example(group.examples[i])).join('')}</div></article>`).join('')}</section>`).join('')}</div></details>`;
 }
 function renderLessonPage(n){
  if(!unlockedLesson(n)){go('#learn',true);return}const l=hskLessons[n-1],existing=getSession('lesson-'+n),entries=hskCards.filter(d=>!d.support&&practisedIn(d,[n]));

@@ -75,7 +75,7 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
  const grammarCounts=[0,1,3,4,3,3,4,3,3,3,3,3,3,3,1];
  const data=JSON.parse(run('JSON.stringify(hskLessons.map(l=>({id:l.id,groups:l.patternGroups,patterns:l.patterns})))'));
  assert.equal(data.length,15);
- let total=0;
+ let total=0, structureCount=0;
  for(const lesson of data){
   const groups=lesson.groups, id=lesson.id;
   assert.equal(groups.filter(g=>g.kind==='dialogue').length,3,'dialogue coverage '+id);
@@ -86,6 +86,14 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
   const sentences=groups.flatMap(g=>{
    assert(g.title.trim()&&g.note.trim()&&g.pages.trim());
    assert(g.examples.length>=2);
+   assert(g.structures.length>0,'missing structures '+id+' '+g.id);
+   assert.equal(new Set(g.structures.map(p=>p.id)).size,g.structures.length);
+   assert.deepEqual(g.structures.flatMap(p=>p.exampleIndices).sort((a,b)=>a-b),g.examples.map((_,i)=>i),'example partition '+id+' '+g.id);
+   for(const p of g.structures){
+    assert(p.title.trim()&&p.forms.length&&p.exampleIndices.length);
+    for(const form of p.forms){assert(form.length);for(const slot of form){assert(slot.text.trim());assert([null,'time','people','verb','noun','number','measure','adjective','grammar'].includes(slot.category));}}
+    structureCount++;
+   }
    for(const [h,p,m] of g.examples){assert(/\p{Script=Han}/u.test(h)&&p.trim()&&m.trim());}
    return g.examples;
   });
@@ -95,6 +103,9 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
   const html=run('renderLessonPatterns(hskLessons['+(id-1)+'])');
   assert(html.includes('Mẫu câu trong bài'));
   assert.equal((html.match(/data-pattern-group=/g)||[]).length,groups.length);
+  assert.equal((html.match(/data-structure=/g)||[]).length,groups.reduce((n,g)=>n+g.structures.length,0));
+  for(const g of groups)for(const p of g.structures)for(const form of p.forms)for(const slot of form)assert(html.includes(run('escapeText('+JSON.stringify(slot.text)+')')));
+  if(grammarCounts[id-1])assert(html.indexOf('data-pattern-group="grammar-1"')<html.indexOf('data-pattern-group="text-1"'));
   assert.equal((html.match(/data-pattern=/g)||[]).length,sentences.length);
   for(const [h,p,m] of sentences){
    for(const value of [h,p,m])assert(html.includes(run('escapeText('+JSON.stringify(value)+')')));
@@ -103,6 +114,12 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
   assert.equal((run("$('#lessonpage').innerHTML").match(/data-pattern=/g)||[]).length,sentences.length);
  }
  assert.equal(total,233);
+ assert.equal(structureCount,139);
+ const ninth=data[8].groups;
+ assert(ninth.find(g=>g.id==='grammar-3').structures[0].forms[0].some(s=>s.text==='第'));
+ assert(ninth.find(g=>g.id==='text-3').structures.some(p=>p.forms.some(f=>f.some(s=>s.text==='的'))));
+ assert(ninth.find(g=>g.id==='text-3').structures.some(p=>p.forms.some(f=>f.some(s=>s.text==='和'))));
+ assert(read('town-theme.css').includes('.pattern-slot[data-category="number"] { color:#fff; }'));
  assert.equal(grammarCounts.reduce((a,b)=>a+b,0),40);
  // Exercise the real lesson handler without invoking a device speech engine.
  run(`globalThis.patternAudioCalls=[];globalThis.patternTestButton={dataset:{pattern:hskLessons[0].patternGroups[0].examples[0][0]}};const originalQuery=document.querySelectorAll.bind(document);document.querySelectorAll=selector=>selector==='[data-pattern]'?[patternTestButton]:originalQuery(selector);speak=(h,b)=>patternAudioCalls.push([h,b===patternTestButton]);renderLessonPage(1);patternTestButton.onclick();`);

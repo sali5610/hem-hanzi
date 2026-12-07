@@ -555,3 +555,7 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 1 foundation
 - Add pure global identity registry, namespaced lesson identity and lossless logical record converter. Keep legacy aliases and unknown fields, preserve original keys and frozen checkpoints; add full-fixture regression to CI. No runtime storage changes or activation; mapping audit and CI pending.
+
+## Formula-first sentence patterns
+- Tách 139 cấu trúc/cụm giao tiếp trong 85 nhóm, giữ 233 câu và liên kết nghĩa của thẻ. Ngữ pháp trước hội thoại, công thức màu theo nhóm từ vựng, biến thể và ví dụ đúng cấu trúc.
+- Regression độ phủ, phân vùng ví dụ, category, thứ tự, renderer/audio; cache bust hsk-data/navigation/CSS.

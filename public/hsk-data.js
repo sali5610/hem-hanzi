@@ -789,7 +789,29 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Chào người đối diện",
+     "forms": [
+      [
+       {
+        "text": "Cách xưng hô",
+        "category": "people"
+       },
+       {
+        "text": "你好／您好",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Chào cả lớp",
@@ -808,7 +830,29 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Chào tập thể",
+     "forms": [
+      [
+       {
+        "text": "Người nghe",
+        "category": "people"
+       },
+       {
+        "text": "好",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Cảm ơn, đáp lời và tạm biệt",
@@ -832,7 +876,62 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Cảm ơn",
+     "forms": [
+      [
+       {
+        "text": "谢谢",
+        "category": "grammar"
+       },
+       {
+        "text": "Người được cảm ơn",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Đáp lời cảm ơn",
+     "forms": [
+      [
+       {
+        "text": "不客气",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-3-3",
+     "title": "Tạm biệt",
+     "forms": [
+      [
+       {
+        "text": "Cách xưng hô",
+        "category": "people"
+       },
+       {
+        "text": "再见",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   }
  ],
  [
@@ -853,7 +952,51 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Hỏi và nói tên",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "叫",
+        "category": "verb"
+       },
+       {
+        "text": "Tên",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "叫",
+        "category": "verb"
+       },
+       {
+        "text": "什么",
+        "category": "people"
+       },
+       {
+        "text": "名字",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Nhận nhầm người và xin lỗi",
@@ -877,7 +1020,66 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Phủ định danh tính",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "Danh từ / tên",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Xin lỗi",
+     "forms": [
+      [
+       {
+        "text": "对不起",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-2-3",
+     "title": "Đáp lời xin lỗi",
+     "forms": [
+      [
+       {
+        "text": "没关系",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Làm quen",
@@ -896,7 +1098,63 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Lời làm quen",
+     "forms": [
+      [
+       {
+        "text": "很",
+        "category": "grammar"
+       },
+       {
+        "text": "高兴",
+        "category": "adjective"
+       },
+       {
+        "text": "认识",
+        "category": "verb"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Đáp lại ý tương tự",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "也",
+        "category": "grammar"
+       },
+       {
+        "text": "很",
+        "category": "grammar"
+       },
+       {
+        "text": "高兴",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Trật tự câu cơ bản · Chủ ngữ + vị ngữ (+ tân ngữ)",
@@ -925,7 +1183,67 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Câu động từ cơ bản",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "Từ để hỏi",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2,
+      3
+     ]
+    }
+   ]
   }
  ],
  [
@@ -946,7 +1264,37 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Nói quốc tịch",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "Tên nước",
+        "category": "noun"
+       },
+       {
+        "text": "人",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Hỏi danh tính và quốc tịch",
@@ -965,7 +1313,55 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Hỏi danh tính hoặc quốc tịch",
+     "forms": [
+      [
+       {
+        "text": "这",
+        "category": "people"
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "谁",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "哪",
+        "category": "people"
+       },
+       {
+        "text": "国",
+        "category": "noun"
+       },
+       {
+        "text": "人",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Gọi điện, hỏi thăm",
@@ -984,7 +1380,63 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Hỏi còn bận không",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "还",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Nói nhớ ai, thêm ý tương tự",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "也",
+        "category": "grammar"
+       },
+       {
+        "text": "想",
+        "category": "verb"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Câu với 是",
@@ -1008,7 +1460,74 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Câu định danh",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "Cụm danh từ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "Cụm danh từ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "谁",
+        "category": "people"
+       },
+       {
+        "text": "的",
+        "category": "grammar"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Trợ từ kết cấu 的",
@@ -1032,7 +1551,58 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Sở hữu và quan hệ",
+     "forms": [
+      [
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "的",
+        "category": "grammar"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "Người thân",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "谁",
+        "category": "people"
+       },
+       {
+        "text": "的",
+        "category": "grammar"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Câu hỏi có/không với 吗",
@@ -1056,7 +1626,44 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Hỏi có/không và đáp phủ định",
+     "forms": [
+      [
+       {
+        "text": "Câu trần thuật",
+        "category": null
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   }
  ],
  [
@@ -1077,7 +1684,63 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Hỏi và đáp số lượng",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "有",
+        "category": "verb"
+       },
+       {
+        "text": "多少",
+        "category": "people"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "有",
+        "category": "verb"
+       },
+       {
+        "text": "Số từ",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Hỏi số người trong gia đình",
@@ -1096,7 +1759,71 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Đếm thành viên gia đình",
+     "forms": [
+      [
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "家",
+        "category": "noun"
+       },
+       {
+        "text": "有",
+        "category": "verb"
+       },
+       {
+        "text": "几",
+        "category": "people"
+       },
+       {
+        "text": "口",
+        "category": "measure"
+       },
+       {
+        "text": "人",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "家",
+        "category": "noun"
+       },
+       {
+        "text": "有",
+        "category": "verb"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "口",
+        "category": "measure"
+       },
+       {
+        "text": "人",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Hỏi con cái và tuổi",
@@ -1120,7 +1847,82 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Hỏi và nói tuổi",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "多",
+        "category": "people"
+       },
+       {
+        "text": "大",
+        "category": "adjective"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "今年",
+        "category": "time"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "岁",
+        "category": "measure"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Hỏi số con",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "有",
+        "category": "verb"
+       },
+       {
+        "text": "几",
+        "category": "people"
+       },
+       {
+        "text": "个",
+        "category": "measure"
+       },
+       {
+        "text": "孩子",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Câu với 有 · Sở hữu",
@@ -1144,7 +1946,66 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Sở hữu",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "有",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "没有",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "有",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Cách nói số · 二 và 两",
@@ -1173,7 +2034,75 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "二 và 两 trước số hoặc lượng từ",
+     "forms": [
+      [
+       {
+        "text": "二",
+        "category": "number"
+       },
+       {
+        "text": "十",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "两",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "grammar-2-2",
+     "title": "Đọc số hàng trăm, nghìn",
+     "forms": [
+      [
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "百／千",
+        "category": "number"
+       },
+       {
+        "text": "Số tiếp theo (零 nếu cần)",
+        "category": "number"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2,
+      3
+     ]
+    }
+   ]
   },
   {
    "title": "Trợ từ 呢 · Hỏi lại",
@@ -1192,7 +2121,33 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Hỏi lại theo chủ đề",
+     "forms": [
+      [
+       {
+        "text": "Câu trước，",
+        "category": null
+       },
+       {
+        "text": "Chủ đề mới",
+        "category": null
+       },
+       {
+        "text": "呢",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Số + lượng từ (+ danh từ)",
@@ -1216,7 +2171,58 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-4",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-4-1",
+     "title": "Đếm người và vật",
+     "forms": [
+      [
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "几",
+        "category": "people"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   }
  ],
  [
@@ -1242,7 +2248,58 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Hỏi và đáp ngày, thứ",
+     "forms": [
+      [
+       {
+        "text": "今天",
+        "category": "time"
+       },
+       {
+        "text": "几",
+        "category": "people"
+       },
+       {
+        "text": "号",
+        "category": "measure"
+       }
+      ],
+      [
+       {
+        "text": "今天",
+        "category": "time"
+       },
+       {
+        "text": "Tháng ngày",
+        "category": "time"
+       }
+      ],
+      [
+       {
+        "text": "今天",
+        "category": "time"
+       },
+       {
+        "text": "星期",
+        "category": "time"
+       },
+       {
+        "text": "几",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Nói về khả năng nấu ăn",
@@ -1261,7 +2318,59 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Hỏi kỹ năng cụ thể",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "会",
+        "category": "verb"
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "什么",
+        "category": "people"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "会",
+        "category": "verb"
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Tan làm và khen đồ vật",
@@ -1280,7 +2389,59 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Khen bằng 真",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "真",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Thêm sở thích tương tự",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "也",
+        "category": "grammar"
+       },
+       {
+        "text": "喜欢",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Cách diễn đạt thời gian · Năm, tháng, ngày, thứ",
@@ -1304,7 +2465,56 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Đọc ngày tháng và thứ",
+     "forms": [
+      [
+       {
+        "text": "Năm",
+        "category": "number"
+       },
+       {
+        "text": "年",
+        "category": "time"
+       },
+       {
+        "text": "Tháng",
+        "category": "number"
+       },
+       {
+        "text": "月",
+        "category": "time"
+       },
+       {
+        "text": "Ngày",
+        "category": "number"
+       },
+       {
+        "text": "日／号",
+        "category": "time"
+       }
+      ],
+      [
+       {
+        "text": "星期",
+        "category": "time"
+       },
+       {
+        "text": "Số／日／天",
+        "category": "number"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Câu vị ngữ danh từ",
@@ -1328,7 +2538,66 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Vị ngữ danh từ: ngày hoặc tuổi",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Ngày／thứ",
+        "category": "time"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "岁",
+        "category": "measure"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "几",
+        "category": "people"
+       },
+       {
+        "text": "月",
+        "category": "time"
+       },
+       {
+        "text": "几",
+        "category": "people"
+       },
+       {
+        "text": "号",
+        "category": "time"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Động từ năng nguyện 会",
@@ -1352,7 +2621,70 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Kỹ năng đã học",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "会",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "会",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "会",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   }
  ],
  [
@@ -1373,7 +2705,47 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Hỏi và nói số điện thoại",
+     "forms": [
+      [
+       {
+        "text": "手机号",
+        "category": "noun"
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "多少",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "手机号",
+        "category": "noun"
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "Chuỗi chữ số",
+        "category": "number"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Đi siêu thị mua đồ",
@@ -1392,7 +2764,67 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Hỏi nơi đến",
+     "forms": [
+      [
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "哪儿",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Nói mục đích đi đâu",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "想",
+        "category": "verb"
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Ăn tối và chọn phương tiện",
@@ -1416,7 +2848,86 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Hỏi nơi thực hiện hành động",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "哪儿",
+        "category": "people"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Nhấn mạnh tính chất",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "非常",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-3-3",
+     "title": "Nói phương tiện",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "坐",
+        "category": "verb"
+       },
+       {
+        "text": "Phương tiện",
+        "category": "noun"
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Động từ năng nguyện 想",
@@ -1440,7 +2951,70 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Ý muốn hoặc dự định",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "想",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "想",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "想",
+        "category": "verb"
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "哪儿",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Câu liên động · Mục đích và phương thức",
@@ -1464,7 +3038,68 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Liên động chỉ mục đích",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "grammar-2-2",
+     "title": "Liên động chỉ phương thức",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "坐",
+        "category": "verb"
+       },
+       {
+        "text": "Phương tiện",
+        "category": "noun"
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Đại từ nghi vấn 怎么",
@@ -1483,7 +3118,33 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Hỏi cách thực hiện",
+     "forms": [
+      [
+       {
+        "text": "S／Chủ đề",
+        "category": null
+       },
+       {
+        "text": "怎么",
+        "category": "people"
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   }
  ],
  [
@@ -1504,7 +3165,59 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Hỏi giờ",
+     "forms": [
+      [
+       {
+        "text": "现在",
+        "category": "time"
+       },
+       {
+        "text": "几",
+        "category": "people"
+       },
+       {
+        "text": "点",
+        "category": "measure"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-1-2",
+     "title": "Hẹn gặp",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "见",
+        "category": "verb"
+       },
+       {
+        "text": "吧",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Hẹn đi xem phim và lịch học",
@@ -1528,7 +3241,90 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Hỏi có việc không",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "有",
+        "category": "verb"
+       },
+       {
+        "text": "事",
+        "category": "noun"
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Nói lịch học",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-2-3",
+     "title": "Rủ đi đâu",
+     "forms": [
+      [
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "吧",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Giờ làm và việc nhà",
@@ -1547,7 +3343,59 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Nói giờ làm",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Sau một khoảng thời gian",
+     "forms": [
+      [
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Đơn vị thời gian",
+        "category": "time"
+       },
+       {
+        "text": "后",
+        "category": "time"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Cách diễn đạt giờ · 点、分、半",
@@ -1571,7 +3419,56 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Nói giờ, phút hoặc nửa giờ",
+     "forms": [
+      [
+       {
+        "text": "Buổi (nếu có)",
+        "category": "time"
+       },
+       {
+        "text": "Giờ",
+        "category": "number"
+       },
+       {
+        "text": "点",
+        "category": "measure"
+       },
+       {
+        "text": "Phút",
+        "category": "number"
+       },
+       {
+        "text": "分",
+        "category": "measure"
+       }
+      ],
+      [
+       {
+        "text": "Giờ",
+        "category": "number"
+       },
+       {
+        "text": "点",
+        "category": "measure"
+       },
+       {
+        "text": "半",
+        "category": "number"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Trợ từ 吧 · Đề nghị",
@@ -1590,7 +3487,47 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Đề nghị hoặc rủ rê",
+     "forms": [
+      [
+       {
+        "text": "(Chủ ngữ)",
+        "category": null
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "吧",
+        "category": "grammar"
+       }
+      ],
+      [
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "吧",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Vị trí trạng ngữ thời gian và phó từ",
@@ -1614,7 +3551,70 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Trạng ngữ đứng trước vị ngữ",
+     "forms": [
+      [
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "也",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Trợ từ 呢 · Câu trần thuật",
@@ -1633,7 +3633,37 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-4",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-4-1",
+     "title": "Nhấn mạnh tình hình",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "呢",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   }
  ],
  [
@@ -1659,7 +3689,78 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Hỏi và nói vị trí",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "在",
+        "category": "verb"
+       },
+       {
+        "text": "哪儿",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "在",
+        "category": "verb"
+       },
+       {
+        "text": "Vật mốc",
+        "category": "noun"
+       },
+       {
+        "text": "Phương vị",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "text-1-2",
+     "title": "Phủ định việc nhìn thấy",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "没",
+        "category": "grammar"
+       },
+       {
+        "text": "看见",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Hẹn ở trường",
@@ -1678,7 +3779,71 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Hẹn ở một nơi",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "见",
+        "category": "verb"
+       },
+       {
+        "text": "吧",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Hỏi khả năng theo thời điểm",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "能",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Nói về công việc và ăn trưa",
@@ -1702,7 +3867,86 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Hỏi đã làm chưa",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ],
+      [
+       {
+        "text": "还",
+        "category": "grammar"
+       },
+       {
+        "text": "没",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "呢",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Thêm địa điểm làm việc",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "也",
+        "category": "grammar"
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Từ chỉ phương vị",
@@ -1726,7 +3970,48 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Vị trí tương đối",
+     "forms": [
+      [
+       {
+        "text": "Vật mốc",
+        "category": "noun"
+       },
+       {
+        "text": "Phương vị",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "Vật mốc",
+        "category": "noun"
+       },
+       {
+        "text": "Phương vị",
+        "category": "noun"
+       },
+       {
+        "text": "的",
+        "category": "grammar"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Giới từ 在 · Địa điểm + hành động",
@@ -1750,7 +4035,78 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Nơi thực hiện hành động",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "哪儿",
+        "category": "people"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Động từ năng nguyện 能",
@@ -1774,7 +4130,70 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Khả năng hoặc điều kiện thực tế",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "能",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "能",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "能",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   }
  ],
  [
@@ -1795,7 +4214,75 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Nói vật tồn tại ở đâu",
+     "forms": [
+      [
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "有",
+        "category": "verb"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-1-2",
+     "title": "Hẹn ở một nơi vào một lúc",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "见",
+        "category": "verb"
+       },
+       {
+        "text": "吧",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Hỏi sách của ai và lịch học",
@@ -1819,7 +4306,102 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Hỏi đồ vật của ai",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "谁",
+        "category": "people"
+       },
+       {
+        "text": "的",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Số thứ tự trong cụm sở hữu",
+     "forms": [
+      [
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "的",
+        "category": "grammar"
+       },
+       {
+        "text": "第",
+        "category": "grammar"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-2-3",
+     "title": "Hỏi nơi học vào một thời điểm",
+     "forms": [
+      [
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "哪儿",
+        "category": "people"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Hoạt động cuối tuần",
@@ -1843,7 +4425,116 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Nói hoạt động theo thời gian và nơi chốn",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Cùng ai làm gì",
+     "forms": [
+      [
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "和",
+        "category": "grammar"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "和",
+        "category": "grammar"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-3-3",
+     "title": "Cụm động từ bổ nghĩa danh từ",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ của cụm bổ nghĩa",
+        "category": null
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "的",
+        "category": "grammar"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Câu tồn hiện · Nơi chốn + 有／是",
@@ -1867,7 +4558,62 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Câu tồn hiện và nhận diện",
+     "forms": [
+      [
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "有",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ],
+      [
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "是",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ],
+      [
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "没有",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Thứ tự trạng ngữ thời gian và nơi chốn",
@@ -1891,7 +4637,94 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Thời gian trước nơi chốn",
+     "forms": [
+      [
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "和",
+        "category": "grammar"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "哪儿",
+        "category": "people"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Số thứ tự với 第",
@@ -1915,7 +4748,76 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Số thứ tự",
+     "forms": [
+      [
+       {
+        "text": "第",
+        "category": "grammar"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "第",
+        "category": "grammar"
+       },
+       {
+        "text": "几",
+        "category": "people"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       }
+      ],
+      [
+       {
+        "text": "第",
+        "category": "grammar"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       }
+      ],
+      [
+       {
+        "text": "第",
+        "category": "grammar"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   }
  ],
  [
@@ -1941,7 +4843,78 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Hỏi và đáp giá theo món",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "多少",
+        "category": "people"
+       },
+       {
+        "text": "钱",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Đơn vị tiền",
+        "category": "measure"
+       },
+       {
+        "text": "一",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "text-1-2",
+     "title": "Chọn vật muốn lấy",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "这个／那个",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Mua trái cây",
@@ -1965,7 +4938,86 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Mua theo khối lượng",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "斤",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       },
+       {
+        "text": "多少",
+        "category": "people"
+       },
+       {
+        "text": "钱",
+        "category": "noun"
+       },
+       {
+        "text": "一",
+        "category": "number"
+       },
+       {
+        "text": "斤",
+        "category": "measure"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Nhận xét giá",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "很",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Chọn quần áo",
@@ -1989,7 +5041,74 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Hỏi và đáp nhận xét",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "怎么样",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "很",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Hỏi khả năng mặc",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "能",
+        "category": "verb"
+       },
+       {
+        "text": "穿",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Cách nói số tiền · 元、角、分",
@@ -2013,7 +5132,46 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Đọc số tiền",
+     "forms": [
+      [
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "元／块",
+        "category": "measure"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "角／毛",
+        "category": "measure"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "分 (nếu có)",
+        "category": "measure"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Câu vị ngữ tính từ",
@@ -2037,7 +5195,48 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Vị ngữ tính từ",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "很／真",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Đại từ nghi vấn 怎么样",
@@ -2056,7 +5255,39 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Hỏi tình trạng hoặc ý kiến",
+     "forms": [
+      [
+       {
+        "text": "Chủ đề",
+        "category": null
+       },
+       {
+        "text": "怎么样",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "Phó từ mức độ",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1
+     ]
+    }
+   ]
   }
  ],
  [
@@ -2082,7 +5313,90 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Hỏi thời điểm",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "什么",
+        "category": "people"
+       },
+       {
+        "text": "时候",
+        "category": "time"
+       },
+       {
+        "text": "能",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-1-2",
+     "title": "Hành động đang diễn ra",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "正在",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "呢",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-1-3",
+     "title": "Hỏi có biết thông tin không",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "知不知道",
+        "category": "verb"
+       },
+       {
+        "text": "Câu hỏi gián tiếp",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Hỏi việc học đại học",
@@ -2101,7 +5415,63 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Hỏi còn đang học không",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "还",
+        "category": "grammar"
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Nói ngành học",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "学",
+        "category": "verb"
+       },
+       {
+        "text": "Ngành học",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Hỏi em trai và dự định hôm nay",
@@ -2125,7 +5495,94 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Vẫn đang làm gì",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "还",
+        "category": "grammar"
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "呢",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Hỏi và nói dự định",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "哪儿",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "和",
+        "category": "grammar"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Câu hỏi chính phản",
@@ -2154,7 +5611,87 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Câu hỏi chính phản",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "V",
+        "category": "verb"
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "V",
+        "category": "verb"
+       },
+       {
+        "text": "(Tân ngữ)",
+        "category": null
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "A",
+        "category": "adjective"
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "A",
+        "category": "adjective"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "V",
+        "category": "verb"
+       },
+       {
+        "text": "没",
+        "category": "grammar"
+       },
+       {
+        "text": "V",
+        "category": "verb"
+       },
+       {
+        "text": "(Tân ngữ)",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2,
+      3
+     ]
+    }
+   ]
   },
   {
    "title": "Phó từ thời gian 在／正在",
@@ -2183,7 +5720,85 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Hành động đang diễn ra",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "在／正在",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "在／正在",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "呢",
+        "category": "grammar"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "呢",
+        "category": "grammar"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "没(有)",
+        "category": "grammar"
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2,
+      3
+     ]
+    }
+   ]
   },
   {
    "title": "Động từ năng nguyện 要",
@@ -2207,7 +5822,82 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Dự định hoặc mong muốn",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "做",
+        "category": "verb"
+       },
+       {
+        "text": "什么",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "想",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   }
  ],
  [
@@ -2233,7 +5923,78 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Hỏi thời tiết",
+     "forms": [
+      [
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "天气",
+        "category": "noun"
+       },
+       {
+        "text": "怎么样",
+        "category": "people"
+       }
+      ],
+      [
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "雨",
+        "category": "noun"
+       },
+       {
+        "text": "大",
+        "category": "adjective"
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      2
+     ]
+    },
+    {
+     "id": "text-1-2",
+     "title": "Nói cảm nhận hơi khó chịu",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "觉得",
+        "category": "verb"
+       },
+       {
+        "text": "有点儿",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Hỏi thăm người bị ốm",
@@ -2257,7 +6018,90 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Hỏi vì sao không làm",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "怎么",
+        "category": "people"
+       },
+       {
+        "text": "没",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Báo tình trạng mới",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "生病",
+        "category": "verb"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-2-3",
+     "title": "Đi đâu để làm gì",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Nói với bác sĩ và lời dặn",
@@ -2276,7 +6120,67 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Nói cảm nhận",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "觉得",
+        "category": "verb"
+       },
+       {
+        "text": "很",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Trình tự trước, sau",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "先",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động，",
+        "category": "verb"
+       },
+       {
+        "text": "再",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Câu phi chủ vị",
@@ -2300,7 +6204,62 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Câu thời tiết không chủ ngữ",
+     "forms": [
+      [
+       {
+        "text": "Hiện tượng thời tiết",
+        "category": "verb"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "grammar-1-2",
+     "title": "Cụm giao tiếp độc lập",
+     "forms": [
+      [
+       {
+        "text": "谢谢",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "grammar-1-3",
+     "title": "Lời mời không nêu chủ ngữ",
+     "forms": [
+      [
+       {
+        "text": "请",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Trợ từ ngữ khí 了 · Tình hình mới",
@@ -2324,7 +6283,66 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Tình hình mới với 了",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "还",
+        "category": "grammar"
+       },
+       {
+        "text": "没",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Cấu trúc 太……了",
@@ -2348,7 +6366,38 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Cảm thán mức độ cao",
+     "forms": [
+      [
+       {
+        "text": "(Chủ ngữ)",
+        "category": null
+       },
+       {
+        "text": "太",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   }
  ],
  [
@@ -2369,7 +6418,71 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Xin phép hỏi",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "可以",
+        "category": "verb"
+       },
+       {
+        "text": "问",
+        "category": "verb"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-1-2",
+     "title": "Gợi ý làm thử",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "可以",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "一下",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Gọi bữa sáng",
@@ -2393,7 +6506,94 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Hỏi muốn uống gì",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "喝",
+        "category": "verb"
+       },
+       {
+        "text": "什么",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Gọi thêm món",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "想",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động，",
+        "category": "verb"
+       },
+       {
+        "text": "还",
+        "category": "grammar"
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-2-3",
+     "title": "Yêu cầu đưa món",
+     "forms": [
+      [
+       {
+        "text": "请",
+        "category": "grammar"
+       },
+       {
+        "text": "给",
+        "category": "verb"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Gọi món và điều chỉnh số lượng",
@@ -2417,7 +6617,114 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Gọi món theo lượng",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "想要",
+        "category": "verb"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Điều chỉnh lượng",
+     "forms": [
+      [
+       {
+        "text": "太",
+        "category": "grammar"
+       },
+       {
+        "text": "多",
+        "category": "adjective"
+       },
+       {
+        "text": "了，",
+        "category": "grammar"
+       },
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "一半",
+        "category": "number"
+       },
+       {
+        "text": "吧",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-3-3",
+     "title": "Gọi đồ uống",
+     "forms": [
+      [
+       {
+        "text": "请",
+        "category": "grammar"
+       },
+       {
+        "text": "给",
+        "category": "verb"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Động từ năng nguyện 可以",
@@ -2441,7 +6748,70 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Khả năng hoặc cho phép",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "可以",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "可以",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ],
+      [
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "可以",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Động từ + 一下",
@@ -2465,7 +6835,70 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Làm một chút hoặc làm thử",
+     "forms": [
+      [
+       {
+        "text": "(Chủ ngữ)",
+        "category": null
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "一下",
+        "category": "grammar"
+       }
+      ],
+      [
+       {
+        "text": "请",
+        "category": "grammar"
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "一下",
+        "category": "grammar"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "可以",
+        "category": "verb"
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "一下",
+        "category": "grammar"
+       },
+       {
+        "text": "吗",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Câu hai tân ngữ · 给／问",
@@ -2489,7 +6922,38 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Hai tân ngữ",
+     "forms": [
+      [
+       {
+        "text": "(Chủ ngữ)",
+        "category": null
+       },
+       {
+        "text": "给／问",
+        "category": "verb"
+       },
+       {
+        "text": "Người nhận / được hỏi",
+        "category": "people"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   }
  ],
  [
@@ -2515,7 +6979,90 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Chia các nhóm người",
+     "forms": [
+      [
+       {
+        "text": "有的",
+        "category": "people"
+       },
+       {
+        "text": "Hành động，",
+        "category": "verb"
+       },
+       {
+        "text": "有的",
+        "category": "people"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-1-2",
+     "title": "Phủ định việc đã xảy ra",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "没",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-1-3",
+     "title": "Kể việc đã làm",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Nói về việc học tiếng Trung",
@@ -2539,7 +7086,90 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Hỏi những thứ nào",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "会",
+        "category": "verb"
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "哪些",
+        "category": "people"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Nói tất cả đều biết",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "都",
+        "category": "grammar"
+       },
+       {
+        "text": "会",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-2-3",
+     "title": "Yêu cầu đừng làm",
+     "forms": [
+      [
+       {
+        "text": "请",
+        "category": "grammar"
+       },
+       {
+        "text": "不要",
+        "category": "grammar"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Chuyện đi học của con cái",
@@ -2558,7 +7188,67 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Nói cấp học và thời điểm",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "上",
+        "category": "verb"
+       },
+       {
+        "text": "Cấp học",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Thêm dự định tương tự",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "也",
+        "category": "grammar"
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "上",
+        "category": "verb"
+       },
+       {
+        "text": "Cấp học",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    }
+   ]
   },
   {
    "title": "Trợ từ động thái 了 · Sau động từ",
@@ -2582,7 +7272,82 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Hành động đã xảy ra với 了",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "没",
+        "category": "grammar"
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "Tân ngữ",
+        "category": null
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       },
+       {
+        "text": "什么",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Từ ly hợp",
@@ -2606,7 +7371,64 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-2",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-2-1",
+     "title": "Từ ly hợp",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Phần động từ",
+        "category": "verb"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       },
+       {
+        "text": "Phần tân ngữ",
+        "category": "noun"
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Phần động từ",
+        "category": "verb"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       },
+       {
+        "text": "Số",
+        "category": "number"
+       },
+       {
+        "text": "Lượng từ",
+        "category": "measure"
+       },
+       {
+        "text": "Phần tân ngữ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Phó từ phạm vi 都",
@@ -2630,7 +7452,70 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-3",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-3-1",
+     "title": "Phạm vi 都 và phủ định",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "都",
+        "category": "grammar"
+       },
+       {
+        "text": "Vị ngữ",
+        "category": null
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "都",
+        "category": "grammar"
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "Vị ngữ",
+        "category": null
+       }
+      ],
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "不",
+        "category": "grammar"
+       },
+       {
+        "text": "都",
+        "category": "grammar"
+       },
+       {
+        "text": "Vị ngữ",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   }
  ],
  [
@@ -2656,7 +7541,102 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-1",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-1-1",
+     "title": "Hỏi món thích nhất",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "最",
+        "category": "grammar"
+       },
+       {
+        "text": "喜欢",
+        "category": "verb"
+       },
+       {
+        "text": "哪个",
+        "category": "people"
+       },
+       {
+        "text": "Danh từ",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-1-2",
+     "title": "Nói thêm sở thích",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "爱",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động，",
+        "category": "verb"
+       },
+       {
+        "text": "也",
+        "category": "grammar"
+       },
+       {
+        "text": "爱",
+        "category": "verb"
+       },
+       {
+        "text": "Hành động",
+        "category": "verb"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-1-3",
+     "title": "Mời làm thêm một ít",
+     "forms": [
+      [
+       {
+        "text": "Người nghe",
+        "category": "people"
+       },
+       {
+        "text": "多",
+        "category": "grammar"
+       },
+       {
+        "text": "Động từ",
+        "category": "verb"
+       },
+       {
+        "text": "一点儿",
+        "category": "number"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Kể chuyến du lịch và dự định",
@@ -2680,7 +7660,102 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-2",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-2-1",
+     "title": "Kể chuyến đi đã xảy ra",
+     "forms": [
+      [
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "和",
+        "category": "grammar"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "了",
+        "category": "grammar"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-2-2",
+     "title": "Nói dự định du lịch",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "Thời gian",
+        "category": "time"
+       },
+       {
+        "text": "想",
+        "category": "verb"
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-2-3",
+     "title": "Nhận xét địa điểm",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "很",
+        "category": "grammar"
+       },
+       {
+        "text": "Tính từ",
+        "category": "adjective"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Hỏi thời gian bay và đón ở sân bay",
@@ -2704,7 +7779,102 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "text-3",
-   "kind": "dialogue"
+   "kind": "dialogue",
+   "structures": [
+    {
+     "id": "text-3-1",
+     "title": "Hỏi thời lượng cần thiết",
+     "forms": [
+      [
+       {
+        "text": "Hành động",
+        "category": "verb"
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "几",
+        "category": "people"
+       },
+       {
+        "text": "小时",
+        "category": "measure"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0
+     ]
+    },
+    {
+     "id": "text-3-2",
+     "title": "Đi đón người",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "要",
+        "category": "verb"
+       },
+       {
+        "text": "去",
+        "category": "verb"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "接",
+        "category": "verb"
+       },
+       {
+        "text": "Người",
+        "category": "people"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      1
+     ]
+    },
+    {
+     "id": "text-3-3",
+     "title": "Hẹn gặp ở địa điểm",
+     "forms": [
+      [
+       {
+        "text": "Chủ ngữ",
+        "category": null
+       },
+       {
+        "text": "在",
+        "category": "grammar"
+       },
+       {
+        "text": "Địa điểm",
+        "category": "noun"
+       },
+       {
+        "text": "见",
+        "category": "verb"
+       },
+       {
+        "text": "吧",
+        "category": "grammar"
+       }
+      ]
+     ],
+     "exampleIndices": [
+      2
+     ]
+    }
+   ]
   },
   {
    "title": "Câu ghép song song · ……，还／也……",
@@ -2728,7 +7898,34 @@ const lessonPatternGroups = [
     ]
    ],
    "id": "grammar-1",
-   "kind": "grammar"
+   "kind": "grammar",
+   "structures": [
+    {
+     "id": "grammar-1-1",
+     "title": "Hai vế bổ sung song song",
+     "forms": [
+      [
+       {
+        "text": "Vế thứ nhất，",
+        "category": null
+       },
+       {
+        "text": "还／也",
+        "category": "grammar"
+       },
+       {
+        "text": "Vế bổ sung",
+        "category": null
+       }
+      ]
+     ],
+     "exampleIndices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
   }
  ]
 ];
