@@ -5,6 +5,7 @@ on:
     paths:
       - 'public/**'
       - 'app/**'
+      - 'db/**'
       - 'tests/**'
       - 'scripts/**'
       - 'package*.json'

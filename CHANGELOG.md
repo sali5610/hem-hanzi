@@ -567,3 +567,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Grammar substitution examples
 - Bổ sung 81 câu luyện, tổng 314; mỗi cấu trúc/cụm giao tiếp có ít nhất hai ví dụ. Giữ kho cũ, thêm sense links; làm rõ một số công thức và ghi chú theo pattern.
+
+## Storage V2 Phase 2 D1 foundation
+- Add local-only additive schema, indexed logical records, bounded chunks, staged atomic writes and authenticated read-only V2 API. Add Miniflare regression; no production migration or activation.
