@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Ổn định luồng nghe So âm chữ: chống bấm lặp, khóa đáp án khi replay, báo lỗi tại câu, retry và hủy audio khi rời màn.
+
 - Thêm luyện âm nhẹ (kể cả âm giữa và đối chứng) và biến thanh 一／不 bằng bản ghi nguyên từ, theo vị trí âm tiết.
 
 - Thêm luyện nghe biến thanh 3 trong So âm chữ, 5 từ biến thanh và 5 từ đối chứng có bản ghi, giữ pinyin gốc.

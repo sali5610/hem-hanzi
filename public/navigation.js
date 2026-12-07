@@ -1681,7 +1681,7 @@ function renderRoute(){
  }
  if(!routeDepartureSaved)rememberRouteScroll();
  routeDepartureSaved=false;routeCardOverlay=false;activePageRoute=null;
- if(currentView==='play')suspendPlay();closeDialogs();for(const id of ['learnpage','lessonpage','reviewpage','reviewdrawerpage','usagepage','playpage','book','playbar'])$('#'+id).hidden=true;document.body.classList.remove('collection-open','screen-play','screen-hub','practice-mode','review-theme');
+ if(currentView==='play')suspendPlay();if(activeSpeech?.button?.dataset?.usageListen!==undefined)stopSpeech();closeDialogs();for(const id of ['learnpage','lessonpage','reviewpage','reviewdrawerpage','usagepage','playpage','book','playbar'])$('#'+id).hidden=true;document.body.classList.remove('collection-open','screen-play','screen-hub','practice-mode','review-theme');
  const path=hash.split('?')[0];currentView=path.startsWith('#play/')?'play':path.startsWith('#lesson/')?'lesson':path==='#collection'?'collection':(path==='#review'||reviewDrawerKey(hash))?'review':/^#review\/usage(?:\/[^/]+)?$/.test(path)?'usage':'learn';
  document.body.classList.toggle('review-theme',['review','usage'].includes(currentView));document.body.classList.add(currentView==='play'?'screen-play':'screen-hub');$('#mainnav').hidden=currentView==='play';document.querySelectorAll('[data-nav]').forEach(a=>a.setAttribute('aria-current',(currentView===a.dataset.nav||(currentView==='lesson'&&a.dataset.nav==='learn')||(currentView==='usage'&&a.dataset.nav==='review'))?'page':'false'));
  if(currentView==='play'){

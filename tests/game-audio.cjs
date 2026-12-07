@@ -92,3 +92,26 @@ vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf(
 // All tile modes use the same last-selection silence, including word assembly.
 assert.match(source,/if\(!completesSelection\)gameTone\(/);
 assert.equal((source.match(/soundEffect\(true\);if\(mixerLevels\.speech>0\)speakCards\(/g)||[]).length,2,'both matching and character assembly use silent success followed by pronunciation');
+
+
+// Shared pronunciation callbacks: only natural completion unlocks a listening quiz.
+{
+ const {makeApp}=require('./game-harness.cjs');
+ const speech=makeApp();
+ speech.run("var audioEvents=[],mockMedia=[];var Audio=class{constructor(){mockMedia.push(this)}play(){return Promise.resolve()}pause(){this.paused=true}};var audioButton={dataset:{},textContent:'Nghe'};var finishAudio=()=>audioEvents.push('done');var interruptAudio=r=>audioEvents.push(r);");
+ speech.run("playCardRecordings(['ni3'],audioButton,finishAudio,interruptAudio);var staleMediaEnd=mockMedia.at(-1).onended;stopSpeech();staleMediaEnd()");
+ assert.deepEqual(Array.from(speech.run('audioEvents')),['interrupted']);
+ speech.run("playCardRecordings(['ni3'],audioButton,finishAudio,interruptAudio);mockMedia.at(-1).onended()");
+ assert.deepEqual(Array.from(speech.run('audioEvents')),['interrupted','done']);
+ speech.run("playCardRecordings(['ni3'],audioButton,finishAudio,interruptAudio);mockMedia.at(-1).onerror()");
+ assert.equal(speech.run('audioEvents.at(-1)'),'failed');
+ speech.run("playCardRecordings(['ni3'],audioButton,finishAudio,interruptAudio);setAudioLevel('speech',0)");
+ assert.equal(speech.run('audioEvents.at(-1)'),'interrupted');
+ speech.run("speak('你好',audioButton,finishAudio,interruptAudio)");
+ assert.equal(speech.run('audioEvents.at(-1)'),'muted');
+ speech.run("setAudioLevel('speech',1);playCardRecordings(['ni3'],audioButton,finishAudio,interruptAudio)");
+ speech.advance(20001);
+ assert.equal(speech.run('audioEvents.at(-1)'),'failed');
+ assert.equal(speech.run("audioEvents.filter(x=>x==='done').length"),1);
+ console.log('Shared pronunciation: successful completion, cancellation, stale media end, failure, mute and timeout.');
+}

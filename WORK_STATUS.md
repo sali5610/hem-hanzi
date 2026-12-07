@@ -300,3 +300,6 @@ Rebased onto 809998e82ce966431576ec2adeeb3401a03322a4, preserving concurrent pho
 
 ## Storage V2 Phase 3 migration foundation
 Base db4d6f31b9445de6b25ca231aa8a88998dbfffc5. CI #119 and #121 logs confirm Phase 2 local Worker/D1 >2 MB chunk restore PASS; #121 build/browser PASS, extended cancelled by concurrent changes. Add local-only migration/trigger, frozen descriptors, bounded resume/verify, source digest/revision/epoch and old-client fence. Regression pending. Full physical import, canonical alias consolidation, due projection, restart/rollback with post-cutover writes remain gates. No production caller, deploy or activation.
+
+## Listening lifecycle QA
+Base 6c1402dafed417897c80726da39e9ce39e9997a0. CI #124 all jobs PASS (prior 98-group implementation). Fix duplicate taps/replay gating, per-question audio error and interruption feedback, mute/retry, stale completion and navigation cancellation; shared recording/TTS optional interruption callback and quiz-only watchdog, preserve existing callers' completion contract. Add synthetic UI and real shared audio-function regression with mock media, no device/audio-quality claim. New CI pending. No changes to curriculum, SRS, storage, production or hosting.

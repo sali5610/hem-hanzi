@@ -22,3 +22,5 @@ Bắt mạch - So âm chữ: nhóm đồng âm theo cách đọc thực tế c�
 So âm chữ có thể dùng câu ví dụ đã liên kết nghĩa thẻ, che đúng một lần xuất hiện của chữ/từ đích, kèm nghĩa Việt và nghe toàn câu. Chỉ chọn câu chứa Hán tự đã học; tối đa 4 lựa chọn, mọi lựa chọn đều đã học, đáp án cùng âm có clue nghĩa. Không chấm câu nghe nếu chưa phát hết.
 Nhóm Biến thanh 3 trong chip So âm chữ dùng bản ghi cả từ, hỏi thanh của âm đầu khi nói liền, bốn lựa chọn thanh 1–4, chỉ từ đã thu thập và chấm sau khi nghe hết. Xen câu biến thanh và câu đối chứng; không thay pinyin gốc, không tạo thẻ SRS.
 Hai nhóm Âm nhẹ và Biến thanh 一／不 dùng chung bộ luyện So âm chữ, câu hỏi chỉ vị trí âm tiết, tối đa bốn lựa chọn gồm âm nhẹ và thanh, bản ghi nguyên từ, chỉ thẻ đã học, chấm sau khi nghe hết. Giữ lịch sử sai và SRS.
+
+Câu nghe So âm chữ: khóa nút Nghe khi đang tải/phát; replay khóa đáp án đến khi nghe lại xong. Lỗi tải, tắt âm hoặc gián đoạn báo ngay tại câu và cho nghe lại; không chấm sai hay tự mở đáp án. Thoát màn/dialog dừng audio của lượt đó; callback cũ không mở câu mới.

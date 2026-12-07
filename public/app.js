@@ -654,7 +654,7 @@ function googleChinaVoice(voices) {
 // Prime the voice list as some browsers populate it asynchronously.
 try { window.speechSynthesis?.getVoices(); } catch {}
 let activeSpeech = null;
-function stopSpeech() {
+function stopSpeech(reason='interrupted') {
  const synthesis = window.speechSynthesis;
  const request = activeSpeech;
  activeSpeech = null;
@@ -676,6 +676,7 @@ function stopSpeech() {
  try {
   if (synthesis && (request?.utterance || synthesis.speaking || synthesis.pending)) synthesis.cancel();
  } catch {}
+ if(reason)request?.onInterrupt?.(reason);
 }
 // Guide the browser for standalone forms whose default reading can differ
 // from the card. Keep whole words and sentences intact for contextual reading.
@@ -728,16 +729,17 @@ function prepareRecording(card) {
  const key = recordingKey(card);
  if (recordedMandarin.has(key)) recordingBuffer(key);
 }
-function playCardRecordings(keys, button, onEnd) {
+function playCardRecordings(keys, button, onEnd, onInterrupt) {
+ if(mixerLevels.speech===0&&onInterrupt){onInterrupt('muted');return;}
  stopSpeech();
  if (button) button.dataset.speechLabel ||= button.textContent;
- const request = {button,label:button?.dataset.speechLabel};
+ const request = {button,label:button?.dataset.speechLabel,onInterrupt};
  activeSpeech = request;
  unlockAudio();
 
  function failed() {
   if (activeSpeech !== request) return;
-  stopSpeech();
+  stopSpeech('failed');
   if (button) button.textContent = 'Thử nghe lại';
   $('#status').textContent = 'Chưa tải được âm. Chạm để thử lại.';
  }
@@ -760,7 +762,9 @@ function playCardRecordings(keys, button, onEnd) {
 
  function next(index) {
   if (activeSpeech !== request) return;
-  if (index === keys.length) {stopSpeech();onEnd?.();return}
+  clearTimeout(request.timer);
+  if (index === keys.length) {stopSpeech(null);onEnd?.();return}
+  if(onInterrupt)request.timer=setTimeout(failed,20000);
   const key = keys[index];
   const done = () => next(index + 1);
   const loading = recordingBuffer(key);
@@ -790,7 +794,7 @@ function playCardRecordings(keys, button, onEnd) {
   }).catch(failed);
  }
 
- next(0);
+ try {next(0)} catch {failed()}
 }
 function speakCards(cards, button = null) {
  if(mixerLevels.speech===0)return;
@@ -817,19 +821,19 @@ function speakCards(cards, button = null) {
  }
  play(0);
 }
-function speak(h, button = null, onEnd = null) {
- if(mixerLevels.speech===0){onEnd?.();return;}
+function speak(h, button = null, onEnd = null, onInterrupt = null) {
+ if(mixerLevels.speech===0){if(onInterrupt)onInterrupt('muted');else onEnd?.();return;}
  const synthesis = window.speechSynthesis;
  stopSpeech();
  if (button) button.dataset.speechLabel ||= button.textContent;
- const request = {button, label:button?.dataset.speechLabel, timer:null, utterance:null};
+ const request = {button, label:button?.dataset.speechLabel, timer:null, utterance:null,onInterrupt};
  activeSpeech = request;
  function finish(failed) {
   if (activeSpeech !== request) return;
   activeSpeech = null;
   clearTimeout(request.timer);
   if (button) button.textContent = failed ? 'Thử nghe lại' : request.label;
-  if (failed) $('#status').textContent = 'Chưa phát được âm. Chạm để thử lại.';
+  if (failed) {try {synthesis?.cancel()} catch {} $('#status').textContent = 'Chưa phát được âm. Chạm để thử lại.';onInterrupt?.('failed');}
   else onEnd?.();
  }
  if (!synthesis || typeof SpeechSynthesisUtterance === 'undefined') {finish(true);return}
@@ -860,12 +864,13 @@ function speak(h, button = null, onEnd = null) {
   utterance.onstart = () => {
    if (activeSpeech !== request) return;
    clearTimeout(request.timer);
+   if(onInterrupt)request.timer=setTimeout(failed,30000);
    if (button) button.textContent = 'Đang đọc…';
   };
   utterance.onend = () => finish(false);
   utterance.onerror = failed;
   request.timer = setTimeout(()=>{
-   if (!synthesis.speaking) failed();
+   if (!synthesis.speaking||onInterrupt) failed();
   },5000);
   // Submit during the original tap, including when interrupting another utterance.
   if (synthesis.paused) synthesis.resume();

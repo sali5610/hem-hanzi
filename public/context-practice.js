@@ -237,8 +237,13 @@ const renderUsagePage = (function () {
 
  function practice(surface, inDialog) {
   let active, queue, index, correct, answered, lesson;
-  let heard=false, listeningToken=0;
-  function endListening(){listeningToken++;if(typeof activeSpeech!=='undefined'&&activeSpeech?.button?.dataset?.usageListen!==undefined)stopSpeech();}
+  let heard=false, listeningToken=0,listening=false,listenButton=null;
+  function endListening(){
+   listeningToken++;listening=false;
+   const button=listenButton;listenButton=null;
+   if(button)button.disabled=false;
+   if(button&&typeof activeSpeech!=='undefined'&&activeSpeech?.button===button)stopSpeech();
+  }
   if(inDialog)surface.addEventListener('close',endListening);
   let menuFilter = 'all', menuScroll=0, comparisonScroll=0;
   const menuURL = () => path + (lesson ? '?lesson=' + lesson : '');
@@ -356,13 +361,29 @@ const renderUsagePage = (function () {
     index = correct = 0;
     showQuestion();
    } else if (button.hasAttribute('data-usage-listen') && active?.kind==='sound' && queue && !answered) {
+    if(listening)return;
     const question=queue[index],status=surface.querySelector('[data-usage-audio-status]');
+    const enableAnswers=enabled=>surface.querySelectorAll('[data-usage-answer]').forEach(b=>b.disabled=!enabled);
+    heard=false;enableAnswers(false);
     if(mixerLevels.speech===0){status.textContent='Bật âm lượng Phát âm trong Cài đặt rồi nghe lại.';return;}
     const token=++listeningToken;
-    const done=()=>{if(token!==listeningToken||answered||surface.hidden)return;heard=true;status.textContent='Chọn đáp án hoặc nghe lại.';surface.querySelectorAll('[data-usage-answer]').forEach(b=>b.disabled=false);};
-    if(question.key&&typeof Audio!=='undefined')playCardRecordings([question.key],button,done);
-    else if(question.speech)speak(question.speech,button,done);
-    else status.textContent='Thiết bị chưa phát được bản ghi. Hãy thử lại.';
+    listening=true;listenButton=button;button.disabled=true;
+    status.textContent='Đang tải hoặc phát âm…';
+    const current=()=>token===listeningToken&&!answered&&queue?.[index]===question;
+    const finish=()=>{listening=false;listenButton=null;button.disabled=false;};
+    const interrupted=reason=>{
+     if(!current())return;
+     finish();heard=false;enableAnswers(false);
+     status.textContent=mixerLevels.speech===0||reason==='muted'?'Bật âm lượng Phát âm trong Cài đặt rồi nghe lại.':reason==='failed'?'Chưa phát được âm. Chạm Nghe để thử lại.':'Âm bị gián đoạn. Nghe lại từ đầu.';
+    };
+    const done=()=>{
+     if(!current())return;
+     if(surface.hidden||(inDialog&&!surface.open)||document.hidden||mixerLevels.speech===0){interrupted('interrupted');return;}
+     finish();heard=true;status.textContent='Chọn đáp án hoặc nghe lại.';enableAnswers(true);
+    };
+    if(question.key&&typeof Audio!=='undefined')playCardRecordings([question.key],button,done,interrupted);
+    else if(question.speech&&!question.key)speak(question.speech,button,done,interrupted);
+    else interrupted('failed');
    } else if (button.dataset.usageAnswer && !answered && active?.kind==='sound') {
     if(!heard||!queue)return;
     const question=queue[index];
