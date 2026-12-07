@@ -488,3 +488,59 @@ assert(wrapApp.run("assemblyDistractors({h:'分',parts:['八','刀']}).includes(
 assert.equal(wrapApp.run("confusionRank('刀',['勹'],'assembly')"),100);
 assert.equal(wrapApp.run("confusionRank('勹',['刀'],'assembly')"),100);
 console.log('Bao/Dao: radical links, shape quiz and reciprocal assembly distractors.');
+
+// Phonetic catalog and renderer: same sound never becomes a bare listening question.
+assert.deepEqual(Array.from(app.run("soundReadings('Lǜ / lǚ')")),['lǜ','lǚ']);
+assert.equal(app.run("soundBase('lǜ')"),'lü');
+assert(app.run("soundNear('shì','sì')"));
+assert(!app.run("soundNear('shì','sǐ')"));
+assert(app.run("soundNear('shí','shì')"));
+const sg=app.run('buildSoundGroups(hskCards)');
+assert(sg.some(g=>g.soundMode==='same'&&['是','事'].every(h=>g.words.some(w=>w.h===h))));
+assert(sg.some(g=>g.soundMode==='tone'&&g.words.some(w=>w.p==='shí')&&g.words.some(w=>w.p==='shì')));
+assert.equal(new Set(sg.map(g=>g.id)).size,sg.length);
+assert(app.run("buildSoundGroups(hskCards).every(g=>g.words.every(w=>w.cards.every(c=>!c.radical&&!c.legacyAlias&&soundCardMatch(w,c))))"));
+assert.equal(app.run("soundQuestions(buildSoundGroups(hskCards).find(g=>g.soundMode==='same'&&g.words.some(w=>w.h==='是')&&g.words.some(w=>w.h==='事')),[]).length"),0);
+
+app.run('renderUsagePage("#review/usage")');selectFilter('sound');
+assert(menu().includes('So âm chữ')&&menu().includes('/sound-')&&!menu().includes('/polite'));
+const same=sg.find(g=>g.soundMode==='same'&&g.words.some(w=>w.h==='是')&&g.words.some(w=>w.h==='事'));
+const tone=sg.find(g=>g.soundMode==='tone'&&g.words.some(w=>w.p==='shí')&&g.words.some(w=>w.p==='shì'));
+for(const group of [same,tone]){
+ const known=group.words.flatMap(w=>w.cards);
+ const qs=app.run('soundQuestions('+JSON.stringify(group)+','+JSON.stringify(known)+')');
+ assert(qs.length>=2,group.id);
+ assert(qs.every(q=>q.options.some(o=>o.value===q.answer)&&new Set(q.options.map(o=>o.value)).size===q.options.length));
+ if(group.soundMode==='same')assert(qs.every(q=>q.clue));
+ else assert(qs.every(q=>q.key&&q.options.every(o=>!/\p{Script=Han}/u.test(o.label))));
+ for(const w of group.words)assert(app.run('renderLesson('+JSON.stringify(w.cards[0])+')').includes('data-open-usage="'+group.id+'"'));
+ app.run('renderUsagePage('+JSON.stringify('#review/usage/'+group.id)+')');
+ assert(menu().includes('Luyện so âm'));
+}
+console.log('Phonetic practice: '+sg.length+' catalog groups, exact/near/tone normalization, learned-only questions, no bare homophone ambiguity, filter and card links.');
+
+app.run('var soundFixtureGroup=buildSoundGroups(hskCards).find(g=>g.soundMode==="tone"&&g.words.some(w=>w.p==="shí")&&g.words.some(w=>w.p==="shì"));var originalAcquired=acquired;');
+app.run('for(const w of soundFixtureGroup.words)for(const c of w.cards)book[cardId(c)]={...c,seen:1};');
+app.run('var Audio=function(){};var savedRecordingPlayer=playCardRecordings;var soundPlaybackDone;playCardRecordings=(keys,button,done)=>{soundPlaybackDone=done;};var soundStatusNode={textContent:""};document.querySelector("#usagepage").querySelector=s=>s===".usage-feedback"?feedbackNode:s==="[data-usage-audio-status]"?soundStatusNode:{focus(){}};');
+app.run('renderUsagePage("#review/usage/"+soundFixtureGroup.id)');
+clickUsage({},'data-usage-start');
+assert(menu().includes('Nghe và chọn âm đúng'));
+assert(menu().includes('data-usage-listen'));
+assert(!menu().includes('Khác thanh ·'));
+const firstOption=menu().match(/data-usage-answer="([^"]+)"/)[1];
+app.run('feedbackNode.innerHTML=""');
+clickUsage({usageAnswer:firstOption});
+assert.equal(app.run('feedbackNode.innerHTML'),'');
+clickUsage({},'data-usage-listen');
+assert.equal(app.run('feedbackNode.innerHTML'),'');
+app.run('soundPlaybackDone()');
+clickUsage({usageAnswer:firstOption});
+assert(/Đúng rồi!|Nghe và đối chiếu lại/.test(app.run('feedbackNode.innerHTML')));
+assert(app.run('Object.keys(navigationData.usageMisses[soundFixtureGroup.id]).length')===1);
+clickUsage({},'data-usage-next');
+app.run('feedbackNode.innerHTML="";soundPlaybackDone()');
+const secondOption=menu().match(/data-usage-answer="([^"]+)"/)[1];
+clickUsage({usageAnswer:secondOption});
+assert.equal(app.run('feedbackNode.innerHTML'),'');
+app.run('playCardRecordings=savedRecordingPlayer;');
+console.log('Sound quiz event flow: playback completion gate, grading, stale completion rejection.');

@@ -60,3 +60,5 @@ Thẻ vừa ghép là bản tóm tắt chung cho mọi game (tranh, chữ, pinyi
 
 ## SRS trạng thái trí nhớ (chỉ khi kích hoạt FSRS)
 Chi tiết thẻ đã thu thập có mục Trạng thái trí nhớ với hàng tên kỹ năng, xác suất nhớ ước tính, thanh tiến độ, độ bền và thời điểm ôn. Kỹ năng chưa đo hiện Chưa đủ dữ liệu và lịch hẹn cũ, không vẽ tỷ lệ giả. Dùng nền giấy và màu xanh hiện có; không thêm cấp/màu thẻ, không đổi dashboard. Không hiện panel trong popup sau ghép hoặc thẻ chưa thu thập; xem chi tiết không chấm SRS.
+
+Bắt mạch dùng từ thêm chip So âm chữ và mục Đồng âm / Khác thanh & gần âm theo cùng page, dialog, bộ lọc, nút, bố cục đáp án/feedback hiện có. Câu nghe không hiện pinyin đích trước khi chọn; bảng so sánh thu gọn, không thêm game chính.

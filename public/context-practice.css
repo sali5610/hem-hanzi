@@ -154,3 +154,7 @@
   background: #62402b;
   color: #fff8e9;
 }
+
+/* Listening uses the same paper controls and keeps answer options readable. */
+:is(#usage-dialog,#usagepage) .sound-options { margin-top:16px; }
+:is(#usage-dialog,#usagepage) .sound-options b { overflow-wrap:anywhere; }

@@ -987,18 +987,39 @@ function confusionRank(candidate,targets,kind){
  }
  return score;
 }
+// Shared phonetic keys: preserve ü and tone marks, normalize spelling/spacing.
+function soundReadings(p){
+ return [...new Set(String(p||'').toLowerCase().normalize('NFC').split(/\s*\/\s*/).map(s=>s.replace(/[\s'’·-]/g,'')).filter(s=>s && /^[a-züê]+$/u.test(s.normalize('NFD').replace(/[\u0304\u0301\u030c\u0300]/g,'').normalize('NFC'))))];
+}
+function soundBase(p){return p.normalize('NFD').replace(/[\u0304\u0301\u030c\u0300]/g,'').normalize('NFC')}
+function soundTone(p){
+ const marks=['\u0304','\u0301','\u030c','\u0300'];
+ return marks.findIndex(m=>p.normalize('NFD').includes(m))+1;
+}
+function soundNear(a,b){
+ const x=soundBase(a),y=soundBase(b);
+ if(x===y)return true;
+ // Restrict near pairs to one common Mandarin initial/final contrast, same tone.
+ if(soundTone(a)!==soundTone(b)||!soundTone(a))return false;
+ return [['zh','z'],['ch','c'],['sh','s'],['n','l'],['f','h']].some(([m,n])=>
+  (x.startsWith(m)&&n+x.slice(m.length)===y)||(y.startsWith(m)&&n+y.slice(m.length)===x))
+  ||[['ang','an'],['eng','en'],['ing','in']].some(([m,n])=>
+  (x.endsWith(m)&&x.slice(0,-m.length)+n===y)||(y.endsWith(m)&&y.slice(0,-m.length)+n===x));
+}
 function wordDistractors(card,parts=wordTiles(card)){
  const known=acquired().filter(d=>!d.radical && d.h && !d.legacyAlias);
  const knownByForm=new Map(known.map(d=>[d.h,d]));
  const lengths=new Set(parts.map(h=>h.length));
  const candidates=shuffle([...knownByForm.keys()].filter(h=>!parts.includes(h)&&h!==card.h&&lengths.has(h.length)));
- const readings=h=>hskCards.filter(d=>d.h===h).map(d=>d.p).filter(Boolean).flatMap(p=>p.split(/\s*\/\s*/)).map(p=>p.toLowerCase().trim());
+ const readings=h=>hskCards.filter(d=>d.h===h&&!d.legacyAlias).flatMap(d=>soundReadings(d.p));
  const targets=parts.flatMap(readings);
  const wordCatalog=new Set(hskCards.filter(d=>d.kind==='word'&&!d.support).map(d=>d.h));
  const offsets=parts.map((_,i)=>parts.slice(0,i).join('').length);
  const scores=new Map(candidates.map(h=>{
   let score=confusionRank(h,parts,'word');
-  if(readings(h).some(p=>targets.includes(p)))score=Math.max(score,85);
+  const candidateReadings=readings(h);
+  if(candidateReadings.some(p=>targets.includes(p)))score=Math.max(score,85);
+  else if(h.length===1&&candidateReadings.some(p=>targets.some(t=>soundNear(p,t))))score=Math.max(score,75);
   // A real word formed by replacing one tile is an especially plausible alternative.
   if(parts.some((p,i)=>p.length===h.length&&wordCatalog.has(card.h.slice(0,offsets[i])+h+card.h.slice(offsets[i]+p.length))))score=Math.max(score,110);
   return [h,score];

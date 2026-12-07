@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Thêm So âm chữ: nhóm tự sinh từ pinyin của toàn bộ chương trình, đồng âm theo ngữ cảnh, luyện nghe thanh và âm gần bằng bản ghi hiện có, liên kết thẻ và bài học. Game 3 thêm nhiễu gần âm đã học. Không đổi SRS hay dữ liệu học.
+
 - Bỏ biểu đồ 7 ngày ở Bộ sưu tập; dashboard và KPI dùng nền giấy trơn đồng nhất với các card cùng trang. Giữ số liệu hôm nay, thành quả và lịch ôn.
 
 - Rút gọn Thẻ vừa ghép của từ ghép như thẻ khác; giữ giải thích và mẹo nhớ ở thẻ full. Khôi phục thẻ sau ghép đúng khi reload, xử lý chạm popup trong animation và giữ grading của lượt ôn.
