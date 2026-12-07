@@ -43,6 +43,9 @@ let resetting=false;
 let activeEpoch=store.getItem(scoped('reset-epoch')) || '';
 function generationChanged(){return activeEpoch !== (store.getItem(scoped('reset-epoch')) || '')}
 const gameStorage={
+  // Called only from the real gameplay action wrappers when V2 is active.
+  get atomicActions(){return !!v2Gameplay},
+  runAction(action,checkpoint){return v2Gameplay?v2Gameplay.runAction(action,checkpoint):action()},
   getItem(key){return v2Gameplay?v2Gameplay.getItem(key):store.getItem(scoped(key))},
   setItem(key,value){
     if(v2Gameplay){v2Gameplay.setItem(key,value);return}
@@ -203,7 +206,7 @@ async function sync(start=false){
   if(STORAGE_V2_GAMEPLAY_ENABLED){
     const {openLocalGameplayV2,progressStorageError}=await import('./storage-gameplay-v2.mjs');
     v2Gameplay=await openLocalGameplayV2({storage:store,device,onState:state=>{
-      if(state.error){status(progressStorageError(state.error));document.querySelector('#sync-now').hidden=false;}
+      if(state.error){status(state.error.code==='gameplay-action-failed'?'Lượt chơi bị gián đoạn · Mở lại từ bản đã lưu':progressStorageError(state.error));document.querySelector('#sync-now').hidden=false;}
       else if(state.pending)status('Đang lưu trên thiết bị…');
       else status('Đã lưu trên thiết bị này');
     },onVersionChange:()=>{status('Tiến độ đang được mở ở phiên khác · Mở lại trước khi tiếp tục');}});
@@ -275,7 +278,7 @@ async function sync(start=false){
     if(event.key===scoped('reset-epoch') && generationChanged())location.reload()
   });
   document.querySelector('#sync-now').onclick=()=>{
-    if(v2Gameplay){v2Gameplay.retry().then(()=>sync()).catch(syncError);return}
+    if(v2Gameplay){if(v2Gameplay.state().error?.code==='gameplay-action-failed'){location.reload();return}v2Gameplay.retry().then(()=>sync()).catch(syncError);return}
     status('Đang đồng bộ…');sync().catch(syncError)
   };
   addEventListener('hashchange',()=>{if(canRefresh())schedule()});

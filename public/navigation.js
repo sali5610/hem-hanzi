@@ -1456,7 +1456,7 @@ function dueGroupLabel(session){
  return session.context.adaptiveSrs?`Lượt ôn · ${session.context.reviewIds.length} thẻ · ${session.context.skillTargets.reduce((sum,t)=>sum+t.skills.length,0)} kỹ năng`:`Lượt ôn · ${session.context.reviewIds.length} từ`;
 }
 function captureBoard(){return {format:mode===1?'image':mode===0?'text':playSession.format,tiles,selected,matched,tries,wordIndex,hints,roundHits,roundHinted:[...roundHinted],lastMatch,roundToken,activeWords,assemblyWords,assemblyIndex,assemblyPieces,assemblySlots,chosenPiece,pendingMatchPreview,complete:total()>0&&matched===total()&&!pendingMatchPreview&&!queuedTransition&&!(mode===4&&assemblyRevealed),pending:mode===4&&assemblyRevealed?'assembly-reveal':queuedTransition?.kind||null,status:$('#status').textContent};}
-function savePlayState(){if(hydrating||!playSession||!activeActivity()||currentView!=='play')return;playSession.boards[boardKey()]=JSON.parse(JSON.stringify(captureBoard()));playSession.updated=Date.now();navigationData.sessions[playSession.id]=playSession;navigationData.lastSession=playSession.id;navPersist();}
+function savePlayState(strict=false){if(hydrating||!playSession||!activeActivity()||currentView!=='play')return;playSession.boards[boardKey()]=JSON.parse(JSON.stringify(captureBoard()));playSession.updated=Date.now();navigationData.sessions[playSession.id]=playSession;navigationData.lastSession=playSession.id;if(strict)gameStorage.setItem(NAV_KEY,JSON.stringify(navigationData));else navPersist();}
 function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(tile.d)}));selected=s.selected;matched=s.matched;tries=s.tries;wordIndex=s.wordIndex;hints=s.hints;roundHits=s.roundHits;roundHinted=new Set(s.roundHinted);lastMatch=s.lastMatch;pendingMatchPreview=s.pendingMatchPreview||(s.pending==='match'?lastMatch:null);roundToken=s.roundToken;activeWords=s.activeWords.map(currentCardContext);assemblyWords=s.assemblyWords.map(currentCardContext);assemblyIndex=s.assemblyIndex;assemblyPieces=s.assemblyPieces;assemblySlots=s.assemblySlots;chosenPiece=s.chosenPiece;assemblyRevealed=mode===4&&s.pending==='assembly-reveal';locked=assemblyRevealed;queuedTransition=null;
  // A checkpoint from an older version can contain a full selection before it was judged.
  if(!s.pending && mode!==4 && selected.length >= (mode===3 ? activeWords[wordIndex]?.h.length : 2))selected=[];
@@ -1764,8 +1764,8 @@ showMatchedDetail=function(d,pair=null,explicit=false){
     resetGradeButtons();
     $('#continue').onclick();
    }
-   $('#grade-yes').onclick=()=>grade(true);
-   $('#grade-no').onclick=()=>grade(false);
+   $('#grade-yes').onclick=()=>gameplayAction(()=>grade(true));
+   $('#grade-no').onclick=()=>gameplayAction(()=>grade(false));
   }else resetGradeButtons();
   savePlayState();
  }
@@ -1830,5 +1830,23 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
 };
 $('#restart').onclick=restartBoard;$('#enterpractice').onclick=()=>go('#review');$('#exitpractice').onclick=()=>go('#review');$('#notebook').onclick=()=>go('#collection');$('#garden').onclick=()=>go('#collection');$('#closebook').onclick=()=>go('#learn');$('#review').onclick=()=>go('#review');
 window.addEventListener('hashchange',renderRoute);window.addEventListener('pagehide',()=>{settleTransition();savePlayState()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){settleTransition();savePlayState()}});
+// Explicit action boundary for the V2 repository. Legacy path is unchanged.
+// Nested callbacks (e.g. settleTransition -> finish) share the outer action.
+function gameplayAction(action){
+ if(!gameStorage.atomicActions)return action();
+ return gameStorage.runAction(action,()=>savePlayState(true));
+}
+if(gameStorage.atomicActions){
+ const wrap=fn=>function(...args){return gameplayAction(()=>fn.apply(this,args))};
+ pick=wrap(pick);
+ checkAssembly=wrap(checkAssembly);
+ continueAssembly=wrap(continueAssembly);
+ settleTransition=wrap(settleTransition);
+ placeAssembly=wrap(placeAssembly);
+ finish=wrap(finish);
+ restartBoard=wrap(restartBoard);
+ $('#hint').onclick=wrap($('#hint').onclick);
+ $('#continue').onclick=wrap($('#continue').onclick);
+}
 // Throttle background checkpointing is unnecessary: writes only follow interactions.
 navPersist();updateGarden();renderRoute();

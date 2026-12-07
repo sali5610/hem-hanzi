@@ -64,6 +64,41 @@ def check(engine):
     }""",before)
     assert after['generation']==before['generation'] and after['board'] and after['legacy'] is None and after['session']==before['id'],after
     assert not errors,errors
+    # Freeze visual animation in the test, not grading or persistence. Check
+    # the persisted pending-match state before the animation callback runs.
+    action=page.evaluate("""async()=>{
+      const oldTimeout=window.setTimeout;
+      let held=null;
+      window.setTimeout=(fn,ms,...args)=>{if(ms===matchMotionMs){held=fn;return 987654;}return oldTimeout(fn,ms,...args)};
+      try{
+       const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+       if(i<0||j<0)throw Error('no match pair');
+       pick(i);pick(j);
+       await v2Gameplay.settled();
+       const m=await import('/storage-local-v2.mjs'),r=await m.openProgressV2(),a=await r.currentAccount('guest');
+       const v=await r.hydrate('guest',a.generation,a.epoch),nav=v.save['hanzi-match-navigation-v1'],s=nav.sessions[nav.lastSession],b=s.boards[s.index+':'+s.page];
+       const item=v.save['hanzi-garden-v1'][cardId(lastMatch.d)];
+       if(!held||b.pending!=='match'||b.matched!==1||!item?.seen)throw Error('reward/checkpoint not committed together');
+       const out=(await r.readOutbox('guest',a.generation,a.epoch,{limit:50})).entries;
+       if(!out.some(e=>e.puts.some(x=>x.path[0]==='hanzi-garden-v1')&&e.puts.some(x=>x.path[0]==='hanzi-match-navigation-v1')))throw Error('missing atomic reward/board mutation');
+       r.close();return {seen:item.seen,id:cardId(lastMatch.d),roundToken:b.roundToken,matched:b.matched};
+      }finally{window.setTimeout=oldTimeout;}
+    }""")
+    page.reload()
+    page.wait_for_function("appReady && !v2Gameplay.state().pending")
+    page.evaluate("""async a=>{
+      await v2Gameplay.settled();
+      if(matched!==a.matched||roundToken!==a.roundToken||tiles.filter(t=>t.done).length!==2||book[a.id].seen!==a.seen)throw Error('match replayed or lost');
+      if($('#detail').open)$('#continue').onclick();
+      await v2Gameplay.settled();
+      const previous=hints;
+      // No timer callback is needed for hint persistence.
+      $('#hint').onclick();
+      await v2Gameplay.settled();
+      const nav=JSON.parse(gameStorage.getItem('hanzi-match-navigation-v1')),s=nav.sessions[nav.lastSession],b=s.boards[s.index+':'+s.page];
+      if(b.hints!==previous-1||!b.roundHinted.length)throw Error('hint checkpoint delayed');
+    }""",action)
+    assert not errors,errors
     # Repository-level fault injection checks same adapter without modifying app.
     page.evaluate("""async()=>{
       const {createGameplayStorage}=await import('/storage-gameplay-v2.mjs');
@@ -77,6 +112,9 @@ def check(engine):
       adapter.setItem('hanzi-match-navigation-v1','{"board":2}');
       fail=false;const v=await adapter.retry();
       if(calls!==2||v.save['hanzi-garden-v1'].a!==1||v.save['hanzi-match-navigation-v1'].board!==2||adapter.state().pending||adapter.state().error)throw Error('retry not atomic');
+      try{adapter.runAction(()=>{adapter.setItem('hanzi-garden-v1','{"a":99}');throw Error('interrupted action')},()=>{});throw Error('expected failure')}catch(e){if(e.message!=='interrupted action')throw e}
+      if(JSON.parse(adapter.getItem('hanzi-garden-v1')).a!==1||adapter.state().error?.code!=='gameplay-action-failed'||calls!==2)throw Error('partial action escaped');
+      try{await adapter.retry();throw Error('expected fail closed')}catch(e){if(e.code!=='gameplay-action-failed')throw e}
     }""")
     ctx.close();browser.close()
     print(engine.name+' V2 actual gameplay PASS: boot hydration, actual lesson checkpoint, reopen, no legacy writes, grouped commit and failed write retry',flush=True)

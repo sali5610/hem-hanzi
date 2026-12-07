@@ -6,16 +6,17 @@ const KEYS=new Set(['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hs
 const clone=x=>JSON.parse(JSON.stringify(x));
 function fault(code){const e=new Error(code);e.code=code;return e;}
 export function createGameplayStorage(repo,initial,{onState=()=>{},transport=null}={}){
- let view=initial,draft=clone(initial.save),dirty=false,scheduled=false,inflight=null,failure=null,closed=false,network=null;
+ let view=initial,draft=clone(initial.save),dirty=false,scheduled=false,inflight=null,failure=null,closed=false,network=null,actionDepth=0;
  const emit=()=>onState({pending:dirty||scheduled||!!inflight,error:failure,revision:view.localRevision});
  const queue=()=>{
-  if(scheduled||inflight||failure||closed)return;
+  if(scheduled||inflight||failure||closed||actionDepth)return;
   scheduled=true;
   queueMicrotask(()=>{scheduled=false;flush().catch(()=>{});});
  };
  async function flush(){
   if(closed)throw fault('gameplay-storage-closed');
   if(failure)throw failure;
+  if(actionDepth)throw fault('gameplay-action-active');
   if(inflight)return inflight;
   if(!dirty){emit();return view;}
   const next=clone(draft);dirty=false;
@@ -48,6 +49,24 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
    if(Object.prototype.hasOwnProperty.call(draft,key)&&JSON.stringify(draft[key])===JSON.stringify(value))return;
    draft[key]=value;dirty=true;queue();emit();
   },
+  // Synchronous action boundary: group reward, grade and checkpoint. An
+  // exception may have mutated game globals, so fail closed and require reload.
+  runAction(action,checkpoint){
+   if(closed)throw fault('gameplay-storage-closed');
+   if(failure)throw failure;
+   if(actionDepth)return action();
+   const prior=clone(draft),wasDirty=dirty;
+   actionDepth++;
+   try{
+    const result=action();
+    if(result&&typeof result.then==='function')throw fault('async-gameplay-action');
+    checkpoint();
+    return result;
+   }catch(e){
+    draft=prior;dirty=wasDirty;failure=fault('gameplay-action-failed');
+    failure.cause=e;emit();throw e;
+   }finally{actionDepth--;if(dirty&&!failure)queue();emit();}
+  },
   settled,
   // Upload only durable changes while the game is running. No hot install.
   async syncCloud({safeToRefresh=()=>false}={}){
@@ -72,7 +91,7 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
    network=job;
    try{return await job;}finally{network=null;}
   },
-  async retry(){if(closed)throw fault('gameplay-storage-closed');if(failure?.code==='stale-view'||failure?.code==='generation-changed'||failure?.code==='repository-closed')throw failure;failure=null;emit();return settled();},
+  async retry(){if(closed)throw fault('gameplay-storage-closed');if(failure?.code==='stale-view'||failure?.code==='generation-changed'||failure?.code==='repository-closed'||failure?.code==='gameplay-action-failed')throw failure;failure=null;emit();return settled();},
   state(){return {pending:dirty||scheduled||!!inflight,error:failure,revision:view.localRevision};},
   async replaceVerifiedView(next){
    await settled();
