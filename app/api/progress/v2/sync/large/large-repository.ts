@@ -1,5 +1,5 @@
 // Bounded upload and staged set-based publication. No partial active writes.
-import { activeAccount, packRecord } from "../repository";
+import { activeAccount, packRecord } from "../../repository";
 const LARGE_BYTES=16777216,LARGE_OPS=512,UPLOAD_PART=262144;
 const lenc=new TextEncoder();
 const lhash=async(b:Uint8Array)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength) as ArrayBuffer))].map(x=>x.toString(16).padStart(2,'0')).join('');

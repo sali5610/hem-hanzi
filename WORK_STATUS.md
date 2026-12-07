@@ -329,3 +329,5 @@ Base eeaa666155ea698f411a129069293c044366f509. CI #132 all 3 jobs PASS, D1 reset
 
 ## Storage V2 Phase 5e large atomic mutation foundation
 Base e63b868f294c8659d4fd61fe18e655627083d218. CI #133 all 3 jobs PASS incl reconciliation. Add local-only staging schema, authenticated bounded upload, 256 KiB raw parts, immutable request digest, resumable preparation and seven-statement set-based atomic publish with shared receipt, active owner/epoch/revision fence, stale cleanup and reset cleanup. Client selects large protocol above small bounds; retains exact wire and resumes missing parts, expands provisional cap to 512 ops/16 MiB. D1 >2 MB/44-record synthetic and browser mock interruption regressions added; CI pending. One in-flight large upload per account; explicit abandon internal protocol, recovery UI/expiry and structural graph validation not completed. Repeated full upload decoding during prepare and D1 query/row/CPU limits require scale QA; no production guarantee. No live schema, runtime cutover or FSRS.
+
+Phase 5e static review: correct nested large-repository import path before integrated build. CI pending.
