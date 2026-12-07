@@ -991,6 +991,14 @@ function confusionRank(candidate,targets,kind){
 function soundReadings(p){
  return [...new Set(String(p||'').toLowerCase().normalize('NFC').split(/\s*\/\s*/).map(s=>s.replace(/[\s'’·-]/g,'')).filter(s=>s && /^[a-züê]+$/u.test(s.normalize('NFD').replace(/[\u0304\u0301\u030c\u0300]/g,'').normalize('NFC'))))];
 }
+// Citation readings remain on structural cards; use reviewed host pinyin for sound practice.
+// null represents erhua, not an independently pronounced syllable.
+const soundHostReadings={"不客气":{"不":"bú","气":"qi"},"名字":{"字":"zi"},"没关系":{"系":"xi"},"认识":{"识":"shi"},"女朋友":{"友":"you"},"男朋友":{"友":"you"},"朋友":{"友":"you"},"多少":{"少":"shao"},"儿子":{"子":"zi"},"孩子":{"子":"zi"},"休息":{"息":"xi"},"饺子":{"子":"zi"},"一些":{"一":"yì"},"东西":{"西":"xi"},"包子":{"子":"zi"},"喜欢":{"欢":"huan"},"早上":{"上":"shang"},"晚上":{"上":"shang"},"桌子":{"子":"zi"},"漂亮":{"亮":"liang"},"前边":{"边":"bian"},"外边":{"边":"bian"},"那个":{"个":"ge"},"椅子":{"子":"zi"},"杯子":{"子":"zi"},"便宜":{"宜":"yi"},"衣服":{"服":"fu"},"时候":{"候":"hou"},"觉得":{"得":"de"},"一点儿":{"一":"yì","儿":null},"一下":{"一":"yí"},"这个":{"个":"ge"},"先生":{"生":"sheng"},"不要":{"不":"bú"},"哪个":{"个":"ge"},"面条儿":{"儿":null},"哪儿":{"儿":null},"这儿":{"儿":null},"有点儿":{"儿":null},"好玩儿":{"儿":null}};
+function soundCardReadings(card){
+ const host=card.wordComponent&&soundHostReadings[card.exampleWord];
+ if(host&&Object.prototype.hasOwnProperty.call(host,card.h))return host[card.h]===null?[]:[host[card.h]];
+ return soundReadings(card.p);
+}
 function soundBase(p){return p.normalize('NFD').replace(/[\u0304\u0301\u030c\u0300]/g,'').normalize('NFC')}
 function soundTone(p){
  const marks=['\u0304','\u0301','\u030c','\u0300'];
@@ -1011,7 +1019,7 @@ function wordDistractors(card,parts=wordTiles(card)){
  const knownByForm=new Map(known.map(d=>[d.h,d]));
  const lengths=new Set(parts.map(h=>h.length));
  const candidates=shuffle([...knownByForm.keys()].filter(h=>!parts.includes(h)&&h!==card.h&&lengths.has(h.length)));
- const readings=h=>hskCards.filter(d=>d.h===h&&!d.legacyAlias).flatMap(d=>soundReadings(d.p));
+ const readings=h=>hskCards.filter(d=>d.h===h&&!d.legacyAlias).flatMap(d=>soundCardReadings(d));
  const targets=parts.flatMap(readings);
  const wordCatalog=new Set(hskCards.filter(d=>d.kind==='word'&&!d.support).map(d=>d.h));
  const offsets=parts.map((_,i)=>parts.slice(0,i).join('').length);

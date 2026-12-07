@@ -587,3 +587,23 @@ const senseAudit=app.run('buildSoundGroups(hskCards).filter(g=>g.soundMode==="sa
 assert(senseAudit);
 assert(app.run('buildSoundGroups(hskCards).every(g=>{const qs=soundQuestions(g,allSoundKnown);return new Set(qs.map(q=>q.id)).size===qs.length;})'));
 console.log('Sound sense audit: learned identity, gloss overlap exclusion, learned alternatives and stable unique question IDs.');
+
+// Contextual pronunciation differs from the citation pinyin on a component card.
+const soundContextCard=(h,host)=>app.run('hskCards.find(c=>c.wordComponent&&c.h==='+JSON.stringify(h)+'&&c.exampleWord==='+JSON.stringify(host)+')');
+for(const [h,host,p] of [['西','东西','xi'],['西','西安','xī'],['友','朋友','you'],['友','小朋友','yǒu'],['候','时候','hou'],['识','认识','shi'],['一','一下','yí'],['一','一些','yì'],['不','不要','bú'],['得','觉得','de']]){
+ const card=soundContextCard(h,host);assert(card,h+host);
+ assert.deepEqual(Array.from(app.run('soundCardReadings('+JSON.stringify(card)+')')),[p],h+host);
+}
+for(const host of ['哪儿','这儿','面条儿','好玩儿','有点儿','一点儿']){
+ const card=soundContextCard('儿',host);assert(card,host);
+ assert.equal(app.run('soundCardReadings('+JSON.stringify(card)+').length'),0,host);
+}
+assert(app.run("!soundSenseConflict({h:'他们',m:'họ (nhóm có nam)'},{h:'她们',m:'họ (toàn nữ)'})"));
+assert(app.run("soundSenseConflict({h:'做',m:'làm; chế tạo'},{h:'作',m:'làm'})"));
+const corrected=app.run('buildSoundGroups(hskCards).filter(g=>g.soundMode==="same").flatMap(g=>soundQuestions(g,allSoundKnown))');
+assert(corrected.some(q=>q.answer==='在'&&q.clue.includes('đang')));
+assert(corrected.some(q=>q.answer==='再'&&q.clue.includes('thêm lần')));
+assert(corrected.filter(q=>q.answer==='他们'||q.answer==='她们').some(q=>q.options.some(o=>o.value==='他们')&&q.options.some(o=>o.value==='她们')));
+assert(corrected.some(q=>q.answer==='哥'&&q.masked==='＿＿'));
+assert(!corrected.some(q=>q.answer==='西'&&q.id.includes('东西')&&q.why.includes('xī')));
+console.log('Contextual sound audit: neutral tones, sandhi, erhua, distinct senses, pronoun contrast, repeated characters.');

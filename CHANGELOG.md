@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Rà So âm chữ: sửa nhóm âm nhẹ/biến thanh theo từ chủ, không tách âm 儿 hóa, thêm nghĩa riêng đã học, giữ đối chiếu đại từ đồng âm và giải thích từ ghép.
+
 - Siết So âm chữ theo từng nghĩa đã học; loại nhiễu trùng nghĩa và từ ghép thay thế hợp lệ trong danh mục, giữ ID câu và lịch sử sai.
 
 - Thêm So âm chữ: nhóm tự sinh từ pinyin của toàn bộ chương trình, đồng âm theo ngữ cảnh, luyện nghe thanh và âm gần bằng bản ghi hiện có, liên kết thẻ và bài học; nghe câu ví dụ đã rà nghĩa và chọn chữ bị che. Game 3 thêm nhiễu gần âm đã học. Không đổi SRS hay dữ liệu học.

@@ -5,7 +5,7 @@ function buildSoundGroups(cards){
  const entries=new Map();
  for(const c of cards){
   if(!c.h||!c.hsk||c.radical||c.legacyAlias||!/^\p{Script=Han}+$/u.test(c.h))continue;
-  for(const p of soundReadings(c.p)){
+  for(const p of soundCardReadings(c)){
    const key=c.h+'|'+p;
    const previous=entries.get(key);
    const row=previous||{h:c.h,p,meaning:c.m||'',use:c.m||'',cards:[]};
@@ -33,11 +33,13 @@ function buildSoundGroups(cards){
  }
  return groups;
 }
-function soundCardMatch(word,card){return !card.radical&&word.h===card.h&&soundReadings(card.p).includes(word.p);}
+function soundCardMatch(word,card){return !card.radical&&word.h===card.h&&soundCardReadings(card).includes(word.p);}
 // Match acquisition by the actual sense ID, not just the surface glyph.
 // Older stored cards may not carry all metadata; only the known ID + reading qualifies.
 function soundLearnedSenses(word,known){
- return word.cards.filter(c=>known.some(k=>!k.radical&&!k.legacyAlias&&cardId(k)===cardId(c)&&soundCardMatch(word,k)));
+ return word.cards.filter(c=>known.some(k=>!k.radical&&!k.legacyAlias&&cardId(k)===cardId(c)&&k.h===c.h&&
+  soundReadings(k.p).some(p=>soundReadings(c.p).includes(p)||soundCardReadings(c).includes(p)))&&
+  (soundReadings(c.p).includes(word.p)||known.some(k=>!k.radical&&!k.legacyAlias&&cardId(k)===cardId(lessonExampleWord(c)||{}))));
 }
 function soundGloss(s){
  return String(s||'').replace(/\p{Script=Han}+/gu,'').replace(/\s+/g,' ').trim();
@@ -48,6 +50,12 @@ function soundGlossParts(s){
 function soundGlossOverlap(a,b){
  const aa=soundGlossParts(a),bb=soundGlossParts(b);
  return [...aa].some(x=>bb.has(x));
+}
+// Distinct written plural referents must not be merged by their shared gloss.
+function soundSenseConflict(a,b){
+ const distinctPlural=new Set(['他们','她们','它们']);
+ if(a.h!==b.h&&distinctPlural.has(a.h)&&distinctPlural.has(b.h))return false;
+ return soundGlossOverlap(a.m,b.m);
 }
 function soundQuestions(group,known){
  const usable=known.filter(c=>!c.radical&&!c.legacyAlias);
@@ -69,6 +77,8 @@ function soundQuestions(group,known){
   for(const sense of senses){
    const catalogHost=typeof lessonExampleWord==='function'?lessonExampleWord(sense):null;
    const host=catalogHost&&knownIds.has(cardId(catalogHost))&&catalogHost.h!==w.h?catalogHost:null;
+   // Components are not independent vocabulary questions without their host.
+   if(sense.wordComponent&&!host)continue;
    const ownGloss=clean(sense.m);
    const clue=clean(host?.m||sense.m);
    if(!clue||!ownGloss)continue;
@@ -77,24 +87,25 @@ function soundQuestions(group,known){
    // With a host, reject alternatives that form another known curriculum word.
    const alternatives=[...new Set(others.filter(v=>
     host ? !hskCards.some(k=>k.kind==='word'&&!k.legacyAlias&&k.h===masked.split('＿').join(v.h))
-         : !v.senses.some(c=>soundGlossOverlap(c.m,sense.m))
+         : !v.senses.some(c=>soundSenseConflict(c,sense))
    ).map(v=>v.h))];
    if(!alternatives.length)continue;
    const choices=[w.h,...shuffle(alternatives).slice(0,3)].map(h=>({value:h,label:h}));
    const key=host?recordingKey(host):soundTone(w.p)&&[...w.h].length===1?soundBase(w.p)+soundTone(w.p):recordingKey(w);
    const recorded=recordedMandarin.has(key);
    const speech=host?.h||([...w.h].length>1?w.h:'');
-   const id='same:'+w.h+':'+(host?.h||w.p);
+   const primary=[...w.cards].filter(c=>!c.wordComponent).sort((a,b)=>Number(!!a.support)-Number(!!b.support)||a.lesson-b.lesson)[0];
+   const id='same:'+w.h+':'+(host?.h||w.p)+(!host&&primary&&cardId(primary)!==cardId(sense)?':sense:'+cardId(sense):'');
    if(!emitted.has(id)){
     emitted.add(id);
     questions.push({id,answer:w.h,options:choices,clue,masked,key:recorded?key:null,speech:recorded?'':speech,
-     why:w.h+' · '+w.p+' · '+ownGloss+(host?' — '+host.h+' · '+clue:'')+'. Các chữ cùng âm không thể phân biệt chỉ bằng âm đứng riêng.'});
+     why:w.h+' · '+w.p+' · '+ownGloss+(host?' — '+host.h+' · '+host.p+' · '+clue:'')+'. Các chữ cùng âm không thể phân biệt chỉ bằng âm đứng riêng.'});
    }
    // A reviewed sense-linked example is eligible only if every glyph is learned,
    // exactly one target occurrence is masked, and the selected distractors do not
    // share the target gloss or form another known word in the host.
    if(typeof cardSentenceRows==='function'){
-    const sentenceAlternatives=alternatives.filter(h=>!others.find(v=>v.h===h)?.senses.some(c=>soundGlossOverlap(c.m,sense.m)));
+    const sentenceAlternatives=alternatives.filter(h=>!others.find(v=>v.h===h)?.senses.some(c=>soundSenseConflict(c,sense)));
     if(!sentenceAlternatives.length)continue;
     const row=cardSentenceRows(host||sense).find(r=>r[0].split(w.h).length===2&&clean(r[2])&&
      [...r[0]].every(h=>!/\p{Script=Han}/u.test(h)||knownGlyphs.has(h)));
@@ -104,7 +115,7 @@ function soundQuestions(group,known){
       emitted.add(qid);
       questions.push({id:qid,answer:w.h,options:[w.h,...shuffle(sentenceAlternatives).slice(0,3)].map(h=>({value:h,label:h})),
        clue:clean(row[2])+' · Phần cần điền: '+ownGloss,masked:maskedSentence,speech:sentence,
-       why:sentence+' · '+row[1]+' · '+row[2]+' — '+w.h+' mang nghĩa '+ownGloss+'.'});
+       why:sentence+' · '+row[1]+' · '+row[2]+' — '+(host?host.h+' · '+host.p+' · '+clue+'; '+w.h+' · '+w.p:w.h+' mang nghĩa '+ownGloss)+'.'});
      }
     }
    }
@@ -159,6 +170,12 @@ const renderUsagePage = (function () {
  function comparison(group) {
   if (group.kind === 'shape') return '<div class="usage-comparison shape-comparison">' + group.words.map(word =>
    `<article><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)} · ${esc(word.meaning)}</span><p>${esc(word.use)}</p></article>`).join('') + '</div>';
+  if(group.kind==='sound')return '<div class="usage-comparison">'+group.words.map(word=>{
+   const rows=[...new Map(word.cards.map(c=>[(c.exampleWord||'')+'|'+c.m+'|'+c.pos,c])).values()];
+   const color=rows[0]?.bg||'#dededc';
+   return `<article style="--word-color:${esc(color)}"><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)}</span>`+
+    rows.map(c=>`<p>${c.wordComponent&&c.exampleWord?'<b lang="zh-CN">'+esc(c.exampleWord)+'</b>':''}${esc(c.m)}</p><small>${esc(c.pos)} · ${esc(wordCategories[c.category]||'Màu theo thẻ từ')}</small>`).join('')+'</article>';
+  }).join('')+'</div>';
   return '<div class="usage-comparison">' + group.words.map(word => {
    const card = group.kind==='sound' ? word.cards.find(c=>!c.support)||word.cards[0] : hskCards.find(card => card.h === word.h);
    return `<article style="--word-color:${esc(card?.bg || '#dededc')}">
@@ -250,6 +267,7 @@ const renderUsagePage = (function () {
     render(`<p>Câu ${index+1} / ${queue.length}</p>`+heading(active.soundMode==='tone'?'Nghe và chọn âm đúng':'Chọn chữ theo ngữ cảnh')
      +(question.clue?`<p><strong>${esc(question.clue)}</strong></p>`:'')
      +(question.masked?`<p lang="zh-CN" class="shape-prompt">${esc(question.masked)}</p>`:'')
+     +(question.masked?.split('＿').length>2?'<p>Điền cùng một chữ vào các ô trống.</p>':'')
      +(heard?'<p>Chữ đồng âm: dựa vào nghĩa, không đoán bằng âm đứng riêng.</p>':'<button type="button" data-usage-listen="">Nghe</button><p data-usage-audio-status role="status">Nghe hết âm trước khi chọn.</p>')
      +`<div class="usage-options sound-options">${options}</div><div class="usage-feedback" aria-live="polite"></div>`);
     return;

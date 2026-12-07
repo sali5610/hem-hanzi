@@ -272,3 +272,6 @@ Base 6d175ab51fe7b903addbca93747927cc5d0c13b5; CI #114 all three jobs PASS, prio
 Base 6d175ab51fe7b903addbca93747927cc5d0c13b5; CI #114 all three jobs PASS. Add 81 explicitly linked examples to single-example structures, total 314, keep 139 structures and all 85 textbook groups. Data preparation checked normalized per-lesson duplicates and known target IDs; regression lesson-panels and study-examples updated. New CI and actual-device QA pending. No gameplay, SRS, storage, main or hosting changes.
 
 Rebased onto a8646ea4216a109845e11e5f53f46df8d4378d49, preserving concurrent storage identity commit.
+
+## Phonetic contextual pronunciation audit
+Base 078e22b4b495483294a652f1ac16320a1657b956. CI #114 all three jobs PASS. Manually inspected 35 prior homophone groups and component hosts; fix neutral syllables, 一/不 host tone changes, erhua; require acquired host for component-only meaning, preserve original card pinyin, separate 在/再 senses, contrast plural pronouns. Pure evaluation at previous source baseline a8646ea (before parallel formula changes): 95 groups (36 homophone), 360 questions, 114 sentence questions; no invalid answer keys or target leaks in masked sentences. Regression, final integrated CI and real-device audio QA pending. Third-tone sandhi and all actual TTS pronunciations not fully modeled or verified. No storage/FSRS changes or deploy.
