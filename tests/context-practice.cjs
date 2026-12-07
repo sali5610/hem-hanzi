@@ -575,3 +575,15 @@ for(const lesson of app.run('hskLessons.map(l=>l.id)')){
  }
 }
 console.log('Phonetic full catalog audit:',sg.length,'groups,',questionCount,'questions including',sentenceCount,'sense-linked sentences.');
+
+// Sense-specific acquisition and conservative distractors.
+assert(app.run("soundGlossOverlap('làm; chế tạo','làm (một việc hoặc hoạt động)')"));
+assert(!app.run("soundGlossOverlap('là','việc; chuyện')"));
+app.run("var soundDoing=hskCards.filter(c=>c.h==='做'&&!c.support);");
+assert(app.run("soundDoing.length>=2"));
+assert(app.run("soundLearnedSenses({h:'做',p:'zuò',cards:soundDoing},[soundDoing[0]]).length===1"));
+assert(app.run("soundLearnedSenses({h:'做',p:'zuò',cards:soundDoing},[soundDoing[0]])[0].lesson===soundDoing[0].lesson"));
+const senseAudit=app.run('buildSoundGroups(hskCards).filter(g=>g.soundMode==="same").every(g=>soundQuestions(g,allSoundKnown).every(q=>q.options.every(o=>o.value===q.answer||g.words.some(w=>w.h===o.value&&soundLearnedSenses(w,allSoundKnown).length))))');
+assert(senseAudit);
+assert(app.run('buildSoundGroups(hskCards).every(g=>{const qs=soundQuestions(g,allSoundKnown);return new Set(qs.map(q=>q.id)).size===qs.length;})'));
+console.log('Sound sense audit: learned identity, gloss overlap exclusion, learned alternatives and stable unique question IDs.');
