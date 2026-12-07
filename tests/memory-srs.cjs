@@ -462,10 +462,12 @@ console.log('Offline replay admission and bounded restore: same FSRS state, no m
  assert(fixture.boards>=30);
  const save={'hanzi-garden-v1':report.adaptive,'hanzi-garden-progress-v2':fixture.progress,'hanzi-match-hsk-v1':fixture.lessonState,'hanzi-match-navigation-v1':fixture.nav};
  const raw=JSON.stringify(save),compressed=gzipSync(raw),encoded=compressed.toString('base64');
+ // Export only the synthetic test fixture for the local Worker/D1 test.
+ module.exports.fullSaveFixture=save;
  assert.equal(gunzipSync(Buffer.from(encoded,'base64')).toString('utf8'),raw,'lossless compression must restore exact serialized state');
  const envelopeBytes=bytes({format:'gzip-json-v1',payload:encoded});
  const fullBytes=Buffer.byteLength(raw,'utf8');
- const capacity={cards:report.cards,sessions:fixture.sessions,boards:fixture.boards,legacyBytes,adaptiveBytes,navBytes:bytes(fixture.nav),fullBytes,limit:1900000,remainingBeforeLimit:1900000-fullBytes,experimentalGzipEnvelopeBytes:envelopeBytes};
+ const capacity={cards:report.cards,sessions:fixture.sessions,boards:fixture.boards,legacyBytes,adaptiveBytes,navBytes:bytes(fixture.nav),fullBytes,localJsonCodeUnits:Object.values(save).reduce((sum,v)=>sum+JSON.stringify(v).length,0),limit:1900000,remainingBeforeLimit:1900000-fullBytes,experimentalGzipEnvelopeBytes:envelopeBytes};
  console.log('SRS full save capacity audit (synthetic, no storage format changes)',JSON.stringify(capacity));
  assert(envelopeBytes<fullBytes);
  // A compressed experiment is not the production format. The gate stays

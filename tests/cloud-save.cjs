@@ -24,5 +24,12 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  t=setup({local:45});t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:'player',revision:5,data:{},receipts:{reset:'fresh'}})});
  await t.run('sync()');assert.equal(t.memory.has('hanzi-user:player:'+key),false,'remote reset discards stale offline progress');assert.equal(t.reloads(),1);
  t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')");assert.equal(t.memory.has('hanzi-user:player:'+key),false,'stale tab cannot write after reset');
- console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data and sign-in checks passed');
+ // The new API keeps a JSON-object wire contract; an accidental old
+ // backend returning a storage envelope cannot replace a local save.
+ t=setup({local:45});t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:'player',revision:5,data:['hanzi-gzip-json-v1',100,'bad'],receipts:{reset:'new'}})});
+ await assert.rejects(t.run('sync()'),/Invalid cloud save object/);assert.equal(t.xp(),45);assert.equal(t.reloads(),0);assert.equal(t.writes(),0);
+ t=setup({local:45});t.ctx.localStorage.setItem=()=>{throw Object.assign(Error('full'),{name:'QuotaExceededError'})};
+ assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/full/);
+ assert.match(t.ui['#save-status'].textContent,/chưa được lưu/);assert.equal(t.xp(),45);
+ console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

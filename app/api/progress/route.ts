@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { getChatGPTUser } from "../../chatgpt-auth";
+import { decodeSavePayload, encodeSavePayload, isSaveObject, readSaveRequest, SaveCapacityError } from "./save-codec";
 export const dynamic = "force-dynamic";
 function reply(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -8,16 +9,28 @@ export async function GET() {
   const user = await getChatGPTUser();
   if (!user) return reply({}, 401);
   const row = await env.DB!.prepare("SELECT revision,payload,mutation FROM player_saves WHERE owner=?").bind(user.userId).first<{revision:number,payload:string,mutation:string}>();
-  return reply({ owner:user.userId, revision:row?.revision ?? 0, data:row ? JSON.parse(row.payload) : {}, receipts:row ? JSON.parse(row.mutation) : {} });
+  try {
+    const data = row ? await decodeSavePayload(row.payload) : {};
+    return reply({ owner:user.userId, revision:row?.revision ?? 0, data, receipts:row ? JSON.parse(row.mutation) : {} });
+  } catch {
+    // Never return an empty save on a decoding error: clients must retain
+    // their local copy and avoid overwriting the unreadable cloud record.
+    return reply({},500);
+  }
 }
 export async function POST(req: Request) {
   const user = await getChatGPTUser();
   if (!user) return reply({}, 401);
   if (req.headers.get("origin") !== new URL(req.url).origin || !req.headers.get("content-type")?.startsWith("application/json")) return reply({},403);
-  const { owner, revision, data, mutation, device, epoch = "" } = await req.json();
-  if (typeof epoch !== "string" || user.userId !== owner || !Number.isSafeInteger(revision) || revision<0 || typeof mutation!=="string" || mutation.length>64 || typeof device!=="string" || !/^[a-f0-9-]{36}$/.test(device) || !data || typeof data!=="object" || Array.isArray(data)) return reply({},400);
-  const payload=JSON.stringify(data);
-  if (new TextEncoder().encode(payload).length>1900000) return reply({},413);
+  let input: unknown;
+  try { input = await readSaveRequest(req); }
+  catch (error) { return reply({},error instanceof SaveCapacityError ? 413 : 400); }
+  if (!isSaveObject(input)) return reply({},400);
+  const { owner, revision, data, mutation, device, epoch = "" } = input;
+  if (typeof epoch !== "string" || user.userId !== owner || typeof revision!=="number" || !Number.isSafeInteger(revision) || revision<0 || typeof mutation!=="string" || mutation.length>64 || typeof device!=="string" || !/^[a-f0-9-]{36}$/.test(device) || !isSaveObject(data)) return reply({},400);
+  let payload: string;
+  try { payload = await encodeSavePayload(data); }
+  catch (error) { return reply({},error instanceof SaveCapacityError ? 413 : 500); }
   const db=env.DB!;
   const statement=revision===0
     ? db.prepare("INSERT INTO player_saves(owner,revision,payload,mutation) VALUES(?,1,?,?) ON CONFLICT(owner) DO NOTHING").bind(owner,payload,JSON.stringify({[device]:mutation}))

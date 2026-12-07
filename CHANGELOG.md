@@ -537,3 +537,8 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 ## Adaptive SRS capacity and offline replay QA
 - CI #106 PASS; card-only size audit leaves about 544 KB for other state. Extend to representative full saves with curriculum and adaptive board snapshots; experimentally measure lossless gzip without changing the production save format.
 - Prevent simultaneous early offline ratings from multiplying FSRS stability or lapses on replay. Compact merged long histories on load with identical projected state; preserve legacy rank and date. Regression and full payload report pending CI. Activation remains closed.
+
+## Lossless save capacity
+- CI #107 PASS; full synthetic save 3.04 MB exceeded 1.9 MB storage cap; experimental gzip envelope ~281 KB.
+- Add server-only versioned gzip/base64 codec for oversized saves with unchanged stored row cap, decoded-size bounds, plain JSON HTTP contract, and safe error handling. Keep existing raw JSON rows readable and small saves unchanged; no schema migration. New client rejects accidental internal envelope responses and shows local quota failures.
+- Add actual synthetic Worker/D1 route regression and full fixture round-trip. CI pending; local quota/real-device and compatible rollback validation remain required. SRS activation remains closed.

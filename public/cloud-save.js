@@ -43,7 +43,14 @@ const gameStorage={
   getItem(key){return store.getItem(scoped(key))},
   setItem(key,value){
     if(resetting || generationChanged() || store.getItem(scoped(key))===value)return;
-    store.setItem(scoped(key),value);
+    try{store.setItem(scoped(key),value)}
+    catch(error){
+      if(error?.name==='QuotaExceededError'){
+        status('Bộ nhớ thiết bị đã đầy · Thay đổi mới chưa được lưu');
+        document.querySelector('#sync-now').hidden=false;
+      }
+      throw error;
+    }
     status('Đã lưu trên máy · Chờ đồng bộ');
     schedule();
   }
@@ -99,7 +106,11 @@ async function readCloud(){
   const r=await cloudRequest();
   if(r.status===401)return null;
   if(!r.ok)throw Error('read:'+r.status);
-  return r.json();
+  const cloud=await r.json();
+  // A rollback to an old server may expose an internal encoded envelope.
+  // Never install an array, null, or malformed response as learner progress.
+  if(!cloud||!cloud.data||typeof cloud.data!=='object'||Array.isArray(cloud.data))throw new SyntaxError('Invalid cloud save object');
+  return cloud;
 }
 async function sync(start=false){
   if(resetting)return;
