@@ -297,3 +297,6 @@ Base 7afdbbabd59415e81b4c3526611bd7408839bb63. CI #120 cancelled after parallel 
 Base 7afdbbabd59415e81b4c3526611bd7408839bb63. Review current 139 pattern formulas, fix scope/optional elements/word order (19 edited formula entries), distinguish 4 fixed communication cards from generated structures and convert 后 time phrase. Explicit kinds: 121 sentence, 14 phrase, 4 expression. 317 displayed examples; all 314 original linked corpus rows unchanged. Data integrity/count audit PASS; lesson-panels regression extended; CI/device QA pending. No new game, progress, SRS, storage, hosting or production change.
 
 Rebased onto 809998e82ce966431576ec2adeeb3401a03322a4, preserving concurrent phonetics changes.
+
+## Storage V2 Phase 3 migration foundation
+Base db4d6f31b9445de6b25ca231aa8a88998dbfffc5. CI #119 and #121 logs confirm Phase 2 local Worker/D1 >2 MB chunk restore PASS; #121 build/browser PASS, extended cancelled by concurrent changes. Add local-only migration/trigger, frozen descriptors, bounded resume/verify, source digest/revision/epoch and old-client fence. Regression pending. Full physical import, canonical alias consolidation, due projection, restart/rollback with post-cutover writes remain gates. No production caller, deploy or activation.

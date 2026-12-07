@@ -5,14 +5,14 @@ const STATIC_FIELDS=new Set(["h","p","m","n","pos","category","bg","traditional"
 const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const keyFor=path=>JSON.stringify(path);
-const kindOf=card=>card.radical||card.kind==='radical'||card.pos==='Bộ thủ'?'radical':card.kind==='word'||[...card.h].length>1?'word':'character';
+const kindOf=card=>card.radical||card.kind==='radical'||card.pos==='Bộ thủ'?'radical':card.kind==='word'||(card.kind!=='character'&&typeof card.h==='string'&&[...card.h].length>1)?'word':'character';
 function lessonIdentity(course,edition,level,lesson){
  if(typeof course!=='string'||!course.trim()||typeof edition!=='string'||!edition.trim()||!Number.isSafeInteger(level)||level<1||!Number.isSafeInteger(lesson)||lesson<1)throw new TypeError('Invalid lesson identity');
  return 'hh:lesson:'+JSON.stringify([course,edition,level,lesson]);
 }
 
 function seedIdentity(kind,id){
- if(!['radical','character','word','legacy'].includes(kind)||typeof id!=='string'||!id.length)throw new TypeError('Invalid identity');
+ if(!['radical','character','word','legacy'].includes(kind)||typeof id!=='string'||(!id.length&&kind!=='legacy'))throw new TypeError('Invalid identity');
  return 'hh:'+kind+':'+encodeURIComponent(id);
 }
 

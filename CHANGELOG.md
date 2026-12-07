@@ -582,3 +582,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Grammar scope and formula accuracy
 - Audit all 139 patterns, explicitly classify 121 sentence, 14 phrase, 4 fixed-expression cards. Correct 19 formula entries and add phrase-level duration examples. Keep all 314 corpus rows/sense mappings unchanged; no game or storage change.
+
+## Storage V2 Phase 3 migration foundation
+- Local-only raw/gzip migration, resumable staging/verification, exact source CAS, old-client fence and compatible 426 API. No live migration or FSRS activation. Regression pending.
