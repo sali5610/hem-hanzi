@@ -19,7 +19,7 @@ def check(engine):
     p.evaluate("""async()=>{
      const m=await import('/storage-local-v2.mjs'),s=await import('/storage-sync-v2.mjs');
      const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
-     const reject=async(p,code)=>{try{await p}catch(e){if(e.code===code)return;throw e}throw Error('expected '+code)};
+     const reject=async(p,code)=>{try{await p}catch(e){if(e.code===code||code==='TypeError'&&e instanceof TypeError)return;throw e}throw Error('expected '+code)};
      const hash=async(str)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)))].map(x=>x.toString(16).padStart(2,'0')).join('');
      const owner='a',generation='g-a',epoch='e-a',k='hanzi-garden-progress-v2',scope={owner,generation,epoch};
      localStorage.setItem('hanzi-user:a:'+k,'{"xp":1}');

@@ -67,8 +67,9 @@ def check(engine):
             assert all(n>0 for n in sizes)
             page.locator('#startlesson').click()
             page.wait_for_function("currentView==='play' && !v2Gameplay.state().pending")
-            # Actual browser network offline, no Playwright route fulfillment.
-            server.disconnected=True;ctx.set_offline(True)
+            # Disconnect the real HTTP origin for every browser and worker request.
+            # WebKit's emulated offline switch can block worker responses too.
+            server.disconnected=True
             page.evaluate("""async ({paths,sizes})=>{
               for(let i=0;i<paths.length;i++){
                 const r=await fetch(paths[i]+'?v=offline');if(!r.ok||(await r.arrayBuffer()).byteLength!==sizes[i])throw Error('offline media missing '+paths[i]);
@@ -84,9 +85,9 @@ def check(engine):
             }""",{'paths':media,'sizes':sizes})
             # Restore only a byte-identical core entry while online, then
             # disconnect again before gameplay checkpoint and reload.
-            server.disconnected=False;ctx.set_offline(False)
+            server.disconnected=False
             assert page.evaluate("async()=> (await fetch('/style.css?v=repair')).ok")
-            server.disconnected=True;ctx.set_offline(True)
+            server.disconnected=True
             state=page.evaluate("""async()=>{
               const i=tiles.findIndex(t=>!t.done);pick(i);await v2Gameplay.settled();
               let rejected=false;try{await fetch('/api/progress/v2?discover=1')}catch{rejected=true}
@@ -98,7 +99,7 @@ def check(engine):
             page.evaluate("""s=>{
               if(scope!=='guest'||playSession.id!==s.session||roundToken!==s.token||JSON.stringify(selected)!==s.selected)throw Error('offline checkpoint lost');
             }""",state)
-            server.disconnected=False;ctx.set_offline(False)
+            server.disconnected=False
             # Reject a partially served release, without corrupting the active one.
             original=html.read_text();css=folder/'style.css';original_css=css.read_bytes()
             html.write_text(original.replace('<title>Hẻm Hanzi</title>','<title>Hẻm Hanzi broken QA</title>'))

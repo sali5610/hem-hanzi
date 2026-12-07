@@ -7,9 +7,24 @@ const inline=(p,suffix='')=>{
  if(suffix)c=c.replace(/\b(GET|POST|DELETE|reply|dynamic)\b/g,m=>m+'_'+suffix);
  return ts.transpileModule(c,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/^export \{[^}]*\};\s*$/gm,'').replace(/^export (?=(?:async )?(?:const|class|function)\b)/gm,'');
 };
-const script=[inline('app/api/progress/v2/repository.ts'),inline('app/api/progress/v2/sync/sync-repository.ts'),inline('app/api/progress/v2/sync/large/large-repository.ts'),inline('app/api/progress/v2/route.ts','snapshot'),inline('app/api/progress/v2/sync/route.ts','sync'),inline('app/api/progress/v2/sync/large/route.ts','large'),inline('app/api/progress/v2/reset.ts'),inline('app/api/progress/v2/reset/route.ts','reset'),`
+const script=[inline('public/storage-identity-hsk1.mjs'),inline('public/storage-model-v2.mjs'),inline('public/storage-legacy-catalog.mjs'),inline('public/storage-legacy-registry.mjs'),inline('app/api/progress/save-codec.ts').replace(/\bencoder\b/g,'codecEncoder'),inline('app/api/progress/v2/repository.ts'),inline('app/api/progress/v2/migration.ts'),inline('app/api/progress/route.ts','legacy'),inline('app/api/progress/v2/sync/sync-repository.ts'),inline('app/api/progress/v2/sync/large/large-repository.ts'),inline('app/api/progress/v2/route.ts','snapshot'),inline('app/api/progress/v2/sync/route.ts','sync'),inline('app/api/progress/v2/sync/large/route.ts','large'),inline('app/api/progress/v2/reset.ts'),inline('app/api/progress/v2/reset/route.ts','reset'),`
 let env,testOwner;async function getChatGPTUser(){return testOwner?{userId:testOwner}:null;}
 export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get('x-test-owner');const path=new URL(req.url).pathname;
+ if(path==='/api/progress')return ({GET:GET_legacy,POST:POST_legacy,DELETE:DELETE_legacy})[req.method](req);
+ // Local synthetic harness only: never included in a production worker.
+ if(path==='/qa/migration'&&req.method==='POST'&&/^migration-(chromium|webkit)$/.test(testOwner)){
+  try{
+   const {action}=await req.json(),generation='gen-'+testOwner;
+   if(action==='begin')return Response.json(await beginMigration(env.DB,testOwner,generation));
+   if(action==='step')return Response.json(await advanceMigration(env.DB,testOwner,generation));
+   if(action==='activate'){await activateVerifiedMigration(env.DB,testOwner,generation);return Response.json(true);}
+   if(action==='legacy-digest'){
+    const row=await env.DB.prepare('SELECT revision,payload,mutation FROM player_saves WHERE owner=?').bind(testOwner).first();
+    return Response.json(await migrationHash(JSON.stringify(row)));
+   }
+  }catch(e){return Response.json({error:String(e)},{status:409});}
+  return new Response(null,{status:400});
+ }
  if(path==='/api/progress/v2')return GET_snapshot(req);
  if(path==='/api/progress/v2/sync')return req.method==='GET'?GET_sync(req):POST_sync(req);
  if(path==='/api/progress/v2/sync/large')return POST_large(req);
@@ -29,10 +44,10 @@ export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get
  }
  const server=http.createServer(async(req,res)=>{
   try{
-   const owner=req.headers['x-test-owner'];if(!['e2e-chromium','e2e-webkit','other-e2e','other-e2e-chromium','other-e2e-webkit'].includes(owner)){res.writeHead(401);res.end('{}');return;}
+   const owner=req.headers['x-test-owner'];if(!['e2e-chromium','e2e-webkit','other-e2e','other-e2e-chromium','other-e2e-webkit','migration-chromium','migration-webkit'].includes(owner)){res.writeHead(401);res.end('{}');return;}
    const chunks=[];for await(const chunk of req)chunks.push(chunk);
    const method=req.method,body=Buffer.concat(chunks),headers={'x-test-owner':owner,origin:'http://127.0.0.1:'+server.address().port,'content-type':'application/json'};
-   const reply=await mf.dispatchFetch('http://127.0.0.1:'+server.address().port+req.url,{method,headers,...(method==='POST'?{body}:{})});
+   const reply=await mf.dispatchFetch('http://127.0.0.1:'+server.address().port+req.url,{method,headers,...(['POST','DELETE'].includes(method)?{body}:{})});
    res.writeHead(reply.status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(Buffer.from(await reply.arrayBuffer()));
   }catch(e){console.error(e);res.writeHead(500);res.end('{}');}
  });
