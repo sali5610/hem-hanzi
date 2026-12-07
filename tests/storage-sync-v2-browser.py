@@ -3,7 +3,7 @@ The server's real D1 transaction is tested separately by storage-sync-v2.cjs."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]/'public'
-allowed={'storage-local-v2.mjs','storage-model-v2.mjs','storage-identity-hsk1.mjs','storage-legacy-registry.mjs','storage-legacy-catalog.mjs','storage-sync-v2.mjs'}
+allowed={'storage-local-v2.mjs','storage-model-v2.mjs','storage-identity-hsk1.mjs','storage-legacy-registry.mjs','storage-legacy-catalog.mjs','storage-sync-v2.mjs','storage-rebase-v2.mjs'}
 def serve(route):
     path=route.request.url.split('/')[-1]
     if path in allowed:
@@ -74,6 +74,26 @@ def check(engine):
      await reject(repo.commitSave(before,{[k]:{xp:8}},{mutationId:'stale'}),'stale-view');
      assert((await repo.syncBase(owner,generation,epoch)).revision===10,'remote cursor durable');
      assert((await repo.hydrate(owner,generation,epoch)).save[k].xp===4,'remote persisted');
+     // Two independent paths can rebase. Old wire must first be rejected.
+     let v3=await repo.commitSave(after,{...after.save,'hanzi-match-hsk-v1':{done:{1:true}}},{mutationId:'m3'});
+     const remoteRecord=structuredClone(after.records.find(r=>r.path[0]===k));remoteRecord.value.xp=5;
+     const network={push:async()=>{throw Object.assign(Error('conflict'),{code:'revision-conflict'})},pull:async(v,b)=>{
+       assert(v.records.every(r=>r.path[0]!=='hanzi-match-hsk-v1'),'pull uses acknowledged base');
+       return {generation,epoch,baseRevision:b.revision,baseCursor:b.cursor,revision:11,cursor:4,puts:[remoteRecord],deletes:[]};
+     }};
+     const deferred=await s.syncWithRebase(repo,network,v3);assert(deferred.status==='deferred','live game guard');
+     const result=await s.syncWithRebase(repo,network,v3,{safeToRefresh:true});
+     assert(result.status==='rebased'&&result.view.save[k].xp===5&&result.view.save['hanzi-match-hsk-v1'].done[1],'disjoint merge');
+     const rebased=await repo.prepareSyncMutation(owner,generation,epoch);
+     assert(rebased.mutationId!=='m3'&&rebased.baseRevision===11,'new id for rebased wire');
+     await repo.acknowledgeSyncMutation(owner,rebased,{version:2,generation,epoch,mutationId:rebased.mutationId,requestDigest:await hash(JSON.stringify(rebased)),revision:12,cursor:4+rebased.puts.length+rebased.deletes.length});
+     const clean=await repo.hydrate(owner,generation,epoch);
+     const localConflict=await repo.commitSave(clean,{...clean.save,[k]:{xp:6}},{mutationId:'m4'});
+     const other=structuredClone(clean.records.find(r=>r.path[0]===k));other.value.xp=6;
+     const conflict=await s.syncWithRebase(repo,{push:network.push,pull:async(v,b)=>({generation,epoch,baseRevision:b.revision,baseCursor:b.cursor,revision:13,cursor:b.cursor+1,puts:[other],deletes:[]})},localConflict,{safeToRefresh:true});
+     assert(conflict.status==='conflict'&&conflict.conflicts[0].reason==='counter-evidence-required','ambiguous counter');
+     assert((await repo.readOutbox(owner,generation,epoch)).entries[0].mutationId==='m4','conflict retained');
+     assert((await repo.hydrate(owner,generation,epoch)).save[k].xp===6,'no overwrite');
      repo.close();
     }""")
     ctx.close()

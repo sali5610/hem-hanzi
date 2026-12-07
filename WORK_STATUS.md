@@ -315,3 +315,6 @@ Base b7580d14fef59f0a3bbb0108c446e761bfe58224. Add active-generation authenticat
 
 ## Phase 4 verified / Phase 5a browser protocol regression
 CI #127 build and button-browser PASS; logs explicitly confirm Chromium and WebKit IndexedDB migration/checkpoint/outbox/quota/isolation/offline DB tests. Extended job pending at inspection. Add browser sync protocol regression: durable wire retry after lost response/reopen, receipt digest validation, delayed duplicate acknowledgement with newer local mutation, revision conflict retained, remote delta verified, no replacement during active play or pending outbox, stale view rejected. Uses synthetic mock transport; actual D1 server tested separately. New integrated CI pending.
+
+## Storage V2 Phase 5b conservative rebase
+Base 17c0d2318d402a2add1cdae6c59424184503c899. CI #129 all three jobs PASS (actual D1 and Chromium/WebKit sync). Persist inverse deltas, reconstruct acknowledged base, safe three-way merge disjoint paths after explicit server CAS rejection, atomic new mutation/revision, retain ambiguous session/skill/counter or delete/edit conflicts. Pure and browser regression added; new CI pending. Stable event identity/semantic merge, large atomic batches, reset/guest claim/bootstrap/rollback and runtime wiring remain gates. No production/FSRS changes.

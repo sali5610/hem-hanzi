@@ -64,3 +64,20 @@ export async function flushOne(repo,transport,{owner,generation,epoch}){
  await repo.acknowledgeSyncMutation(owner,wire,receipt);
  return true;
 }
+
+// Retry the exact head first. Only the server's explicit revision-conflict
+// response proves the old wire was not applied. Lost responses remain queued.
+export async function syncWithRebase(repo,transport,view,{safeToRefresh=false}={}){
+ const {owner,generation,epoch}=view;
+ const wire=await repo.prepareSyncMutation(owner,generation,epoch);
+ if(!wire)return {status:'empty'};
+ try{const receipt=await transport.push(wire);await repo.acknowledgeSyncMutation(owner,wire,receipt);return {status:'acknowledged'};}
+ catch(e){
+  if(e.code!=='revision-conflict')throw e;
+  if(!safeToRefresh)return {status:'deferred'};
+  const context=await repo.rebaseContext(view);
+  if(JSON.stringify(context.entries[0]?.wire)!==JSON.stringify(wire))throw error('stale-view');
+  const delta=await transport.pull({...view,records:context.records},context.base);
+  return repo.rebaseRejected(view,context,delta,{code:e.code,wire},{safeToRefresh});
+ }
+}

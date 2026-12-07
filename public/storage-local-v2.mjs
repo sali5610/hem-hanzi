@@ -1,6 +1,7 @@
 // IndexedDB V2 repository. Not selected by live gameplay until sync integration passes.
 import { legacyToRecords, recordsToLegacy } from './storage-model-v2.mjs';
 import { legacyIdentityRegistry } from './storage-legacy-registry.mjs';
+import { recordDelta, reconstructSyncBase, planRebase } from './storage-rebase-v2.mjs';
 const SAVE_KEYS=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
 const STORES=['accounts','records','outbox','imports'];
 const NAME='hanzi-progress-v2';
@@ -185,6 +186,7 @@ class ProgressRepository{
   const before=new Map(view.records.map(r=>[pathKey(r),r])),after=new Map(next.records.map(r=>[pathKey(r),r]));
   const puts=next.records.filter(r=>!before.has(pathKey(r))||!exact(before.get(pathKey(r)),r));
   const deletes=[...before.keys()].filter(k=>!after.has(k));
+  const inverse=recordDelta(next.records,view.records);
   const nextRevision=localRevision+1;
   const result=await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),account=await req(accounts.get(owner));accountCheck(account,generation,epoch);
@@ -195,7 +197,7 @@ class ProgressRepository{
    await Promise.all([
     ...puts.map(r=>req(records.put(row(owner,generation,r)))),
     ...deletes.map(k=>req(records.delete([owner,generation,k]))),
-    req(outbox.add({owner,generation,epoch,mutationId,sequence:nextRevision,baseLocalRevision:localRevision,puts,deletes})),
+    req(outbox.add({owner,generation,epoch,mutationId,sequence:nextRevision,baseLocalRevision:localRevision,puts,deletes,inverse})),
     req(accounts.put({...account,localRevision:nextRevision}))
    ]);
    return true;
@@ -271,6 +273,41 @@ class ProgressRepository{
    await Promise.all([...delta.deletes.map(k=>req(s.delete([owner,generation,k]))),...delta.puts.map(r=>req(s.put(row(owner,generation,r)))),req(accounts.put({...a,localRevision:localRevision+1,sync:{revision:delta.revision,cursor:delta.cursor}}))]);
   });
   return {...view,localRevision:localRevision+1,records,save:restored.save};
+ }
+ // A definite server CAS rejection is required before replacing a frozen wire.
+ // Never infer non-commit from a timeout. All queued changes stay durable on failure.
+ async rebaseContext(view){
+  const {owner,generation,epoch,localRevision}=view;
+  return this.run(['accounts','outbox'],'readonly',async tx=>{
+   const a=await req(tx.objectStore('accounts').get(owner));accountCheck(a,generation,epoch);
+   if(a.state!=='imported'||!a.sync||a.localRevision!==localRevision)throw fail('stale-view');
+   const entries=await req(tx.objectStore('outbox').index('sequence').getAll(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER]),101));
+   if(!entries.length||entries.length>100||entries.some(e=>e.epoch!==epoch))throw fail('rebase-outbox-limit');
+   return {base:a.sync,entries,records:reconstructSyncBase(view,entries)};
+  });
+ }
+ async rebaseRejected(view,context,delta,rejection,{safeToRefresh=false,mutationId=crypto.randomUUID()}={}){
+  if(!safeToRefresh)throw fail('gameplay-active');
+  const {owner,generation,epoch,localRevision}=view,{base,entries}=context,head=entries[0];
+  if(!head?.wire||rejection?.code!=='revision-conflict'||!exact(rejection.wire,head.wire)||head.wire.baseRevision!==base.revision||delta.generation!==generation||delta.epoch!==epoch||delta.baseRevision!==base.revision||delta.baseCursor!==base.cursor||delta.revision<=base.revision||delta.cursor<=base.cursor)throw fail('rebase-proof-required');
+  if(typeof mutationId!=='string'||!mutationId||mutationId.length>64||entries.some(e=>e.mutationId===mutationId))throw fail('invalid-mutation');
+  const plan=planRebase(view,entries,delta);
+  if(plan.conflicts.length)return {status:'conflict',conflicts:plan.conflicts}; // no writes
+  const nextRevision=localRevision+1,patch=plan.patch;
+  const wire={generation,epoch,baseRevision:delta.revision,mutationId,puts:patch.puts,deletes:patch.deletes};
+  if(patch.puts.length+patch.deletes.length>20||new TextEncoder().encode(JSON.stringify(wire)).length>1048576)throw fail('batch-too-large');
+  const localPatch=recordDelta(view.records,plan.records);
+  await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));accountCheck(a,generation,epoch);
+   if(a.state!=='imported'||a.localRevision!==localRevision||!exact(a.sync,base))throw fail('stale-view');
+   const out=tx.objectStore('outbox'),current=await req(out.index('sequence').getAll(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER]),101));
+   if(!exact(current,entries))throw fail('stale-view');
+   const records=tx.objectStore('records');
+   await Promise.all([...localPatch.puts.map(r=>req(records.put(row(owner,generation,r)))),...localPatch.deletes.map(k=>req(records.delete([owner,generation,k]))),...entries.map(e=>req(out.delete([owner,generation,e.mutationId])))]);
+   if(patch.puts.length||patch.deletes.length)await req(out.add({owner,generation,epoch,mutationId,sequence:nextRevision,baseLocalRevision:localRevision,puts:patch.puts,deletes:patch.deletes,inverse:plan.inverse}));
+   await req(accounts.put({...a,localRevision:nextRevision,sync:{revision:delta.revision,cursor:delta.cursor}}));
+  });
+  return {status:'rebased',view:{...view,localRevision:nextRevision,records:plan.records,save:plan.save}};
  }
  async readOutbox(owner,generation,epoch,{after=0,limit=20}={}){
   identity(owner,generation);
