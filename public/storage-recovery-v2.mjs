@@ -46,6 +46,31 @@ export function recoveryCompatibility(account,current){
  if(current.revision===account.sync.revision&&current.cursor!==account.sync.cursor)throw fail('recovery-revision');
  return true;
 }
+// The archive is already materialized locally. Compare each verified remote
+// page to its reconstructed baseline without collecting a second full save.
+// Match by exact record path and contents, reject duplicates, missing records,
+// cursor discontinuity, incomplete streams, and any revision/epoch change.
+export async function verifyRecoveryBaseline(transport,identity,base){
+ if(typeof transport?.streamSnapshot!=='function')throw fail('recovery-baseline-required');
+ const remaining=new Map();
+ for(const r of base){
+  const k=JSON.stringify(r.path);
+  if(remaining.has(k))throw fail('recovery-baseline-conflict');
+  remaining.set(k,r);
+ }
+ let after='',complete=false;
+ await transport.streamSnapshot(identity.owner,{identity,after,onPage:async page=>{
+  if(complete||!Array.isArray(page.records)||page.records.length>200||page.after!==after||typeof page.next!=='string'||typeof page.complete!=='boolean'||(!page.complete&&page.next<=after))throw fail('snapshot-cursor');
+  for(const r of page.records){
+   const k=JSON.stringify(r.path);
+   if(!remaining.has(k)||!eq(remaining.get(k),r))throw fail('recovery-baseline-conflict');
+   remaining.delete(k);
+  }
+  after=page.next;complete=page.complete;
+ }});
+ if(!complete||remaining.size)throw fail('recovery-baseline-conflict');
+ if(!eq(await transport.discover(identity.owner),identity))throw fail('snapshot-changed');
+}
 // Capability check is necessary, not proof that a release binary works.
 export function rollbackCompatibility(capabilities){
  const required=['storageV2','legacyWriteFence','epochCAS','durableOutbox','largeMutation','receiptReplay'];

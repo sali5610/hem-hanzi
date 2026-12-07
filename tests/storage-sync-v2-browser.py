@@ -187,6 +187,29 @@ def check(engine):
      const tampered=structuredClone(archive);tampered.payload.records[0].kind='corrupt';
      await reject(recovery.openRecovery(tampered,owner),'recovery-checksum');
      await reject(recovery.openRecovery(archive,'wrong'),'recovery-identity');
+     // Equal-revision restore must compare exact baseline records, but
+     // need not fetch the capped materialized snapshot at all.
+     const rebase=await import('/storage-rebase-v2.mjs');
+     const baseRecords=rebase.reconstructSyncBase({records:opened.payload.records,metadata:opened.payload.account.metadata},opened.payload.outbox);
+     const sameIdentity={owner,generation,epoch,...opened.payload.account.sync};
+     const streamedRepo=await m.openProgressV2({name:'recovery-stream-test'});
+     const streamRecovery=(records,change=false)=>({
+      discover:async()=>({...sameIdentity}),
+      snapshot:async()=>{throw Error('bounded snapshot must not be called')},
+      streamSnapshot:async(o,{identity,onPage})=>{
+       assert(JSON.stringify(identity)===JSON.stringify(sameIdentity),'fresh recovery identity');
+       await onPage({after:'',next:'a',records,complete:true});
+       if(change)throw Object.assign(Error('revision changed'),{code:'snapshot-changed'});
+      }
+     });
+     await reject(streamedRepo.restoreRecovery(archive,{owner,transport:streamRecovery(baseRecords.slice(1)),confirmed:true}),'recovery-baseline-conflict');
+     await reject(streamedRepo.restoreRecovery(archive,{owner,transport:streamRecovery([...baseRecords,baseRecords[0]]),confirmed:true}),'recovery-baseline-conflict');
+     await reject(streamedRepo.restoreRecovery(archive,{owner,transport:streamRecovery(baseRecords,true),confirmed:true}),'snapshot-changed');
+     assert(!await streamedRepo.currentAccount(owner),'failed verification published no account');
+     const streamed=await streamedRepo.restoreRecovery(archive,{owner,transport:streamRecovery(baseRecords),confirmed:true});
+     assert(streamed.save[k].xp===6,'streamed recovery exact');
+     assert(JSON.stringify(await streamedRepo.prepareSyncMutation(owner,generation,epoch))===JSON.stringify(opened.payload.outbox[0].wire),'streamed recovery frozen wire');
+     streamedRepo.close();
      const restoreRepo=await m.openProgressV2({name:'recovery-test'});
      const current={owner,generation,epoch,revision:13,cursor:opened.payload.account.sync.cursor+1};
      await reject(restoreRepo.restoreRecovery(archive,{owner,current:{...current,epoch:'reset'},confirmed:true}),'recovery-generation-changed');

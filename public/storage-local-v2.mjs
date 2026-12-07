@@ -4,7 +4,7 @@ import { legacyToRecords, recordsToLegacy } from './storage-model-v2.mjs';
 import { legacyIdentityRegistry } from './storage-legacy-registry.mjs';
 import { recordDelta, reconstructSyncBase, planRebase } from './storage-rebase-v2.mjs';
 import { planLegacyReconciliation, planGuestClaim } from './storage-reconcile-v2.mjs';
-import { sealRecovery, openRecovery, recoveryCompatibility } from './storage-recovery-v2.mjs';
+import { sealRecovery, openRecovery, recoveryCompatibility, verifyRecoveryBaseline } from './storage-recovery-v2.mjs';
 const SAVE_KEYS=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
 const STORES=['accounts','records','outbox','imports'];
 const NAME='hanzi-progress-v2';
@@ -121,8 +121,12 @@ class ProgressRepository{
  }
  async run(names,mode,fn){
   const tx=this.transaction(names,mode),done=txDone(tx);done.catch(()=>{});
+  // Record the first native request failure without preventing its default
+  // abort. Later requests in the same transaction can report AbortError.
+  let firstError;
+  tx.addEventListener('error',event=>{const e=event.target?.error;if(e&&e.name!=='AbortError'&&!firstError)firstError=e;});
   try{const result=await fn(tx);await done;return result;}
-  catch(error){try{tx.abort();}catch{}await done.catch(()=>{});throw error;}
+  catch(error){try{tx.abort();}catch{}await done.catch(()=>{});throw error?.name==='AbortError'&&firstError?firstError:error;}
  }
  async currentAccount(owner){
   if(typeof owner!=='string'||!owner)throw fail('invalid-account');
@@ -460,18 +464,31 @@ class ProgressRepository{
  }
  // Restore only to an empty owner scope, with fresh remote identity checked.
  // Never replace an existing account or automatically replay a frozen request.
- async restoreRecovery(archive,{owner,current,confirmed=false}={}){
+ async restoreRecovery(archive,{owner,current,transport,confirmed=false}={}){
   if(!confirmed)throw fail('recovery-confirmation-required');
   const opened=await openRecovery(archive,owner);
   if(opened.kind!=='local')throw fail('recovery-local-required');
   const {account,records,outbox,backup}=opened.payload;
   if(account.state!=='imported'||owner==='guest')throw fail('recovery-account-not-restorable');
-  recoveryCompatibility(account,current);
-  if(current.revision===account.sync.revision&&Array.isArray(current.records)){
+  // When restoring from a large archive, verify against a streamed live
+  // baseline instead of requiring a second materialized cloud snapshot.
+  // Never accept a caller-provided identity in place of fresh discovery
+  // when the transport path is requested.
+  if(transport){
+   current=await transport.discover(owner);
+   recoveryCompatibility(account,current);
+   if(current.revision===account.sync.revision){
+    const base=reconstructSyncBase({records,metadata:account.metadata},outbox);
+    await verifyRecoveryBaseline(transport,current,base);
+   }
+   const end=await transport.discover(owner);
+   if(!exact(end,current))throw fail('snapshot-changed');
+  }else recoveryCompatibility(account,current);
+  if(!transport&&current.revision===account.sync.revision&&Array.isArray(current.records)){
    const base=reconstructSyncBase({records,metadata:account.metadata},outbox);
    const d=recordDelta(base,current.records);
    if(d.puts.length||d.deletes.length)throw fail('recovery-baseline-conflict');
-  }else if(current.revision===account.sync.revision)throw fail('recovery-baseline-required');
+  }else if(!transport&&current.revision===account.sync.revision)throw fail('recovery-baseline-required');
   await this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),s=tx.objectStore('records'),o=tx.objectStore('outbox'),imports=tx.objectStore('imports');
    if(await req(accounts.get(owner)))throw fail('recovery-existing-account');

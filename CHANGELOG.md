@@ -695,3 +695,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Phase 8h: extend pinned rollback rehearsal to earlier API worker source and learning during rollback with exact forward receipt replay on shared local D1. No activation.
 
 - Phase 8i: optimize bounded strict IDB staging and inline digest verification, instrument first-import cost, test native transaction rollback. No activation.
+
+- Phase 8j: retain first native IDB error on transaction abort; stream exact remote baseline verification for local archive recovery without a second full snapshot. No activation.
