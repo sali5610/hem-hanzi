@@ -202,6 +202,76 @@ class ProgressRepository{
   });
   return {owner,generation,epoch,localRevision:result?nextRevision:localRevision,metadata:clone(view.metadata),records:next.records,save:clone(nextSave),mutationId:result?mutationId:null};
  }
+ // Initial baseline is bound only after a clean local record set has been
+ // compared against the verified remote snapshot. No blind revision adoption.
+ async bindSyncBase(view,remote){
+  const {owner,generation,epoch,localRevision}=view;
+  if(remote.generation!==generation||remote.epoch!==epoch||!Number.isSafeInteger(remote.revision)||remote.revision<0||!Number.isSafeInteger(remote.cursor)||remote.cursor<0)throw fail('generation-changed');
+  const ordered=rs=>rs.map(r=>[pathKey(r),JSON.stringify(r)]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+  if(!exact(ordered(view.records),ordered(remote.records)))throw fail('baseline-conflict');
+  return this.run(['accounts','outbox'],'readwrite',async tx=>{
+   const s=tx.objectStore('accounts'),a=await req(s.get(owner));accountCheck(a,generation,epoch);
+   if(a.state!=='imported'||a.localRevision!==localRevision)throw fail('stale-view');
+   const pending=await req(tx.objectStore('outbox').index('sequence').getAll(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER]),1));
+   if(pending.length)throw fail('pending-local-changes');
+   if(a.sync&&(a.sync.revision!==remote.revision||a.sync.cursor!==remote.cursor))throw fail('baseline-already-bound');
+   await req(s.put({...a,sync:{revision:remote.revision,cursor:remote.cursor}}));
+  });
+ }
+ async prepareSyncMutation(owner,generation,epoch){
+  return this.run(['accounts','outbox'],'readwrite',async tx=>{
+   const a=await req(tx.objectStore('accounts').get(owner));accountCheck(a,generation,epoch);
+   if(a.state!=='imported'||!a.sync)throw fail('sync-base-required');
+   const out=tx.objectStore('outbox'),entries=await req(out.index('sequence').getAll(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER]),1));
+   const entry=entries[0];if(!entry)return null;
+   if(entry.epoch!==epoch)throw fail('generation-changed');
+   if(entry.wire)return entry.wire;
+   const wire={generation,epoch,baseRevision:a.sync.revision,mutationId:entry.mutationId,puts:entry.puts,deletes:entry.deletes};
+   if(wire.puts.length+wire.deletes.length>20||new TextEncoder().encode(JSON.stringify(wire)).length>1048576)throw fail('batch-too-large');
+   await req(out.put({...entry,wire}));
+   return wire;
+  });
+ }
+ async acknowledgeSyncMutation(owner,wire,receipt){
+  const {generation,epoch,mutationId,baseRevision}=wire;
+  if(receipt?.version!==2||receipt.generation!==generation||receipt.epoch!==epoch||receipt.mutationId!==mutationId||receipt.requestDigest!==await digest(wire)||receipt.revision!==baseRevision+1||!Number.isSafeInteger(receipt.cursor))throw fail('invalid-receipt');
+  return this.run(['accounts','outbox'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));accountCheck(a,generation,epoch);
+   const out=tx.objectStore('outbox'),entry=await req(out.get([owner,generation,mutationId]));
+   if(!entry)return false; // delayed duplicate ack cannot remove any later mutation
+   if(!exact(entry.wire,wire)||a.sync?.revision!==baseRevision||receipt.cursor!==a.sync.cursor+wire.puts.length+wire.deletes.length)throw fail('invalid-receipt');
+   await Promise.all([req(out.delete([owner,generation,mutationId])),req(accounts.put({...a,sync:{revision:receipt.revision,cursor:receipt.cursor}}))]);
+   return true;
+  });
+ }
+ async syncBase(owner,generation,epoch){
+  return this.run(['accounts'],'readonly',async tx=>{
+   const a=await req(tx.objectStore('accounts').get(owner));accountCheck(a,generation,epoch);
+   if(a.state!=='imported'||!a.sync)throw fail('sync-base-required');
+   return a.sync;
+  });
+ }
+ // Apply verified remote delta only when caller declares gameplay safe and the
+ // outbox is empty. A conflict never silently replaces a pending checkpoint.
+ async applyRemoteDelta(view,delta,{safeToRefresh=false}={}){
+  const {owner,generation,epoch,localRevision}=view;
+  if(!safeToRefresh)throw fail('gameplay-active');
+  if(delta.generation!==generation||delta.epoch!==epoch||!Number.isSafeInteger(delta.revision)||!Number.isSafeInteger(delta.cursor))throw fail('generation-changed');
+  const map=new Map(view.records.map(r=>[pathKey(r),r]));
+  for(const key of delta.deletes)map.delete(key);
+  for(const record of delta.puts)map.set(pathKey(record),record);
+  const records=[...map.values()];
+  const restored=recordsToLegacy({version:2,accountMetadata:view.metadata,records});
+  await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));accountCheck(a,generation,epoch);
+   if(a.state!=='imported'||a.localRevision!==localRevision||!a.sync||a.sync.revision!==delta.baseRevision||a.sync.cursor!==delta.baseCursor||delta.revision<a.sync.revision||delta.cursor<a.sync.cursor)throw fail('stale-view');
+   const pending=await req(tx.objectStore('outbox').index('sequence').getAll(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER]),1));
+   if(pending.length)throw fail('pending-local-changes');
+   const s=tx.objectStore('records');
+   await Promise.all([...delta.deletes.map(k=>req(s.delete([owner,generation,k]))),...delta.puts.map(r=>req(s.put(row(owner,generation,r)))),req(accounts.put({...a,localRevision:localRevision+1,sync:{revision:delta.revision,cursor:delta.cursor}}))]);
+  });
+  return {...view,localRevision:localRevision+1,records,save:restored.save};
+ }
  async readOutbox(owner,generation,epoch,{after=0,limit=20}={}){
   identity(owner,generation);
   if(!Number.isSafeInteger(after)||after<0||!Number.isSafeInteger(limit)||limit<1||limit>50)throw fail('invalid-cursor');

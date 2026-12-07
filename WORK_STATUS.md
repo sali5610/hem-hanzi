@@ -309,3 +309,6 @@ Base 703ce58d3306f99b4ab4587e011d093d4cb5f30d. CI #124 all 3 jobs PASS, Phase 3 
 
 ## Storage V2 Phase 4 follow-up
 CI #126 build PASS; browser failed on fixture root key ordering (capture uses existing four-key order). Fix test against captured snapshot and guard unverified staged imports from hydration, commits and outbox reads. New CI pending; no runtime cutover.
+
+## Storage V2 Phase 5a incremental protocol
+Base b7580d14fef59f0a3bbb0108c446e761bfe58224. Add active-generation authenticated sync GET/POST, D1 CAS receipt transaction, bounded record/chunk deltas, cursor and revision fences, local durable request/receipt and safe refresh delta transport. Synthetic Miniflare regression added, CI pending. Phase 4 browser recheck pending. Conflict merge, structural validation, large atomic mutation staging, legacy pending reconciliation, reset/guest claim, post-cutover rollback and actual gameplay wiring remain gates. No FSRS activation, real migration or deploy. See docs/storage-v2-phase5.md.

@@ -14,9 +14,14 @@ export async function GET(req:Request){
   const account=await activeAccount(db,user.userId);
   if(!account)return reply({version:2,error:'migration-required'},409);
   if(p.get('generation')!==account.generation)return reply({version:2,generation:account.generation,revision:account.revision,resetEpoch:account.reset_epoch,cursor:account.change_cursor,error:'generation-required'},409);
+  const expected=p.has('revision')?Number(p.get('revision')):undefined;
+  if(expected!==undefined&&(!Number.isSafeInteger(expected)||expected<0))return reply({version:2,error:'invalid-revision'},400);
+  if(expected!==undefined&&expected!==account.revision)return reply({version:2,error:'revision-conflict'},409);
   const result=id?await readActivePart(db,user.userId,account.generation,id,part):await listActiveRecords(db,user.userId,account.generation,after,limit);
+  const current=await activeAccount(db,user.userId);
+  if(!current||current.generation!==account.generation||current.reset_epoch!==account.reset_epoch||current.revision!==account.revision)return reply({version:2,error:'revision-conflict'},409);
   if(!result)return reply({version:2,error:'not-found'},404);
-  return reply({version:2,generation:account.generation,...result});
+  return reply({version:2,generation:account.generation,revision:account.revision,resetEpoch:account.reset_epoch,cursor:account.change_cursor,...result});
  }catch{return reply({version:2,error:'storage-unavailable'},503);}
 }
-// No V2 mutation or reset endpoint until migration and sync gates pass.
+// Incremental mutations are isolated at /api/progress/v2/sync. No reset/cutover endpoint.
