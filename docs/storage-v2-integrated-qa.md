@@ -22,3 +22,15 @@ Phase 8e: CI #165 build/extended/scale/standalone PASS. Chromium full E2E includ
 
 
 Phase 8f: CI #166 Chromium PWA shell/offline/update PASS, WebKit offline fetch failed with TypeError; use physical local origin disconnect alone (all page/worker network calls), not engine offline emulation. Browser sync regression failed because rejection helper only matched error.code, not native TypeError; fix test assertion without weakening other codes. Add independent migration rehearsal job: actual legacy API creates synthetic account and lost-receipt state, temporary D1 migration interrupted/resumed/activated, old GET/POST/DELETE 426 fence, native browser IDB reconciliation only unacknowledged delta, exact source backup, actual V2 push with unacknowledged receipt, second browser profile recovery and exact replay, unchanged frozen legacy row. Test-only server exposes migration operator for two synthetic identities only; no production endpoint/flags/schema changes. This verifies refusal of legacy downgrade, NOT a rollback deployment of a V2-compatible release binary. Full realistic board/large legacy migration, iOS/provider and rollback binary rehearsal remain release blockers. CI pending.
+
+
+Phase 8g: CI #167 PWA job SUCCESS (Chromium and WebKit real HTTP disconnected shell, media, audio decode/range, broken cache/install and natural update); migration-rehearsal SUCCESS both engines (legacy API/D1 activation/IDB/recovery/receipt replay). Standalone QA success; other jobs still running at observation. Extend migration fixture to actual storage record shapes across book, retained events/observations, curriculum coverage, unfinished matching board and pending review grade; compare every logical record, exact archive/restore. Add rollback rehearsal using actual earlier pinned development client modules at 7ba7b44f5a7a9c8528b458022e84c22f556af4ef on same native IDB with post-migration committed but unacknowledged V2 request; verify frozen wire, normal old-client boot receipt replay, exact save and unchanged cloud revision; reopen latest modules again. CI fetches history in migration job. This is client module compatibility against same local server, NOT full server/binary/Sites rollback or real iOS; larger legacy import limits remain. All activation flags false; no production operations. New CI pending.
+
+## Phase 8 acceptance gates (do not close on partial CI)
+- [x] Offline shell/media and update: #167 Chromium + WebKit.
+- [x] Basic legacy migration and recovery: #167 Chromium + WebKit.
+- [ ] All seven CI jobs on final candidate; complex history/board migration and pinned V2 client rollback.
+- [ ] Compatible full release/server rollback with deployment artifact provenance; never downgrade storage or remove fence.
+- [ ] Actual installed iPhone/iPad, actual supported identity provider lifecycle, viewport/audio and persisted offline reopen.
+- [ ] Production-provider quota, capped legacy reconciliation/recovery and first-import performance; automatic due-index maintenance if enabled.
+- [ ] Explicit release approval and verified production smoke test (not part of development gate).

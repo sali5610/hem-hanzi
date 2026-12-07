@@ -689,3 +689,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Phase 8e: resume exact staged legacy/guest migration and bounded bootstrap; native IDB interruption regressions; improve independent offline network and owner isolation fixtures. No activation.
 
 - Phase 8f: add actual legacy API/D1/browser migration and recovery receipt rehearsal; fix native TypeError assertion and physical network offline fixture. No activation.
+
+- Phase 8g: expand migration rehearsal to review history, board/grade checkpoints, exact record preservation and actual pinned V2 client source rollback/forward reopening. No activation.
