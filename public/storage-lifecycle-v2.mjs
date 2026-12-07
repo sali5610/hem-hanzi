@@ -35,10 +35,10 @@ export async function claimGuestAtBoot(repo,transport,target,{readGuest,confirmC
  if(target.owner==='guest')throw fail('invalid-guest-claim');
  let guest=await repo.currentAccount('guest');
  if(guest?.state==='claimed')return target;
- if(!guest){
+ if(!guest||guest.state==='staging'){
   const capture=await readGuest();
-  if(!Object.keys(capture.save).length)return target;
-  guest=await repo.importLegacy({capture,generation:'guest-'+crypto.randomUUID(),readSource:readGuest});
+  if(!guest&&!Object.keys(capture.save).length)return target;
+  guest=await repo.importLegacy({capture,generation:guest?.generation??'guest-'+crypto.randomUUID(),readSource:readGuest});
  }
  const source=await repo.hydrate('guest',guest.generation,guest.epoch);
  if(!Object.keys(source.save).length)return target;

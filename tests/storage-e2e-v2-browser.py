@@ -233,6 +233,13 @@ def check(engine,origin):
       try{await v2Gameplay.retry();throw Error('old retry allowed')}catch(e){if(e.code!=='generation-changed')throw e}
     }"""
     page.evaluate(fence_test)
+    # B may legitimately save its own initial navigation on boot. For this
+    # isolation check keep B restore-only at the network boundary, not merely
+    # clear the timer after boot (which races on slower engines).
+    def block_b_posts(route):
+        if route.request.method=='POST':route.abort()
+        else:route.continue_()
+    page.route(origin+'/api/progress/v2**',block_b_posts)
     page.goto(origin+'/#learn')
     page.reload()
     page.wait_for_function("appReady && !v2Gameplay.state().pending")
@@ -247,6 +254,7 @@ def check(engine,origin):
     }""",account_a)
     after_other=ctx.request.get(origin+'/api/progress/v2?discover=1',headers={'x-test-owner':other}).json()
     assert before_other['revision']==after_other['revision']
+    page.unroute(origin+'/api/progress/v2**',block_b_posts)
     ctx.set_extra_http_headers({'x-test-owner':owner})
     # A hash-only navigation in B's document resolves the A session against
     # B's in-memory navigation and redirects to #learn before reload. Use a

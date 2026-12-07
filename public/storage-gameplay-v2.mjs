@@ -141,7 +141,9 @@ export async function prepareAccountGameplay(repo,transport,{owner,readSource,de
   const capture=await readSource();
   if(!Object.keys(capture.save).length&&!Object.keys(capture.sync).length&&(!capture.epoch||capture.epoch===identity.epoch))return repo.bootstrapStream(identity,transport,{readSource});
  }
- if(!current){
+ // Resume only recognized unpublished staging. The repository rechecks
+ // exact source and snapshot digests before publishing; changed data stays staged.
+ if(!current||current.state==='staging'&&(current.reconcileSource||current.snapshotDigest)&&!current.stream){
   const snapshot=await transport.snapshot(owner,{legacyDevice:device});
   if(snapshot.owner!==owner||snapshot.generation!==identity.generation||snapshot.epoch!==identity.epoch)throw fault('generation-changed');
   const capture=await readSource();
@@ -201,7 +203,7 @@ export async function openLocalGameplayV2({storage=localStorage,onState=()=>{},o
   const current=await repo.currentAccount(owner);
   const view=current?.state==='claimed'
    ?await repo.rotateGuest(current,{reason:'claimed',safeToRefresh:true})
-   :current?await repo.hydrate(owner,current.generation,current.epoch):await repo.importLegacy({capture:await readSource(),generation:'guest-'+crypto.randomUUID(),readSource});
+   :current?.state==='imported'?await repo.hydrate(owner,current.generation,current.epoch):await repo.importLegacy({capture:await readSource(),generation:current?.generation??'guest-'+crypto.randomUUID(),readSource});
   storage.setItem('hanzi-active-player',owner);
   return createGameplayStorage(repo,view,{onState,releaseLock});
  }catch(e){repo?.close();releaseLock();throw e;}

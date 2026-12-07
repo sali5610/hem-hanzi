@@ -194,6 +194,43 @@ def check(engine):
      assert((await recovery.openRecovery(cloudArchive,newOwner)).save[k].xp===5,'cloud archive exact');
      restoreRepo.close();
      const gp=await import('/storage-gameplay-v2.mjs');
+     // Interrupt after the strict staging transaction, before publication.
+     // Boot must resume only byte-identical captured source and remote snapshot.
+     const migOwner='resume-legacy',migGen='resume-g',migEpoch='resume-e',migDevice='11111111-1111-1111-1111-111111111111';
+     const pre='hanzi-user:'+migOwner+':',migSent={[k]:{xp:2}},migLocal={[k]:{xp:3}};
+     localStorage.setItem(pre+k,JSON.stringify(migLocal[k]));
+     localStorage.setItem(pre+'reset-epoch',migEpoch);
+     localStorage.setItem(pre+'baseline',JSON.stringify({[k]:{xp:1}}));
+     localStorage.setItem(pre+'pending',JSON.stringify({id:'legacy-ack',local:migSent}));
+     const migSource=()=>m.captureLegacyLocal(localStorage,migOwner);
+     const originalSource=JSON.stringify(migSource());
+     const migSnapshot={owner:migOwner,generation:migGen,epoch:migEpoch,revision:7,cursor:0,records:model.legacyToRecords(migSent,null,{}).records,legacyProof:{device:migDevice,epoch:migEpoch,revision:7,mutation:'legacy-ack'}};
+     let reads=0;
+     const interrupted=()=>{if(++reads===3)throw new TypeError('interrupted');return migSource()};
+     await reject(repo.reconcileLegacy(migSnapshot,{readSource:interrupted,device:migDevice}),'TypeError');
+     assert((await repo.currentAccount(migOwner)).state==='staging','migration staged durably');
+     await reject(repo.hydrate(migOwner,migGen,migEpoch),'import-not-verified');
+     const migTransport={discover:async()=>migSnapshot,snapshot:async()=>structuredClone(migSnapshot)};
+     const migBoot={owner:migOwner,readSource:migSource,device:migDevice};
+     await reject(gp.prepareAccountGameplay(repo,{...migTransport,snapshot:async()=>({...migSnapshot,revision:8})},migBoot),'reconciliation-existing-account');
+     localStorage.setItem(pre+k,'{"xp":4}');
+     await reject(gp.prepareAccountGameplay(repo,migTransport,migBoot),'reconciliation-existing-account');
+     assert((await repo.currentAccount(migOwner)).state==='staging','changed source not published');
+     localStorage.setItem(pre+k,JSON.stringify(migLocal[k]));
+     const migView=await gp.prepareAccountGameplay(repo,migTransport,migBoot);
+     assert(migView.save[k].xp===3,'resume only unacknowledged delta');
+     assert(JSON.stringify(migSource())===originalSource,'legacy original untouched');
+     const migQueue=await repo.readOutbox(migOwner,migGen,migEpoch);
+     assert(migQueue.entries.length===1,'one reconciliation mutation');
+     const migArchive=await repo.exportRecovery(migOwner,migGen,migEpoch);
+     assert(JSON.stringify(migArchive.payload.backup.capture)===originalSource,'exact migration source archived');
+     // Also resume older bounded empty-device snapshot path.
+     const emptyOwner='resume-empty',emptySnapshot={owner:emptyOwner,generation:'empty-g',epoch:'empty-e',revision:1,cursor:0,records:model.legacyToRecords({},null,{}).records};
+     const emptySource=()=>m.captureLegacyLocal(localStorage,emptyOwner);
+     let emptyReads=0;
+     await reject(repo.bootstrapSnapshot(emptySnapshot,{readSource:()=>{if(++emptyReads===2)throw new TypeError('interrupted');return emptySource()}}),'TypeError');
+     const emptyView=await gp.prepareAccountGameplay(repo,{discover:async()=>emptySnapshot,snapshot:async()=>emptySnapshot},{owner:emptyOwner,readSource:emptySource});
+     assert(!Object.keys(emptyView.save).length,'resume bounded snapshot');
      const gameOwner='gameplay-owner',gameGen='g-gameplay',gameEpoch='e-gameplay';
      const empty=model.legacyToRecords({},null,{}).records;
      const identity={owner:gameOwner,generation:gameGen,epoch:gameEpoch,revision:1,cursor:0};
