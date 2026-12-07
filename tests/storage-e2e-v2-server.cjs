@@ -3,21 +3,25 @@ const {Miniflare}=require('miniflare');
 const read=p=>fs.readFileSync(p,'utf8');
 const inline=(p,suffix='')=>{
  let c=read(p).replace(/^import[^\n]*\n/gm,'');
+ if(suffix==='reset'){if(!c.includes('const RESET_V2_ENABLED=false;'))throw Error('reset gate changed');c=c.replace('const RESET_V2_ENABLED=false;','const RESET_V2_ENABLED=true;');}
  if(suffix)c=c.replace(/\b(GET|POST|DELETE|reply|dynamic)\b/g,m=>m+'_'+suffix);
  return ts.transpileModule(c,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/^export \{[^}]*\};\s*$/gm,'').replace(/^export (?=(?:async )?(?:const|class|function)\b)/gm,'');
 };
-const script=[inline('app/api/progress/v2/repository.ts'),inline('app/api/progress/v2/sync/sync-repository.ts'),inline('app/api/progress/v2/sync/large/large-repository.ts'),inline('app/api/progress/v2/route.ts','snapshot'),inline('app/api/progress/v2/sync/route.ts','sync'),inline('app/api/progress/v2/sync/large/route.ts','large'),`
+const script=[inline('app/api/progress/v2/repository.ts'),inline('app/api/progress/v2/sync/sync-repository.ts'),inline('app/api/progress/v2/sync/large/large-repository.ts'),inline('app/api/progress/v2/route.ts','snapshot'),inline('app/api/progress/v2/sync/route.ts','sync'),inline('app/api/progress/v2/sync/large/route.ts','large'),inline('app/api/progress/v2/reset.ts'),inline('app/api/progress/v2/reset/route.ts','reset'),`
 let env,testOwner;async function getChatGPTUser(){return testOwner?{userId:testOwner}:null;}
 export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get('x-test-owner');const path=new URL(req.url).pathname;
  if(path==='/api/progress/v2')return GET_snapshot(req);
  if(path==='/api/progress/v2/sync')return req.method==='GET'?GET_sync(req):POST_sync(req);
  if(path==='/api/progress/v2/sync/large')return POST_large(req);
+ if(path==='/api/progress/v2/reset')return POST_reset(req);
  return new Response('not found',{status:404});
 }};`].join('\n');
 (async()=>{
  const mf=new Miniflare({modules:true,script,compatibilityDate:'2026-05-15',d1Databases:{DB:'browser-e2e-local'}});
  const db=await mf.getD1Database('DB'),hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');
- for(const file of ['0001-additive.sql','0002-migration.sql','0004-large-mutation.sql'])for(const s of read('db/storage-v2/'+file).replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean))await db.prepare(s).run();
+ await db.prepare('CREATE TABLE player_saves(owner TEXT PRIMARY KEY,revision INTEGER,payload TEXT,mutation TEXT)').run();
+ for(const file of ['0001-additive.sql','0002-migration.sql','0003-reset-receipts.sql','0004-large-mutation.sql'])for(const s of read('db/storage-v2/'+file).replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean))await db.prepare(s).run();
+ for(const q of read('db/storage-v2/0002-legacy-fence.sql').replace(/^--.*$/gm,'').split(/END;/).map(s=>s.trim()).filter(Boolean))await db.prepare(q+' END').run();
  const root=JSON.stringify({path:[],kind:'save-root',keys:[],children:[],fields:[]});
  for(const owner of ['e2e-chromium','e2e-webkit','other-e2e']){
   await db.prepare("INSERT INTO hh_v2_accounts(owner,generation,state,revision,reset_epoch) VALUES(?,?,'active',1,'epoch-e2e')").bind(owner,'gen-'+owner).run();

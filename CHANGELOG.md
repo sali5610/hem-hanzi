@@ -674,3 +674,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Add internal server-derived canonical measured-skill due index, dirty invalidation and epoch fence with exact browser FSRS parity test. No activation.
 
 - Batch verified snapshot pages into bounded strict IDB transactions and add bounded set-based canonical index maintenance; benchmark full synthetic D1 graph and 30k measured skill deadlines. No activation.
+
+## Phase 8 integrated QA
+- Close Phase 7 development scale benchmark on CI #160; fence stale live gameplay after verified reset or account identity mismatch, exercise offline checkpoint and real local D1 reset/restore in browser E2E. No live activation.

@@ -44,6 +44,7 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
   setItem(key,raw){
    if(closed)throw fault('gameplay-storage-closed');
    if(resetting)throw fault('reset-pending');
+   if(failure?.code==='generation-changed')throw failure;
    if(!KEYS.has(key))throw fault('unsupported-save-key');
    // Preserve latest in-memory draft even if a prior write failed. UI is
    // blocked by the caller on failure; explicit retry must save all changes.
@@ -77,23 +78,24 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
    if(!transport)return {status:'local-only'};
    if(network)return network;
    const canReload=()=>safeToRefresh()&&!dirty&&!inflight&&!scheduled&&!failure&&!closed;
+   const fence=()=>{failure=fault('generation-changed');emit();return {status:'deferred-reset'};};
    const job=(async()=>{
     const start=await settled(),{owner,generation,epoch}=start;
     const remote=await transport.discover(owner);
     if(closed)throw fault('gameplay-storage-closed');
-    if(remote.generation!==generation||remote.epoch!==epoch)return {status:canReload()?'refresh-required':'deferred-reset'};
+    if(remote.generation!==generation||remote.epoch!==epoch)return fence();
     const result=await syncWithRebase(repo,transport,start,{safeToRefresh:false});
     if(result.status==='deferred')return {status:canReload()?'refresh-required':'deferred'};
     await settled();
     const b=await repo.syncBase(owner,generation,epoch),r=await transport.discover(owner);
-    if(r.generation!==generation||r.epoch!==epoch)return {status:canReload()?'refresh-required':'deferred-reset'};
+    if(r.generation!==generation||r.epoch!==epoch)return fence();
     if(r.revision<b.revision||r.cursor<b.cursor)throw fault('remote-revision-regressed');
     if(r.revision>b.revision)return {status:canReload()?'refresh-required':'deferred'};
     const pending=(await repo.readOutbox(owner,generation,epoch,{limit:1})).entries.length;
     return {status:pending||dirty||inflight||scheduled?'pending':'synced'};
    })();
    network=job;
-   try{return await job;}finally{network=null;}
+   try{return await job;}catch(e){if(e.code==='generation-changed'||e.code==='snapshot-identity')return fence();throw e;}finally{network=null;}
   },
   async resetAccount({confirmed=false,safeToRefresh=false}={}){
    if(!confirmed||!safeToRefresh||(!transport&&view.owner!=='guest'))throw fault('invalid-reset');

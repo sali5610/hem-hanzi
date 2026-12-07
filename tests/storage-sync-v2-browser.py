@@ -221,6 +221,12 @@ def check(engine):
      const resetGame=await gp.prepareAccountGameplay(repo,remote,{owner:gameOwner,readSource:sourceGame});
      assert(resetGame.epoch==='reset-gameplay'&&!Object.keys(resetGame.save).length,'reset on boot');
      assert((await ga.syncCloud()).status==='deferred-reset','stale adapter cannot upload old epoch');
+     assert(ga.state().error?.code==='generation-changed','stale adapter freezes gameplay');
+     let ran=false;
+     try{ga.runAction(()=>{ran=true},()=>{});throw Error('stale action allowed')}catch(e){if(e.code!=='generation-changed')throw e}
+     assert(!ran,'stale action never executed');
+     try{ga.setItem(k,'{"xp":999}');throw Error('stale write allowed')}catch(e){if(e.code!=='generation-changed')throw e}
+     await reject(ga.retry(),'generation-changed');
      // Persist reset intent, simulate lost response and resume exact ID on boot.
      const resetLife=await import('/storage-lifecycle-v2.mjs');
      const intentOwner='intent-owner',intentGen='g-intent',intentEpoch='e-intent';

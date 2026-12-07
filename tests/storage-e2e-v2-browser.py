@@ -137,7 +137,72 @@ def check(engine,origin):
     }""",evidence)
     assert not errors,errors
     print(engine.name+' adaptive FSRS active test-only -> D1 -> second profile PASS',flush=True)
-    ctx2.close();ctx.close();browser.close()
+    ctx2.close()
+    # Authenticated offline reopen with actual durable gameplay checkpoint.
+    # Block API only, keep static fixtures available; this is not SW cache QA.
+    api_pattern=origin+'/api/progress/v2**'
+    def offline_api(route):
+        route.abort()
+    page.route(api_pattern,offline_api)
+    page.goto(origin+'/#play/'+result['session'])
+    page.reload()
+    page.wait_for_function("appReady && !v2Gameplay.state().pending && !!playSession")
+    assert page.evaluate("scope")==owner
+    page.evaluate("clearTimeout(timer); schedule=()=>{}")
+    checkpoint=page.evaluate("""async()=>{
+      if($('#detail').open)$('#continue').onclick();
+      const i=tiles.findIndex(t=>!t.done);
+      if(i<0)throw Error('no unfinished board');
+      pick(i);await v2Gameplay.settled();
+      const repo=await (await import('/storage-local-v2.mjs')).openProgressV2(),a=await repo.currentAccount(scope);
+      const wire=await repo.prepareSyncMutation(scope,a.generation,a.epoch);
+      if(!wire)throw Error('offline checkpoint outbox missing');
+      repo.close();
+      return {session:playSession.id,token:roundToken,selected:JSON.stringify(selected),wire};
+    }""")
+    page.reload()
+    page.wait_for_function("appReady && !v2Gameplay.state().pending && !!playSession")
+    page.evaluate("""c=>{
+      if(playSession.id!==c.session||roundToken!==c.token||JSON.stringify(selected)!==c.selected)throw Error('offline selection lost');
+    }""",checkpoint)
+    page.evaluate("clearTimeout(timer); schedule=()=>{}")
+    # A second authenticated device explicitly resets via the actual HTTP
+    # route (test-only server flag); old outbox must not resurrect anything.
+    remote=ctx.request.get(origin+'/api/progress/v2?discover=1').json()
+    reset_body={'owner':owner,'generation':remote['generation'],'epoch':remote['resetEpoch'],'baseRevision':remote['revision'],'resetId':'e2e-reset-'+engine.name,'confirmed':True}
+    reject_reset=ctx.request.post(origin+'/api/progress/v2/reset',data={**reset_body,'confirmed':False},headers={'Origin':origin})
+    assert reject_reset.status==400
+    response=ctx.request.post(origin+'/api/progress/v2/reset',data=reset_body,headers={'Origin':origin})
+    assert response.status==200,response.text()
+    ack=response.json()
+    assert ack['epoch']!=remote['resetEpoch']
+    old=ctx.request.post(origin+'/api/progress/v2/sync',data=checkpoint['wire'],headers={'Origin':origin})
+    assert old.status==409,old.text()
+    page.unroute(api_pattern,offline_api)
+    page.evaluate("""async c=>{
+      const result=await v2Gameplay.syncCloud();
+      if(result.status!=='deferred-reset'||v2Gameplay.state().error?.code!=='generation-changed')throw Error('stale live board not fenced');
+      let ran=false;
+      try{gameStorage.runAction(()=>{ran=true},()=>{});throw Error('stale gameplay accepted')}catch(e){if(e.code!=='generation-changed')throw e}
+      if(ran)throw Error('stale action executed');
+      const repo=await (await import('/storage-local-v2.mjs')).openProgressV2();
+      const a=await repo.currentAccount(scope),q=await repo.readOutbox(scope,a.generation,a.epoch);
+      if(a.epoch!==c.wire.epoch||!q.entries.some(e=>e.mutationId===c.wire.mutationId))throw Error('old local data deleted before verified refresh');
+      repo.close();
+    }""",checkpoint)
+    page.on('dialog',lambda dialog:dialog.accept())
+    page.goto(origin+'/#learn')
+    page.reload()
+    page.wait_for_function("appReady && !v2Gameplay.state().pending")
+    page.evaluate("""async a=>{
+      const repo=await (await import('/storage-local-v2.mjs')).openProgressV2(),local=await repo.currentAccount(scope);
+      if(local.epoch!==a.epoch||acquired().length!==0)throw Error('reset progress resurrected');
+      const q=await repo.readOutbox(scope,local.generation,local.epoch);
+      if(q.entries.some(e=>e.epoch!==a.epoch))throw Error('old mutation crossed reset');
+      repo.close();
+    }""",ack)
+    print(engine.name+' Phase 8 authenticated offline checkpoint -> remote reset -> stale writer fence -> verified reopen PASS',flush=True)
+    ctx.close();browser.close()
     print(engine.name+' V2 actual browser -> API -> D1 -> second device PASS (lost receipt, owner isolation, reward and checkpoint)',flush=True)
 if __name__=='__main__':
     server=subprocess.Popen(['node','tests/storage-e2e-v2-server.cjs'],stdout=subprocess.PIPE,text=True)
