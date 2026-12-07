@@ -681,3 +681,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Phase 8b: fence confirmed unauthorized live storage and test same-profile owner switching, outbox retention, restoration and guest isolation with synthetic identities. No activation.
 
 - Phase 8c: gated verified static shell generation/service worker, real network-offline and cache update browser QA, legacy mutation 426 upgrade fence. No activation.
+
+Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isolation/outbox assertions passed. Suspected fixture hash navigation resolved against B's in-memory sessions before reload; switch via full document navigation, assert A's actual persisted session before opening it and separate B identities per engine. No runtime change for this timeout; re-test required. Phase 8c shell CI pending.

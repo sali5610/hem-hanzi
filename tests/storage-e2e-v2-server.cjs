@@ -23,13 +23,13 @@ export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get
  for(const file of ['0001-additive.sql','0002-migration.sql','0003-reset-receipts.sql','0004-large-mutation.sql'])for(const s of read('db/storage-v2/'+file).replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean))await db.prepare(s).run();
  for(const q of read('db/storage-v2/0002-legacy-fence.sql').replace(/^--.*$/gm,'').split(/END;/).map(s=>s.trim()).filter(Boolean))await db.prepare(q+' END').run();
  const root=JSON.stringify({path:[],kind:'save-root',keys:[],children:[],fields:[]});
- for(const owner of ['e2e-chromium','e2e-webkit','other-e2e']){
+ for(const owner of ['e2e-chromium','e2e-webkit','other-e2e','other-e2e-chromium','other-e2e-webkit']){
   await db.prepare("INSERT INTO hh_v2_accounts(owner,generation,state,revision,reset_epoch) VALUES(?,?,'active',1,'epoch-e2e')").bind(owner,'gen-'+owner).run();
   await db.prepare("INSERT INTO hh_v2_records(owner,generation,record_id,path_json,kind,bytes,digest,parts,inline_json) VALUES(?,?,?,?,?,?,?,0,?)").bind(owner,'gen-'+owner,hash('[]'),'[]','save-root',Buffer.byteLength(root),hash(root),root).run();
  }
  const server=http.createServer(async(req,res)=>{
   try{
-   const owner=req.headers['x-test-owner'];if(!['e2e-chromium','e2e-webkit','other-e2e'].includes(owner)){res.writeHead(401);res.end('{}');return;}
+   const owner=req.headers['x-test-owner'];if(!['e2e-chromium','e2e-webkit','other-e2e','other-e2e-chromium','other-e2e-webkit'].includes(owner)){res.writeHead(401);res.end('{}');return;}
    const chunks=[];for await(const chunk of req)chunks.push(chunk);
    const method=req.method,body=Buffer.concat(chunks),headers={'x-test-owner':owner,origin:'http://127.0.0.1:'+server.address().port,'content-type':'application/json'};
    const reply=await mf.dispatchFetch('http://127.0.0.1:'+server.address().port+req.url,{method,headers,...(method==='POST'?{body}:{})});

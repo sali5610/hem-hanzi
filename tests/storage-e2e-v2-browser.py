@@ -221,7 +221,7 @@ def check(engine,origin):
       if(!wire)throw Error('account switch test missing durable outbox');
       return {id,seen:book[id].seen,session:playSession.id,token:roundToken,wire,owner:scope};
     }""")
-    other='other-e2e'
+    other='other-e2e-'+engine.name
     before_other=ctx.request.get(origin+'/api/progress/v2?discover=1',headers={'x-test-owner':other}).json()
     ctx.set_extra_http_headers({'x-test-owner':other})
     fence_test="""async()=>{
@@ -237,6 +237,7 @@ def check(engine,origin):
     page.reload()
     page.wait_for_function("appReady && !v2Gameplay.state().pending")
     assert page.evaluate("scope")==other
+    page.evaluate("clearTimeout(timer); schedule=()=>{}")
     page.evaluate("""async a=>{
       if(acquired().length!==0||book[a.id]||navigationData.sessions[a.session])throw Error('previous account state exposed');
       const repo=await (await import('/storage-local-v2.mjs')).openProgressV2(),old=await repo.currentAccount(a.owner);
@@ -247,8 +248,16 @@ def check(engine,origin):
     after_other=ctx.request.get(origin+'/api/progress/v2?discover=1',headers={'x-test-owner':other}).json()
     assert before_other['revision']==after_other['revision']
     ctx.set_extra_http_headers({'x-test-owner':owner})
-    page.goto(origin+'/#play/'+account_a['session'])
-    page.reload()
+    # A hash-only navigation in B's document resolves the A session against
+    # B's in-memory navigation and redirects to #learn before reload. Use a
+    # full document navigation; verify the persisted session before routing.
+    page.goto(origin+'/index.html?qa=return-a#learn')
+    page.wait_for_function("appReady && !v2Gameplay.state().pending")
+    page.evaluate("""a=>{
+      if(scope!==a.owner||!navigationData.sessions[a.session])throw Error('return account session absent after boot');
+      clearTimeout(timer);schedule=()=>{};
+    }""",account_a)
+    page.goto(origin+'/index.html?qa=return-a#play/'+account_a['session'])
     page.wait_for_function("appReady && !v2Gameplay.state().pending && !!playSession")
     page.evaluate("""a=>{
       if(scope!==a.owner||book[a.id]?.seen!==a.seen||playSession.id!==a.session||roundToken!==a.token)throw Error('original account failed to restore');
