@@ -101,6 +101,7 @@ export function createGameplayStorage(repo,initial,{onState=()=>{},transport=nul
    // a second caller observes an unhandled rejection during sign-out.
    const handled=job.catch(e=>{
     if(e.code==='generation-changed'||e.code==='snapshot-identity'||e.code==='sync-http-401')return fence();
+    if(e.code==='sync-network-unavailable')return {status:'offline'};
     throw e;
    }).finally(()=>{if(network===handled)network=null;});
    network=handled;
@@ -149,6 +150,11 @@ export async function prepareAccountGameplay(repo,transport,{owner,readSource,de
  if((!current||current.state==='staging'&&current.stream)&&typeof transport.streamSnapshot==='function'){
   const capture=await readSource();
   if(!Object.keys(capture.save).length&&!Object.keys(capture.sync).length&&(!capture.epoch||capture.epoch===identity.epoch))return repo.bootstrapStream(identity,transport,{readSource});
+ }
+ if((!current||current.state==='staging'&&current.reconcileFetch)&&typeof transport.discoverLegacy==='function'&&typeof transport.streamSnapshot==='function'){
+  const result=await repo.reconcileLegacyStream(identity,transport,{readSource,device});
+  if(result.status!=='reconciled')throw fault('legacy-reconciliation-required');
+  return result.view;
  }
  // Resume only recognized unpublished staging. The repository rechecks
  // exact source and snapshot digests before publishing; changed data stays staged.

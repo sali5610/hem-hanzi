@@ -2,7 +2,11 @@ import { standaloneProgressContext } from "./standalone-progress.mjs";
 const page=(message,login,status=200)=>new Response('<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hẻm Hanzi</title><body><main><h1>Hẻm Hanzi</h1><p>'+message+'</p>'+(login?'<a href="/auth/google/start">Đăng nhập bằng Google</a>':'<a href="/auth/google/session">Kiểm tra tài khoản</a>')+'</main></body></html>',{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"private, no-store","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'; base-uri 'none'","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}});
 export async function standaloneEntry(req,env){
   const url=new URL(req.url);
-  if(env.HH_GOOGLE_STAGING!=="1"||!["/","/index.html"].includes(url.pathname)||req.method!=="GET")return null;
+  if(env.HH_GOOGLE_STAGING!=="1"||req.method!=="GET")return null;
+  // Never register the public offline shell on a gated account origin.
+  // Entry verification must always be a server decision.
+  if(url.pathname==='/pwa-shell-sw.js')return new Response(null,{status:404,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  if(!["/","/index.html"].includes(url.pathname))return null;
   if(url.origin!==env.HH_AUTH_ORIGIN)return page("Địa chỉ thử nghiệm không hợp lệ.",false,403);
   // Until the verified import gate is open the login/diagnostic page is useful,
   // but the learner shell must never start a new guest save by accident.

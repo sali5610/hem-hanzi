@@ -464,6 +464,87 @@ class ProgressRepository{
   });
   return {...view,epoch:next.epoch,localRevision:localRevision+1,metadata:{},records:next.records,save:restored.save};
  }
+ // A legacy device may have a small local delta against a very large
+ // migrated cloud account. Stream the remote baseline into the unpublished
+ // generation, then apply only the verified bounded reconciliation patch.
+ async reconcileLegacyStream(identity,transport,{readSource,device,mutationId=crypto.randomUUID()}={}){
+  const {owner,generation,epoch,revision,cursor}=identity;
+  if(owner==='guest'||typeof readSource!=='function'||!Number.isSafeInteger(revision)||revision<0||!Number.isSafeInteger(cursor)||cursor<0||typeof transport.discoverLegacy!=='function'||typeof transport.streamSnapshot!=='function'||typeof mutationId!=='string'||!mutationId||mutationId.length>64)throw fail('invalid-reconciliation');
+  const capture=clone(await readSource()),sourceDigest=await digest(capture);
+  if(capture.owner!==owner||capture.epoch!==epoch)throw fail('legacy-reconciliation-required');
+  const info=await transport.discoverLegacy(owner,device);
+  if(!Object.keys(identity).every(k=>info[k]===identity[k]))throw fail('snapshot-changed');
+  const scope={owner,generation,epoch,revision,cursor,sourceDigest,legacyProof:info.legacyProof??null};
+  const matches=a=>a?.state==='staging'&&a.localRevision===0&&a.owner===owner&&a.generation===generation&&a.epoch===epoch&&exact(a.reconcileFetch?.scope,scope);
+  let stage=await this.run(['accounts','records','imports','outbox'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner)),s=tx.objectStore('records'),imports=tx.objectStore('imports');
+   const count=await req(s.index('account').count([owner,generation]));
+   if(await req(tx.objectStore('outbox').index('sequence').count(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER]))))throw fail('reconciliation-existing-account');
+   if(a){
+    if(!matches(a)||count!==a.reconcileFetch.count)throw fail('reconciliation-existing-account');
+    const b=await req(imports.get([owner,generation]));
+    if(!b||b.sourceDigest!==sourceDigest||!exact(b.capture,capture))throw fail('reconciliation-verification');
+    return a;
+   }
+   if(count||await req(imports.get([owner,generation])))throw fail('reconciliation-existing-account');
+   const next={owner,generation,epoch,state:'staging',localRevision:0,metadata:{},sourceDigest,sync:{revision,cursor},reconcileFetch:{scope,after:'',count:0,complete:false}};
+   await req(accounts.add(next));await req(imports.add({owner,generation,sourceDigest,capture}));return next;
+  });
+  if(!stage.reconcileFetch.complete){
+   let buffer=[],bytes=0,last=stage.reconcileFetch.after,complete=false,writeFailed=false;
+   const flush=async()=>{
+    if(!buffer.length&&!complete)return;
+    try{
+     stage=await this.run(['accounts','records'],'readwrite',async tx=>{
+      const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));
+      if(!matches(a)||!exact(a.reconcileFetch,stage.reconcileFetch))throw fail('stale-view');
+      const s=tx.objectStore('records');for(const r of buffer)s.add(row(owner,generation,r));
+      const next={...a,reconcileFetch:{scope,after:last,count:a.reconcileFetch.count+buffer.length,complete}};
+      await req(accounts.put(next));return next;
+     });buffer=[];bytes=0;
+    }catch(e){writeFailed=true;throw e;}
+   };
+   try{
+    await transport.streamSnapshot(owner,{identity,after:last,onPage:async page=>{
+     if(complete||!Array.isArray(page.records)||page.records.length>200||page.after!==last||typeof page.next!=='string'||typeof page.complete!=='boolean'||(page.records.length&&page.next<=last)||(!page.records.length&&(!page.complete||page.next!==last)))throw fail('snapshot-cursor');
+     const size=page.records.reduce((n,r)=>n+JSON.stringify(r).length*3,0);
+     if(buffer.length&&(buffer.length+page.records.length>STREAM_WRITE_RECORDS||bytes+size>STREAM_WRITE_BYTES))await flush();
+     buffer.push(...page.records);bytes+=size;last=page.next;complete=page.complete;
+     if(complete||buffer.length>=STREAM_WRITE_RECORDS||bytes>=STREAM_WRITE_BYTES)await flush();
+    }});
+    if(!complete)throw fail('snapshot-incomplete');
+   }catch(e){if(!writeFailed&&buffer.length)await flush();throw e;}
+  }
+  const records=await this.run(['accounts','records'],'readonly',async tx=>{
+   const a=await req(tx.objectStore('accounts').get(owner));
+   if(!matches(a)||!exact(a.reconcileFetch,stage.reconcileFetch)||!a.reconcileFetch.complete)throw fail('stale-view');
+   const rows=await req(tx.objectStore('records').index('account').getAll([owner,generation]));
+   if(rows.length!==a.reconcileFetch.count)throw fail('reconciliation-verification');
+   return rows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});
+  });
+  const plan=planLegacyReconciliation(capture,{owner,generation,epoch,revision,cursor,records,legacyProof:scope.legacyProof},device);
+  if(plan.conflicts.length)return {status:'conflict',conflicts:plan.conflicts};
+  const patch=plan.patch,changed=patch.puts.length+patch.deletes.length>0;
+  const wire={generation,epoch,baseRevision:revision,mutationId,puts:patch.puts,deletes:patch.deletes};
+  if(patch.puts.length+patch.deletes.length>512||new TextEncoder().encode(JSON.stringify(wire)).length>16777216)throw fail('batch-too-large');
+  if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
+  if(!exact(await transport.discoverLegacy(owner,device),info))throw fail('snapshot-changed');
+  // No network or crypto awaits in the publication transaction. Compare
+  // the staged baseline, apply only the atomic patch, publish outbox once.
+  await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));
+   if(!matches(a)||!exact(a.reconcileFetch,stage.reconcileFetch))throw fail('stale-view');
+   const s=tx.objectStore('records'),actual=(await req(s.index('account').getAll([owner,generation]))).map(r=>r.record);
+   const diff=recordDelta(records,actual);
+   if(actual.length!==records.length||diff.puts.length||diff.deletes.length)throw fail('reconciliation-verification');
+   for(const k of patch.deletes)s.delete([owner,generation,k]);
+   for(const r of patch.puts)s.put(row(owner,generation,r));
+   if(changed)await req(tx.objectStore('outbox').add({owner,generation,epoch,mutationId,sequence:1,baseLocalRevision:0,puts:patch.puts,deletes:patch.deletes,inverse:plan.inverse}));
+   const {reconcileFetch,...published}=a;
+   await req(accounts.put({...published,state:'imported',localRevision:changed?1:0}));
+  });
+  return {status:'reconciled',view:{owner,generation,epoch,localRevision:changed?1:0,metadata:{},records:plan.records,save:plan.save}};
+ }
  // Reconcile captured legacy progress with the verified remote revision before
  // publishing any local V2 account. Existing IDB imports remain untouched.
  async reconcileLegacy(snapshot,{readSource,device,mutationId=crypto.randomUUID()}={}){

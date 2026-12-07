@@ -35,6 +35,8 @@ assert.equal((await call("GET",null,{env:{...env,HH_LINKED_GOOGLE_SUB:"other"}})
 assert.equal((await call("GET",null,{env:{...env,HH_IMPORTED_REVISION:"8"}})).status,503);
 assert.equal((await call("GET",null,{env:{...env,HH_PROGRESS_STAGING:"0"}})).status,503);
 assert.equal(await standaloneEntry(new Request(origin+"/index.html",{headers:{cookie}}),env),null);
+assert.equal((await standaloneEntry(new Request(origin+'/pwa-shell-sw.js'),env)).status,404);
+assert.equal((await standaloneEntry(new Request(origin+'/pwa-shell-sw.js',{headers:{cookie}}),env)).status,404);
 assert.equal((await standaloneEntry(new Request(origin+"/index.html"),env)).status,200);
 const read=await call();assert.equal(read.headers.get("X-HH-Hosting"),"standalone");assert.deepEqual(await read.json(),{owner,revision:7,data,receipts});
 const body={owner,revision:7,epoch:"old-epoch",device:"12345678-1234-1234-1234-123456789abc",mutation:"m1",data:{"hanzi-garden-v1":{好:{tier:4}},"hanzi-match-hsk-v1":data["hanzi-match-hsk-v1"],future:{changed:true}}};

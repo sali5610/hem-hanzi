@@ -8,7 +8,7 @@ import functools, shutil, subprocess, time, socket
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 def prepare(folder):
-    subprocess.run(['node',str(root/'scripts/prepare-pwa-shell.mjs'),str(folder)],check=True)
+    subprocess.run(['node',str(root/'scripts/prepare-pwa-shell.mjs'),str(folder),'--qa-public-offline-navigation'],check=True)
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
     def end_headers(self):

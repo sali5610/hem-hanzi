@@ -5,8 +5,9 @@ function error(code){const e=new Error(code);e.code=code;return e;}
 const key=r=>JSON.stringify(r.path);
 export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
  async function request(path,options={}){
-  const r=await fetcher(path,{credentials:'same-origin',cache:'no-store',...options});
-  const body=await r.json();
+  let r,body;
+  try{r=await fetcher(path,{credentials:'same-origin',cache:'no-store',...options});body=await r.json();}
+  catch(e){if(e instanceof TypeError){const offline=new TypeError('sync-network-unavailable',{cause:e});offline.code='sync-network-unavailable';throw offline;}throw e;}
   if(!r.ok)throw error(body.error||'sync-http-'+r.status);
   if(body.version!==2)throw error('invalid-sync-response');
   return body;
@@ -68,6 +69,11 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
    const info=await query('/api/progress/v2',{discover:'1'});
    if((owner!==undefined&&info.owner!==owner)||typeof info.owner!=='string'||!info.owner||typeof info.generation!=='string'||!info.generation||typeof info.resetEpoch!=='string'||!Number.isSafeInteger(info.revision)||info.revision<0||!Number.isSafeInteger(info.cursor)||info.cursor<0)throw error('snapshot-identity');
    return {owner:info.owner,generation:info.generation,epoch:info.resetEpoch,revision:info.revision,cursor:info.cursor};
+  },
+  async discoverLegacy(owner,device){
+   const info=await query('/api/progress/v2',{discover:'1',...(device?{legacyDevice:device}:{})});
+   if(info.owner!==owner||typeof info.generation!=='string'||!info.generation||typeof info.resetEpoch!=='string'||!Number.isSafeInteger(info.revision)||info.revision<0||!Number.isSafeInteger(info.cursor)||info.cursor<0)throw error('snapshot-identity');
+   return {owner,generation:info.generation,epoch:info.resetEpoch,revision:info.revision,cursor:info.cursor,legacyProof:info.legacyProof??null};
   },
   async reset(owner,intent){
    return request('/api/progress/v2/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,...intent})});

@@ -283,6 +283,34 @@ def check(engine):
       assert((await rr.readOutbox(o,g,e)).entries.length===1,'one outbox after partial resume');
       rr.close();
      }
+     // Actual streamed reconciliation path: retain an interrupted prefix
+     // and receipt proof, reject changed revision, apply only local delta.
+     {
+      const o='stream-reconcile',g='stream-reconcile-g',e='stream-reconcile-e';
+      const id={owner:o,generation:g,epoch:e,revision:7,cursor:0};
+      const proof={device:migDevice,epoch:e,revision:7,mutation:'ack'};
+      const src=()=>({owner:o,epoch:e,save:{[k]:{xp:3}},sync:{pending:{id:'ack',local:{[k]:{xp:2}}}}});
+      const records=model.legacyToRecords({[k]:{xp:2}},null,{}).records;
+      let stop=true,info={...id,legacyProof:proof};
+      const tr={discover:async()=>id,discoverLegacy:async()=>info,snapshot:async()=>{throw Error('bounded snapshot used')},streamSnapshot:async(o,{after,onPage})=>{
+       for(let i=Number(after||0);i<records.length;i++){
+        await onPage({after:i?String(i).padStart(64,'0'):'',next:String(i+1).padStart(64,'0'),records:[records[i]],complete:i+1===records.length});
+        if(stop){stop=false;throw new TypeError('interrupted');}
+       }
+      }};
+      await reject(gp.prepareAccountGameplay(repo,tr,{owner:o,device:migDevice,readSource:src}),'TypeError');
+      const stage=await repo.currentAccount(o);
+      assert(stage.state==='staging'&&stage.reconcileFetch.count===1,'remote prefix durable');
+      await reject(repo.hydrate(o,g,e),'import-not-verified');
+      info={...info,legacyProof:null};
+      await reject(gp.prepareAccountGameplay(repo,tr,{owner:o,device:migDevice,readSource:src}),'reconciliation-existing-account');
+      info={...id,legacyProof:proof};
+      const result=await gp.prepareAccountGameplay(repo,tr,{owner:o,device:migDevice,readSource:src});
+      assert(result.save[k].xp===3,'stream reconciliation exact');
+      const queue=await repo.readOutbox(o,g,e);
+      assert(queue.entries.length===1&&queue.entries[0].puts.length===1,'only local delta queued');
+      assert(JSON.stringify((await repo.exportRecovery(o,g,e)).payload.backup.capture)===JSON.stringify(src()),'legacy backup exact');
+     }
      // Also resume older bounded empty-device snapshot path.
      const emptyOwner='resume-empty',emptySnapshot={owner:emptyOwner,generation:'empty-g',epoch:'empty-e',revision:1,cursor:0,records:model.legacyToRecords({},null,{}).records};
      const emptySource=()=>m.captureLegacyLocal(localStorage,emptyOwner);

@@ -34,6 +34,8 @@ def check(engine,origin):
     page=ctx.new_page()
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('console',lambda msg: print(engine.name+' browser '+msg.text,flush=True) if msg.text.startswith('QA unhandled:') else None)
+    page.add_init_script("addEventListener('unhandledrejection',e=>console.error('QA unhandled:', e.reason?.stack||String(e.reason))); ")
     page.goto(origin+'/#lesson/1')
     page.wait_for_function("appReady && !v2Gameplay.state().pending")
     assert page.evaluate("scope")==owner
@@ -237,11 +239,10 @@ def check(engine,origin):
     # isolation check keep B restore-only at the network boundary, not merely
     # clear the timer after boot (which races on slower engines).
     def block_b_posts(route):
-        if route.request.method=='POST':route.abort()
+        if route.request.method=='POST':route.fulfill(status=503,content_type='application/json',body='{"error":"qa-restore-only"}')
         else:route.continue_()
     page.route(origin+'/api/progress/v2**',block_b_posts)
-    page.goto(origin+'/#learn')
-    page.reload()
+    page.goto(origin+'/index.html?qa=account-b#learn')
     page.wait_for_function("appReady && !v2Gameplay.state().pending")
     assert page.evaluate("scope")==other
     page.evaluate("clearTimeout(timer); schedule=()=>{}")
@@ -274,8 +275,7 @@ def check(engine,origin):
     # Confirmed 401 is deliberately distinct from a TypeError offline path.
     ctx.set_extra_http_headers({'x-test-owner':'signed-out'})
     page.evaluate(fence_test)
-    page.goto(origin+'/#learn')
-    page.reload()
+    page.goto(origin+'/index.html?qa=signed-out#learn')
     page.wait_for_function("appReady && !v2Gameplay.state().pending")
     assert page.evaluate("scope==='guest' && acquired().length===0")
     assert not errors,errors

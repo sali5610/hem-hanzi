@@ -68,6 +68,9 @@ self.addEventListener('fetch',event=>{
  if(req.method!=='GET'||url.origin!==self.location.origin)return;
  let path=url.pathname;
  if(req.mode==='navigate'){
+  // Default builds must honor the server's authenticated entry response.
+  // Only an explicitly public guest QA shell may cache navigations.
+  if(!PUBLIC_OFFLINE_NAVIGATION)return;
   if(url.search||!['/','/index.html'].includes(path))return;
   path='/index.html';
  }else{
