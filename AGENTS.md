@@ -15,3 +15,11 @@ For learner-facing character origins, start from a recognizable scene, object or
 Đọc DESIGN_SYSTEM.md, GAMEPLAY_RULES.md, CONTENT_RULES.md và WORK_STATUS.md trước khi sửa. Giữ phạm vi đã duyệt. Chat lấy HEAD mới nhất của development, sửa source/assets/data, cập nhật trạng thái và changelog, rồi commit nếu phiên có quyền ghi. Bàn giao SHA gốc, SHA mới, thay đổi và phần cần QA. Nếu chỉ có quyền đọc, bàn giao patch cùng assets và SHA gốc cho phiên có quyền ghi.
 Work chỉ build, regression, QA và release theo batch khi được yêu cầu. Fetch lại hai nhánh, đối chiếu toàn bộ diff, tích hợp commit mới phát sinh và kiểm lại trước khi merge. Không force push hoặc ghi đè commit của Chat. Production dùng main. Chỉ khi có yêu cầu release mới merge bản đã QA vào main và deploy đúng SHA qua Sites hiện tại. Ghi lại SHA, version, kết quả smoke test. Không nối development với production.
 Giữ secrets ngoài Git. Không đưa database, bản lưu tiến độ hay dữ liệu cá nhân vào source. Xem README.md cho môi trường build và .openai/hosting.json cho binding.
+
+## Quy trình kiểm thử theo batch (áp dụng ngay)
+
+- Commit thường trên development chỉ chạy quick-check (syntax và regression nhẹ). Không coi job skipped hay quick-check thành nghiệm thu release.
+- Gom các thay đổi cùng mục tiêu vào một work package có tiêu chí kết thúc, không tự sinh thêm các phase nhỏ hoặc yêu cầu người dùng bấm Next chỉ để chờ CI. Chỉ mở thêm sửa lỗi khi có bằng chứng hoặc release blocker cụ thể.
+- Khi toàn bộ code trong work package đã hoàn thành, chọn HEAD chính xác của development, kích hoạt Verify release candidate bằng workflow_dispatch trên development, hoặc commit kết thúc batch có marker [full qa] trong message. Không đặt marker trên commit sửa lẻ. Full QA vẫn có đủ 7 job, không tự hủy bởi commit thường. Không gọi kết quả từ SHA khác là PASS cho HEAD mới.
+- Kiểm tra log, nếu chỉ lỗi hạ tầng/test flaky có bằng chứng thì rerun đúng job lỗi trên SHA cũ; nếu sửa source thì gom tất cả lỗi liên quan rồi kiểm thử lại trên SHA mới. Không lặp full QA liên tục khi chưa gom xong batch.
+- Release vẫn cần 7/7 full jobs SUCCESS trên candidate được nghiệm thu, kiểm tra thiết bị/provider và các blocker tương ứng. Không merge/deploy/đổi flag nếu chưa được yêu cầu. Không bỏ qua assertion, không dùng skipped làm bằng chứng PASS.

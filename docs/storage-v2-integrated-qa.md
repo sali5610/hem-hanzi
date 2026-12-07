@@ -55,3 +55,17 @@ Phase 8m: #173 build/PWA/migration/standalone/extended PASS; button-browser fail
 
 
 Phase 8n: #173 scale SUCCESS both engines 147207 records, exact frozen wire, interruption at 4000; Chromium export6093ms/restore316806ms/cloud stream3650ms, WebKit5954/26513/2512ms, 739 frames each, synthetic source and test sink. #174 local/sync/gameplay and Chromium real reset PASS, E2E failed at concurrent sign-out discovery with sync-http-401 (stack storage-gameplay-v2 line90); confirmed shared raw in-flight promise bypasses first caller's normalization. Store handled promise, fence every caller, stop repeated network on confirmed fence; add concurrent second-discovery 401 regression, preserve actual E2E assertion. WebKit access-control pageerror root remains not proven; rerun. Reconciliation now stages planned merged records in bounded strict 4000/~8MiB groups with exact legacy archive/digest and durable count, accepts earlier atomically staged full plans, refuses changed source/snapshot and publishes one outbox only after exact verification. Regression interrupts after batch and retries. Does not yet remove bounded remote snapshot or 512-op wire cap; full projection remains materialized. No production changes, no gates enabled; CI pending.
+
+
+## Batch closure — thay quy trình Phase 8
+
+Dừng chia Phase 8 theo chữ cái. Freeze scope cho batch hoàn thiện Storage V2, không mở thêm tính năng ngoài mục tiêu. #175 (HEAD dbe9e76): Chromium full account-switch/401 fence PASS; local/sync/gameplay cả hai engine PASS; WebKit actual reset PASS, nhưng cuối account-switch còn hai uncaught access-control errors. Build, PWA, migration, standalone PASS, extended/scale còn chạy tại lúc ghi. Không hủy kết quả đang chạy để đẩy một micro-phase khác.
+
+Workflow mới: push thường quick-check (không cài browser, không build D1), full 7 job chỉ workflow_dispatch hoặc marker [full qa] trên commit kết thúc batch. Full concurrency riêng theo SHA, không bị commit thường cancel; quick concurrency riêng theo branch. Cả 7 suites giữ nguyên. Không có dispatch action trực tiếp trong connector hiện tại; marker là đường chủ động có thể dùng từ chat. Không sửa branch protection (connector trả 403 khi đọc), không giả định release gate GitHub. Kiểm tra quick-check thực tế trước khi coi workflow hoạt động.
+
+Các tiêu chí kết thúc batch Storage V2:
+1. Fix WebKit late network rejection, không lọc bỏ pageerror; verify A→B→A→guest và concurrent 401. 
+2. Hoàn thiện reconciliation vượt trần snapshot theo staging, giữ receipt proof và giới hạn atomic mutation; đo reset publication và reconciliation trên 147207 records. Cloud archive: phân biệt primitive đã PASS với UI/restore chưa có, không coi là complete product.
+3. Đóng release blockers: first-import latency, actual DB provider quota/billing, automatic due-index maintenance, standalone auth/SW entry gate, old cached clients, exact built artifact rollback. Không mở rộng UI hay schema production tùy ý.
+4. Full QA một lần khi cả batch source sẵn sàng, tất cả 7 jobs cùng SHA; ghi số đo và những blocker thật. Real iPhone/iPad/provider cần môi trường/thiết bị riêng; không claim PASS từ simulator. Nếu chưa đủ, báo blocked rõ, giữ flags false, không tự chia phase.
+5. Chỉ release khi user nói Chốt deploy; giữ production/main/domain/D1/progress nguyên vẹn.

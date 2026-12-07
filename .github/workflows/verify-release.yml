@@ -15,11 +15,44 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Normal commits: lightweight checks only. Full QA requires explicit dispatch
+# or a deliberate [full qa] marker on the final batch commit.
+# Each candidate SHA has independent concurrency; a routine push cannot
+# cancel the expensive suite of an earlier candidate.
 concurrency:
-  group: verify-release-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')) && format('full-qa-{0}', github.sha) || format('quick-qa-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]') }}
 jobs:
+  quick-check:
+    if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check committed changes and JavaScript syntax
+        shell: bash
+        run: |
+          git diff --check HEAD^ HEAD
+          git ls-files -z -- '*.js' '*.mjs' '*.cjs' | while IFS= read -r -d '' file; do
+            case "$file" in
+              public/*.js|public/*.mjs|tests/*.cjs|tests/*.mjs|scripts/*.mjs|worker/*.mjs)
+                node --check "$file" || exit 1 ;;
+            esac
+          done
+      - name: Fast dependency-free storage and security regressions
+        run: |
+          node tests/storage-rebase-v2.cjs
+          node tests/storage-reconcile-v2.cjs
+          node tests/storage-recovery-v2.cjs
+          node tests/standalone-guard.mjs
+
   build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -32,6 +65,7 @@ jobs:
       - run: npm run build
 
   button-browser:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -54,6 +88,7 @@ jobs:
       - run: python tests/button-browser.py
 
   pwa-shell:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -72,6 +107,7 @@ jobs:
       - run: python tests/pwa-shell-browser.py
 
   migration-rehearsal:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -91,6 +127,7 @@ jobs:
       - run: python tests/storage-migration-e2e-browser.py
 
   extended-regression:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -117,6 +154,7 @@ jobs:
           exit "$failed"
 
   standalone-qa:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -139,6 +177,7 @@ jobs:
           HH_STAGING_D1_ID: 12345678-1234-1234-1234-123456789abc
 
   storage-scale:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
