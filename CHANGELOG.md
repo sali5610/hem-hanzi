@@ -721,3 +721,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Avoid full physical rewrite on streamed reset: exact delta, atomic epoch/outbox publication, resumable private-shadow cleanup and focused lifecycle regression.
 
 - Separate curriculum-sized lifecycle qualification from the unchanged 10000-card stress; record Chromium success and unresolved WebKit large-reset timeout.
+
+- Qualify all HSK1 release storage scenarios at curriculum size; preserve 10k stress in a separate manual workflow, retain all safety and seven-job release gates.

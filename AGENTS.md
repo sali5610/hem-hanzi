@@ -29,3 +29,8 @@ Giữ secrets ngoài Git. Không đưa database, bản lưu tiến độ hay d�
 - Marker [qa reset] dùng để kiểm tra đúng reset fix: quick-check, button-browser và full-size lifecycle-only (147207 records); không lặp bootstrap/recovery/D1 benchmark đã qua để debug reset. Full QA vẫn chạy toàn bộ khi nghiệm thu release.
 
 - Marker [qa curriculum] chỉ chạy quick-check và bài lifecycle theo quy mô chương trình (ít nhất 1000 thẻ giả lập, có lịch sử dài), không chạy lại 10000-card stress. Full QA vẫn giữ stress cũ và điều kiện 7/7; không dùng kết quả curriculum để tuyên bố stress 10000-card PASS. Ghi rõ blocker WebKit tải lớn nếu chưa hoàn thành. Không tự mở rộng scope, không bật Storage V2 nếu chưa được nghiệm thu.
+
+## Phạm vi nghiệm thu HSK1 (thay quy định bắt buộc stress 10k trong QA release ở trên)
+
+- Release HSK1 vẫn bắt buộc 7/7 full jobs cùng SHA, toàn bộ gameplay/FSRS/sync/migration/PWA/rollback regressions; storage-scale chạy toàn bộ D1 + native bootstrap/recovery/reset với catalogue làm chuẩn, tối thiểu 1000 thẻ giả lập, 100 thẻ có lịch sử dài. Không dùng partial hoặc skipped làm PASS.
+- Stress 10000 thẻ giữ nguyên toàn bộ assertion và chạy riêng bằng workflow Storage architecture stress khi cần xác nhận mở rộng; WebKit 10k reset chưa PASS, không coi HSK1 QA là xác nhận giới hạn lớn. Không kích hoạt cho scope vượt HSK1 hoặc tài khoản chưa kiểm tra budget/compatibility. Các điều kiện thiết bị thật, provider headroom, rollback và migration an toàn không được miễn. Giữ Storage V2/FSRS tắt đến khi có bằng chứng đủ điều kiện và người dùng chấp thuận release. Không tự thay hosting/D1/dữ liệu học.

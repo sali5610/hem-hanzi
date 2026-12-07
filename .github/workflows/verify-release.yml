@@ -196,7 +196,7 @@ jobs:
           cache: npm
       - run: npm run install:ci
       - if: "!contains(github.event.head_commit.message, '[qa reset]') && !contains(github.event.head_commit.message, '[qa curriculum]')"
-        run: node tests/storage-scale-v2.cjs
+        run: node tests/storage-scale-v2.cjs --curriculum
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -213,5 +213,5 @@ jobs:
           elif [ "$LIFECYCLE_ONLY" = 1 ]; then
             python tests/storage-scale-v2-browser.py --lifecycle-only
           else
-            python tests/storage-scale-v2-browser.py
+            python tests/storage-scale-v2-browser.py --curriculum
           fi

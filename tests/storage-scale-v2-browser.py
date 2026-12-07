@@ -11,20 +11,22 @@ def serve(route):
     else:
         route.fulfill(status=200,content_type='text/html',body='<!doctype html><title>Scale QA</title>')
 def check(engine):
-    curriculum='--curriculum-lifecycle' in sys.argv
-    if not curriculum and '--lifecycle-only' not in sys.argv:
-        check_recovery(engine)
+    curriculum='--curriculum' in sys.argv or '--curriculum-lifecycle' in sys.argv
+    if '--curriculum-lifecycle' not in sys.argv and '--lifecycle-only' not in sys.argv:
+        check_recovery(engine,curriculum=curriculum)
     check_lifecycle(engine,curriculum=curriculum)
-def check_recovery(engine):
+def check_recovery(engine,curriculum=False):
     browser=engine.launch()
     ctx=browser.new_context()
     ctx.route('http://localhost:9475/**',serve)
     page=ctx.new_page()
     page.goto('http://localhost:9475/')
-    report=page.evaluate("""async()=>{
-      const {makeScaleFixture}=await import('/storage-scale-fixture.mjs');
+    report=page.evaluate("""async curriculum=>{
+      const {makeScaleFixture,curriculumScaleCount}=await import('/storage-scale-fixture.mjs');
+      const {LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS}=await import('/storage-legacy-catalog.mjs');
+      const cardCount=curriculum?curriculumScaleCount(LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS):10000;
       const {openProgressV2,captureLegacyLocal}=await import('/storage-local-v2.mjs');
-      const save=makeScaleFixture({matureCards:100,matureReviews:24}),owner='scale-idb',generation='g-scale',epoch='e-scale';
+      const save=makeScaleFixture({count:cardCount,matureCards:100,matureReviews:24}),owner='scale-idb',generation='g-scale',epoch='e-scale';
       // Synthetic snapshot, not a legacy localStorage import (legacy quota
       // cannot be assumed to fit this workload).
       const {legacyToRecords}=await import('/storage-model-v2.mjs');
@@ -74,7 +76,7 @@ def check_recovery(engine):
       if(out.entries.length!==1||out.entries[0].puts.length!==1)throw Error('not incremental');
       const bytes=new TextEncoder().encode(JSON.stringify(out.entries[0])).length;
       resumed.close();return {cards:Object.keys(view.save['hanzi-garden-v1']).length,records:records.length,bootstrapMs,stageTransactions,stageWriteMs:Math.round(stageWriteMs),finalReadMs:Math.round(finalReadMs),commitMs,outboxBytes:bytes};
-    }""")
+    }""",curriculum)
     page.reload()
     # Load module code before switching offline. WebKit rejects a new
     # module network request offline even when the route is intercepted.
@@ -88,10 +90,11 @@ def check_recovery(engine):
       if((await repo.readOutbox('scale-idb','g-scale','e-scale')).entries.length!==1)throw Error('outbox lost');
       const result={reopenMs:Math.round(performance.now()-t),records:view.records.length};repo.close();return result;
     }""")
-    assert report['records']==restored['records'] and report['cards']==10000
-    print('SCALE IDB '+engine.name+' '+json.dumps({**report,**restored}),flush=True)
+    assert report['records']==restored['records']==14*report['cards']+7207
+    assert report['cards']>=1000 if curriculum else report['cards']==10000
+    print(('CURRICULUM IDB ' if curriculum else 'SCALE IDB ')+engine.name+' '+json.dumps({**report,**restored}),flush=True)
     ctx.set_offline(False)
-    recovery=page.evaluate("""async()=>{
+    recovery=page.evaluate("""async curriculum=>{
       const {openProgressV2}=window.scaleStorage;
       const owner='scale-idb',generation='g-scale',epoch='e-scale';
       const repo=await openProgressV2({name:'scale-test'});
@@ -107,7 +110,7 @@ def check_recovery(engine):
         await onPage({after:i?String(i).padStart(64,'0'):'',next:String(end).padStart(64,'0'),records:baseline.slice(i,end),complete:end===baseline.length});
        }
       }};
-      if(baseline.length<=100000)throw Error('fixture did not exceed bounded snapshot');
+      if(!curriculum&&baseline.length<=100000)throw Error('stress fixture did not exceed bounded snapshot');
       // Exercise the new cloud archive protocol at full scale without a
       // second in-memory array of all frames. Use a native Cache Storage
       // sink on the test origin; never persist real account data in a cache.
@@ -159,9 +162,9 @@ def check_recovery(engine):
       if(delta.puts.length||delta.deletes.length)throw Error('restored records differ');
       target.close();repo.close();
       return {records:baseline.length,exportMs,restoreMs,cloudStreamMs,cloudFrames:frameCount,checkpoint:staged.recoveryStage.count,exactWire:true};
-    }""")
+    }""",curriculum)
     assert recovery['records']==report['records'] and recovery['exactWire']
-    print('SCALE RECOVERY '+engine.name+' '+json.dumps(recovery),flush=True)
+    print(('CURRICULUM RECOVERY ' if curriculum else 'SCALE RECOVERY ')+engine.name+' '+json.dumps(recovery),flush=True)
     ctx.close();browser.close()
 def check_lifecycle(engine,curriculum=False):
     # Explicit curriculum-sized safety check, or unchanged 10k stress.
@@ -179,7 +182,7 @@ def check_lifecycle(engine,curriculum=False):
       };
       await mark('clean-profile');
       const {openProgressV2}=await import('/storage-local-v2.mjs');
-      const {makeScaleFixture}=await import('/storage-scale-fixture.mjs');
+      const {makeScaleFixture,curriculumScaleCount}=await import('/storage-scale-fixture.mjs');
       const {legacyToRecords}=await import('/storage-model-v2.mjs');
       const {legacyIdentityRegistry}=await import('/storage-legacy-registry.mjs');
       const {recordDelta}=await import('/storage-rebase-v2.mjs');
@@ -188,7 +191,7 @@ def check_lifecycle(engine,curriculum=False):
       const {LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS}=await import('/storage-legacy-catalog.mjs');
       // At least the frozen HSK1 catalogue plus radicals, rounded up with
       // headroom. Keep 100 mature cards, and all interruption assertions.
-      const cardCount=curriculum?Math.max(1000,Math.ceil((LEGACY_CARD_DESCRIPTORS.length+LEGACY_RADICALS.length)/100)*100):10000;
+      const cardCount=curriculum?curriculumScaleCount(LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS):10000;
       const save=makeScaleFixture({count:cardCount,matureCards:100,matureReviews:24});
       const records=legacyToRecords(save,legacyIdentityRegistry(),{}).records;
       const device='11111111-1111-1111-1111-111111111111';

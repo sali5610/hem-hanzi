@@ -17,3 +17,6 @@ export function makeScaleFixture({count=10000,reviewCount=1,matureCards=0,mature
  for(let i=0;i<100;i++)sessions['scale-session-'+i]={id:'scale-session-'+i,context:{type:'review',ids:[i%15+1]},index:0,page:0,boards:{'0:0':{tiles:Array.from({length:24},(_,j)=>({text:'水',done:j<2})),matched:1,pending:'match',roundToken:'scale-board-'+i}},pendingGrade:'scale-card-00000'};
  return {'hanzi-garden-v1':book,'hanzi-match-navigation-v1':{sessions,lastSession:'scale-session-99'},'hanzi-match-hsk-v1':{done:{}},'hanzi-garden-progress-v2':{xp:10}};
 }
+
+// HSK1 launch qualification: round the frozen catalogue up, with at least 1000 synthetic cards.
+export function curriculumScaleCount(cardDescriptors,radicals){return Math.max(1000,Math.ceil((cardDescriptors.length+radicals.length)/100)*100);}

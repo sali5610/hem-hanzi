@@ -17,21 +17,24 @@ export default {async fetch(req,env){const x=await req.json();try{
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const elapsed=t=>Math.round(performance.now()-t);
 (async()=>{
- const {makeScaleFixture}=await import('./storage-scale-fixture.mjs');
+ const {makeScaleFixture,curriculumScaleCount}=await import('./storage-scale-fixture.mjs');
+ const {LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS}=await import('../public/storage-legacy-catalog.mjs');
+ const curriculum=process.argv.includes('--curriculum'),count=curriculum?curriculumScaleCount(LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS):10000;
  const {legacyToRecords,recordsToLegacy,buildIdentityRegistry,lessonIdentity}=await import('../public/storage-model-v2.mjs');
  const {legacyIdentityRegistry}=await import('../public/storage-legacy-registry.mjs');
  const {recordDelta}=await import('../public/storage-rebase-v2.mjs');
- const registry=legacyIdentityRegistry(),save=makeScaleFixture({matureCards:100,matureReviews:24}),bk='hanzi-garden-v1';
+ const registry=legacyIdentityRegistry(),save=makeScaleFixture({count,matureCards:100,matureReviews:24}),bk='hanzi-garden-v1';
  const raw=JSON.stringify(save),start=performance.now(),bundle=legacyToRecords(save,registry,{});
  const projectionMs=elapsed(start),restoreStart=performance.now();
  assert.equal(JSON.stringify(recordsToLegacy(bundle).save),raw);
  const restoreMs=elapsed(restoreStart),stats={cards:Object.keys(save[bk]).length,records:bundle.records.length,logicalBytes:0,maxRecordBytes:0,chunkedRecords:0,events:0,skillRows:0,dueIndexed:0,projectionMs,restoreMs,rawBytes:Buffer.byteLength(raw)};
  for(const r of bundle.records){const n=Buffer.byteLength(JSON.stringify(r));stats.logicalBytes+=n;stats.maxRecordBytes=Math.max(stats.maxRecordBytes,n);if(n>98304)stats.chunkedRecords++;if(r.kind==='review-event')stats.events++;if(r.kind==='skill'){stats.skillRows++;if(Number.isSafeInteger(r.dueAt))stats.dueIndexed++;}}
- assert.equal(stats.cards,10000);assert.equal(stats.skillRows,30000);assert.equal(stats.events,100*3*24+9900*3);
+ assert.equal(stats.cards,count);assert.equal(stats.records,14*count+7207);assert.equal(stats.skillRows,3*count);assert.equal(stats.events,100*3*24+(count-100)*3);
  assert(stats.maxRecordBytes<12000000);
  // The full current graph exceeds the transport's hard record limit.
  // Report, not suppress, this acceptance blocker.
  stats.snapshotRecordCap=100000;stats.snapshotByteCap=134217728;stats.snapshotFits=stats.records<=stats.snapshotRecordCap&&stats.logicalBytes<=stats.snapshotByteCap;
+ if(!curriculum)assert.equal(stats.snapshotFits,false);
  const next=structuredClone(save);next['hanzi-match-navigation-v1'].sessions['scale-session-99'].boards['0:0'].matched=2;
  const deltaStart=performance.now(),nextBundle=legacyToRecords(next,registry,{}),delta=recordDelta(bundle.records,nextBundle.records);
  stats.deltaMs=elapsed(deltaStart);assert.equal(delta.puts.length,1);assert.equal(delta.deletes.length,0);
@@ -44,7 +47,7 @@ const elapsed=t=>Math.round(performance.now()-t);
  ctx.entries=Object.entries(save[bk]).map(([id,item])=>({id,item,card:item,skills:Object.keys(item.memorySrs)}));
  const dueStart=performance.now();
  const due=vm.runInContext('srsDueCandidates(entries, 1800000000000)',ctx);
- stats.dueMs=elapsed(dueStart);stats.dueCards=due.length;assert(due.length>0&&due.length<=10000);
+ stats.dueMs=elapsed(dueStart);stats.dueCards=due.length;assert(due.length>0&&due.length<=count);
  const warm=performance.now(),again=vm.runInContext('srsDueCandidates(entries, 1800000000000)',ctx);
  stats.warmDueMs=elapsed(warm);assert.equal(JSON.stringify(again),JSON.stringify(due));
  const futureStart=performance.now(),future=vm.runInContext('srsDueCandidates(entries, 1600000000000)',ctx);
@@ -67,7 +70,7 @@ const elapsed=t=>Math.round(performance.now()-t);
   }return reports;
  })()`,ctx);
  stats.simulation=simulation;
- console.log('SCALE LOGICAL',JSON.stringify(stats));
+ console.log(curriculum?'CURRICULUM LOGICAL':'SCALE LOGICAL',JSON.stringify(stats));
  // D1: seed the exact wide graph's card index and 10,000 card leaves,
  // without pretending this is a full migration or all 30k skills persisted.
  // Bulk fixture inserts use SQL; measured mutations use actual API.
@@ -96,8 +99,8 @@ const elapsed=t=>Math.round(performance.now()-t);
   const mutationMs=elapsed(mutateStart);assert.equal((await ack.json()).revision,2);
   const missing={...indexNext,keys:[...indexNext.keys,'absent'],children:[...indexNext.children,'absent']};
   assert.equal((await post('wide-orphan',2,[missing])).status,400);
-  assert.equal((await db.prepare("SELECT count(*) n FROM hh_v2_records WHERE owner='scale'").first()).n,10003);
-  console.log('SCALE D1',JSON.stringify({seededRecords:graph.length,seedMs,mutationMs,changedRecords:2,mutationBytes:Buffer.byteLength(JSON.stringify([indexNext,newCard])),rowsReadWriteNote:'Miniflare wall-clock only; production D1 billing and query counts unverified'}));
+  assert.equal((await db.prepare("SELECT count(*) n FROM hh_v2_records WHERE owner='scale'").first()).n,count+3);
+  console.log(curriculum?'CURRICULUM D1':'SCALE D1',JSON.stringify({seededRecords:graph.length,seedMs,mutationMs,changedRecords:2,mutationBytes:Buffer.byteLength(JSON.stringify([indexNext,newCard])),rowsReadWriteNote:'Miniflare wall-clock only; production D1 billing and query counts unverified'}));
  }finally{await mf.dispose();}
  // Full synthetic graph and measured-index build, not just thin cards.
  const full=new Miniflare({modules:true,script:dueWorker,compatibilityDate:'2026-05-15',d1Databases:{DB:'full-scale-due-only'}});
@@ -129,13 +132,13 @@ const elapsed=t=>Math.round(performance.now()-t);
   const fullSeedMs=elapsed(seedT);
   const call=async(action,now=1800000000000)=>{const r=await full.dispatchFetch('http://localhost/',{method:'POST',body:JSON.stringify({action,owner,now,limit:100})});assert.equal(r.status,200,await r.clone().text());return r.json();};
   const rebuild=performance.now();let groups=0,indexedCards=0,indexedSkills=0;
-  for(let i=0;i<10001;i++){
+  for(let i=0;i<count+1;i++){
    const r=await call('maintain');groups++;
    if(r.status==='clean')break;
    assert.equal(r.status,'indexed');indexedCards+=r.cards??1;indexedSkills+=r.skills;
   }
   const rebuildMs=elapsed(rebuild);
-  assert.equal(indexedCards,10000);assert.equal(indexedSkills,30000);
+  assert.equal(indexedCards,count);assert.equal(indexedSkills,3*count);
   const readT=performance.now(),result=await call('read'),queryMs=elapsed(readT);
   assert.equal(result.status,'ready');assert.equal(result.rows.length,100);
   const actual=(await db.prepare('SELECT card_id,skill,due_at FROM hh_v2_due_cache WHERE owner=? ORDER BY card_id,skill').bind(owner).all()).results;
@@ -151,6 +154,6 @@ const elapsed=t=>Math.round(performance.now()-t);
   assert.equal((await call('read')).status,'incomplete');
   const refreshT=performance.now(),refresh=await call('maintain'),refreshMs=elapsed(refreshT);
   assert.equal(refresh.cards,1);assert.equal(refresh.skills,3);assert.equal((await call('read')).status,'ready');
-  console.log('SCALE D1 FULL',JSON.stringify({records:bundle.records.length,logicalBytes:stats.logicalBytes,fullSeedMs,seedStatements:insertCalls,chunks:chunkCount,indexedCards,indexedSkills,groups,rebuildMs,queryMs,refreshMs,cacheRows:actual.length,plan:plan.map(x=>x.detail),providerBillingVerified:false}));
+  console.log(curriculum?'CURRICULUM D1 FULL':'SCALE D1 FULL',JSON.stringify({records:bundle.records.length,logicalBytes:stats.logicalBytes,fullSeedMs,seedStatements:insertCalls,chunks:chunkCount,indexedCards,indexedSkills,groups,rebuildMs,queryMs,refreshMs,cacheRows:actual.length,plan:plan.map(x=>x.detail),providerBillingVerified:false}));
  }finally{await full.dispose();}
 })().catch(e=>{console.error(e);process.exitCode=1});
