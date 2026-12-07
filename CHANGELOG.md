@@ -622,3 +622,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 5g.1 local gameplay adapter
 - Wire shared gameplay persistence to compile-time-disabled, guest-only IndexedDB adapter with hydration, grouped same-turn commits, durable outbox, honest pending/failure state and retry. Add actual app boot/lesson/reopen regression. Existing legacy default unchanged.
+
+## Storage V2 Phase 5g.2 authenticated lifecycle
+- Prepare generated pinned FSRS bundle in actual-app browser job and log boot failures. Add gated authenticated hydration, offline reopen, durable upload and safe reload for incoming/reset progress; no hot replacement.

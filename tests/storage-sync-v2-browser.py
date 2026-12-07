@@ -3,7 +3,7 @@ The server's real D1 transaction is tested separately by storage-sync-v2.cjs."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]/'public'
-allowed={'storage-local-v2.mjs','storage-model-v2.mjs','storage-identity-hsk1.mjs','storage-legacy-registry.mjs','storage-legacy-catalog.mjs','storage-sync-v2.mjs','storage-rebase-v2.mjs','storage-reconcile-v2.mjs','storage-recovery-v2.mjs'}
+allowed={'storage-local-v2.mjs','storage-model-v2.mjs','storage-identity-hsk1.mjs','storage-legacy-registry.mjs','storage-legacy-catalog.mjs','storage-sync-v2.mjs','storage-rebase-v2.mjs','storage-reconcile-v2.mjs','storage-recovery-v2.mjs','storage-gameplay-v2.mjs'}
 def serve(route):
     path=route.request.url.split('/')[-1]
     if path in allowed:
@@ -193,6 +193,34 @@ def check(engine):
      const cloudArchive=await recovery.exportCloudRecovery(freshTransport,newOwner);
      assert((await recovery.openRecovery(cloudArchive,newOwner)).save[k].xp===5,'cloud archive exact');
      restoreRepo.close();
+     const gp=await import('/storage-gameplay-v2.mjs');
+     const gameOwner='gameplay-owner',gameGen='g-gameplay',gameEpoch='e-gameplay';
+     const empty=model.legacyToRecords({},null,{}).records;
+     const identity={owner:gameOwner,generation:gameGen,epoch:gameEpoch,revision:1,cursor:0};
+     let server={...identity,records:empty},sent=0,offline=false;
+     const remote={discover:async owner=>{if(offline)throw new TypeError('offline');if(owner!==gameOwner)throw Object.assign(Error('identity'),{code:'snapshot-identity'});return {...server};},
+       snapshot:async()=>structuredClone(server),
+       push:async wire=>{sent++;const ack={version:2,generation:wire.generation,epoch:wire.epoch,mutationId:wire.mutationId,requestDigest:await hash(JSON.stringify(wire)),revision:wire.baseRevision+1,cursor:server.cursor+wire.puts.length+wire.deletes.length};server={...server,revision:ack.revision,cursor:ack.cursor};return ack;},
+       pull:async(v,b)=>({generation:v.generation,epoch:v.epoch,baseRevision:b.revision,baseCursor:b.cursor,revision:server.revision,cursor:server.cursor,puts:[],deletes:[]})};
+     const sourceGame=()=>m.captureLegacyLocal(localStorage,gameOwner);
+     let gv=await gp.prepareAccountGameplay(repo,remote,{owner:gameOwner,readSource:sourceGame});
+     assert(Object.keys(gv.save).length===0,'account boot');
+     const ga=gp.createGameplayStorage(repo,gv,{transport:remote});
+     ga.setItem(k,'{"xp":1}');
+     await ga.settled();
+     assert((await ga.syncCloud()).status==='synced'&&sent===1,'gameplay outbox push');
+     server.revision++;server.cursor++;
+     assert((await ga.syncCloud()).status==='deferred','incoming during board deferred');
+     assert((await ga.syncCloud({safeToRefresh:()=>true})).status==='refresh-required','incoming safe reload');
+     assert(JSON.parse(ga.getItem(k)).xp===1,'no hot replacement');
+     offline=true;
+     const reopened=await gp.prepareAccountGameplay(repo,remote,{owner:gameOwner,readSource:sourceGame});
+     assert(reopened.save[k].xp===1,'offline authenticated reopen');
+     offline=false;
+     server={...identity,epoch:'reset-gameplay',revision:4,cursor:0,records:empty};
+     const resetGame=await gp.prepareAccountGameplay(repo,remote,{owner:gameOwner,readSource:sourceGame});
+     assert(resetGame.epoch==='reset-gameplay'&&!Object.keys(resetGame.save).length,'reset on boot');
+     assert((await ga.syncCloud()).status==='deferred-reset','stale adapter cannot upload old epoch');
      repo.close();
     }""")
     ctx.close()

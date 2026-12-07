@@ -41,6 +41,12 @@ jobs:
       - run: python -m playwright install --with-deps chromium webkit
       - run: python tests/storage-local-v2-browser.py
       - run: python tests/storage-sync-v2-browser.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - run: node scripts/prepare-fsrs.mjs
       - run: python tests/storage-gameplay-v2-browser.py
       - run: python tests/button-browser.py
 

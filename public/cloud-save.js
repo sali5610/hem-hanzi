@@ -117,7 +117,21 @@ async function readCloud(){
   return cloud;
 }
 async function sync(start=false){
-  if(v2Gameplay){await v2Gameplay.settled();return}
+  if(v2Gameplay){
+    if(running)return;
+    running=true;
+    try{
+      const result=await v2Gameplay.syncCloud({safeToRefresh:()=>appReady&&canRefresh()});
+      const state=v2Gameplay.state();
+      if(result.status==='refresh-required'&&canRefresh()&&!state.pending&&!state.error){location.reload();return}
+      if(!state.pending&&!state.error){
+        if(result.status==='synced')status('Đã đồng bộ với tài khoản ChatGPT');
+        else if(result.status==='local-only')status('Đã lưu trên thiết bị này');
+        else {status('Đã lưu trên máy · Chờ đồng bộ');document.querySelector('#sync-now').hidden=false;}
+      }
+    }finally{running=false;}
+    return;
+  }
   if(resetting)return;
   if(running){queued=true;return}
   running=true;
@@ -188,7 +202,7 @@ async function sync(start=false){
 (async()=>{
   if(STORAGE_V2_GAMEPLAY_ENABLED){
     const {openLocalGameplayV2,progressStorageError}=await import('./storage-gameplay-v2.mjs');
-    v2Gameplay=await openLocalGameplayV2({storage:store,onState:state=>{
+    v2Gameplay=await openLocalGameplayV2({storage:store,device,onState:state=>{
       if(state.error){status(progressStorageError(state.error));document.querySelector('#sync-now').hidden=false;}
       else if(state.pending)status('Đang lưu trên thiết bị…');
       else status('Đã lưu trên thiết bị này');
@@ -207,6 +221,7 @@ async function sync(start=false){
       const state=v2Gameplay.state();
       if(state.pending||state.error){event.preventDefault();event.returnValue='';}
     });
+    onlineOwner=scope==='guest'?null:scope;
     status('Đã lưu trên thiết bị này');
   }else{
     if(!store.getItem('hanzi-legacy-imported')){
@@ -255,9 +270,12 @@ async function sync(start=false){
       reset.disabled=false;
     }
   };
-  addEventListener('storage',event=>{if(event.key===scoped('reset-epoch') && generationChanged())location.reload()});
+  addEventListener('storage',event=>{
+    if(v2Gameplay&&event.key==='hanzi-active-player'&&event.newValue!==scope){v2Gameplay.close();location.reload();return}
+    if(event.key===scoped('reset-epoch') && generationChanged())location.reload()
+  });
   document.querySelector('#sync-now').onclick=()=>{
-    if(v2Gameplay){v2Gameplay.retry().catch(()=>{});return}
+    if(v2Gameplay){v2Gameplay.retry().then(()=>sync()).catch(syncError);return}
     status('Đang đồng bộ…');sync().catch(syncError)
   };
   addEventListener('hashchange',()=>{if(canRefresh())schedule()});

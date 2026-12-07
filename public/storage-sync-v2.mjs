@@ -35,6 +35,11 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
   return record;
  }
  return {
+  async discover(owner){
+   const info=await query('/api/progress/v2',{discover:'1'});
+   if(info.owner!==owner||typeof info.generation!=='string'||!info.generation||typeof info.resetEpoch!=='string'||!Number.isSafeInteger(info.revision)||info.revision<0||!Number.isSafeInteger(info.cursor)||info.cursor<0)throw error('snapshot-identity');
+   return {owner,generation:info.generation,epoch:info.resetEpoch,revision:info.revision,cursor:info.cursor};
+  },
   async snapshot(owner,{legacyDevice}={}){
    if(typeof owner!=='string'||!owner||owner==='guest')throw error('invalid-owner');
    const discovery={discover:'1',...(legacyDevice?{legacyDevice}:{})};

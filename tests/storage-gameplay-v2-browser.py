@@ -26,8 +26,11 @@ def check(engine):
     page=ctx.new_page()
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
+    page.on('console',lambda msg:print('app console:',msg.text,flush=True) if msg.type=='error' else None)
+    page.on('response',lambda r:print('missing script:',r.url,flush=True) if r.status>=400 and r.request.resource_type=='script' else None)
     page.goto('http://localhost:9473/#lesson/1')
-    page.wait_for_function("typeof appReady!=='undefined' && appReady && v2Gameplay && !v2Gameplay.state().pending")
+    page.wait_for_function("typeof appReady!=='undefined' && appReady && v2Gameplay && !v2Gameplay.state().pending || !document.getElementById('app-loading-retry').hidden")
+    assert page.evaluate("appReady && !v2Gameplay.state().pending"),errors
     assert not errors,errors
     page.locator('#startlesson').click()
     page.wait_for_function("location.hash.startsWith('#play/') && !v2Gameplay.state().pending && !!playSession")
@@ -48,7 +51,8 @@ def check(engine):
     # Reopen actual app, with cloud unavailable and same IDB. Static asset
     # interception keeps the app shell available; this is not SW/PWA cache QA.
     page.reload()
-    page.wait_for_function("typeof appReady!=='undefined' && appReady && v2Gameplay && !v2Gameplay.state().pending")
+    page.wait_for_function("typeof appReady!=='undefined' && appReady && v2Gameplay && !v2Gameplay.state().pending || !document.getElementById('app-loading-retry').hidden")
+    assert page.evaluate("appReady && !v2Gameplay.state().pending"),errors
     after=page.evaluate("""async b=>{
       await v2Gameplay.settled();
       const nav=JSON.parse(gameStorage.getItem('hanzi-match-navigation-v1'));
