@@ -550,3 +550,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 0
 - Inventory legacy storage, identity, gameplay and sync dependencies. Correct direct-render audio fixture visibility and Worker test entrypoint exports; production runtime unchanged. CI pending.
+
+## Storage V2 Phase 1 foundation
+- Add pure global identity registry, namespaced lesson identity and lossless logical record converter. Keep legacy aliases and unknown fields, preserve original keys and frozen checkpoints; add full-fixture regression to CI. No runtime storage changes or activation; mapping audit and CI pending.

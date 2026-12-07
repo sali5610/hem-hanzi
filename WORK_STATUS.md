@@ -255,3 +255,6 @@ User approved multi-record D1 + IndexedDB for HSK2/3/4 growth. See docs/storage-
 
 ## Storage V2 Phase 0
 Base 52b3933593d77cf56363928c2b09b1f4bf347cb2; CI #110 build failed at sound playback fixture; prior codec test rejected named numeric export. Fix fixtures without changing runtime, record inventory and gates in docs/storage-v2-baseline.md. New CI pending; no production changes, no FSRS activation. Phase 1 may prepare pure model independently; storage gates remain closed until green CI.
+
+## Storage V2 Phase 1 foundation
+Base 010eed641faa234e13024fa855313f0a0287c042; phase 0 CI #111 still running at inspection. Add pure identity and logical records module and regression in extended job. Direct pure-model smoke checks passed (aliases, separate senses, exact JSON with unknown data, reject invalid record sets); full fixture/CI not verified yet. See docs/storage-v2-phase1.md. Semantic alias audit and migration merge contract remain open; do not mark phase 1 acceptance or proceed to physical cutover until checked. No production access or runtime changes.
