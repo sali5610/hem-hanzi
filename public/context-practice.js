@@ -38,6 +38,7 @@ function soundQuestions(group,known){
  const owned=group.words.filter(w=>known.some(c=>soundCardMatch(w,c)));
  const clean=s=>String(s||'').replace(/\p{Script=Han}+/gu,'').replace(/\s+/g,' ').trim();
  const questions=[];
+ const knownGlyphs=new Set(known.filter(c=>!c.radical).flatMap(c=>[...c.h]));
  if(group.soundMode==='tone'){
   const options=[...new Set(owned.map(w=>w.p))];
   if(options.length<2)return [];
@@ -45,7 +46,8 @@ function soundQuestions(group,known){
  }
  if(new Set(owned.map(w=>w.h)).size<2)return [];
  for(const w of owned){
-  const choices=[...new Map(owned.map(v=>[v.h,{value:v.h,label:v.h}])).values()];
+  const alternatives=[...new Set(owned.map(v=>v.h))].filter(h=>h!==w.h);
+  const choices=[w.h,...shuffle(alternatives).slice(0,3)].map(h=>({value:h,label:h}));
   // Prefer an acquired compound that explicitly uses this contextual character.
   const host=w.cards.filter(c=>c.wordComponent&&c.exampleWord&&c.exampleWord!==w.h)
    .map(c=>known.find(k=>!k.radical&&k.h===c.exampleWord&&k.h.includes(w.h)&&clean(k.m))).find(Boolean);
@@ -53,13 +55,25 @@ function soundQuestions(group,known){
   if(!clue||owned.some(v=>v.h!==w.h&&clean(v.meaning).toLowerCase()===clue.toLowerCase()))continue;
   const masked=host?host.h.split(w.h).join('＿'):'';
   // When multiple homophones form plausible words with the identical gloss, skip.
-  if(host&&choices.some(v=>v.value!==w.h&&known.some(k=>k.h===masked.split('＿').join(v.value)&&clean(k.m).toLowerCase()===clue.toLowerCase())))continue;
+  if(host&&alternatives.some(h=>known.some(k=>k.h===masked.split('＿').join(h)&&clean(k.m).toLowerCase()===clue.toLowerCase())))continue;
   const key=host?recordingKey(host):soundTone(w.p)&&[...w.h].length===1?soundBase(w.p)+soundTone(w.p):recordingKey(w);
   const recorded=recordedMandarin.has(key);
   // Neutral syllables have no verified isolated recording; use the full word/phrase or a contextual text question.
   const speech=host?.h||([...w.h].length>1?w.h:'');
   questions.push({id:'same:'+w.h+':'+(host?.h||w.p),answer:w.h,options:choices,clue,masked,key:recorded?key:null,speech:recorded?'':speech,
    why:w.h+' · '+w.p+' · '+clean(w.meaning)+(host?' — '+host.h+' · '+clue:'')+'. Các chữ cùng âm không thể phân biệt chỉ bằng âm đứng riêng.'});
+  // Use reviewed sense-linked examples, not arbitrary substring matches.
+  if(typeof cardSentenceRows==='function'){
+   const sense=host||w.cards.find(c=>!c.support&&known.some(k=>cardId(k)===cardId(c)))||w.cards.find(c=>known.some(k=>cardId(k)===cardId(c)));
+   const row=sense&&cardSentenceRows(sense).find(r=>r[0].split(w.h).length===2&&clean(r[2])&&
+    [...r[0]].every(h=>!/\p{Script=Han}/u.test(h)||knownGlyphs.has(h)));
+   if(row){
+    const sentence=row[0],maskedSentence=sentence.replace(w.h,'＿');
+    questions.push({id:'sentence:'+w.h+':'+sentenceContentKey(sentence),answer:w.h,options:choices,
+     clue:clean(row[2])+' · Phần cần điền: '+clean(w.meaning),masked:maskedSentence,speech:sentence,
+     why:sentence+' · '+row[1]+' · '+row[2]+' — '+w.h+' mang nghĩa '+clean(w.meaning)+'.'});
+   }
+  }
  }
  return questions;
 }
@@ -123,7 +137,8 @@ const renderUsagePage = (function () {
  function practice(surface, inDialog) {
   let active, queue, index, correct, answered, lesson;
   let heard=false, listeningToken=0;
-  function endListening(){listeningToken++;if(typeof activeSpeech!=='undefined'&&activeSpeech?.button?.dataset.usageListen!==undefined)stopSpeech();}
+  function endListening(){listeningToken++;if(typeof activeSpeech!=='undefined'&&activeSpeech?.button?.dataset?.usageListen!==undefined)stopSpeech();}
+  if(inDialog)surface.addEventListener('close',endListening);
   let menuFilter = 'all', menuScroll=0, comparisonScroll=0;
   const menuURL = () => path + (lesson ? '?lesson=' + lesson : '');
   const heading = title => inDialog ? `<h2 tabindex="-1" autofocus>${esc(title)}</h2>` : `<h1 tabindex="-1">${esc(title)}</h1>`;
@@ -242,7 +257,7 @@ const renderUsagePage = (function () {
     const question=queue[index],status=surface.querySelector('[data-usage-audio-status]');
     if(mixerLevels.speech===0){status.textContent='Bật âm lượng Phát âm trong Cài đặt rồi nghe lại.';return;}
     const token=++listeningToken;
-    const done=()=>{if(token!==listeningToken||answered)return;heard=true;status.textContent='Chọn đáp án hoặc nghe lại.';surface.querySelectorAll('[data-usage-answer]').forEach(b=>b.disabled=false);};
+    const done=()=>{if(token!==listeningToken||answered||surface.hidden)return;heard=true;status.textContent='Chọn đáp án hoặc nghe lại.';surface.querySelectorAll('[data-usage-answer]').forEach(b=>b.disabled=false);};
     if(question.key&&typeof Audio!=='undefined')playCardRecordings([question.key],button,done);
     else if(question.speech)speak(question.speech,button,done);
     else status.textContent='Thiết bị chưa phát được bản ghi. Hãy thử lại.';

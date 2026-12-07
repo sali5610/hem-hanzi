@@ -424,8 +424,11 @@ def check_card_comparison_gutter(browser, width, height, touch):
         let playing=false;
         const usageGroups=[
             {id:'usage',words:[{h:'生'}]},
-            {id:'shape',kind:'shape',words:[{h:'生'}]}
+            {id:'shape',kind:'shape',words:[{h:'生'}]},
+            {id:'sound',kind:'sound',words:[{h:'生'}]}
         ];
+        const allGroups=usageGroups;
+        const soundCardMatch=(word,card)=>word.h===card.h;
         const label=()=> '生 / 土';
         let renderLesson=()=> {
             const notes='<div class="lesson-notes visual-lesson compact-lesson"><h3>Câu ví dụ</h3><div class="sentence-example">例句</div></div>';
@@ -443,7 +446,7 @@ def check_card_comparison_gutter(browser, width, height, touch):
                     '<div class="study-summary"><div class="summary-copy">生</div></div>'+renderLesson({h:'生'});
             }""",play)
             reference=page.locator('.sentence-example').bounding_box()
-            assert page.locator('#detail .usage-entry').count()==2
+            assert page.locator('#detail .usage-entry').count()==3
             for entry in page.locator('#detail .usage-entry').all():
                 bounds=entry.bounding_box()
                 assert abs(bounds['x']-reference['x'])<1 and abs(bounds['x']+bounds['width']-reference['x']-reference['width'])<1,(width,review,play,bounds,reference)

@@ -544,3 +544,33 @@ clickUsage({usageAnswer:secondOption});
 assert.equal(app.run('feedbackNode.innerHTML'),'');
 app.run('playCardRecordings=savedRecordingPlayer;');
 console.log('Sound quiz event flow: playback completion gate, grading, stale completion rejection.');
+
+// All catalog groups: every question has learned options and one answer key.
+app.run('var allSoundKnown=hskCards.filter(c=>!c.legacyAlias&&!c.radical);');
+const catalogAudit=app.run('buildSoundGroups(hskCards).map(g=>({id:g.id,mode:g.soundMode,questions:soundQuestions(g,allSoundKnown)}))');
+let sentenceCount=0, questionCount=0;
+for(const group of catalogAudit){
+ for(const q of group.questions){
+  questionCount++;
+  assert(q.options.length>=2&&q.options.length<=4,group.id);
+  assert.equal(q.options.filter(o=>o.value===q.answer).length,1,group.id);
+  if(q.id.startsWith('sentence:')){
+   sentenceCount++;
+   assert(q.speech&&q.masked.includes('＿')&&!q.masked.includes(q.answer),group.id);
+   assert(q.clue,group.id);
+  }
+ }
+}
+assert(sentenceCount>0,'Reviewed sentences are used in sound practice');
+app.run('unlockedLesson=()=>true');
+for(const lesson of app.run('hskLessons.map(l=>l.id)')){
+ app.run('renderUsagePage("#review/usage?lesson='+lesson+'")');
+ if(menu().includes('data-usage-filter="sound"')){
+  selectFilter('sound');
+  for(const group of sg){
+   const present=group.words.some(w=>w.cards.some(c=>c.lesson===lesson));
+   assert.equal(menu().includes('/'+group.id+'?lesson='+lesson),present,group.id+':'+lesson);
+  }
+ }
+}
+console.log('Phonetic full catalog audit:',sg.length,'groups,',questionCount,'questions including',sentenceCount,'sense-linked sentences.');
