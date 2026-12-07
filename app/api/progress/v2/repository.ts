@@ -153,9 +153,13 @@ export async function validateMutationGraph(db:D1Database,owner:string,generatio
    else graphAssert(!parent||!graphChildren(parent).includes(p.at(-1)));
   }
   if(!changed.has(k))continue;
-  const kids=new Set(a?graphChildren(a):[]);
-  for(const child of kids)needed.set(key([...p,child]),{parent:a,exists:true});
-  if(b)for(const child of graphChildren(b))if(!kids.has(child))needed.set(key([...p,child]),{parent:null,exists:false});
+  const kids=new Set(a?graphChildren(a):[]),oldKids=new Set(b?graphChildren(b):[]);
+  // A verified unchanged edge does not need a new DB lookup. Changed
+  // children are independently checked above; if parent identity changes
+  // revalidate all children. Keep the enclosing revision CAS unchanged.
+  const sameParent=b&&a&&b.kind===a.kind&&b.cardId===a.cardId;
+  for(const child of kids)if(!sameParent||!oldKids.has(child)||changed.has(key([...p,child])))needed.set(key([...p,child]),{parent:a,exists:true});
+  for(const child of oldKids)if(!kids.has(child))needed.set(key([...p,child]),{parent:null,exists:false});
  }
  await meta([...needed.keys()].filter(k=>!changed.has(k)&&!old.has(k)));
  for(const [k,n] of needed){

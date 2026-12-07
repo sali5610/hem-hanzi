@@ -100,3 +100,21 @@ jobs:
         env:
           HH_STANDALONE_PROFILE: staging
           HH_STAGING_D1_ID: 12345678-1234-1234-1234-123456789abc
+
+  storage-scale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm run install:ci
+      - run: node tests/storage-scale-v2.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python tests/storage-scale-v2-browser.py

@@ -69,8 +69,15 @@ def check(engine,origin):
       }
       throw Error('outbox not drained');
     }""")
+    # The restore-only profile must not become a competing writer while
+    # the first profile is still testing its next sequential mutation.
+    def restore_only(route):
+        if route.request.method=='POST':
+            route.abort()
+        else:
+            serve(route)
     ctx2=new_context()
-    ctx2.route(origin+'/**',serve)
+    ctx2.route(origin+'/**',restore_only)
     page2=ctx2.new_page()
     page2.goto(origin+'/#play/'+result['session'])
     page2.wait_for_function("appReady && !v2Gameplay.state().pending")
@@ -79,6 +86,7 @@ def check(engine,origin):
     }""",result)
     response=ctx2.request.get(origin+'/api/progress/v2?generation=gen-'+owner,headers={'x-test-owner':'other-e2e'})
     assert response.status==409
+    ctx2.close()
     assert page.evaluate("SRS_ACTIVE && gameStorage.atomicActions")
     # Start a genuine skill-specific review of the actually collected card.
     # Explicit candidate is necessary because an unfinished lesson is not
@@ -116,8 +124,7 @@ def check(engine,origin):
       for(let i=0;i<40;i++){const r=await v2Gameplay.syncCloud();if(r.status==='synced')return;if(r.status!=='pending')throw Error('adaptive sync '+r.status);}
       throw Error('adaptive outbox not drained');
     }""")
-    ctx2.close()
-    ctx2=new_context();ctx2.route(origin+'/**',serve);page2=ctx2.new_page()
+    ctx2=new_context();ctx2.route(origin+'/**',restore_only);page2=ctx2.new_page()
     page2.goto(origin+'/#play/'+pending)
     page2.wait_for_function("appReady && !v2Gameplay.state().pending")
     page2.evaluate("""e=>{

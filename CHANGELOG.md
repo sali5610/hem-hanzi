@@ -663,3 +663,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Read shared FSRS state across reviewed aliases without rewriting legacy records or checkpoints; deduplicate due targets, admit against shared history, label conflicting compacted baselines. Add active adaptive V2 browser/D1 grade and alias regression. Gates remain false.
 
 - Use the actual FSRS due appointment with a controlled test clock in the adaptive E2E regression.
+
+## Phase 7 scale baseline
+- Isolate restore-only adaptive E2E profile from sequential writes; add 10k synthetic card logical, native IndexedDB, FSRS and wide D1 mutation benchmarks. Skip redundant unchanged graph-edge lookups with unchanged parent identity. Report snapshot capacity gaps, do not activate.
