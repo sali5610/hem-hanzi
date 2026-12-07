@@ -1,8 +1,9 @@
 import vinext from "vinext";
 import { defineConfig } from "vite";
 import { configureToolEnvironment } from "./scripts/tool-environment.mjs";
+import { stagingConfig } from "./scripts/standalone-staging-config.mjs";
 
-// Explicitly selected local-only standalone build; never changes Sites' default config.
+// Explicitly selected standalone QA/staging build; never changes Sites' default config.
 export default defineConfig(async ({ command }) => {
   if (command !== "build") throw new Error("Standalone profile supports build QA only.");
   configureToolEnvironment(process.cwd());
@@ -14,12 +15,10 @@ export default defineConfig(async ({ command }) => {
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         inspectorPort: false,
         config: {
-          name: "hem-hanzi-portability-qa",
+          ...stagingConfig(process.env),
           main: "./worker/standalone.ts",
           compatibility_date: "2026-05-15",
           compatibility_flags: ["nodejs_compat"],
-          workers_dev: false,
-          preview_urls: false,
           assets: { run_worker_first: true },
         },
       }),

@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Chuẩn bị cấu hình Worker/D1 thử nghiệm riêng và công cụ chuyển backup chạy riêng tư, kiểm tra SHA-256, định danh, revision và đích trước khi nhập.
+
 - Nối tài khoản Google với API đồng bộ thử nghiệm Cloudflare, kiểm tra bản nhập trước khi đọc/ghi, khóa reset và tự nhận tiến trình khách.
 
 - Chuẩn bị phiên Google có thể thu hồi trên D1 và phục hồi backup vào D1 thử nghiệm theo đúng ID, revision, reset epoch; từ chối ghi đè dữ liệu khác.

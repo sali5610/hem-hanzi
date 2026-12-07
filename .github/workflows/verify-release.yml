@@ -92,4 +92,10 @@ jobs:
       - run: node tests/standalone-google-auth.mjs
       - run: node tests/standalone-import.cjs
       - run: node tests/standalone-progress.mjs
+      - run: node tests/standalone-operator.mjs
       - run: npm run build:standalone-qa
+      - name: Build staging binding with synthetic UUID (no deploy)
+        run: npm run build:standalone-qa
+        env:
+          HH_STANDALONE_PROFILE: staging
+          HH_STAGING_D1_ID: 12345678-1234-1234-1234-123456789abc
