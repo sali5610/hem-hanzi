@@ -233,7 +233,7 @@ class ProgressRepository{
   if(plan.conflicts.length)return {status:'conflict',conflicts:plan.conflicts};
   const patch=plan.patch,changed=patch.puts.length+patch.deletes.length>0;
   const wire={generation,epoch,baseRevision:revision,mutationId,puts:patch.puts,deletes:patch.deletes};
-  if(patch.puts.length+patch.deletes.length>20||new TextEncoder().encode(JSON.stringify(wire)).length>1048576)throw fail('batch-too-large');
+  if(patch.puts.length+patch.deletes.length>512||new TextEncoder().encode(JSON.stringify(wire)).length>16777216)throw fail('batch-too-large');
   if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
   await this.run(['accounts','records','imports'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),old=await req(accounts.get(owner));
@@ -268,7 +268,7 @@ class ProgressRepository{
   const plan=planGuestClaim(guest,target);
   if(plan.conflicts.length)return {status:'conflict',conflicts:plan.conflicts};
   const patch=plan.patch,changed=patch.puts.length+patch.deletes.length>0,nextRevision=localRevision+1;
-  if(patch.puts.length+patch.deletes.length>20||new TextEncoder().encode(JSON.stringify({generation,epoch,baseRevision:0,mutationId,puts:patch.puts,deletes:patch.deletes})).length>1048576)throw fail('batch-too-large');
+  if(patch.puts.length+patch.deletes.length>512||new TextEncoder().encode(JSON.stringify({generation,epoch,baseRevision:0,mutationId,puts:patch.puts,deletes:patch.deletes})).length>16777216)throw fail('batch-too-large');
   await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner)),g=await req(accounts.get('guest'));
    accountCheck(a,generation,epoch);accountCheck(g,guest.generation,guest.epoch);
@@ -345,7 +345,7 @@ class ProgressRepository{
    if(entry.epoch!==epoch)throw fail('generation-changed');
    if(entry.wire)return entry.wire;
    const wire={generation,epoch,baseRevision:a.sync.revision,mutationId:entry.mutationId,puts:entry.puts,deletes:entry.deletes};
-   if(wire.puts.length+wire.deletes.length>20||new TextEncoder().encode(JSON.stringify(wire)).length>1048576)throw fail('batch-too-large');
+   if(wire.puts.length+wire.deletes.length>512||new TextEncoder().encode(JSON.stringify(wire)).length>16777216)throw fail('batch-too-large');
    await req(out.put({...entry,wire}));
    return wire;
   });
@@ -411,7 +411,7 @@ class ProgressRepository{
   if(plan.conflicts.length)return {status:'conflict',conflicts:plan.conflicts}; // no writes
   const nextRevision=localRevision+1,patch=plan.patch;
   const wire={generation,epoch,baseRevision:delta.revision,mutationId,puts:patch.puts,deletes:patch.deletes};
-  if(patch.puts.length+patch.deletes.length>20||new TextEncoder().encode(JSON.stringify(wire)).length>1048576)throw fail('batch-too-large');
+  if(patch.puts.length+patch.deletes.length>512||new TextEncoder().encode(JSON.stringify(wire)).length>16777216)throw fail('batch-too-large');
   const localPatch=recordDelta(view.records,plan.records);
   await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
    const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));accountCheck(a,generation,epoch);

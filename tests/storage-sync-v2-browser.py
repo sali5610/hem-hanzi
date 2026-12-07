@@ -150,6 +150,28 @@ def check(engine):
      await reject(repo.claimGuest(guest,resetView,{confirmed:true,safeToRefresh:true}),'guest-already-claimed');
      await reject(repo.commitSave(guest,guest.save,{mutationId:'stale-guest'}),'import-not-verified');
      assert(localStorage.getItem('hanzi-user:guest:'+guestKey)!==null,'guest original retained');
+     // Large client upload: retry missing parts after interrupted network.
+     const bigWire={generation:'g-big',epoch:'e-big',baseRevision:4,mutationId:'large',puts:Array.from({length:25},(_,i)=>({path:['r',String(i)],kind:'unknown',value:'中文'.repeat(10000)})),deletes:[]};
+     const uploaded=new Map();let nextOp=0,failed=false,receipt=null;
+     const large=s.createSyncTransport(async(path,opts)=>{
+      assert(path.endsWith('/large'),'large endpoint');const b=JSON.parse(opts.body);
+      const reply=x=>new Response(JSON.stringify({version:2,...x}));
+      if(receipt)return reply(receipt);
+      if(b.action==='begin')return reply({status:'staging',ordinals:[...uploaded.keys()],nextOp});
+      if(b.action==='part'){if(b.ordinal===1&&!failed){failed=true;throw Object.assign(Error('offline'),{code:'offline'});}uploaded.set(b.ordinal,b.data);return reply({status:'staging'});}
+      if(b.action==='prepare'){nextOp=Math.min(b.opCount,nextOp+10);return reply({status:'staging',nextOp});}
+      if(b.action==='publish'){
+       const bytes=Uint8Array.from([...uploaded.entries()].sort((a,c)=>a[0]-c[0]).map(x=>atob(x[1])).join(''),c=>c.charCodeAt(0));
+       const raw=new TextDecoder().decode(bytes);assert(raw===JSON.stringify(bigWire),'exact upload bytes');
+       assert(await hash(raw)===b.requestDigest,'upload checksum');
+       receipt={mutationId:b.mutationId,requestDigest:b.requestDigest,generation:b.generation,epoch:b.epoch,revision:5,cursor:25};return reply(receipt);
+      }
+      throw Error('unexpected action');
+     });
+     await reject(large.push(bigWire),'offline');
+     assert(uploaded.size===1,'partial upload retained');
+     const bigAck=await large.push(bigWire);assert(bigAck.revision===5&&bigAck.cursor===25,'resume publication');
+     assert((await large.push(bigWire)).requestDigest===bigAck.requestDigest,'receipt replay');
      repo.close();
     }""")
     ctx.close()

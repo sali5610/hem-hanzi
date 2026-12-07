@@ -32,6 +32,7 @@ export async function resetActiveProgress(db:D1Database,owner:string,input:Reset
   db.prepare(`INSERT INTO hh_v2_reset_receipts(owner,generation,reset_id,old_epoch,base_revision,new_epoch,revision) VALUES(${fence},?,?,?,?,?,?)`).bind(owner,generation,epoch,baseRevision,generation,resetId,epoch,baseRevision,nextEpoch,revision),
   q("UPDATE hh_v2_accounts SET state='verified' WHERE owner=? AND generation=?"),
   db.prepare("DELETE FROM player_saves WHERE owner=?").bind(owner),
+  q("DELETE FROM hh_v2_uploads WHERE owner=? AND generation=?"),
   q("DELETE FROM hh_v2_chunks WHERE owner=? AND generation=?"),
   q("DELETE FROM hh_v2_records WHERE owner=? AND generation=?"),
   q("DELETE FROM hh_v2_changes WHERE owner=? AND generation=?"),

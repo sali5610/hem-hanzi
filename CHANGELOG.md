@@ -609,3 +609,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 5d legacy reconciliation and guest claim
 - Add device-specific migrated receipt proof, conservative same-epoch legacy reconciliation and staged durable outbox; explicit atomic guest claim with one-owner marker, original retained. No runtime cutover.
+
+## Storage V2 Phase 5e large atomic mutation
+- Add bounded resumable upload, staged preparation and single set-based atomic publish, shared idempotent receipt and reset/stale cleanup; keep small mutation protocol. No production migration or activation.

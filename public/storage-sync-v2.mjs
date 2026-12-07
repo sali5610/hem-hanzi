@@ -67,7 +67,34 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
    if(end.owner!==owner||end.generation!==generation||end.resetEpoch!==epoch||end.revision!==revision||end.cursor!==cursor||JSON.stringify(end.legacyProof)!==JSON.stringify(info.legacyProof))throw error('snapshot-changed');
    return {owner,generation,epoch,revision,cursor,records,...(legacyDevice?{legacyProof:info.legacyProof??null}:{})};
   },
-  async push(wire){return request('/api/progress/v2/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(wire)});},
+  async push(wire){
+   const raw=JSON.stringify(wire),bytes=enc.encode(raw),opCount=wire.puts.length+wire.deletes.length;
+   const post=(path,body)=>request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+   if(opCount<=20&&bytes.length<=1048576){
+    try{return await post('/api/progress/v2/sync',wire);}catch(e){if(e.code!=='batch-too-large')throw e;}
+   }
+   if(opCount>512||bytes.length>16777216)throw error('batch-too-large');
+   const {generation,epoch,baseRevision,mutationId}=wire,partCount=Math.ceil(bytes.length/262144);
+   const header={generation,epoch,baseRevision,mutationId,requestDigest:await hash(bytes),bytes:bytes.length,partCount,opCount};
+   const send=(action,extra={})=>post('/api/progress/v2/sync/large',{...header,action,...extra});
+   const receipt=r=>r.mutationId===mutationId&&r.requestDigest===header.requestDigest&&r.revision===baseRevision+1;
+   let result=await send('begin');if(receipt(result))return result;
+   if(result.status!=='staging'||!Array.isArray(result.ordinals)||!Number.isSafeInteger(result.nextOp)||result.nextOp<0||result.nextOp>opCount||result.ordinals.some(i=>!Number.isSafeInteger(i)||i<0||i>=partCount))throw error('upload-response');
+   const uploaded=new Set(result.ordinals);
+   for(let ordinal=0;ordinal<partCount;ordinal++)if(!uploaded.has(ordinal)){
+    const part=bytes.subarray(ordinal*262144,(ordinal+1)*262144);let data='';
+    for(let i=0;i<part.length;i+=8192)data+=String.fromCharCode(...part.subarray(i,i+8192));
+    const r=await send('part',{ordinal,data:btoa(data)});if(receipt(r))return r;
+    if(r.status!=='staging')throw error('upload-response');
+   }
+   let next=result.nextOp;
+   while(next<opCount){
+    result=await send('prepare');if(receipt(result))return result;
+    if(result.status!=='staging'||!Number.isSafeInteger(result.nextOp)||result.nextOp<=next||result.nextOp>opCount)throw error('prepare-response');
+    next=result.nextOp;
+   }
+   return send('publish');
+  },
   async pull(view,base){
    const {generation,epoch}=view;
    let after=base.cursor,target=null,latest=new Map();

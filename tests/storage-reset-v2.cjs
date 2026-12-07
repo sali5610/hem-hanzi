@@ -9,7 +9,7 @@ export default {async fetch(req,env){try{const body=await req.json();const owner
  try{
  const db=await mf.getD1Database('DB');
  await db.prepare('CREATE TABLE player_saves(owner TEXT PRIMARY KEY,revision INTEGER,payload TEXT,mutation TEXT)').run();
- for(const file of ['0001-additive.sql','0003-reset-receipts.sql'])for(const s of read('db/storage-v2/'+file).replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean))await db.prepare(s).run();
+ for(const file of ['0001-additive.sql','0003-reset-receipts.sql','0004-large-mutation.sql'])for(const s of read('db/storage-v2/'+file).replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean))await db.prepare(s).run();
  for(const owner of ['a','b']){
   await db.prepare("INSERT INTO player_saves VALUES(?,7,'{}','{}')").bind(owner).run();
   await db.prepare("INSERT INTO hh_v2_accounts(owner,generation,state,revision,reset_epoch) VALUES(?,?,'active',7,'old')").bind(owner,'g-'+owner).run();
