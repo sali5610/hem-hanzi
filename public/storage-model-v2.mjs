@@ -83,7 +83,9 @@ function legacyToRecords(save,registry,accountMetadata={}){
   if(!Array.isArray(ev)){leaf(ep,'review-history',ev,identity);return;}
   records.push({path:ep,kind:'review-history',arrayLength:ev.length,cardId:identity});
   ev.forEach((event,i)=>leaf([...ep,String(i)],'review-event',event,identity));
- }:null,identity),identity);
+ }:key==='observations'?(ep,ev)=>map(ep,'observation-index',ev,(op,ov)=>{
+  records.push({path:op,kind:'review-event',value:ov,cardId:identity,eventId:JSON.stringify([identity,sp.at(-1),op.at(-1)])});
+ },identity):null,identity),identity);
  const book=(p,v)=>map(p,'card-index',v,(cp,cv,id)=>{
   const identity=registry?.resolve(id,object(cv)?cv:undefined)||seedIdentity('legacy',id);
   split(cp,'card',cv,key=>key==='memorySrs'?(sp,sv)=>skills(sp,sv,identity):null,identity);

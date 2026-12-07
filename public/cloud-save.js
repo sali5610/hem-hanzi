@@ -4,6 +4,7 @@ const store = localStorage;
 const STORAGE_V2_GAMEPLAY_ENABLED=false;
 let v2Gameplay=null;
 let standaloneHosting=false;
+let upgradeBlocked=false;
 let scope=store.getItem('hanzi-active-player') || 'guest';
 let onlineOwner=null, timer, running=false, queued=false, appReady=false;
 const device=store.getItem('hanzi-device') || crypto.randomUUID();
@@ -19,7 +20,7 @@ const badge = document.querySelector('#save-status');
 function status(message){badge.textContent=message;document.querySelector('#sync-now').hidden=true}
 function syncError(error){
   const message=error?.message;
-  status(error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
+  status(message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
     error?.name==='SyntaxError' ? 'Không đọc được dữ liệu đồng bộ · Cần kiểm tra bản lưu' :
     message==='write:413' ? 'Dữ liệu quá lớn để đồng bộ · Bản trên máy vẫn được giữ' :
     message==='write:401' ? 'Phiên đăng nhập hết hạn · Đăng nhập lại để đồng bộ' :
@@ -49,7 +50,8 @@ const gameStorage={
   runAction(action,checkpoint){return v2Gameplay?v2Gameplay.runAction(action,checkpoint):action()},
   getItem(key){return v2Gameplay?v2Gameplay.getItem(key):store.getItem(scoped(key))},
   setItem(key,value){
-    if(v2Gameplay){v2Gameplay.setItem(key,value);return}
+    if(v2Gameplay){v2Gameplay.setItem(key,value);if(onlineOwner)schedule();return}
+    if(upgradeBlocked)throw Error('upgrade-required');
     if(resetting || generationChanged() || store.getItem(scoped(key))===value)return;
     try{store.setItem(scoped(key),value)}
     catch(error){
@@ -119,6 +121,7 @@ async function readCloud(){
     document.querySelector('#reset-progress').disabled=true;
   }
   if(r.status===401&&!standaloneHosting)return null;
+  if(r.status===426){upgradeBlocked=true;throw Error('read:426');}
   if(!r.ok)throw Error('read:'+r.status);
   const cloud=await r.json();
   // A rollback to an old server may expose an internal encoded envelope.
@@ -128,18 +131,20 @@ async function readCloud(){
 }
 async function sync(start=false){
   if(v2Gameplay){
-    if(running)return;
+    if(resetting)return;
+    if(running){queued=true;return;}
     running=true;
     try{
       const result=await v2Gameplay.syncCloud({safeToRefresh:()=>appReady&&canRefresh()});
       const state=v2Gameplay.state();
+      if(result.status==='pending')queued=true;
       if(result.status==='refresh-required'&&canRefresh()&&!state.pending&&!state.error){location.reload();return}
       if(!state.pending&&!state.error){
         if(result.status==='synced')status(standaloneHosting?'Đã đồng bộ với tài khoản Google':'Đã đồng bộ với tài khoản ChatGPT');
         else if(result.status==='local-only')status('Đã lưu trên thiết bị này');
         else {status('Đã lưu trên máy · Chờ đồng bộ');document.querySelector('#sync-now').hidden=false;}
       }
-    }finally{running=false;}
+    }finally{running=false;if(queued){queued=false;schedule();}}
     return;
   }
   if(resetting)return;
@@ -239,7 +244,7 @@ async function sync(start=false){
       for(const key of saveKeys){const raw=store.getItem(key);if(raw)store.setItem('hanzi-user:guest:'+key,raw)}
       store.setItem('hanzi-legacy-imported','1');
     }
-    try{await sync(true)}catch(error){syncError(error);if(standaloneHosting){showAppLoadingError();return}}
+    try{await sync(true)}catch(error){syncError(error);if(standaloneHosting||upgradeBlocked){showAppLoadingError();return}}
   }
   document.querySelector('#signin-save').hidden=!!onlineOwner;
   for(const src of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback']){

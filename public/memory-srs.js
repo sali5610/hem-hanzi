@@ -38,10 +38,20 @@ function srsValidEvent(e){
 function srsValidCheckpoint(c){
  return Array.isArray(c)&&c.length===3&&Number.isSafeInteger(c[0])&&c[0]>=0&&typeof c[1]==='string'&&Array.isArray(c[2])&&c[2].length===10&&c[2].every((n,i)=>i===9?n===null||Number.isFinite(n):Number.isFinite(n))&&c[2][0]>=0&&c[2][1]>0&&c[2][2]>=1&&c[2][2]<=10;
 }
+// Storage V2 retains the original legacy checkpoint and event array verbatim.
+// New evidence has a stable content identity within the card/skill scope.
+// It never replaces or truncates an existing event.
+function srsRetainsEvidence(){return typeof gameStorage!=='undefined'&&gameStorage.atomicActions===true;}
+function srsObservationId(event){return JSON.stringify(event);}
+function srsRetainedEvents(history){
+ const observations=history?.observations;
+ if(!observations||typeof observations!=='object'||Array.isArray(observations))return [];
+ return Object.entries(observations).filter(([id,e])=>srsValidEvent(e)&&id===srsObservationId(e)).map(([,e])=>e);
+}
 function srsCanonicalHistory(history){
  const base=srsValidCheckpoint(history?.base)?history.base:null;
  const events=new Map();
- for(const event of history?.events||[]){
+ for(const event of [...(Array.isArray(history?.events)?history.events:[]),...srsRetainedEvents(history)]){
   if(!srsValidEvent(event)||base&&srsCompare(event,base)<=0)continue;
   const old=events.get(event[1]);
   // One board/skill = one observation. A mistake or hint beats a later success.
@@ -79,6 +89,7 @@ function srsFold(history){
  return state;
 }
 function srsCompact(history){
+ if(history?.observations||srsRetainsEvidence())return history;
  const clean=srsCanonicalHistory(history);
  let state=clean.base?.[2]||null;
  while(clean.events.length>SRS_HISTORY_LIMIT){
@@ -88,7 +99,7 @@ function srsCompact(history){
  }
  return clean;
 }
-function srsObserve(history,event){
+function srsObserve(history,event,retain=srsRetainsEvidence()||!!history?.observations){
  if(!srsValidEvent(event))throw Error('Invalid memory observation');
  const clean=srsCanonicalHistory(history);
  if(clean.base&&srsCompare(event,clean.base)<=0)return history||clean;
@@ -106,6 +117,13 @@ function srsObserve(history,event){
  // does not keep demoting it. A later independent lapse is still recorded.
  if(!same&&event[2]===SRS_RATING.again&&state&&event[0]<state[0]&&
     (state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning))return history||clean;
+ if(retain){
+  // Keep legacy evidence untouched; do not synthesize observations for
+  // events already lost to a historical compacted checkpoint.
+  const id=srsObservationId(event);
+  if(Object.prototype.hasOwnProperty.call(history?.observations||{},id))return history;
+  return {...(history||{base:null,events:[]}),observations:{...history?.observations,[id]:event}};
+ }
  return srsCompact({base:clean.base,events:[...clean.events,event]});
 }
 function srsPrediction(history,now){

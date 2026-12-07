@@ -59,6 +59,16 @@ export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get
  assert.deepEqual(races.map(x=>x.status).sort(),[200,409]);
  assert.equal((await db.prepare("SELECT revision FROM hh_v2_accounts WHERE owner='a'").first()).revision,10);
  assert.equal((await db.prepare("SELECT revision FROM hh_v2_accounts WHERE owner='b'").first()).revision,7);
+ const obsValue=[2,'stable-board',3,'self-rating'],obsKey=JSON.stringify(obsValue),obsPath=[bk,'水','memorySrs','face','observations'];
+ const obsIndex=container(obsPath,'observation-index',[obsKey],[],id);
+ const obs={path:[...obsPath,obsKey],kind:'review-event',cardId:id,value:obsValue,eventId:JSON.stringify([id,'face',obsKey])};
+ const nextSkill=container(skill.path,'skill',['events','observations'],[],id);
+ assert.equal((await req('POST',wire('invalid-observation',10,[nextSkill,obsIndex,{...obs,eventId:'forged'}]))).status,400);
+ assert.equal((await req('POST',wire('append-observation',10,[nextSkill,obsIndex,obs]))).status,200);
+ assert.equal((await req('POST',wire('alter-observation',11,[{...obs,value:[2,'stable-board',1,'self-rating']}]))).status,409);
+ assert.equal((await req('POST',wire('erase-observation',11,[skill],[JSON.stringify(obs.path),JSON.stringify(obsPath)]))).status,409);
+ assert.equal((await db.prepare("SELECT count(*) n FROM hh_v2_records WHERE owner='a' AND event_id=?").bind(obs.eventId).first()).n,1);
+ console.log('V2 immutable stable observation append PASS');
  console.log('Storage V2 sync local PASS: auth/owner/epoch, idempotent receipts, CAS race, atomic rollback, immutable review evidence, graph rejection, bounded change cursor, chunk cleanup');
  }finally{await mf.dispose();}
 })().catch(e=>{console.error(e);process.exitCode=1});

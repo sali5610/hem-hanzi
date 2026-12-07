@@ -46,3 +46,6 @@ Shared preflight checks changed graph structure and references for both mutation
 
 ## Final batch: integrated D1 regression
 Actual V2 route handlers served by temporary Miniflare D1 and a loopback-only test proxy, synthetic identities, two isolated browser contexts. Verify durable gameplay sync, lost receipt retry and exact remote restore. CI pending; no live auth or device claim. Prior legacy API 426 and SQL trigger regression covers server old-client writes. Offline cached clients still require release compatibility and safe reimport fencing. Canonical replay Phase 6, scale Phase 7, real-device/provider QA Phase 8. No activation.
+
+## Development acceptance
+CI #152 (5f4b3d6) all four jobs success: local D1 graph, migration, reset, staged mutations, IndexedDB and actual browser E2E on Chromium and WebKit, second profile, lost committed receipt and owner fence. Phase 5 development implementation/CI accepted. Remaining release concerns tracked in original roadmap: FSRS retained stable event replay and alias identity Phase 6, scale Phase 7, real device/provider QA Phase 8, cached legacy compatibility, actual backup/cutover/rollback approval Phase 9. Do not enable either gate. No live migration or deploy.

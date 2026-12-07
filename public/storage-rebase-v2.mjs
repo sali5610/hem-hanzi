@@ -33,6 +33,25 @@ export function reconstructSyncBase(view,entries){
 // and divergent boards/skill histories are not guessed or last-writer-wins.
 // Legacy aggregate counters lack event identities; concurrent increments are
 // unresolved even when both devices report the same value.
+// Only a shared, unchanged legacy baseline can be replayed safely. Union
+// append-only observations; never choose a conflicting checkpoint or mutate
+// an existing observation. Board/skill rating precedence is in FSRS replay.
+function mergeRetainedSkill(base,local,remote){
+ if(!obj(local)||!obj(remote)||(!local.observations&&!remote.observations))return null;
+ const rest=h=>{const {observations,...other}=h||{base:null,events:[]};return other;};
+ if(!eq(rest(base),rest(local))||!eq(rest(local),rest(remote)))return null;
+ const b=base?.observations||{},l=local.observations||{},r=remote.observations||{};
+ if(!obj(b)||!obj(l)||!obj(r))return null;
+ for(const k of Object.keys(b))if(!own(l,k)||!own(r,k)||!eq(l[k],b[k])||!eq(r[k],b[k]))return null;
+ const observations={};
+ for(const k of [...new Set([...Object.keys(l),...Object.keys(r)])].sort()){
+  if(own(l,k)&&own(r,k)&&!eq(l[k],r[k]))return null;
+  const e=own(l,k)?l[k]:r[k];
+  if(!Array.isArray(e)||e.length!==4||JSON.stringify(e)!==k)return null;
+  Object.defineProperty(observations,k,{value:copy(e),enumerable:true,writable:true,configurable:true});
+ }
+ return {...copy(rest(local)),observations};
+}
 export function mergeSaveV2(base,local,remote){
  const conflicts=[];
  function visit(b,l,r,p){
@@ -44,6 +63,7 @@ export function mergeSaveV2(base,local,remote){
   if(counter){conflicts.push({path:p,reason:'counter-evidence-required'});return copy(l);}
   const session=p[0]==='hanzi-match-navigation-v1'&&p[1]==='sessions'&&p.length===3;
   const skill=p[0]==='hanzi-garden-v1'&&p[2]==='memorySrs'&&p.length===4;
+  if(skill){const retained=mergeRetainedSkill(b,l,r);if(retained)return retained;}
   // Entire session is atomic: board, override, position and pending grade
   // must stay associated. Entire skill is atomic until canonical event IDs.
   if(session||skill){if(eq(l,r))return copy(l);conflicts.push({path:p,reason:session?'session-diverged':'skill-evidence-diverged'});return copy(l);}

@@ -655,3 +655,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Add actual browser-to-D1 E2E with lost committed receipt, cross-profile restore and owner isolation.
 
 - Repair cloud-save regression mock to include standard Fetch response headers after standalone integration.
+
+## Phase 6 FSRS retained evidence
+- Close Phase 5 development acceptance on CI #152; retain long-lived immutable V2 observations, deterministic replay and conservative union; protect legacy history and reject forged or deleted observation records. Add FSRS persistence regressions, 426 client write fence and V2 sync scheduling. Both feature gates remain false.

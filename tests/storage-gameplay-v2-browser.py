@@ -213,12 +213,17 @@ def check(engine):
       if(playSession.pendingGrade!==g.id||!$('#detail').open||roundToken!==g.token)throw Error('pending grade not restored');
       $('#grade-no').onclick();await v2Gameplay.settled();
       if(playSession.pendingGrade||playSession.recall.answers[g.id]!=='forgotten')throw Error('forgotten grade not saved');
-      return {wrong:book[g.id].wrong,tier:book[g.id].tier,session:g.session,id:g.id};
+      const histories=Object.values(book[g.id].memorySrs||{}),events=histories.flatMap(h=>Object.values(h.observations||{}));
+      if(!events.some(e=>e[2]===1))throw Error('V2 review observation not retained');
+      const repo=await (await import('/storage-local-v2.mjs')).openProgressV2(),a=await repo.currentAccount('guest'),v=await repo.hydrate('guest',a.generation,a.epoch);
+      if(!v.records.some(r=>r.kind==='review-event'&&r.path[1]===g.id&&r.path[4]==='observations'&&r.eventId))throw Error('missing stable event record');
+      repo.close();
+      return {wrong:book[g.id].wrong,tier:book[g.id].tier,session:g.session,id:g.id,evidence:JSON.stringify(book[g.id].memorySrs)};
     }""",grade)
     reopen()
     page.evaluate("""g=>{
       const s=navigationData.sessions[g.session];
-      if(s.pendingGrade||s.recall.answers[g.id]!=='forgotten'||book[g.id].wrong!==g.wrong||book[g.id].tier!==g.tier)throw Error('grade duplicated or lost');
+      if(s.pendingGrade||s.recall.answers[g.id]!=='forgotten'||book[g.id].wrong!==g.wrong||book[g.id].tier!==g.tier||JSON.stringify(book[g.id].memorySrs)!==g.evidence)throw Error('grade duplicated or lost');
     }""",graded)
     assert not errors,errors
     print(engine.name+' V2 full-mode traversal PASS: actual prerequisite sequence, partial assembly, reveal, partial compound, reward, pending grade and grade once',flush=True)

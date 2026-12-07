@@ -11,7 +11,7 @@ for(const d of Object.values(book))if(!d.memoryVersion){
 // Fold excess observations into the checkpoint before writing the next local
 // snapshot. Do not change ownership, rank or legacy due dates during load.
 for(const item of Object.values(book))for(const [skill,history] of Object.entries(item.memorySrs||{})){
- if(SRS_SKILLS.includes(skill)&&history?.events?.length>SRS_HISTORY_LIMIT)item.memorySrs[skill]=srsCompact(history);
+ if(!srsRetainsEvidence()&&!history?.observations&&SRS_SKILLS.includes(skill)&&history?.events?.length>SRS_HISTORY_LIMIT)item.memorySrs[skill]=srsCompact(history);
 }
 gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));
 // Record evidence separately from the legacy reward/grade flow. Until
@@ -30,7 +30,7 @@ function srsHasMistake(item,card=item){
  return projection.rows.some(row=>{
   const state=srsFold(item.memorySrs?.[row.skill]);
   return state?(state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning)&&
-   item.memorySrs[row.skill]?.events?.at(-1)?.[2]===SRS_RATING.again:
+   srsCanonicalHistory(item.memorySrs[row.skill]).events.at(-1)?.[2]===SRS_RATING.again:
    !!(item.needsReview||item.assemblyRetry);
  });
 }
@@ -66,7 +66,7 @@ function srsCaptureEvidence(item,skill,good,source,legacyDue){
   return changed;
  }catch(error){
   // Fail open to the established learner flow; CI treats model errors as failures.
-  console.error('Could not record adaptive memory evidence',error);return false;
+  console.error('Could not record adaptive memory evidence',error);if(srsRetainsEvidence())throw error;return false;
  }
 }
 function srsCaptureGame(card,item,success,assisted,owned,legacyDue){

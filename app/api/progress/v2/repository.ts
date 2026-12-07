@@ -72,13 +72,13 @@ export async function readActivePart(db:D1Database,owner:string,generation:strin
 export class RecordGraphError extends Error {constructor(){super('invalid-record-graph');}}
 const graphAssert=(ok:unknown)=>{if(!ok)throw new RecordGraphError();};
 const gOwn=(o:any,k:string)=>Object.prototype.hasOwnProperty.call(o,k);
-const gContainers=new Set(['save-root','card-index','card','skill-index','skill','review-history','navigation','session-index','session','board-index','override-index','coverage-index','streetStamps-index','componentPractice-index','usageMisses-index','curriculum','lesson-index']);
+const gContainers=new Set(['save-root','card-index','card','skill-index','skill','review-history','observation-index','navigation','session-index','session','board-index','override-index','coverage-index','streetStamps-index','componentPractice-index','usageMisses-index','curriculum','lesson-index']);
 function graphKind(p:string[]):string{
  const [a,b,c,d,e,f]=p,n=p.length;
  if(!n)return 'save-root';
  if(a==='hanzi-garden-v1'){
   if(n===1)return 'card-index';if(n===2)return 'card';
-  if(c==='memorySrs'){if(n===3)return 'skill-index';if(n===4)return 'skill';if(e==='events'){if(n===5)return 'review-history';if(n===6&&/^(0|[1-9][0-9]*)$/.test(f))return 'review-event';}}
+  if(c==='memorySrs'){if(n===3)return 'skill-index';if(n===4)return 'skill';if(e==='events'){if(n===5)return 'review-history';if(n===6&&/^(0|[1-9][0-9]*)$/.test(f))return 'review-event';}if(e==='observations'){if(n===5)return 'observation-index';if(n===6)return 'review-event';}}
  }else if(a==='hanzi-garden-progress-v2'&&n===1)return 'legacy-progress';
  else if(a==='hanzi-match-hsk-v1'){
   if(n===1)return 'curriculum';if(b==='done'){if(n===2)return 'lesson-index';if(n===3)return 'lesson-progress';}
@@ -96,6 +96,9 @@ function graphChildren(r:any):string[]{
  if(r.path[0]==='hanzi-garden-v1'&&r.path.length>=2)graphAssert(typeof r.cardId==='string'&&/^hh:(radical|character|word|legacy):/.test(r.cardId));else graphAssert(r.cardId===undefined);
  if(value){
   graphAssert(r.path.length>0&&!gOwn(r,'legacyContext'));
+  if(r.kind==='review-event'&&r.path[4]==='observations'){
+   const e=r.value;graphAssert(Array.isArray(e)&&e.length===4&&Number.isSafeInteger(e[0])&&e[0]>=0&&typeof e[1]==='string'&&e[1].length>0&&e[1].length<=96&&[1,3].includes(e[2])&&typeof e[3]==='string'&&e[3].length<=16&&JSON.stringify(e)===r.path[5]&&r.eventId===JSON.stringify([r.cardId,r.path[3],r.path[5]]));
+  }
   if(gContainers.has(r.kind))graphAssert(r.value===null||typeof r.value!=='object'||(Array.isArray(r.value)&&r.kind!=='review-history'));
   return [];
  }
@@ -108,7 +111,7 @@ function graphChildren(r:any):string[]{
  for(const k of r.keys){
   let split=r.kind.endsWith('-index')||r.kind==='save-root';
   if(r.kind==='card')split=k==='memorySrs';
-  if(r.kind==='skill')split=k==='events';
+  if(r.kind==='skill')split=k==='events'||k==='observations';
   if(r.kind==='navigation')split=['sessions','coverage','streetStamps','componentPractice','usageMisses'].includes(k);
   if(r.kind==='session')split=['boards','reviewBoardOverrides'].includes(k);
   if(r.kind==='curriculum')split=k==='done';
