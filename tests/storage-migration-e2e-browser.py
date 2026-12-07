@@ -2,7 +2,7 @@
 All identities and data are synthetic. No production operator or database."""
 from pathlib import Path
 from urllib.parse import urlparse
-import subprocess, json, copy
+import subprocess, json, copy, os
 from functools import lru_cache
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]/'public'
@@ -137,8 +137,15 @@ def check(engine,origin):
             # Same browser profile, same native IDB; serve actual earlier
             # commit's V2 modules, then exercise its normal boot recovery.
             release['old']=True
+            restored.set_extra_http_headers({'x-test-owner':owner,'x-qa-release':'rollback'})
             p.goto(origin+'/?release=rollback')
-            p.evaluate("""async ({owner,device,pending,committed,next})=>{
+            old_headers={**headers,'x-qa-release':'rollback'}
+            proof=restored.request.get(origin+'/api/progress/v2?discover=1',headers=old_headers)
+            assert proof.status==200 and proof.headers.get('x-hh-qa-server')==ROLLBACK_SHA,proof.text()
+            assert restored.request.get(origin+'/api/progress',headers=old_headers).status==426
+            assert restored.request.post(origin+'/api/progress',headers=old_headers,data={'owner':owner,'device':device,'epoch':'','revision':2,'mutation':'old-server-stale','data':baseline}).status==426
+            assert restored.request.delete(origin+'/api/progress',headers=old_headers,data={'owner':owner}).status==426
+            after_rollback=p.evaluate("""async ({owner,device,key,pending,committed,next})=>{
               const m=await import('/storage-local-v2.mjs'),s=await import('/storage-sync-v2.mjs'),g=await import('/storage-gameplay-v2.mjs');
               const repo=await m.openProgressV2(),t=s.createSyncTransport();
               const frozen=await repo.prepareSyncMutation(owner,pending.generation,pending.epoch);
@@ -147,24 +154,38 @@ def check(engine,origin):
               if(JSON.stringify(v.save)!==JSON.stringify(next))throw Error('rollback lost learning or board/history');
               if((await repo.readOutbox(owner,v.generation,v.epoch)).entries.length)throw Error('rollback failed receipt replay');
               if((await t.snapshot(owner)).revision!==committed.revision)throw Error('rollback duplicated mutation');
-              repo.close();
-            }""",{'owner':owner,'device':device,**rollback})
+              // Make progress while running BOTH pinned client and server.
+              // Lose the response again; latest release must replay it once.
+              const changed=structuredClone(v.save);changed[key].xp=5;
+              await repo.commitSave(v,changed,{mutationId:'old-release-learning'});
+              const wire=await repo.prepareSyncMutation(owner,v.generation,v.epoch),ack=await t.push(wire);
+              if(ack.revision!==committed.revision+1)throw Error('old server did not commit one revision');
+              repo.close();return {next:changed,wire,ack};
+            }""",{'owner':owner,'device':device,'key':key,**rollback})
             release['old']=False
+            restored.set_extra_http_headers({'x-test-owner':owner})
             p.goto(origin+'/?release=forward')
-            p.evaluate("""async ({owner,device,next})=>{
+            proof=restored.request.get(origin+'/api/progress/v2?discover=1',headers=headers)
+            assert proof.status==200 and proof.headers.get('x-hh-qa-server')=='current',proof.text()
+            p.evaluate("""async ({owner,device,next,wire,ack})=>{
               const m=await import('/storage-local-v2.mjs'),s=await import('/storage-sync-v2.mjs'),g=await import('/storage-gameplay-v2.mjs');
               const repo=await m.openProgressV2(),t=s.createSyncTransport();
               const v=await g.prepareAccountGameplay(repo,t,{owner,device,readSource:()=>m.captureLegacyWithMetadata(localStorage,owner)});
-              if(JSON.stringify(v.save)!==JSON.stringify(next))throw Error('forward reopen lost data');repo.close();
-            }""",{'owner':owner,'device':device,'next':rollback['next']})
-            print(engine.name+' pinned V2 client rollback '+ROLLBACK_SHA[:7]+' -> current source PASS',flush=True)
+              if(JSON.stringify(v.save)!==JSON.stringify(next))throw Error('forward reopen lost data');
+              if((await repo.readOutbox(owner,v.generation,v.epoch)).entries.length)throw Error('forward replay incomplete');
+              if((await t.snapshot(owner)).revision!==ack.revision)throw Error('forward replay duplicated old-release learning');
+              const replay=await t.push(wire);
+              if(replay.requestDigest!==ack.requestDigest||replay.revision!==ack.revision)throw Error('old server receipt incompatible');
+              repo.close();
+            }""",{'owner':owner,'device':device,**after_rollback})
+            print(engine.name+' pinned V2 client + server rollback '+ROLLBACK_SHA[:7]+' -> new learning -> current source PASS',flush=True)
         finally:restored.close()
         assert legacy(2,baseline,'rollback-stale').status==426
         assert operation('legacy-digest').json()==frozen
         print(engine.name+' actual legacy API -> D1 migration -> browser reconciliation -> V2 recovery/receipt replay and legacy write fence PASS',flush=True)
     finally:ctx.close();browser.close()
 if __name__=='__main__':
-    server=subprocess.Popen(['node','tests/storage-e2e-v2-server.cjs'],stdout=subprocess.PIPE,text=True)
+    server=subprocess.Popen(['node','tests/storage-e2e-v2-server.cjs'],stdout=subprocess.PIPE,text=True,env={**os.environ,'HH_QA_ROLLBACK_SHA':ROLLBACK_SHA})
     try:
         line=server.stdout.readline().strip()
         if not line.startswith('PORT '):raise RuntimeError('local D1 server failed: '+line)
