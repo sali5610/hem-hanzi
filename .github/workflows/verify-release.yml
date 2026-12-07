@@ -88,5 +88,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: node tests/standalone-guard.mjs
+      - run: node tests/standalone-google-auth.mjs
       - run: npm run install:ci
       - run: npm run build:standalone-qa

@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Thêm nền đăng nhập Google cho bản Cloudflare thử nghiệm: OAuth/PKCE, xác minh chữ ký và ánh xạ định danh phía server; chưa mở API tiến trình.
+
 - Tách cấu hình build Cloudflare độc lập để QA cục bộ; khóa API và đăng nhập cho đến khi có xác thực thật. Không đụng Sites hoặc tiến trình.
 
 - Chuẩn bị chuyển hosting Cloudflare Workers Free: tài liệu bảo toàn tài khoản/tiến trình và công cụ kiểm tra bản backup Sites chỉ đọc; chưa chuyển hosting, chưa thay đổi runtime hay dữ liệu.
