@@ -4,7 +4,7 @@ const read=p=>fs.readFileSync(p,'utf8');
 const compile=s=>ts.transpileModule(s,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/^export \{[^}]*\};\s*$/gm,'').replace(/^export (?=(?:async )?(?:const|class|function)\b)/gm,'');
 const inline=p=>compile(read(p).replace(/^import[^\n]*\n/gm,''));
 const script=[
- inline('public/storage-identity-hsk1.mjs'),inline('public/storage-model-v2.mjs'),inline('app/api/progress/v2/legacy-catalog.mjs'),
+ inline('public/storage-identity-hsk1.mjs'),inline('public/storage-model-v2.mjs'),inline('public/storage-legacy-catalog.mjs'),inline('public/storage-legacy-registry.mjs'),
  compile(read('app/api/progress/save-codec.ts').replace(/\bencoder\b/g,'codecEncoder')),inline('app/api/progress/v2/repository.ts'),inline('app/api/progress/v2/migration.ts'),inline('app/api/progress/route.ts'),
  `let env,testOwner;async function getChatGPTUser(){return testOwner?{userId:testOwner}:null;}
  export default {async fetch(req,bindings){

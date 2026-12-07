@@ -1,0 +1,218 @@
+// IndexedDB V2 repository. Not selected by live gameplay until sync integration passes.
+import { legacyToRecords, recordsToLegacy } from './storage-model-v2.mjs';
+import { legacyIdentityRegistry } from './storage-legacy-registry.mjs';
+const SAVE_KEYS=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
+const STORES=['accounts','records','outbox','imports'];
+const NAME='hanzi-progress-v2';
+const own=(v,k)=>Object.prototype.hasOwnProperty.call(v,k);
+const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const req=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+const txDone=tx=>new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error||new DOMException('Transaction aborted','AbortError'));tx.onerror=()=>{};});
+const pathKey=r=>JSON.stringify(r.path);
+const exact=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const clone=v=>JSON.parse(JSON.stringify(v));
+function fail(code,message=code){const e=new Error(message);e.code=code;return e;}
+function identity(owner,generation){
+ if(typeof owner!=='string'||!owner||owner.length>512||typeof generation!=='string'||!generation||generation.length>128)throw fail('invalid-account');
+}
+function safeParse(raw){
+ try{return JSON.parse(raw);}catch{throw fail('invalid-legacy-json');}
+}
+async function digest(value){
+ const b=new TextEncoder().encode(JSON.stringify(value));
+ return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function schema(db,tx){
+ if(!db.objectStoreNames.contains('accounts'))db.createObjectStore('accounts',{keyPath:'owner'});
+ if(!db.objectStoreNames.contains('records')){
+  const s=db.createObjectStore('records',{keyPath:['owner','generation','pathKey']});
+  s.createIndex('account',['owner','generation']);
+  s.createIndex('kind',['owner','generation','kind']);
+  s.createIndex('card',['owner','generation','cardId']);
+ }
+ if(!db.objectStoreNames.contains('outbox')){
+  const s=db.createObjectStore('outbox',{keyPath:['owner','generation','mutationId']});
+  s.createIndex('sequence',['owner','generation','sequence'],{unique:true});
+ }
+ if(!db.objectStoreNames.contains('imports'))db.createObjectStore('imports',{keyPath:['owner','generation']});
+}
+export async function openProgressV2({name=NAME,version=1,onBlocked=()=>{},onVersionChange=()=>{},factory=globalThis.indexedDB}={}){
+ if(!factory)throw fail('indexeddb-unavailable');
+ return new Promise((resolve,reject)=>{
+  const request=factory.open(name,version);let blocked=false;
+  request.onupgradeneeded=()=>schema(request.result,request.transaction);
+  request.onblocked=()=>{blocked=true;try{onBlocked();}finally{reject(fail('upgrade-blocked'));}};
+  request.onerror=()=>reject(request.error||fail('open-failed'));
+  request.onsuccess=()=>{
+   const db=request.result;
+   if(blocked){db.close();return;}
+   if(STORES.some(s=>!db.objectStoreNames.contains(s))){db.close();reject(fail('schema-missing'));return;}
+   const api=new ProgressRepository(db);
+   db.onversionchange=()=>{api.close();onVersionChange();};
+   db.onclose=()=>{api.closed=true;};
+   resolve(api);
+  };
+ });
+}
+// Capture only the explicit owner. Never infer owner from the active-player key.
+// Unscoped old keys can be imported only into guest; conflicting sources fail closed.
+export function captureLegacyLocal(storage,owner,existingSyncMetadata={}){
+ if(typeof owner!=='string'||!owner)throw fail('invalid-account');
+ if(!plain(existingSyncMetadata))throw fail('invalid-sync-metadata');
+ const prefix='hanzi-user:'+owner+':',raw={},save={};
+ const legacyFlag=storage.getItem('hanzi-legacy-imported');
+ for(const k of SAVE_KEYS){
+  const scoped=storage.getItem(prefix+k),unscoped=owner==='guest'&&legacyFlag!=='1'?storage.getItem(k):null;
+  if(scoped!==null&&unscoped!==null&&!exact(safeParse(scoped),safeParse(unscoped)))throw fail('legacy-source-conflict');
+  raw[k]={scoped,unscoped};
+  const chosen=scoped??unscoped;
+  if(chosen!==null)Object.defineProperty(save,k,{value:safeParse(chosen),enumerable:true,writable:true,configurable:true});
+ }
+ const sync={};
+ for(const k of ['baseline','pending']){
+  const old=storage.getItem(prefix+k);
+  // Existing cloud-save prefers localStorage metadata, then its metadata IDB.
+  raw[k]=old;
+  if(old!==null)sync[k]=safeParse(old);
+  else if(own(existingSyncMetadata,k))sync[k]=clone(existingSyncMetadata[k]);
+ }
+ const epoch=storage.getItem(prefix+'reset-epoch')??'';
+ return {owner,epoch,raw,save,sync,legacyFlag:owner==='guest'?legacyFlag:null};
+}
+export async function captureLegacyWithMetadata(storage,owner,{factory=globalThis.indexedDB}={}){
+ // Read existing metadata DB without creating it if databases() can confirm absence.
+ // Otherwise open read-only, abort creation on upgrade and treat absent DB as empty.
+ const metadata=await new Promise((resolve,reject)=>{
+  if(!factory){reject(fail('indexeddb-unavailable'));return;}
+  const r=factory.open('hanzi-sync-metadata');let absent=false;
+  r.onupgradeneeded=()=>{absent=true;r.transaction.abort();};
+  r.onblocked=()=>reject(fail('legacy-metadata-blocked'));
+  r.onerror=()=>absent?resolve({}):reject(r.error||fail('legacy-metadata-read'));
+  r.onsuccess=async()=>{
+   const db=r.result;
+   try{
+    if(!db.objectStoreNames.contains('metadata'))throw fail('legacy-metadata-schema');
+    const tx=db.transaction('metadata','readonly'),done=txDone(tx),store=tx.objectStore('metadata');
+    const [baseline,pending]=await Promise.all(['baseline','pending'].map(k=>req(store.get('hanzi-user:'+owner+':'+k))));
+    await done;const value={};if(baseline!==undefined)value.baseline=baseline;if(pending!==undefined)value.pending=pending;resolve(value);
+   }catch(e){reject(e);}finally{db.close();}
+  };
+ });
+ return captureLegacyLocal(storage,owner,metadata);
+}
+function row(owner,generation,record){
+ return {owner,generation,pathKey:pathKey(record),kind:record.kind,cardId:record.cardId??'',record};
+}
+function accountCheck(account,generation,epoch){
+ if(!account||account.generation!==generation||account.epoch!==epoch)throw fail('generation-changed');
+}
+class ProgressRepository{
+ constructor(db){this.db=db;this.closed=false;}
+ close(){this.closed=true;this.db.close();}
+ transaction(names,mode){
+  if(this.closed)throw fail('repository-closed');
+  // strict durability where supported, fallback for engines lacking the option.
+  if(mode==='readwrite'){try{return this.db.transaction(names,mode,{durability:'strict'});}catch(e){if(e.name!=='TypeError'&&!(e instanceof TypeError))throw e;}}
+  return this.db.transaction(names,mode);
+ }
+ async run(names,mode,fn){
+  const tx=this.transaction(names,mode),done=txDone(tx);done.catch(()=>{});
+  try{const result=await fn(tx);await done;return result;}
+  catch(error){try{tx.abort();}catch{}await done.catch(()=>{});throw error;}
+ }
+ async importLegacy({capture,generation,registry=legacyIdentityRegistry(),readSource}){
+  const {owner,epoch,save,sync}=capture;
+  identity(owner,generation);
+  if(typeof epoch!=='string'||!plain(save)||!plain(sync)||typeof readSource!=='function')throw fail('invalid-import');
+  const frozen=clone(capture),sourceDigest=await digest(frozen);
+  const bundle=legacyToRecords(frozen.save,registry,{legacySync:frozen.sync});
+  if(!exact(recordsToLegacy(bundle).save,frozen.save))throw fail('lossy-import');
+  if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
+  const account={owner,generation,epoch,localRevision:0,state:'imported',sourceDigest,metadata:bundle.accountMetadata};
+  await this.run(['accounts','records','imports'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),existing=await req(accounts.get(owner));
+   if(existing){
+    accountCheck(existing,generation,epoch);
+    if(existing.sourceDigest!==sourceDigest)throw fail('legacy-source-changed');
+    return;
+   }
+   const records=tx.objectStore('records'),imports=tx.objectStore('imports');
+   await req(accounts.add(account));
+   // Issue all requests synchronously in the transaction task. No network/crypto awaits here.
+   await Promise.all([req(imports.add({owner,generation,sourceDigest,capture:frozen})),...bundle.records.map(r=>req(records.add(row(owner,generation,r))))]);
+  });
+  // A source can change after the transaction. Do not report verified import in that case.
+  // The original and staged copy remain intact for explicit reconciliation.
+  if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
+  const restored=await this.hydrate(owner,generation,epoch);
+  if(restored.localRevision===0&&(!exact(restored.save,frozen.save)||!exact(restored.metadata,bundle.accountMetadata)))throw fail('import-verification-failed');
+  return restored;
+ }
+ async hydrate(owner,generation,epoch){
+  identity(owner,generation);
+  return this.run(['accounts','records'],'readonly',async tx=>{
+   const account=await req(tx.objectStore('accounts').get(owner));accountCheck(account,generation,epoch);
+   const rows=await req(tx.objectStore('records').index('account').getAll([owner,generation]));
+   const records=rows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});
+   const {save,accountMetadata}=recordsToLegacy({version:2,accountMetadata:account.metadata,records});
+   return {owner,generation,epoch,localRevision:account.localRevision,metadata:accountMetadata,records,save};
+  });
+ }
+ async importBackup(owner,generation){
+  identity(owner,generation);
+  const backup=await this.run(['imports'],'readonly',tx=>req(tx.objectStore('imports').get([owner,generation])));
+  if(!backup||await digest(backup.capture)!==backup.sourceDigest)throw fail('import-backup-corrupt');
+  return backup;
+ }
+ // Full-save compatibility adapter for Phase 5 wiring; only changed logical records
+ // and a durable outbox entry are persisted. No acknowledgement until tx completes.
+ async commitSave(view,nextSave,{mutationId=crypto.randomUUID(),registry=legacyIdentityRegistry()}={}){
+  const {owner,generation,epoch,localRevision}=view;
+  identity(owner,generation);
+  if(!Number.isSafeInteger(localRevision)||localRevision<0||typeof mutationId!=='string'||!mutationId||mutationId.length>64||!plain(nextSave))throw fail('invalid-mutation');
+  const next=legacyToRecords(clone(nextSave),registry,view.metadata);
+  if(!exact(recordsToLegacy(next).save,nextSave))throw fail('lossy-mutation');
+  const before=new Map(view.records.map(r=>[pathKey(r),r])),after=new Map(next.records.map(r=>[pathKey(r),r]));
+  const puts=next.records.filter(r=>!before.has(pathKey(r))||!exact(before.get(pathKey(r)),r));
+  const deletes=[...before.keys()].filter(k=>!after.has(k));
+  const nextRevision=localRevision+1;
+  const result=await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),account=await req(accounts.get(owner));accountCheck(account,generation,epoch);
+   if(account.localRevision!==localRevision)throw fail('stale-view');
+   if(!puts.length&&!deletes.length)return false;
+   const records=tx.objectStore('records'),outbox=tx.objectStore('outbox');
+   await Promise.all([
+    ...puts.map(r=>req(records.put(row(owner,generation,r)))),
+    ...deletes.map(k=>req(records.delete([owner,generation,k]))),
+    req(outbox.add({owner,generation,epoch,mutationId,sequence:nextRevision,baseLocalRevision:localRevision,puts,deletes})),
+    req(accounts.put({...account,localRevision:nextRevision}))
+   ]);
+   return true;
+  });
+  return {owner,generation,epoch,localRevision:result?nextRevision:localRevision,metadata:clone(view.metadata),records:next.records,save:clone(nextSave),mutationId:result?mutationId:null};
+ }
+ async readOutbox(owner,generation,epoch,{after=0,limit=20}={}){
+  identity(owner,generation);
+  if(!Number.isSafeInteger(after)||after<0||!Number.isSafeInteger(limit)||limit<1||limit>50)throw fail('invalid-cursor');
+  return this.run(['accounts','outbox'],'readonly',async tx=>{
+   accountCheck(await req(tx.objectStore('accounts').get(owner)),generation,epoch);
+   const range=IDBKeyRange.bound([owner,generation,after],[owner,generation,Number.MAX_SAFE_INTEGER],true,false);
+   const rows=await req(tx.objectStore('outbox').index('sequence').getAll(range,limit+1));
+   if(rows.some(r=>r.epoch!==epoch))throw fail('outbox-epoch-mismatch');
+   const entries=rows.slice(0,limit);
+   return {entries,next:rows.length>limit?entries.at(-1).sequence:null};
+  });
+ }
+}
+export async function requestStoragePersistence(storage=globalThis.navigator?.storage){
+ let persisted=null,estimate=null;
+ try{if(storage?.persisted)persisted=await storage.persisted();if(persisted===false&&storage?.persist)persisted=await storage.persist();}catch{}
+ try{if(storage?.estimate)estimate=await storage.estimate();}catch{}
+ return {persisted,estimate};
+}
+export function progressStorageError(error){
+ if(error?.name==='QuotaExceededError')return 'Bộ nhớ thiết bị đã đầy · Thay đổi mới chưa được lưu';
+ if(error?.code==='stale-view'||error?.code==='generation-changed')return 'Tiến độ đã thay đổi ở phiên khác · Mở lại trước khi tiếp tục';
+ if(error?.code==='upgrade-blocked')return 'Đóng các tab Hẻm Hanzi khác rồi mở lại';
+ return 'Không lưu được tiến độ · Bản đã lưu trước đó vẫn được giữ';
+}

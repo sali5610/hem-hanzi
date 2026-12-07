@@ -587,3 +587,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Storage V2 Phase 3 migration foundation
 - Local-only raw/gzip migration, resumable staging/verification, exact source CAS, old-client fence and compatible 426 API. No live migration or FSRS activation. Regression pending.
+
+## Storage V2 Phase 4 local repository
+- Shared frozen import registry, account-scoped IndexedDB, verified legacy import and retained backup, atomic logical-record changes/outbox with local CAS, blocked upgrade and persistence/failure handling. Add Chromium/WebKit regression. Runtime integration and real-device QA pending; no production change.

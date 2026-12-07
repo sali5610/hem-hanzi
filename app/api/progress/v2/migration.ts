@@ -1,14 +1,11 @@
 // Local migration foundation. No production caller or HTTP entrypoint.
 import { decodeSavePayload } from "../save-codec";
 import { packRecord, unpackRecord, writeStagedRecord } from "./repository";
-import { buildIdentityRegistry, legacyToRecords, recordsToLegacy } from "../../../../public/storage-model-v2.mjs";
-import { LEGACY_CARD_DESCRIPTORS, LEGACY_RADICALS, LEGACY_RADICAL_FORMS } from "./legacy-catalog.mjs";
+import { legacyToRecords, recordsToLegacy } from "../../../../public/storage-model-v2.mjs";
+import { legacyIdentityRegistry } from "../../../../public/storage-legacy-registry.mjs";
 type Source={revision:number,payload:string,mutation:string};
 type Migration={source_revision:number,source_epoch:string,source_digest:string,expected_records:number,next_index:number,verified_index:number,status:string,source_receipts_json:string};
-const migrationRegistry=buildIdentityRegistry([
- ...LEGACY_CARD_DESCRIPTORS.map(([senseId,h,kind,legacyAlias])=>({senseId,h,kind,legacyAlias,hsk:true})),
- ...LEGACY_RADICALS.map(h=>({h,senseId:'radical-'+h,kind:'radical',radical:true,hsk:true}))
-],LEGACY_RADICAL_FORMS);
+const migrationRegistry=legacyIdentityRegistry();
 async function migrationHash(value:string){
  return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))].map(v=>v.toString(16).padStart(2,'0')).join('');
 }

@@ -303,3 +303,6 @@ Base db4d6f31b9445de6b25ca231aa8a88998dbfffc5. CI #119 and #121 logs confirm Pha
 
 ## Listening lifecycle QA
 Base 6c1402dafed417897c80726da39e9ce39e9997a0. CI #124 all jobs PASS (prior 98-group implementation). Fix duplicate taps/replay gating, per-question audio error and interruption feedback, mute/retry, stale completion and navigation cancellation; shared recording/TTS optional interruption callback and quiz-only watchdog, preserve existing callers' completion contract. Add synthetic UI and real shared audio-function regression with mock media, no device/audio-quality claim. New CI pending. No changes to curriculum, SRS, storage, production or hosting.
+
+## Storage V2 Phase 4 local repository
+Base 703ce58d3306f99b4ab4587e011d093d4cb5f30d. CI #124 all 3 jobs PASS, Phase 3 actual Worker/D1 migration regression confirmed. Add native IndexedDB stores, shared registry, legacy capture including existing metadata IDB, source digest and backup, hydrate and atomic commitSave/outbox, owner/generation/epoch fence and stale view CAS. Chromium/WebKit test added to CI. New CI pending. No gameplay runtime cutover, server mutation, reset/guest claim or FSRS activation. Actual app shell offline reopen, real iOS, full physical migration and rollback after V2 writes remain gates. See docs/storage-v2-phase4.md.
