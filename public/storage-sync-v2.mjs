@@ -35,9 +35,10 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
   return record;
  }
  return {
-  async snapshot(owner){
+  async snapshot(owner,{legacyDevice}={}){
    if(typeof owner!=='string'||!owner||owner==='guest')throw error('invalid-owner');
-   const info=await query('/api/progress/v2',{discover:'1'});
+   const discovery={discover:'1',...(legacyDevice?{legacyDevice}:{})};
+   const info=await query('/api/progress/v2',discovery);
    const {generation,revision,resetEpoch:epoch,cursor}=info;
    if(info.owner!==owner||typeof generation!=='string'||!generation||typeof epoch!=='string'||!Number.isSafeInteger(revision)||revision<0||!Number.isSafeInteger(cursor)||cursor<0)throw error('snapshot-identity');
    let after='',records=[],bytesTotal=0;
@@ -62,9 +63,9 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
     if(!page.records.length||page.next!==after)throw error('snapshot-cursor');
    }
    // Detect changes during final page/chunk fetch, not merely between pages.
-   const end=await query('/api/progress/v2',{discover:'1'});
-   if(end.owner!==owner||end.generation!==generation||end.resetEpoch!==epoch||end.revision!==revision||end.cursor!==cursor)throw error('snapshot-changed');
-   return {owner,generation,epoch,revision,cursor,records};
+   const end=await query('/api/progress/v2',discovery);
+   if(end.owner!==owner||end.generation!==generation||end.resetEpoch!==epoch||end.revision!==revision||end.cursor!==cursor||JSON.stringify(end.legacyProof)!==JSON.stringify(info.legacyProof))throw error('snapshot-changed');
+   return {owner,generation,epoch,revision,cursor,records,...(legacyDevice?{legacyProof:info.legacyProof??null}:{})};
   },
   async push(wire){return request('/api/progress/v2/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(wire)});},
   async pull(view,base){

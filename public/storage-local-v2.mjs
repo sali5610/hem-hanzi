@@ -2,6 +2,7 @@
 import { legacyToRecords, recordsToLegacy } from './storage-model-v2.mjs';
 import { legacyIdentityRegistry } from './storage-legacy-registry.mjs';
 import { recordDelta, reconstructSyncBase, planRebase } from './storage-rebase-v2.mjs';
+import { planLegacyReconciliation, planGuestClaim } from './storage-reconcile-v2.mjs';
 const SAVE_KEYS=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
 const STORES=['accounts','records','outbox','imports'];
 const NAME='hanzi-progress-v2';
@@ -220,6 +221,69 @@ class ProgressRepository{
    await req(accounts.put({owner,generation,epoch:next.epoch,localRevision:localRevision+1,state:'imported',metadata:{},sync:{revision:next.revision,cursor:next.cursor}}));
   });
   return {...view,epoch:next.epoch,localRevision:localRevision+1,metadata:{},records:next.records,save:restored.save};
+ }
+ // Reconcile captured legacy progress with the verified remote revision before
+ // publishing any local V2 account. Existing IDB imports remain untouched.
+ async reconcileLegacy(snapshot,{readSource,device,mutationId=crypto.randomUUID()}={}){
+  const {owner,generation,epoch,revision,cursor}=snapshot;
+  identity(owner,generation);
+  if(owner==='guest'||typeof epoch!=='string'||!Number.isSafeInteger(revision)||revision<0||!Number.isSafeInteger(cursor)||cursor<0||typeof readSource!=='function'||typeof mutationId!=='string'||!mutationId||mutationId.length>64)throw fail('invalid-reconciliation');
+  const capture=clone(await readSource()),sourceDigest=await digest(capture),snapshotDigest=await digest(snapshot);
+  const plan=planLegacyReconciliation(capture,snapshot,device);
+  if(plan.conflicts.length)return {status:'conflict',conflicts:plan.conflicts};
+  const patch=plan.patch,changed=patch.puts.length+patch.deletes.length>0;
+  const wire={generation,epoch,baseRevision:revision,mutationId,puts:patch.puts,deletes:patch.deletes};
+  if(patch.puts.length+patch.deletes.length>20||new TextEncoder().encode(JSON.stringify(wire)).length>1048576)throw fail('batch-too-large');
+  if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
+  await this.run(['accounts','records','imports'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),old=await req(accounts.get(owner));
+   if(old){
+    accountCheck(old,generation,epoch);
+    if(old.state!=='staging'||old.reconcileSource!==sourceDigest||old.reconcileSnapshot!==snapshotDigest)throw fail('reconciliation-existing-account');
+    return;
+   }
+   await req(accounts.add({owner,generation,epoch,localRevision:0,state:'staging',metadata:{},sourceDigest,reconcileSource:sourceDigest,reconcileSnapshot:snapshotDigest,sync:{revision,cursor}}));
+   const records=tx.objectStore('records');
+   await Promise.all([req(tx.objectStore('imports').add({owner,generation,sourceDigest,capture})),...plan.records.map(r=>req(records.add(row(owner,generation,r))))]);
+  });
+  if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
+  await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));accountCheck(a,generation,epoch);
+   if(a.state!=='staging'||a.localRevision!==0||a.reconcileSource!==sourceDigest||a.reconcileSnapshot!==snapshotDigest)throw fail('stale-view');
+   const actual=(await req(tx.objectStore('records').index('account').getAll([owner,generation]))).map(r=>r.record);
+   const diff=recordDelta(plan.records,actual);
+   if(diff.puts.length||diff.deletes.length||!exact(recordsToLegacy({version:2,accountMetadata:{},records:actual}).save,plan.save))throw fail('reconciliation-verification');
+   if(changed)await req(tx.objectStore('outbox').add({owner,generation,epoch,mutationId,sequence:1,baseLocalRevision:0,puts:patch.puts,deletes:patch.deletes,inverse:plan.inverse}));
+   await req(accounts.put({...a,state:'imported',localRevision:changed?1:0}));
+  });
+  return {status:'reconciled',view:await this.hydrate(owner,generation,epoch)};
+ }
+ // Explicit first-sign-in guest claim. Freeze the guest account in the same
+ // transaction that publishes target progress and its outbox. Original guest
+ // records remain recoverable, but cannot be claimed by another account.
+ async claimGuest(guest,target,{confirmed=false,safeToRefresh=false,mutationId=crypto.randomUUID()}={}){
+  if(!confirmed||!safeToRefresh)throw fail('claim-confirmation-required');
+  if(guest.owner!=='guest'||target.owner==='guest'||typeof mutationId!=='string'||!mutationId||mutationId.length>64)throw fail('invalid-guest-claim');
+  const {owner,generation,epoch,localRevision}=target;
+  const plan=planGuestClaim(guest,target);
+  if(plan.conflicts.length)return {status:'conflict',conflicts:plan.conflicts};
+  const patch=plan.patch,changed=patch.puts.length+patch.deletes.length>0,nextRevision=localRevision+1;
+  if(patch.puts.length+patch.deletes.length>20||new TextEncoder().encode(JSON.stringify({generation,epoch,baseRevision:0,mutationId,puts:patch.puts,deletes:patch.deletes})).length>1048576)throw fail('batch-too-large');
+  await this.run(['accounts','records','outbox'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner)),g=await req(accounts.get('guest'));
+   accountCheck(a,generation,epoch);accountCheck(g,guest.generation,guest.epoch);
+   if(g.state==='claimed')throw fail('guest-already-claimed');
+   if(g.state!=='imported'||g.localRevision!==guest.localRevision||a.state!=='imported'||!a.sync||a.localRevision!==localRevision)throw fail('stale-view');
+   const out=tx.objectStore('outbox');
+   const pending=await req(out.index('sequence').getAll(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER]),1));
+   if(pending.length)throw fail('pending-local-changes');
+   const records=tx.objectStore('records');
+   await Promise.all([...patch.puts.map(r=>req(records.put(row(owner,generation,r)))),...patch.deletes.map(k=>req(records.delete([owner,generation,k])))]);
+   if(changed)await req(out.add({owner,generation,epoch,mutationId,sequence:nextRevision,baseLocalRevision:localRevision,puts:patch.puts,deletes:patch.deletes,inverse:plan.inverse}));
+   await req(accounts.put({...a,localRevision:nextRevision}));
+   await req(accounts.put({...g,state:'claimed',claim:{owner,generation,epoch,mutationId,localRevision:nextRevision}}));
+  });
+  return {status:'claimed',view:await this.hydrate(owner,generation,epoch)};
  }
  async importBackup(owner,generation){
   identity(owner,generation);

@@ -3,7 +3,7 @@ The server's real D1 transaction is tested separately by storage-sync-v2.cjs."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]/'public'
-allowed={'storage-local-v2.mjs','storage-model-v2.mjs','storage-identity-hsk1.mjs','storage-legacy-registry.mjs','storage-legacy-catalog.mjs','storage-sync-v2.mjs','storage-rebase-v2.mjs'}
+allowed={'storage-local-v2.mjs','storage-model-v2.mjs','storage-identity-hsk1.mjs','storage-legacy-registry.mjs','storage-legacy-catalog.mjs','storage-sync-v2.mjs','storage-rebase-v2.mjs','storage-reconcile-v2.mjs'}
 def serve(route):
     path=route.request.url.split('/')[-1]
     if path in allowed:
@@ -120,6 +120,36 @@ def check(engine):
      await reject(repo.commitSave(newView,newView.save,{mutationId:'late-old'}),'generation-changed');
      await reject(repo.acknowledgeSyncMutation(newOwner,oldWire,{version:2,generation:newGeneration,epoch:newEpoch,mutationId:oldWire.mutationId,requestDigest:await hash(JSON.stringify(oldWire)),revision:21,cursor:5}),'generation-changed');
      assert((await repo.hydrate(owner,generation,epoch)).save[k].xp===6,'other account intact');
+     // Legacy pending receipt is proven by the migrated source, not guessed.
+     const oldOwner='legacy-user',oldGen='g-legacy',oldEpoch='e-legacy',dev='11111111-1111-1111-1111-111111111111';
+     const oldPrefix='hanzi-user:'+oldOwner+':';
+     localStorage.setItem(oldPrefix+k,'{"xp":3}');
+     localStorage.setItem(oldPrefix+'reset-epoch',oldEpoch);
+     localStorage.setItem(oldPrefix+'baseline',JSON.stringify({[k]:{xp:1}}));
+     localStorage.setItem(oldPrefix+'pending',JSON.stringify({id:'old-m',local:{[k]:{xp:2}}}));
+     const oldSource=()=>m.captureLegacyLocal(localStorage,oldOwner);
+     const model=await import('/storage-model-v2.mjs');
+     const oldSnap={owner:oldOwner,generation:oldGen,epoch:oldEpoch,revision:7,cursor:0,records:model.legacyToRecords({[k]:{xp:2}},null,{}).records,legacyProof:{device:dev,epoch:oldEpoch,revision:7,mutation:'old-m'}};
+     const blocked=await repo.reconcileLegacy({...oldSnap,legacyProof:null},{readSource:oldSource,device:dev});
+     assert(blocked.status==='conflict','unknown receipt blocks');
+     const recovered=await repo.reconcileLegacy(oldSnap,{readSource:oldSource,device:dev,mutationId:'legacy-reconciled'});
+     assert(recovered.status==='reconciled'&&recovered.view.save[k].xp===3,'only unacknowledged delta');
+     assert(localStorage.getItem(oldPrefix+k)==='{"xp":3}','legacy original retained');
+     const legacyWire=await repo.prepareSyncMutation(oldOwner,oldGen,oldEpoch);
+     assert(legacyWire.baseRevision===7&&legacyWire.puts.length===1,'legacy durable delta');
+     await repo.acknowledgeSyncMutation(oldOwner,legacyWire,{version:2,generation:oldGen,epoch:oldEpoch,mutationId:legacyWire.mutationId,requestDigest:await hash(JSON.stringify(legacyWire)),revision:8,cursor:1});
+     const guestKey='hanzi-garden-v1';
+     localStorage.setItem('hanzi-user:guest:'+guestKey,JSON.stringify({'水':{h:'水',tier:2}}));
+     const guestSource=()=>m.captureLegacyLocal(localStorage,'guest');
+     const guest=await repo.importLegacy({capture:guestSource(),generation:'g-guest',readSource:guestSource});
+     const target=await repo.hydrate(oldOwner,oldGen,oldEpoch);
+     await reject(repo.claimGuest(guest,target),'claim-confirmation-required');
+     const claimed=await repo.claimGuest(guest,target,{confirmed:true,safeToRefresh:true,mutationId:'guest-claim'});
+     assert(claimed.status==='claimed'&&claimed.view.save[guestKey]['水'].tier===2,'guest claimed');
+     assert((await repo.readOutbox(oldOwner,oldGen,oldEpoch)).entries[0].mutationId==='guest-claim','claim durable outbox');
+     await reject(repo.claimGuest(guest,resetView,{confirmed:true,safeToRefresh:true}),'guest-already-claimed');
+     await reject(repo.commitSave(guest,guest.save,{mutationId:'stale-guest'}),'import-not-verified');
+     assert(localStorage.getItem('hanzi-user:guest:'+guestKey)!==null,'guest original retained');
      repo.close();
     }""")
     ctx.close()

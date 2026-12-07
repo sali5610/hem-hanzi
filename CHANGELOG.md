@@ -606,3 +606,6 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 ## Storage V2 Phase 5c bootstrap/reset foundation
 - Add authenticated owner/revision-fenced snapshot download, small inline records and verified clean-device bootstrap; internal atomic reset with epoch rollover, idempotent reset receipt and stale outbox protection. No live reset endpoint or runtime cutover.
 - Reduce early-rejection fixture body size after CI #131 local connection reset; recheck full suite.
+
+## Storage V2 Phase 5d legacy reconciliation and guest claim
+- Add device-specific migrated receipt proof, conservative same-epoch legacy reconciliation and staged durable outbox; explicit atomic guest claim with one-owner marker, original retained. No runtime cutover.
