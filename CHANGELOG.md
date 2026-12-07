@@ -661,3 +661,5 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 
 ## Phase 6 shared skill scheduling
 - Read shared FSRS state across reviewed aliases without rewriting legacy records or checkpoints; deduplicate due targets, admit against shared history, label conflicting compacted baselines. Add active adaptive V2 browser/D1 grade and alias regression. Gates remain false.
+
+- Use the actual FSRS due appointment with a controlled test clock in the adaptive E2E regression.

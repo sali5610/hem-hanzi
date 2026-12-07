@@ -85,7 +85,14 @@ def check(engine,origin):
     # eligible for the ordinary due drawer yet.
     pending=page.evaluate("""async r=>{
       const card=reviewCardFor(r.id);
-      const session=startAdaptiveDueTurn([{id:r.id,card,rows:[{skill:'face'}],due:0,risk:null}]);
+      const due=srsCardStatus(book[r.id],card).rows.find(row=>row.skill==='face').due;
+      // Advance the test clock, not the stored appointment. Keep actual
+      // scheduler admission and session reconciliation in the test.
+      const offset=Math.max(0,due-Date.now()+1),realNow=Date.now.bind(Date);
+      Date.now=()=>realNow()+offset;
+      const candidate=srsDueCandidates([{id:r.id,card,item:book[r.id],skills:['face']}],Date.now())[0];
+      if(!candidate)throw Error('face not due at test clock');
+      const session=startAdaptiveDueTurn([candidate]);
       if(!session)throw Error('no adaptive review session');
       await v2Gameplay.settled();
       clearTimeout(timer);
