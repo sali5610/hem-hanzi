@@ -94,6 +94,32 @@ def check(engine):
      assert(conflict.status==='conflict'&&conflict.conflicts[0].reason==='counter-evidence-required','ambiguous counter');
      assert((await repo.readOutbox(owner,generation,epoch)).entries[0].mutationId==='m4','conflict retained');
      assert((await repo.hydrate(owner,generation,epoch)).save[k].xp===6,'no overwrite');
+     // Bootstrap a clean device from a verified revision-fenced manifest.
+     const newOwner='new-user',newGeneration='g-new',newEpoch='new-epoch';
+     const snapshotRecords=clean.records;
+     const manifests=await Promise.all(snapshotRecords.map(async r=>{const raw=JSON.stringify(r);return {record_id:await hash(JSON.stringify(r.path)),path_json:JSON.stringify(r.path),kind:r.kind,bytes:new TextEncoder().encode(raw).length,digest:await hash(raw),parts:0,inline_json:raw}}));
+     manifests.sort((a,b)=>a.record_id<b.record_id?-1:1);
+     const info={version:2,owner:newOwner,generation:newGeneration,resetEpoch:newEpoch,revision:20,cursor:4};
+     const freshTransport=s.createSyncTransport(async path=>{const u=new URL(path,'http://localhost:9472');return new Response(JSON.stringify(u.searchParams.has('discover')?info:{...info,records:manifests,next:null}));});
+     const snap=await freshTransport.snapshot(newOwner);
+     await reject(freshTransport.snapshot('wrong-user'),'snapshot-identity');
+     const newSource=()=>m.captureLegacyLocal(localStorage,newOwner);
+     localStorage.setItem('hanzi-user:'+newOwner+':'+k,'{"xp":99}');
+     await reject(repo.bootstrapSnapshot(snap,{readSource:newSource}),'legacy-reconciliation-required');
+     localStorage.removeItem('hanzi-user:'+newOwner+':'+k);
+     let newView=await repo.bootstrapSnapshot(snap,{readSource:newSource});
+     assert(newView.save[k].xp===5,'fresh device restores snapshot');
+     assert((await repo.syncBase(newOwner,newGeneration,newEpoch)).revision===20,'bootstrap sync base');
+     newView=await repo.commitSave(newView,{...newView.save,[k]:{xp:8}},{mutationId:'old-offline'});
+     const oldWire=await repo.prepareSyncMutation(newOwner,newGeneration,newEpoch);
+     const resetSnapshot={owner:newOwner,generation:newGeneration,epoch:'reset-epoch',revision:21,cursor:0,records:[{path:[],kind:'save-root',keys:[],children:[],fields:[]}]};
+     await reject(repo.adoptResetSnapshot(newView,resetSnapshot),'gameplay-active');
+     const resetView=await repo.adoptResetSnapshot(newView,resetSnapshot,{safeToRefresh:true});
+     assert(Object.keys(resetView.save).length===0,'reset clears local save');
+     assert((await repo.readOutbox(newOwner,newGeneration,'reset-epoch')).entries.length===0,'reset clears stale outbox');
+     await reject(repo.commitSave(newView,newView.save,{mutationId:'late-old'}),'generation-changed');
+     await reject(repo.acknowledgeSyncMutation(newOwner,oldWire,{version:2,generation:newGeneration,epoch:newEpoch,mutationId:oldWire.mutationId,requestDigest:await hash(JSON.stringify(oldWire)),revision:21,cursor:5}),'generation-changed');
+     assert((await repo.hydrate(owner,generation,epoch)).save[k].xp===6,'other account intact');
      repo.close();
     }""")
     ctx.close()

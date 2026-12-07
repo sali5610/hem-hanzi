@@ -50,9 +50,9 @@ export async function activeAccount(db:D1Database,owner:string){
 }
 const visible=" EXISTS(SELECT 1 FROM hh_v2_accounts a WHERE a.owner=r.owner AND a.generation=r.generation AND a.state='active')";
 const columns='r.record_id,r.path_json,r.kind,r.card_id,r.skill,r.due_at,r.lesson_id,r.event_id,r.bytes,r.digest,r.parts';
-export async function listActiveRecords(db:D1Database,owner:string,generation:string,after='',limit=50){
+export async function listActiveRecords(db:D1Database,owner:string,generation:string,after='',limit=50,includeInline=false){
  if((after&&!validHash(after))||!Number.isSafeInteger(limit)||limit<1||limit>50)throw Error('Invalid cursor');
- const res=await db.prepare(`SELECT ${columns} FROM hh_v2_records r WHERE r.owner=? AND r.generation=? AND r.record_id>? AND ${visible} ORDER BY r.record_id LIMIT ?`).bind(owner,generation,after,limit+1).all<Manifest>();
+ const res=await db.prepare(`SELECT ${columns}${includeInline?',CASE WHEN r.bytes<=8192 THEN r.inline_json ELSE NULL END AS inline_json':''} FROM hh_v2_records r WHERE r.owner=? AND r.generation=? AND r.record_id>? AND ${visible} ORDER BY r.record_id LIMIT ?`).bind(owner,generation,after,limit+1).all<Manifest>();
  const records=res.results.slice(0,limit);
  return {records,next:res.results.length>limit?records.at(-1)!.record_id:null};
 }

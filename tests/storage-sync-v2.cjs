@@ -17,8 +17,8 @@ export default {async fetch(req,bindings){env=bindings;testOwner=req.headers.get
  const large={path:['boards','s'],kind:'board',value:{text:'中文😀'.repeat(35000)}};
  const event={path:['book','水','memorySrs','face','events','0'],kind:'review-event',value:[1,'board',3,'self']};
  const w=wire('m1',7,[card,large,event]);
- assert.equal((await req('POST',w,'')).status,401);
- assert.equal((await req('POST',w,'a','','https://foreign.example')).status,403);
+ assert.equal((await req('POST',{},'')).status,401);
+ assert.equal((await req('POST',{},'a','','https://foreign.example')).status,403);
  assert.equal((await req('POST',w,'b')).status,409);
  const r=await req('POST',w);assert.equal(r.status,200,await r.clone().text());const ack=await r.json();assert.equal(ack.revision,8);assert.equal(ack.cursor,3);
  assert.deepEqual(await (await req('POST',w)).json(),ack);

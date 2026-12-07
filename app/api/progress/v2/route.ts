@@ -13,15 +13,16 @@ export async function GET(req:Request){
   const db=env.DB!;
   const account=await activeAccount(db,user.userId);
   if(!account)return reply({version:2,error:'migration-required'},409);
+  if(p.get('discover')==='1')return reply({version:2,owner:user.userId,generation:account.generation,revision:account.revision,resetEpoch:account.reset_epoch,cursor:account.change_cursor});
   if(p.get('generation')!==account.generation)return reply({version:2,generation:account.generation,revision:account.revision,resetEpoch:account.reset_epoch,cursor:account.change_cursor,error:'generation-required'},409);
   const expected=p.has('revision')?Number(p.get('revision')):undefined;
   if(expected!==undefined&&(!Number.isSafeInteger(expected)||expected<0))return reply({version:2,error:'invalid-revision'},400);
   if(expected!==undefined&&expected!==account.revision)return reply({version:2,error:'revision-conflict'},409);
-  const result=id?await readActivePart(db,user.userId,account.generation,id,part):await listActiveRecords(db,user.userId,account.generation,after,limit);
+  const result=id?await readActivePart(db,user.userId,account.generation,id,part):await listActiveRecords(db,user.userId,account.generation,after,limit,p.get('inline')==='1');
   const current=await activeAccount(db,user.userId);
   if(!current||current.generation!==account.generation||current.reset_epoch!==account.reset_epoch||current.revision!==account.revision)return reply({version:2,error:'revision-conflict'},409);
   if(!result)return reply({version:2,error:'not-found'},404);
-  return reply({version:2,generation:account.generation,revision:account.revision,resetEpoch:account.reset_epoch,cursor:account.change_cursor,...result});
+  return reply({version:2,owner:user.userId,generation:account.generation,revision:account.revision,resetEpoch:account.reset_epoch,cursor:account.change_cursor,...result});
  }catch{return reply({version:2,error:'storage-unavailable'},503);}
 }
 // Incremental mutations are isolated at /api/progress/v2/sync. No reset/cutover endpoint.

@@ -12,17 +12,17 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
   return body;
  }
  const query=(path,p)=>request(path+'?'+new URLSearchParams(p));
- async function getRecord(generation,epoch,revision,id){
+ async function getRecord(generation,epoch,revision,id,owner){
   const args={generation,revision:String(revision),record:id};
   const first=await query('/api/progress/v2',args),m=first.manifest;
-  if(first.generation!==generation||first.resetEpoch!==epoch||first.revision!==revision||!m||m.record_id!==id||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>12000000||!Number.isSafeInteger(m.parts)||m.parts<0||m.parts>64)throw error('record-manifest');
+  if((owner!==undefined&&first.owner!==owner)||first.generation!==generation||first.resetEpoch!==epoch||first.revision!==revision||!m||m.record_id!==id||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>12000000||!Number.isSafeInteger(m.parts)||m.parts<0||m.parts>64)throw error('record-manifest');
   let bytes;
   if(m.parts===0){if(first.encoding!=='json'||typeof first.data!=='string')throw error('record-format');bytes=enc.encode(first.data);}
   else{
    bytes=new Uint8Array(m.bytes);let offset=0;
    for(let i=0;i<m.parts;i++){
     const p=i===0?first:await query('/api/progress/v2',{...args,part:String(i)});
-    if(p.revision!==revision||p.generation!==generation||p.resetEpoch!==epoch||p.manifest?.digest!==m.digest||p.manifest?.record_id!==id||p.encoding!=='base64')throw error('record-changed');
+    if((owner!==undefined&&p.owner!==owner)||p.revision!==revision||p.generation!==generation||p.resetEpoch!==epoch||p.manifest?.digest!==m.digest||p.manifest?.record_id!==id||p.encoding!=='base64')throw error('record-changed');
     const b=Uint8Array.from(atob(p.data),c=>c.charCodeAt(0));
     if(!b.length||b.length>262144||offset+b.length>bytes.length||(i<m.parts-1&&b.length!==262144))throw error('record-chunk');
     bytes.set(b,offset);offset+=b.length;
@@ -35,6 +35,37 @@ export function createSyncTransport(fetcher=globalThis.fetch.bind(globalThis)){
   return record;
  }
  return {
+  async snapshot(owner){
+   if(typeof owner!=='string'||!owner||owner==='guest')throw error('invalid-owner');
+   const info=await query('/api/progress/v2',{discover:'1'});
+   const {generation,revision,resetEpoch:epoch,cursor}=info;
+   if(info.owner!==owner||typeof generation!=='string'||!generation||typeof epoch!=='string'||!Number.isSafeInteger(revision)||revision<0||!Number.isSafeInteger(cursor)||cursor<0)throw error('snapshot-identity');
+   let after='',records=[],bytesTotal=0;
+   for(;;){
+    const page=await query('/api/progress/v2',{generation,revision:String(revision),after,limit:'50',inline:'1'});
+    if(page.owner!==owner||page.generation!==generation||page.resetEpoch!==epoch||page.revision!==revision||page.cursor!==cursor||!Array.isArray(page.records)||page.records.length>50)throw error('snapshot-changed');
+    for(const m of page.records){
+     const id=m.record_id;
+     if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||id<=after||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>12000000)throw error('snapshot-cursor');
+     after=id;bytesTotal+=m.bytes;
+     if(records.length>=100000||bytesTotal>134217728)throw error('snapshot-too-large');
+     let record;
+     if(typeof m.inline_json==='string'){
+      const bytes=enc.encode(m.inline_json);
+      if(m.parts!==0||bytes.length!==m.bytes||await hash(bytes)!==m.digest||await hash(enc.encode(m.path_json))!==id)throw error('record-checksum');
+      record=JSON.parse(m.inline_json);
+      if(key(record)!==m.path_json||record.kind!==m.kind)throw error('record-identity');
+     }else record=await getRecord(generation,epoch,revision,id,owner);
+     records.push(record);
+    }
+    if(page.next===null)break;
+    if(!page.records.length||page.next!==after)throw error('snapshot-cursor');
+   }
+   // Detect changes during final page/chunk fetch, not merely between pages.
+   const end=await query('/api/progress/v2',{discover:'1'});
+   if(end.owner!==owner||end.generation!==generation||end.resetEpoch!==epoch||end.revision!==revision||end.cursor!==cursor)throw error('snapshot-changed');
+   return {owner,generation,epoch,revision,cursor,records};
+  },
   async push(wire){return request('/api/progress/v2/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(wire)});},
   async pull(view,base){
    const {generation,epoch}=view;

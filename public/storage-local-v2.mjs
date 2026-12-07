@@ -169,6 +169,58 @@ class ProgressRepository{
    return {owner,generation,epoch,localRevision:account.localRevision,metadata:accountMetadata,records,save};
   });
  }
+ // Bootstrap an authenticated new device only if it has no legacy progress or
+ // pending metadata for that owner. Guest data is not implicitly claimed.
+ async bootstrapSnapshot(snapshot,{readSource}={}){
+  const {owner,generation,epoch,revision,cursor,records}=snapshot;
+  identity(owner,generation);
+  if(owner==='guest'||typeof epoch!=='string'||!Number.isSafeInteger(revision)||revision<0||!Number.isSafeInteger(cursor)||cursor<0||!Array.isArray(records)||typeof readSource!=='function')throw fail('invalid-snapshot');
+  const restored=recordsToLegacy({version:2,accountMetadata:{},records});
+  const frozen=clone(snapshot),snapshotDigest=await digest(frozen);
+  const source=await readSource();
+  if(source.owner!==owner||Object.keys(source.save).length||Object.keys(source.sync).length||(source.epoch&&source.epoch!==epoch))throw fail('legacy-reconciliation-required');
+  const sourceDigest=await digest(source);
+  await this.run(['accounts','records'],'readwrite',async tx=>{
+   const a=tx.objectStore('accounts'),old=await req(a.get(owner));
+   if(old){
+    accountCheck(old,generation,epoch);
+    if(old.snapshotDigest!==snapshotDigest||old.sourceDigest!==sourceDigest||old.localRevision!==0||!['staging','imported'].includes(old.state))throw fail('bootstrap-existing-account');
+    return;
+   }
+   await req(a.add({owner,generation,epoch,localRevision:0,state:'staging',snapshotDigest,sourceDigest,metadata:{},sync:{revision,cursor}}));
+   const s=tx.objectStore('records');await Promise.all(records.map(r=>req(s.add(row(owner,generation,r)))));
+  });
+  if(await digest(await readSource())!==sourceDigest)throw fail('legacy-source-changed');
+  await this.run(['accounts','records'],'readwrite',async tx=>{
+   const s=tx.objectStore('accounts'),a=await req(s.get(owner));accountCheck(a,generation,epoch);
+   if(a.localRevision!==0||a.snapshotDigest!==snapshotDigest||a.sourceDigest!==sourceDigest)throw fail('stale-view');
+   const rows=await req(tx.objectStore('records').index('account').getAll([owner,generation]));
+   const actual=rows.map(r=>r.record);
+   const d=recordDelta(records,actual);if(d.puts.length||d.deletes.length||!exact(recordsToLegacy({version:2,accountMetadata:{},records:actual}).save,restored.save))throw fail('snapshot-verification-failed');
+   await req(s.put({...a,state:'imported'}));
+  });
+  return this.hydrate(owner,generation,epoch);
+ }
+ // Only a freshly verified remote snapshot of a different epoch may replace
+ // local state. Old queued writes and receipts cannot cross the reset fence.
+ // Caller must stop gameplay before this transaction; no automatic live caller.
+ async adoptResetSnapshot(view,snapshot,{safeToRefresh=false}={}){
+  if(!safeToRefresh)throw fail('gameplay-active');
+  const {owner,generation,epoch,localRevision}=view;
+  if(snapshot.owner!==owner||snapshot.generation!==generation||typeof snapshot.epoch!=='string'||!snapshot.epoch||snapshot.epoch===epoch||!Number.isSafeInteger(snapshot.revision)||!Number.isSafeInteger(snapshot.cursor)||snapshot.cursor<0||!Array.isArray(snapshot.records))throw fail('invalid-reset-snapshot');
+  const next=clone(snapshot),restored=recordsToLegacy({version:2,accountMetadata:{},records:next.records});
+  await this.run(['accounts','records','outbox','imports'],'readwrite',async tx=>{
+   const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));accountCheck(a,generation,epoch);
+   if(a.state!=='imported'||a.localRevision!==localRevision||!a.sync||next.revision<=a.sync.revision)throw fail('stale-view');
+   const s=tx.objectStore('records'),out=tx.objectStore('outbox');
+   const recordKeys=await req(s.index('account').getAllKeys([owner,generation]));
+   const outKeys=await req(out.index('sequence').getAllKeys(IDBKeyRange.bound([owner,generation,0],[owner,generation,Number.MAX_SAFE_INTEGER])));
+   await Promise.all([...recordKeys.map(k=>req(s.delete(k))),...outKeys.map(k=>req(out.delete(k))),req(tx.objectStore('imports').delete([owner,generation]))]);
+   await Promise.all(next.records.map(r=>req(s.add(row(owner,generation,r)))));
+   await req(accounts.put({owner,generation,epoch:next.epoch,localRevision:localRevision+1,state:'imported',metadata:{},sync:{revision:next.revision,cursor:next.cursor}}));
+  });
+  return {...view,epoch:next.epoch,localRevision:localRevision+1,metadata:{},records:next.records,save:restored.save};
+ }
  async importBackup(owner,generation){
   identity(owner,generation);
   const backup=await this.run(['imports'],'readonly',tx=>req(tx.objectStore('imports').get([owner,generation])));

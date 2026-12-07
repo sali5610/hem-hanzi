@@ -602,3 +602,7 @@ Rà 652 thẻ HSK qua 15 bài và tranh đang dùng. Trong 285 thẻ chữ thàn
 - Add inverse delta and conservative three-way rebase for independent changes after definitive revision conflict, with new mutation ID and transactional outbox replacement; divergent sessions, skills and counters remain unsynced rather than lose evidence.
 
 - Ensure equal-valued concurrent counters cannot bypass the evidence guard through parent object equality.
+
+## Storage V2 Phase 5c bootstrap/reset foundation
+- Add authenticated owner/revision-fenced snapshot download, small inline records and verified clean-device bootstrap; internal atomic reset with epoch rollover, idempotent reset receipt and stale outbox protection. No live reset endpoint or runtime cutover.
+- Reduce early-rejection fixture body size after CI #131 local connection reset; recheck full suite.
