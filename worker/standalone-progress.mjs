@@ -21,6 +21,15 @@ export async function standaloneProgress(req,env) {
   try {
     if(!["GET","POST"].includes(req.method))return reply(405);
     if(req.method==="POST" && (req.headers.get("origin")!==new URL(req.url).origin || !/^application\/json(?:\s*;|$)/i.test(req.headers.get("content-type")||"")))return reply(403);
+    // Advertise local-only test mode only on authenticated GET while both
+    // migration gates are closed. No player_saves read/write is performed.
+    if(req.method==="GET"&&env.HH_AUTH_DB&&env.HH_GOOGLE_STAGING==="1"&&
+       env.HH_PROGRESS_STAGING!=="1"&&env.HH_PROGRESS_WRITE_STAGING!=="1"&&
+       await verifiedStandaloneSession(req,env)){
+      const out=reply(503);
+      out.headers.set("X-HH-Preview","local-only");
+      return out;
+    }
     const context=await standaloneProgressContext(req,env);
     if(context.error)return reply(context.error);
     const {session,db,row,data,receipts}=context;

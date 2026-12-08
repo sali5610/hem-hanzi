@@ -36,5 +36,20 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  assert.match(t.ui['#save-status'].textContent,/chưa được lưu/);assert.equal(t.xp(),45);
  t=setup({local:45});t.ctx.fetch=async()=>({ok:false,status:426});await assert.rejects(t.run('sync(true)'),/read:426/);assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/upgrade-required/);assert.equal(t.xp(),45);assert.equal(t.writes(),0);
  t=setup({local:45,base:10,post:async()=>({ok:false,status:426})});await assert.rejects(t.run('sync()'),/write:426/);assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/upgrade-required/);assert.equal(t.xp(),45);assert.equal(t.writes(),1);
+ // Preview mode must never touch the real scoped save or send a POST.
+ t=setup({local:45});let requests=0;
+ t.ctx.fetch=async()=>{requests++;return {ok:false,status:503,headers:{get:n=>n==='X-HH-Hosting'?'standalone':n==='X-HH-Preview'?'local-only':null}}};
+ await t.run('sync(true)');
+ assert.equal(t.run('localPreview'),true);
+ t.run("gameStorage.setItem('hanzi-garden-progress-v2',JSON.stringify({xp:99}))");
+ assert.equal(t.memory.get('hanzi-cloudflare-preview-v1:'+key),JSON.stringify({xp:99}));
+ assert.equal(t.memory.get('hanzi-active-player'),'player');
+ assert.equal(t.xp(),45);
+ await t.run('sync()');assert.equal(requests,1);assert.equal(t.writes(),0);
+ assert.match(t.ui['#save-status'].textContent,/Chơi thử/);
+ // On a fresh real-account bootstrap, no preview data is merged.
+ t=setup({local:10,remote:20});t.memory.set('hanzi-cloudflare-preview-v1:'+key,JSON.stringify({xp:99}));
+ t.ctx.fetch=async()=>({ok:true,status:200,headers:{get:n=>n==='X-HH-Hosting'?'standalone':null},json:async()=>({owner:'player',revision:1,data:{[key]:{xp:20}},receipts:{}})});
+ await t.run('sync(true)');assert.equal(t.xp(),20);assert.equal(t.writes(),0);
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

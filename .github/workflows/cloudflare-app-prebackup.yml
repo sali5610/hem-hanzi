@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event.head_commit.message == 'Retry approved gated Cloudflare publish with current Wrangler config'
+    if: github.event.head_commit.message == 'Publish user-approved isolated local gameplay preview'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -34,6 +34,7 @@ jobs:
       - run: node tests/standalone-import.cjs
       - run: node tests/standalone-progress.mjs
       - run: node tests/standalone-operator.mjs
+      - run: node tests/cloud-save.cjs
       - name: Build full gated app
         run: npm run build:standalone-qa
       - name: Verify generated target, free-tier asset limits and normalize obsolete Wrangler default
@@ -133,10 +134,11 @@ jobs:
                   return res.code,res.headers,res.read()
           code,_,body=get("/")
           print("Gated entry HTTP",code)
-          assert code==200 and "Chưa mở tiến trình" in body.decode("utf-8"), "Gated entry not confirmed"
-          for path in ["/%69ndex.html","/index","/assets/street.webp","/pwa-shell-sw.js"]:
+          assert code==200 and "Đăng nhập để chơi thử" in body.decode("utf-8"), "Gated entry not confirmed"
+          for path in ["/%69ndex.html","/index","/pwa-shell-sw.js"]:
               assert get(path)[0]==404, "Unexpected asset access before migration"
           assert get("/api/progress")[0]==503, "Progress read not locked"
+          assert get("/assets/street.webp")[0]==200, "Preview asset unavailable"
           assert get("/api/progress","DELETE")[0]==405, "Unexpected progress delete"
           assert get("/api/progress/v2/sync")[0] in (401,404), "V2 not locked"
           code,_,body=get("/auth/google/session")

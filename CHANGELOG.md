@@ -1,3 +1,5 @@
+- Cloudflare: cho phép đăng nhập và chơi thử bằng bản lưu riêng trên thiết bị; không đồng bộ hoặc nhập vào dữ liệu học thật; về trang chủ sau OAuth.
+
 - Cloudflare pre-backup: normalize obsolete default legacy_env in validated generated configuration before Wrangler deploy; retain target and migration gates.
 
 # Lịch sử thay đổi

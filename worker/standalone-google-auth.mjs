@@ -87,7 +87,7 @@ export async function verifyGoogleIdToken(token,clientId,nonce,fetcher=fetch) {
   return c.sub;
 }
 // Returns null for non-auth routes so the separate fail-closed guard remains authoritative.
-export async function standaloneGoogleAuth(req,env,fetcher=fetch) {
+export async function standaloneGoogleAuth(req,env,fetcher=fetch,appEntry=false) {
   const url=new URL(req.url);
   const routes=["/auth/google/start","/auth/google/callback","/auth/google/session","/auth/google/logout"];
   if(!routes.includes(url.pathname)) return null;
@@ -146,7 +146,7 @@ export async function standaloneGoogleAuth(req,env,fetcher=fetch) {
       await issueSession(env.HH_AUTH_DB,sid,sub,c.clientId,expires);
       failureStage="SESSION_COOKIE_WRITE";
       const session=await seal(c.secret,{purpose:"session",origin:c.origin,clientId:c.clientId,exp:expires,sub,sid});
-      const out=response(303,null,{"Location":"/auth/google/session"});
+      const out=response(303,null,{"Location":appEntry?"/":"/auth/google/session"});
       out.headers.append("Set-Cookie",setCookie(FLOW,"",0));
       out.headers.append("Set-Cookie",setCookie(SESSION,session,3600));
       return out;

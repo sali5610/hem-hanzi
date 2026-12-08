@@ -1,16 +1,25 @@
 import { standaloneProgressContext } from "./standalone-progress.mjs";
+import { verifiedStandaloneSession } from "./standalone-google-auth.mjs";
 const page=(message,login,status=200)=>new Response('<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hẻm Hanzi</title><body><main><h1>Hẻm Hanzi</h1><p>'+message+'</p>'+(login?'<a href="/auth/google/start">Đăng nhập bằng Google</a>':'<a href="/auth/google/session">Kiểm tra tài khoản</a>')+'</main></body></html>',{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"private, no-store","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'; base-uri 'none'","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}});
 export async function standaloneEntry(req,env){
   const url=new URL(req.url);
-  // Real bound Worker must fail closed before migration, including direct assets,
-  // encoded aliases, HEAD and any unexpected application route. Local QA with
-  // no database still retains the existing guest-shell behavior.
+  // Before import, only a verified Google session can open the learner shell.
+  // Public static assets contain no progress or identity; the normal request
+  // guard still sanitizes headers and rejects all API aliases and unsafe methods.
   if(env.HH_AUTH_DB && (env.HH_GOOGLE_STAGING!=="1" || env.HH_PROGRESS_STAGING!=="1")) {
     if(env.HH_GOOGLE_STAGING!=="1"||url.origin!==env.HH_AUTH_ORIGIN)return new Response(null,{status:503,headers:{"Cache-Control":"private, no-store"}});
     if(url.pathname==="/"||url.pathname==="/index.html"){
-      if(req.method==="GET")return page("Đăng nhập để liên kết tài khoản cũ. Chưa mở tiến trình cho đến khi xác minh bản lưu.",true);
+      if(req.method==="GET"){
+        try{if(await verifiedStandaloneSession(req,env))return null;}catch{}
+        return page("Đăng nhập để chơi thử. Tiến trình thử chỉ lưu trên thiết bị, không đồng bộ với bản lưu cũ.",true);
+      }
       if(req.method==="HEAD")return new Response(null,{status:200,headers:{"Cache-Control":"private, no-store","Content-Type":"text/html; charset=utf-8"}});
     }
+    // No HTML aliases or service worker before migration. Restrict pass-through
+    // to ordinary static resources needed by the already-built learner shell.
+    if(["GET","HEAD"].includes(req.method)&&url.pathname!=="/pwa-shell-sw.js"&&
+       (/^\/assets\/[a-zA-Z0-9_./-]+\.(?:webp|png|jpe?g|svg|gif|wav|mp3|ogg|woff2?|ico|avif|m4a|aac|json)$/i.test(url.pathname)||
+        /^\/[a-zA-Z0-9_-]+\.(?:js|mjs|css|webmanifest|png|svg|ico|webp|json|woff2?)$/.test(url.pathname)))return null;
     return new Response(null,{status:404,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
   }
   if(env.HH_GOOGLE_STAGING!=="1"||req.method!=="GET")return null;

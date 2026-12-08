@@ -16,7 +16,7 @@ const codec=url(ts.transpileModule(readFileSync("app/api/progress/save-codec.ts"
 const auth=new URL("../worker/standalone-google-auth.mjs",import.meta.url).href,store=new URL("../worker/standalone-session-store.mjs",import.meta.url).href;
 const progressUrl=url(readFileSync("worker/standalone-progress.mjs","utf8").replace('"./standalone-google-auth.mjs"',JSON.stringify(auth)).replace('"./standalone-session-store.mjs"',JSON.stringify(store)).replace('"../app/api/progress/save-codec"',JSON.stringify(codec)));
 const {standaloneProgress}=await import(progressUrl);
-const {standaloneEntry}=await import(url(readFileSync("worker/standalone-entry.mjs","utf8").replace('"./standalone-progress.mjs"',JSON.stringify(progressUrl))));
+const {standaloneEntry}=await import(url(readFileSync("worker/standalone-entry.mjs","utf8").replace('"./standalone-progress.mjs"',JSON.stringify(progressUrl)).replace('"./standalone-google-auth.mjs"',JSON.stringify(auth))));
 const exp=Math.floor(Date.now()/1000)+3600,enc=new TextEncoder();
 await issueSession(db,sid,subject,clientId,exp);
 async function signed(sub=subject,id=sid,expires=exp){
@@ -25,22 +25,34 @@ async function signed(sub=subject,id=sid,expires=exp){
  return "__Host-hh-session="+body+"."+Buffer.from(await crypto.subtle.sign("HMAC",key,enc.encode(body))).toString("base64url");
 }
 const cookie=await signed();
-// Full bundle may be installed before backup, but no learner asset or alternate
-// route can bypass the closed migration gate, even with a signed-in session.
+// Authenticated local preview never opens the D1 progress gate.
 const closed={...env,HH_PROGRESS_STAGING:"0",HH_PROGRESS_WRITE_STAGING:"0"};
 for(const path of ["/","/index.html"]){
-  const page=await standaloneEntry(new Request(origin+path,{headers:{cookie}}),closed);
+  const page=await standaloneEntry(new Request(origin+path),closed);
   assert.equal(page.status,200);
-  assert.match(await page.text(),/Chưa mở tiến trình/);
+  assert.match(await page.text(),/Chỉ|chỉ lưu trên thiết bị/);
+  assert.equal(await standaloneEntry(new Request(origin+path,{headers:{cookie}}),closed),null);
   assert.equal((await standaloneEntry(new Request(origin+path,{method:"HEAD"}),closed)).status,200);
 }
-for(const path of ["/%69ndex.html","/index","//index.html","/INDEX.HTML","/app.js","/pwa-shell-sw.js","/assets/street.webp","/manifest.webmanifest","/anything"]){
+for(const path of ["/%69ndex.html","/index","//index.html","/INDEX.HTML","/pwa-shell-sw.js","/anything"]){
   for(const method of ["GET","HEAD","POST"])assert.equal((await standaloneEntry(new Request(origin+path,{method,headers:{cookie}}),closed)).status,404);
+}
+for(const path of ["/app.js","/assets/street.webp","/manifest.webmanifest"]){
+  assert.equal(await standaloneEntry(new Request(origin+path),closed),null);
+  assert.equal((await standaloneEntry(new Request(origin+path,{method:"POST"}),closed)).status,404);
 }
 assert.equal((await standaloneEntry(new Request(origin+"/"),{...closed,HH_GOOGLE_STAGING:undefined})).status,503);
 assert.equal((await standaloneEntry(new Request("https://wrong.workers.dev/"),closed)).status,503);
 const call=(method="GET",body,opts={})=>standaloneProgress(new Request(origin+"/api/progress",{method,headers:{"cookie":cookie,origin,"content-type":"application/json",...opts.headers},...(body?{body:JSON.stringify(body)}:{})}),opts.env||env);
 assert.equal((await call()).status,503);
+const preview=await call("GET",null,{env:closed});
+assert.equal(preview.status,503);
+assert.equal(preview.headers.get("X-HH-Preview"),"local-only");
+assert.deepEqual(await preview.json(),{});
+assert.equal((await call("GET",null,{env:closed,headers:{cookie:""}})).headers.get("X-HH-Preview"),null);
+assert.equal((await call("POST",{},{env:closed})).status,503);
+assert.equal((await call("DELETE",null,{env:closed})).status,405);
+assert.equal((await db.prepare("SELECT count(*) AS n FROM player_saves").first()).n,0);
 assert.equal((await standaloneEntry(new Request(origin+"/index.html",{headers:{cookie}}),env)).status,503);
 const data={"hanzi-garden-v1":{好:{tier:3}},"hanzi-match-hsk-v1":{board:[1,2]},future:{keep:"原样"}}, receipts={reset:"old-epoch"};
 await db.prepare("INSERT INTO player_saves VALUES(?,?,?,?)").bind(owner,7,JSON.stringify(data),JSON.stringify(receipts)).run();
