@@ -1,9 +1,14 @@
 // Validate generated Vite output before any cloud credential is supplied.
 import assert from "node:assert/strict";
-import {readFile,readdir,stat,realpath} from "node:fs/promises";
+import {readFile,readdir,stat,realpath,writeFile} from "node:fs/promises";
 import {resolve,dirname,relative,isAbsolute,sep} from "node:path";
 const path=resolve("dist/server/wrangler.json");
 const c=JSON.parse(await readFile(path,"utf8"));
+// Vite's pinned older Wrangler emits legacy_env:true; Wrangler >=4.111
+// rejects the field entirely. Only remove the obsolete default, never convert
+// a service-environment config or select an alternate target.
+assert.ok(c.legacy_env===undefined||c.legacy_env===true,"Unexpected service environment");
+assert.ok(!c.env||Object.keys(c.env).length===0,"Unexpected environment override");
 assert.equal(c.name,"hem-hanzi");
 assert.equal(c.workers_dev,true);
 assert.equal(c.preview_urls,false);
@@ -34,4 +39,9 @@ async function walk(dir){
 await walk(assetDir);
 assert.ok(count>1000&&count<=20000,"Asset count outside expected full-app/free-tier limits");
 assert.ok(largest<=25*1024*1024,"Asset too large for Free plan");
+if(Object.hasOwn(c,"legacy_env")){
+ delete c.legacy_env;
+ await writeFile(path,JSON.stringify(c,null,2)+"\n");
+ console.log("Removed obsolete default legacy_env from validated generated config");
+}
 console.log("PASS: generated Worker config, dedicated D1 and gated asset routing; files",count,"largest bytes",largest);

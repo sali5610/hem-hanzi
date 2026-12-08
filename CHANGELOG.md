@@ -1,3 +1,5 @@
+- Cloudflare pre-backup: normalize obsolete default legacy_env in validated generated configuration before Wrangler deploy; retain target and migration gates.
+
 # Lịch sử thay đổi
 
 - Chuẩn bị deploy toàn bộ app lên Cloudflare theo yêu cầu trước khi backup, khóa truy cập gameplay/assets cho đến khi xác minh bản lưu; không chuyển dữ liệu.

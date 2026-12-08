@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event.head_commit.message == 'Publish approved gated Cloudflare app before backup'
+    if: github.event.head_commit.message == 'Retry approved gated Cloudflare publish with current Wrangler config'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -36,7 +36,7 @@ jobs:
       - run: node tests/standalone-operator.mjs
       - name: Build full gated app
         run: npm run build:standalone-qa
-      - name: Verify generated target and free-tier asset limits
+      - name: Verify generated target, free-tier asset limits and normalize obsolete Wrangler default
         run: node scripts/check-gated-cloudflare-build.mjs
       - name: Install previously successful Wrangler in isolation
         run: |
