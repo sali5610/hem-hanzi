@@ -1,3 +1,5 @@
+- Mẫu câu cả 15 bài: bọc cụm Hanzi tương ứng với ô công thức, giữ dấu câu/phần ngoài mẫu không tô; sửa padding card ví dụ cả bốn cạnh.
+
 - Cloudflare preview: sửa whitelist tên file giấy phép có dấu chấm; giữ các kiểm thử routing và khóa tiến trình.
 
 - Cloudflare preview: phục vụ trực tiếp HTML và assets sau kiểm tra phiên, tránh chuyển hướng /index.html, thêm kiểm thử Worker đã build.

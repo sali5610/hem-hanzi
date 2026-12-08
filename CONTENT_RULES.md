@@ -39,3 +39,5 @@ Phân biệt phạm vi mẫu: nếu cấu trúc là cụm danh từ, cụm số 
 Âm nhẹ và biến thanh 一/不: câu luyện dùng pinyin từ chủ đã rà và bản ghi nguyên từ; chỉ rõ âm tiết cần nghe (kể cả âm giữa), xen từ đối chứng không đọc nhẹ. Không coi mọi chữ lặp hoặc hậu tố đều bắt buộc đọc nhẹ trong mọi ngữ cảnh. Một chữ 一 trước thanh 4 thường đọc yí, trước thanh 1/2/3 đọc yì; 不 trước thanh 4 thường đọc bú; chỉ áp dụng cho từ/cụm đã xác định, không sửa pinyin gốc. Không suy diễn chuỗi biến thanh dài chưa rà.
 
 Mỗi mẫu khai báo kind rõ ràng: sentence, phrase hoặc expression. Lời giao tiếp cố định (不客气、对不起、没关系…) không dựng công thức giả; dùng ví dụ/lượt lời và giải thích nguyên cụm. Thành phần tùy chọn ghi trong ngoặc; thay đổi vị trí chỉ khi đúng ngữ pháp và có giải thích. Cụm thời gian sau bao lâu minh họa riêng như 十分钟后, không ép kèm hành động.
+
+Mỗi ví dụ có công thức dùng mapping từng cụm Hanzi theo đúng biến thể và slot đã duyệt; không suy từ substring của tên slot hay tô màu toàn câu theo một nhóm. Thành phần bỏ qua là null, phần ngoài mẫu giữ nguyên. Cụm giao tiếp không có công thức không ép tô màu; giữ nguyên câu/cụm, pinyin, nghĩa, sense link và audio.

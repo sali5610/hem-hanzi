@@ -50,6 +50,7 @@ jobs:
           node tests/storage-reconcile-v2.cjs
           node tests/storage-recovery-v2.cjs
           node tests/standalone-guard.mjs
+          node tests/pattern-highlights.cjs
 
   build:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')

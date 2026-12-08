@@ -401,15 +401,37 @@ function groupPicker(session,activity){
  return choices?`<details class="group-picker"><summary>${activity.name}</summary>${choices}</details>`:'';
 }
 // Formula-first learning. Roles without a single lexical category stay neutral.
+const patternColors={time:'#d4e9f9',people:'#f4b6c3',verb:'#f8e7ad',noun:'#fae4e7',number:'#306447',measure:'#dcebbd',adjective:'#ddd0f0',grammar:'#dededc'};
+function renderPatternSlot(slot,value,exampleIndex=null){
+ const category=slot.category||'neutral';
+ return `<span class="pattern-slot${exampleIndex===null?'':' pattern-example-slot'}" data-category="${escapeText(category)}"${exampleIndex===null?'':` data-slot-index="${exampleIndex}"`}${patternColors[category]?` style="--pattern-color:${patternColors[category]}"`:''}>${escapeText(value)}</span>`;
+}
 function renderPatternFormula(form){
- const colors={time:'#d4e9f9',people:'#f4b6c3',verb:'#f8e7ad',noun:'#fae4e7',number:'#306447',measure:'#dcebbd',adjective:'#ddd0f0',grammar:'#dededc'};
- return '<div class="pattern-formula">'+form.map((slot,i)=>`${i?'<span class="pattern-plus" aria-hidden="true">+</span>':''}<span class="pattern-slot" data-category="${escapeText(slot.category||'neutral')}"${slot.category&&colors[slot.category]?` style="--pattern-color:${colors[slot.category]}"`:''}>${escapeText(slot.text)}</span>`).join('')+'</div>';
+ return '<div class="pattern-formula">'+form.map((slot,i)=>(i?'<span class="pattern-plus" aria-hidden="true">+</span>':'')+renderPatternSlot(slot,slot.text)).join('')+'</div>';
+}
+function renderPatternExampleHanzi(h,pattern){
+ if(pattern.kind==='expression')return escapeText(h);
+ const alignment=pattern.exampleHighlights?.[h];
+ if(!alignment)return escapeText(h);
+ const [formIndex,parts]=alignment,form=pattern.forms[formIndex];
+ if(!form||form.length!==parts.length)return escapeText(h);
+ let html='',offset=0;
+ for(let i=0;i<parts.length;i++){
+  const part=parts[i];
+  if(part===null)continue;
+  if(typeof part!=='string'||!part)return escapeText(h);
+  const at=h.indexOf(part,offset);
+  if(at<0)return escapeText(h);
+  html+=escapeText(h.slice(offset,at))+renderPatternSlot(form[i],part,i);
+  offset=at+part.length;
+ }
+ return html+escapeText(h.slice(offset));
 }
 function renderLessonPatterns(lesson){
  const groups=lesson.patternGroups||[];
  if(!groups.length)return '';
- const example=([h,p,m],kind='sentence')=>`<article class="sentence-example"><div class="sentence-hanzi" lang="zh-CN">${escapeText(h)}</div><p class="example-pinyin">${escapeText(p)}</p><p>${escapeText(m)}</p><button type="button" data-pattern="${escapeText(h)}">${kind==='phrase'?'Nghe cụm từ':kind==='expression'?'Nghe':'Nghe câu'}</button></article>`;
- return `<details class="lesson-vocabulary"><summary>Mẫu câu trong bài</summary><p>Học mẫu câu và cụm từ theo cấu trúc. Thành phần trong ngoặc có thể lược khi phù hợp. Các ô màu là nhóm từ vựng; ô không màu là vai trò cú pháp.</p><div class="lesson-pattern-groups">${[...groups].sort((a,b)=>Number(b.kind==='grammar')-Number(a.kind==='grammar')).map(group=>`<section class="sentence-pattern-group" data-pattern-group="${escapeText(group.id)}"><h3>${group.kind==='dialogue'?'Hội thoại '+group.id.slice(5):'Ngữ pháp '+group.id.slice(8)} · ${escapeText(group.title)}</h3><p>${escapeText(group.note)}</p>${group.structures.map(pattern=>`<article class="pattern-card" data-structure="${escapeText(pattern.id)}" data-pattern-kind="${escapeText(pattern.kind||'sentence')}"><h4>${escapeText(pattern.title)}</h4>${pattern.kind==='expression'?'':`<div class="pattern-forms">${pattern.forms.map(renderPatternFormula).join('')}</div>`}${pattern.note?`<p>${escapeText(pattern.note)}</p>`:''}<div class="sentence-examples">${(pattern.kind==='phrase'?pattern.phraseExamples:pattern.exampleIndices.map(i=>group.examples[i])).map(row=>example(row,pattern.kind)).join('')}</div></article>`).join('')}</section>`).join('')}</div></details>`;
+ const example=([h,p,m],pattern)=>`<article class="sentence-example"><div class="sentence-hanzi" lang="zh-CN">${renderPatternExampleHanzi(h,pattern)}</div><p class="example-pinyin">${escapeText(p)}</p><p>${escapeText(m)}</p><button type="button" data-pattern="${escapeText(h)}">${pattern.kind==='phrase'?'Nghe cụm từ':pattern.kind==='expression'?'Nghe':'Nghe câu'}</button></article>`;
+ return `<details class="lesson-vocabulary"><summary>Mẫu câu trong bài</summary><p>Học mẫu câu và cụm từ theo cấu trúc. Thành phần trong ngoặc có thể lược khi phù hợp. Các ô màu là nhóm từ vựng; ô không màu là vai trò cú pháp.</p><div class="lesson-pattern-groups">${[...groups].sort((a,b)=>Number(b.kind==='grammar')-Number(a.kind==='grammar')).map(group=>`<section class="sentence-pattern-group" data-pattern-group="${escapeText(group.id)}"><h3>${group.kind==='dialogue'?'Hội thoại '+group.id.slice(5):'Ngữ pháp '+group.id.slice(8)} · ${escapeText(group.title)}</h3><p>${escapeText(group.note)}</p>${group.structures.map(pattern=>`<article class="pattern-card" data-structure="${escapeText(pattern.id)}" data-pattern-kind="${escapeText(pattern.kind||'sentence')}"><h4>${escapeText(pattern.title)}</h4>${pattern.kind==='expression'?'':`<div class="pattern-forms">${pattern.forms.map(renderPatternFormula).join('')}</div>`}${pattern.note?`<p>${escapeText(pattern.note)}</p>`:''}<div class="sentence-examples">${(pattern.kind==='phrase'?pattern.phraseExamples:pattern.exampleIndices.map(i=>group.examples[i])).map(row=>example(row,pattern)).join('')}</div></article>`).join('')}</section>`).join('')}</div></details>`;
 }
 function renderLessonPage(n){
  if(!unlockedLesson(n)){go('#learn',true);return}const l=hskLessons[n-1],existing=getSession('lesson-'+n),entries=hskCards.filter(d=>!d.support&&practisedIn(d,[n]));

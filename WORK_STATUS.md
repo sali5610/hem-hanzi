@@ -527,3 +527,6 @@ Previous preview upload 48131274804 succeeded (463c5c5e-867f-4206-893c-c8f5d2a93
 
 ## Preview routing regression repair
 Run 48135063059 stopped before build/upload at standalone-progress.mjs:41: the license whitelist rejected GPL-3.0.txt because its basename contains a dot. Allow dotted filename segments only under /licenses with .txt extension, keep all existing tests and closed progress gates. Retry the previously authorized preview build with integrated Worker/asset test intact. Prior deployed preview unchanged; actual user access remains unverified.
+
+## Mẫu câu: highlight đúng slot và padding
+Base 4e79a34c7d50e308f7beed27bdfb8181fa3dad53. Rà mapping 309 ví dụ câu/cụm theo biến thể công thức, giữ 8 ví dụ giao tiếp không có công thức nguyên văn. Dùng chung palette/renderer slot, không đổi Hanzi/pinyin/nghĩa/audio, sense link, SRS hay dữ liệu. Padding 12px bốn cạnh kể cả card cuối; cache bump. Kiểm tra mapping nguồn đủ 309, đúng số slot và thứ tự substring; thêm regression renderer độc lập vào quick-check và lesson-panels. CI và QA trực quan trên iPhone chưa xác minh. Chỉ development; main/Sites chưa release vì chưa đối chiếu Sites và toàn nhánh còn nhiều thay đổi storage/migration đang khóa; không tự republish Worker preview hoặc đổi dữ liệu/hosting.

@@ -68,3 +68,5 @@ Mẫu câu trong bài: ngữ pháp chính trước, hội thoại sau; trong m�
 Card mẫu cấp cụm dùng chính bố cục mẫu hiện có, ví dụ chỉ là cụm, CTA Nghe cụm từ; mẫu cấp câu vẫn Nghe câu. Không thêm câu bao quanh chỉ để minh họa cụm.
 
 Cụm giao tiếp cố định không hiện hàng công thức giả; dùng cùng card ví dụ và nút Nghe. Ô trong ngoặc là thành phần tùy chọn theo ngữ cảnh, không phải bắt buộc nối vào mọi câu.
+
+Mẫu câu: Hanzi trong ví dụ dùng cùng ô màu với đúng slot của biến thể công thức; vai trò trung tính giữ viền, dấu câu và phần ngoài mẫu giữ chữ thường. Pinyin, nghĩa Việt và nút nghe không đổi. Card ví dụ có padding 12px cả bốn cạnh, kể cả card cuối, tự wrap trên mobile.

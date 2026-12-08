@@ -420,7 +420,7 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #lessonpage .sentence-pattern-group > h3 { color:var(--ink);font-size:1rem;line-height:1.45;margin:0 0 6px; }
 #lessonpage .sentence-pattern-group > p { margin:0 0 12px; }
 #lessonpage .sentence-pattern-group .sentence-examples { display:grid;gap:12px; }
-#lessonpage .sentence-pattern-group .sentence-example { min-width:0;padding:12px 0;border-bottom:1px solid #9c765d40; }
+#lessonpage .sentence-pattern-group .sentence-example { min-width:0;box-sizing:border-box;padding:12px;border-bottom:1px solid #9c765d40; }
 #lessonpage .sentence-pattern-group .sentence-example:last-child { border-bottom:0; }
 #lessonpage .sentence-pattern-group .sentence-hanzi { font-size:1.35rem;line-height:1.5;color:var(--ink);overflow-wrap:anywhere; }
 #lessonpage .sentence-pattern-group .sentence-example p { margin:5px 0;overflow-wrap:anywhere; }
@@ -435,4 +435,5 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #lessonpage .pattern-slot[data-category="neutral"] { border:1px solid var(--rim); color:var(--ink); }
 #lessonpage .pattern-slot[data-category="number"] { color:#fff; }
 #lessonpage .pattern-plus { color:var(--ink); font-size:.85rem; }
-#lessonpage .pattern-card .sentence-example:last-child { padding-bottom:0; }
+#lessonpage .pattern-card .sentence-example .sentence-hanzi { line-height:1.85; }
+#lessonpage .sentence-hanzi .pattern-example-slot { font:inherit; line-height:1.45; padding:2px 4px; margin:2px 2px 2px 0; vertical-align:baseline; }

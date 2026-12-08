@@ -144,3 +144,6 @@ for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục
  assert.deepEqual(JSON.parse(run('JSON.stringify(patternAudioCalls)')),[[data[0].groups[0].examples[0][0],true]]);
  console.log('Sentence patterns: all 15 lessons, 45 dialogue contexts, 40 grammar topics, 314 unique per-lesson examples, pinyin/meaning, renderer and audio action.');
 }
+
+// Formula-aligned example highlights also run as an independent quick regression.
+require('./pattern-highlights.cjs');
