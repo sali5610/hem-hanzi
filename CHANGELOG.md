@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Chốt triển khai bản kiểm thử đăng nhập Google riêng lên Worker mới theo yêu cầu; giữ khóa tiến trình, pin đúng SHA đã dry-run PASS.
+
 - Chuẩn bị gói kiểm thử Google Auth độc lập, khóa hoàn toàn API tiến trình và chỉ build dry-run trước khi được duyệt deploy.
 
 - Khởi tạo khóa phiên Google an toàn qua workflow giới hạn Worker và giữ biến cấu hình dashboard khi deploy; không bật đồng bộ tiến trình.
