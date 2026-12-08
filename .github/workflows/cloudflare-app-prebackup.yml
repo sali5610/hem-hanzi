@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event.head_commit.message == 'Repair approved preview asset routing and verify built Worker'
+    if: github.event.head_commit.message == 'Retry approved preview routing with exact license path support'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

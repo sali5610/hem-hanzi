@@ -22,7 +22,7 @@ export async function standaloneEntry(req,env){
     if(["GET","HEAD"].includes(req.method)&&assetPath!=="/pwa-shell-sw.js"&&
        (/^\/assets\/[\p{L}\p{N}_./-]+\.(?:webp|png|jpe?g|svg|gif|wav|mp3|ogg|woff2?|ico|avif|m4a|aac|json)$/iu.test(assetPath)||
         /^\/[a-zA-Z0-9_-]+\.(?:js|mjs|css|webmanifest|png|svg|ico|webp|json|woff2?)$/.test(assetPath)||
-        /^\/licenses\/[a-zA-Z0-9_-]+\.txt$/.test(assetPath)))return null;
+        /^\/licenses\/[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.txt$/.test(assetPath)))return null;
     return new Response(null,{status:404,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
   }
   if(env.HH_GOOGLE_STAGING!=="1"||req.method!=="GET")return null;
