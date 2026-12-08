@@ -132,3 +132,45 @@ jobs:
           assert "__Host-hh-oauth=" in headers.get("Set-Cookie",""), "OAuth flow cookie missing"
           print("PASS: live diagnostic page, Google redirect, unauthenticated session rejection and closed learning routes")
           PY
+  verify_live:
+    if: github.event.head_commit.message == 'Verify published auth-only diagnostic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Smoke-test login page and closed progress routes
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, urllib.parse
+          origin="https://hem-hanzi.hothithuydung97.workers.dev"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(path,method="GET"):
+              try:
+                  res=opener.open(urllib.request.Request(origin+path,method=method,headers={"Cache-Control":"no-cache"}),timeout=20)
+              except urllib.error.HTTPError as err: res=err
+              with res:
+                  return res.code,res.headers,res.read()
+          import time
+          for attempt in range(6):
+              code,headers,body=get("/?check=auth-48030859520")
+              html=body.decode("utf-8",errors="replace")
+              print("Root status",code,"has login label","Đăng nhập bằng Google" in html,"has closed progress label","Chưa mở tiến trình học" in html,"CF edge",bool(headers.get("cf-ray")),flush=True)
+              if code==200 and "Đăng nhập bằng Google" in html and "Chưa mở tiến trình học" in html: break
+              if attempt<5: time.sleep(5)
+          else: raise SystemExit("Diagnostic page not confirmed")
+          code,_,body=get("/")
+          assert code==200 and "Đăng nhập bằng Google" in body.decode("utf-8") and "Chưa mở tiến trình học" in body.decode("utf-8"), "Canonical page missing"
+          for path in ["/api/progress","/api/progress/v2/sync","/index.html","/pwa-shell-sw.js"]:
+              for method in ["GET","POST","DELETE"]:
+                  assert get(path,method)[0]==404, "Unexpected learning route access"
+          assert get("/auth/google/session")[0]==401, "Unauthenticated session not rejected"
+          code,headers,_=get("/auth/google/start")
+          assert code==302, "OAuth start did not redirect"
+          u=urllib.parse.urlsplit(headers.get("Location",""))
+          p=urllib.parse.parse_qs(u.query)
+          assert u.scheme=="https" and u.netloc=="accounts.google.com" and u.path=="/o/oauth2/v2/auth", "Unexpected OAuth target"
+          assert p.get("redirect_uri")==[origin+"/auth/google/callback"] and p.get("code_challenge_method")==["S256"] and p.get("state") and p.get("nonce"), "OAuth redirect parameters invalid"
+          assert "__Host-hh-oauth=" in headers.get("Set-Cookie",""), "OAuth flow cookie missing"
+          print("PASS: live diagnostic page, Google redirect, unauthenticated session rejection and closed learning routes")
+          PY
