@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Chốt deploy bản test mã chẩn đoán lỗi Google đã CI PASS; giữ nguyên Worker, D1, OAuth và khóa tiến trình.
+
 - Phân biệt mã lỗi đăng nhập Google theo bước xác thực, không trả nội dung token hoặc lỗi nội bộ; giữ nguyên bảo mật.
 
 - Chốt triển khai bản kiểm thử đăng nhập Google riêng lên Worker mới theo yêu cầu; giữ khóa tiến trình, pin đúng SHA đã dry-run PASS.
