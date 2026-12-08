@@ -11,13 +11,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event.head_commit.message == 'Publish approved login failure diagnostic'
+    if: github.event.head_commit.message == 'Publish approved Google fetch compatibility repair'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7edefb8ab2a9e57d3f4c4cf905d9adb9d8ca2dbc
+          ref: 0a2aeda9ceb33a78d8f4e712cae6f623f402700c
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

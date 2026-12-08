@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Chốt triển khai bản test sửa tương thích Google OAuth đã PASS workerd; giữ nguyên cấu hình, khóa tiến trình.
+
 - Sửa tương thích request Google OAuth trên Workers: dùng manual redirect và chặn mọi chuyển hướng cho token lẫn JWKS; thêm kiểm thử workerd.
 
 - Chốt deploy bản test mã chẩn đoán lỗi Google đã CI PASS; giữ nguyên Worker, D1, OAuth và khóa tiến trình.
