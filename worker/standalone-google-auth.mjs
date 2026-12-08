@@ -58,13 +58,22 @@ export async function verifiedStandaloneSession(req,env) {
   if(session.clientId!==c.clientId || typeof session.sub!=="string" || !await sessionActive(env.HH_AUTH_DB,session.sid,session.sub,c.clientId,now())) return null;
   return {owner:linkedOwner(session.sub,env),subject:session.sub,sid:session.sid,clientId:c.clientId};
 }
+// Workers compatibility dates without redirect:error support can reject before
+// sending a request. Manual redirect handling is fail-closed and never forwards
+// credentials to a redirect destination. Both Google calls share this contract.
+async function googleFetch(fetcher,url,init={}) {
+  if(url!==TOKEN&&url!==KEYS)throw Error("unexpected Google endpoint");
+  const res=await fetcher(url,{...init,redirect:"manual",signal:AbortSignal.timeout(10000)});
+  if(res.status>=300&&res.status<400)throw Error("Google redirect refused");
+  return res;
+}
 export async function verifyGoogleIdToken(token,clientId,nonce,fetcher=fetch) {
   if(typeof token!=="string" || token.length>24000) throw Error("token");
   const parts=token.split(".");
   if(parts.length!==3) throw Error("token");
   const header=JSON.parse(dec.decode(unb64(parts[0])));
   if(header.alg!=="RS256" || typeof header.kid!=="string" || !header.kid || header.crit!==undefined) throw Error("algorithm");
-  const res=await fetcher(KEYS,{redirect:"error",signal:AbortSignal.timeout(10000)});
+  const res=await googleFetch(fetcher,KEYS);
   if(!res.ok) throw Error("keys");
   const jwks=await res.json();
   const matches=Array.isArray(jwks.keys)?jwks.keys.filter(k=>k.kid===header.kid && k.kty==="RSA" && (!k.alg||k.alg==="RS256") && (!k.use||k.use==="sig")):[];
@@ -121,7 +130,7 @@ export async function standaloneGoogleAuth(req,env,fetcher=fetch) {
       const code=url.searchParams.get("code");
       if(!code || code.length>4096) throw Error("code");
       failureStage="TOKEN_EXCHANGE";
-      const tokens=await fetcher(TOKEN,{method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",code,client_id:c.clientId,client_secret:c.clientSecret,redirect_uri:c.origin+"/auth/google/callback",code_verifier:flow.verifier})});
+      const tokens=await googleFetch(fetcher,TOKEN,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",code,client_id:c.clientId,client_secret:c.clientSecret,redirect_uri:c.origin+"/auth/google/callback",code_verifier:flow.verifier})});
       if(!tokens.ok) {
         let reason;
         try { reason=(await tokens.json()).error; } catch {}

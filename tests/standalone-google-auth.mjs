@@ -17,10 +17,17 @@ async function jwt(claims,header={alg:"RS256",kid:"test-key"}) {
   return body+"."+b64(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",keypair.privateKey,enc.encode(body)));
 }
 const claims={iss:"https://accounts.google.com",aud:env.HH_GOOGLE_CLIENT_ID,sub:"subject1",nonce:"n",iat:t,exp:t+600};
-const keys=async url=>{assert.equal(url,"https://www.googleapis.com/oauth2/v3/certs");return Response.json({keys:[jwk]})};
+const keys=async (url,opts)=>{assert.equal(url,"https://www.googleapis.com/oauth2/v3/certs");assert.equal(new Request(url,opts).redirect,"manual");return Response.json({keys:[jwk]})};
 assert.equal(await verifyGoogleIdToken(await jwt(claims),env.HH_GOOGLE_CLIENT_ID,"n",keys),"subject1");
 for(const delta of [{iss:"https://evil.invalid"},{aud:"other"},{azp:"other"},{nonce:"wrong"},{exp:t-1},{iat:t+600},{iat:t-1000},{nbf:t+600},{sub:""},{sub:"bad/owner"}]) await assert.rejects(verifyGoogleIdToken(await jwt({...claims,...delta}),env.HH_GOOGLE_CLIENT_ID,"n",keys));
 await assert.rejects(verifyGoogleIdToken(await jwt(claims,{alg:"none",kid:"test-key"}),env.HH_GOOGLE_CLIENT_ID,"n",keys));
+let keyRedirectCalls=0;
+await assert.rejects(verifyGoogleIdToken(await jwt(claims),env.HH_GOOGLE_CLIENT_ID,"n",async(url,opts)=>{
+  keyRedirectCalls++;
+  assert.equal(opts.redirect,"manual");
+  return new Response(JSON.stringify({keys:[jwk]}),{status:302,headers:{Location:"https://redirect.invalid/keys"}});
+}),/Google redirect refused/);
+assert.equal(keyRedirectCalls,1);
 const good=await jwt(claims), parts=good.split(".");
 await assert.rejects(verifyGoogleIdToken(parts[0]+"."+b64(JSON.stringify({...claims,sub:"other"}))+"."+parts[2],env.HH_GOOGLE_CLIENT_ID,"n",keys));
 assert.equal(linkedOwner("subject1",env),"legacy1");
@@ -40,8 +47,9 @@ const flow=start.headers.getSetCookie()[0].split(";")[0];
 assert.match(start.headers.getSetCookie()[0],/Secure; HttpOnly; SameSite=Lax/);
 let exchanges=0;
 const mock=async (url,opts)=>{
-  if(url==="https://www.googleapis.com/oauth2/v3/certs")return keys(url);
+  if(url==="https://www.googleapis.com/oauth2/v3/certs")return keys(url,opts);
   assert.equal(url,"https://oauth2.googleapis.com/token");exchanges++;
+  assert.equal(new Request(url,opts).redirect,"manual");
   assert.equal(opts.body.get("redirect_uri"),origin+"/auth/google/callback");
   const verifier=opts.body.get("code_verifier");
   assert.equal(b64(await crypto.subtle.digest("SHA-256",enc.encode(verifier))),params.get("code_challenge"));
@@ -57,6 +65,14 @@ const cbInit={headers:{cookie:flow}};
 await failure(await call(callbackPath,cbInit,async()=>Response.json({error:"invalid_client",error_description:"private detail"},{status:401})),"GOOGLE_CLIENT");
 await failure(await call(callbackPath,cbInit,async()=>Response.json({error:"invalid_grant"},{status:400})),"GOOGLE_GRANT");
 await failure(await call(callbackPath,cbInit,async()=>Response.json({error:"untrusted detail"},{status:400})),"TOKEN_EXCHANGE");
+let tokenRedirectCalls=0;
+await failure(await call(callbackPath,cbInit,async(url,opts)=>{
+  tokenRedirectCalls++;
+  assert.equal(url,"https://oauth2.googleapis.com/token");
+  assert.equal(opts.redirect,"manual");
+  return new Response(null,{status:307,headers:{Location:"https://redirect.invalid/token"}});
+}),"TOKEN_EXCHANGE");
+assert.equal(tokenRedirectCalls,1);
 await failure(await call(callbackPath,cbInit,async()=>Response.json({id_token:"bad"})),"ID_TOKEN");
 const failDb={...env,HH_AUTH_DB:{prepare(){throw Error("private DB detail")}}};
 await failure(await standaloneGoogleAuth(new Request(origin+callbackPath,cbInit),failDb,mock),"SESSION_WRITE");
@@ -75,3 +91,44 @@ await failure(await call("/auth/google/session",{headers:{cookie:session}}),"SES
 assert.equal((await env.HH_AUTH_DB.prepare("SELECT COUNT(*) AS n FROM hh_auth_sessions").first()).n,0);
 console.log("Synthetic Google OAuth signature, claims, PKCE, state, D1-backed session, binding, logout and replay rejection PASS.");
 } finally { await mf.dispose(); }
+
+ // Exercise the same helper under workerd, not only the Node Fetch API or mocked
+ // D1. This uses a local synthetic fetcher: no real Google credentials/network.
+const workerAuth=readFileSync("worker/standalone-google-auth.mjs","utf8").replace(/^import .*$/gm,"").replace(/export (async function|function)/g,"$1");
+const workerSessions=readFileSync("worker/standalone-session-store.mjs","utf8").replace(/export (async function|function)/g,"$1");
+const runtime=new Miniflare({modules:true,compatibilityDate:"2026-05-15",compatibilityFlags:["nodejs_compat"],script:workerSessions+"\n"+workerAuth+"\n"+`
+export default {async fetch(){
+  let calls=0;
+  const fake=async (url,opts)=>{
+    calls++;
+    const request=new Request(url,opts);
+    if(request.redirect!=="manual")throw Error("redirect mode");
+    if(url===TOKEN){
+      if(request.method!=="POST")throw Error("method");
+      if(await request.text()!=="code=synthetic")throw Error("body");
+    }else if(url===KEYS){
+      if(request.method!=="GET")throw Error("method");
+    }else throw Error("unexpected target");
+    return new Response("ok");
+  };
+  await googleFetch(fake,TOKEN,{method:"POST",body:new URLSearchParams({code:"synthetic"})});
+  await googleFetch(fake,KEYS);
+  for(const endpoint of [TOKEN,KEYS]){
+    let refused=false;
+    try{await googleFetch(async(url,opts)=>{
+      calls++;
+      if(new Request(url,opts).redirect!=="manual")throw Error("redirect mode");
+      return new Response(null,{status:307,headers:{Location:"https://redirect.invalid/"}});
+    },endpoint)}catch(e){refused=e.message==="Google redirect refused"}
+    if(!refused)throw Error("redirect not rejected");
+  }
+  if(calls!==4)throw Error("unexpected call count");
+  return new Response("PASS");
+}};
+`});
+try{
+ const result=await runtime.dispatchFetch("https://runtime.invalid/");
+ assert.equal(result.status,200);
+ assert.equal(await result.text(),"PASS");
+ console.log("workerd Google request construction and redirect rejection PASS");
+}finally{await runtime.dispose()}
