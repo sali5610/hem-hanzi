@@ -1,0 +1,30 @@
+name: Cloudflare auth diagnostic dry run
+on:
+  push:
+    branches: [development]
+    paths:
+      - '.github/workflows/cloudflare-auth-dry-run.yml'
+      - 'worker/standalone-auth-check.mjs'
+      - 'config/standalone-auth-check.json'
+      - 'tests/standalone-auth-check.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dry-run:
+    if: github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm run install:ci
+      - run: node tests/standalone-auth-check.mjs
+      - run: node tests/standalone-google-auth.mjs
+      - name: Package only (no credentials or deployment)
+        run: node node_modules/wrangler/bin/wrangler.js deploy --config config/standalone-auth-check.json --dry-run --keep-vars

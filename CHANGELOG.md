@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Chuẩn bị gói kiểm thử Google Auth độc lập, khóa hoàn toàn API tiến trình và chỉ build dry-run trước khi được duyệt deploy.
+
 - Khởi tạo khóa phiên Google an toàn qua workflow giới hạn Worker và giữ biến cấu hình dashboard khi deploy; không bật đồng bộ tiến trình.
 
 - Thêm workflow kiểm tra kết nối Cloudflare chỉ đọc Worker `hem-hanzi` và xác minh binding D1, không deploy.

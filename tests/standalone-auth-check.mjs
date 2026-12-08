@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import worker from "../worker/standalone-auth-check.mjs";
+const origin="https://hanzi-test.example.workers.dev",env={HH_AUTH_ORIGIN:origin,HH_GOOGLE_STAGING:"1"};
+const call=(path,method="GET",overrides={})=>worker.fetch(new Request(origin+path,{method}),{...env,...overrides});
+assert.equal((await call("/")).status,200);
+assert.match(await (await call("/")).text(),/Đăng nhập bằng Google/);
+for(const path of ["/api/progress","/api/progress/v2/sync","/index.html","/pwa-shell-sw.js","/save-merge.js"])for(const method of ["GET","POST","DELETE"])assert.equal((await call(path,method)).status,404);
+assert.equal((await call("/", "GET",{HH_PROGRESS_STAGING:"1"})).status,503);
+assert.equal((await call("/auth/google/start","GET",{HH_PROGRESS_WRITE_STAGING:"1"})).status,503);
+assert.equal((await call("/", "GET",{HH_AUTH_ORIGIN:"https://other.workers.dev"})).status,503);
+assert.equal((await call("/auth/google/start")).status,503);
+console.log("Auth-only Worker: diagnostic page and closed learning routes PASS.");
