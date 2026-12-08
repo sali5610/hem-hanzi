@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Khởi tạo khóa phiên Google an toàn qua workflow giới hạn Worker và giữ biến cấu hình dashboard khi deploy; không bật đồng bộ tiến trình.
+
 - Thêm workflow kiểm tra kết nối Cloudflare chỉ đọc Worker `hem-hanzi` và xác minh binding D1, không deploy.
 
 - Dùng tên Worker công khai `hem-hanzi` theo lựa chọn người dùng; giữ nguyên D1 riêng và các chốt migration.

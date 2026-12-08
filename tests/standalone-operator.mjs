@@ -8,6 +8,7 @@ assert.equal(stagingConfig({}).d1_databases,undefined);
 for(const env of [{HH_STANDALONE_PROFILE:"production"},{HH_STANDALONE_PROFILE:"staging"},{HH_STANDALONE_PROFILE:"staging",HH_STAGING_D1_ID:"00000000-0000-4000-8000-000000000000"}])assert.throws(()=>stagingConfig(env));
 const config=stagingConfig({HH_STANDALONE_PROFILE:"staging",HH_STAGING_D1_ID:id});
 assert.equal(config.name,"hem-hanzi");
+assert.equal(config.keep_vars,true);
 assert.deepEqual(config.d1_databases,[{binding:"HH_AUTH_DB",database_name:STAGING_DB,database_id:id}]);assert.equal(config.preview_urls,false);
 const source={owner:"synthetic",revision:7,data:{"hanzi-garden-v1":{card:1}},receipts:{reset:"epoch"}};
 const bytes=Buffer.from(JSON.stringify(source)),digest=createHash("sha256").update(bytes).digest("hex"),expected={digest,owner:source.owner,revision:7};

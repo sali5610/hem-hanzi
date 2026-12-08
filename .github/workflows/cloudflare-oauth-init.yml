@@ -1,0 +1,27 @@
+name: Cloudflare OAuth initialization
+on:
+  push:
+    branches: [development]
+    paths:
+      - '.github/workflows/cloudflare-oauth-init.yml'
+      - 'scripts/cloudflare-oauth-init.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hem-hanzi-oauth-init
+  cancel-in-progress: false
+jobs:
+  initialize:
+    if: github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check configuration and create session secret only if absent
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 scripts/cloudflare-oauth-init.py

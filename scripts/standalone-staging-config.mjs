@@ -8,5 +8,5 @@ export function stagingConfig(env) {
   if(profile!=="staging")throw Error("Only qa and staging builds are supported");
   const id=env.HH_STAGING_D1_ID;
   if(typeof id!=="string"||!UUID.test(id)||id==="00000000-0000-4000-8000-000000000000")throw Error("Dedicated staging D1 UUID required");
-  return {name:STAGING_WORKER,workers_dev:true,preview_urls:false,d1_databases:[{binding:"HH_AUTH_DB",database_name:STAGING_DB,database_id:id}]};
+  return {name:STAGING_WORKER,workers_dev:true,preview_urls:false,keep_vars:true,d1_databases:[{binding:"HH_AUTH_DB",database_name:STAGING_DB,database_id:id}]};
 }
