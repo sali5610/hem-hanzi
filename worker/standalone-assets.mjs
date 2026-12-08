@@ -1,0 +1,17 @@
+// The learner is a static single-page app; bypass framework redirects and
+// Cloudflare's default index.html canonicalization after the auth/progress guard.
+export async function serveStandaloneAsset(request,env){
+  if(!env.HH_STATIC)return new Response("Static asset binding unavailable",{status:503,headers:{"Cache-Control":"no-store"}});
+  const url=new URL(request.url);
+  const shell=url.pathname==="/"||url.pathname==="/index.html";
+  if(shell)url.pathname="/index.html";
+  const response=await env.HH_STATIC.fetch(new Request(url,request));
+  if(shell){
+    const headers=new Headers(response.headers);
+    headers.set("Cache-Control","private, no-store");
+    headers.set("X-HH-Shell","direct-v1");
+    if(response.status>=300&&response.status<400)return new Response("Unexpected shell redirect",{status:502,headers});
+    return new Response(response.body,{status:response.status,headers});
+  }
+  return response;
+}

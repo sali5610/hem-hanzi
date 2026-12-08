@@ -19,7 +19,7 @@ export default defineConfig(async ({ command }) => {
           main: "./worker/standalone.ts",
           compatibility_date: "2026-05-15",
           compatibility_flags: ["nodejs_compat"],
-          assets: { run_worker_first: true },
+          assets: { run_worker_first: true, binding: "HH_STATIC", html_handling: "none", not_found_handling: "none" },
         },
       }),
     ],

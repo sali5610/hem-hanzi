@@ -17,9 +17,12 @@ export async function standaloneEntry(req,env){
     }
     // No HTML aliases or service worker before migration. Restrict pass-through
     // to ordinary static resources needed by the already-built learner shell.
-    if(["GET","HEAD"].includes(req.method)&&url.pathname!=="/pwa-shell-sw.js"&&
-       (/^\/assets\/[a-zA-Z0-9_./-]+\.(?:webp|png|jpe?g|svg|gif|wav|mp3|ogg|woff2?|ico|avif|m4a|aac|json)$/i.test(url.pathname)||
-        /^\/[a-zA-Z0-9_-]+\.(?:js|mjs|css|webmanifest|png|svg|ico|webp|json|woff2?)$/.test(url.pathname)))return null;
+    let assetPath="";
+    try{assetPath=decodeURIComponent(url.pathname)}catch{}
+    if(["GET","HEAD"].includes(req.method)&&assetPath!=="/pwa-shell-sw.js"&&
+       (/^\/assets\/[\p{L}\p{N}_./-]+\.(?:webp|png|jpe?g|svg|gif|wav|mp3|ogg|woff2?|ico|avif|m4a|aac|json)$/iu.test(assetPath)||
+        /^\/[a-zA-Z0-9_-]+\.(?:js|mjs|css|webmanifest|png|svg|ico|webp|json|woff2?)$/.test(assetPath)||
+        /^\/licenses\/[a-zA-Z0-9_-]+\.txt$/.test(assetPath)))return null;
     return new Response(null,{status:404,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
   }
   if(env.HH_GOOGLE_STAGING!=="1"||req.method!=="GET")return null;

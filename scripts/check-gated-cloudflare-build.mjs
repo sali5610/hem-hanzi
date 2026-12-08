@@ -14,6 +14,9 @@ assert.equal(c.workers_dev,true);
 assert.equal(c.preview_urls,false);
 assert.equal(c.keep_vars,true);
 assert.equal(c.assets?.run_worker_first,true);
+assert.equal(c.assets.binding,"HH_STATIC");
+assert.equal(c.assets.html_handling,"none");
+assert.equal(c.assets.not_found_handling,"none");
 assert.equal(c.d1_databases?.length,1);
 assert.equal(c.d1_databases[0].binding,"HH_AUTH_DB");
 assert.equal(c.d1_databases[0].database_id,"f725bde3-99d5-4cff-9101-6afc54eb036a");
@@ -26,6 +29,7 @@ const root=await realpath(resolve("dist"));
 const within=p=>{const r=relative(root,p);return r!==""&&!isAbsolute(r)&&r!==".."&&!r.startsWith(".."+sep)};
 const assetDir=await realpath(resolve(dirname(path),c.assets.directory));
 assert.ok(within(assetDir),"Asset root outside dist");
+assert.match(await readFile(resolve(assetDir,"index.html"),"utf8"),/id="app-loading"/);
 assert.ok(within(await realpath(resolve(dirname(path),c.main))),"Worker entry outside dist");
 let count=0,largest=0;
 async function walk(dir){

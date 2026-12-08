@@ -1,4 +1,4 @@
-import handler from "vinext/server/fetch-handler";
+import { serveStandaloneAsset } from "./standalone-assets.mjs";
 import { standaloneRequestGuard } from "./standalone-guard.mjs";
 import { standaloneGoogleAuth } from "./standalone-google-auth.mjs";
 import { standaloneProgress } from "./standalone-progress.mjs";
@@ -15,6 +15,6 @@ export default {
     if (entry) return entry;
     const result = standaloneRequestGuard(request);
     if (result instanceof Response) return result;
-    return handler.fetch(result, env, ctx);
+    return serveStandaloneAsset(result, env);
   },
 };

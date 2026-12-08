@@ -37,7 +37,7 @@ for(const path of ["/","/index.html"]){
 for(const path of ["/%69ndex.html","/index","//index.html","/INDEX.HTML","/pwa-shell-sw.js","/anything"]){
   for(const method of ["GET","HEAD","POST"])assert.equal((await standaloneEntry(new Request(origin+path,{method,headers:{cookie}}),closed)).status,404);
 }
-for(const path of ["/app.js","/assets/street.webp","/manifest.webmanifest"]){
+for(const path of ["/app.js","/assets/street.webp","/assets/mandarin/l%C3%BC3.mp3","/licenses/GPL-3.0.txt","/manifest.webmanifest"]){
   assert.equal(await standaloneEntry(new Request(origin+path),closed),null);
   assert.equal((await standaloneEntry(new Request(origin+path,{method:"POST"}),closed)).status,404);
 }

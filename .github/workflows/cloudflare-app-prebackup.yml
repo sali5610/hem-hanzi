@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event.head_commit.message == 'Publish user-approved isolated local gameplay preview'
+    if: github.event.head_commit.message == 'Repair approved preview asset routing and verify built Worker'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -39,6 +39,8 @@ jobs:
         run: npm run build:standalone-qa
       - name: Verify generated target, free-tier asset limits and normalize obsolete Wrangler default
         run: node scripts/check-gated-cloudflare-build.mjs
+      - name: Exercise built Worker with actual assets and synthetic login
+        run: node tests/standalone-built-entry.mjs
       - name: Install previously successful Wrangler in isolation
         run: |
           npm install --prefix "$RUNNER_TEMP/hanzi-auth-cli" --no-audit --no-fund --save-exact wrangler@4.156.2

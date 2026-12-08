@@ -1,3 +1,5 @@
+- Cloudflare preview: phục vụ trực tiếp HTML và assets sau kiểm tra phiên, tránh chuyển hướng /index.html, thêm kiểm thử Worker đã build.
+
 - Cloudflare: cho phép đăng nhập và chơi thử bằng bản lưu riêng trên thiết bị; không đồng bộ hoặc nhập vào dữ liệu học thật; về trang chủ sau OAuth.
 
 - Cloudflare pre-backup: normalize obsolete default legacy_env in validated generated configuration before Wrangler deploy; retain target and migration gates.
