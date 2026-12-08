@@ -87,9 +87,12 @@ export async function standaloneGoogleAuth(req,env,fetcher=fetch) {
   if(!c) return response(503);
   if(url.origin!==c.origin) return response(403);
   const path=url.pathname;
+  // Fixed diagnostic codes only: never return or log OAuth payloads, cookies or exceptions.
+  let failureStage="AUTH_START";
   try {
     if(path.endsWith("/logout")) {
       if(req.method!=="POST" || req.headers.get("origin")!==c.origin) return response(403);
+      failureStage="LOGOUT_SESSION";
       const previous=await unseal(c.secret,cookie(req,SESSION),"session",c.origin);
       if(previous.clientId!==c.clientId) throw Error("session");
       await revokeSession(env.HH_AUTH_DB,previous.sid);
@@ -109,29 +112,45 @@ export async function standaloneGoogleAuth(req,env,fetcher=fetch) {
       return response(302,null,{"Location":AUTH+"?"+params,"Set-Cookie":setCookie(FLOW,flow,600)});
     }
     if(path.endsWith("/callback")) {
+      failureStage="FLOW_COOKIE";
       const flow=await unseal(c.secret,cookie(req,FLOW),"flow",c.origin);
-      if(url.searchParams.has("error") || url.searchParams.getAll("state").length!==1 || url.searchParams.getAll("code").length!==1 || url.searchParams.get("state")!==flow.state) throw Error("state");
+      failureStage="GOOGLE_DENIED";
+      if(url.searchParams.has("error")) throw Error("provider denied");
+      failureStage="FLOW_STATE";
+      if( url.searchParams.getAll("state").length!==1 || url.searchParams.getAll("code").length!==1 || url.searchParams.get("state")!==flow.state) throw Error("state");
       const code=url.searchParams.get("code");
       if(!code || code.length>4096) throw Error("code");
+      failureStage="TOKEN_EXCHANGE";
       const tokens=await fetcher(TOKEN,{method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",code,client_id:c.clientId,client_secret:c.clientSecret,redirect_uri:c.origin+"/auth/google/callback",code_verifier:flow.verifier})});
-      if(!tokens.ok) throw Error("exchange");
+      if(!tokens.ok) {
+        let reason;
+        try { reason=(await tokens.json()).error; } catch {}
+        if(reason==="invalid_client")failureStage="GOOGLE_CLIENT";
+        if(reason==="invalid_grant")failureStage="GOOGLE_GRANT";
+        throw Error("exchange");
+      }
+      failureStage="ID_TOKEN";
       const {id_token}=await tokens.json();
       const sub=await verifyGoogleIdToken(id_token,c.clientId,flow.nonce,fetcher);
       const sid=random(),expires=now()+3600;
+      failureStage="SESSION_WRITE";
       await issueSession(env.HH_AUTH_DB,sid,sub,c.clientId,expires);
+      failureStage="SESSION_COOKIE_WRITE";
       const session=await seal(c.secret,{purpose:"session",origin:c.origin,clientId:c.clientId,exp:expires,sub,sid});
       const out=response(303,null,{"Location":"/auth/google/session"});
       out.headers.append("Set-Cookie",setCookie(FLOW,"",0));
       out.headers.append("Set-Cookie",setCookie(SESSION,session,3600));
       return out;
     }
+    failureStage="SESSION_COOKIE";
     const session=await unseal(c.secret,cookie(req,SESSION),"session",c.origin);
+    failureStage="SESSION_LOOKUP";
     if(session.clientId!==c.clientId || typeof session.sub!=="string" || !await sessionActive(env.HH_AUTH_DB,session.sid,session.sub,c.clientId,now())) throw Error("session");
     // Subject is visible only to its signed-in holder; operator needs it to set the private binding.
     // Do not return the old owner or any progress. No app-level access is granted yet.
     return response(200,{signedIn:true,googleSubject:session.sub,linked:linkedOwner(session.sub,env)!==null,progressEnabled:false});
   } catch {
-    const out=response(401,{signedIn:false});
+    const out=response(401,{signedIn:false,errorCode:failureStage});
     if(path.endsWith("/callback")) out.headers.append("Set-Cookie",setCookie(FLOW,"",0));
     return out;
   }

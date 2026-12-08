@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/cloudflare-auth-dry-run.yml'
       - 'worker/standalone-auth-check.mjs'
+      - 'worker/standalone-google-auth.mjs'
+      - 'tests/standalone-google-auth.mjs'
       - 'config/standalone-auth-check.json'
       - 'tests/standalone-auth-check.mjs'
   workflow_dispatch:

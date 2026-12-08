@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Phân biệt mã lỗi đăng nhập Google theo bước xác thực, không trả nội dung token hoặc lỗi nội bộ; giữ nguyên bảo mật.
+
 - Chốt triển khai bản kiểm thử đăng nhập Google riêng lên Worker mới theo yêu cầu; giữ khóa tiến trình, pin đúng SHA đã dry-run PASS.
 
 - Chuẩn bị gói kiểm thử Google Auth độc lập, khóa hoàn toàn API tiến trình và chỉ build dry-run trước khi được duyệt deploy.
