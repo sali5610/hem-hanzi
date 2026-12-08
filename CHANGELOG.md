@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Chuẩn bị deploy toàn bộ app lên Cloudflare theo yêu cầu trước khi backup, khóa truy cập gameplay/assets cho đến khi xác minh bản lưu; không chuyển dữ liệu.
+
 - Chốt triển khai bản test sửa tương thích Google OAuth đã PASS workerd; giữ nguyên cấu hình, khóa tiến trình.
 
 - Sửa tương thích request Google OAuth trên Workers: dùng manual redirect và chặn mọi chuyển hướng cho token lẫn JWKS; thêm kiểm thử workerd.

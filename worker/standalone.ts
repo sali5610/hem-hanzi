@@ -4,7 +4,7 @@ import { standaloneGoogleAuth } from "./standalone-google-auth.mjs";
 import { standaloneProgress } from "./standalone-progress.mjs";
 import { standaloneEntry } from "./standalone-entry.mjs";
 
-// Local build QA only. No Sites dispatcher, mock identity, connector or D1 binding.
+// Standalone Worker. Real D1 binding is gated until the verified backup is restored.
 export default {
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
     const auth = await standaloneGoogleAuth(request, env);

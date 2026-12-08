@@ -1,0 +1,149 @@
+name: Publish gated Hẻm Hanzi app before backup
+on:
+  push:
+    branches: [development]
+    paths:
+      - '.github/workflows/cloudflare-app-prebackup.yml'
+permissions:
+  contents: read
+concurrency:
+  group: hem-hanzi-auth-only-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event.head_commit.message == 'Publish approved gated Cloudflare app before backup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HH_STANDALONE_PROFILE: staging
+      HH_STAGING_D1_ID: f725bde3-99d5-4cff-9101-6afc54eb036a
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm run install:ci
+      - run: node tests/standalone-guard.mjs
+      - run: node tests/standalone-auth-check.mjs
+      - run: node tests/standalone-google-auth.mjs
+      - run: node tests/standalone-import.cjs
+      - run: node tests/standalone-progress.mjs
+      - run: node tests/standalone-operator.mjs
+      - name: Build full gated app
+        run: npm run build:standalone-qa
+      - name: Verify generated target and free-tier asset limits
+        run: node scripts/check-gated-cloudflare-build.mjs
+      - name: Install previously successful Wrangler in isolation
+        run: |
+          npm install --prefix "$RUNNER_TEMP/hanzi-auth-cli" --no-audit --no-fund --save-exact wrangler@4.156.2
+          test "$(node -p "require(process.env.RUNNER_TEMP + '/hanzi-auth-cli/node_modules/wrangler/package.json').version")" = 4.156.2
+      - name: Dry-run full gated bundle
+        run: node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --dry-run --keep-vars
+      - name: Verify target and existing configuration (read-only)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, re, json, urllib.request
+          account=os.environ.get("CLOUDFLARE_ACCOUNT_ID","")
+          token=os.environ.get("CLOUDFLARE_API_TOKEN","")
+          assert re.fullmatch(r"[a-fA-F0-9]{32}",account) and token, "Credentials missing"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          req=urllib.request.Request("https://api.cloudflare.com/client/v4/accounts/"+account+"/workers/scripts/hem-hanzi/settings",headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+          try:
+              with opener.open(req,timeout=20) as resp: value=json.load(resp)
+          except Exception:
+              raise SystemExit("Worker settings read failed")
+          assert value.get("success") is True, "Worker settings not confirmed"
+          items=value["result"]["bindings"]
+          b={x.get("name"):x for x in items}
+          assert len(b)==len(items), "Duplicate binding names"
+          d=b.get("HH_AUTH_DB",{})
+          assert d.get("type")=="d1" and (d.get("id") or d.get("database_id"))=="f725bde3-99d5-4cff-9101-6afc54eb036a", "D1 target mismatch"
+          for name,expected in [("HH_AUTH_ORIGIN","https://hem-hanzi.hothithuydung97.workers.dev"),("HH_GOOGLE_STAGING","1")]:
+              assert b.get(name,{}).get("type")=="plain_text" and b[name].get("text")==expected, "OAuth configuration mismatch"
+          assert b.get("HH_GOOGLE_CLIENT_ID",{}).get("type")=="plain_text" and b["HH_GOOGLE_CLIENT_ID"].get("text","").endswith(".apps.googleusercontent.com"), "Google client ID missing"
+          for name in ["HH_GOOGLE_CLIENT_SECRET","HH_SESSION_SECRET"]:
+              assert b.get(name,{}).get("type")=="secret_text", "Required secret missing"
+          for name in ["HH_PROGRESS_STAGING","HH_PROGRESS_WRITE_STAGING"]:
+              assert name not in b or (b[name].get("type")=="plain_text" and b[name].get("text")=="0"), "Progress gate not closed"
+          print("PASS: correct Worker, D1, OAuth configuration and closed progress gates")
+          PY
+
+      - name: Publish full app with migration gate closed
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --keep-vars
+      - name: Verify retained bindings and secrets (read-only)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, re, json, urllib.request
+          account=os.environ.get("CLOUDFLARE_ACCOUNT_ID","")
+          token=os.environ.get("CLOUDFLARE_API_TOKEN","")
+          assert re.fullmatch(r"[a-fA-F0-9]{32}",account) and token, "Credentials missing"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          req=urllib.request.Request("https://api.cloudflare.com/client/v4/accounts/"+account+"/workers/scripts/hem-hanzi/settings",headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+          try:
+              with opener.open(req,timeout=20) as resp: value=json.load(resp)
+          except Exception:
+              raise SystemExit("Worker settings read failed")
+          assert value.get("success") is True, "Worker settings not confirmed"
+          items=value["result"]["bindings"]
+          b={x.get("name"):x for x in items}
+          assert len(b)==len(items), "Duplicate binding names"
+          d=b.get("HH_AUTH_DB",{})
+          assert d.get("type")=="d1" and (d.get("id") or d.get("database_id"))=="f725bde3-99d5-4cff-9101-6afc54eb036a", "D1 target mismatch"
+          for name,expected in [("HH_AUTH_ORIGIN","https://hem-hanzi.hothithuydung97.workers.dev"),("HH_GOOGLE_STAGING","1")]:
+              assert b.get(name,{}).get("type")=="plain_text" and b[name].get("text")==expected, "OAuth configuration mismatch"
+          assert b.get("HH_GOOGLE_CLIENT_ID",{}).get("type")=="plain_text" and b["HH_GOOGLE_CLIENT_ID"].get("text","").endswith(".apps.googleusercontent.com"), "Google client ID missing"
+          for name in ["HH_GOOGLE_CLIENT_SECRET","HH_SESSION_SECRET"]:
+              assert b.get(name,{}).get("type")=="secret_text", "Required secret missing"
+          for name in ["HH_PROGRESS_STAGING","HH_PROGRESS_WRITE_STAGING"]:
+              assert name not in b or (b[name].get("type")=="plain_text" and b[name].get("text")=="0"), "Progress gate not closed"
+          print("PASS: correct Worker, D1, OAuth configuration and closed progress gates")
+          PY
+
+      - name: Smoke-test gate and Google start
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, urllib.parse, json
+          origin="https://hem-hanzi.hothithuydung97.workers.dev"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(path,method="GET"):
+              try:
+                  res=opener.open(urllib.request.Request(origin+path,method=method,headers={"Cache-Control":"no-cache"}),timeout=20)
+              except urllib.error.HTTPError as err: res=err
+              with res:
+                  return res.code,res.headers,res.read()
+          code,_,body=get("/")
+          print("Gated entry HTTP",code)
+          assert code==200 and "Chưa mở tiến trình" in body.decode("utf-8"), "Gated entry not confirmed"
+          for path in ["/%69ndex.html","/index","/assets/street.webp","/pwa-shell-sw.js"]:
+              assert get(path)[0]==404, "Unexpected asset access before migration"
+          assert get("/api/progress")[0]==503, "Progress read not locked"
+          assert get("/api/progress","DELETE")[0]==405, "Unexpected progress delete"
+          assert get("/api/progress/v2/sync")[0] in (401,404), "V2 not locked"
+          code,_,body=get("/auth/google/session")
+          assert code==401 and json.loads(body).get("signedIn") is False, "Unauthenticated session not rejected"
+          code,headers,_=get("/auth/google/start")
+          assert code==302, "Google start not confirmed"
+          target=urllib.parse.urlsplit(headers.get("Location",""))
+          assert target.scheme=="https" and target.netloc=="accounts.google.com", "Unexpected redirect"
+          print("PASS: live full bundle gate and Google login start")
+          PY

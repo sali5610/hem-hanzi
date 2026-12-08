@@ -25,6 +25,20 @@ async function signed(sub=subject,id=sid,expires=exp){
  return "__Host-hh-session="+body+"."+Buffer.from(await crypto.subtle.sign("HMAC",key,enc.encode(body))).toString("base64url");
 }
 const cookie=await signed();
+// Full bundle may be installed before backup, but no learner asset or alternate
+// route can bypass the closed migration gate, even with a signed-in session.
+const closed={...env,HH_PROGRESS_STAGING:"0",HH_PROGRESS_WRITE_STAGING:"0"};
+for(const path of ["/","/index.html"]){
+  const page=await standaloneEntry(new Request(origin+path,{headers:{cookie}}),closed);
+  assert.equal(page.status,200);
+  assert.match(await page.text(),/Chưa mở tiến trình/);
+  assert.equal((await standaloneEntry(new Request(origin+path,{method:"HEAD"}),closed)).status,200);
+}
+for(const path of ["/%69ndex.html","/index","//index.html","/INDEX.HTML","/app.js","/pwa-shell-sw.js","/assets/street.webp","/manifest.webmanifest","/anything"]){
+  for(const method of ["GET","HEAD","POST"])assert.equal((await standaloneEntry(new Request(origin+path,{method,headers:{cookie}}),closed)).status,404);
+}
+assert.equal((await standaloneEntry(new Request(origin+"/"),{...closed,HH_GOOGLE_STAGING:undefined})).status,503);
+assert.equal((await standaloneEntry(new Request("https://wrong.workers.dev/"),closed)).status,503);
 const call=(method="GET",body,opts={})=>standaloneProgress(new Request(origin+"/api/progress",{method,headers:{"cookie":cookie,origin,"content-type":"application/json",...opts.headers},...(body?{body:JSON.stringify(body)}:{})}),opts.env||env);
 assert.equal((await call()).status,503);
 assert.equal((await standaloneEntry(new Request(origin+"/index.html",{headers:{cookie}}),env)).status,503);
