@@ -488,3 +488,6 @@ HSK1 launch qualification scope: HEAD 1ec50b9 had no Actions run/checks (workflo
 
 ## Cloudflare Worker naming
 Base 0db069dab84560eed5edbbe424286eebfb314bbf. User created public Worker hem-hanzi and declined staging suffix. Align build name and operator regression; preserve internal staging profile, dedicated existing D1 name, UUID injection and no production profile. Direct config checks PASS (name, DB binding and UUID, QA disabled URL, production rejected). Integrated CI not verified. No deployment, main, database or user data change.
+
+## Cloudflare credentials connection check
+Base b38c8513840ab7c93d1566c6723ba67ddd7937fe. User reports both GitHub repository secrets configured; connector cannot read secret metadata or values. Dashboard evidence: dedicated D1 tables/index and HH_AUTH_DB binding, Worker hem-hanzi. Add separate narrow read-only workflow on development: GET only designated Worker settings, verify D1 UUID f725bde3-99d5-4cff-9101-6afc54eb036a, no secret or settings output, no deploy or D1 query. Execution pending. Individual Workers Editor scoped to this Worker; no account-wide D1 permissions. No main, app runtime, database contents, hosting cutover or release changes. Actual OAuth, backup, import, provider/device and release checks outstanding.

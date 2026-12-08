@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Thêm workflow kiểm tra kết nối Cloudflare chỉ đọc Worker `hem-hanzi` và xác minh binding D1, không deploy.
+
 - Dùng tên Worker công khai `hem-hanzi` theo lựa chọn người dùng; giữ nguyên D1 riêng và các chốt migration.
 
 - Chuẩn bị cấu hình Worker/D1 thử nghiệm riêng và công cụ chuyển backup chạy riêng tư, kiểm tra SHA-256, định danh, revision và đích trước khi nhập.

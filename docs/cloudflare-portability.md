@@ -53,3 +53,6 @@ The separate Worker now dispatches exact /api/progress to the standalone handler
 
 ## Worker public name
 User chose `hem-hanzi` without a staging suffix for the new public Worker. Reuse that already-created Worker; do not create another Worker or change its URL. The internal staging profile and existing separate `hem-hanzi-staging` D1 name are unchanged; all progress/import/release gates remain mandatory. No deployment authorized by naming change.
+
+## Credential preflight
+User configured CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in GitHub Actions secrets. The token uses Individual Workers Editor scoped only to hem-hanzi. Cloudflare connection check workflow on development performs GET of the designated Worker settings and matches HH_AUTH_DB to the user-created D1 UUID; emits only safe pass/fail status. It does not verify deployment success or authorize D1 import. Keep progress gates off; separate authorization and private source backup verification required before any import. No automatic deployment.
