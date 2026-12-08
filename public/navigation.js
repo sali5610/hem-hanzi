@@ -413,14 +413,14 @@ function renderPatternExampleHanzi(h,pattern){
  if(pattern.kind==='expression')return escapeText(h);
  const alignment=pattern.exampleHighlights?.[h];
  if(!alignment)return escapeText(h);
- const [formIndex,parts]=alignment,form=pattern.forms[formIndex];
+ const [formIndex,parts,searchStart=0]=alignment,form=pattern.forms[formIndex];
  if(!form||form.length!==parts.length)return escapeText(h);
  let html='',offset=0;
  for(let i=0;i<parts.length;i++){
   const part=parts[i];
   if(part===null)continue;
   if(typeof part!=='string'||!part)return escapeText(h);
-  const at=h.indexOf(part,offset);
+  const at=h.indexOf(part,Math.max(offset,searchStart));
   if(at<0)return escapeText(h);
   html+=escapeText(h.slice(offset,at))+renderPatternSlot(form[i],part,i);
   offset=at+part.length;

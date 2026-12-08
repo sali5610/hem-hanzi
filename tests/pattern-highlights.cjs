@@ -21,12 +21,12 @@ for(const [lesson,gs] of groups.entries())for(const g of gs)for(const p of g.str
   const html=render(h,p);
   assert.equal(html.replace(/<[^>]+>/g,''),ctx.escapeText(h),key+' '+h+' text preservation');
   if(p.kind==='expression'){assert(!html.includes('pattern-example-slot'));fixed++;continue;}
-  const [f,parts]=map[h],slots=p.forms[f],actual=[...html.matchAll(/<span class="pattern-slot pattern-example-slot" data-category="([^"]+)" data-slot-index="(\d+)"([^>]*)>([^<]+)<\/span>/g)];
+  const [f,parts,searchStart=0]=map[h],slots=p.forms[f],actual=[...html.matchAll(/<span class="pattern-slot pattern-example-slot" data-category="([^"]+)" data-slot-index="(\d+)"([^>]*)>([^<]+)<\/span>/g)];
   assert.equal(parts.length,slots.length,key);
   assert.equal(actual.length,parts.filter(x=>x!==null).length,key);
   let offset=0;
   for(const [_,category,index,style,part] of actual){
-   const i=Number(index),slot=slots[i],expected=parts[i],at=h.indexOf(expected,offset);
+   const i=Number(index),slot=slots[i],expected=parts[i],at=h.indexOf(expected,Math.max(offset,searchStart));
    assert(at>=offset,key);offset=at+expected.length;
    assert.equal(part,ctx.escapeText(expected));
    assert.equal(category,slot.category||'neutral');
@@ -42,6 +42,9 @@ const pattern=groups[8].find(g=>g.id==='text-3').structures[0];
 const html=render('我白天在家读书。',pattern);
 assert.deepEqual([...html.matchAll(/data-category="([^"]+)"[^>]*>([^<]+)<\/span>/g)].map(m=>[m[1],m[2]]),[['neutral','我'],['time','白天'],['grammar','在'],['noun','家'],['verb','读书']]);
 assert(html.endsWith('。'));
+const greeting=groups[12].find(g=>g.id==='text-2').structures[0];
+assert(render('您好，您喝什么？',greeting).startsWith('您好，<span'));
+assert.match(render('您好，您喝什么？',greeting),/data-slot-index="0"[^>]*>您<\/span>/);
 const missing={...pattern,exampleHighlights:{}};
 assert.equal(render('我白天在家读书。',missing),'我白天在家读书。');
 const lessonHTML=renderLesson({patternGroups:groups[8]});

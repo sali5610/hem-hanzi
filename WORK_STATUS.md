@@ -530,3 +530,5 @@ Run 48135063059 stopped before build/upload at standalone-progress.mjs:41: the l
 
 ## Mẫu câu: highlight đúng slot và padding
 Base 4e79a34c7d50e308f7beed27bdfb8181fa3dad53. Rà mapping 309 ví dụ câu/cụm theo biến thể công thức, giữ 8 ví dụ giao tiếp không có công thức nguyên văn. Dùng chung palette/renderer slot, không đổi Hanzi/pinyin/nghĩa/audio, sense link, SRS hay dữ liệu. Padding 12px bốn cạnh kể cả card cuối; cache bump. Kiểm tra mapping nguồn đủ 309, đúng số slot và thứ tự substring; thêm regression renderer độc lập vào quick-check và lesson-panels. CI và QA trực quan trên iPhone chưa xác minh. Chỉ development; main/Sites chưa release vì chưa đối chiếu Sites và toàn nhánh còn nhiều thay đổi storage/migration đang khóa; không tự republish Worker preview hoặc đổi dữ liệu/hosting.
+
+Rà phần ngoài slot: ví dụ 您好，您喝什么？ chọn đúng 您 thứ hai (chủ ngữ), giữ lời chào đầu không tô. Thêm kiểm tra riêng vị trí lặp.
