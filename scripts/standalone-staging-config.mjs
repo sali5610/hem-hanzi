@@ -1,5 +1,5 @@
 // Explicit standalone QA/staging configuration. No deploy is executed here.
-export const STAGING_WORKER="hem-hanzi-staging";
+export const STAGING_WORKER="hem-hanzi";
 export const STAGING_DB="hem-hanzi-staging";
 export const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function stagingConfig(env) {

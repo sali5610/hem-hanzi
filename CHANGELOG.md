@@ -1,5 +1,7 @@
 # Lịch sử thay đổi
 
+- Dùng tên Worker công khai `hem-hanzi` theo lựa chọn người dùng; giữ nguyên D1 riêng và các chốt migration.
+
 - Chuẩn bị cấu hình Worker/D1 thử nghiệm riêng và công cụ chuyển backup chạy riêng tư, kiểm tra SHA-256, định danh, revision và đích trước khi nhập.
 
 - Nối tài khoản Google với API đồng bộ thử nghiệm Cloudflare, kiểm tra bản nhập trước khi đọc/ghi, khóa reset và tự nhận tiến trình khách.
