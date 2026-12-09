@@ -151,7 +151,7 @@ jobs:
         shell: bash
         run: |
           failed=0
-          for suite in storage-model-v2 card-art card-gallery card-recordings cloud-save collection-grouping component-practice curriculum-groups game-order han-viet hsk-flow lesson-entry lesson-radical-resume navigation-flow rewards-flow speech-playback textbook-index; do
+          for suite in paperwood-pilot storage-model-v2 card-art card-gallery card-recordings cloud-save collection-grouping component-practice curriculum-groups game-order han-viet hsk-flow lesson-entry lesson-radical-resume navigation-flow rewards-flow speech-playback textbook-index; do
             echo "::group::tests/$suite.cjs"
             if node "tests/$suite.cjs"; then
               echo "PASS $suite"

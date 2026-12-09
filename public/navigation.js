@@ -247,12 +247,41 @@ function streetLesson(lesson,slot,catId){
 
  return `<div class="street-stop stop-${slot}${catId===id?' shop-lit':''}">${stray}<a class="shop-front" href="#lesson/${id}" aria-hidden="true" tabindex="-1"><img class="lesson-shop" src="assets/pho/shop-${id}.webp" alt="" decoding="async" ${id>3?'loading="lazy"':''}></a><a class="shop-sign" href="#lesson/${id}" aria-label="Bài ${id} · ${lesson.name} · ${escapeText(summary)}"><i class="sign-paint" aria-hidden="true"></i><span class="sign-number">Bài ${id}</span><span class="sign-name">${lesson.name}</span><span class="sign-progress" title="${escapeText(summary)}" aria-hidden="true">${dots}</span>${done?'<b class="sign-check">✓</b>':''}</a>${active?`<a class="street-resume" href="${sessionLink(session)}">Tiếp tục</a>`:''}</div>`;
 }
+// Private development feasibility pilot. Existing gameplay and storage remain the source of truth.
+function paperwoodPilotEnabled(){return /(?:^\?|&)paperwoodPilot=1(?:&|$)/.test(location.search||'')}
+function paperwoodPilotScene(group){
+ const W=941,H=1672,root='assets/paperwood-pilot/';
+ const pos=(x,y,w,h)=>'left:'+(x/W*100)+'%;top:'+(y/H*100)+'%;width:'+(w/W*100)+'%;height:'+(h/H*100)+'%';
+ const img=(key,cls,x,y,w,h)=>'<img class="pw-layer '+cls+'" src="'+root+key+'.webp" alt="" style="'+pos(x,y,w,h)+'" decoding="async">';
+ const progress=group.map(l=>lessonActivityProgress(l.id));
+ const done=group.map(l=>lessonComplete(l.id));
+ const active=group.map((l,i)=>{const s=getSession('lesson-'+l.id);return done[i]||studiedLesson(l.id)||progress[i].some(a=>a.progress>0)||!!(s&&!s.finished)});
+ const rows=[[['teacher',102,350,77,190],['girl',262,397,61,151],['boy',333,397,53,153]],[['boytalk',595,624,95,215],['girltalk',729,628,90,211]],[['visitor',35,898,62,174]]];
+ let art=img('environment','pw-background',0,0,W,H);
+ rows.forEach((row,i)=>{if(active[i])row.forEach(([k,x,y,w,h])=>{art+=img(k,'pw-actor',x,y,w,h)})});
+ art+=img('desk2','pw-occluder',557,706,319,162)+img('desk3','pw-occluder',19,983,371,109);
+ ['flag-cn','flag-th','flag-fr'].forEach((key,i)=>{const x=246+i*36;art+=img('flag-stand','pw-flag',x,917,27,55)+img(key,'pw-flag',x+13,919,34,24)});
+ const ids=group.map(l=>l.id),key=ids.join('-'),ready=done.every(Boolean),review=getSession('challenge-'+key+'-all'),stamped=!!(navigationData.streetStamps?.[key]||review?.finished);
+ [[22,278,43,107,0],[875,536,42,105,1],[23,783,42,105,2],[283,1178,44,109,3],[708,1178,44,109,3]].forEach(([x,y,w,h,i])=>{art+=img('lamp','pw-lamp'+((i===3?ready:active[i])?' lit':''),x,y,w,h)});
+ const catIndex=group.findIndex(l=>catStops.has(l.id));
+ if(catIndex>=0){const [x,y]=[[342,520],[848,840],[73,1068]][catIndex];art+='<button class="pw-cat" type="button" data-cat-quiz="'+ids[catIndex]+'" style="'+pos(x,y,44,50)+'" aria-label="Mở thẻ từ cùng mèo"><img src="'+root+'cat.webp" alt=""></button>'}
+ const signPositions=[[235,205],[738,452],[224,715]];
+ let signs=group.map((l,i)=>{
+  const [x,y]=signPositions[i],summary=streetProgressText(progress[i]),s=getSession('lesson-'+l.id);
+  const dots=progress[i].map(a=>{const percent=Math.max(0,Math.min(100,a.progress*100));return '<i class="pw-dot" data-activity="'+escapeText(a.key)+'" style="--pw-fill:'+percent+'%" title="'+escapeText(a.name+': '+a.done+'/'+a.total+' '+a.unit)+'"></i>'}).join('');
+  return '<div class="pw-sign-slot" style="left:'+x/W*100+'%;top:'+y/H*100+'%"><a class="pw-sign" href="#lesson/'+l.id+'" aria-label="Bài '+l.id+' · '+escapeText(l.name)+' · '+escapeText(summary)+'"><strong>Bài '+l.id+(done[i]?' <span class="pw-check">✓</span>':'')+'</strong><span>'+escapeText(l.name)+'</span><span class="pw-dots" aria-hidden="true">'+dots+'</span></a>'+(s&&!s.finished&&!done[i]?'<a class="pw-resume" href="'+escapeText(sessionLink(s))+'">Tiếp tục</a>':'')+'</div>';
+ }).join('');
+ signs+='<button type="button" class="pw-sign pw-gate" data-challenge="'+ids.join(',')+'" '+(ready?'':'disabled')+' aria-label="Tổng ôn bài '+ids[0]+'–'+ids.at(-1)+' · '+(stamped?'Đã vượt qua':ready?'Đã mở':'Hoàn thành ba bài để mở')+'"><strong>Tổng ôn 1'+(stamped?' ✓':'')+'</strong><span>'+(stamped?'Đã hoàn thành':ready?'Sẵn sàng':'Bài 1–3')+'</span></button>';
+ return '<section class="pw-pilot" aria-label="Bản thử cảnh Bài 1 đến 3"><div class="pw-scene">'+art+signs+'</div></section><p class="pw-boundary">Bản thử Bài 1–3 · Bài 4–15 giữ giao diện hiện tại</p>';
+}
+
 function renderLearn(){
  const last=getSession(navigationData.lastSession);
  const recent=last?.context.type==='lesson'&&!last.finished&&!lessonComplete(last.context.lesson)?last:null;
  const scenes=[];
  for(let i=0;i<hskLessons.length;i+=3){
   const group=hskLessons.slice(i,i+3);
+  if(i===0&&group.length===3&&paperwoodPilotEnabled()){scenes.push(paperwoodPilotScene(group));continue}
   scenes.push(`<section class="street-scene" style="z-index:${hskLessons.length-i}" aria-label="Bài ${group[0].id} đến ${group.at(-1).id}"><div class="street-route">${group.map((l,k)=>streetLesson(l,k,recent?.context.lesson)).join('')}${group.map((lesson,slot)=>`<div class="lane-yard yard-${slot}" aria-hidden="true">${laneStillLife(lesson.id)}</div>`).join('')}${group.length===3?streetGate(group.map(l=>l.id)):''}</div></section>`);
  }
  $('#learnpage').innerHTML='<section class="alley-heading" aria-labelledby="alley-title"><div class="alley-heading-inner"><svg class="alley-ink" viewBox="0 0 683 210" aria-hidden="true"><defs><filter id="paper-key" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -2 -3 0 0 4.47"/></filter><clipPath id="header-art"><path clip-rule="evenodd" d="M0 0H683V210H540V137H145V210H0Z M215 40H470V112H215Z"/></clipPath></defs><image href="assets/pho/alley-banner.webp" width="683" height="210" clip-path="url(#header-art)" filter="url(#paper-key)"/></svg><h1 id="alley-title">Hẻm Hanzi</h1><p>Ghép Hán tự theo bài HSK 1</p></div></section>'+ '<div class="village-map">'+scenes.join('')+'</div>';

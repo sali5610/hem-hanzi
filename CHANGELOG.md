@@ -753,3 +753,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Separate curriculum-sized lifecycle qualification from the unchanged 10000-card stress; record Chromium success and unresolved WebKit large-reset timeout.
 
 - Qualify all HSK1 release storage scenarios at curriculum size; preserve 10k stress in a separate manual workflow, retain all safety and seven-job release gates.
+
+- 2026-12-10: Private opt-in Paperwood scene-first pilot, Bài 1–3 only; existing gameplay/state reused; no release.
