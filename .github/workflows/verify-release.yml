@@ -53,6 +53,32 @@ jobs:
           node tests/standalone-guard.mjs
           node tests/pattern-highlights.cjs
 
+  paperwood-pilot:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[paperwood pilot]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm run install:ci
+      - run: node scripts/prepare-fsrs.mjs
+      - run: node tests/paperwood-pilot.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/paperwood-pilot-browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paperwood-pilot-${{ github.sha }}
+          path: paperwood-pilot-*.png
+          if-no-files-found: ignore
+
   build:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
     runs-on: ubuntu-latest
