@@ -1,3 +1,5 @@
+- Foundation batch 04: thêm deadline tuyệt đối cho phát MP3 bị buffering lặp, chặn khởi phát âm/nhạc/cue sau pagehide, hủy âm cũ khi đổi bàn/route và play promise muộn; giữ khóa đáp án khi gián đoạn. Audit MP3 thêm thời lượng và khoảng yên đầu/cuối, chỉ báo chẩn đoán. Không thay file, thanh điệu, âm lượng, SRS, storage hoặc hosting.
+
 - Foundation batch 03: checkpoint không đổi giữ timestamp cũ để không thắng thao tác học thật từ thiết bị khác; giữ draft chưa lưu khi Safari khôi phục BFCache. Thêm regression mở lại bàn dở và thứ tự đồng bộ cho bốn hoạt động, cập nhật cache revision. Không bật offline shell/Storage V2, không đổi SRS, dữ liệu hoặc hosting.
 
 - Foundation batch 02: gom ghi legacy theo thao tác và cài bản đồng bộ; rollback khi lỗi ghi, khóa học/sync, thử lại đúng draft mà không chấm lại, chặn thay đổi tài khoản/reset/partition. Ghi baseline đã được server nhận trước khi dọn receipt để tránh cộng lặp khi local install thất bại. Thêm regression lỗi từng partition và luồng game 1–3; dùng lại màn lỗi/thử lại hiện có. Không kích hoạt Storage V2, không đổi database/SRS/dữ liệu; localStorage vẫn không có transaction bền vững khi app bị kill.
