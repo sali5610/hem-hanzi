@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish approved Cloudflare audio login and vocabulary frame release'
+    if: github.event.head_commit.message == 'Publish approved Cloudflare release after confirmed signout QA repair'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require seven successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 3b264c743804fc26a978f54c39ee4d89fc5845c9
+          CANDIDATE: 5c810b5e6f1fc142d1e023e6bc586eba46e28e2b
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish approved Cloudflare audio login and vocabulary frame release'
+    if: github.event.head_commit.message == 'Publish approved Cloudflare release after confirmed signout QA repair'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3b264c743804fc26a978f54c39ee4d89fc5845c9
+          ref: 5c810b5e6f1fc142d1e023e6bc586eba46e28e2b
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
