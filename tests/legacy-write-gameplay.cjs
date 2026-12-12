@@ -149,3 +149,100 @@ for(const externalOwn of [false,true]){
  }
 }
 console.log('Due checkpoint: retained pending grade survives external resolution; resolved pending target is pruned PASS');
+
+
+// Exercise pending match checkpoints across each public study/review route,
+// using the real scoped legacy storage rather than an unscoped test save.
+for(const context of ['lesson','challenge','mix','manual','due','mistakes']){
+ let app=make(),run=app.run;
+ if(context==='lesson')run('startLesson(1)');
+ else if(context==='challenge')run("startContext({type:'challenge',ids:[1,2,3],origin:'#learn'})");
+ else{
+  run(`{const c=hskCards.find(d=>d.h==='好'&&!d.support);
+   book[cardId(c)]={...c,seen:2,tier:1,nextReviewAt:1,needsReview:true,upgradeTimes:[]};
+   navigationData.coverage[1]={characters:['好']};persist();
+  }`);
+  if(context==='due')run("go('#review/due');startDueTurn(['好'])");
+  else if(context==='mix')run("startContext({type:'mix',ids:[1],origin:'#review'})");
+  else run(`startContext({type:'review',ids:[],reviewIds:['好'],origin:'#review',${context==='mistakes'?"drawer:'mistakes'":"selection:true"}},'characters')`);
+ }
+ assert.equal(run('currentView'),'play',context);
+ run("pick(0);pick(tiles.findIndex((t,i)=>i!==selected[0]&&t.key===tiles[selected[0]].key))");
+ const token=run('roundToken'),id=run('playSession.id'),hash=run('location.hash');
+ const savedBook=run('JSON.stringify(book)'),savedXp=run('progress.xp');
+ assert.equal(run('queuedTransition.kind'),'match');
+ app=make(app.storage,hash);run=app.run;
+ assert.equal(run('matched'),1,context);
+ assert.equal(run('roundToken'),token);
+ assert.equal(run('JSON.stringify(book)'),savedBook);
+ assert.equal(run('progress.xp'),savedXp);
+ assert.equal(run("$('#detail').open"),true);
+ run("go(playSession.context.origin)");
+ app=make(app.storage,hash);run=app.run;
+ assert.equal(run('playSession.id'),id);
+ assert.equal(run('roundToken'),token);
+ assert.equal(run('matched'),1);
+ assert.equal(run('JSON.stringify(book)'),savedBook);
+ assert.equal(run("$('#detail').open"),true);
+ if(run('!!playSession.pendingGrade'))run("$('#grade-yes').onclick()");
+ else run("$('#continue').onclick()");
+ assert.equal(run('!!playSession.pendingGrade'),false);
+ assert.equal(run('!!pendingMatchPreview'),false);
+ const after=run('JSON.stringify(book)');
+ app=make(app.storage,hash);run=app.run;
+ assert.equal(run('JSON.stringify(book)'),after,context+' no duplicate grade after acknowledgement');
+ console.log('Pending match lifecycle:',context,'PASS');
+}
+// Wrong response before the animation timer and a used hint restore exactly
+// once, without another record or refunding the consumed hint.
+{
+ let app=make(),run=app.run;
+ run('startLesson(1);pick(0);pick(tiles.findIndex(t=>t.key!==tiles[0].key))');
+ const hash=run('location.hash'),token=run('roundToken'),before=run('JSON.stringify(book)'),tries=run('tries');
+ assert.equal(run('queuedTransition.kind'),'wrong');
+ app=make(app.storage,hash);run=app.run;
+ assert.equal(run('roundToken'),token);assert.equal(run('tries'),tries);
+ assert.equal(run('selected.length'),0);assert.equal(run('locked'),false);
+ assert.equal(run('JSON.stringify(book)'),before);
+ run("$('#hint').onclick()");app.flush();
+ const hintState=run('JSON.stringify(captureBoard())'),hintBook=run('JSON.stringify(book)');
+ app=make(app.storage,hash);run=app.run;
+ assert.equal(run('JSON.stringify(captureBoard())'),hintState);
+ assert.equal(run('JSON.stringify(book)'),hintBook);
+}
+// A successful assembly still on the explanation screen is not complete
+// until its card is acknowledged, even when it was the last task.
+{
+ let app=make(),run=app.run;
+ openActivity(run,'assembly');
+ run(`{const used=new Set();for(const [i,h] of assemblyWords[assemblyIndex].parts.entries()){
+  const piece=assemblyPieces.find(p=>p.h===h&&!used.has(p.id));used.add(piece.id);chosenPiece=piece.id;placeAssembly(i)
+ }checkAssembly()}`);
+ const hash=run('location.hash'),token=run('roundToken'),book=run('JSON.stringify(book)'),slots=run('JSON.stringify(assemblySlots)');
+ assert.equal(run('assemblyRevealed'),true);
+ app=make(app.storage,hash);run=app.run;
+ assert.equal(run('assemblyRevealed'),true);assert.equal(run('roundToken'),token);
+ assert.equal(run('matched'),1);assert.equal(run('JSON.stringify(assemblySlots)'),slots);
+ assert.equal(run('JSON.stringify(book)'),book);
+ run("continueAssembly();if($('#detail').open)$('#continue').onclick()");
+ assert.equal(run('assemblyRevealed'),false);
+ assert.equal(run('JSON.stringify(book)'),book);
+}
+// Complete both recognition formats in a single-card manual review, then
+// reload the final result. No replay of its reward or recall history.
+{
+ let app=make(),run=app.run;
+ run(`{const c=hskCards.find(d=>d.h==='好'&&!d.support);book[cardId(c)]={...c,seen:2,tier:1,nextReviewAt:1,needsReview:true,upgradeTimes:[]};
+ navigationData.coverage[1]={characters:['好']};persist();startContext({type:'review',ids:[],reviewIds:['好'],origin:'#review',selection:true},'characters')}`);
+ for(let i=0;i<2;i++){
+  run("pick(0);pick(tiles.findIndex((t,j)=>j!==selected[0]&&t.key===tiles[selected[0]].key));settleTransition();$('#grade-yes').onclick()");
+  if(i===0)run("$('#nextstage').onclick()");
+ }
+ assert.equal(run('playSession.finished'),true);
+ const hash=run('location.hash'),saved=run('JSON.stringify(book)'),token=run('roundToken');
+ app=make(app.storage,hash);run=app.run;
+ assert.equal(run('playSession.finished'),true);assert.equal(run('roundToken'),token);
+ assert.equal(run('JSON.stringify(book)'),saved);
+ assert.equal(run('!!playSession.pendingGrade'),false);
+}
+console.log('Wrong/hint, assembly explanation and final review result checkpoints PASS');
