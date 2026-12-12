@@ -570,3 +570,5 @@ User requests latest code on existing Cloudflare Worker and intends to manually 
 
 ## Cloudflare portable progress import — 2026-12-12
 User explicitly authorizes activation on existing Worker. New Google-authenticated account uses a distinct subject-hash namespace, initial import screen before gameplay and atomic create-only D1 insert with session check. Portable archive validated on server using existing version-1 rules; subsequent sync retains existing revision/epoch CAS and same-account enforcement. No legacy source metadata invented, no private file in Git/CI, no database schema/hosting/Sites change. Legacy migration gates remain closed, preview save never claimed, Storage V2/FSRS unchanged. Explicit independent HH_PORTABLE_PROGRESS flag is set only by scoped deployment after full 7/7 QA for exact SHA and standalone built-worker verification. Real iPhone import/readback still unverified. No main merge or Sites publish.
+
+Preflight correction: normalize escaped content-type regex in Worker import endpoint and make validator parity extraction newline-independent. Exact validator source parity confirmed; full CI remains required.

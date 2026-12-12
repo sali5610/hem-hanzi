@@ -20,7 +20,7 @@ async function portableSession(req,env){
 async function importPortable(req,env){
   if(!portableProgressEnabled(env))return reply(503);
   if(req.method!=="POST")return reply(405);
-  if(req.headers.get("origin")!==new URL(req.url).origin||!/^application\\/json(?:\\s*;|$)/i.test(req.headers.get("content-type")||""))return reply(403);
+  if(req.headers.get("origin")!==new URL(req.url).origin||!/^application\/json(?:\s*;|$)/i.test(req.headers.get("content-type")||""))return reply(403);
   const session=await portableSession(req,env);
   if(!session)return reply(401);
   const db=env.HH_AUTH_DB;

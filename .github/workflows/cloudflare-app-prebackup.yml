@@ -188,3 +188,5 @@ jobs:
           assert target.scheme=="https" and target.netloc=="accounts.google.com", "Unexpected redirect"
           print("PASS: live full bundle gate and Google login start")
           PY
+
+# Requalify exact candidate after import syntax preflight correction.
