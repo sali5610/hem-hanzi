@@ -165,7 +165,7 @@ function retryLegacyFailure(){
   }
   legacyFailure=null;
   try{
-    if(failure.retryWrites)commitLegacyWrites(new Map(failure.entries.map(e=>[e.key,e.after])),true);
+    if(failure.retryWrites)commitLegacyWrites(new Map(failure.entries.map(e=>[e.key,e.after])),true,new Map(legacyObserved),true);
     location.reload();
   }catch{showLegacyFailure()}
 }
@@ -287,6 +287,15 @@ async function recoverIncomingInstall(owner,epoch){
   }
   await clearMetadata(incomingInstallKey);
   return incomingIdentityCurrent(owner,epoch);
+}
+async function checkOfflineIncomingRecovery(){
+  // The legacy authenticated offline fallback must not load a potentially
+  // half-installed snapshot into gameplay before recovery can run online.
+  if(scope==='guest'||localPreview)return true;
+  try{
+    if(await readMetadata(incomingInstallKey,null)){legacyFence(Error('legacy-install-ambiguous'));return false;}
+    return true;
+  }catch(error){legacyFence(error);return false;}
 }
 async function installIncomingWithRecovery(data,baseline,owner,epoch,start){
   const before=rawLegacySnapshot(),after=rawIncomingSnapshot(data);
@@ -606,10 +615,12 @@ async function importPortableProgress(data){
     const cloud=await readCloud();
     if(!current())throw Error('transfer-conflict');
     if(!cloud||cloud.preview||cloud.owner!==owner||scope!==owner||store.getItem('hanzi-active-player')!==owner||generationChanged())throw Error('transfer-signin');
-    const before=snapshot(),expected=new Map(saveKeys.map(key=>[scoped(key),store.getItem(scoped(key))]));
+    const before=snapshot();
     if(!emptyTransferTarget(before)||!emptyTransferTarget(cloud.data))throw Error('transfer-not-empty');
     const epoch=cloud.receipts?.reset||'';
     if(epoch!==activeEpoch)throw Error('transfer-conflict');
+    // Never replace an unresolved incoming install record with an import.
+    if(await readMetadata(incomingInstallKey,null))throw Error('transfer-conflict');
     // Use the existing authenticated revision/epoch CAS, not a reset or a
     // cross-account endpoint. No local writes before a confirmed cloud commit.
     const mutation=crypto.randomUUID();
@@ -635,12 +646,11 @@ async function importPortableProgress(data){
     // The server now owns the durable copy. Do not overwrite another tab's
     // newer local changes; ordinary sync will reconcile on reload.
     if(current()&&sameSave(snapshot(),before)){
-      try{install(imported,expected);}
-      catch(error){return {local:false};}
-      // Do not advertise the old rendered objects as current after install.
-      // Keep acknowledgement metadata inside the same exclusive lock.
-      if(!activeLegacyScope()||generationChanged())return {local:false};
-      try{await writeMetadata('baseline',imported);if(activeLegacyScope()&&!generationChanged())await clearMetadata('pending')}catch{}
+      try{
+        if(!await installIncomingWithRecovery(imported,imported,owner,epoch,false))return {local:false};
+        if(!activeLegacyScope()||generationChanged())return {local:false};
+        await clearMetadata('pending');
+      }catch(error){legacyFence(error);return {local:false};}
       return {local:true};
     }
     return {local:false};
@@ -695,7 +705,7 @@ async function signOutAccount(){
     for(let attempt=0;attempt<3;attempt++){
       const before=snapshot(),result=await sync();
       if(!result?.synced||result.owner!==owner||scope!==owner||onlineOwner!==owner)throw Error('signout-sync');
-      if(!activeLegacyScope()||generationChanged()||legacyFailure)throw Error('signout-sync');
+      if(!activeLegacyScope()||generationChanged()||legacyFailure||!legacyViewCurrent())throw Error('signout-sync');
       if(!sameSave(snapshot(),before))continue;
       const response=await cloudRequest({method:'POST',headers:{'X-HH-Expected-Owner':owner}},15000,'/auth/google/logout');
       if(!response.ok||(await response.json()).signedIn!==false)throw Error('signout-failed');
@@ -845,7 +855,7 @@ function setupProgressTransfer(){
     onlineOwner=scope==='guest'?null:scope;
     status('Đã lưu trên thiết bị này');
   }else{
-    try{await sync(true)}catch(error){syncError(error);if(legacyFailure)return;if(standaloneHosting||upgradeBlocked){showAppLoadingError();return}migrateLegacyGuest();}
+    try{await sync(true)}catch(error){syncError(error);if(legacyFailure)return;if(standaloneHosting||upgradeBlocked){showAppLoadingError();return}if(!await checkOfflineIncomingRecovery())return;migrateLegacyGuest();}
     if(!localPreview&&!standaloneHosting)migrateLegacyMusic();
   }
   document.querySelector('#signin-save').hidden=localPreview||!!onlineOwner;
