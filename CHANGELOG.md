@@ -1,3 +1,5 @@
+- Phase 1 Foundation: bảo toàn thao tác học phát sinh trong lúc chờ IndexedDB dọn metadata đồng bộ; chặn cài bản cũ khi reset epoch hoặc tài khoản thay đổi; cập nhật cache và regression. Thêm PRODUCT_ROADMAP.md cho tám phase, ghi rõ PWA/Storage V2 còn khóa, rủi ro ghi từng partition, các kiểm thử thật chưa thực hiện và tiêu chí đo học tập chưa có số liệu. Không đổi SRS, hosting, D1 hoặc dữ liệu học.
+
 - QA: kiểm tra đăng xuất WebKit bằng HTTP 401 thật từ server test, sau khi lượt đồng bộ cũ hoàn tất; giữ nguyên assertion cô lập tài khoản và khóa bàn chơi. Không đổi runtime.
 
 - Bàn chữ–hình: neo ảnh vào toàn bộ vùng mặt tile để không phụ thuộc kích thước nội tại của grid trên Chromium/WebKit; giữ khung màu và kích thước tile. Bổ sung kiểm tra cả vị trí và kích thước ảnh.
