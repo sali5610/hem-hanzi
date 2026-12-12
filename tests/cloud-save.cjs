@@ -85,6 +85,41 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
   t.run('retryLegacyFailure()');assert.equal(t.reloads(),0);assert.equal(t.xp(),10);
   assert.equal(t.memory.get(prefix+b),'{"external":20}');
  }
+ // An external tab can change the saved view after sync begins, before
+ // or after POST, or during metadata acknowledgement. Never install its
+ // progress from a stale in-memory document. Own actions remain valid.
+ for(const phase of ['get','read','pending','post','baseline','cleanup']){
+  t=setup({local:15,remote:20});t.run('captureLegacyView()');
+  let changed=false,posts=0;const prefix='hanzi-user:player:';
+  const change=()=>{if(!changed){changed=true;t.memory.set(prefix+key,'{"xp":17}')}};
+  t.ctx.phase=phase;t.ctx.change=change;
+  t.ctx.fetch=async(_,o)=>{
+   if(o.method==='POST'){posts++;if(phase==='post')change();return {ok:true,status:200}}
+   if(phase==='get')change();
+   return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:20}},receipts:{}})};
+  };
+  t.run(`var oldMeta=metadata;metadata=async(action,k,v)=>{
+    if(action==='get'&&k==='baseline'&&phase==='read')change();
+    const result=await oldMeta(action,k,v);
+    if(action==='put'&&k==='pending'&&phase==='pending')change();
+    if(action==='put'&&k==='baseline'&&phase==='baseline'&&!store.getItem(scoped('baseline')))change();
+    if(action==='delete'&&k==='pending'&&phase==='cleanup')change();
+    return result;
+  }`);
+  await t.run('sync()');
+  assert.equal(t.xp(),17,phase+' external progress retained');
+  assert.equal(t.run('gameStorage.fenced'),true,phase+' stale view fenced');
+  assert.equal(posts,['get','read','pending'].includes(phase)?0:1,phase+' POST count');
+  assert.equal(t.reloads(),0,phase+' no silent reload');
+  if(phase==='post')assert.ok(await t.run("readMetadata('pending',null)"),'retain accepted mutation receipt');
+ }
+ t=setup({local:15,remote:20});t.run('captureLegacyView()');
+ t.run(`var ownMeta=metadata;metadata=async(action,k,v)=>{
+   const result=await ownMeta(action,k,v);
+   if(action==='delete'&&k==='pending')gameStorage.setItem('${key}','{"xp":17}');
+   return result;
+ }`);
+ await t.run('sync()');assert.equal(t.xp(),27);assert.equal(t.writes(),1);assert.equal(t.reloads(),1);
  // The new API keeps a JSON-object wire contract; an accidental old
  // backend returning a storage envelope cannot replace a local save.
  t=setup({local:45});t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:'player',revision:5,data:['hanzi-gzip-json-v1',100,'bad'],receipts:{reset:'new'}})});
