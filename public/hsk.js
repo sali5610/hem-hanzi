@@ -732,7 +732,7 @@ Object.assign(componentInfo, {"巴": ["bā", "bám; thành phần gợi âm tron
 hskSentences.push(
 ["现在几点？", "Xiànzài jǐ diǎn?", "Bây giờ là mấy giờ?", "現在幾點？", 7],
 ["现在是上午九点十分。", "Xiànzài shì shàngwǔ jiǔ diǎn shí fēn.", "Bây giờ là chín giờ mười phút sáng.", "現在是上午九點十分。", 7],
-["我们班有十个学生。","Wǒmen bān yǒu shí ge xuésheng.","Lớp tụi mình có mười học sinh.","我們班有十個學生。",7],
+["我们班有十个学生。","Wǒmen bān yǒu shí ge xuéshēng.","Lớp tụi mình có mười học sinh.","我們班有十個學生。",7],
 ["妈妈早上七点去上班。", "Māma zǎoshang qī diǎn qù shàngbān.", "Mẹ đi làm lúc bảy giờ sáng.", "媽媽早上七點去上班。", 7],
 ["我们下午有课。", "Wǒmen xiàwǔ yǒu kè.", "Chiều nay tụi mình có tiết học.", "我們下午有課。", 7],
 ["我们下午三点见吧！", "Wǒmen xiàwǔ sān diǎn jiàn ba!", "Ba giờ chiều mình gặp nhau nha!", "我們下午三點見吧！", 7],
