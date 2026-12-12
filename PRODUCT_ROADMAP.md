@@ -142,6 +142,12 @@ Report each skill/delay separately: first-attempt correct without hints / eligib
 ### Gate decision
 Phase 1 IN PROGRESS / BLOCKED for exit; Phase 2 NOT READY. Critical durable storage and authenticated offline questions, physical devices/cross-device and other tests still open. No full QA or release authorized. Next action: synthetic/native acceptance where available, or explicit architecture review of durable persistence/offline safety. No Phase 2 implementation or unapproved architecture change.
 
+#### F1.1 follow-up — Stale document write protection (batch 09)
+- Base 61293387cc66d371ea90bc8e6333b8d23e921e14. Reproduced actual legacy storage boundary: a stale in-memory document overwrote a newer partition value (fixture xp 20 -> 11) because the expected value was captured only at serialization time.
+- Capture all four scoped save partitions before loading gameplay sources; compare the observed document view before outer gameplay actions, direct writes and new background sync; verify observed partitions and scope/epoch during staged writes, record only successful own writes, rollback own writes on detectable conflict. Block retry of quota draft if another partition changed; stale view reuses existing retry overlay and reloads without replaying an action. BFCache reopens stale legacy documents. Existing keys and gates unchanged. No new sync merge policy.
+- Source e1aab707657131babfdf576db2a83c1d36afa28a; regression b4b1ef1bd95549bb9c7e0b7335e82fdc9a0707d6; cache 203a9a6518a05a074428ed328cf4c5176831a0c7. 13 isolated actual-source checks PASS (before/after overwrite, same-document successive writes, unrelated partition change, conflict during commit, rollback, blocked stale retry); JS syntax checked. Expanded cloud-save Node regressions await scoped quick-check on closure. Mock storage, not simultaneous browser processes.
+- Limitations: comparison and individual localStorage writes are not atomic across processes, cannot distinguish coincident identical values, do not provide durable crash recovery or cover every in-flight sync metadata/reset race. No new journal, migration or Storage V2 activation. Physical inter-tab/kill/eviction and authenticated offline acceptance remain BLOCKED. Phase 2 NOT READY.
+
 ### Phase 1 exit ledger
 - [x] Compare Git refs and verify previous publication/QA evidence.
 - [x] Create master roadmap and define Phase 8 protocol.
