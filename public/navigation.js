@@ -1705,7 +1705,7 @@ function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
 init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){
@@ -1878,7 +1878,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  $('#replaycomplete').hidden=!!(playSession.context.dueBatch||playSession.context.mixBatch);
  $('#closecomplete').textContent='Lưu & về '+(playSession.context.type==='lesson'?'bài học':'ôn tập');$('#closecomplete').onclick=()=>go(playSession.context.origin);$('#replaycomplete').onclick=restartBoard;
 };
-function restartBoard(){queuedTransition=null;pendingFinish=0;hideRoundResults();if(!playSession)return;playSession.finished=false;delete playSession.boards[boardKey()];init()}
+function restartBoard(){if(activeSpeech)stopSpeech();queuedTransition=null;pendingFinish=0;hideRoundResults();if(!playSession)return;playSession.finished=false;delete playSession.boards[boardKey()];init()}
 function suspendPlay(){if(gameStorage.fenced||!playSession||currentView!=='play')return;settleTransition();if(total()>0&&matched===total())completeCoverage();savePlayState();round++;pendingFinish=0;queuedTransition=null;locked=false;}
 function closeDialogs(){const usage=$('#usage-dialog');if(usage?.open)usage.close();if($('#settings-dialog').open)$('#settings-dialog').close();resetGradeButtons();cardClosing=true;$('#detail').close();hideRoundResults();cardClosing=false;cardHistory=false;}
 // Keep view state by route, not by the URL of an open card.
@@ -1922,12 +1922,12 @@ function renderRoute(){
  if(routeCardOverlay&&hash===activePageRoute){
   routeCardOverlay=false;routeDepartureSaved=false;cardHistory=false;
   const usage=$('#usage-dialog');if(usage?.open)usage.close();
-  cardClosing=true;$('#detail').close();cardClosing=false;
+  cardClosing=true;$('#detail').close();cardClosing=false;reapAbandonedSpeech();
   restoreRouteScroll(hash,false);return;
  }
  if(!routeDepartureSaved)rememberRouteScroll();
  routeDepartureSaved=false;routeCardOverlay=false;activePageRoute=null;
- if(currentView==='play')suspendPlay();if(activeSpeech?.button?.dataset?.usageListen!==undefined)stopSpeech();closeDialogs();for(const id of ['learnpage','lessonpage','reviewpage','reviewdrawerpage','usagepage','playpage','book','playbar'])$('#'+id).hidden=true;document.body.classList.remove('collection-open','screen-play','screen-hub','practice-mode','review-theme');
+ if(currentView==='play')suspendPlay();if(activeSpeech)stopSpeech();closeDialogs();for(const id of ['learnpage','lessonpage','reviewpage','reviewdrawerpage','usagepage','playpage','book','playbar'])$('#'+id).hidden=true;document.body.classList.remove('collection-open','screen-play','screen-hub','practice-mode','review-theme');
  const path=hash.split('?')[0];currentView=path.startsWith('#play/')?'play':path.startsWith('#lesson/')?'lesson':path==='#collection'?'collection':(path==='#review'||reviewDrawerKey(hash))?'review':/^#review\/usage(?:\/[^/]+)?$/.test(path)?'usage':'learn';
  document.body.classList.toggle('review-theme',['review','usage'].includes(currentView));document.body.classList.add(currentView==='play'?'screen-play':'screen-hub');$('#mainnav').hidden=currentView==='play';document.querySelectorAll('[data-nav]').forEach(a=>a.setAttribute('aria-current',(currentView===a.dataset.nav||(currentView==='lesson'&&a.dataset.nav==='learn')||(currentView==='usage'&&a.dataset.nav==='review'))?'page':'false'));
  if(currentView==='play'){
@@ -2045,12 +2045,12 @@ function leaveCard(){
  const parent=new URLSearchParams(location.hash.split('?')[1]).get('from')||'#learn';
  go(parent,true);
 }
-$('#detail').addEventListener('close',()=>{if(!$('#detail').open)leaveCard()});
+$('#detail').addEventListener('close',()=>{if(!$('#detail').open){reapAbandonedSpeech();leaveCard()}});
 $('#detail').addEventListener('cancel',e=>{e.preventDefault();$('#continue').click()});
 $('#continue').onclick=()=>{
  if($('#continue').hidden)return;
  pendingMatchPreview=null;
- $('#detail').close();
+ $('#detail').close();reapAbandonedSpeech();
  savePlayState();
  if(pendingFinish===round){pendingFinish=0;finish()}
  leaveCard();
