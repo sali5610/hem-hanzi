@@ -29,9 +29,9 @@ hskCards.push(
 {"h": "多", "p": "duō", "m": "bao nhiêu; đến mức nào (多大)", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "多", "lesson": 4, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l4-591a"},
 {"h": "大", "p": "dà", "m": "lớn; nhiều tuổi", "pos": "Tính từ", "category": "adjective", "bg": "#ddd0f0", "traditional": "大", "lesson": 4, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l4-5927"},
 {"h": "今天", "p": "jīntiān", "m": "hôm nay", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "今天", "lesson": 5, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "approved-today"},
-{"h": "号", "p": "hào", "m": "ngày (trong tháng)", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "號", "lesson": 5, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l5-53f7"},
+{"h": "号", "p": "hào", "m": "ngày (trong tháng)", "pos": "Lượng từ chỉ ngày tháng", "category": "time", "bg": "#dceef8", "traditional": "號", "lesson": 5, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l5-53f7"},
 {"h": "月", "p": "yuè", "m": "tháng", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "月", "lesson": 5, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l5-6708"},
-{"h": "日", "p": "rì", "m": "ngày (trong cách ghi ngày tháng)", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "日", "lesson": 5, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l5-65e5", "senseId": "日-5"},
+{"h": "日", "p": "rì", "m": "ngày (trong cách ghi ngày tháng)", "pos": "Lượng từ chỉ ngày tháng", "category": "time", "bg": "#dceef8", "traditional": "日", "lesson": 5, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l5-65e5", "senseId": "日-5"},
 {"h": "星期", "p": "xīngqī", "m": "tuần", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "星期", "lesson": 5, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l5-661f-671f"},
 {"h": "星期日", "p": "xīngqīrì", "m": "Chủ nhật", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "星期日", "lesson": 5, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l5-661f-671f-65e5"},
 {"h": "星期天", "p": "xīngqītiān", "m": "Chủ nhật (cũng gọi là 星期日)", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "星期天", "lesson": 5, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l5-661f-671f-5929"},
@@ -463,18 +463,18 @@ Object.assign(componentReadings,{王:["wáng","họ Vương"],认:["rèn","nhậ
 // different sense. A missing image keeps the character's own illustration.
 const componentUses={
  1:{
-  大:['to, lớn','大家','u5927-5bb6'],
-  家:['nhà, gia đình','大家','u5927-5bb6'],
+  大:['to, lớn; trong từ chỉ mọi người, gợi phạm vi cả nhóm','大家','u5927-5bb6'],
+  家:['nhà, gia đình; trong từ chỉ mọi người, không chỉ nhà riêng','大家','u5927-5bb6'],
   生:['người học','学生','u5b66-751f'],
-  老:['tiếng gọi kính trọng','老师','u8001-5e08'],
+  老:['yếu tố kính trọng trong danh xưng thầy, cô; không chỉ tuổi tác','老师','u8001-5e08'],
   气:['khí; trong 客气 gợi thái độ, cách cư xử','不客气','u4e0d-5ba2-6c14'],
   再:['lại, lần sau','再见','u518d-89c1']
  },
  2:{
   什:['học cùng 么: 什么 nghĩa là “cái gì?”','什么','u4ec0-4e48'],
   么:['ghép với 什 để hỏi “cái gì?”','什么','u4ec0-4e48'],
-  对:['đối diện, hướng về phía nhau','对不起','u5bf9-4e0d-8d77'],
-  起:['đứng dậy, trỗi lên','对不起','u5bf9-4e0d-8d77'],
+  对:['hướng tới người chịu ảnh hưởng; thành phần của lời xin lỗi cố định','对不起','u5bf9-4e0d-8d77'],
+  起:['nghĩa riêng: đứng dậy; trong lời xin lỗi là thành phần cố định, không dịch là đứng dậy','对不起','u5bf9-4e0d-8d77'],
   关:['liên quan, có quan hệ','没关系','part-7cfb'],
   兴:['niềm vui, hứng khởi','高兴','u9ad8-5174']
  },
@@ -491,7 +491,7 @@ const componentUses={
   子:['hậu tố danh từ, đọc nhẹ zi','饺子','l5-997a-5b50'],
   下:['kết thúc ca làm','下班','l5-4e0b-73ed'],
   条:['sợi, dải dài','面条儿','l5-9762-6761-513f'],
-  好:['dễ chịu khi nhìn, đẹp','好看','l5-597d-770b'],
+  好:['tốt; đứng trước động từ để đánh giá trải nghiệm nhìn','好看','l5-597d-770b'],
   看:['nhìn','好看','l5-597d-770b']
  },
  6:{
@@ -501,9 +501,11 @@ const componentUses={
   超:['siêu, vượt mức thường; rút từ 超级 trong 超市','超市'],
   机:['máy, thiết bị','手机','l6-624b-673a'],
   子:['hậu tố danh từ, đọc nhẹ zi','包子','l6-5305-5b50'],
-  好:['ngon, dễ ăn','好吃','l6-597d-5403'],
+  好:['tốt; đứng trước động từ để đánh giá trải nghiệm ăn','好吃','l6-597d-5403'],
   么:['ghép với 怎 để hỏi cách làm: “làm thế nào?”','怎么','l6-600e-4e48'],
-  安:['yên ổn, bình an; 西安 là tên thành phố Tây An','西安饭店','l6-897f-5b89-996d-5e97']
+  包:['gói, bọc; gợi cách làm món bánh gói nhân','包子'],
+  明:['sáng khi đứng riêng; chỉ thời điểm kế tiếp trong từ ngày mai','明天'],
+  安:['bình an khi đứng riêng; trong tên thành phố Tây An là yếu tố tên riêng','西安饭店','l6-897f-5b89-996d-5e97']
  },
  7:{
   现:['hiện tại, ngay lúc này','现在','l7-73b0-5728'],
@@ -523,7 +525,7 @@ const componentUses={
  9:{
   子:['hậu tố danh từ, đọc nhẹ zi','椅子','l9-6905-5b50'],
   白:['chỉ phần ban ngày','白天','l9-767d-5929'],
-  好:['hay, dễ nghe','好听','l9-597d-542c']
+  好:['tốt; đứng trước động từ để đánh giá trải nghiệm nghe','好听','l9-597d-542c']
  },
  10:{
   苹:['ghép với 果 thành 苹果: quả táo','苹果','l10-82f9-679c'],
@@ -576,6 +578,12 @@ const componentUses={
 // Keep official vocabulary counts intact while making every word playable from its own lesson.
 // The meaning on a component card can have a different class from its host word.
 const componentClassGroups = [
+ // Bound roles and lexical classes are independent of the host word's class.
+ ['Yếu tố xưng hô','grammar','老师:老'],
+ ['Hình vị trong cụm cố định','grammar','对不起:对 对不起:起'],
+ ['Động từ','verb','包子:包'],
+ ['Hình vị chỉ thời gian','time','明天:明'],
+ ['Thành phần tên riêng','noun','西安饭店:安'],
  ['Hậu tố','grammar','饺子:子 包子:子 桌子:子 椅子:子 杯子:子'],
  ['Hậu tố uốn lưỡi','grammar','面条儿:儿 哪儿:儿 这儿:儿 有点儿:儿 好玩儿:儿'],
  ['Danh từ','noun','高兴:兴 不客气:客 工作:工 中文:文 星期:星 病人:病 分钟:钟 售货员:货 起床:床 睡觉:觉 打电话:电 打电话:话 说话:话 服务员:务 怎么样:样 汉语:语 北京:京'],
@@ -1558,7 +1566,7 @@ const lessonPatternGroups = [
    "examples": [
     [
      "他是学生。",
-     "Tā shì xuésheng.",
+     "Tā shì xuéshēng.",
      "Anh ấy là học sinh/sinh viên."
     ],
     [
@@ -1817,12 +1825,12 @@ const lessonPatternGroups = [
    "examples": [
     [
      "你有多少个学生？",
-     "Nǐ yǒu duōshao ge xuésheng?",
+     "Nǐ yǒu duōshao ge xuéshēng?",
      "Bạn có bao nhiêu học sinh?"
     ],
     [
      "我有三十个学生。",
-     "Wǒ yǒu sānshí ge xuésheng.",
+     "Wǒ yǒu sānshí ge xuéshēng.",
      "Tôi có ba mươi học sinh."
     ]
    ],
@@ -2180,11 +2188,11 @@ const lessonPatternGroups = [
   {
    "title": "Cách nói số · 二 và 两",
    "pages": "20–21",
-   "note": "Dùng 二 khi đọc số thứ tự thông thường như 二十, 十二; 两 thường trước lượng từ và có thể đứng trước 百、千. Dùng 零 cho vị trí số bị khuyết khi cần.",
+   "note": "Dùng 二 khi đọc số đếm thông thường như 二十, 十二 (số thứ tự dùng 第 trước số); 两 thường trước lượng từ và có thể đứng trước 百、千. Dùng 零 cho vị trí số bị khuyết khi cần.",
    "examples": [
     [
      "我有二十个学生。",
-     "Wǒ yǒu èrshí ge xuésheng.",
+     "Wǒ yǒu èrshí ge xuéshēng.",
      "Tôi có hai mươi học sinh."
     ],
     [
@@ -2251,7 +2259,7 @@ const lessonPatternGroups = [
      "phraseExamples": [
       [
        "二十个学生",
-       "èrshí ge xuésheng",
+       "èrshí ge xuéshēng",
        "hai mươi học sinh"
       ],
       [
@@ -2336,7 +2344,7 @@ const lessonPatternGroups = [
     ],
     [
      "我是学生，她呢？",
-     "Wǒ shì xuésheng, tā ne?",
+     "Wǒ shì xuéshēng, tā ne?",
      "Tôi là sinh viên, còn cô ấy thì sao?"
     ]
    ],
@@ -2388,7 +2396,7 @@ const lessonPatternGroups = [
     ],
     [
      "你有几个学生？我有十个。",
-     "Nǐ yǒu jǐ ge xuésheng? Wǒ yǒu shí ge.",
+     "Nǐ yǒu jǐ ge xuéshēng? Wǒ yǒu shí ge.",
      "Bạn có mấy học sinh? Tôi có mười."
     ]
    ],
@@ -2457,7 +2465,7 @@ const lessonPatternGroups = [
       ],
       [
        "几个学生",
-       "jǐ ge xuésheng",
+       "jǐ ge xuéshēng",
        "mấy học sinh"
       ],
       [
@@ -5464,7 +5472,7 @@ const lessonPatternGroups = [
     ],
     [
      "她是第二个学生。",
-     "Tā shì dì èr ge xuésheng.",
+     "Tā shì dì èr ge xuéshēng.",
      "Cô ấy là học sinh thứ hai."
     ],
     [
@@ -5552,7 +5560,7 @@ const lessonPatternGroups = [
       ],
       [
        "第二个学生",
-       "dì èr ge xuésheng",
+       "dì èr ge xuéshēng",
        "học sinh thứ hai"
       ],
       [
@@ -6528,7 +6536,7 @@ const lessonPatternGroups = [
    "examples": [
     [
      "你是不是学生？",
-     "Nǐ shì bu shì xuésheng?",
+     "Nǐ shì bu shì xuéshēng?",
      "Bạn có phải sinh viên không?"
     ],
     [
@@ -8705,7 +8713,7 @@ const lessonPatternGroups = [
     ],
     [
      "他们不都是学生。",
-     "Tāmen bù dōu shì xuésheng.",
+     "Tāmen bù dōu shì xuéshēng.",
      "Không phải tất cả họ đều là sinh viên."
     ]
    ],
@@ -12762,7 +12770,7 @@ const cardExtraSentenceRows = [
   ],
   "row": [
    "对，我是学生。",
-   "Duì, wǒ shì xuésheng.",
+   "Duì, wǒ shì xuéshēng.",
    "Đúng, tôi là sinh viên.",
    "對，我是學生。"
   ]
@@ -12884,7 +12892,7 @@ const cardExtraSentenceRows = [
   ],
   "row": [
    "我们班的学生都很好。",
-   "Wǒmen bān de xuésheng dōu hěn hǎo.",
+   "Wǒmen bān de xuéshēng dōu hěn hǎo.",
    "Học sinh lớp chúng tôi đều rất tốt.",
    "我們班的學生都很好。"
   ]
