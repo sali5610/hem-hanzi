@@ -77,3 +77,5 @@ Trong dialog Cài đặt, thêm nhóm Dữ liệu học với hai nút phụ cù
 - Trên iOS/PWA, Tải file tiến trình ưu tiên bảng chia sẻ của thiết bị (Lưu vào Tệp); giữ link tải thủ công trong dialog sau khi chuẩn bị file. Thông báo đặt ngay dưới nút tải, không khẳng định đã lưu nếu chỉ chuẩn bị file. File .txt nếu hệ điều hành không hỗ trợ share .json vẫn là dữ liệu JSON và dùng chung kiểm tra nhập.
 
 Cloudflare: trang đăng nhập dùng giấy, viền, màu mực và biểu tượng Hẻm Hanzi có sẵn, một nút Đăng nhập bằng Google. Mọi tài khoản đã xác thực vào Dạo hẻm trực tiếp, kể cả tài khoản mới. Nhập file là tùy chọn trong Cài đặt > Dữ liệu học; chỉ nhận khi chưa có tiến trình học, giữ các cài đặt âm thanh đã chọn. Không chuyển tiến trình chơi thử vào tài khoản thật. Nhạc nền, âm trò chơi, âm lượng nhạc/hiệu ứng/phát âm được lưu theo tài khoản cùng bản đồng bộ hiện có; giữ giá trị 0 và false, đọc trước khi khởi tạo audio.
+
+Cloudflare: nhóm Tài khoản trong Cài đặt sau Dữ liệu học, nút Đăng xuất phụ cùng chiều rộng theo button contract. Khi đồng bộ/đăng xuất khóa thao tác, lỗi hiển thị ngay dưới nút, không xóa tiến trình. Thoát bàn chơi trước khi đăng xuất.

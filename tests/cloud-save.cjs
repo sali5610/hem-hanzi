@@ -139,6 +139,20 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  let importPost;
  t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){importPost=JSON.parse(o.body);return {ok:true,status:200}}return {ok:true,status:200,headers:{get:n=>n==='X-HH-Hosting'?'standalone':null},json:async()=>({owner:'player',revision:4,data:{[prefKey]:{current:0,completed:{},audioPreferences:prefs}},receipts:{reset:'account-epoch'}})}};
  await t.run('importPortableProgress(data)');assert.equal(importPost.portableImport,true);assert.deepEqual(importPost.data[prefKey].audioPreferences,prefs);
+ // Logout must sync before revocation and preserve the owner's local save.
+ t=setup({local:15,remote:10});t.run("standaloneHosting=true;onlineOwner=scope");
+ let order=[],target=null;
+ t.ctx.location.replace=url=>{target=url};
+ t.ctx.fetch=async(url,o)=>{
+  if(url==='/auth/google/logout'){order.push('logout');return {ok:true,status:200,json:async()=>({signedIn:false})}}
+  if(o.method==='POST'){order.push('save');return {ok:true,status:200}}
+  return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}})};
+ };
+ await t.run('signOutAccount()');assert.deepEqual(order,['save','logout']);assert.equal(target,'/');assert.equal(t.memory.has('hanzi-active-player'),false);assert.equal(t.xp(),15);
+ t=setup({local:15,remote:10});t.run("standaloneHosting=true;onlineOwner=scope");let logoutCalls=0;
+ t.ctx.fetch=async(url,o)=>{if(url==='/auth/google/logout'){logoutCalls++;return {ok:true,status:200}}if(o.method==='POST')return {ok:false,status:503};return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}})}};
+ await assert.rejects(t.run('signOutAccount()'),/write:503/);assert.equal(logoutCalls,0);assert.equal(t.memory.get('hanzi-active-player'),'player');assert.equal(t.xp(),15);
+ t.ctx.location.hash='#play/lesson-1';await assert.rejects(t.run('signOutAccount()'),/signout-playing/);
  console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

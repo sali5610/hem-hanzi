@@ -17,7 +17,7 @@ class Audio {
 const context = {
  Audio, document: {hidden: false, addEventListener(name, fn) { listeners[name] = fn; }},
  window: {navigator: {audioSession: {}}}, activeSpeech: null,
- stopSpeech() { context.activeSpeech = null; }, progress: {sound: true}, combo: 3
+ stopSpeech() { context.activeSpeech = null; }, progress: {sound: true}, combo: 3, setTimeout, gameStorage:{setItem(){}}
 };
 vm.createContext(context);
 vm.runInContext(source.slice(0, source.indexOf('const $=')), context);
@@ -69,8 +69,10 @@ vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf(
   decodeAudioData(bytes){return Promise.resolve(bytes)}
   createBufferSource(){return {connect(){},start(){fired.push(this.buffer)},stop(){}}}
   resume(){this.state='running';return Promise.resolve()}
+  suspend(){this.state='suspended';return Promise.resolve()}
  }
- const ctx={Audio,window:{AudioContext:Context},document:{hidden:false,addEventListener(){}},progress:{sound:true},activeSpeech:null,stopSpeech(){},fetch:()=>new Promise(resolve=>resolvers.push(resolve))};
+ const lifecycle={};
+ const ctx={Audio,window:{AudioContext:Context},document:{hidden:false,addEventListener(n,fn){lifecycle[n]=fn}},progress:{sound:true},activeSpeech:null,stopSpeech(){},setTimeout,gameStorage:{setItem(){}},fetch:()=>new Promise(resolve=>resolvers.push(resolve))};
  vm.createContext(ctx);
  vm.runInContext(source.slice(source.indexOf('const gameSounds'),source.indexOf('// Completion is tied')),ctx);
  assert.equal(resolvers.length,10);
@@ -85,7 +87,12 @@ vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf(
  await ctx.soundEffect(false);assert.equal(fired.length,2,'wrong answer retains cue');
  vm.runInContext("setAudioLevel('effects',.25)",ctx);
  assert.equal(vm.runInContext('effectGain.gain.value',ctx),.25);
- vm.runInContext("audioContext.state='suspended'",ctx);
+ ctx.document.hidden=true;lifecycle.visibilitychange();assert.equal(vm.runInContext('audioContext.state',ctx),'suspended');
+ ctx.document.hidden=false;lifecycle.visibilitychange();assert.equal(vm.runInContext('audioContext.state',ctx),'running');
+ assert.equal(await ctx.gameTone('tap'),true);
+ vm.runInContext("audioContext.state='interrupted';audioContext.resume=()=>new Promise(()=>{})",ctx);
+ assert.equal(await ctx.gameTone('tap'),true,'plain media fallback when resume is stuck');
+ assert.equal(vm.runInContext('gameSounds.size',ctx),1);
  console.log('WebAudio preload, stale cue suppression and live gain PASS');
 })().catch(error=>{console.error(error);process.exitCode=1});
 

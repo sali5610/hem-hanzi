@@ -31,20 +31,21 @@
   const syncMusicControls = () => {
     document.querySelectorAll('[data-lane-sound]').forEach(input => { input.checked = enabled; });
   };
-  let started = false;
-  let resumeOnReturn = false;
+  let playPending=false;
   function play() {
-    if (!enabled || mixerLevels.music===0 || document.hidden || activeSpeech || !ambience.paused) return;
+    if (!enabled || mixerLevels.music===0 || document.hidden || activeSpeech || !ambience.paused || playPending) return;
     unlockAudio();setMediaVolume(ambience,'music');
-    ambience.play().then(() => { started = true; }).catch(error => {
+    playPending=true;
+    Promise.resolve(ambience.play()).then(() => {
+      if(document.hidden||!enabled||mixerLevels.music===0)ambience.pause();
+    }).catch(error => {
       if (error.name === 'NotAllowedError' || error.name === 'AbortError') return;
-      enabled = false;
-      syncMusicControls();
+      // Playback failure is not a user's preference. Keep the switch on.
       const message = 'Chưa tải được nhạc sân trà. Bật lại để thử.';
       document.querySelector('#appnotice').textContent = message;
       settingsStatus.textContent = message;
       settingsStatus.hidden = false;
-    });
+    }).finally(()=>{playPending=false;});
   }
   const settings = document.querySelector('#settings-dialog');
   const syncVolumes = () => {
@@ -85,24 +86,23 @@
     settingsStatus.textContent = '';
     try { saveAudioPreference('musicEnabled',enabled); } catch(error) { if(typeof gameStorage!=='undefined'&&gameStorage.atomicActions)throw error; }
     syncMusicControls();
-    if (enabled) play(); else ambience.pause();
+    if (enabled) {playPending=false;play();} else ambience.pause();
     if(typeof flushAccountPreferences==='function')flushAccountPreferences();
   });
   // Unlock the initial soundtrack on a game gesture, never on a pronunciation tap.
   document.addEventListener('click', event => {
-    if (started || !event.isTrusted) return;
+    if (!event.isTrusted) return;
     if (event.target.closest('[data-example],[data-pattern],#listen,#quicklisten,#open-settings,#settings-dialog')) return;
     play();
   });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      resumeOnReturn = !ambience.paused;
-      ambience.pause();
-    } else if (resumeOnReturn) {
-      resumeOnReturn = false;
-      play();
-    }
-  });
+  const pauseForBackground=()=>{playPending=false;ambience.pause();};
+  const resumeMusic=()=>{if(!document.hidden){playPending=false;play();}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForBackground();else resumeMusic();});
+  if(typeof window!=='undefined'){
+    window.addEventListener?.('pagehide',pauseForBackground);
+    window.addEventListener?.('pageshow',resumeMusic);
+    window.addEventListener?.('focus',resumeMusic);
+  }
   syncMusicControls();syncVolumes();
   play();
 })();

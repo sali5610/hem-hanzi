@@ -116,7 +116,8 @@ def check_settings(browser, width, height, touch):
          const mixerLevels={music:1,effects:1,speech:1};
          function unlockAudio(){}
          function setMediaVolume(a,c){a.volume=mixerLevels[c]}
-         function setAudioLevel(c,v){mixerLevels[c]=v;saved.set('test:volume-'+c,String(v))}
+         function saveAudioPreference(k,v){progress.audioPreferences={...progress.audioPreferences,[k]:v}}
+         function setAudioLevel(c,v){mixerLevels[c]=v;saveAudioPreference(c,v)}
         """)
     page.add_script_tag(content=handler)
     page.add_script_tag(content=(root / 'feedback.js').read_text())
@@ -136,7 +137,7 @@ def check_settings(browser, width, height, touch):
         assert bounds['x']+bounds['width'] <= width+1 and bounds['y']+bounds['height'] <= height+1
         music.check()
         assert music.is_checked() and not sound.is_checked()
-        assert page.evaluate("saved.get('test:lane-audio')") == 'on'
+        assert page.evaluate("progress.audioPreferences.musicEnabled") is True
         sound.check()
         assert music.is_checked() and sound.is_checked() and page.evaluate('progress.sound')
         sound.uncheck()
@@ -146,9 +147,9 @@ def check_settings(browser, width, height, touch):
             page.locator(f'[data-volume="{channel}"]').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))}',value)
             assert page.locator(f'[data-volume-output="{channel}"]').inner_text() == f'{value}%'
             assert page.evaluate(f'mixerLevels.{channel}') == value/100
-        assert page.evaluate("saved.get('test:volume-speech')") == '0.8'
+        assert page.evaluate("progress.audioPreferences.speech") == 0.8
         music.uncheck()
-        assert page.evaluate("saved.get('test:lane-audio')") == 'off'
+        assert page.evaluate("progress.audioPreferences.musicEnabled") is False
         page.locator('#settings-close').click()
         assert not dialog.is_visible()
         assert page.locator('#board-probe').is_visible()

@@ -557,17 +557,37 @@ const mixerLevels = Object.fromEntries(audioChannels.map(channel=>[channel,audio
 const mediaGains = new WeakMap();
 let audioContext = null, effectGain = null, currentCue = null;
 const cueBuffers = new Map();
+let audioResumePending=null;
 function unlockAudio() {
- if (audioContext && audioContext.state !== 'running') {
-  try { audioContext.resume()?.catch(()=>{}); } catch {}
- }
+ if(document.hidden)return;
+ try{const session=window.navigator?.audioSession;if(session&&session.type!=='playback')session.type='playback';}catch{}
+ const context=audioContext;
+ if(!context||context.state==='running'||context.state==='closed'||audioResumePending===context)return;
+ audioResumePending=context;
+ try{
+  Promise.resolve(context.resume()).catch(()=>{}).finally(()=>{if(audioResumePending===context)audioResumePending=null;});
+ }catch{audioResumePending=null;}
+ // Safari can leave resume() pending until the next trusted gesture. Do not
+ // let a stalled promise permanently suppress a subsequent recovery attempt.
+ setTimeout(()=>{if(audioResumePending===context)audioResumePending=null;},750);
+}
+function audioForeground(){
+ if(document.hidden)return;
+ audioResumePending=null;
+ unlockAudio();
+}
+function audioBackground(){
+ audioResumePending=null;stopGameSounds();stopSpeech();
+ // Explicitly pause the graph before iOS suspends the process. Do not await
+ // this operation in a lifecycle callback or replay a previous cue.
+ try{if(audioContext?.state==='running')audioContext.suspend?.()?.catch(()=>{});}catch{}
 }
 function setMediaVolume(audio, channel, scale=1) {
  if (!audio) return;
  const level = mixerLevels[channel]*scale;
  // iOS may ignore HTMLMediaElement.volume; use a same-origin media gain.
  try {
-  if (audioContext && typeof audioContext.createMediaElementSource === 'function') {
+  if (audioContext?.state==='running' && typeof audioContext.createMediaElementSource === 'function') {
    let gain=mediaGains.get(audio);
    if (!gain) {
     gain=audioContext.createGain();gain.connect(audioContext.destination);
@@ -626,24 +646,34 @@ function gameTone(kind) {
    unlockAudio();
    const buffer=cueBuffers.get(kind);
    // Never enqueue a cold or locked sound to surprise the learner later.
-   if(!buffer || audioContext.state!=='running')return Promise.resolve(false);
+   if(!buffer)return Promise.resolve(false);
+   if(audioContext.state!=='running')return playFallbackCue(kind);
    stopGameSounds();
    const source=audioContext.createBufferSource();source.buffer=buffer;source.connect(effectGain);
    currentCue=source;source.onended=()=>{if(currentCue===source)currentCue=null;};source.start();
    return Promise.resolve(true);
   }
-  const sound=gameSounds.get(kind);
-  if(!sound || (typeof sound.readyState==='number' && sound.readyState<2))return Promise.resolve(false);
-  stopGameSounds();
-  setMediaVolume(sound,'effects');sound.currentTime=0;
-  return sound.play().then(()=>true).catch(()=>false);
+  return playFallbackCue(kind);
  } catch {return Promise.resolve(false);}
 }
+function playFallbackCue(kind){
+ let sound=gameSounds.get(kind);
+ if(!sound&&typeof Audio!=='undefined'){
+  // A suspended graph must not swallow all future cues. Prime a plain
+  // media element for the next tap; never schedule a delayed stale cue.
+  try{sound=new Audio('assets/audio/warm-'+kind+'.wav?v=1');sound.preload='auto';gameSounds.set(kind,sound);sound.load?.();}catch{return Promise.resolve(false)}
+ }
+ if(!sound||(typeof sound.readyState==='number'&&sound.readyState<2))return Promise.resolve(false);
+ stopGameSounds();setMediaVolume(sound,'effects');sound.currentTime=0;
+ return Promise.resolve(sound.play()).then(()=>true).catch(()=>false);
+}
 document.addEventListener('pointerdown',unlockAudio,true);
+document.addEventListener('touchend',unlockAudio,true);
 document.addEventListener('click',unlockAudio,true);
-document.addEventListener('visibilitychange', () => {
- if (document.hidden) {stopGameSounds();stopSpeech();}
-});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audioBackground();else audioForeground();});
+window.addEventListener?.('pagehide',audioBackground);
+window.addEventListener?.('pageshow',audioForeground);
+window.addEventListener?.('focus',audioForeground);
 preloadGameSounds();
 function soundEffect(ok){if(ok)stopGameSounds();else return gameTone('wrong')}
 // Completion is tied to the finished board, not to a particular result button.
@@ -785,7 +815,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   if (activeSpeech !== request) return;
   clearTimeout(request.timer);
   if (index === keys.length) {stopSpeech(null);onEnd?.();return}
-  if(onInterrupt)request.timer=setTimeout(failed,20000);
+  request.timer=setTimeout(failed,20000);
   const key = keys[index];
   const done = () => next(index + 1);
   const loading = recordingBuffer(key);
@@ -793,7 +823,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   if (button) button.textContent = 'Đang tải…';
   loading.then(buffer => {
    if (activeSpeech !== request) return;
-   if (!buffer || audioContext.state !== 'running') {playMedia(key, done);return}
+   if (!buffer || audioContext?.state !== 'running') {playMedia(key, done);return}
    // Start one decoded source at offset zero. Opening the card may prefetch
    // the same recording, but it never reloads or rewinds the playing source.
    const source = audioContext.createBufferSource();
@@ -885,13 +915,13 @@ function speak(h, button = null, onEnd = null, onInterrupt = null) {
   utterance.onstart = () => {
    if (activeSpeech !== request) return;
    clearTimeout(request.timer);
-   if(onInterrupt)request.timer=setTimeout(failed,30000);
+   request.timer=setTimeout(failed,30000);
    if (button) button.textContent = 'Đang đọc…';
   };
   utterance.onend = () => finish(false);
   utterance.onerror = failed;
   request.timer = setTimeout(()=>{
-   if (!synthesis.speaking||onInterrupt) failed();
+   failed();
   },5000);
   // Submit during the original tap, including when interrupting another utterance.
   if (synthesis.paused) synthesis.resume();

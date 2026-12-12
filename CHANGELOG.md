@@ -780,3 +780,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - CI: dùng User-Agent định danh khi kiểm tra Cloudflare workers.dev; chạy smoke read-only độc lập và giữ nguyên các điều kiện xác thực.
 
 - Cloudflare: thiết kế login theo Hẻm Hanzi; tài khoản mới vào học ngay, nhập file tùy chọn trong Cài đặt. Lưu nhạc nền và ba mức âm lượng theo tài khoản, giữ cài đặt khi nhập và đồng bộ.
+
+- Cài đặt: Đăng xuất Google sau khi đồng bộ thành công, giữ tiến trình/cài đặt. Khôi phục audio khi quay lại app, không phát bù âm cũ và không tự tắt nhạc khi lỗi phát.
