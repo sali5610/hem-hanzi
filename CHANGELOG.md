@@ -826,3 +826,5 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 - Move general guidance into a title help icon, hidden by default. Separate formula slot sizing from example typography; align subject frames as wrapping inline groups. Audit fixed lexical formula slots against all annotated examples; correct 谢谢 and 再见 to verb yellow. Keep syntax/lexical distinction, all sentences, audio and SRS unchanged.
 
 - Mẫu câu: thêm viền xanh lam cho tân ngữ trong ví dụ đã rà và ô công thức xác định rõ vai trò; help giải thích đủ tám màu nền từ vựng và hai màu viền cú pháp. Giữ nguyên câu, màu nền và audio.
+
+- Mẫu câu: hoàn thiện sáu màu viền cú pháp và chú giải Help, rà vị ngữ/trạng ngữ/định ngữ/bổ ngữ theo phạm vi; giữ nguyên tám màu từ vựng, nội dung câu và phát âm.

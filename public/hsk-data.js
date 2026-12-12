@@ -841,11 +841,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Người nghe",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "subject"
        },
        {
         "text": "好",
-        "category": "adjective"
+        "category": "adjective",
+        "syntaxRole": "predicate"
        }
       ]
      ],
@@ -907,7 +909,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Người được cảm ơn",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -939,7 +942,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "再见",
-        "category": "verb"
+        "category": "verb",
+        "syntaxRole": "predicate"
        }
       ]
      ],
@@ -980,7 +984,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "叫",
@@ -988,7 +993,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tên",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ],
       [
@@ -998,7 +1004,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "叫",
@@ -1006,7 +1013,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "什么",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "attribute"
        },
        {
         "text": "名字",
@@ -1069,11 +1077,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "是",
@@ -1081,7 +1091,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Danh từ / tên",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -1151,7 +1162,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "很",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "高兴",
@@ -1163,7 +1175,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Người",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -1180,15 +1193,18 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "也",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "很",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "高兴",
@@ -1240,7 +1256,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Động từ",
@@ -1248,13 +1265,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Động từ",
@@ -1262,17 +1281,20 @@ const lessonPatternGroups = [
        },
        {
         "text": "Từ để hỏi",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Động từ",
@@ -1280,7 +1302,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -1322,7 +1345,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "是",
@@ -1330,7 +1354,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tên nước",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "attribute"
        },
        {
         "text": "人",
@@ -1372,7 +1397,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "这",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "subject"
        },
        {
         "text": "是",
@@ -1380,13 +1406,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "谁",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "是",
@@ -1454,11 +1482,13 @@ const lessonPatternGroups = [
        },
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "还",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -1484,11 +1514,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "也",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "想",
@@ -1496,7 +1528,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Người",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -1539,7 +1572,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "是",
@@ -1547,17 +1581,20 @@ const lessonPatternGroups = [
        },
        {
         "text": "Cụm danh từ",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "是",
@@ -1565,13 +1602,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "Cụm danh từ",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "是",
@@ -1645,7 +1684,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Người",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "attribute"
        },
        {
         "text": "Người thân",
@@ -1735,11 +1775,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -1784,7 +1826,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "有",
@@ -1806,7 +1849,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "有",
@@ -1860,7 +1904,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Người",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "attribute"
        },
        {
         "text": "家",
@@ -1886,7 +1931,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Người",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "attribute"
        },
        {
         "text": "家",
@@ -1954,11 +2000,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "多",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "大",
@@ -1968,11 +2016,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(今年)",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Số",
@@ -1998,7 +2048,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "有",
@@ -2057,7 +2108,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "有",
@@ -2065,13 +2117,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "没有",
@@ -2079,13 +2133,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "有",
@@ -2093,7 +2149,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        },
        {
         "text": "吗",
@@ -2287,7 +2344,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Chủ đề mới",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "呢",
@@ -2435,7 +2493,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "今天",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "subject"
        },
        {
         "text": "几",
@@ -2449,17 +2508,20 @@ const lessonPatternGroups = [
       [
        {
         "text": "今天",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "subject"
        },
        {
         "text": "Tháng ngày",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "predicate"
        }
       ],
       [
        {
         "text": "今天",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "subject"
        },
        {
         "text": "星期",
@@ -2506,7 +2568,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "会",
@@ -2518,7 +2581,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "什么",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "attribute"
        },
        {
         "text": "Danh từ",
@@ -2528,7 +2592,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "会",
@@ -2540,7 +2605,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -2588,11 +2654,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "真",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -2613,11 +2681,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "也",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "喜欢",
@@ -2625,7 +2695,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Đối tượng / hành động",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -2778,17 +2849,20 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Ngày／thứ",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "predicate"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Số",
@@ -2802,7 +2876,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "几",
@@ -2863,7 +2938,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "会",
@@ -2877,11 +2953,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "会",
@@ -2895,7 +2973,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "会",
@@ -2948,7 +3027,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "手机号",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "subject"
        },
        {
         "text": "是",
@@ -2956,13 +3036,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "多少",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "手机号",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "subject"
        },
        {
         "text": "是",
@@ -2970,7 +3052,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Chuỗi chữ số",
-        "category": "number"
+        "category": "number",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -3018,11 +3101,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "去",
@@ -3030,7 +3115,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "哪儿",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -3047,7 +3133,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "想",
@@ -3059,7 +3146,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        },
        {
         "text": "Hành động",
@@ -3121,7 +3209,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "去",
@@ -3129,7 +3218,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "哪儿",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        },
        {
         "text": "Hành động",
@@ -3150,11 +3240,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "非常",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -3175,7 +3267,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "坐",
@@ -3183,7 +3276,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Phương tiện",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        },
        {
         "text": "去",
@@ -3230,7 +3324,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "想",
@@ -3244,11 +3339,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "想",
@@ -3262,7 +3359,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "想",
@@ -3274,7 +3372,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "哪儿",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -3323,7 +3422,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "去",
@@ -3331,7 +3431,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        },
        {
         "text": "Hành động",
@@ -3353,7 +3454,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "坐",
@@ -3361,7 +3463,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Phương tiện",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        },
        {
         "text": "去",
@@ -3369,7 +3472,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -3408,11 +3512,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ / chủ đề",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "怎么",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -3467,7 +3573,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "现在",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "subject"
        },
        {
         "text": "几",
@@ -3481,7 +3588,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "现在",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "subject"
        },
        {
         "text": "几",
@@ -3510,11 +3618,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "见",
@@ -3580,11 +3690,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "有",
@@ -3592,7 +3704,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "事",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        },
        {
         "text": "吗",
@@ -3613,11 +3726,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -3638,7 +3753,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "去",
@@ -3698,11 +3814,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -3874,11 +3992,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "(Chủ ngữ)",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Hành động",
-        "category": "verb"
+        "category": "verb",
+        "syntaxRole": "predicate"
        },
        {
         "text": "吧",
@@ -3888,7 +4008,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -3939,15 +4060,18 @@ const lessonPatternGroups = [
       [
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -3957,15 +4081,18 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "也",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -3975,11 +4102,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -4022,15 +4151,18 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "(还)",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -4089,7 +4221,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "在",
@@ -4097,13 +4230,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "哪儿",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "在",
@@ -4132,11 +4267,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "没",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "看见",
@@ -4144,7 +4281,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -4192,7 +4330,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "在",
@@ -4225,11 +4364,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "能",
@@ -4289,11 +4430,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Hành động",
-        "category": "verb"
+        "category": "verb",
+        "syntaxRole": "predicate"
        },
        {
         "text": "了",
@@ -4307,11 +4450,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "还",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "没",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -4336,11 +4481,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "也",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "在",
@@ -4479,7 +4626,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "在",
@@ -4497,11 +4645,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "在",
@@ -4519,7 +4669,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "在",
@@ -4575,11 +4726,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "能",
@@ -4593,15 +4746,18 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "能",
@@ -4615,7 +4771,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
@@ -4683,7 +4840,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "subject"
        },
        {
         "text": "有",
@@ -4716,11 +4874,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "在",
@@ -4794,7 +4954,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "是",
@@ -4873,11 +5034,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "在",
@@ -4947,11 +5110,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "在",
@@ -4980,11 +5145,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "和",
@@ -5002,7 +5169,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "和",
@@ -5032,11 +5200,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ của cụm bổ nghĩa",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Hành động",
-        "category": "verb"
+        "category": "verb",
+        "syntaxRole": "predicate"
        },
        {
         "text": "的",
@@ -5100,7 +5270,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "subject"
        },
        {
         "text": "有",
@@ -5108,13 +5279,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "subject"
        },
        {
         "text": "是",
@@ -5122,13 +5295,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "subject"
        },
        {
         "text": "没有",
@@ -5136,7 +5311,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -5181,15 +5357,18 @@ const lessonPatternGroups = [
       [
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(和 + người)",
-        "category": null
+        "category": null,
+        "syntaxRole": "adverbial"
        },
        {
         "text": "在",
@@ -5207,11 +5386,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "在",
@@ -5229,11 +5410,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "在",
@@ -5419,7 +5602,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "多少",
@@ -5433,7 +5617,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Số",
@@ -5466,7 +5651,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "要",
@@ -5474,7 +5660,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "这个／那个",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -5522,7 +5709,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "要",
@@ -5544,7 +5732,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Danh từ",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "subject"
        },
        {
         "text": "多少",
@@ -5577,11 +5766,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "很",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -5633,21 +5824,25 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "怎么样",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "predicate"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "很",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -5668,7 +5863,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "能",
@@ -5680,7 +5876,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        },
        {
         "text": "吗",
@@ -5859,11 +6056,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "很／真",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -5873,11 +6072,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -5920,17 +6121,20 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ đề",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "怎么样",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "predicate"
        }
       ],
       [
        {
         "text": "Phó từ mức độ",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -5994,7 +6198,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "什么",
@@ -6027,11 +6232,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "正在",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -6056,7 +6263,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "知不知道",
@@ -6064,7 +6272,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Câu hỏi gián tiếp",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -6112,15 +6321,18 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "还",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "在",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -6145,11 +6357,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(在 + địa điểm)",
-        "category": null
+        "category": null,
+        "syntaxRole": "adverbial"
        },
        {
         "text": "学",
@@ -6157,7 +6371,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Ngành học / môn học",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -6206,15 +6421,18 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "还",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "在",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -6239,11 +6457,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "要",
@@ -6255,13 +6475,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "哪儿",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "要",
@@ -6325,7 +6547,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Động từ",
@@ -6341,13 +6564,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "(Tân ngữ)",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Tính từ",
@@ -6365,11 +6590,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Động từ",
@@ -6385,7 +6612,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "(Tân ngữ)",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -6436,11 +6664,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "在／正在",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -6450,11 +6680,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "在／正在",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -6468,11 +6700,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Hành động",
-        "category": "verb"
+        "category": "verb",
+        "syntaxRole": "predicate"
        },
        {
         "text": "呢",
@@ -6482,15 +6716,18 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "没(有)",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "在",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -6540,11 +6777,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "要",
@@ -6558,11 +6797,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "要",
@@ -6574,21 +6815,25 @@ const lessonPatternGroups = [
        },
        {
         "text": "什么",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "想",
@@ -6648,29 +6893,35 @@ const lessonPatternGroups = [
       [
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "天气",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "subject"
        },
        {
         "text": "怎么样",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "predicate"
        }
       ],
       [
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "雨",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "subject"
        },
        {
         "text": "大",
-        "category": "adjective"
+        "category": "adjective",
+        "syntaxRole": "predicate"
        },
        {
         "text": "吗",
@@ -6691,7 +6942,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "觉得",
@@ -6699,7 +6951,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "有点儿",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -6761,19 +7014,23 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "怎么",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "没",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -6794,11 +7051,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "生病",
-        "category": "verb"
+        "category": "verb",
+        "syntaxRole": "predicate"
        },
        {
         "text": "了",
@@ -6819,7 +7078,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "去",
@@ -6827,7 +7087,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        },
        {
         "text": "Hành động",
@@ -6883,7 +7144,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "觉得",
@@ -6891,7 +7153,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "很",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -6913,11 +7176,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "先",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động，",
@@ -6925,7 +7190,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "再",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -7066,11 +7332,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Tính từ",
-        "category": "adjective"
+        "category": "adjective",
+        "syntaxRole": "predicate"
        },
        {
         "text": "了",
@@ -7080,11 +7348,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Hành động",
-        "category": "verb"
+        "category": "verb",
+        "syntaxRole": "predicate"
        },
        {
         "text": "了",
@@ -7094,15 +7364,18 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "还",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "没",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -7151,11 +7424,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "(Chủ ngữ)",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "太",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -7214,7 +7489,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "可以",
@@ -7226,11 +7502,13 @@ const lessonPatternGroups = [
        },
        {
         "text": "Người",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        },
        {
         "text": "吗",
@@ -7251,7 +7529,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "可以",
@@ -7263,7 +7542,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "一下",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "complement"
        }
       ]
      ],
@@ -7321,7 +7601,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "喝",
@@ -7329,7 +7610,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "什么",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -7346,7 +7628,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "想",
@@ -7358,7 +7641,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "还",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "要",
@@ -7366,7 +7650,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -7391,11 +7676,13 @@ const lessonPatternGroups = [
        },
        {
         "text": "Người",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -7453,7 +7740,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "想要",
@@ -7486,7 +7774,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "太",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "多",
@@ -7498,7 +7787,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "要",
@@ -7506,7 +7796,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Lượng mong muốn",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        },
        {
         "text": "吧",
@@ -7535,7 +7826,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Người",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        },
        {
         "text": "Số",
@@ -7590,7 +7882,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "可以",
@@ -7608,7 +7901,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "可以",
@@ -7622,11 +7916,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "可以",
@@ -7682,7 +7978,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "一下",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "complement"
        }
       ]
      ],
@@ -7744,7 +8041,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(想)",
@@ -7756,17 +8054,20 @@ const lessonPatternGroups = [
        },
        {
         "text": "Người được hỏi",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "(Chủ ngữ)",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(请)",
@@ -7778,11 +8079,13 @@ const lessonPatternGroups = [
        },
        {
         "text": "Người nhận",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -7844,19 +8147,23 @@ const lessonPatternGroups = [
       [
        {
         "text": "有的",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "subject"
        },
        {
         "text": "Hành động，",
-        "category": "verb"
+        "category": "verb",
+        "syntaxRole": "predicate"
        },
        {
         "text": "有的",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "subject"
        },
        {
         "text": "Hành động",
-        "category": "verb"
+        "category": "verb",
+        "syntaxRole": "predicate"
        }
       ]
      ],
@@ -7873,11 +8180,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "没",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -7885,7 +8194,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -7902,7 +8212,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Động từ",
@@ -7914,7 +8225,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -7972,7 +8284,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "会",
@@ -7984,7 +8297,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "哪些",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "attribute"
        },
        {
         "text": "Danh từ",
@@ -8005,11 +8319,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "都",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "会",
@@ -8038,7 +8354,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "不要",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Hành động",
@@ -8090,11 +8407,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "上",
@@ -8102,7 +8421,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Cấp học",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -8119,11 +8439,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "也",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "要",
@@ -8135,7 +8457,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Cấp học",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -8178,11 +8501,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Động từ",
@@ -8194,21 +8519,25 @@ const lessonPatternGroups = [
        },
        {
         "text": "Tân ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "没",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Động từ",
@@ -8216,13 +8545,15 @@ const lessonPatternGroups = [
        },
        {
         "text": "(Tân ngữ)",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "(Thời gian)",
@@ -8238,7 +8569,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "什么",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -8291,7 +8623,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Phần tân ngữ",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ],
       [
@@ -8313,7 +8646,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Phần tân ngữ",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -8375,51 +8709,62 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "都",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Vị ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "predicate"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "都",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Vị ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "predicate"
        }
       ],
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "不",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "都",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Vị ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "predicate"
        }
       ]
      ],
@@ -8481,11 +8826,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "最",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "喜欢",
@@ -8493,7 +8840,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "哪个",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "attribute"
        },
        {
         "text": "Danh từ",
@@ -8514,7 +8862,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "爱",
@@ -8526,7 +8875,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "也",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "爱",
@@ -8555,7 +8905,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "多",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Động từ",
@@ -8567,7 +8918,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "(Tân ngữ)",
-        "category": null
+        "category": null,
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -8626,11 +8978,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "和",
@@ -8650,7 +9004,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -8667,11 +9022,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "Thời gian",
-        "category": "time"
+        "category": "time",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "想",
@@ -8683,7 +9040,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -8700,11 +9058,13 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "很",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Tính từ",
@@ -8766,7 +9126,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Hành động",
-        "category": "verb"
+        "category": "verb",
+        "syntaxRole": "subject"
        },
        {
         "text": "要",
@@ -8799,7 +9160,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "要",
@@ -8811,7 +9173,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Địa điểm",
-        "category": "noun"
+        "category": "noun",
+        "syntaxRole": "object"
        },
        {
         "text": "接",
@@ -8819,7 +9182,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "Người",
-        "category": "people"
+        "category": "people",
+        "syntaxRole": "object"
        }
       ]
      ],
@@ -8836,7 +9200,8 @@ const lessonPatternGroups = [
       [
        {
         "text": "Chủ ngữ",
-        "category": null
+        "category": null,
+        "syntaxRole": "subject"
        },
        {
         "text": "在",
@@ -8899,7 +9264,8 @@ const lessonPatternGroups = [
        },
        {
         "text": "还／也",
-        "category": "grammar"
+        "category": "grammar",
+        "syntaxRole": "adverbial"
        },
        {
         "text": "Vế bổ sung",
@@ -9060,144 +9426,144 @@ const lessonPatternHighlights = {
 // Lexical colour and syntactic subject are independent. Each tuple is [word, vocabulary category, subject span ID (0 = outside)]. Punctuation has no category.
 const lessonPatternLexical = {
  "1/text-1-1":{"小语，你好！":[["小语","people",0],["，",null,0],["你好","grammar",0],["！",null,0]],"王老师，您好！":[["王老师","people",0],["，",null,0],["您好","grammar",0],["！",null,0]]},
- "1/text-2-1":{"大家好！":[["大家","people",1],["好","adjective",0],["！",null,0]],"同学们，你们好！":[["同学们","people",0],["，",null,0],["你们","people",1],["好","adjective",0],["！",null,0]]},
- "1/text-3-1":{"谢谢老师！":[["谢谢","verb",0],["老师","people",0,1],["！",null,0]],"谢谢你！":[["谢谢","verb",0],["你","people",0,1],["！",null,0]]},
+ "1/text-2-1":{"大家好！":[["大家","people",1],["好","adjective",0,0,1],["！",null,0]],"同学们，你们好！":[["同学们","people",0],["，",null,0],["你们","people",1],["好","adjective",0,0,1],["！",null,0]]},
+ "1/text-3-1":{"谢谢老师！":[["谢谢","verb",0,0,1],["老师","people",0,1,1],["！",null,0]],"谢谢你！":[["谢谢","verb",0,0,1],["你","people",0,1,1],["！",null,0]]},
  "1/text-3-2":{"不客气！":[["不客气","grammar",0],["！",null,0]],"谢谢！不客气！":[["谢谢","verb",0],["！",null,0],["不客气","grammar",0],["！",null,0]]},
- "1/text-3-3":{"老师，再见！":[["老师","people",0],["，",null,0],["再见","verb",0],["！",null,0]],"同学们，再见！":[["同学们","people",0],["，",null,0],["再见","verb",0],["！",null,0]]},
- "2/text-1-1":{"请问，你叫什么名字？":[["请问","grammar",0],["，",null,0],["你","people",1],["叫","verb",0],["什么","people",0,1],["名字","noun",0,1],["？",null,0]],"我叫王明。":[["我","people",1],["叫","verb",0],["王明","people",0,1],["。",null,0]]},
- "2/text-2-1":{"我不是李文。":[["我","people",1],["不","grammar",0],["是","verb",0],["李文","people",0,1],["。",null,0]],"他不是王老师。":[["他","people",1],["不","grammar",0],["是","verb",0],["王老师","people",0,1],["。",null,0]]},
+ "1/text-3-3":{"老师，再见！":[["老师","people",0],["，",null,0],["再见","verb",0,0,1],["！",null,0]],"同学们，再见！":[["同学们","people",0],["，",null,0],["再见","verb",0,0,1],["！",null,0]]},
+ "2/text-1-1":{"请问，你叫什么名字？":[["请问","grammar",0],["，",null,0],["你","people",1],["叫","verb",0,0,1],["什么","people",0,1,1,0,1],["名字","noun",0,1,1],["？",null,0]],"我叫王明。":[["我","people",1],["叫","verb",0,0,1],["王明","people",0,1,1],["。",null,0]]},
+ "2/text-2-1":{"我不是李文。":[["我","people",1],["不","grammar",0,0,1,1],["是","verb",0,0,1],["李文","people",0,1,1],["。",null,0]],"他不是王老师。":[["他","people",1],["不","grammar",0,0,1,1],["是","verb",0,0,1],["王老师","people",0,1,1],["。",null,0]]},
  "2/text-2-2":{"对不起！":[["对不起","grammar",0],["！",null,0]],"老师，对不起！":[["老师","people",0],["，",null,0],["对不起","grammar",0],["！",null,0]]},
  "2/text-2-3":{"没关系。":[["没关系","grammar",0],["。",null,0]],"对不起！没关系。":[["对不起","grammar",0],["！",null,0],["没关系","grammar",0],["。",null,0]]},
- "2/text-3-1":{"很高兴认识你！":[["很","grammar",0],["高兴","adjective",0],["认识","verb",0],["你","people",0,1],["！",null,0]],"很高兴认识您！":[["很","grammar",0],["高兴","adjective",0],["认识","verb",0],["您","people",0,1],["！",null,0]]},
- "2/text-3-2":{"我也很高兴。":[["我","people",1],["也","grammar",0],["很","grammar",0],["高兴","adjective",0],["。",null,0]],"老师也很高兴。":[["老师","people",1],["也","grammar",0],["很","grammar",0],["高兴","adjective",0],["。",null,0]]},
- "2/grammar-1-1":{"我叫小林。":[["我","people",1],["叫","verb",0],["小林","people",0,1],["。",null,0]],"我认识王老师。":[["我","people",1],["认识","verb",0],["王老师","people",0,1],["。",null,0]],"你叫什么？":[["你","people",1],["叫","verb",0],["什么","people",0,1],["？",null,0]],"我不认识你。":[["我","people",1],["不","grammar",0],["认识","verb",0],["你","people",0,1],["。",null,0]]},
- "3/text-1-1":{"我是法国人。":[["我","people",1],["是","verb",0],["法国","noun",0,1],["人","people",0,1],["。",null,0]],"她的中文老师是中国人。":[["她","people",1],["的","grammar",1],["中文","noun",1],["老师","people",1],["是","verb",0],["中国","noun",0,1],["人","people",0,1],["。",null,0]]},
- "3/text-2-1":{"这是谁？":[["这","people",0],["是","verb",0],["谁","people",0,1],["？",null,0]],"你女朋友是哪国人？":[["你","people",1],["女朋友","people",1],["是","verb",0],["哪","people",0,1],["国","noun",0,1],["人","people",0,1],["？",null,0]]},
- "3/text-3-1":{"喂，姐姐，你还忙吗？":[["喂","grammar",0],["，",null,0],["姐姐","people",0],["，",null,0],["你","people",1],["还","grammar",0],["忙","adjective",0],["吗","grammar",0],["？",null,0]],"你还好吗？":[["你","people",1],["还","grammar",0],["好","adjective",0],["吗","grammar",0],["？",null,0]]},
- "3/text-3-2":{"我也想你。":[["我","people",1],["也","grammar",0],["想","verb",0],["你","people",0,1],["。",null,0]],"我也想姐姐。":[["我","people",1],["也","grammar",0],["想","verb",0],["姐姐","people",0,1],["。",null,0]]},
- "3/grammar-1-1":{"他是学生。":[["他","people",1],["是","verb",0],["学生","people",0,1],["。",null,0]],"我不是老师。":[["我","people",1],["不","grammar",0],["是","verb",0],["老师","people",0,1],["。",null,0]],"这是谁的老师？":[["这","people",1],["是","verb",0],["谁","people",0,1],["的","grammar",0,1],["老师","people",0,1],["？",null,0]]},
- "3/grammar-2-1":{"我的同学":[["我","people",0],["的","grammar",0],["同学","people",0]],"我姐姐":[["我","people",0],["姐姐","people",0]],"谁的名字":[["谁","people",0],["的","grammar",0],["名字","noun",0]]},
- "3/grammar-3-1":{"你是中国人吗？":[["你","people",1],["是","verb",0],["中国","noun",0,1],["人","people",0,1],["吗","grammar",0],["？",null,0]],"你忙吗？":[["你","people",1],["忙","adjective",0],["吗","grammar",0],["？",null,0]],"我不忙。":[["我","people",1],["不","grammar",0],["忙","adjective",0],["。",null,0]]},
- "4/text-1-1":{"你有多少个学生？":[["你","people",1],["有","verb",0],["多少","people",0,1],["个","measure",0,1],["学生","people",0,1],["？",null,0]],"我有三十个学生。":[["我","people",1],["有","verb",0],["三十","number",0,1],["个","measure",0,1],["学生","people",0,1],["。",null,0]]},
- "4/text-2-1":{"你家有几口人？":[["你","people",1],["家","noun",1],["有","verb",0],["几","people",0,1],["口","measure",0,1],["人","people",0,1],["？",null,0]],"我家有三口人：爸爸、妈妈和我。":[["我","people",1],["家","noun",1],["有","verb",0],["三","number",0,1],["口","measure",0,1],["人","people",0,1],["：",null,0],["爸爸","people",0],["、",null,0],["妈妈","people",0],["和","grammar",0],["我","people",0],["。",null,0]]},
- "4/text-3-1":{"你女儿多大？":[["你","people",1],["女儿","people",1],["多","people",0],["大","adjective",0],["？",null,0]],"我儿子今年六岁。":[["我","people",1],["儿子","people",1],["今年","time",0],["六","number",0],["岁","measure",0],["。",null,0]]},
- "4/text-3-2":{"你有几个孩子？":[["你","people",1],["有","verb",0],["几","people",0,1],["个","measure",0,1],["孩子","people",0,1],["？",null,0]],"她有几个哥哥？":[["她","people",1],["有","verb",0],["几","people",0,1],["个","measure",0,1],["哥哥","people",0,1],["？",null,0]]},
- "4/grammar-1-1":{"我有两个孩子。":[["我","people",1],["有","verb",0],["两","number",0,1],["个","measure",0,1],["孩子","people",0,1],["。",null,0]],"她没有妹妹。":[["她","people",1],["没有","verb",0],["妹妹","people",0,1],["。",null,0]],"你有哥哥吗？":[["你","people",1],["有","verb",0],["哥哥","people",0,1],["吗","grammar",0],["？",null,0]]},
- "4/grammar-2-1":{"二十个学生":[["二十","number",0],["个","measure",0],["学生","people",0]],"两个哥哥":[["两","number",0],["个","measure",0],["哥哥","people",0]]},
+ "2/text-3-1":{"很高兴认识你！":[["很","grammar",0,0,1,1],["高兴","adjective",0,0,1],["认识","verb",0,0,1],["你","people",0,1,1],["！",null,0]],"很高兴认识您！":[["很","grammar",0,0,1,1],["高兴","adjective",0,0,1],["认识","verb",0,0,1],["您","people",0,1,1],["！",null,0]]},
+ "2/text-3-2":{"我也很高兴。":[["我","people",1],["也","grammar",0,0,1,1],["很","grammar",0,0,1,2],["高兴","adjective",0,0,1],["。",null,0]],"老师也很高兴。":[["老师","people",1],["也","grammar",0,0,1,1],["很","grammar",0,0,1,2],["高兴","adjective",0,0,1],["。",null,0]]},
+ "2/grammar-1-1":{"我叫小林。":[["我","people",1],["叫","verb",0,0,1],["小林","people",0,1,1],["。",null,0]],"我认识王老师。":[["我","people",1],["认识","verb",0,0,1],["王老师","people",0,1,1],["。",null,0]],"你叫什么？":[["你","people",1],["叫","verb",0,0,1],["什么","people",0,1,1],["？",null,0]],"我不认识你。":[["我","people",1],["不","grammar",0,0,1,1],["认识","verb",0,0,1],["你","people",0,1,1],["。",null,0]]},
+ "3/text-1-1":{"我是法国人。":[["我","people",1],["是","verb",0,0,1],["法国","noun",0,1,1,0,1],["人","people",0,1,1],["。",null,0]],"她的中文老师是中国人。":[["她","people",1,0,0,0,1],["的","grammar",1,0,0,0,1],["中文","noun",1,0,0,0,2],["老师","people",1],["是","verb",0,0,1],["中国","noun",0,1,1,0,3],["人","people",0,1,1],["。",null,0]]},
+ "3/text-2-1":{"这是谁？":[["这","people",1],["是","verb",0,0,1],["谁","people",0,1,1],["？",null,0]],"你女朋友是哪国人？":[["你","people",1,0,0,0,1],["女朋友","people",1],["是","verb",0,0,1],["哪","people",0,1,1,0,2],["国","noun",0,1,1,0,2],["人","people",0,1,1],["？",null,0]]},
+ "3/text-3-1":{"喂，姐姐，你还忙吗？":[["喂","grammar",0],["，",null,0],["姐姐","people",0],["，",null,0],["你","people",1],["还","grammar",0,0,1,1],["忙","adjective",0,0,1],["吗","grammar",0],["？",null,0]],"你还好吗？":[["你","people",1],["还","grammar",0,0,1,1],["好","adjective",0,0,1],["吗","grammar",0],["？",null,0]]},
+ "3/text-3-2":{"我也想你。":[["我","people",1],["也","grammar",0,0,1,1],["想","verb",0,0,1],["你","people",0,1,1],["。",null,0]],"我也想姐姐。":[["我","people",1],["也","grammar",0,0,1,1],["想","verb",0,0,1],["姐姐","people",0,1,1],["。",null,0]]},
+ "3/grammar-1-1":{"他是学生。":[["他","people",1],["是","verb",0,0,1],["学生","people",0,1,1],["。",null,0]],"我不是老师。":[["我","people",1],["不","grammar",0,0,1,1],["是","verb",0,0,1],["老师","people",0,1,1],["。",null,0]],"这是谁的老师？":[["这","people",1],["是","verb",0,0,1],["谁","people",0,1,1,0,1],["的","grammar",0,1,1,0,1],["老师","people",0,1,1],["？",null,0]]},
+ "3/grammar-2-1":{"我的同学":[["我","people",0,0,0,0,1],["的","grammar",0,0,0,0,1],["同学","people",0]],"我姐姐":[["我","people",0,0,0,0,1],["姐姐","people",0]],"谁的名字":[["谁","people",0,0,0,0,1],["的","grammar",0,0,0,0,1],["名字","noun",0]]},
+ "3/grammar-3-1":{"你是中国人吗？":[["你","people",1],["是","verb",0,0,1],["中国","noun",0,1,1,0,1],["人","people",0,1,1],["吗","grammar",0],["？",null,0]],"你忙吗？":[["你","people",1],["忙","adjective",0,0,1],["吗","grammar",0],["？",null,0]],"我不忙。":[["我","people",1],["不","grammar",0,0,1,1],["忙","adjective",0,0,1],["。",null,0]]},
+ "4/text-1-1":{"你有多少个学生？":[["你","people",1],["有","verb",0,0,1],["多少","people",0,1,1,0,1],["个","measure",0,1,1,0,1],["学生","people",0,1,1],["？",null,0]],"我有三十个学生。":[["我","people",1],["有","verb",0,0,1],["三十","number",0,1,1,0,1],["个","measure",0,1,1,0,1],["学生","people",0,1,1],["。",null,0]]},
+ "4/text-2-1":{"你家有几口人？":[["你","people",1,0,0,0,1],["家","noun",1],["有","verb",0,0,1],["几","people",0,1,1,0,2],["口","measure",0,1,1,0,2],["人","people",0,1,1],["？",null,0]],"我家有三口人：爸爸、妈妈和我。":[["我","people",1,0,0,0,1],["家","noun",1],["有","verb",0,0,1],["三","number",0,1,1,0,2],["口","measure",0,1,1,0,2],["人","people",0,1,1],["：",null,0],["爸爸","people",0],["、",null,0],["妈妈","people",0],["和","grammar",0],["我","people",0],["。",null,0]]},
+ "4/text-3-1":{"你女儿多大？":[["你","people",1,0,0,0,1],["女儿","people",1],["多","people",0,0,1,1],["大","adjective",0,0,1],["？",null,0]],"我儿子今年六岁。":[["我","people",1,0,0,0,1],["儿子","people",1],["今年","time",0,0,1,1],["六","number",0,0,1],["岁","measure",0,0,1],["。",null,0]]},
+ "4/text-3-2":{"你有几个孩子？":[["你","people",1],["有","verb",0,0,1],["几","people",0,1,1,0,1],["个","measure",0,1,1,0,1],["孩子","people",0,1,1],["？",null,0]],"她有几个哥哥？":[["她","people",1],["有","verb",0,0,1],["几","people",0,1,1,0,1],["个","measure",0,1,1,0,1],["哥哥","people",0,1,1],["？",null,0]]},
+ "4/grammar-1-1":{"我有两个孩子。":[["我","people",1],["有","verb",0,0,1],["两","number",0,1,1,0,1],["个","measure",0,1,1,0,1],["孩子","people",0,1,1],["。",null,0]],"她没有妹妹。":[["她","people",1],["没有","verb",0,0,1],["妹妹","people",0,1,1],["。",null,0]],"你有哥哥吗？":[["你","people",1],["有","verb",0,0,1],["哥哥","people",0,1,1],["吗","grammar",0],["？",null,0]]},
+ "4/grammar-2-1":{"二十个学生":[["二十","number",0,0,0,0,1],["个","measure",0,0,0,0,1],["学生","people",0]],"两个哥哥":[["两","number",0,0,0,0,1],["个","measure",0,0,0,0,1],["哥哥","people",0]]},
  "4/grammar-2-2":{"一百零五":[["一百零五","number",0]],"两千三百":[["两千三百","number",0]]},
- "4/grammar-3-1":{"我有一个妹妹，你呢？":[["我","people",1],["有","verb",0],["一","number",0,1],["个","measure",0,1],["妹妹","people",0,1],["，",null,0],["你","people",2],["呢","grammar",0],["？",null,0]],"我是学生，她呢？":[["我","people",1],["是","verb",0],["学生","people",0,1],["，",null,0],["她","people",2],["呢","grammar",0],["？",null,0]]},
- "4/grammar-4-1":{"三个哥哥":[["三","number",0],["个","measure",0],["哥哥","people",0]],"五口人":[["五","number",0],["口","measure",0],["人","people",0]],"几个学生":[["几","people",0],["个","measure",0],["学生","people",0]],"十个":[["十","number",0],["个","measure",0]]},
- "5/text-1-1":{"今天几号？":[["今天","time",1],["几","people",0],["号","measure",0],["？",null,0]],"今天五月三号。":[["今天","time",1],["五","number",0],["月","time",0],["三","number",0],["号","time",0],["。",null,0]],"今天星期几？":[["今天","time",1],["星期","time",0],["几","people",0],["？",null,0]]},
- "5/text-2-1":{"你会做什么菜？":[["你","people",1],["会","verb",0],["做","verb",0],["什么","people",0,1],["菜","noun",0,1],["？",null,0]],"我会做面条儿。":[["我","people",1],["会","verb",0],["做","verb",0],["面条儿","noun",0,1],["。",null,0]]},
- "5/text-3-1":{"你的新电脑真好看！":[["你","people",1],["的","grammar",1],["新","adjective",1],["电脑","noun",1],["真","grammar",0],["好看","adjective",0],["！",null,0]],"你的电脑真新！":[["你","people",1],["的","grammar",1],["电脑","noun",1],["真","grammar",0],["新","adjective",0],["！",null,0]]},
- "5/text-3-2":{"我也喜欢它。":[["我","people",1],["也","grammar",0],["喜欢","verb",0],["它","people",0,1],["。",null,0]],"我也喜欢做饭。":[["我","people",1],["也","grammar",0],["喜欢","verb",0],["做饭","verb",0,1],["。",null,0]]},
+ "4/grammar-3-1":{"我有一个妹妹，你呢？":[["我","people",1],["有","verb",0,0,1],["一","number",0,1,1,0,1],["个","measure",0,1,1,0,1],["妹妹","people",0,1,1],["，",null,0],["你","people",2],["呢","grammar",0],["？",null,0]],"我是学生，她呢？":[["我","people",1],["是","verb",0,0,1],["学生","people",0,1,1],["，",null,0],["她","people",2],["呢","grammar",0],["？",null,0]]},
+ "4/grammar-4-1":{"三个哥哥":[["三","number",0,0,0,0,1],["个","measure",0,0,0,0,1],["哥哥","people",0]],"五口人":[["五","number",0,0,0,0,1],["口","measure",0,0,0,0,1],["人","people",0]],"几个学生":[["几","people",0,0,0,0,1],["个","measure",0,0,0,0,1],["学生","people",0]],"十个":[["十","number",0],["个","measure",0]]},
+ "5/text-1-1":{"今天几号？":[["今天","time",1],["几","people",0,0,1],["号","measure",0,0,1],["？",null,0]],"今天五月三号。":[["今天","time",1],["五","number",0,0,1],["月","time",0,0,1],["三","number",0,0,1],["号","time",0,0,1],["。",null,0]],"今天星期几？":[["今天","time",1],["星期","time",0,0,1],["几","people",0,0,1],["？",null,0]]},
+ "5/text-2-1":{"你会做什么菜？":[["你","people",1],["会","verb",0,0,1],["做","verb",0,0,1],["什么","people",0,1,1,0,1],["菜","noun",0,1,1],["？",null,0]],"我会做面条儿。":[["我","people",1],["会","verb",0,0,1],["做","verb",0,0,1],["面条儿","noun",0,1,1],["。",null,0]]},
+ "5/text-3-1":{"你的新电脑真好看！":[["你","people",1,0,0,0,1],["的","grammar",1,0,0,0,1],["新","adjective",1,0,0,0,2],["电脑","noun",1],["真","grammar",0,0,1,1],["好看","adjective",0,0,1],["！",null,0]],"你的电脑真新！":[["你","people",1,0,0,0,1],["的","grammar",1,0,0,0,1],["电脑","noun",1],["真","grammar",0,0,1,1],["新","adjective",0,0,1],["！",null,0]]},
+ "5/text-3-2":{"我也喜欢它。":[["我","people",1],["也","grammar",0,0,1,1],["喜欢","verb",0,0,1],["它","people",0,1,1],["。",null,0]],"我也喜欢做饭。":[["我","people",1],["也","grammar",0,0,1,1],["喜欢","verb",0,0,1],["做饭","verb",0,1,1],["。",null,0]]},
  "5/grammar-1-1":{"二零二六年十二月六号":[["二零二六","number",0],["年","time",0],["十二","number",0],["月","time",0],["六","number",0],["号","time",0]],"星期日":[["星期","time",0],["日","time",0]],"六月二号":[["六","number",0],["月","time",0],["二","number",0],["号","time",0]]},
- "5/grammar-2-1":{"今天星期一。":[["今天","time",1],["星期","time",0],["一","number",0],["。",null,0]],"我妹妹十二岁。":[["我","people",1],["妹妹","people",1],["十二","number",0],["岁","measure",0],["。",null,0]],"今天几月几号？":[["今天","time",1],["几","people",0],["月","time",0],["几","people",0],["号","time",0],["？",null,0]]},
- "5/grammar-3-1":{"我会做饭。":[["我","people",1],["会","verb",0],["做饭","verb",0],["。",null,0]],"我不会做饺子。":[["我","people",1],["不","grammar",0],["会","verb",0],["做","verb",0],["饺子","noun",0,1],["。",null,0]],"你会做面条儿吗？":[["你","people",1],["会","verb",0],["做","verb",0],["面条儿","noun",0,1],["吗","grammar",0],["？",null,0]]},
- "6/text-1-1":{"你的手机号是多少？":[["你","people",1],["的","grammar",1],["手机号","noun",1],["是","verb",0],["多少","people",0,1],["？",null,0]],"我的手机号是一三八……。":[["我","people",1],["的","grammar",1],["手机号","noun",1],["是","verb",0],["一三八","number",0,1],["…",null,0],["…",null,0],["。",null,0]]},
- "6/text-2-1":{"明天你去哪儿？":[["明天","time",0],["你","people",1],["去","verb",0],["哪儿","people",0,1],["？",null,0]],"今天你去哪儿？":[["今天","time",0],["你","people",1],["去","verb",0],["哪儿","people",0,1],["？",null,0]]},
- "6/text-2-2":{"我想去超市买牛奶。":[["我","people",1],["想","verb",0],["去","verb",0],["超市","noun",0,1],["买","verb",0],["牛奶","noun",0,2],["。",null,0]],"我想去饭店吃包子。":[["我","people",1],["想","verb",0],["去","verb",0],["饭店","noun",0,1],["吃","verb",0],["包子","noun",0,2],["。",null,0]]},
- "6/text-3-1":{"我们去哪儿吃晚饭？":[["我们","people",1],["去","verb",0],["哪儿","people",0,1],["吃","verb",0],["晚饭","noun",0,2],["？",null,0]],"你们去哪儿买东西？":[["你们","people",1],["去","verb",0],["哪儿","people",0,1],["买","verb",0],["东西","noun",0,2],["？",null,0]]},
- "6/text-3-2":{"那边的包子非常好吃。":[["那边","people",1],["的","grammar",1],["包子","noun",1],["非常","grammar",0],["好吃","adjective",0],["。",null,0]],"米饭非常好吃。":[["米饭","noun",1],["非常","grammar",0],["好吃","adjective",0],["。",null,0]]},
- "6/text-3-3":{"我们坐出租车去。":[["我们","people",1],["坐","verb",0],["出租车","noun",0,1],["去","verb",0],["。",null,0]],"姐姐坐出租车去。":[["姐姐","people",1],["坐","verb",0],["出租车","noun",0,1],["去","verb",0],["。",null,0]]},
- "6/grammar-1-1":{"我想买牛奶。":[["我","people",1],["想","verb",0],["买","verb",0],["牛奶","noun",0,1],["。",null,0]],"我不想吃米饭。":[["我","people",1],["不","grammar",0],["想","verb",0],["吃","verb",0],["米饭","noun",0,1],["。",null,0]],"你想去哪儿？":[["你","people",1],["想","verb",0],["去","verb",0],["哪儿","people",0,1],["？",null,0]]},
- "6/grammar-2-1":{"我去超市买东西。":[["我","people",1],["去","verb",0],["超市","noun",0,1],["买","verb",0],["东西","noun",0,2],["。",null,0]],"我们去那边吃包子。":[["我们","people",1],["去","verb",0],["那边","people",0,1],["吃","verb",0],["包子","noun",0,2],["。",null,0]]},
- "6/grammar-2-2":{"他坐出租车去超市。":[["他","people",1],["坐","verb",0],["出租车","noun",0,1],["去","verb",0],["超市","noun",0,2],["。",null,0]],"我坐出租车去饭店。":[["我","people",1],["坐","verb",0],["出租车","noun",0,1],["去","verb",0],["饭店","noun",0,2],["。",null,0]]},
- "6/grammar-3-1":{"我们怎么去？":[["我们","people",1],["怎么","people",0],["去","verb",0],["？",null,0]],"这个菜怎么做？":[["这","people",1],["个","measure",1],["菜","noun",1],["怎么","people",0],["做","verb",0],["？",null,0]]},
- "7/text-1-1":{"现在几点？":[["现在","time",1],["几","people",0],["点","measure",0],["？",null,0]],"现在几点了？":[["现在","time",1],["几","people",0],["点","measure",0],["了","grammar",0],["？",null,0]]},
- "7/text-1-2":{"我们下午三点见吧！":[["我们","people",1],["下午","time",0],["三","number",0],["点","measure",0],["见","verb",0],["吧","grammar",0],["！",null,0]],"我们上午九点见吧！":[["我们","people",1],["上午","time",0],["九","number",0],["点","measure",0],["见","verb",0],["吧","grammar",0],["！",null,0]]},
- "7/text-2-1":{"你下午有事吗？":[["你","people",1],["下午","time",0],["有","verb",0],["事","noun",0,1],["吗","grammar",0],["？",null,0]],"你晚上有事吗？":[["你","people",1],["晚上","time",0],["有","verb",0],["事","noun",0,1],["吗","grammar",0],["？",null,0]]},
- "7/text-2-2":{"我下午两点上课。":[["我","people",1],["下午","time",0],["两","number",0],["点","measure",0],["上课","verb",0],["。",null,0]],"我上午八点上课。":[["我","people",1],["上午","time",0],["八","number",0],["点","measure",0],["上课","verb",0],["。",null,0]]},
- "7/text-2-3":{"明天去看电影吧！":[["明天","time",0],["去","verb",0],["看","verb",0],["电影","noun",0,1],["吧","grammar",0],["！",null,0]],"晚上去吃晚饭吧！":[["晚上","time",0],["去","verb",0],["吃","verb",0],["晚饭","noun",0,1],["吧","grammar",0],["！",null,0]]},
- "7/text-3-1":{"我晚上七点下班。":[["我","people",1],["晚上","time",0],["七","number",0],["点","measure",0],["下班","verb",0],["。",null,0]],"我下午五点下班。":[["我","people",1],["下午","time",0],["五","number",0],["点","measure",0],["下班","verb",0],["。",null,0]]},
+ "5/grammar-2-1":{"今天星期一。":[["今天","time",1],["星期","time",0,0,1],["一","number",0,0,1],["。",null,0]],"我妹妹十二岁。":[["我","people",1,0,0,0,1],["妹妹","people",1],["十二","number",0,0,1],["岁","measure",0,0,1],["。",null,0]],"今天几月几号？":[["今天","time",1],["几","people",0,0,1],["月","time",0,0,1],["几","people",0,0,1],["号","time",0,0,1],["？",null,0]]},
+ "5/grammar-3-1":{"我会做饭。":[["我","people",1],["会","verb",0,0,1],["做饭","verb",0,0,1],["。",null,0]],"我不会做饺子。":[["我","people",1],["不","grammar",0,0,1,1],["会","verb",0,0,1],["做","verb",0,0,1],["饺子","noun",0,1,1],["。",null,0]],"你会做面条儿吗？":[["你","people",1],["会","verb",0,0,1],["做","verb",0,0,1],["面条儿","noun",0,1,1],["吗","grammar",0],["？",null,0]]},
+ "6/text-1-1":{"你的手机号是多少？":[["你","people",1,0,0,0,1],["的","grammar",1,0,0,0,1],["手机号","noun",1],["是","verb",0,0,1],["多少","people",0,1,1],["？",null,0]],"我的手机号是一三八……。":[["我","people",1,0,0,0,1],["的","grammar",1,0,0,0,1],["手机号","noun",1],["是","verb",0,0,1],["一三八","number",0,1,1],["…",null,0],["…",null,0],["。",null,0]]},
+ "6/text-2-1":{"明天你去哪儿？":[["明天","time",0,0,0,1],["你","people",1],["去","verb",0,0,1],["哪儿","people",0,1,1],["？",null,0]],"今天你去哪儿？":[["今天","time",0,0,0,1],["你","people",1],["去","verb",0,0,1],["哪儿","people",0,1,1],["？",null,0]]},
+ "6/text-2-2":{"我想去超市买牛奶。":[["我","people",1],["想","verb",0,0,1],["去","verb",0,0,1],["超市","noun",0,1,1],["买","verb",0,0,1],["牛奶","noun",0,2,1],["。",null,0]],"我想去饭店吃包子。":[["我","people",1],["想","verb",0,0,1],["去","verb",0,0,1],["饭店","noun",0,1,1],["吃","verb",0,0,1],["包子","noun",0,2,1],["。",null,0]]},
+ "6/text-3-1":{"我们去哪儿吃晚饭？":[["我们","people",1],["去","verb",0,0,1],["哪儿","people",0,1,1],["吃","verb",0,0,1],["晚饭","noun",0,2,1],["？",null,0]],"你们去哪儿买东西？":[["你们","people",1],["去","verb",0,0,1],["哪儿","people",0,1,1],["买","verb",0,0,1],["东西","noun",0,2,1],["？",null,0]]},
+ "6/text-3-2":{"那边的包子非常好吃。":[["那边","people",1,0,0,0,1],["的","grammar",1,0,0,0,1],["包子","noun",1],["非常","grammar",0,0,1,1],["好吃","adjective",0,0,1],["。",null,0]],"米饭非常好吃。":[["米饭","noun",1],["非常","grammar",0,0,1,1],["好吃","adjective",0,0,1],["。",null,0]]},
+ "6/text-3-3":{"我们坐出租车去。":[["我们","people",1],["坐","verb",0,0,1],["出租车","noun",0,1,1],["去","verb",0,0,1],["。",null,0]],"姐姐坐出租车去。":[["姐姐","people",1],["坐","verb",0,0,1],["出租车","noun",0,1,1],["去","verb",0,0,1],["。",null,0]]},
+ "6/grammar-1-1":{"我想买牛奶。":[["我","people",1],["想","verb",0,0,1],["买","verb",0,0,1],["牛奶","noun",0,1,1],["。",null,0]],"我不想吃米饭。":[["我","people",1],["不","grammar",0,0,1,1],["想","verb",0,0,1],["吃","verb",0,0,1],["米饭","noun",0,1,1],["。",null,0]],"你想去哪儿？":[["你","people",1],["想","verb",0,0,1],["去","verb",0,0,1],["哪儿","people",0,1,1],["？",null,0]]},
+ "6/grammar-2-1":{"我去超市买东西。":[["我","people",1],["去","verb",0,0,1],["超市","noun",0,1,1],["买","verb",0,0,1],["东西","noun",0,2,1],["。",null,0]],"我们去那边吃包子。":[["我们","people",1],["去","verb",0,0,1],["那边","people",0,1,1],["吃","verb",0,0,1],["包子","noun",0,2,1],["。",null,0]]},
+ "6/grammar-2-2":{"他坐出租车去超市。":[["他","people",1],["坐","verb",0,0,1],["出租车","noun",0,1,1],["去","verb",0,0,1],["超市","noun",0,2,1],["。",null,0]],"我坐出租车去饭店。":[["我","people",1],["坐","verb",0,0,1],["出租车","noun",0,1,1],["去","verb",0,0,1],["饭店","noun",0,2,1],["。",null,0]]},
+ "6/grammar-3-1":{"我们怎么去？":[["我们","people",1],["怎么","people",0,0,1,1],["去","verb",0,0,1],["？",null,0]],"这个菜怎么做？":[["这","people",1,0,0,0,1],["个","measure",1,0,0,0,1],["菜","noun",1],["怎么","people",0,0,1,1],["做","verb",0,0,1],["？",null,0]]},
+ "7/text-1-1":{"现在几点？":[["现在","time",1],["几","people",0,0,1],["点","measure",0,0,1],["？",null,0]],"现在几点了？":[["现在","time",1],["几","people",0,0,1],["点","measure",0,0,1],["了","grammar",0],["？",null,0]]},
+ "7/text-1-2":{"我们下午三点见吧！":[["我们","people",1],["下午","time",0,0,1,1],["三","number",0,0,1,1],["点","measure",0,0,1,1],["见","verb",0,0,1],["吧","grammar",0],["！",null,0]],"我们上午九点见吧！":[["我们","people",1],["上午","time",0,0,1,1],["九","number",0,0,1,1],["点","measure",0,0,1,1],["见","verb",0,0,1],["吧","grammar",0],["！",null,0]]},
+ "7/text-2-1":{"你下午有事吗？":[["你","people",1],["下午","time",0,0,1,1],["有","verb",0,0,1],["事","noun",0,1,1],["吗","grammar",0],["？",null,0]],"你晚上有事吗？":[["你","people",1],["晚上","time",0,0,1,1],["有","verb",0,0,1],["事","noun",0,1,1],["吗","grammar",0],["？",null,0]]},
+ "7/text-2-2":{"我下午两点上课。":[["我","people",1],["下午","time",0,0,1,1],["两","number",0,0,1,1],["点","measure",0,0,1,1],["上课","verb",0,0,1],["。",null,0]],"我上午八点上课。":[["我","people",1],["上午","time",0,0,1,1],["八","number",0,0,1,1],["点","measure",0,0,1,1],["上课","verb",0,0,1],["。",null,0]]},
+ "7/text-2-3":{"明天去看电影吧！":[["明天","time",0,0,1,1],["去","verb",0,0,1],["看","verb",0,0,1],["电影","noun",0,1,1],["吧","grammar",0],["！",null,0]],"晚上去吃晚饭吧！":[["晚上","time",0,0,1,1],["去","verb",0,0,1],["吃","verb",0,0,1],["晚饭","noun",0,1,1],["吧","grammar",0],["！",null,0]]},
+ "7/text-3-1":{"我晚上七点下班。":[["我","people",1],["晚上","time",0,0,1,1],["七","number",0,0,1,1],["点","measure",0,0,1,1],["下班","verb",0,0,1],["。",null,0]],"我下午五点下班。":[["我","people",1],["下午","time",0,0,1,1],["五","number",0,0,1,1],["点","measure",0,0,1,1],["下班","verb",0,0,1],["。",null,0]]},
  "7/text-3-2":{"十分钟后":[["十","number",0],["分钟","time",0],["后","time",0]],"五分钟后":[["五","number",0],["分钟","time",0],["后","time",0]]},
  "7/grammar-1-1":{"上午八点四十分":[["上午","time",0],["八","number",0],["点","measure",0],["四十","number",0],["分","measure",0]],"十点半":[["十","number",0],["点","measure",0],["半","number",0]],"晚上九点零五分":[["晚上","time",0],["九","number",0],["点","measure",0],["零五","number",0],["分","measure",0]]},
- "7/grammar-2-1":{"我们去电影院吧！":[["我们","people",1],["去","verb",0],["电影院","noun",0,1],["吧","grammar",0],["！",null,0]],"下午两点见吧。":[["下午","time",0],["两","number",0],["点","measure",0],["见","verb",0],["吧","grammar",0],["。",null,0]]},
- "7/grammar-3-1":{"明天我不上班。":[["明天","time",0],["我","people",1],["不","grammar",0],["上班","verb",0],["。",null,0]],"我上午也有课。":[["我","people",1],["上午","time",0],["也","grammar",0],["有","verb",0],["课","noun",0,1],["。",null,0]],"她下午四点下课。":[["她","people",1],["下午","time",0],["四","number",0],["点","measure",0],["下课","verb",0],["。",null,0]]},
- "7/grammar-4-1":{"我下午还有课呢。":[["我","people",1],["下午","time",0],["还","grammar",0],["有","verb",0],["课","noun",0,1],["呢","grammar",0],["。",null,0]],"他晚上有事呢。":[["他","people",1],["晚上","time",0],["有","verb",0],["事","noun",0,1],["呢","grammar",0],["。",null,0]]},
- "8/text-1-1":{"小猫在哪儿？":[["小猫","noun",1],["在","verb",0],["哪儿","people",0,1],["？",null,0]],"它在桌子下。":[["它","people",1],["在","verb",0],["桌子","noun",0,1],["下","noun",0,1],["。",null,0]]},
- "8/text-1-2":{"我没看见它。":[["我","people",1],["没","grammar",0],["看见","verb",0],["它","people",0,1],["。",null,0]],"我没看见小猫。":[["我","people",1],["没","grammar",0],["看见","verb",0],["小猫","noun",0,1],["。",null,0]]},
- "8/text-2-1":{"我们在学校书店前见吧。":[["我们","people",1],["在","grammar",0],["学校","noun",0],["书店","noun",0],["前","noun",0],["见","verb",0],["吧","grammar",0],["。",null,0]],"我们在医院前见吧。":[["我们","people",1],["在","grammar",0],["医院","noun",0],["前","noun",0],["见","verb",0],["吧","grammar",0],["。",null,0]]},
- "8/text-2-2":{"你下午两点能到吗？":[["你","people",1],["下午","time",0],["两","number",0],["点","measure",0],["能","verb",0],["到","verb",0],["吗","grammar",0],["？",null,0]],"你上午十点能到吗？":[["你","people",1],["上午","time",0],["十","number",0],["点","measure",0],["能","verb",0],["到","verb",0],["吗","grammar",0],["？",null,0]]},
- "8/text-3-1":{"你吃午饭了吗？":[["你","people",1],["吃","verb",0],["午饭","noun",0,1],["了","grammar",0],["吗","grammar",0],["？",null,0]],"还没吃呢。":[["还","grammar",0],["没","grammar",0],["吃","verb",0],["呢","grammar",0],["。",null,0]]},
- "8/text-3-2":{"我妈妈也在医院工作。":[["我","people",1],["妈妈","people",1],["也","grammar",0],["在","grammar",0],["医院","noun",0],["工作","verb",0],["。",null,0]],"我哥哥也在学校工作。":[["我","people",1],["哥哥","people",1],["也","grammar",0],["在","grammar",0],["学校","noun",0],["工作","verb",0],["。",null,0]]},
- "8/grammar-1-1":{"房间外":[["房间","noun",0],["外","noun",0]],"桌子下的小猫":[["桌子","noun",0],["下","noun",0],["的","grammar",0],["小猫","noun",0]],"书店前":[["书店","noun",0],["前","noun",0]]},
- "8/grammar-2-1":{"我在学校吃午饭。":[["我","people",1],["在","grammar",0],["学校","noun",0],["吃","verb",0],["午饭","noun",0,1],["。",null,0]],"爸爸不在医院工作。":[["爸爸","people",1],["不","grammar",0],["在","grammar",0],["医院","noun",0],["工作","verb",0],["。",null,0]],"你在哪儿工作？":[["你","people",1],["在","grammar",0],["哪儿","people",0],["工作","verb",0],["？",null,0]]},
- "8/grammar-3-1":{"我今天能去学校。":[["我","people",1],["今天","time",0],["能","verb",0],["去","verb",0],["学校","noun",0,1],["。",null,0]],"我下午不能到。":[["我","people",1],["下午","time",0],["不","grammar",0],["能","verb",0],["到","verb",0],["。",null,0]],"你能去书店吗？":[["你","people",1],["能","verb",0],["去","verb",0],["书店","noun",0,1],["吗","grammar",0],["？",null,0]]},
- "9/text-1-1":{"学校前边有一家电影院。":[["学校","noun",1],["前边","noun",1],["有","verb",0],["一","number",0,1],["家","measure",0,1],["电影院","noun",0,1],["。",null,0]],"书店前边有一只小狗。":[["书店","noun",1],["前边","noun",1],["有","verb",0],["一","number",0,1],["只","measure",0,1],["小狗","noun",0,1],["。",null,0]]},
- "9/text-1-2":{"我们晚上在电影院外边见吧。":[["我们","people",1],["晚上","time",0],["在","grammar",0],["电影院","noun",0],["外边","noun",0],["见","verb",0],["吧","grammar",0],["。",null,0]],"我们下午在学校外边见吧。":[["我们","people",1],["下午","time",0],["在","grammar",0],["学校","noun",0],["外边","noun",0],["见","verb",0],["吧","grammar",0],["。",null,0]]},
- "9/text-2-1":{"这本书是谁的？":[["这","people",1],["本","measure",1],["书","noun",1],["是","verb",0],["谁","people",0,1],["的","grammar",0,1],["？",null,0]],"这个电脑是谁的？":[["这","people",1],["个","measure",1],["电脑","noun",1],["是","verb",0],["谁","people",0,1],["的","grammar",0,1],["？",null,0]]},
- "9/text-2-2":{"我的第三本书":[["我","people",0],["的","grammar",0],["第","grammar",0],["三","number",0],["本","measure",0],["书","noun",0]],"我的第二本书":[["我","people",0],["的","grammar",0],["第","grammar",0],["二","number",0],["本","measure",0],["书","noun",0]]},
- "9/text-2-3":{"明天上午你在哪儿学习？":[["明天","time",0],["上午","time",0],["你","people",1],["在","grammar",0],["哪儿","people",0],["学习","verb",0],["？",null,0]],"今天下午你在哪儿看书？":[["今天","time",0],["下午","time",0],["你","people",1],["在","grammar",0],["哪儿","people",0],["看书","verb",0],["？",null,0]]},
- "9/text-3-1":{"我白天在家读书。":[["我","people",1],["白天","time",0],["在","grammar",0],["家","noun",0],["读书","verb",0],["。",null,0]],"我晚上在家唱歌。":[["我","people",1],["晚上","time",0],["在","grammar",0],["家","noun",0],["唱歌","verb",0],["。",null,0]]},
- "9/text-3-2":{"晚上我和朋友唱歌。":[["晚上","time",0],["我","people",1],["和","grammar",0],["朋友","people",0],["唱歌","verb",0],["。",null,0]],"我和朋友读书。":[["我","people",1],["和","grammar",0],["朋友","people",0],["读书","verb",0],["。",null,0]]},
- "9/text-3-3":{"你唱的歌":[["你","people",1],["唱","verb",0],["的","grammar",0],["歌","noun",0]],"你买的书":[["你","people",1],["买","verb",0],["的","grammar",0],["书","noun",0]]},
- "9/grammar-1-1":{"椅子上有两本书。":[["椅子","noun",1],["上","noun",1],["有","verb",0],["两","number",0,1],["本","measure",0,1],["书","noun",0,1],["。",null,0]],"学校前边是一家书店。":[["学校","noun",1],["前边","noun",1],["是","verb",0],["一","number",0,1],["家","measure",0,1],["书店","noun",0,1],["。",null,0]],"桌子上没有书。":[["桌子","noun",1],["上","noun",1],["没有","verb",0],["书","noun",0,1],["。",null,0]]},
- "9/grammar-2-1":{"明天我和朋友在学校学习。":[["明天","time",0],["我","people",1],["和","grammar",0],["朋友","people",0],["在","grammar",0],["学校","noun",0],["学习","verb",0],["。",null,0]],"我下午在家看电视。":[["我","people",1],["下午","time",0],["在","grammar",0],["家","noun",0],["看","verb",0],["电视","noun",0,1],["。",null,0]],"你今天在哪儿读书？":[["你","people",1],["今天","time",0],["在","grammar",0],["哪儿","people",0],["读书","verb",0],["？",null,0]]},
- "9/grammar-3-1":{"第一本书":[["第","grammar",0],["一","number",0],["本","measure",0],["书","noun",0]],"第二个学生":[["第","grammar",0],["二","number",0],["个","measure",0],["学生","people",0]],"第几个":[["第","grammar",0],["几","people",0],["个","measure",0]],"第三":[["第","grammar",0],["三","number",0]],"第三本":[["第","grammar",0],["三","number",0],["本","measure",0]]},
- "10/text-1-1":{"这个杯子多少钱？":[["这","people",1],["个","measure",1],["杯子","noun",1],["多少","people",0],["钱","noun",0],["？",null,0]],"这些五块一个。":[["这些","people",1],["五","number",0],["块","measure",0],["一","number",0],["个","measure",0],["。",null,0]]},
- "10/text-1-2":{"我要这个。":[["我","people",1],["要","verb",0],["这个","people",0,1],["。",null,0]],"我要那个。":[["我","people",1],["要","verb",0],["那个","people",0,1],["。",null,0]]},
- "10/text-2-1":{"我要两斤苹果。":[["我","people",1],["要","verb",0],["两","number",0,1],["斤","measure",0,1],["苹果","noun",0,1],["。",null,0]],"苹果多少钱一斤？":[["苹果","noun",1],["多少","people",0],["钱","noun",0],["一","number",0],["斤","measure",0],["？",null,0]]},
- "10/text-2-2":{"水果很便宜。":[["水果","noun",1],["很","grammar",0],["便宜","adjective",0],["。",null,0]],"这个苹果很便宜。":[["这","people",1],["个","measure",1],["苹果","noun",1],["很","grammar",0],["便宜","adjective",0],["。",null,0]]},
- "10/text-3-1":{"这件衣服怎么样？":[["这","people",1],["件","measure",1],["衣服","noun",1],["怎么样","people",0],["？",null,0]],"那些衣服很贵。":[["那些","people",1],["衣服","noun",1],["很","grammar",0],["贵","adjective",0],["。",null,0]]},
- "10/text-3-2":{"你能穿这件吗？":[["你","people",1],["能","verb",0],["穿","verb",0],["这","people",0,1],["件","measure",0,1],["吗","grammar",0],["？",null,0]],"你能穿那件衣服吗？":[["你","people",1],["能","verb",0],["穿","verb",0],["那","people",0,1],["件","measure",0,1],["衣服","noun",0,1],["吗","grammar",0],["？",null,0]]},
+ "7/grammar-2-1":{"我们去电影院吧！":[["我们","people",1],["去","verb",0,0,1],["电影院","noun",0,1,1],["吧","grammar",0],["！",null,0]],"下午两点见吧。":[["下午","time",0,0,1,1],["两","number",0,0,1,1],["点","measure",0,0,1,1],["见","verb",0,0,1],["吧","grammar",0],["。",null,0]]},
+ "7/grammar-3-1":{"明天我不上班。":[["明天","time",0,0,0,1],["我","people",1],["不","grammar",0,0,1,2],["上班","verb",0,0,1],["。",null,0]],"我上午也有课。":[["我","people",1],["上午","time",0,0,1,1],["也","grammar",0,0,1,2],["有","verb",0,0,1],["课","noun",0,1,1],["。",null,0]],"她下午四点下课。":[["她","people",1],["下午","time",0,0,1,1],["四","number",0,0,1,1],["点","measure",0,0,1,1],["下课","verb",0,0,1],["。",null,0]]},
+ "7/grammar-4-1":{"我下午还有课呢。":[["我","people",1],["下午","time",0,0,1,1],["还","grammar",0,0,1,2],["有","verb",0,0,1],["课","noun",0,1,1],["呢","grammar",0],["。",null,0]],"他晚上有事呢。":[["他","people",1],["晚上","time",0,0,1,1],["有","verb",0,0,1],["事","noun",0,1,1],["呢","grammar",0],["。",null,0]]},
+ "8/text-1-1":{"小猫在哪儿？":[["小猫","noun",1],["在","verb",0,0,1],["哪儿","people",0,1,1],["？",null,0]],"它在桌子下。":[["它","people",1],["在","verb",0,0,1],["桌子","noun",0,1,1],["下","noun",0,1,1],["。",null,0]]},
+ "8/text-1-2":{"我没看见它。":[["我","people",1],["没","grammar",0,0,1,1],["看见","verb",0,0,1],["它","people",0,1,1],["。",null,0]],"我没看见小猫。":[["我","people",1],["没","grammar",0,0,1,1],["看见","verb",0,0,1],["小猫","noun",0,1,1],["。",null,0]]},
+ "8/text-2-1":{"我们在学校书店前见吧。":[["我们","people",1],["在","grammar",0,0,1,1],["学校","noun",0,0,1,1],["书店","noun",0,0,1,1],["前","noun",0,0,1,1],["见","verb",0,0,1],["吧","grammar",0],["。",null,0]],"我们在医院前见吧。":[["我们","people",1],["在","grammar",0,0,1,1],["医院","noun",0,0,1,1],["前","noun",0,0,1,1],["见","verb",0,0,1],["吧","grammar",0],["。",null,0]]},
+ "8/text-2-2":{"你下午两点能到吗？":[["你","people",1],["下午","time",0,0,1,1],["两","number",0,0,1,1],["点","measure",0,0,1,1],["能","verb",0,0,1],["到","verb",0,0,1],["吗","grammar",0],["？",null,0]],"你上午十点能到吗？":[["你","people",1],["上午","time",0,0,1,1],["十","number",0,0,1,1],["点","measure",0,0,1,1],["能","verb",0,0,1],["到","verb",0,0,1],["吗","grammar",0],["？",null,0]]},
+ "8/text-3-1":{"你吃午饭了吗？":[["你","people",1],["吃","verb",0,0,1],["午饭","noun",0,1,1],["了","grammar",0],["吗","grammar",0],["？",null,0]],"还没吃呢。":[["还","grammar",0,0,1,1],["没","grammar",0,0,1,2],["吃","verb",0,0,1],["呢","grammar",0],["。",null,0]]},
+ "8/text-3-2":{"我妈妈也在医院工作。":[["我","people",1,0,0,0,1],["妈妈","people",1],["也","grammar",0,0,1,1],["在","grammar",0,0,1,2],["医院","noun",0,0,1,2],["工作","verb",0,0,1],["。",null,0]],"我哥哥也在学校工作。":[["我","people",1,0,0,0,1],["哥哥","people",1],["也","grammar",0,0,1,1],["在","grammar",0,0,1,2],["学校","noun",0,0,1,2],["工作","verb",0,0,1],["。",null,0]]},
+ "8/grammar-1-1":{"房间外":[["房间","noun",0],["外","noun",0]],"桌子下的小猫":[["桌子","noun",0,0,0,0,1],["下","noun",0,0,0,0,1],["的","grammar",0,0,0,0,1],["小猫","noun",0]],"书店前":[["书店","noun",0],["前","noun",0]]},
+ "8/grammar-2-1":{"我在学校吃午饭。":[["我","people",1],["在","grammar",0,0,1,1],["学校","noun",0,0,1,1],["吃","verb",0,0,1],["午饭","noun",0,1,1],["。",null,0]],"爸爸不在医院工作。":[["爸爸","people",1],["不","grammar",0,0,1,1],["在","grammar",0,0,1,2],["医院","noun",0,0,1,2],["工作","verb",0,0,1],["。",null,0]],"你在哪儿工作？":[["你","people",1],["在","grammar",0,0,1,1],["哪儿","people",0,0,1,1],["工作","verb",0,0,1],["？",null,0]]},
+ "8/grammar-3-1":{"我今天能去学校。":[["我","people",1],["今天","time",0,0,1,1],["能","verb",0,0,1],["去","verb",0,0,1],["学校","noun",0,1,1],["。",null,0]],"我下午不能到。":[["我","people",1],["下午","time",0,0,1,1],["不","grammar",0,0,1,2],["能","verb",0,0,1],["到","verb",0,0,1],["。",null,0]],"你能去书店吗？":[["你","people",1],["能","verb",0,0,1],["去","verb",0,0,1],["书店","noun",0,1,1],["吗","grammar",0],["？",null,0]]},
+ "9/text-1-1":{"学校前边有一家电影院。":[["学校","noun",1],["前边","noun",1],["有","verb",0,0,1],["一","number",0,1,1,0,1],["家","measure",0,1,1,0,1],["电影院","noun",0,1,1],["。",null,0]],"书店前边有一只小狗。":[["书店","noun",1],["前边","noun",1],["有","verb",0,0,1],["一","number",0,1,1,0,1],["只","measure",0,1,1,0,1],["小狗","noun",0,1,1],["。",null,0]]},
+ "9/text-1-2":{"我们晚上在电影院外边见吧。":[["我们","people",1],["晚上","time",0,0,1,1],["在","grammar",0,0,1,2],["电影院","noun",0,0,1,2],["外边","noun",0,0,1,2],["见","verb",0,0,1],["吧","grammar",0],["。",null,0]],"我们下午在学校外边见吧。":[["我们","people",1],["下午","time",0,0,1,1],["在","grammar",0,0,1,2],["学校","noun",0,0,1,2],["外边","noun",0,0,1,2],["见","verb",0,0,1],["吧","grammar",0],["。",null,0]]},
+ "9/text-2-1":{"这本书是谁的？":[["这","people",1,0,0,0,1],["本","measure",1,0,0,0,1],["书","noun",1],["是","verb",0,0,1],["谁","people",0,1,1],["的","grammar",0,1,1],["？",null,0]],"这个电脑是谁的？":[["这","people",1,0,0,0,1],["个","measure",1,0,0,0,1],["电脑","noun",1],["是","verb",0,0,1],["谁","people",0,1,1],["的","grammar",0,1,1],["？",null,0]]},
+ "9/text-2-2":{"我的第三本书":[["我","people",0,0,0,0,1],["的","grammar",0,0,0,0,1],["第","grammar",0,0,0,0,2],["三","number",0,0,0,0,2],["本","measure",0,0,0,0,2],["书","noun",0]],"我的第二本书":[["我","people",0,0,0,0,1],["的","grammar",0,0,0,0,1],["第","grammar",0,0,0,0,2],["二","number",0,0,0,0,2],["本","measure",0,0,0,0,2],["书","noun",0]]},
+ "9/text-2-3":{"明天上午你在哪儿学习？":[["明天","time",0,0,0,1],["上午","time",0,0,0,1],["你","people",1],["在","grammar",0,0,1,2],["哪儿","people",0,0,1,2],["学习","verb",0,0,1],["？",null,0]],"今天下午你在哪儿看书？":[["今天","time",0,0,0,1],["下午","time",0,0,0,1],["你","people",1],["在","grammar",0,0,1,2],["哪儿","people",0,0,1,2],["看书","verb",0,0,1],["？",null,0]]},
+ "9/text-3-1":{"我白天在家读书。":[["我","people",1],["白天","time",0,0,1,1],["在","grammar",0,0,1,2],["家","noun",0,0,1,2],["读书","verb",0,0,1],["。",null,0]],"我晚上在家唱歌。":[["我","people",1],["晚上","time",0,0,1,1],["在","grammar",0,0,1,2],["家","noun",0,0,1,2],["唱歌","verb",0,0,1],["。",null,0]]},
+ "9/text-3-2":{"晚上我和朋友唱歌。":[["晚上","time",0,0,0,1],["我","people",1],["和","grammar",0,0,1,2],["朋友","people",0,0,1,2],["唱歌","verb",0,0,1],["。",null,0]],"我和朋友读书。":[["我","people",1],["和","grammar",0,0,1,1],["朋友","people",0,0,1,1],["读书","verb",0,0,1],["。",null,0]]},
+ "9/text-3-3":{"你唱的歌":[["你","people",1,0,0,0,1],["唱","verb",0,0,1,0,1],["的","grammar",0,0,0,0,1],["歌","noun",0]],"你买的书":[["你","people",1,0,0,0,1],["买","verb",0,0,1,0,1],["的","grammar",0,0,0,0,1],["书","noun",0]]},
+ "9/grammar-1-1":{"椅子上有两本书。":[["椅子","noun",1],["上","noun",1],["有","verb",0,0,1],["两","number",0,1,1,0,1],["本","measure",0,1,1,0,1],["书","noun",0,1,1],["。",null,0]],"学校前边是一家书店。":[["学校","noun",1],["前边","noun",1],["是","verb",0,0,1],["一","number",0,1,1,0,1],["家","measure",0,1,1,0,1],["书店","noun",0,1,1],["。",null,0]],"桌子上没有书。":[["桌子","noun",1],["上","noun",1],["没有","verb",0,0,1],["书","noun",0,1,1],["。",null,0]]},
+ "9/grammar-2-1":{"明天我和朋友在学校学习。":[["明天","time",0,0,0,1],["我","people",1],["和","grammar",0,0,1,2],["朋友","people",0,0,1,2],["在","grammar",0,0,1,3],["学校","noun",0,0,1,3],["学习","verb",0,0,1],["。",null,0]],"我下午在家看电视。":[["我","people",1],["下午","time",0,0,1,1],["在","grammar",0,0,1,2],["家","noun",0,0,1,2],["看","verb",0,0,1],["电视","noun",0,1,1],["。",null,0]],"你今天在哪儿读书？":[["你","people",1],["今天","time",0,0,1,1],["在","grammar",0,0,1,2],["哪儿","people",0,0,1,2],["读书","verb",0,0,1],["？",null,0]]},
+ "9/grammar-3-1":{"第一本书":[["第","grammar",0,0,0,0,1],["一","number",0,0,0,0,1],["本","measure",0,0,0,0,1],["书","noun",0]],"第二个学生":[["第","grammar",0,0,0,0,1],["二","number",0,0,0,0,1],["个","measure",0,0,0,0,1],["学生","people",0]],"第几个":[["第","grammar",0],["几","people",0],["个","measure",0]],"第三":[["第","grammar",0],["三","number",0]],"第三本":[["第","grammar",0],["三","number",0],["本","measure",0]]},
+ "10/text-1-1":{"这个杯子多少钱？":[["这","people",1,0,0,0,1],["个","measure",1,0,0,0,1],["杯子","noun",1],["多少","people",0,0,1],["钱","noun",0,0,1],["？",null,0]],"这些五块一个。":[["这些","people",1],["五","number",0,0,1],["块","measure",0,0,1],["一","number",0,0,1],["个","measure",0,0,1],["。",null,0]]},
+ "10/text-1-2":{"我要这个。":[["我","people",1],["要","verb",0,0,1],["这个","people",0,1,1],["。",null,0]],"我要那个。":[["我","people",1],["要","verb",0,0,1],["那个","people",0,1,1],["。",null,0]]},
+ "10/text-2-1":{"我要两斤苹果。":[["我","people",1],["要","verb",0,0,1],["两","number",0,1,1,0,1],["斤","measure",0,1,1,0,1],["苹果","noun",0,1,1],["。",null,0]],"苹果多少钱一斤？":[["苹果","noun",1],["多少","people",0,0,1],["钱","noun",0,0,1],["一","number",0,0,1],["斤","measure",0,0,1],["？",null,0]]},
+ "10/text-2-2":{"水果很便宜。":[["水果","noun",1],["很","grammar",0,0,1,1],["便宜","adjective",0,0,1],["。",null,0]],"这个苹果很便宜。":[["这","people",1,0,0,0,1],["个","measure",1,0,0,0,1],["苹果","noun",1],["很","grammar",0,0,1,1],["便宜","adjective",0,0,1],["。",null,0]]},
+ "10/text-3-1":{"这件衣服怎么样？":[["这","people",1,0,0,0,1],["件","measure",1,0,0,0,1],["衣服","noun",1],["怎么样","people",0,0,1],["？",null,0]],"那些衣服很贵。":[["那些","people",1,0,0,0,1],["衣服","noun",1],["很","grammar",0,0,1,1],["贵","adjective",0,0,1],["。",null,0]]},
+ "10/text-3-2":{"你能穿这件吗？":[["你","people",1],["能","verb",0,0,1],["穿","verb",0,0,1],["这","people",0,1,1],["件","measure",0,1,1],["吗","grammar",0],["？",null,0]],"你能穿那件衣服吗？":[["你","people",1],["能","verb",0,0,1],["穿","verb",0,0,1],["那","people",0,1,1,0,1],["件","measure",0,1,1,0,1],["衣服","noun",0,1,1],["吗","grammar",0],["？",null,0]]},
  "10/grammar-1-1":{"三块五毛":[["三","number",0],["块","measure",0],["五","number",0],["毛","measure",0]],"六块零两分":[["六","number",0],["块","measure",0],["零两","number",0],["分","measure",0]],"一百二十元":[["一百二十","number",0],["元","measure",0]]},
- "10/grammar-2-1":{"这个苹果很大。":[["这","people",1],["个","measure",1],["苹果","noun",1],["很","grammar",0],["大","adjective",0],["。",null,0]],"这件衣服不贵。":[["这","people",1],["件","measure",1],["衣服","noun",1],["不","grammar",0],["贵","adjective",0],["。",null,0]],"这儿的水果真便宜！":[["这儿","people",1],["的","grammar",1],["水果","noun",1],["真","grammar",0],["便宜","adjective",0],["！",null,0]]},
- "10/grammar-3-1":{"这个杯子怎么样？":[["这","people",1],["个","measure",1],["杯子","noun",1],["怎么样","people",0],["？",null,0]],"很好看，也不贵。":[["很","grammar",0],["好看","adjective",0],["，",null,0],["也","grammar",0],["不","grammar",0],["贵","adjective",0],["。",null,0]]},
- "11/text-1-1":{"你什么时候能到饭店？":[["你","people",1],["什么","people",0],["时候","time",0],["能","verb",0],["到","verb",0],["饭店","noun",0,1],["？",null,0]],"你什么时候能到学校？":[["你","people",1],["什么","people",0],["时候","time",0],["能","verb",0],["到","verb",0],["学校","noun",0,1],["？",null,0]]},
- "11/text-1-2":{"我正在找饭店呢。":[["我","people",1],["正在","grammar",0],["找","verb",0],["饭店","noun",0,1],["呢","grammar",0],["。",null,0]],"我正在找手机呢。":[["我","people",1],["正在","grammar",0],["找","verb",0],["手机","noun",0,1],["呢","grammar",0],["。",null,0]]},
- "11/text-1-3":{"你知不知道那家饭店在哪里？":[["你","people",1],["知","verb",0],["不","grammar",0],["知道","verb",0],["那","people",2,1],["家","noun",2,1],["饭店","noun",2,1],["在","verb",0,1],["哪里","people",0,1],["？",null,0]],"你知不知道书店在哪里？":[["你","people",1],["知","verb",0],["不","grammar",0],["知道","verb",0],["书店","noun",2,1],["在","verb",0,1],["哪里","people",0,1],["？",null,0]]},
- "11/text-2-1":{"你还在读大学吗？":[["你","people",1],["还","grammar",0],["在","grammar",0],["读","verb",0],["大学","noun",0,1],["吗","grammar",0],["？",null,0]],"你还在上课吗？":[["你","people",1],["还","grammar",0],["在","grammar",0],["上课","verb",0],["吗","grammar",0],["？",null,0]]},
- "11/text-2-2":{"我学医，课很多。":[["我","people",1],["学","verb",0],["医","noun",0,1],["，",null,0],["课","noun",2],["很","grammar",0],["多","adjective",0],["。",null,0]],"我在大学学中文。":[["我","people",1],["在","grammar",0],["大学","noun",0],["学","verb",0],["中文","noun",0,1],["。",null,0]]},
- "11/text-3-1":{"弟弟还在睡觉呢。":[["弟弟","people",1],["还","grammar",0],["在","grammar",0],["睡觉","verb",0],["呢","grammar",0],["。",null,0]],"姐姐还在看电视呢。":[["姐姐","people",1],["还","grammar",0],["在","grammar",0],["看","verb",0],["电视","noun",0,1],["呢","grammar",0],["。",null,0]]},
- "11/text-3-2":{"他今天要去哪儿？":[["他","people",1],["今天","time",0],["要","verb",0],["去","verb",0],["哪儿","people",0,1],["？",null,0]],"他要和小朋友玩。":[["他","people",1],["要","verb",0],["和","grammar",0],["小朋友","people",0],["玩","verb",0],["。",null,0]]},
- "11/grammar-1-1":{"你是不是学生？":[["你","people",1],["是","verb",0],["不","grammar",0],["是","verb",0],["学生","people",0,1],["？",null,0]],"你忙不忙？":[["你","people",1],["忙","adjective",0],["不","grammar",0],["忙","adjective",0],["？",null,0]],"你昨天去没去学校？":[["你","people",1],["昨天","time",0],["去","verb",0],["没","grammar",0],["去","verb",0],["学校","noun",0,1],["？",null,0]],"他知道不知道？":[["他","people",1],["知道","verb",0],["不","grammar",0],["知道","verb",0],["？",null,0]]},
- "11/grammar-2-1":{"我在开车呢。":[["我","people",1],["在","grammar",0],["开车","verb",0],["呢","grammar",0],["。",null,0]],"她正在读书。":[["她","people",1],["正在","grammar",0],["读书","verb",0],["。",null,0]],"我读大学呢。":[["我","people",1],["读","verb",0],["大学","noun",0,1],["呢","grammar",0],["。",null,0]],"他没在睡觉。":[["他","people",1],["没","grammar",0],["在","grammar",0],["睡觉","verb",0],["。",null,0]]},
- "11/grammar-3-1":{"我今天要去饭店。":[["我","people",1],["今天","time",0],["要","verb",0],["去","verb",0],["饭店","noun",0,1],["。",null,0]],"你明天要做什么？":[["你","people",1],["明天","time",0],["要","verb",0],["做","verb",0],["什么","people",0,1],["？",null,0]],"我今天不想开车。":[["我","people",1],["今天","time",0],["不","grammar",0],["想","verb",0],["开车","verb",0],["。",null,0]]},
- "12/text-1-1":{"今天天气怎么样？":[["今天","time",0],["天气","noun",1],["怎么样","people",0],["？",null,0]],"今天雨大吗？":[["今天","time",0],["雨","noun",1],["大","adjective",0],["吗","grammar",0],["？",null,0]]},
- "12/text-1-2":{"我觉得有点儿冷。":[["我","people",1],["觉得","verb",0],["有点儿","grammar",0,1],["冷","adjective",0,1],["。",null,0]],"我觉得有点儿热。":[["我","people",1],["觉得","verb",0],["有点儿","grammar",0,1],["热","adjective",0,1],["。",null,0]]},
- "12/text-2-1":{"你昨天怎么没来公司？":[["你","people",1],["昨天","time",0],["怎么","people",0],["没","grammar",0],["来","verb",0],["公司","noun",0,1],["？",null,0]],"你昨天怎么没去学校？":[["你","people",1],["昨天","time",0],["怎么","people",0],["没","grammar",0],["去","verb",0],["学校","noun",0,1],["？",null,0]]},
- "12/text-2-2":{"我生病了。":[["我","people",1],["生病","verb",0],["了","grammar",0],["。",null,0]],"妈妈生病了。":[["妈妈","people",1],["生病","verb",0],["了","grammar",0],["。",null,0]]},
- "12/text-2-3":{"我去医院看病。":[["我","people",1],["去","verb",0],["医院","noun",0,1],["看病","verb",0],["。",null,0]],"我去超市买苹果。":[["我","people",1],["去","verb",0],["超市","noun",0,1],["买","verb",0],["苹果","noun",0,2],["。",null,0]]},
- "12/text-3-1":{"医生，我觉得很冷。":[["医生","people",0],["，",null,0],["我","people",1],["觉得","verb",0],["很","grammar",0,1],["冷","adjective",0,1],["。",null,0]],"我觉得很热。":[["我","people",1],["觉得","verb",0],["很","grammar",0,1],["热","adjective",0,1],["。",null,0]]},
- "12/text-3-2":{"你先休息，再喝一点儿热水。":[["你","people",1],["先","grammar",0],["休息","verb",0],["，",null,0],["再","grammar",0],["喝","verb",0],["一点儿","number",0,1],["热水","noun",0,1],["。",null,0]],"我先回家，再吃饭。":[["我","people",1],["先","grammar",0],["回","verb",0],["家","noun",0,1],["，",null,0],["再","grammar",0],["吃","verb",0],["饭","noun",0,2],["。",null,0]]},
+ "10/grammar-2-1":{"这个苹果很大。":[["这","people",1,0,0,0,1],["个","measure",1,0,0,0,1],["苹果","noun",1],["很","grammar",0,0,1,1],["大","adjective",0,0,1],["。",null,0]],"这件衣服不贵。":[["这","people",1,0,0,0,1],["件","measure",1,0,0,0,1],["衣服","noun",1],["不","grammar",0,0,1,1],["贵","adjective",0,0,1],["。",null,0]],"这儿的水果真便宜！":[["这儿","people",1,0,0,0,1],["的","grammar",1,0,0,0,1],["水果","noun",1],["真","grammar",0,0,1,1],["便宜","adjective",0,0,1],["！",null,0]]},
+ "10/grammar-3-1":{"这个杯子怎么样？":[["这","people",1,0,0,0,1],["个","measure",1,0,0,0,1],["杯子","noun",1],["怎么样","people",0,0,1],["？",null,0]],"很好看，也不贵。":[["很","grammar",0,0,1,1],["好看","adjective",0,0,1],["，",null,0],["也","grammar",0,0,2,2],["不","grammar",0,0,2,3],["贵","adjective",0,0,2],["。",null,0]]},
+ "11/text-1-1":{"你什么时候能到饭店？":[["你","people",1],["什么","people",0,0,1,1],["时候","time",0,0,1,1],["能","verb",0,0,1],["到","verb",0,0,1],["饭店","noun",0,1,1],["？",null,0]],"你什么时候能到学校？":[["你","people",1],["什么","people",0,0,1,1],["时候","time",0,0,1,1],["能","verb",0,0,1],["到","verb",0,0,1],["学校","noun",0,1,1],["？",null,0]]},
+ "11/text-1-2":{"我正在找饭店呢。":[["我","people",1],["正在","grammar",0,0,1,1],["找","verb",0,0,1],["饭店","noun",0,1,1],["呢","grammar",0],["。",null,0]],"我正在找手机呢。":[["我","people",1],["正在","grammar",0,0,1,1],["找","verb",0,0,1],["手机","noun",0,1,1],["呢","grammar",0],["。",null,0]]},
+ "11/text-1-3":{"你知不知道那家饭店在哪里？":[["你","people",1],["知","verb",0,0,1],["不","grammar",0,0,1],["知道","verb",0,0,1],["那","people",2,1,1,0,1],["家","noun",2,1,1,0,1],["饭店","noun",2,1,1],["在","verb",0,1,1],["哪里","people",0,1,1],["？",null,0]],"你知不知道书店在哪里？":[["你","people",1],["知","verb",0,0,1],["不","grammar",0,0,1],["知道","verb",0,0,1],["书店","noun",2,1,1],["在","verb",0,1,1],["哪里","people",0,1,1],["？",null,0]]},
+ "11/text-2-1":{"你还在读大学吗？":[["你","people",1],["还","grammar",0,0,1,1],["在","grammar",0,0,1,2],["读","verb",0,0,1],["大学","noun",0,1,1],["吗","grammar",0],["？",null,0]],"你还在上课吗？":[["你","people",1],["还","grammar",0,0,1,1],["在","grammar",0,0,1,2],["上课","verb",0,0,1],["吗","grammar",0],["？",null,0]]},
+ "11/text-2-2":{"我学医，课很多。":[["我","people",1],["学","verb",0,0,1],["医","noun",0,1,1],["，",null,0],["课","noun",2],["很","grammar",0,0,2,1],["多","adjective",0,0,2],["。",null,0]],"我在大学学中文。":[["我","people",1],["在","grammar",0,0,1,1],["大学","noun",0,0,1,1],["学","verb",0,0,1],["中文","noun",0,1,1],["。",null,0]]},
+ "11/text-3-1":{"弟弟还在睡觉呢。":[["弟弟","people",1],["还","grammar",0,0,1,1],["在","grammar",0,0,1,2],["睡觉","verb",0,0,1],["呢","grammar",0],["。",null,0]],"姐姐还在看电视呢。":[["姐姐","people",1],["还","grammar",0,0,1,1],["在","grammar",0,0,1,2],["看","verb",0,0,1],["电视","noun",0,1,1],["呢","grammar",0],["。",null,0]]},
+ "11/text-3-2":{"他今天要去哪儿？":[["他","people",1],["今天","time",0,0,1,1],["要","verb",0,0,1],["去","verb",0,0,1],["哪儿","people",0,1,1],["？",null,0]],"他要和小朋友玩。":[["他","people",1],["要","verb",0,0,1],["和","grammar",0,0,1,1],["小朋友","people",0,0,1,1],["玩","verb",0,0,1],["。",null,0]]},
+ "11/grammar-1-1":{"你是不是学生？":[["你","people",1],["是","verb",0,0,1],["不","grammar",0,0,1],["是","verb",0,0,1],["学生","people",0,1,1],["？",null,0]],"你忙不忙？":[["你","people",1],["忙","adjective",0,0,1],["不","grammar",0,0,1],["忙","adjective",0,0,1],["？",null,0]],"你昨天去没去学校？":[["你","people",1],["昨天","time",0,0,1,1],["去","verb",0,0,1],["没","grammar",0,0,1],["去","verb",0,0,1],["学校","noun",0,1,1],["？",null,0]],"他知道不知道？":[["他","people",1],["知道","verb",0,0,1],["不","grammar",0,0,1],["知道","verb",0,0,1],["？",null,0]]},
+ "11/grammar-2-1":{"我在开车呢。":[["我","people",1],["在","grammar",0,0,1,1],["开车","verb",0,0,1],["呢","grammar",0],["。",null,0]],"她正在读书。":[["她","people",1],["正在","grammar",0,0,1,1],["读书","verb",0,0,1],["。",null,0]],"我读大学呢。":[["我","people",1],["读","verb",0,0,1],["大学","noun",0,1,1],["呢","grammar",0],["。",null,0]],"他没在睡觉。":[["他","people",1],["没","grammar",0,0,1,1],["在","grammar",0,0,1,2],["睡觉","verb",0,0,1],["。",null,0]]},
+ "11/grammar-3-1":{"我今天要去饭店。":[["我","people",1],["今天","time",0,0,1,1],["要","verb",0,0,1],["去","verb",0,0,1],["饭店","noun",0,1,1],["。",null,0]],"你明天要做什么？":[["你","people",1],["明天","time",0,0,1,1],["要","verb",0,0,1],["做","verb",0,0,1],["什么","people",0,1,1],["？",null,0]],"我今天不想开车。":[["我","people",1],["今天","time",0,0,1,1],["不","grammar",0,0,1,2],["想","verb",0,0,1],["开车","verb",0,0,1],["。",null,0]]},
+ "12/text-1-1":{"今天天气怎么样？":[["今天","time",0,0,0,1],["天气","noun",1],["怎么样","people",0,0,1],["？",null,0]],"今天雨大吗？":[["今天","time",0,0,0,1],["雨","noun",1],["大","adjective",0,0,1],["吗","grammar",0],["？",null,0]]},
+ "12/text-1-2":{"我觉得有点儿冷。":[["我","people",1],["觉得","verb",0,0,1],["有点儿","grammar",0,1,1,1],["冷","adjective",0,1,1],["。",null,0]],"我觉得有点儿热。":[["我","people",1],["觉得","verb",0,0,1],["有点儿","grammar",0,1,1,1],["热","adjective",0,1,1],["。",null,0]]},
+ "12/text-2-1":{"你昨天怎么没来公司？":[["你","people",1],["昨天","time",0,0,1,1],["怎么","people",0,0,1,2],["没","grammar",0,0,1,3],["来","verb",0,0,1],["公司","noun",0,1,1],["？",null,0]],"你昨天怎么没去学校？":[["你","people",1],["昨天","time",0,0,1,1],["怎么","people",0,0,1,2],["没","grammar",0,0,1,3],["去","verb",0,0,1],["学校","noun",0,1,1],["？",null,0]]},
+ "12/text-2-2":{"我生病了。":[["我","people",1],["生病","verb",0,0,1],["了","grammar",0],["。",null,0]],"妈妈生病了。":[["妈妈","people",1],["生病","verb",0,0,1],["了","grammar",0],["。",null,0]]},
+ "12/text-2-3":{"我去医院看病。":[["我","people",1],["去","verb",0,0,1],["医院","noun",0,1,1],["看病","verb",0,0,1],["。",null,0]],"我去超市买苹果。":[["我","people",1],["去","verb",0,0,1],["超市","noun",0,1,1],["买","verb",0,0,1],["苹果","noun",0,2,1],["。",null,0]]},
+ "12/text-3-1":{"医生，我觉得很冷。":[["医生","people",0],["，",null,0],["我","people",1],["觉得","verb",0,0,1],["很","grammar",0,1,1,1],["冷","adjective",0,1,1],["。",null,0]],"我觉得很热。":[["我","people",1],["觉得","verb",0,0,1],["很","grammar",0,1,1,1],["热","adjective",0,1,1],["。",null,0]]},
+ "12/text-3-2":{"你先休息，再喝一点儿热水。":[["你","people",1],["先","grammar",0,0,1,1],["休息","verb",0,0,1],["，",null,0],["再","grammar",0,0,2,2],["喝","verb",0,0,2],["一点儿","number",0,1,2,0,1],["热水","noun",0,1,2],["。",null,0]],"我先回家，再吃饭。":[["我","people",1],["先","grammar",0,0,1,1],["回","verb",0,0,1],["家","noun",0,1,1],["，",null,0],["再","grammar",0,0,2,2],["吃","verb",0,0,2],["饭","noun",0,2,2],["。",null,0]]},
  "12/grammar-1-1":{"下雨了！":[["下雨","verb",0],["了","grammar",0],["！",null,0]],"下雪了！":[["下雪","verb",0],["了","grammar",0],["！",null,0]]},
  "12/grammar-1-2":{"谢谢！":[["谢谢","verb",0],["！",null,0]],"不客气！":[["不客气","grammar",0],["！",null,0]]},
- "12/grammar-1-3":{"请坐！":[["请","grammar",0],["坐","verb",0],["！",null,0]],"请休息！":[["请","grammar",0],["休息","verb",0],["！",null,0]]},
- "12/grammar-2-1":{"天冷了。":[["天","noun",1],["冷","adjective",0],["了","grammar",0],["。",null,0]],"他起床了。":[["他","people",1],["起床","verb",0],["了","grammar",0],["。",null,0]],"他还没起床。":[["他","people",1],["还","grammar",0],["没","grammar",0],["起床","verb",0],["。",null,0]]},
- "12/grammar-3-1":{"这杯水太热了！":[["这","people",1],["杯","measure",1],["水","noun",1],["太","grammar",0],["热","adjective",0],["了","grammar",0],["！",null,0]],"太好了！":[["太","grammar",0],["好","adjective",0],["了","grammar",0],["！",null,0]],"今天太冷了。":[["今天","time",0],["太","grammar",0],["冷","adjective",0],["了","grammar",0],["。",null,0]]},
- "13/text-1-1":{"老师，我可以问您一个问题吗？":[["老师","people",0],["，",null,0],["我","people",1],["可以","verb",0],["问","verb",0],["您","people",0,1],["一","number",0,2],["个","measure",0,2],["问题","noun",0,2],["吗","grammar",0],["？",null,0]],"我可以问你两个问题吗？":[["我","people",1],["可以","verb",0],["问","verb",0],["你","people",0,1],["两","number",0,2],["个","measure",0,2],["问题","noun",0,2],["吗","grammar",0],["？",null,0]]},
- "13/text-1-2":{"你可以打电话问一下。":[["你","people",1],["可以","verb",0],["打电话","verb",0],["问","verb",0],["一下","grammar",0],["。",null,0]],"你可以看一下。":[["你","people",1],["可以","verb",0],["看","verb",0],["一下","grammar",0],["。",null,0]]},
- "13/text-2-1":{"您好，您喝什么？":[["您好","grammar",0],["，",null,0],["您","people",1],["喝","verb",0],["什么","people",0,1],["？",null,0]],"先生，您喝什么？":[["先生","people",0],["，",null,0],["您","people",1],["喝","verb",0],["什么","people",0,1],["？",null,0]]},
- "13/text-2-2":{"我想喝牛奶，还要一个鸡蛋。":[["我","people",1],["想","verb",0],["喝","verb",0],["牛奶","noun",0,1],["，",null,0],["还","grammar",0],["要","verb",0],["一","number",0,2],["个","measure",0,2],["鸡蛋","noun",0,2],["。",null,0]],"我想喝茶，还要一个包子。":[["我","people",1],["想","verb",0],["喝","verb",0],["茶","noun",0,1],["，",null,0],["还","grammar",0],["要","verb",0],["一","number",0,2],["个","measure",0,2],["包子","noun",0,2],["。",null,0]]},
- "13/text-2-3":{"请给我一个面包。":[["请","grammar",0],["给","verb",0],["我","people",0,1],["一","number",0,2],["个","measure",0,2],["面包","noun",0,2],["。",null,0]],"请给我两个鸡蛋。":[["请","grammar",0],["给","verb",0],["我","people",0,1],["两","number",0,2],["个","measure",0,2],["鸡蛋","noun",0,2],["。",null,0]]},
- "13/text-3-1":{"我想要一斤饺子。":[["我","people",1],["想要","verb",0],["一","number",0,1],["斤","measure",0,1],["饺子","noun",0,1],["。",null,0]],"我想要两斤苹果。":[["我","people",1],["想要","verb",0],["两","number",0,1],["斤","measure",0,1],["苹果","noun",0,1],["。",null,0]]},
- "13/text-3-2":{"太多了，我要一半吧。":[["太","grammar",0],["多","adjective",0],["了","grammar",0],["，",null,0],["我","people",1],["要","verb",0],["一半","number",0,1],["吧","grammar",0],["。",null,0]],"太多了，我要一斤吧。":[["太","grammar",0],["多","adjective",0],["了","grammar",0],["，",null,0],["我","people",1],["要","verb",0],["一","number",0,1],["斤","measure",0,1],["吧","grammar",0],["。",null,0]]},
- "13/text-3-3":{"请给我一杯茶。":[["请","grammar",0],["给","verb",0],["我","people",0,1],["一","number",0,2],["杯","measure",0,2],["茶","noun",0,2],["。",null,0]],"请给我两杯牛奶。":[["请","grammar",0],["给","verb",0],["我","people",0,1],["两","number",0,2],["杯","measure",0,2],["牛奶","noun",0,2],["。",null,0]]},
- "13/grammar-1-1":{"我可以坐这儿吗？":[["我","people",1],["可以","verb",0],["坐","verb",0],["这儿","people",0,1],["吗","grammar",0],["？",null,0]],"你可以坐那儿。":[["你","people",1],["可以","verb",0],["坐","verb",0],["那儿","people",0,1],["。",null,0]],"这里不可以吃饭。":[["这里","people",0],["不","grammar",0],["可以","verb",0],["吃","verb",0],["饭","noun",0,1],["。",null,0]]},
- "13/grammar-2-1":{"看一下":[["看","verb",0],["一下","grammar",0]],"休息一下":[["休息","verb",0],["一下","grammar",0]],"问一下":[["问","verb",0],["一下","grammar",0]]},
- "13/grammar-3-1":{"我想问你一个问题。":[["我","people",1],["想","verb",0],["问","verb",0],["你","people",0,1],["一","number",0,2],["个","measure",0,2],["问题","noun",0,2],["。",null,0]],"请给他一杯水。":[["请","grammar",0],["给","verb",0],["他","people",0,1],["一","number",0,2],["杯","measure",0,2],["水","noun",0,2],["。",null,0]],"我给妈妈一个苹果。":[["我","people",1],["给","verb",0],["妈妈","people",0,1],["一","number",0,2],["个","measure",0,2],["苹果","noun",0,2],["。",null,0]]},
- "14/text-1-1":{"有的在看书，有的在听歌。":[["有的","people",1],["在","grammar",0],["看书","verb",0],["，",null,0],["有的","people",2],["在","grammar",0],["听","verb",0],["歌","noun",0,1],["。",null,0]],"有的在写字，有的在读书。":[["有的","people",1],["在","grammar",0],["写","verb",0],["字","noun",0,1],["，",null,0],["有的","people",2],["在","grammar",0],["读书","verb",0],["。",null,0]]},
- "14/text-1-2":{"我没看见王老师。":[["我","people",1],["没","grammar",0],["看见","verb",0],["王老师","people",0,1],["。",null,0]],"我没看见李文。":[["我","people",1],["没","grammar",0],["看见","verb",0],["李文","people",0,1],["。",null,0]]},
- "14/text-1-3":{"我看了一个电影。":[["我","people",1],["看","verb",0],["了","grammar",0],["一","number",0,1],["个","measure",0,1],["电影","noun",0,1],["。",null,0]],"我买了一个杯子。":[["我","people",1],["买","verb",0],["了","grammar",0],["一","number",0,1],["个","measure",0,1],["杯子","noun",0,1],["。",null,0]]},
- "14/text-2-1":{"你们会写哪些汉字？":[["你们","people",1],["会","verb",0],["写","verb",0],["哪些","people",0,1],["汉字","noun",0,1],["？",null,0]],"你会读哪些汉字？":[["你","people",1],["会","verb",0],["读","verb",0],["哪些","people",0,1],["汉字","noun",0,1],["？",null,0]]},
- "14/text-2-2":{"我们都会说汉语。":[["我们","people",1],["都","grammar",0],["会","verb",0],["说","verb",0],["汉语","noun",0,1],["。",null,0]],"他们都会写汉字。":[["他们","people",1],["都","grammar",0],["会","verb",0],["写","verb",0],["汉字","noun",0,1],["。",null,0]]},
- "14/text-2-3":{"请不要说话。":[["请","grammar",0],["不要","grammar",0],["说话","verb",0],["。",null,0]],"请不要看手机。":[["请","grammar",0],["不要","grammar",0],["看","verb",0],["手机","noun",0,1],["。",null,0]]},
- "14/text-3-1":{"我女儿明年上中学。":[["我","people",1],["女儿","people",1],["明年","time",0],["上","verb",0],["中学","noun",0,1],["。",null,0]],"我弟弟明年上小学。":[["我","people",1],["弟弟","people",1],["明年","time",0],["上","verb",0],["小学","noun",0,1],["。",null,0]]},
- "14/text-3-2":{"我儿子也要上小学。":[["我","people",1],["儿子","people",1],["也","grammar",0],["要","verb",0],["上","verb",0],["小学","noun",0,1],["。",null,0]],"我妹妹也要上中学。":[["我","people",1],["妹妹","people",1],["也","grammar",0],["要","verb",0],["上","verb",0],["中学","noun",0,1],["。",null,0]]},
- "14/grammar-1-1":{"我昨天买了两本书。":[["我","people",1],["昨天","time",0],["买","verb",0],["了","grammar",0],["两","number",0,1],["本","measure",0,1],["书","noun",0,1],["。",null,0]],"我昨天没看电影。":[["我","people",1],["昨天","time",0],["没","grammar",0],["看","verb",0],["电影","noun",0,1],["。",null,0]],"你买了什么？":[["你","people",1],["买","verb",0],["了","grammar",0],["什么","people",0,1],["？",null,0]]},
- "14/grammar-2-1":{"上了两节课":[["上","verb",0],["了","grammar",0],["两","number",0,1],["节","measure",0,1],["课","noun",0,1]],"吃了饭":[["吃","verb",0],["了","grammar",0],["饭","noun",0,1]],"睡了一觉":[["睡","verb",0],["了","grammar",0],["一","number",0,1],["觉","noun",0,1]]},
- "14/grammar-3-1":{"我和姐姐都会写汉字。":[["我","people",1],["和","grammar",1],["姐姐","people",1],["都","grammar",0],["会","verb",0],["写","verb",0],["汉字","noun",0,1],["。",null,0]],"他们都不是老师。":[["他们","people",1],["都","grammar",0],["不","grammar",0],["是","verb",0],["老师","people",0,1],["。",null,0]],"他们不都是学生。":[["他们","people",1],["不","grammar",0],["都","grammar",0],["是","verb",0],["学生","people",0,1],["。",null,0]]},
- "15/text-1-1":{"你最喜欢哪个菜？":[["你","people",1],["最","grammar",0],["喜欢","verb",0],["哪个","people",0,1],["菜","noun",0,1],["？",null,0]],"你最喜欢哪个电影？":[["你","people",1],["最","grammar",0],["喜欢","verb",0],["哪个","people",0,1],["电影","noun",0,1],["？",null,0]]},
- "15/text-1-2":{"我爱吃包子，也爱吃饺子。":[["我","people",1],["爱","verb",0],["吃","verb",0],["包子","noun",0,1],["，",null,0],["也","grammar",0],["爱","verb",0],["吃","verb",0],["饺子","noun",0,2],["。",null,0]],"我爱读书，也爱看电影。":[["我","people",1],["爱","verb",0],["读书","verb",0],["，",null,0],["也","grammar",0],["爱","verb",0],["看","verb",0],["电影","noun",0,1],["。",null,0]]},
- "15/text-1-3":{"大家多吃一点儿。":[["大家","people",0],["多","grammar",0],["吃","verb",0],["一点儿","number",0,1],["。",null,0]],"您多喝一点儿水。":[["您","people",0],["多","grammar",0],["喝","verb",0],["一点儿","number",0,1],["水","noun",0,1],["。",null,0]]},
- "15/text-2-1":{"去年我和男朋友去了西安。":[["去年","time",0],["我","people",1],["和","grammar",1],["男朋友","people",1],["去","verb",0],["了","grammar",0],["西安","noun",0,1],["。",null,0]],"去年我和朋友去了北京。":[["去年","time",0],["我","people",1],["和","grammar",1],["朋友","people",1],["去","verb",0],["了","grammar",0],["北京","noun",0,1],["。",null,0]]},
- "15/text-2-2":{"我今年想去北京。":[["我","people",1],["今年","time",0],["想","verb",0],["去","verb",0],["北京","noun",0,1],["。",null,0]],"我明年想去西安。":[["我","people",1],["明年","time",0],["想","verb",0],["去","verb",0],["西安","noun",0,1],["。",null,0]]},
- "15/text-2-3":{"北京很好玩儿。":[["北京","noun",1],["很","grammar",0],["好玩儿","adjective",0],["。",null,0]],"西安很好玩儿。":[["西安","noun",1],["很","grammar",0],["好玩儿","adjective",0],["。",null,0]]},
- "15/text-3-1":{"坐飞机要几个小时？":[["坐","verb",1],["飞机","noun",1,1],["要","verb",0],["几","people",0,2],["个","measure",0,2],["小时","time",0,2],["？",null,0]],"坐火车要几个小时？":[["坐","verb",1],["火车","noun",1,1],["要","verb",0],["几","people",0,2],["个","measure",0,2],["小时","time",0,2],["？",null,0]]},
- "15/text-3-2":{"我要去机场接家人。":[["我","people",1],["要","verb",0],["去","verb",0],["机场","noun",0,1],["接","verb",0],["家人","people",0,2],["。",null,0]],"我要去机场接妈妈。":[["我","people",1],["要","verb",0],["去","verb",0],["机场","noun",0,1],["接","verb",0],["妈妈","people",0,2],["。",null,0]]},
- "15/text-3-3":{"我们在大兴机场见吧！":[["我们","people",1],["在","grammar",0],["大兴机场","noun",0],["见","verb",0],["吧","grammar",0],["！",null,0]],"我们在机场外边见吧！":[["我们","people",1],["在","grammar",0],["机场","noun",0],["外边","noun",0],["见","verb",0],["吧","grammar",0],["！",null,0]]},
- "15/grammar-1-1":{"我姐姐会说中文，还会写汉字。":[["我","people",1],["姐姐","people",1],["会","verb",0],["说","verb",0],["中文","noun",0,1],["，",null,0],["还","grammar",0],["会","verb",0],["写","verb",0],["汉字","noun",0,2],["。",null,0]],"这家饭店的菜很好吃，也不贵。":[["这","people",1],["家","noun",1],["饭店","noun",1],["的","grammar",1],["菜","noun",1],["很","grammar",0],["好吃","adjective",0],["，",null,0],["也","grammar",0],["不","grammar",0],["贵","adjective",0],["。",null,0]],"我想去北京，还想去西安。":[["我","people",1],["想","verb",0],["去","verb",0],["北京","noun",0,1],["，",null,0],["还","grammar",0],["想","verb",0],["去","verb",0],["西安","noun",0,2],["。",null,0]]}
+ "12/grammar-1-3":{"请坐！":[["请","grammar",0,0,1],["坐","verb",0,0,1],["！",null,0]],"请休息！":[["请","grammar",0,0,1],["休息","verb",0,0,1],["！",null,0]]},
+ "12/grammar-2-1":{"天冷了。":[["天","noun",1],["冷","adjective",0,0,1],["了","grammar",0],["。",null,0]],"他起床了。":[["他","people",1],["起床","verb",0,0,1],["了","grammar",0],["。",null,0]],"他还没起床。":[["他","people",1],["还","grammar",0,0,1,1],["没","grammar",0,0,1,2],["起床","verb",0,0,1],["。",null,0]]},
+ "12/grammar-3-1":{"这杯水太热了！":[["这","people",1,0,0,0,1],["杯","measure",1,0,0,0,1],["水","noun",1],["太","grammar",0,0,1,1],["热","adjective",0,0,1],["了","grammar",0],["！",null,0]],"太好了！":[["太","grammar",0,0,1,1],["好","adjective",0,0,1],["了","grammar",0],["！",null,0]],"今天太冷了。":[["今天","time",0,0,1,1],["太","grammar",0,0,1,2],["冷","adjective",0,0,1],["了","grammar",0],["。",null,0]]},
+ "13/text-1-1":{"老师，我可以问您一个问题吗？":[["老师","people",0],["，",null,0],["我","people",1],["可以","verb",0,0,1],["问","verb",0,0,1],["您","people",0,1,1],["一","number",0,2,1,0,1],["个","measure",0,2,1,0,1],["问题","noun",0,2,1],["吗","grammar",0],["？",null,0]],"我可以问你两个问题吗？":[["我","people",1],["可以","verb",0,0,1],["问","verb",0,0,1],["你","people",0,1,1],["两","number",0,2,1,0,1],["个","measure",0,2,1,0,1],["问题","noun",0,2,1],["吗","grammar",0],["？",null,0]]},
+ "13/text-1-2":{"你可以打电话问一下。":[["你","people",1],["可以","verb",0,0,1],["打电话","verb",0,0,1],["问","verb",0,0,1],["一下","grammar",0,0,1,0,0,1],["。",null,0]],"你可以看一下。":[["你","people",1],["可以","verb",0,0,1],["看","verb",0,0,1],["一下","grammar",0,0,1,0,0,1],["。",null,0]]},
+ "13/text-2-1":{"您好，您喝什么？":[["您好","grammar",0],["，",null,0],["您","people",1],["喝","verb",0,0,1],["什么","people",0,1,1],["？",null,0]],"先生，您喝什么？":[["先生","people",0],["，",null,0],["您","people",1],["喝","verb",0,0,1],["什么","people",0,1,1],["？",null,0]]},
+ "13/text-2-2":{"我想喝牛奶，还要一个鸡蛋。":[["我","people",1],["想","verb",0,0,1],["喝","verb",0,0,1],["牛奶","noun",0,1,1],["，",null,0],["还","grammar",0,0,2,1],["要","verb",0,0,2],["一","number",0,2,2,0,1],["个","measure",0,2,2,0,1],["鸡蛋","noun",0,2,2],["。",null,0]],"我想喝茶，还要一个包子。":[["我","people",1],["想","verb",0,0,1],["喝","verb",0,0,1],["茶","noun",0,1,1],["，",null,0],["还","grammar",0,0,2,1],["要","verb",0,0,2],["一","number",0,2,2,0,1],["个","measure",0,2,2,0,1],["包子","noun",0,2,2],["。",null,0]]},
+ "13/text-2-3":{"请给我一个面包。":[["请","grammar",0,0,1],["给","verb",0,0,1],["我","people",0,1,1],["一","number",0,2,1,0,1],["个","measure",0,2,1,0,1],["面包","noun",0,2,1],["。",null,0]],"请给我两个鸡蛋。":[["请","grammar",0,0,1],["给","verb",0,0,1],["我","people",0,1,1],["两","number",0,2,1,0,1],["个","measure",0,2,1,0,1],["鸡蛋","noun",0,2,1],["。",null,0]]},
+ "13/text-3-1":{"我想要一斤饺子。":[["我","people",1],["想要","verb",0,0,1],["一","number",0,1,1,0,1],["斤","measure",0,1,1,0,1],["饺子","noun",0,1,1],["。",null,0]],"我想要两斤苹果。":[["我","people",1],["想要","verb",0,0,1],["两","number",0,1,1,0,1],["斤","measure",0,1,1,0,1],["苹果","noun",0,1,1],["。",null,0]]},
+ "13/text-3-2":{"太多了，我要一半吧。":[["太","grammar",0,0,1,1],["多","adjective",0,0,1],["了","grammar",0],["，",null,0],["我","people",1],["要","verb",0,0,2],["一半","number",0,1,2],["吧","grammar",0],["。",null,0]],"太多了，我要一斤吧。":[["太","grammar",0,0,1,1],["多","adjective",0,0,1],["了","grammar",0],["，",null,0],["我","people",1],["要","verb",0,0,2],["一","number",0,1,2],["斤","measure",0,1,2],["吧","grammar",0],["。",null,0]]},
+ "13/text-3-3":{"请给我一杯茶。":[["请","grammar",0,0,1],["给","verb",0,0,1],["我","people",0,1,1],["一","number",0,2,1,0,1],["杯","measure",0,2,1,0,1],["茶","noun",0,2,1],["。",null,0]],"请给我两杯牛奶。":[["请","grammar",0,0,1],["给","verb",0,0,1],["我","people",0,1,1],["两","number",0,2,1,0,1],["杯","measure",0,2,1,0,1],["牛奶","noun",0,2,1],["。",null,0]]},
+ "13/grammar-1-1":{"我可以坐这儿吗？":[["我","people",1],["可以","verb",0,0,1],["坐","verb",0,0,1],["这儿","people",0,1,1],["吗","grammar",0],["？",null,0]],"你可以坐那儿。":[["你","people",1],["可以","verb",0,0,1],["坐","verb",0,0,1],["那儿","people",0,1,1],["。",null,0]],"这里不可以吃饭。":[["这里","people",0,0,1,1],["不","grammar",0,0,1,2],["可以","verb",0,0,1],["吃","verb",0,0,1],["饭","noun",0,1,1],["。",null,0]]},
+ "13/grammar-2-1":{"看一下":[["看","verb",0],["一下","grammar",0,0,0,0,0,1]],"休息一下":[["休息","verb",0],["一下","grammar",0,0,0,0,0,1]],"问一下":[["问","verb",0],["一下","grammar",0,0,0,0,0,1]]},
+ "13/grammar-3-1":{"我想问你一个问题。":[["我","people",1],["想","verb",0,0,1],["问","verb",0,0,1],["你","people",0,1,1],["一","number",0,2,1,0,1],["个","measure",0,2,1,0,1],["问题","noun",0,2,1],["。",null,0]],"请给他一杯水。":[["请","grammar",0,0,1],["给","verb",0,0,1],["他","people",0,1,1],["一","number",0,2,1,0,1],["杯","measure",0,2,1,0,1],["水","noun",0,2,1],["。",null,0]],"我给妈妈一个苹果。":[["我","people",1],["给","verb",0,0,1],["妈妈","people",0,1,1],["一","number",0,2,1,0,1],["个","measure",0,2,1,0,1],["苹果","noun",0,2,1],["。",null,0]]},
+ "14/text-1-1":{"有的在看书，有的在听歌。":[["有的","people",1],["在","grammar",0,0,1,1],["看书","verb",0,0,1],["，",null,0],["有的","people",2],["在","grammar",0,0,2,2],["听","verb",0,0,2],["歌","noun",0,1,2],["。",null,0]],"有的在写字，有的在读书。":[["有的","people",1],["在","grammar",0,0,1,1],["写","verb",0,0,1],["字","noun",0,1,1],["，",null,0],["有的","people",2],["在","grammar",0,0,2,2],["读书","verb",0,0,2],["。",null,0]]},
+ "14/text-1-2":{"我没看见王老师。":[["我","people",1],["没","grammar",0,0,1,1],["看见","verb",0,0,1],["王老师","people",0,1,1],["。",null,0]],"我没看见李文。":[["我","people",1],["没","grammar",0,0,1,1],["看见","verb",0,0,1],["李文","people",0,1,1],["。",null,0]]},
+ "14/text-1-3":{"我看了一个电影。":[["我","people",1],["看","verb",0,0,1],["了","grammar",0,0,1],["一","number",0,1,1,0,1],["个","measure",0,1,1,0,1],["电影","noun",0,1,1],["。",null,0]],"我买了一个杯子。":[["我","people",1],["买","verb",0,0,1],["了","grammar",0,0,1],["一","number",0,1,1,0,1],["个","measure",0,1,1,0,1],["杯子","noun",0,1,1],["。",null,0]]},
+ "14/text-2-1":{"你们会写哪些汉字？":[["你们","people",1],["会","verb",0,0,1],["写","verb",0,0,1],["哪些","people",0,1,1,0,1],["汉字","noun",0,1,1],["？",null,0]],"你会读哪些汉字？":[["你","people",1],["会","verb",0,0,1],["读","verb",0,0,1],["哪些","people",0,1,1,0,1],["汉字","noun",0,1,1],["？",null,0]]},
+ "14/text-2-2":{"我们都会说汉语。":[["我们","people",1],["都","grammar",0,0,1,1],["会","verb",0,0,1],["说","verb",0,0,1],["汉语","noun",0,1,1],["。",null,0]],"他们都会写汉字。":[["他们","people",1],["都","grammar",0,0,1,1],["会","verb",0,0,1],["写","verb",0,0,1],["汉字","noun",0,1,1],["。",null,0]]},
+ "14/text-2-3":{"请不要说话。":[["请","grammar",0,0,1],["不要","grammar",0,0,1,1],["说话","verb",0,0,1],["。",null,0]],"请不要看手机。":[["请","grammar",0,0,1],["不要","grammar",0,0,1,1],["看","verb",0,0,1],["手机","noun",0,1,1],["。",null,0]]},
+ "14/text-3-1":{"我女儿明年上中学。":[["我","people",1,0,0,0,1],["女儿","people",1],["明年","time",0,0,1,1],["上","verb",0,0,1],["中学","noun",0,1,1],["。",null,0]],"我弟弟明年上小学。":[["我","people",1,0,0,0,1],["弟弟","people",1],["明年","time",0,0,1,1],["上","verb",0,0,1],["小学","noun",0,1,1],["。",null,0]]},
+ "14/text-3-2":{"我儿子也要上小学。":[["我","people",1,0,0,0,1],["儿子","people",1],["也","grammar",0,0,1,1],["要","verb",0,0,1],["上","verb",0,0,1],["小学","noun",0,1,1],["。",null,0]],"我妹妹也要上中学。":[["我","people",1,0,0,0,1],["妹妹","people",1],["也","grammar",0,0,1,1],["要","verb",0,0,1],["上","verb",0,0,1],["中学","noun",0,1,1],["。",null,0]]},
+ "14/grammar-1-1":{"我昨天买了两本书。":[["我","people",1],["昨天","time",0,0,1,1],["买","verb",0,0,1],["了","grammar",0,0,1],["两","number",0,1,1,0,1],["本","measure",0,1,1,0,1],["书","noun",0,1,1],["。",null,0]],"我昨天没看电影。":[["我","people",1],["昨天","time",0,0,1,1],["没","grammar",0,0,1,2],["看","verb",0,0,1],["电影","noun",0,1,1],["。",null,0]],"你买了什么？":[["你","people",1],["买","verb",0,0,1],["了","grammar",0,0,1],["什么","people",0,1,1],["？",null,0]]},
+ "14/grammar-2-1":{"上了两节课":[["上","verb",0],["了","grammar",0],["两","number",0,1,0,0,1],["节","measure",0,1,0,0,1],["课","noun",0,1]],"吃了饭":[["吃","verb",0],["了","grammar",0],["饭","noun",0,1]],"睡了一觉":[["睡","verb",0],["了","grammar",0],["一","number",0,1,0,0,1],["觉","noun",0,1]]},
+ "14/grammar-3-1":{"我和姐姐都会写汉字。":[["我","people",1],["和","grammar",1],["姐姐","people",1],["都","grammar",0,0,1,1],["会","verb",0,0,1],["写","verb",0,0,1],["汉字","noun",0,1,1],["。",null,0]],"他们都不是老师。":[["他们","people",1],["都","grammar",0,0,1,1],["不","grammar",0,0,1,2],["是","verb",0,0,1],["老师","people",0,1,1],["。",null,0]],"他们不都是学生。":[["他们","people",1],["不","grammar",0,0,1,1],["都","grammar",0,0,1,2],["是","verb",0,0,1],["学生","people",0,1,1],["。",null,0]]},
+ "15/text-1-1":{"你最喜欢哪个菜？":[["你","people",1],["最","grammar",0,0,1,1],["喜欢","verb",0,0,1],["哪个","people",0,1,1,0,1],["菜","noun",0,1,1],["？",null,0]],"你最喜欢哪个电影？":[["你","people",1],["最","grammar",0,0,1,1],["喜欢","verb",0,0,1],["哪个","people",0,1,1,0,1],["电影","noun",0,1,1],["？",null,0]]},
+ "15/text-1-2":{"我爱吃包子，也爱吃饺子。":[["我","people",1],["爱","verb",0,0,1],["吃","verb",0,0,1],["包子","noun",0,1,1],["，",null,0],["也","grammar",0,0,2,1],["爱","verb",0,0,2],["吃","verb",0,0,2],["饺子","noun",0,2,2],["。",null,0]],"我爱读书，也爱看电影。":[["我","people",1],["爱","verb",0,0,1],["读书","verb",0,0,1],["，",null,0],["也","grammar",0,0,2,1],["爱","verb",0,0,2],["看","verb",0,0,2],["电影","noun",0,1,2],["。",null,0]]},
+ "15/text-1-3":{"大家多吃一点儿。":[["大家","people",1],["多","grammar",0,0,1,1],["吃","verb",0,0,1],["一点儿","number",0,1,1],["。",null,0]],"您多喝一点儿水。":[["您","people",0],["多","grammar",0,0,1,1],["喝","verb",0,0,1],["一点儿","number",0,1,1,0,1],["水","noun",0,1,1],["。",null,0]]},
+ "15/text-2-1":{"去年我和男朋友去了西安。":[["去年","time",0,0,0,1],["我","people",1],["和","grammar",1],["男朋友","people",1],["去","verb",0,0,1],["了","grammar",0,0,1],["西安","noun",0,1,1],["。",null,0]],"去年我和朋友去了北京。":[["去年","time",0,0,0,1],["我","people",1],["和","grammar",1],["朋友","people",1],["去","verb",0,0,1],["了","grammar",0,0,1],["北京","noun",0,1,1],["。",null,0]]},
+ "15/text-2-2":{"我今年想去北京。":[["我","people",1],["今年","time",0,0,1,1],["想","verb",0,0,1],["去","verb",0,0,1],["北京","noun",0,1,1],["。",null,0]],"我明年想去西安。":[["我","people",1],["明年","time",0,0,1,1],["想","verb",0,0,1],["去","verb",0,0,1],["西安","noun",0,1,1],["。",null,0]]},
+ "15/text-2-3":{"北京很好玩儿。":[["北京","noun",1],["很","grammar",0,0,1,1],["好玩儿","adjective",0,0,1],["。",null,0]],"西安很好玩儿。":[["西安","noun",1],["很","grammar",0,0,1,1],["好玩儿","adjective",0,0,1],["。",null,0]]},
+ "15/text-3-1":{"坐飞机要几个小时？":[["坐","verb",1],["飞机","noun",1,1],["要","verb",0,0,1],["几","people",0,2,1,0,1],["个","measure",0,2,1,0,1],["小时","time",0,2,1],["？",null,0]],"坐火车要几个小时？":[["坐","verb",1],["火车","noun",1,1],["要","verb",0,0,1],["几","people",0,2,1,0,1],["个","measure",0,2,1,0,1],["小时","time",0,2,1],["？",null,0]]},
+ "15/text-3-2":{"我要去机场接家人。":[["我","people",1],["要","verb",0,0,1],["去","verb",0,0,1],["机场","noun",0,1,1],["接","verb",0,0,1],["家人","people",0,2,1],["。",null,0]],"我要去机场接妈妈。":[["我","people",1],["要","verb",0,0,1],["去","verb",0,0,1],["机场","noun",0,1,1],["接","verb",0,0,1],["妈妈","people",0,2,1],["。",null,0]]},
+ "15/text-3-3":{"我们在大兴机场见吧！":[["我们","people",1],["在","grammar",0,0,1,1],["大兴机场","noun",0,0,1,1],["见","verb",0,0,1],["吧","grammar",0],["！",null,0]],"我们在机场外边见吧！":[["我们","people",1],["在","grammar",0,0,1,1],["机场","noun",0,0,1,1],["外边","noun",0,0,1,1],["见","verb",0,0,1],["吧","grammar",0],["！",null,0]]},
+ "15/grammar-1-1":{"我姐姐会说中文，还会写汉字。":[["我","people",1,0,0,0,1],["姐姐","people",1],["会","verb",0,0,1],["说","verb",0,0,1],["中文","noun",0,1,1],["，",null,0],["还","grammar",0,0,2,1],["会","verb",0,0,2],["写","verb",0,0,2],["汉字","noun",0,2,2],["。",null,0]],"这家饭店的菜很好吃，也不贵。":[["这","people",1,0,0,0,1],["家","noun",1,0,0,0,1],["饭店","noun",1,0,0,0,1],["的","grammar",1,0,0,0,1],["菜","noun",1],["很","grammar",0,0,1,1],["好吃","adjective",0,0,1],["，",null,0],["也","grammar",0,0,2,2],["不","grammar",0,0,2,3],["贵","adjective",0,0,2],["。",null,0]],"我想去北京，还想去西安。":[["我","people",1],["想","verb",0,0,1],["去","verb",0,0,1],["北京","noun",0,1,1],["，",null,0],["还","grammar",0,0,2,1],["想","verb",0,0,2],["去","verb",0,0,2],["西安","noun",0,2,2],["。",null,0]]}
 };
 const lessonPatternLexicalByText = Object.create(null);
 const ambiguousPatternLexical = new Set();

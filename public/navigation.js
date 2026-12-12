@@ -434,26 +434,26 @@ function groupPicker(session,activity){
 }
 // Formula-first learning. Roles without a single lexical category stay neutral.
 const patternColors={time:'#d4e9f9',people:'#f4b6c3',verb:'#f8e7ad',noun:'#fae4e7',number:'#306447',measure:'#dcebbd',adjective:'#ddd0f0',grammar:'#dededc'};
+const patternSyntaxRoles={subject:['Chủ ngữ','Người/vật được nói đến.'],object:['Tân ngữ','Đối tượng hoặc nội dung của động từ.'],predicate:['Vị ngữ','Nói gì về chủ ngữ; có thể chứa các vai trò khác.'],adverbial:['Trạng ngữ','Thời gian, nơi chốn, cách thức, mức độ hoặc phủ định.'],attribute:['Định ngữ','Bổ nghĩa cho danh từ.'],complement:['Bổ ngữ','Bổ sung kết quả, hướng, mức độ hoặc số lần cho hành động.']};
 function renderPatternSlot(slot,value,exampleIndex=null){
  const category=slot.category||'neutral';
  return `<span class="pattern-slot${exampleIndex===null?'':' pattern-example-slot'}" data-category="${escapeText(category)}"${exampleIndex===null?'':` data-slot-index="${exampleIndex}"`}${patternColors[category]?` style="--pattern-color:${patternColors[category]}"`:''}>${escapeText(value)}</span>`;
 }
 function renderPatternFormula(form){
  return '<div class="pattern-formula">'+form.map((slot,i)=>{
-  const label=slot.text.replace(/[()（）]/g,'');
-  const role=/^(Chủ ngữ|Chủ ngữ \/ chủ đề|Chủ ngữ của cụm bổ nghĩa)$/.test(label)?'subject':/^(Tân ngữ|Người được cảm ơn|Người được hỏi|Người nhận|Phần tân ngữ)$/.test(label)?'object':'';
+  const role=Object.hasOwn(patternSyntaxRoles,slot.syntaxRole)?slot.syntaxRole:({'Chủ ngữ':'subject','Tân ngữ':'object','Vị ngữ':'predicate','Trạng ngữ':'adverbial','Định ngữ':'attribute','Bổ ngữ':'complement'})[slot.text]||'';
   const html=renderPatternSlot(slot,slot.text);
   return (i?'<span class="pattern-plus" aria-hidden="true">+</span>':'')+(role?html.replace('class="pattern-slot"','class="pattern-slot pattern-formula-'+role+'"'):html);
  }).join('')+'</div>';
 }
 function renderAnnotatedHanzi(h,tokens){
  if(!Array.isArray(tokens)||tokens.map(t=>t[0]).join('')!==h)return escapeText(h);
- if(tokens.some(t=>!t[0]||(t[1]!==null&&!Object.hasOwn(patternColors,t[1]))||!Number.isInteger(t[2])||t[2]<0||(t[3]!==undefined&&(!Number.isInteger(t[3])||t[3]<0))||(t[1]===null&&(t[2]||t[3]))))return escapeText(h);
+ if(tokens.some(t=>!t[0]||(t[1]!==null&&!Object.hasOwn(patternColors,t[1]))||!Number.isInteger(t[2])||t[2]<0||t.slice(3).some(id=>!Number.isInteger(id)||id<0)||(t[1]===null&&t.slice(2).some(Boolean))))return escapeText(h);
  const ranges=[];
- for(const [column,role] of [[2,'subject'],[3,'object']]){
+ for(const [index,role] of Object.keys(patternSyntaxRoles).entries()){
   let current=null;
   for(let i=0;i<tokens.length;i++){
-   const group=tokens[i][column]||0;
+   const group=tokens[i][index+2]||0;
    if(!group||current?.group!==group){current=null;if(group){current={role,group,start:i,end:i};ranges.push(current);}}
    else current.end=i;
   }
@@ -463,7 +463,7 @@ function renderAnnotatedHanzi(h,tokens){
  for(const x of ranges)for(const y of ranges)if(x.start<y.start&&y.start<=x.end&&x.end<y.end)return escapeText(h);
  let html='',stack=[];
  for(let i=0;i<tokens.length;i++){
-  const opening=ranges.filter(r=>r.start===i).sort((x,y)=>y.end-x.end||(x.role==='subject'?-1:1));
+  const opening=ranges.filter(r=>r.start===i).sort((x,y)=>y.end-x.end||Object.keys(patternSyntaxRoles).indexOf(x.role)-Object.keys(patternSyntaxRoles).indexOf(y.role));
   for(const r of opening){html+='<span class="pattern-'+r.role+'" data-'+r.role+'="'+r.group+'">';stack.push(r);}
   const [word,category]=tokens[i];
   html+=category?renderPatternSlot({category},word,0):escapeText(word);
@@ -478,7 +478,7 @@ function renderLessonPatterns(lesson){
  const groups=lesson.patternGroups||[];
  if(!groups.length)return '';
  const example=([h,p,m],pattern)=>`<article class="sentence-example"><div class="sentence-hanzi" lang="zh-CN">${renderPatternExampleHanzi(h,pattern)}</div><p class="example-pinyin">${escapeText(p)}</p><p>${escapeText(m)}</p><button type="button" data-pattern="${escapeText(h)}">${pattern.kind==='phrase'?'Nghe cụm từ':pattern.kind==='expression'?'Nghe':'Nghe câu'}</button></article>`;
- return `<details class="lesson-vocabulary lesson-pattern-section"><summary>Mẫu câu trong bài<button type="button" class="pattern-help-button" data-pattern-help aria-label="Hướng dẫn học mẫu câu" aria-controls="pattern-help" aria-expanded="false" title="Hướng dẫn học mẫu câu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1 .8-1.6 1.3-1.6 2.6M12 16.5h.01"/></svg></button></summary><p id="pattern-help" class="pattern-help" hidden><span class="pattern-help-heading">Màu nền · Nhóm từ vựng</span><span class="pattern-help-legend">${Object.entries({time:'Thời gian',people:'Người & đại từ',verb:'Động từ',noun:'Danh từ & địa điểm',number:'Số từ',measure:'Lượng từ',adjective:'Tính từ & trạng thái',grammar:'Từ ngữ pháp'}).map(([category,label])=>renderPatternSlot({category},label)).join('')}</span><span class="pattern-help-heading">Màu viền · Vai trò trong câu</span><span class="pattern-help-legend"><span class="pattern-slot pattern-formula-subject" data-category="neutral">Chủ ngữ</span><span class="pattern-slot pattern-formula-object" data-category="neutral">Tân ngữ</span></span><span>Chủ ngữ: người/vật được nói đến. Tân ngữ: đối tượng của động từ. Viền bao cả cụm; từng từ bên trong giữ màu nền riêng. Cùng một từ có thể đổi vai trò theo câu. Không phải câu nào cũng có tân ngữ; thành phần trong ngoặc có thể lược khi phù hợp.</span></p><div class="lesson-pattern-groups">${[...groups].sort((a,b)=>Number(b.kind==='grammar')-Number(a.kind==='grammar')).map(group=>`<section class="sentence-pattern-group" data-pattern-group="${escapeText(group.id)}"><h3>${group.kind==='dialogue'?'Hội thoại '+group.id.slice(5):'Ngữ pháp '+group.id.slice(8)} · ${escapeText(group.title)}</h3><p>${escapeText(group.note)}</p>${group.structures.map(pattern=>`<article class="pattern-card" data-structure="${escapeText(pattern.id)}" data-pattern-kind="${escapeText(pattern.kind||'sentence')}"><h4>${escapeText(pattern.title)}</h4>${pattern.kind==='expression'?'':`<div class="pattern-forms">${pattern.forms.map(renderPatternFormula).join('')}</div>`}${pattern.note?`<p>${escapeText(pattern.note)}</p>`:''}<div class="sentence-examples">${(pattern.kind==='phrase'?pattern.phraseExamples:pattern.exampleIndices.map(i=>group.examples[i])).map(row=>example(row,pattern)).join('')}</div></article>`).join('')}</section>`).join('')}</div></details>`;
+ return `<details class="lesson-vocabulary lesson-pattern-section"><summary>Mẫu câu trong bài<button type="button" class="pattern-help-button" data-pattern-help aria-label="Hướng dẫn học mẫu câu" aria-controls="pattern-help" aria-expanded="false" title="Hướng dẫn học mẫu câu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1 .8-1.6 1.3-1.6 2.6M12 16.5h.01"/></svg></button></summary><p id="pattern-help" class="pattern-help" hidden><span class="pattern-help-heading">Màu nền · Nhóm từ vựng</span><span class="pattern-help-legend">${Object.entries({time:'Thời gian',people:'Người & đại từ',verb:'Động từ',noun:'Danh từ & địa điểm',number:'Số từ',measure:'Lượng từ',adjective:'Tính từ & trạng thái',grammar:'Từ ngữ pháp'}).map(([category,label])=>renderPatternSlot({category},label)).join('')}</span><span class="pattern-help-heading">Màu viền · Vai trò trong câu</span><span class="pattern-help-roles">${Object.entries(patternSyntaxRoles).map(([role,[label,description]])=>`<span class="pattern-help-role"><span class="pattern-slot pattern-formula-${role}" data-category="neutral">${label}</span><span>${description}</span></span>`).join('')}</span><span>Viền bao cả cụm, có thể lồng nhau. Mỗi từ giữ màu nền riêng. Cùng một từ có thể đổi vai trò theo câu. Không phải câu nào cũng có đủ sáu vai trò; thành phần trong ngoặc có thể lược khi phù hợp.</span></p><div class="lesson-pattern-groups">${[...groups].sort((a,b)=>Number(b.kind==='grammar')-Number(a.kind==='grammar')).map(group=>`<section class="sentence-pattern-group" data-pattern-group="${escapeText(group.id)}"><h3>${group.kind==='dialogue'?'Hội thoại '+group.id.slice(5):'Ngữ pháp '+group.id.slice(8)} · ${escapeText(group.title)}</h3><p>${escapeText(group.note)}</p>${group.structures.map(pattern=>`<article class="pattern-card" data-structure="${escapeText(pattern.id)}" data-pattern-kind="${escapeText(pattern.kind||'sentence')}"><h4>${escapeText(pattern.title)}</h4>${pattern.kind==='expression'?'':`<div class="pattern-forms">${pattern.forms.map(renderPatternFormula).join('')}</div>`}${pattern.note?`<p>${escapeText(pattern.note)}</p>`:''}<div class="sentence-examples">${(pattern.kind==='phrase'?pattern.phraseExamples:pattern.exampleIndices.map(i=>group.examples[i])).map(row=>example(row,pattern)).join('')}</div></article>`).join('')}</section>`).join('')}</div></details>`;
 }
 function bindPatternHelp(button){
  const details=button.closest('details'),help=details.querySelector('#pattern-help');

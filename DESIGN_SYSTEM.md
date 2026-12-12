@@ -98,4 +98,6 @@ Bảng so sánh và nút luyện trong Bắt mạch không phụ thuộc tiến 
 
 Mẫu câu: icon help 44px cạnh tiêu đề disclosure, nội dung hướng dẫn ẩn mặc định; chạm icon mở/tắt riêng phần hướng dẫn (nếu disclosure đang đóng thì mở để xem), đóng disclosure ẩn lại help. Ô từ trong ví dụ không kế thừa kích thước/padding của công thức; khung chủ ngữ bao trọn token cùng baseline, wrap nội bộ không lệch viền. Cùng màu cho từ cố định trong công thức và ví dụ theo từ loại đã rà; vai trò cú pháp trung tính vẫn giữ riêng.
 
-Mẫu câu: viền tân ngữ áp dụng cả ví dụ và slot công thức xác định rõ vai trò; hỗ trợ nhiều tân ngữ và phạm vi lồng nhau, không đổi 8 màu từ vựng. Help ẩn mặc định, mở ra có chú giải trực quan đủ 8 màu nền và 2 màu viền đã duyệt. Không thêm viền vị ngữ/trạng ngữ/định ngữ/bổ ngữ khi chưa được duyệt.
+Mẫu câu: viền tân ngữ áp dụng cả ví dụ và slot công thức xác định rõ vai trò; hỗ trợ nhiều tân ngữ và phạm vi lồng nhau, không đổi 8 màu từ vựng. Help ẩn mặc định, mở ra có chú giải trực quan đủ 8 màu nền và 6 màu viền đã duyệt.
+
+Mẫu câu: viền cú pháp dùng chủ ngữ nâu hiện có, tân ngữ #577d9b, vị ngữ #ae6c42, trạng ngữ #59846c, định ngữ #a66b8a, bổ ngữ #8972a8. Bao đúng phạm vi, vị ngữ có thể bao trạng ngữ/tân ngữ, định ngữ nằm trong cụm danh từ; dùng cùng màu cho ô công thức đã xác định vai trò, ví dụ và help. Không ép viền đủ sáu vai trò hoặc tách từ vựng cố định. Giữ nền tám màu và help thu gọn.

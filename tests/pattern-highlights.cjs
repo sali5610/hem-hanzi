@@ -9,6 +9,8 @@ const ctx=vm.createContext({escapeText:s=>String(s).replace(/[&<>"']/g,c=>({'&':
 vm.runInContext(source.slice(first,last)+nav.slice(start,end),ctx);
 const {groups,maps,lexical,render,formula,renderLesson,shared}=vm.runInContext('({groups:lessonPatternGroups,maps:lessonPatternHighlights,lexical:lessonPatternLexical,render:renderPatternExampleHanzi,formula:renderPatternFormula,renderLesson:renderLessonPatterns,shared:lessonPatternLexicalByText})',ctx);
 let count=0,fixed=0,objectExamples=0,objectGroups=0;
+const syntaxRoles=["subject","object","predicate","adverbial","attribute","complement"];
+const syntaxCounts=Object.fromEntries(syntaxRoles.map(r=>[r,0]));
 const categories=new Set(['time','people','verb','noun','number','measure','adjective','grammar']);
 for(const [i,gs] of groups.entries())for(const g of gs)for(const p of g.structures){
  const key=(i+1)+'/'+p.id;
@@ -26,11 +28,17 @@ for(const [i,gs] of groups.entries())for(const g of gs)for(const p of g.structur
   const objects=new Set(tokens.map(t=>t[3]).filter(Boolean));
   assert.equal((html.match(/class="pattern-object"/g)||[]).length,objects.size,key+' '+h);
   if(objects.size)objectExamples++;objectGroups+=objects.size;
+  for(const [i,role] of syntaxRoles.entries()){
+   const ids=new Set(tokens.map(t=>t[i+2]).filter(Boolean));
+   syntaxCounts[role]+=ids.size;
+   assert.equal((html.match(new RegExp('class="pattern-'+role+'"','g'))||[]).length,ids.size,key+' '+h+' '+role);
+   assert(tokens.every(t=>t[i+2]===undefined||Number.isInteger(t[i+2])&&t[i+2]>=0&&(!t[i+2]||t[1]!==null)),key);
+  }
   for(const [word,category,subject,object=0] of tokens){assert(Number.isInteger(object)&&object>=0&&(!object||category!==null));assert(word.length&&Number.isInteger(subject)&&subject>=0);assert(category===null?/^[，。！？：、…,.!?]+$/.test(word):categories.has(category),key+' '+word);}
   if(p.kind==='expression')fixed++;else count++;
  }
 }
-assert.equal(count,309);assert.equal(fixed,8);assert.equal(objectExamples,171);assert.equal(objectGroups,199);
+assert.equal(count,309);assert.equal(fixed,8);assert.equal(objectExamples,171);assert.equal(objectGroups,199);assert.deepEqual(syntaxCounts,{"subject":250,"object":199,"predicate":282,"adverbial":192,"attribute":99,"complement":5});
 const tokens=(key,h)=>JSON.parse(JSON.stringify(lexical[key][h].map(t=>t.slice(0,3))));
 assert.deepEqual(tokens('7/grammar-4-1','我下午还有课呢。'),[['我','people',1],['下午','time',0],['还','grammar',0],['有','verb',0],['课','noun',0],['呢','grammar',0],['。',null,0]]);
 assert.deepEqual(tokens('7/grammar-4-1','他晚上有事呢。').slice(0,4),[['他','people',1],['晚上','time',0],['有','verb',0],['事','noun',0]]);
@@ -46,19 +54,24 @@ assert.match(render('我下午还有课呢。',p),/<span class="pattern-subject"
 assert.equal(render('未知。',p),'未知。');
 const byKey=(key,h)=>render(h,{exampleLexical:lexical[key]});
 assert.match(byKey('2/grammar-1-1','我叫小林。'),/<span class="pattern-object" data-object="1"><span[^>]*data-category="people"[^>]*>小林<\/span><\/span>/);
-assert.match(byKey('4/grammar-1-1','我有两个孩子。'),/<span class="pattern-object" data-object="1">.*两<\/span>.*个<\/span>.*孩子<\/span><\/span>/);
+assert.match(byKey('4/grammar-1-1','我有两个孩子。'),/<span class="pattern-object" data-object="1"><span class="pattern-attribute"[^>]*>.*两<\/span>.*个<\/span><\/span>.*孩子<\/span><\/span>/);
 assert.equal((byKey('13/grammar-3-1','我给妈妈一个苹果。').match(/class="pattern-object"/g)||[]).length,2);
 assert(!byKey('8/grammar-2-1','爸爸不在医院工作。').includes('pattern-object'));
 assert.match(byKey('11/text-1-3','你知不知道书店在哪里？'),/<span class="pattern-object"[^>]*><span class="pattern-subject"[^>]*>.*书店/);
 assert(formula([{text:'Tân ngữ',category:null}]).includes('pattern-formula-object'));
 assert(formula([{text:'Chủ ngữ',category:null}]).includes('pattern-formula-subject'));
+for(const role of syntaxRoles)assert(formula([{text:'Test',category:null,syntaxRole:role}]).includes('pattern-formula-'+role));
+assert.match(byKey('8/grammar-2-1','我在学校吃午饭。'),/<span class="pattern-predicate"[^>]*><span class="pattern-adverbial"[^>]*>.*在<\/span>.*学校<\/span><\/span>.*吃<\/span><span class="pattern-object"/);
+assert.match(byKey('13/grammar-2-1','看一下'),/<span class="pattern-complement"[^>]*>.*一下/);
+assert(!byKey('4/grammar-2-2','一百零五').includes('pattern-predicate'));
+assert(!byKey('12/grammar-1-1','下雨了！').includes('pattern-subject'));
 assert(shared['我下午还有课呢。']);
 assert(renderLesson({patternGroups:groups[6]}).includes('data-pattern="我下午还有课呢。">Nghe câu</button>'));
 const css=read('town-theme.css');
 assert.match(css,/#lessonpage \.sentence-pattern-group \.sentence-example \{[^}]*padding:12px;/);
 assert.match(css,/\.sentence-hanzi \.pattern-example-slot \{[^}]*font:inherit;/);
-assert.match(css,/\.sentence-hanzi \.pattern-subject, \.sentence-hanzi \.pattern-object \{[^}]*display:inline-flex;[^}]*flex-wrap:wrap;[^}]*align-items:baseline;/);
-assert.match(css,/\.sentence-hanzi \.pattern-subject \.pattern-example-slot, \.sentence-hanzi \.pattern-object \.pattern-example-slot \{[^}]*margin:0;/);
+assert.match(css,/\.sentence-hanzi :is\(\.pattern-subject, \.pattern-object, \.pattern-predicate, \.pattern-adverbial, \.pattern-attribute, \.pattern-complement\) \{[^}]*display:inline-flex;[^}]*flex-wrap:wrap;[^}]*align-items:baseline;/);
+assert.match(css,/\.sentence-hanzi :is\([^\n]+\) :is\(\.pattern-example-slot,[^\n]+\) \{ margin:0;/);
 assert.match(css,/\.sentence-hanzi \.pattern-object, #lessonpage \.pattern-formula-object \{ --syntax-rim:#577d9b;/);
 assert(!css.includes('#lessonpage .pattern-slot, .sentence-hanzi'));
 assert.match(css,/\.pattern-help\[hidden\] \{ display:none; \}/);
@@ -66,7 +79,7 @@ for(const gs of groups){
  const html=renderLesson({patternGroups:gs});
  assert.match(html,/<summary>Mẫu câu trong bài<button[^>]*data-pattern-help[^>]*aria-expanded="false"/);
  assert.match(html,/<p id="pattern-help" class="pattern-help" hidden>/);
- assert.match(html,/Màu nền · Nhóm từ vựng/);assert.match(html,/Màu viền · Vai trò trong câu/);
+ assert.match(html,/Màu nền · Nhóm từ vựng/);assert.match(html,/Màu viền · Vai trò trong câu/);for(const role of syntaxRoles)assert(html.includes('pattern-help-role"><span class="pattern-slot pattern-formula-'+role));
  for(const label of ['Thời gian','Người &amp; đại từ','Động từ','Danh từ &amp; địa điểm','Số từ','Lượng từ','Tính từ &amp; trạng thái','Từ ngữ pháp'])assert(html.includes(label),label);
 }
 // The formula and lexical examples must agree for fixed Hanzi slots that
@@ -93,4 +106,4 @@ const event={preventDefault(){prevented++},stopPropagation(){prevented++}};
 bindHelp(button);button.onclick(event);assert(details.open&&!help.hidden&&expanded==='true');
 button.onclick(event);assert(details.open&&help.hidden&&expanded==='false');
 button.onclick(event);details.open=false;toggle();assert(help.hidden&&expanded==='false');assert.equal(prevented,6);
-console.log('Pattern lexical highlights: 317 examples; independent subject spans, lexical categories, shared text, exact Hanzi and audio keys.');
+console.log('Pattern lexical highlights: 317 examples; six independent syntactic roles, lexical categories, shared text, exact Hanzi and audio keys.');
