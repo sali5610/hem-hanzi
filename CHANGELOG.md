@@ -1,3 +1,5 @@
+- Foundation batch 10: chặn view lỗi thời tại các điểm bất đồng bộ của sync; giữ pending receipt nếu POST đã được chấp nhận, đối chiếu phân vùng trước khi cài bản lưu nhận về; bảo toàn thao tác hợp lệ cùng tab. Bổ sung regression và cache revision; chưa đảm bảo crash atomicity, không đổi schema, gate, SRS hay dữ liệu thật.
+
 - Foundation batch 09: đối chiếu bốn partition với bản tab đã đọc trước khi học/ghi/đồng bộ, chặn tab cũ ghi đè và chặn replay khi bản lưu khác đã đổi; kiểm tra xung đột trong staged write và rollback phần ghi của chính tab. Thêm regression và cache revision; chưa đảm bảo crash atomicity, không thay schema, gate, SRS hay dữ liệu học.
 
 - Foundation batch 08: xác nhận quick-check của Batch 07; tổng hợp bằng chứng F1.0–F1.5, runbook nghiệm thu theo rủi ro và mẫu đo baseline ghi nhớ/so nét/chuyển ngữ cảnh/khối lượng ôn. Chưa thu dữ liệu baseline, chưa đạt gate Phase 1; không thay runtime, SRS, hosting, D1, tiến trình, cờ tính năng hoặc deploy.
