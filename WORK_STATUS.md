@@ -660,3 +660,7 @@ Base 87e2afdb77a8fe93336679cdbebc765b474ad230. User screenshot shows 503 on sync
 
 ## Open comparison practice
 Base 07e588adee42c2bb337e61bfbdbedfdc0827e842. Remove collection acquisition gate from the shared Bắt mạch sound renderer and quiz start (same/near/tone/sandhi/prosody); keep existing shape and situation access, sense/host/recording validation and main-game distractor restrictions. Update approved gameplay/content/design rules and bootstrap cache version. Add fresh-collection regression for all sound modes. Full regression/real-device QA not run. No release or storage changes.
+
+## Sentence pattern alignment and compact help
+Base 039aca969df02b4b49aba07229304c642f9053fb. User reports subject outline misalignment, formula/example color mismatch and lengthy help. Shared CSS isolates formula selector specificity; inline-flex subject groups wrap inside one border; help icon toggles guidance under title, opening collapsed disclosure only on explicit help click. Full fixed-Hanzi slot audit against existing annotations across 15 lessons identified 谢谢/再见, set both formula categories to verb; generic syntax slots remain neutral. Add regression for all 317 examples, literal slot consistency and help click lifecycle. No gameplay/data/hosting changes or deploy. Browser geometry/real iPhone QA pending.
+Isolated execution of the actual pattern-highlights.cjs assertions PASS (all 317 examples, fixed formula mapping, help interaction mock); full browser/CI not run.

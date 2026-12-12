@@ -903,7 +903,7 @@ const lessonPatternGroups = [
       [
        {
         "text": "谢谢",
-        "category": "grammar"
+        "category": "verb"
        },
        {
         "text": "Người được cảm ơn",
@@ -939,7 +939,7 @@ const lessonPatternGroups = [
        },
        {
         "text": "再见",
-        "category": "grammar"
+        "category": "verb"
        }
       ]
      ],

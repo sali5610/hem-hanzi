@@ -431,8 +431,8 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #lessonpage .pattern-card h4 { color:var(--ink); font-size:1rem; margin:0 0 10px; line-height:1.4; }
 #lessonpage .pattern-forms { display:grid; gap:8px; margin-bottom:8px; }
 #lessonpage .pattern-formula { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; }
-#lessonpage .pattern-slot, .sentence-hanzi .pattern-example-slot { display:inline-block; max-width:100%; box-sizing:border-box; padding:5px 8px; border-radius:5px; background:var(--pattern-color,transparent); color:#302b34; line-height:1.4; font-size:.9rem; overflow-wrap:anywhere; }
-#lessonpage .pattern-slot[data-category="neutral"] { border:1px solid var(--rim); color:var(--ink); }
+#lessonpage .pattern-formula .pattern-slot, .sentence-hanzi .pattern-example-slot { display:inline-block; max-width:100%; box-sizing:border-box; padding:5px 8px; border-radius:5px; background:var(--pattern-color,transparent); color:#302b34; line-height:1.4; font-size:.9rem; overflow-wrap:anywhere; }
+#lessonpage .pattern-formula .pattern-slot[data-category="neutral"] { border:1px solid var(--rim); color:var(--ink); }
 #lessonpage .pattern-slot[data-category="number"], .sentence-hanzi .pattern-slot[data-category="number"] { color:#fff; }
 #lessonpage .pattern-plus { color:var(--ink); font-size:.85rem; }
 #lessonpage .pattern-card .sentence-example .sentence-hanzi { line-height:1.85; }
@@ -464,6 +464,15 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 }
 
 /* A subject is a syntactic range, not a replacement lexical background. */
-.sentence-hanzi .pattern-subject { display:inline; border:1px solid var(--rim); border-radius:6px; padding:4px 2px; margin-right:2px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
-.sentence-hanzi .pattern-subject .pattern-example-slot { margin:2px 1px; }
+.sentence-hanzi .pattern-subject { display:inline-flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-start; gap:2px; max-width:100%; box-sizing:border-box; border:1px solid var(--rim); border-radius:6px; padding:2px; margin:2px 2px 2px 0; vertical-align:baseline; }
+.sentence-hanzi .pattern-subject .pattern-example-slot { margin:0; min-width:0; }
 .sentence-hanzi:has(.pattern-subject) { line-height:1.85; }
+
+/* Compact help lives on the disclosure title, not in the default reading flow. */
+#lessonpage .lesson-resources .lesson-pattern-section > summary { position:relative; padding-inline-end:68px; }
+#lessonpage .pattern-help-button { position:absolute; inset-inline-end:10px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:44px; height:44px; min-height:44px; padding:0; border:0; border-radius:8px; color:var(--ink); background:transparent; box-shadow:none; cursor:pointer; touch-action:manipulation; }
+#lessonpage .pattern-help-button:focus-visible { outline:2px solid var(--button-focus); outline-offset:-3px; }
+#lessonpage .pattern-help-button[aria-expanded="true"] { background:var(--paper); }
+@media (hover:hover) and (pointer:fine) { #lessonpage .pattern-help-button:hover { background:var(--paper); } }
+#lessonpage .pattern-help[hidden] { display:none; }
+#lessonpage .pattern-help:not([hidden]) { margin-block:0 12px; }

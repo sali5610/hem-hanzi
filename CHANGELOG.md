@@ -821,3 +821,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-12 — Unrestricted comparison practice
 - Allow all reviewed curriculum terms in Bắt mạch sound comparison/practice, even before acquisition, using the same question source for CTA availability and start. Shape and usage remain open; preserve game acquisition, SRS, sound completion and stable question IDs.
+
+## 2026-12-12 — Compact sentence-pattern help and subject alignment
+- Move general guidance into a title help icon, hidden by default. Separate formula slot sizing from example typography; align subject frames as wrapping inline groups. Audit fixed lexical formula slots against all annotated examples; correct 谢谢 and 再见 to verb yellow. Keep syntax/lexical distinction, all sentences, audio and SRS unchanged.

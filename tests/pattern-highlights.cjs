@@ -46,5 +46,37 @@ assert(renderLesson({patternGroups:groups[6]}).includes('data-pattern="我下午
 const css=read('town-theme.css');
 assert.match(css,/#lessonpage \.sentence-pattern-group \.sentence-example \{[^}]*padding:12px;/);
 assert.match(css,/\.sentence-hanzi \.pattern-example-slot \{[^}]*font:inherit;/);
-assert.match(css,/\.sentence-hanzi \.pattern-subject \{[^}]*box-decoration-break:clone/);
+assert.match(css,/\.sentence-hanzi \.pattern-subject \{[^}]*display:inline-flex;[^}]*flex-wrap:wrap;[^}]*align-items:baseline;/);
+assert.match(css,/\.sentence-hanzi \.pattern-subject \.pattern-example-slot \{[^}]*margin:0;/);
+assert(!css.includes('#lessonpage .pattern-slot, .sentence-hanzi'));
+assert.match(css,/\.pattern-help\[hidden\] \{ display:none; \}/);
+for(const gs of groups){
+ const html=renderLesson({patternGroups:gs});
+ assert.match(html,/<summary>Mẫu câu trong bài<button[^>]*data-pattern-help[^>]*aria-expanded="false"/);
+ assert.match(html,/<p id="pattern-help" class="pattern-help" hidden>/);
+}
+// The formula and lexical examples must agree for fixed Hanzi slots that
+// have a single lexical category. Generic/mixed syntactic slots stay separate.
+for(const [i,gs] of groups.entries())for(const g of gs)for(const p of g.structures){
+ const key=(i+1)+'/'+p.id;
+ for(const [h,[variant,values]] of Object.entries(maps[key]||{})){
+  let offset=0;
+  for(const [j,value] of values.entries()){
+   if(!value)continue;
+   const begin=h.indexOf(value,offset);assert(begin>=0,key);offset=begin+value.length;
+   let end=0;
+   const cats=new Set(lexical[key][h].filter(t=>{const start=end;end+=t[0].length;return start>=begin&&end<=offset&&t[1]}).map(t=>t[1]));
+   const slot=p.forms[variant][j];
+   if(slot&&/^[\p{Script=Han}／()（）]+$/u.test(slot.text)&&cats.size===1)assert.equal(slot.category,[...cats][0],key+' '+h+' '+slot.text);
+  }
+ }
+}
+const bindHelp=vm.runInContext('bindPatternHelp',ctx);
+let toggle,expanded,prevented=0;
+const help={hidden:true},details={open:false,querySelector:()=>help,addEventListener:(type,fn)=>{assert.equal(type,'toggle');toggle=fn;}};
+const button={closest:()=>details,setAttribute:(name,value)=>{assert.equal(name,'aria-expanded');expanded=value;}};
+const event={preventDefault(){prevented++},stopPropagation(){prevented++}};
+bindHelp(button);button.onclick(event);assert(details.open&&!help.hidden&&expanded==='true');
+button.onclick(event);assert(details.open&&help.hidden&&expanded==='false');
+button.onclick(event);details.open=false;toggle();assert(help.hidden&&expanded==='false');assert.equal(prevented,6);
 console.log('Pattern lexical highlights: 317 examples; independent subject spans, lexical categories, shared text, exact Hanzi and audio keys.');
