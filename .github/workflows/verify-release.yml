@@ -237,6 +237,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: node tests/standalone-guard.mjs
+      - run: node tests/cloud-save.cjs
       - run: npm run install:ci
       - run: node tests/standalone-google-auth.mjs
       - run: node tests/standalone-import.cjs
