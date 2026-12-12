@@ -159,7 +159,7 @@ for(const context of ['lesson','challenge','mix','manual','due','mistakes']){
  else if(context==='challenge')run("startContext({type:'challenge',ids:[1,2,3],origin:'#learn'})");
  else{
   run(`{const c=hskCards.find(d=>d.h==='好'&&!d.support);
-   book[cardId(c)]={...c,seen:2,tier:1,nextReviewAt:1,needsReview:true,upgradeTimes:[]};
+   book[cardId(c)]={...c,seen:2,tier:1,memoryVersion:1,lastQualifiedAt:Date.now()-86400000,nextReviewAt:Date.now()-1,needsReview:true,upgradeTimes:[]};
    navigationData.coverage[1]={characters:['好']};persist();
   }`);
   if(context==='due')run("go('#review/due');startDueTurn(['好'])");
@@ -232,7 +232,7 @@ for(const context of ['lesson','challenge','mix','manual','due','mistakes']){
 // reload the final result. No replay of its reward or recall history.
 {
  let app=make(),run=app.run;
- run(`{const c=hskCards.find(d=>d.h==='好'&&!d.support);book[cardId(c)]={...c,seen:2,tier:1,nextReviewAt:1,needsReview:true,upgradeTimes:[]};
+ run(`{const c=hskCards.find(d=>d.h==='好'&&!d.support);book[cardId(c)]={...c,seen:2,tier:1,memoryVersion:1,lastQualifiedAt:Date.now()-86400000,nextReviewAt:Date.now()-1,needsReview:true,upgradeTimes:[]};
  navigationData.coverage[1]={characters:['好']};persist();startContext({type:'review',ids:[],reviewIds:['好'],origin:'#review',selection:true},'characters')}`);
  for(let i=0;i<2;i++){
   run("pick(0);pick(tiles.findIndex((t,j)=>j!==selected[0]&&t.key===tiles[selected[0]].key));settleTransition();$('#grade-yes').onclick()");
