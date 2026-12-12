@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish approved Cloudflare batch after comparison test repair'
+    if: github.event.head_commit.message == 'Publish approved consolidated due review and sentence patterns'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require seven successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 7d3eb7af65d01973c7dcaa57140eac3948b7f714
+          CANDIDATE: be30d783fd4b6fd774ec0487583d8840c9110f81
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish approved Cloudflare batch after comparison test repair'
+    if: github.event.head_commit.message == 'Publish approved consolidated due review and sentence patterns'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7d3eb7af65d01973c7dcaa57140eac3948b7f714
+          ref: be30d783fd4b6fd774ec0487583d8840c9110f81
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -170,4 +170,4 @@ jobs:
       - name: Smoke-test gate and Google start
         run: python3 scripts/cloudflare-live-smoke.py
 
-# Requalify exact candidate after import syntax preflight correction.
+# Authorized consolidated release; exact seven-job QA and supersession gate retained.
