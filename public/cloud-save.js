@@ -112,7 +112,7 @@ function rollbackLegacyEntries(entries){
   }
   return ok;
 }
-function commitLegacyWrites(writes,retryWrites=false,expected=null,trackView=false){
+function commitLegacyWrites(writes,retryWrites=false,expected=null,trackView=false,recordView=trackView){
   const entries=[...writes].map(([key,after])=>({key,before:expected?.has(key)?expected.get(key):store.getItem(key),after,applied:false})).filter(e=>e.before!==e.after);
   // Shrinking writes first reduce transient quota pressure.
   entries.sort((a,b)=>((a.after?.length||0)-(a.before?.length||0))-((b.after?.length||0)-(b.before?.length||0)));
@@ -136,7 +136,7 @@ function commitLegacyWrites(writes,retryWrites=false,expected=null,trackView=fal
     legacyFence(error,entries,retryWrites);
     throw error;
   }
-  if(trackView)recordLegacyWrites(writes);
+  if(recordView)recordLegacyWrites(writes);
   return entries.length>0;
 }
 function resumeCachedPage(event){
@@ -211,9 +211,11 @@ function snapshot(){
   for(const key of saveKeys){const raw=gameStorage.getItem(key);if(raw)data[key]=JSON.parse(raw)}
   return data;
 }
-function install(data){
+function install(data,expected=null){
   if(legacyFailure)throw legacyFailure.error;
-  commitLegacyWrites(new Map(saveKeys.map(key=>[scoped(key),data[key]===undefined?null:JSON.stringify(data[key])])),false);
+  // An incoming install does not update the objects rendered in this document.
+  // Verify the observed view while writing, but keep it stale until reload.
+  commitLegacyWrites(new Map(saveKeys.map(key=>[scoped(key),data[key]===undefined?null:JSON.stringify(data[key])])),false,expected,!!expected,false);
 }
 // Sync metadata can exceed localStorage's quota alongside a large collection.
 // Migrate only after the IndexedDB transaction commits; keep originals on failure.
@@ -276,6 +278,10 @@ function migrateLegacyGuest(){
     store.setItem('hanzi-legacy-imported','1');
   }
 }
+function syncLegacyViewCurrent(start){
+  if(start||!legacyObserved||legacyViewCurrent())return true;
+  legacyFence(Error('legacy-stale-view'));return false;
+}
 async function sync(start=false){
   if(localPreview||legacyFailure)return;
   if(v2Gameplay){
@@ -296,7 +302,7 @@ async function sync(start=false){
     return;
   }
   if(resetting)return;
-  if(!start&&appReady&&legacyObserved&&!legacyViewCurrent()){legacyFence(Error('legacy-stale-view'));return;}
+  if(!syncLegacyViewCurrent(start))return;
   if(running){queued=true;return}
   running=true;
   try{
@@ -306,6 +312,7 @@ async function sync(start=false){
     let cloud=await readCloud();
     if(legacyFailure)return;
     if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
+    if(!syncLegacyViewCurrent(start))return;
     if(cloud?.preview===true&&standaloneHosting){
       if(!start){location.reload();return;}
       localPreview=true;onlineOwner=null;
@@ -336,9 +343,10 @@ async function sync(start=false){
     for(let attempt=0;attempt<4;attempt++){
       if(legacyFailure)return;
       if(!activeLegacyScope()||generationChanged()){location.reload();return}
+      if(!syncLegacyViewCurrent(start))return;
       const epoch=cloud.receipts?.reset || '';
       if(epoch !== (store.getItem(scoped('reset-epoch')) || '')){
-        install(cloud.data);
+        install(cloud.data,!start&&legacyObserved?new Map(legacyObserved):null);
         await clearMetadata('pending');
         if(legacyFailure)return;
         if(!activeLegacyScope()||generationChanged()){location.reload();return}
@@ -354,10 +362,12 @@ async function sync(start=false){
       const pending=await readMetadata('pending',null);
       if(legacyFailure)return;
       if(!activeLegacyScope()||generationChanged()){location.reload();return}
+      if(!syncLegacyViewCurrent(start))return;
       if(pending && cloud.receipts?.[device]===pending.id){
         await writeMetadata('baseline',pending.local);
         if(legacyFailure)return;
         if(!activeLegacyScope()||generationChanged()){location.reload();return}
+        if(!syncLegacyViewCurrent(start))return;
         await clearMetadata('pending');continue;
       }
       const merged=mergeSave(base,local,cloud.data);
@@ -366,6 +376,7 @@ async function sync(start=false){
         await writeMetadata('pending',{id,local});
         if(legacyFailure)return;
         if(generationChanged()||!activeLegacyScope()){location.reload();return;}
+        if(!syncLegacyViewCurrent(start))return;
         const r=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})});
         if(legacyFailure)return;
         if(!activeLegacyScope()||generationChanged()){location.reload();return}
@@ -386,19 +397,24 @@ async function sync(start=false){
       // must not replay already accepted counters on the next sync.
       if(legacyFailure)return;
       if(!activeLegacyScope()||generationChanged()){location.reload();return}
+      // If an external tab changed the loaded view after POST, retain the
+      // pending receipt for recovery rather than installing a stale merge.
+      if(!syncLegacyViewCurrent(start))return;
       await writeMetadata('baseline',local);
       if(legacyFailure)return;
       if(!activeLegacyScope()||generationChanged()){location.reload();return}
+      if(!syncLegacyViewCurrent(start))return;
       // IndexedDB cleanup yields to gameplay. Read the latest local save
       // only after that await, immediately before the synchronous install.
       await clearMetadata('pending');
       if(legacyFailure)return;
       if(generationChanged() || (store.getItem('hanzi-active-player')||'guest')!==scope){location.reload();return;}
+      if(!syncLegacyViewCurrent(start))return;
       const latest=snapshot();
       const received=mergeSave(local,latest,merged);
       const hasIncoming=!sameSave(received,latest);
       if(start || (hasIncoming && appReady && canRefresh())){
-        install(received);
+        install(received,!start&&legacyObserved?new Map(legacyObserved):null);
         await writeMetadata('baseline',merged);
         if(legacyFailure)return;
         if(!start){location.reload();return}
