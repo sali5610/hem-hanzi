@@ -87,7 +87,7 @@ function legacyFence(error,entries=[],retryWrites=false){
   showLegacyFailure();
 }
 function showLegacyFailure(){
-  const message=legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
+  const message=legacyFailure?.error?.message==='legacy-install-ambiguous'?'Bản lưu đang phục hồi chưa khớp hoàn toàn. Tạm dừng đồng bộ để tránh ghi đè tiến độ.':legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
   status('Thay đổi mới chưa được lưu · Tạm dừng đồng bộ');
   const overlay=document.getElementById?.('app-loading'),label=document.getElementById?.('app-loading-status'),retry=document.getElementById?.('app-loading-retry');
   if(!overlay||!label||!retry)return;
@@ -253,6 +253,62 @@ async function writeMetadata(key,value){
   store.removeItem(scoped(key));
 }
 async function clearMetadata(key){await metadata('delete',key);store.removeItem(scoped(key))}
+// Local-only recovery record in the existing IndexedDB metadata store.
+// It bridges an incoming install and its baseline acknowledgement. It is
+// not a transaction across localStorage partitions and never guesses how
+// to repair a partially applied or independently changed snapshot.
+const incomingInstallKey='incoming-install-v1';
+function rawLegacySnapshot(){
+  return saveKeys.map(key=>store.getItem(scoped(key)));
+}
+function rawIncomingSnapshot(data){
+  return saveKeys.map(key=>data[key]===undefined?null:JSON.stringify(data[key]));
+}
+function incomingIdentityCurrent(owner,epoch){
+  return scope===owner&&activeEpoch===epoch&&activeLegacyScope()&&!generationChanged()&&!legacyFailure;
+}
+async function recoverIncomingInstall(owner,epoch){
+  const record=await readMetadata(incomingInstallKey,null);
+  if(!incomingIdentityCurrent(owner,epoch))return false;
+  if(!record)return true;
+  // A confirmed remote reset supersedes older recovery records. The caller
+  // handles that reset before attempting any merge.
+  const valid=record.version===1&&record.owner===owner&&record.epoch===epoch&&
+    [record.before,record.after].every(a=>Array.isArray(a)&&a.length===saveKeys.length&&a.every(v=>v===null||typeof v==='string'))&&
+    record.baseline&&typeof record.baseline==='object'&&!Array.isArray(record.baseline);
+  if(!valid){legacyFence(Error('legacy-install-ambiguous'));return false;}
+  const current=rawLegacySnapshot();
+  if(sameSave(current,record.after)){
+    await writeMetadata('baseline',record.baseline);
+    if(!incomingIdentityCurrent(owner,epoch))return false;
+    if(!sameSave(rawLegacySnapshot(),current)){legacyFence(Error('legacy-install-ambiguous'));return false;}
+  }else if(!sameSave(current,record.before)){
+    legacyFence(Error('legacy-install-ambiguous'));return false;
+  }
+  await clearMetadata(incomingInstallKey);
+  return incomingIdentityCurrent(owner,epoch);
+}
+async function installIncomingWithRecovery(data,baseline,owner,epoch,start){
+  const before=rawLegacySnapshot(),after=rawIncomingSnapshot(data);
+  const record={version:1,owner,epoch,before,after,baseline};
+  await writeMetadata(incomingInstallKey,record);
+  if(!incomingIdentityCurrent(owner,epoch))return false;
+  // The metadata write yields. If valid same-document progress arrived,
+  // abandon this unstarted install and let the next sync include it.
+  if(!sameSave(rawLegacySnapshot(),before)){
+    await clearMetadata(incomingInstallKey);
+    if(!syncLegacyViewCurrent(start))return false;
+    queued=true;return false;
+  }
+  if(!syncLegacyViewCurrent(start))return false;
+  const expected=new Map(saveKeys.map((key,i)=>[scoped(key),before[i]]));
+  install(data,expected);
+  await writeMetadata('baseline',baseline);
+  if(!incomingIdentityCurrent(owner,epoch))return false;
+  if(!sameSave(rawLegacySnapshot(),after)){legacyFence(Error('legacy-install-ambiguous'));return false;}
+  await clearMetadata(incomingInstallKey);
+  return incomingIdentityCurrent(owner,epoch);
+}
 async function readCloud(){
   let r=await cloudRequest();
   if(transientSyncResponse(r)){await waitSyncRetry();r=await cloudRequest();}
@@ -368,10 +424,15 @@ async function sync(start=false){
         await writeMetadata('baseline',cloud.data);
         if(legacyFailure)return;
         if(!activeLegacyScope()||generationChanged()){location.reload();return}
+        await clearMetadata(incomingInstallKey);
+        if(legacyFailure)return;
+        if(!activeLegacyScope()||generationChanged()){location.reload();return}
         store.setItem(scoped('reset-epoch'),epoch);
         if(!start){location.reload();return}
       }
       activeEpoch=epoch;
+      if(!await recoverIncomingInstall(owner,epoch))return;
+      if(!syncLegacyViewCurrent(start))return;
       const local=snapshot();
       const base=await readMetadata('baseline',{});
       const pending=await readMetadata('pending',null);
@@ -429,9 +490,7 @@ async function sync(start=false){
       const received=mergeSave(local,latest,merged);
       const hasIncoming=!sameSave(received,latest);
       if(start || (hasIncoming && appReady && canRefresh())){
-        install(received,!start&&legacyObserved?new Map(legacyObserved):null);
-        await writeMetadata('baseline',merged);
-        if(legacyFailure)return;
+        if(!await installIncomingWithRecovery(received,merged,owner,epoch,start))return;
         if(!start){location.reload();return}
       }
       if(legacyFailure)return;
@@ -613,6 +672,8 @@ async function resetLegacyProgress(){
     await clearMetadata('pending');
     if(!activeLegacyScope()||generationChanged())throw Error('reset-conflict');
     await clearMetadata('baseline');
+    if(!activeLegacyScope()||generationChanged())throw Error('reset-conflict');
+    await clearMetadata(incomingInstallKey);
     if(!activeLegacyScope()||generationChanged())throw Error('reset-conflict');
     store.setItem(scoped('reset-epoch'),epoch);
     location.replace(location.pathname+'#learn');
