@@ -550,7 +550,7 @@ def check_pattern_geometry(browser, width, height, touch):
         // The app displays one lesson at a time; avoid duplicate help IDs in this fixture.
         [...host.querySelectorAll('[id="pattern-help"]')].forEach((h,i)=>{h.hidden=false;h.id='fixture-help-'+i});
     }""")
-    palette = {'object':'rgb(21, 151, 244)','adverbial':'rgb(73, 186, 66)','attribute':'rgb(245, 154, 35)','complement':'rgb(152, 97, 244)'}
+    palette = {'object':'rgb(245, 154, 35)','adverbial':'rgb(21, 151, 244)','attribute':'rgb(232, 76, 137)','complement':'rgb(73, 186, 66)'}
     def inspect(scope, detail=False):
         errors = page.locator(scope).evaluate("""(root,{palette,detail})=>{
             const errors=[];

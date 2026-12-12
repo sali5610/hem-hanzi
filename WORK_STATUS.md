@@ -810,3 +810,7 @@ Base d9c0400ab86613a8ff1761232e4a6f5d61250170. 2026-12-13 — User explicitly co
 
 ## 2026-12-13 — Syntax rim palette
 Base ec93fc3eae35302dd8fb1a6c92ec0f0c8abf70e3. Shared town-theme.css mapping: object #F59A23, adverbial #1597F4, attribute #E84C89, complement #49BA42. Updated four regression expectations, design contract and index CSS cache key. 10 isolated static assertions on actual fetched CSS PASS, including unchanged non-palette CSS, shared help rule and four updated regexes. Full Node/browser suite not run; no hosted QA trigger for this minor change. Preserve eight vocabulary fills, clause divider, annotation, layout, data and learning progress. No main merge or deploy.
+
+
+## 2026-12-13 — Syntax rim browser regression alignment
+Base 8d6e0bcf3bbe1daa12de3bceb0fe1b171c0100d3. Found old RGB expectations in tests/button-browser.py during follow-up audit. Align four expected values with actual CSS; 5 isolated static mapping/scope assertions PASS. Existing browser assertions retained. No runtime, data, hosting or flags changes. Browser regression not executed in this turn; defer hosted QA to grouped batch under AGENTS.md. No merge/deploy.

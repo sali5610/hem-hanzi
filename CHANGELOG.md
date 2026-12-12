@@ -1,3 +1,5 @@
+- QA màu viền: cập nhật bốn giá trị RGB kỳ vọng trong browser regression Chromium/WebKit, giữ nguyên assertions về layout, độ dày viền và màu nền.
+
 - Mẫu câu: đổi palette viền cú pháp thành tân ngữ cam, trạng ngữ xanh biển, định ngữ hồng đậm, bổ ngữ xanh lá; dùng CSS chung cho công thức, Help, ví dụ và thẻ từ. Giữ nguyên 8 màu nền, vạch chủ–vị, stroke 3px và annotation; cập nhật cache CSS và regression palette. Chưa deploy.
 
 - Foundation closure / Phase 2 preparation: xác nhận Quick QA cuối PASS, đối chiếu 653 ngữ cảnh, 641 ID legacy, 513 ID quy chiếu; đề xuất tách lớp chữ/nghĩa/ngữ cảnh/quan hệ khỏi lịch sử học. Chỉ tài liệu, không đổi ID, schema, runtime, SRS hoặc cờ tính năng.
