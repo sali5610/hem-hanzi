@@ -70,7 +70,7 @@ function legacyFence(error,entries=[],retryWrites=false){
   showLegacyFailure();
 }
 function showLegacyFailure(){
-  const message='Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.';
+  const message=legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
   status('Thay đổi mới chưa được lưu · Tạm dừng đồng bộ');
   const overlay=document.getElementById?.('app-loading'),label=document.getElementById?.('app-loading-status'),retry=document.getElementById?.('app-loading-retry');
   if(!overlay||!label||!retry)return;
@@ -305,6 +305,7 @@ async function sync(start=false){
         const id=crypto.randomUUID();
         await writeMetadata('pending',{id,local});
         if(legacyFailure)return;
+        if(generationChanged()||!activeLegacyScope()){location.reload();return;}
         const r=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})});
         if(legacyFailure)return;
         if(r.status===409){cloud=await readCloud();if(cloud?.owner!==owner)throw Error('identity');continue}
@@ -319,9 +320,14 @@ async function sync(start=false){
         }
         if(!r.ok)throw syncResponseError('write',r);
       }
+      // The server has acknowledged this local snapshot. Persist its
+      // baseline before deleting the receipt: a later failed local install
+      // must not replay already accepted counters on the next sync.
+      if(legacyFailure)return;
+      await writeMetadata('baseline',local);
+      if(legacyFailure)return;
       // IndexedDB cleanup yields to gameplay. Read the latest local save
       // only after that await, immediately before the synchronous install.
-      if(legacyFailure)return;
       await clearMetadata('pending');
       if(legacyFailure)return;
       if(generationChanged() || (store.getItem('hanzi-active-player')||'guest')!==scope){location.reload();return;}
@@ -331,11 +337,10 @@ async function sync(start=false){
       if(start || (hasIncoming && appReady && canRefresh())){
         install(received);
         await writeMetadata('baseline',merged);
+        if(legacyFailure)return;
         if(!start){location.reload();return}
-      }else{
-        // Keep the old local baseline until incoming data can be applied safely.
-        await writeMetadata('baseline',local);
       }
+      if(legacyFailure)return;
       if(!sameSave(latest,local))queued=true;
       status(hasIncoming && !start ? 'Đã gửi tiến độ · Dữ liệu mới sẽ cập nhật khi thoát bàn chơi' : standaloneHosting?'Đã đồng bộ với tài khoản Google':'Đã đồng bộ với tài khoản ChatGPT');
       return {owner,synced:true};
