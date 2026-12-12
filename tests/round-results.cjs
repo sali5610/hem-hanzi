@@ -578,9 +578,31 @@ console.log('PASS: externally reviewed targets pruned from suspended due turns; 
 }
 
 
-// Due drawer: generated markup and click callbacks in the game harness.
+// Due drawer: generated markup, click callbacks and actual group completion.
 {
- const {run}=makeApp();
- const result=run("(()=>{\n const assert=(x,m)=>{if(!x)throw Error(m)};\n const cards=uniqueCards(hskCards.filter(d=>d.kind==='word'&&!d.support&&d.h.length>=2)).slice(0,10),now=Date.now();\n for(const d of cards)book[cardId(d)]={...d,seen:1,tier:1,memoryVersion:1,upgradeTimes:[],lastQualifiedAt:now-86400000,nextReviewAt:now-1000,needsReview:false};\n studiedCards=()=>new Set(cards.map(coverageKey));\n let buttons=[];const page=$('#reviewdrawerpage');\n page.querySelectorAll=selector=>selector==='[data-due-group]'?buttons=[...page.innerHTML.matchAll(/<button[^>]*data-due-group=\"(-?\\d+)\"([^>]*)>/g)].map(m=>({dataset:{dueGroup:m[1]},disabled:/disabled/.test(m[2]),click(){if(!this.disabled)this.onclick?.()}})):[];\n go('#review/due');\n assert(buttons.length>1,'No waiting groups');\n const plans=pendingDueGroups();\n assert(page.innerHTML.includes('70%')&&page.innerHTML.includes('30%')&&page.innerHTML.includes('mục luyện'),'Help or workload missing');\n const chosen=plans[1].map(cardId);\n buttons[1].click();\n assert(currentView==='play','Group click did not open gameplay');\n assert(JSON.stringify(playSession.context.reviewIds)===JSON.stringify(chosen),'Wrong group selected');\n const id=playSession.id;go('#review/due');\n assert(buttons[0].dataset.dueGroup==='-1'&&!buttons[0].disabled,'Active group missing');\n assert(buttons.slice(1).every(b=>b.disabled),'Waiting group not locked');\n buttons[0].click();assert(playSession.id===id,'Resume changed session');\n const s=playSession;\n for(const p of packedPositions(s))s.boards[p.index+':'+p.page]={complete:true};\n for(const id of s.context.reviewIds)book[id].nextReviewAt=now+86400000;\n s.finished=true;s.updated=now;navPersist();playSession=null;go('#review/due');\n assert(page.innerHTML.includes('Đã ôn hôm nay')&&page.innerHTML.includes('100% hoàn thành'),'Completed section missing');\n assert(page.innerHTML.includes('Lần ôn tiếp theo'),'Future due hint missing');\n assert(buttons.some(b=>b.dataset.dueGroup==='-2'&&b.disabled),'Completed button clickable');\n for(const d of cards)book[cardId(d)].nextReviewAt=now+86400000;\n go('#review/due');\n assert(/id=\"startneeded\"\\s+disabled/.test(page.innerHTML)&&page.innerHTML.includes('Không có nhóm chờ ôn.'),'Empty state incorrect');\n assert(dueReviewCards().length===0,'Due targets unexpectedly remain');\n return {targets:cards.length,groups:plans.length,selected:chosen,checks:12};\n})()");
- assert.equal(result.checks,12);
+ const app=makeApp(),run=app.run;
+ const id=run("(()=>{\n const assert=(x,m)=>{if(!x)throw Error(m)};\n const cards=uniqueCards(hskCards.filter(d=>d.kind==='word'&&!d.support&&d.h.length>=2)).slice(0,10),now=Date.now();\n for(const d of cards)book[cardId(d)]={...d,seen:1,tier:1,memoryVersion:1,upgradeTimes:[],lastQualifiedAt:now-86400000,nextReviewAt:now-1000,needsReview:false};\n studiedCards=()=>new Set(cards.map(coverageKey));persist();\n const page=$('#reviewdrawerpage');\n page.dueTestButtons=[];\n page.querySelectorAll=selector=>selector==='[data-due-group]'?page.dueTestButtons=[...page.innerHTML.matchAll(/<button[^>]*data-due-group=\"(-?\\d+)\"([^>]*)>/g)].map(m=>({dataset:{dueGroup:m[1]},disabled:/disabled/.test(m[2]),click(){if(!this.disabled)this.onclick?.()}})):[];\n go('#review/due');\n assert(page.dueTestButtons.length>1,'No waiting groups');\n const plans=pendingDueGroups();\n assert(page.innerHTML.includes('70%')&&page.innerHTML.includes('30%')&&page.innerHTML.includes('mục luyện'),'Help or workload missing');\n const chosen=plans[1].map(cardId);\n page.dueTestButtons[1].click();\n assert(currentView==='play','Group click did not open gameplay');\n assert(JSON.stringify(playSession.context.reviewIds)===JSON.stringify(chosen),'Wrong group selected');\n const id=playSession.id;go('#review/due');\n assert(page.dueTestButtons[0].dataset.dueGroup==='-1'&&!page.dueTestButtons[0].disabled,'Active group missing');\n assert(page.dueTestButtons.slice(1).every(b=>b.disabled),'Waiting group not locked');\n page.dueTestButtons[0].click();\n assert(playSession.id===id,'Resume changed session');\n return id;\n})()");
+ let pages=0;
+ while(run("currentView==='play'")){
+  let moves=0;
+  while(run('matched<total()')){
+   run(`if(mode===4){
+    const used=new Set();
+    assemblySlots=assemblyWords[assemblyIndex].parts.map(h=>{
+     const p=assemblyPieces.find(p=>p.h===h&&!used.has(p.id));used.add(p.id);return p.id;
+    });
+    checkAssembly();continueAssembly();
+   }else if(mode===3){
+    for(const h of wordTiles(activeWords[wordIndex]))pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)));
+   }else{
+    const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,j)=>j!==i&&!t.done&&matchingTiles(tiles[i],t));pick(i);pick(j);
+   }`);
+   app.flush();run("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
+   if(++moves>20)throw Error('Due board did not finish');
+  }
+  run("if(mode===4||mode===3)$('#continue-round').click();else{$('#show-results').onclick();$('#nextstage').onclick();}");
+  if(++pages>30)throw Error('Due group did not finish');
+ }
+ assert.ok(pages>0);
+ assert.equal(run("(id=>{\n const assert=(x,m)=>{if(!x)throw Error(m)};\n const s=getSession(id),page=$('#reviewdrawerpage');\n const progress=dueSessionProgress(s);\n assert(s.finished&&!s.reviewClosed&&progress.percent===100,'Actual group not finished: '+JSON.stringify({finished:s.finished,closed:s.reviewClosed,progress}));\n assert(page.innerHTML.includes('Đã ôn hôm nay')&&page.innerHTML.includes('100% hoàn thành'),'Completed section missing: '+JSON.stringify({today:new Date().toDateString(),updated:new Date(s.updated).toDateString(),progress,html:page.innerHTML.slice(-1600)}));\n assert(page.innerHTML.includes('Lần ôn tiếp theo'),'Future due hint missing');\n assert(page.dueTestButtons.some(b=>b.dataset.dueGroup==='-2'&&b.disabled),'Completed button clickable');\n for(const d of dueReviewCards())book[cardId(d)].nextReviewAt=Date.now()+86400000;\n go('#review/due');\n assert(/id=\"startneeded\"\\s+disabled/.test(page.innerHTML)&&page.innerHTML.includes('Không có nhóm chờ ôn.'),'Empty state incorrect');\n assert(dueReviewCards().length===0,'Due targets unexpectedly remain');\n return true;\n})"+'('+JSON.stringify(id)+')'),true);
 }
