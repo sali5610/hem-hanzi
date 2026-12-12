@@ -606,3 +606,6 @@ Quick-check #222 (48981170662) SUCCESS on 45c48cd97e46eb5c89caf58a491672e81fd409
 
 ## Hanzi comparison browser fixture repair
 Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required jobs successful; button-browser failed in six Chromium/WebKit viewport fixtures because isolated renderer omitted its esc closure dependency. Reuse actual esc and label definitions in fixture, add overlapping shape groups and verify deduplication, retained IDs, equal review button geometry and paint dimensions. No runtime changes; retain concurrent vocabulary cue changes. Full QA on successor required; iPhone and real font coverage remain unverified. No release or data changes.
+
+## 2026-12-12 — Lexical highlighting and subject ranges
+Base b8f81bc1ff692680becb166a596ef56090413c81. Separate lexical tokens from syntactic subject ranges across 317 displayed examples, preserve eight existing colors and neutral formula slots. Reuse exact unambiguous annotated sentences in card examples; unannotated examples and practice answer choices unchanged. Added regression across all 317 examples and focused single/multiword subject, object, accompaniment, punctuation and audio assertions. No main merge, deployment, storage, data or gameplay change. CI and physical iPhone visual QA pending; additional card-only examples not yet annotated.

@@ -438,29 +438,29 @@ function renderPatternSlot(slot,value,exampleIndex=null){
 function renderPatternFormula(form){
  return '<div class="pattern-formula">'+form.map((slot,i)=>(i?'<span class="pattern-plus" aria-hidden="true">+</span>':'')+renderPatternSlot(slot,slot.text)).join('')+'</div>';
 }
-function renderPatternExampleHanzi(h,pattern){
- if(pattern.kind==='expression')return escapeText(h);
- const alignment=pattern.exampleHighlights?.[h];
- if(!alignment)return escapeText(h);
- const [formIndex,parts,searchStart=0]=alignment,form=pattern.forms[formIndex];
- if(!form||form.length!==parts.length)return escapeText(h);
- let html='',offset=0;
- for(let i=0;i<parts.length;i++){
-  const part=parts[i];
-  if(part===null)continue;
-  if(typeof part!=='string'||!part)return escapeText(h);
-  const at=h.indexOf(part,Math.max(offset,searchStart));
-  if(at<0)return escapeText(h);
-  html+=escapeText(h.slice(offset,at))+renderPatternSlot(form[i],part,i);
-  offset=at+part.length;
+function renderAnnotatedHanzi(h,tokens){
+ if(!Array.isArray(tokens)||tokens.map(t=>t[0]).join('')!==h)return escapeText(h);
+ if(tokens.some(t=>!t[0]||(t[1]!==null&&!Object.hasOwn(patternColors,t[1]))||!Number.isInteger(t[2])||t[2]<0))return escapeText(h);
+ let html='',subject=0;
+ for(const [word,category,group] of tokens){
+  if(group!==subject){
+   if(subject)html+='</span>';
+   if(group)html+='<span class="pattern-subject" data-subject="'+group+'">';
+   subject=group;
+  }
+  html+=category?renderPatternSlot({category},word,0):escapeText(word);
  }
- return html+escapeText(h.slice(offset));
+ if(subject)html+='</span>';
+ return html;
+}
+function renderPatternExampleHanzi(h,pattern){
+ return renderAnnotatedHanzi(h,pattern.exampleLexical?.[h]);
 }
 function renderLessonPatterns(lesson){
  const groups=lesson.patternGroups||[];
  if(!groups.length)return '';
  const example=([h,p,m],pattern)=>`<article class="sentence-example"><div class="sentence-hanzi" lang="zh-CN">${renderPatternExampleHanzi(h,pattern)}</div><p class="example-pinyin">${escapeText(p)}</p><p>${escapeText(m)}</p><button type="button" data-pattern="${escapeText(h)}">${pattern.kind==='phrase'?'Nghe cụm từ':pattern.kind==='expression'?'Nghe':'Nghe câu'}</button></article>`;
- return `<details class="lesson-vocabulary"><summary>Mẫu câu trong bài</summary><p>Học mẫu câu và cụm từ theo cấu trúc. Thành phần trong ngoặc có thể lược khi phù hợp. Các ô màu là nhóm từ vựng; ô không màu là vai trò cú pháp.</p><div class="lesson-pattern-groups">${[...groups].sort((a,b)=>Number(b.kind==='grammar')-Number(a.kind==='grammar')).map(group=>`<section class="sentence-pattern-group" data-pattern-group="${escapeText(group.id)}"><h3>${group.kind==='dialogue'?'Hội thoại '+group.id.slice(5):'Ngữ pháp '+group.id.slice(8)} · ${escapeText(group.title)}</h3><p>${escapeText(group.note)}</p>${group.structures.map(pattern=>`<article class="pattern-card" data-structure="${escapeText(pattern.id)}" data-pattern-kind="${escapeText(pattern.kind||'sentence')}"><h4>${escapeText(pattern.title)}</h4>${pattern.kind==='expression'?'':`<div class="pattern-forms">${pattern.forms.map(renderPatternFormula).join('')}</div>`}${pattern.note?`<p>${escapeText(pattern.note)}</p>`:''}<div class="sentence-examples">${(pattern.kind==='phrase'?pattern.phraseExamples:pattern.exampleIndices.map(i=>group.examples[i])).map(row=>example(row,pattern)).join('')}</div></article>`).join('')}</section>`).join('')}</div></details>`;
+ return `<details class="lesson-vocabulary"><summary>Mẫu câu trong bài</summary><p>Học mẫu câu và cụm từ theo cấu trúc. Thành phần trong ngoặc có thể lược khi phù hợp. Các ô màu là nhóm từ vựng; ô công thức không màu là vai trò cú pháp. Viền bao quanh chủ ngữ trong câu ví dụ.</p><div class="lesson-pattern-groups">${[...groups].sort((a,b)=>Number(b.kind==='grammar')-Number(a.kind==='grammar')).map(group=>`<section class="sentence-pattern-group" data-pattern-group="${escapeText(group.id)}"><h3>${group.kind==='dialogue'?'Hội thoại '+group.id.slice(5):'Ngữ pháp '+group.id.slice(8)} · ${escapeText(group.title)}</h3><p>${escapeText(group.note)}</p>${group.structures.map(pattern=>`<article class="pattern-card" data-structure="${escapeText(pattern.id)}" data-pattern-kind="${escapeText(pattern.kind||'sentence')}"><h4>${escapeText(pattern.title)}</h4>${pattern.kind==='expression'?'':`<div class="pattern-forms">${pattern.forms.map(renderPatternFormula).join('')}</div>`}${pattern.note?`<p>${escapeText(pattern.note)}</p>`:''}<div class="sentence-examples">${(pattern.kind==='phrase'?pattern.phraseExamples:pattern.exampleIndices.map(i=>group.examples[i])).map(row=>example(row,pattern)).join('')}</div></article>`).join('')}</section>`).join('')}</div></details>`;
 }
 function renderLessonPage(n){
  if(!unlockedLesson(n)){go('#learn',true);return}const l=hskLessons[n-1],existing=getSession('lesson-'+n),entries=hskCards.filter(d=>!d.support&&practisedIn(d,[n]));

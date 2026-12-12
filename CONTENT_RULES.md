@@ -41,3 +41,5 @@ Phân biệt phạm vi mẫu: nếu cấu trúc là cụm danh từ, cụm số 
 Mỗi mẫu khai báo kind rõ ràng: sentence, phrase hoặc expression. Lời giao tiếp cố định (不客气、对不起、没关系…) không dựng công thức giả; dùng ví dụ/lượt lời và giải thích nguyên cụm. Thành phần tùy chọn ghi trong ngoặc; thay đổi vị trí chỉ khi đúng ngữ pháp và có giải thích. Cụm thời gian sau bao lâu minh họa riêng như 十分钟后, không ép kèm hành động.
 
 Mỗi ví dụ có công thức dùng mapping từng cụm Hanzi theo đúng biến thể và slot đã duyệt; không suy từ substring của tên slot hay tô màu toàn câu theo một nhóm. Thành phần bỏ qua là null, phần ngoài mẫu giữ nguyên. Cụm giao tiếp không có công thức không ép tô màu; giữ nguyên câu/cụm, pinyin, nghĩa, sense link và audio.
+
+Mẫu câu: lưu annotation từng từ và ID phạm vi chủ ngữ riêng, kiểm tra khớp nguyên văn Hanzi. Không dùng màu của cả slot công thức cho cụm có nhiều từ loại; không lấy từ đứng đầu làm chủ ngữ mặc định. Phân biệt 和 liên từ nối chủ ngữ và 和 giới từ chỉ người đi cùng theo ngữ cảnh. Không tách từ hoàn chỉnh một cách máy móc. Câu chưa rà giữ nguyên chữ, không đoán màu trong runtime; không tiết lộ đáp án trò chơi.

@@ -1,3 +1,5 @@
+- Mẫu câu: tách màu từ vựng và viền chủ ngữ độc lập; 317 ví dụ ở 15 bài có annotation, dùng lại câu đã chú giải ở thẻ từ. Giữ palette gốc, công thức, audio và SRS.
+
 - Cloudflare: thêm màn nhập file tiến trình sau đăng nhập Google, chỉ tạo bản lưu mới một lần; đồng bộ CAS cùng tài khoản, không đụng dữ liệu Sites hoặc tiến trình thử.
 
 - Chuẩn bị phát hành lại bản v339 đã full QA lên Worker Cloudflare thử nghiệm hiện có, giữ khóa tiến trình và Sites; chưa mở nhập file trên Worker.

@@ -44,7 +44,7 @@ function structureDiagram(h,pair){const d=canonical(h),parts=visualParts[h],fami
 function sentenceExampleEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function sentenceExampleRowsHTML(rows){
  const esc=sentenceExampleEscape;
- return `<div class="sentence-examples">${rows.map(([h,p,m,t])=>`<article class="sentence-example"><div class="sentence-hanzi" lang="zh-CN">${esc(h)}</div><p class="example-pinyin">${esc(p)}</p><p>${esc(m)}</p><div class="sentence-foot">${compactTraditional(esc(h),t?esc(t):'')}<button type="button" data-example="${esc(h)}" aria-label="Nghe ${esc(h)}">Nghe câu</button></div></article>`).join('')}</div>`;
+ return `<div class="sentence-examples">${rows.map(([h,p,m,t])=>`<article class="sentence-example"><div class="sentence-hanzi" lang="zh-CN">${typeof renderAnnotatedHanzi==="function"&&typeof lessonPatternLexicalByText!=="undefined"?renderAnnotatedHanzi(h,lessonPatternLexicalByText[h]):esc(h)}</div><p class="example-pinyin">${esc(p)}</p><p>${esc(m)}</p><div class="sentence-foot">${compactTraditional(esc(h),t?esc(t):'')}<button type="button" data-example="${esc(h)}" aria-label="Nghe ${esc(h)}">Nghe câu</button></div></article>`).join('')}</div>`;
 }
 sentencesHTML=function(rows,{expandable=false}={}){
  rows=uniqueStudyExamples(rows);
