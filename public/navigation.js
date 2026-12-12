@@ -74,10 +74,25 @@ function poolFor(kind,ctx){
  return pool;
 }
 function lessonContext(n){return {type:'lesson',lesson:n,ids:[n],origin:'#lesson/'+n}}
-// Keep historical coverage keys for existing cards. Same-lesson homographs track each sense.
-function coverageKey(card){return card.coverageId || card.h}
-function targetsFor(n,k){return poolFor(k,lessonContext(n)).filter(card=>k!=='words'||!card.prerequisiteOnly).map(coverageKey)}
-function activityComplete(n,k){const target=targetsFor(n,k),covered=navigationData.coverage[n]?.[k]||[];return target.length===0||target.every(h=>covered.includes(h))}
+// Same-lesson homographs require independent recognition coverage. The
+// historical 班 key cannot distinguish class from the component in 上班/下班.
+// Use stable sense IDs even for restored pre-fix card snapshots. Assembly
+// remains a single glyph task; do not split its shape-learning coverage.
+const splitRecognitionCoverage=new Map([['班-class-7','班'],['part-7-班','班']]);
+function coverageKey(card,activity){
+ const id=cardId(card),glyph=splitRecognitionCoverage.get(id);
+ if(glyph)return activity==='assembly'?glyph:id;
+ return card.coverageId || card.h;
+}
+function targetsFor(n,k){return poolFor(k,lessonContext(n)).filter(card=>k!=='words'||!card.prerequisiteOnly).map(card=>coverageKey(card,k))}
+function lessonCoverageSet(n,k){
+ const covered=new Set(navigationData.coverage[n]?.[k]||[]);
+ // Preserve the previous completion contract for historical ambiguous keys
+ // without rewriting saves or claiming a specific sense was mastered.
+ if(n===7&&k==='characters')for(const [id,glyph] of splitRecognitionCoverage)if(covered.has(glyph))covered.add(id);
+ return covered;
+}
+function activityComplete(n,k){const target=targetsFor(n,k),covered=lessonCoverageSet(n,k);return target.length===0||target.every(h=>covered.has(h))}
 lessonComplete=function(n){return ACTIVITY_DEFS.every(a=>activityComplete(n,a.key))};
 unlockedLesson = n => hskLessons.some(lesson => lesson.id === n);
 function studiedLesson(n) {
@@ -131,7 +146,7 @@ function lessonActivityProgress(n){
    }
   }
   // Historical lessons without a grouped checkpoint retain their recorded coverage.
-  const covered=new Set(navigationData.coverage[n]?.[a.key]||[]);
+  const covered=lessonCoverageSet(n,a.key);
   const done=targets.filter(h=>covered.has(h)).length;
   return [{key:a.key,name:a.name,done,total:targets.length,progress:done/targets.length,unit:'mục'}];
  });
@@ -1725,7 +1740,7 @@ render=function(){gameRender();updateReviewCoverage();savePlayState()};renderAss
 function recordLessonCoverage(lesson, key, cards) {
  navigationData.coverage[lesson]||={};
  const covered=navigationData.coverage[lesson];
- covered[key]=[...new Set([...(covered[key]||[]),...cards.map(coverageKey)])];
+ covered[key]=[...new Set([...(covered[key]||[]),...cards.map(card=>coverageKey(card,key))])];
  if(lessonComplete(lesson))navigationData.unlocked=Math.max(navigationData.unlocked,Math.min(hskLessons.length,lesson+1));
 }
 function completeCoverage() {
