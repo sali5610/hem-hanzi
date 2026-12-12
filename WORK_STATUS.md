@@ -814,3 +814,7 @@ Base ec93fc3eae35302dd8fb1a6c92ec0f0c8abf70e3. Shared town-theme.css mapping: ob
 
 ## 2026-12-13 — Syntax rim browser regression alignment
 Base 8d6e0bcf3bbe1daa12de3bceb0fe1b171c0100d3. Found old RGB expectations in tests/button-browser.py during follow-up audit. Align four expected values with actual CSS; 5 isolated static mapping/scope assertions PASS. Existing browser assertions retained. No runtime, data, hosting or flags changes. Browser regression not executed in this turn; defer hosted QA to grouped batch under AGENTS.md. No merge/deploy.
+
+
+## 2026-12-13 — Syntax rim scoped UI QA request
+Base 207effba8d09a45d094123460092e47163f35ed0. One grouped [qa ui] request for the completed syntax-rim change and aligned browser regression. Check vocabulary tint, pattern-highlights, and Chromium/WebKit UI including all annotated examples. Results pending; no full QA, main merge, deployment, hosting or learner data changes.
