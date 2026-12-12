@@ -760,3 +760,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Add JSON download/import in Cài đặt → Dữ liệu học for the active legacy storage path, preserving collected cards, SRS history, lesson progress and saved sessions without exporting account/device identity or sync receipts.
 - Import explicitly into a signed-in account with no learning progress; existing authenticated revision/epoch checks prevent stale writes, and failures do not overwrite local data. Keep Storage V2/FSRS gates and existing hosting/database unchanged.
 - Add cloud-save round-trip, owner isolation, malformed archive, nonempty target, conflict and lost-response regressions to quick-check. Browser/device and CI verification pending.
+
+- Progress transfer QA: extend quick-check to exercise actual download/import handlers; add native Chromium/WebKit file chooser/download and dialog geometry fixture to existing full browser suite. Previous commit quick-check PASS; native browser and real-device validation pending.

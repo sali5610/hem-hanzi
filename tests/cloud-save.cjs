@@ -87,6 +87,32 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  t=fresh();t.ctx.data=data;cloud={owner:'player',revision:0,data:{},receipts:{}};
  t.ctx.fetch=async(_,opts)=>{if(opts.method==='POST'){const req=JSON.parse(opts.body);cloud={...cloud,revision:1,data:req.data,receipts:{[req.device]:req.mutation}};throw Error('lost response')}return {ok:true,status:200,json:async()=>cloud}};
  await t.run('importPortableProgress(data)');assert.deepEqual(JSON.parse(t.memory.get('hanzi-user:player:'+key)),data[key]);
+ // Exercise actual dialog handlers (not only the import helpers).
+ function transferUI(t){
+  const dialog=t.ctx.document.querySelector('#settings-dialog');
+  dialog.addEventListener=()=>{};
+  const file=t.ctx.document.querySelector('#progress-file');
+  let picks=0,downloads=0,archive;
+  file.click=()=>picks++;
+  t.ctx.URL={createObjectURL:blob=>{archive=blob;return 'blob:fixture'},revokeObjectURL(){}};
+  t.ctx.document.createElement=()=>({click(){downloads++},remove(){}});
+  t.ctx.document.body={append(){}};
+  t.ctx.confirm=()=>true;
+  t.run('setupProgressTransfer()');
+  return {file,download:t.ui['#export-progress'],upload:t.ui['#import-progress'],message:t.ui['#progress-transfer-status'],picks:()=>picks,downloads:()=>downloads,archive:()=>archive};
+ }
+ const fileFor=text=>({size:Buffer.byteLength(text),text:async()=>text});
+ t=fresh();for(const [k,v] of Object.entries(data))t.memory.set('hanzi-user:player:'+k,JSON.stringify(v));
+ let ui=transferUI(t);
+ ui.download.onclick();assert.equal(ui.downloads(),1);assert.deepEqual(JSON.parse(await ui.archive().text()).data,data);
+ t.ctx.location.hash='#play/lesson-2';ui.download.onclick();assert.equal(ui.downloads(),1);assert.match(ui.message.textContent,/thoát bàn chơi/);
+ t=fresh();ui=transferUI(t);t.run('onlineOwner=null');ui.upload.onclick();assert.equal(ui.picks(),0);assert.match(ui.message.textContent,/Đăng nhập/);
+ t.run('onlineOwner=scope');ui.upload.onclick();assert.equal(ui.picks(),1);
+ let submissions=0;
+ t.ctx.fetch=async(_,opts)=>{if(opts.method==='POST'){submissions++;return {ok:true,status:200}}return {ok:true,status:200,json:async()=>({owner:'player',revision:0,data:{},receipts:{}})}};
+ ui.file.files=[fileFor('{}')];await ui.file.onchange();assert.match(ui.message.textContent,/File không hợp lệ/);assert.equal(submissions,0);
+ ui.file.files=[fileFor(exported)];t.ctx.confirm=()=>false;await ui.file.onchange();assert.equal(submissions,0);
+ ui.file.files=[fileFor(exported)];t.ctx.confirm=()=>true;await ui.file.onchange();assert.equal(submissions,1);assert.equal(t.reloads(),1);assert.deepEqual(JSON.parse(t.memory.get('hanzi-user:player:'+key)),data[key]);
  console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -123,6 +123,7 @@ jobs:
       - run: python tests/storage-gameplay-v2-browser.py
       - run: python tests/storage-e2e-v2-browser.py
       - run: python tests/button-browser.py
+      - run: python tests/progress-transfer-browser.py
 
   pwa-shell:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
