@@ -64,6 +64,10 @@ export function captureLegacyLocal(storage,owner,existingSyncMetadata={}){
  if(typeof owner!=='string'||!owner)throw fail('invalid-account');
  if(!plain(existingSyncMetadata))throw fail('invalid-sync-metadata');
  const prefix='hanzi-user:'+owner+':',raw={},save={};
+ // Legacy incoming install and baseline may not have committed together.
+ // Never stage or publish a V2 migration from an unresolved recovery source.
+ // Do not remove or reinterpret the recovery record in this read-only path.
+ if(storage.getItem(prefix+'incoming-install-v1')!==null||own(existingSyncMetadata,'incoming-install-v1'))throw fail('legacy-incoming-recovery-required');
  const legacyFlag=storage.getItem('hanzi-legacy-imported');
  for(const k of SAVE_KEYS){
   const scoped=storage.getItem(prefix+k),unscoped=owner==='guest'&&legacyFlag!=='1'?storage.getItem(k):null;
@@ -97,8 +101,9 @@ export async function captureLegacyWithMetadata(storage,owner,{factory=globalThi
    try{
     if(!db.objectStoreNames.contains('metadata'))throw fail('legacy-metadata-schema');
     const tx=db.transaction('metadata','readonly'),done=txDone(tx),store=tx.objectStore('metadata');
-    const [baseline,pending]=await Promise.all(['baseline','pending'].map(k=>req(store.get('hanzi-user:'+owner+':'+k))));
-    await done;const value={};if(baseline!==undefined)value.baseline=baseline;if(pending!==undefined)value.pending=pending;resolve(value);
+    const keys=['baseline','pending','incoming-install-v1'];
+    const entries=await Promise.all(keys.map(k=>req(store.get('hanzi-user:'+owner+':'+k))));
+    await done;const value={};keys.forEach((k,i)=>{if(entries[i]!==undefined)value[k]=entries[i];});resolve(value);
    }catch(e){reject(e);}finally{db.close();}
   };
  });
@@ -928,6 +933,8 @@ export async function requestStoragePersistence(storage=globalThis.navigator?.st
 export function progressStorageError(error){
  if(error?.name==='QuotaExceededError')return 'Bộ nhớ thiết bị đã đầy · Thay đổi mới chưa được lưu';
  if(error?.code==='stale-view'||error?.code==='generation-changed')return 'Tiến độ đã thay đổi ở phiên khác · Mở lại trước khi tiếp tục';
+ if(error?.code==='legacy-incoming-recovery-required')return 'Bản lưu cũ chưa hoàn tất phục hồi · Không chuyển đổi tiến độ';
+ if(error?.code==='gameplay-lock-unavailable')return 'Trình duyệt chưa hỗ trợ khóa lưu tiến độ an toàn';
  if(error?.code==='upgrade-blocked')return 'Đóng các tab Hẻm Hanzi khác rồi mở lại';
  return 'Không lưu được tiến độ · Bản đã lưu trước đó vẫn được giữ';
 }
