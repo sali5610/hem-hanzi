@@ -110,6 +110,38 @@ Status: structural catalogue integrity and six new isolated regression assertion
 - Reproduced due reconciliation defect with actual scoped legacy gameplay: solve one card, leave before its recall grade, externally resolve a different target, reopen. Old code archived the board, discarded pendingGrade and rebuilt at matched=0 with a new round token, forcing the retained solved card to be matched again. Fix ebf4c9984f434546e21e6039471981f31cb6eb05: defer pruning while current unfinished checkpoint contains a retained pending grade/preview, including pre-animation match and assembly explanation; after acknowledgement, reconcile before the next answer, retaining solved history. If pending target itself was resolved externally, prune normally; no extra grade. Scope legacy due only; gated adaptive SRS behavior unchanged. Cache revision updated.
 - Extended tests/legacy-write-gameplay.cjs through 5d44713cad8a45f4ee30bb963b8baee582ce85a9. Isolated actual 16-source runtime with scoped storage and DOM/timer stubs: 195 assertions PASS (65 prior +130 new). Retained/external pending target scenarios, repeated reopen without duplicate book mutation, pending matches across lesson/challenge/mix/manual/due/mistakes, wrong animation, consumed hint, assembly explanation, final two-format manual review result. Initial expanded fixture missing memoryVersion triggered existing legacy normalization, not new product regression; fixed test setup and reran all 195. No native browser, physical OS kill, actual two-device sync, full combination matrix or full release QA claim. One scoped quick QA requested at closure. No changes to SRS, saved IDs, hosting/database or gates.
 
+## Foundation batch 08 — Acceptance reconciliation and baseline handoff (2026-12-13)
+Evidence cutoff: development 09b7a5b1bd482c14ef09e01e9cd85437fb991581. Exact push run 49030521953: quick-check SUCCESS (syntax and dependency-free storage/security regressions); all other jobs skipped. Not full QA. Batch 07 isolated 195 assertions remain evidence at original tested SHA; do not sum overlapping test totals.
+
+| Package | Scoped evidence | Outstanding acceptance |
+| --- | --- | --- |
+| F1.0 | Prior 7/7 QA and pinned publication workflow verified | Live authenticated read-only smoke, production provenance/main reconciliation |
+| F1.1 | Sync cleanup race, synchronous partial write, stale account GET, uncertain import/logout mitigated; scoped quick/auth checks | Durable crash/rollback/eviction/inter-tab safety, real concurrent devices, owner A/B, backup and iOS transfer |
+| F1.2 | Stalls and stale playback mitigated, scoped audio QA passed on batch 04 | Audible latency/cuts/repeats, OS/Bluetooth recovery, contextual pronunciation |
+| F1.3 | Cache/BFCache audit and legacy recovery regression | Authenticated offline intentionally gated; actual device update/reopen/rollback |
+| F1.4 | Mocked actual-source checkpoint regression across six contexts incl. pending recall, wrong/hint/reveal/final | Native kill/reopen, cross-device reconciliation, remaining matrix combinations |
+| F1.5 | Structural checks 15 lessons, 641 frozen IDs, 214 radicals, support-word round trip; recognition collision fixed | Semantic/context/audio audit, future-level runtime namespace and 10k WebKit acceptance |
+
+Historical OPEN findings describe their original batch, not a regression of later fixes. Synchronous recovery does not prove crash atomicity. No comprehensive audio/content or native-device PASS.
+
+### Remaining verification runbook (not executed)
+Use isolated synthetic account/fixture, pinned SHA, never the production learner's progress. Log case ID, SHA, device/OS/browser, precondition, expected, actual, evidence and PASS/FAIL/BLOCKED; distinguish inapplicable from skipped. No flag activation.
+- P0 durability: inject failure at each partition write and rollback; independently kill process between writes/during rollback; reopen and compare four partitions to coherent pre/post snapshots. Test stale concurrent tabs, reset, owner change, eviction and unavailable storage. Assert no phantom reward, mixed owner or lost/duplicate grade. Durable architecture changes require approval; do not activate Storage V2 as shortcut.
+- P0 identity/transfer: synthetic A/B login/logout, switch during GET/POST, reset, offline edit/reconnect, conflicting saves, 401/409/503, accepted-but-lost response, export/import empty destination, reject nonempty destination. Compare stable IDs, history, schedules, checkpoint and receipts; test real iOS PWA/Safari share/picker. No production mutation.
+- P0 checkpoints: lesson, challenge/cumulative, mix, manual, due, mistakes and replay across applicable recognition/assembly/compound formats. Interrupt first selection, wrong/hint, correct-before-animation, partial pieces, explanation, pending explicit grade, next board and result; close/refresh/kill/reopen/reconnect and external completion. Compare board order, pieces, token, counters and grade count. Include retained vs externally resolved due target.
+- P0 device/audio/PWA: physical iPhone and iPad PWA/Safari, desktop Safari/Chromium. Cold/warm online reopen, background/foreground, lock/unlock, Bluetooth/audio route interruption, mute/unmute, rapid taps, actual update while playing and rollback. Log request-to-audible latency, p50/p95 and failure/cut/repeat/overlap counts by cold/warm/network and sample size. Offline cold start remains BLOCKED under current gate; no auth bypass.
+- P1 catalogue: source-backed meanings, pinyin/neutral/sandhi, contextual word class, compounds, images and recordings across 15 lessons and shared senses; track unreviewed records. Keep historical IDs/aliases. Future-level runtime namespace and 10k WebKit stress separately from HSK1 release; no HSK2 content/migration.
+
+### Baseline collection worksheet (proposed, not observations)
+Freeze versioned local-only prompts before later gameplay/scheduling changes. Consented observations only; no new telemetry, SRS or account writes. Select catalogue items with documented sampling rule, separate newly exposed and previously acquired, use disjoint equivalent variants without answer-bearing hints before first response. Record interim review exposure; missing/abandoned is not incorrect. Single-learner results descriptive only.
+
+Manual probe columns: baseline version | anonymous/local participant code | source SHA/version | item/sense or held-out sentence ID | skill (meaning, production, shape, context-reading, context-listening) | exposure stratum | planned delay (1/3/7/14 days) | actual elapsed time | variant | first response correct (1/0/NA) | hint before response (yes/no) | missing reason | interim exposure.
+Daily burden columns: date | unique due targets | actual practice items incl. prerequisites | completed boards | active minutes excluding idle/background | backlog | abandoned sessions.
+Report each skill/delay separately: first-attempt correct without hints / eligible answered; total scheduled, answered, missing and hinted separately; numerator/denominator, shape confusion pairs, held-out reading/listening separately, review workload median/distribution. Set improvement/noninferiority margins after baseline but before intervention analysis. No fictional scores, XP, SRS changes or personal identifiers. Baseline NOT COLLECTED.
+
+### Gate decision
+Phase 1 IN PROGRESS / BLOCKED for exit; Phase 2 NOT READY. Critical durable storage and authenticated offline questions, physical devices/cross-device and other tests still open. No full QA or release authorized. Next action: synthetic/native acceptance where available, or explicit architecture review of durable persistence/offline safety. No Phase 2 implementation or unapproved architecture change.
+
 ### Phase 1 exit ledger
 - [x] Compare Git refs and verify previous publication/QA evidence.
 - [x] Create master roadmap and define Phase 8 protocol.
@@ -127,7 +159,9 @@ Status: structural catalogue integrity and six new isolated regression assertion
 - [x] Baseline structural catalogue ID/lesson/radical/assembly/sentence link integrity checked and regression added.
 - [x] Audit actual lesson prerequisite pools, independent recognition coverage, frozen registry parity and support-word round-trip.
 - [ ] Complete semantic/context review and actual future-level scale/namespace integration acceptance.
-- [ ] Resolve/explicitly record outstanding blockers; no known critical unresolved loss/interruption defect. Phase 2 NOT READY.
+- [x] Reconcile batch 07 exact scoped Quick QA; document remaining runbook and baseline worksheet (batch 08).
+- [ ] Collect actual baseline before later gameplay/scheduling changes.
+- [ ] Resolve critical loss/interruption blockers and remaining exit tests. Phase 2 NOT READY.
 
 ## Phase 8 — measurement protocol (proposed, not results)
 Freeze baseline before changing exercises/scheduling. Use consented or local opt-in actual learner observations only; no new telemetry or storage changes in Phase 1. Use level-matched held-out prompts, counterbalance variants, separate new from previously seen items, use same delay windows and scoring across comparisons. Record first response and hints, distinguish unavailable/abandoned from incorrect, report denominators and missingness, use stable item/sense IDs and test version; avoid collecting identity or free-text beyond purpose.
