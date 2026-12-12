@@ -10,7 +10,9 @@ assert(app.run('usageGroups.find(g => g.id === "intent").questions.some(q => q.a
 assert(app.run('usageGroups.every(g=>g.questions.every(q=>q.answers.length&&q.answers.every(a=>g.words.some(w=>w.h===a))))'));
 assert.equal(app.run('usageGroups[0].questions[2].answers.length'),2);
 assert(!app.run('usageGroups[0].questions[3].answers.includes("没关系")'));
-app.run(`document.createElement=()=>({setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false}});`);
+app.run(`var cardUsageDialog,cardUsageClick,openUsageClick,cardUsageFeedback={innerHTML:''};
+document.createElement=()=>cardUsageDialog={setAttribute(){},addEventListener(event,handler){if(event==='click')cardUsageClick=handler},querySelector(sel){return sel==='.usage-feedback'?cardUsageFeedback:null},querySelectorAll(){return []},showModal(){this.open=true},close(){this.open=false}};
+document.addEventListener=(event,handler)=>{if(event==='click')openUsageClick=handler};`);
 app.run("var usageClick; document.querySelector('#usagepage').addEventListener=(event, handler)=>{if(event==='click')usageClick=handler};");
 app.run(fs.readFileSync('public/context-practice.js','utf8'));
 assert(app.run('renderLesson(hskCards.find(d=>d.h==="对不起")).includes("Dễ nhầm cách dùng")'));
@@ -713,3 +715,14 @@ const tong=app.run('renderLesson(hskCards.find(c=>c.h==="同"))');
 assert.equal((tong.match(/<h3>Dễ nhầm mặt chữ<\/h3>/g)||[]).length,1);
 assert(tong.includes('回')&&tong.includes('问')&&tong.includes('间')&&tong.includes('司'));
 console.log('Comparison entries grouped for every character and radical; original IDs preserved.');
+
+// Open the actual combined shape action, no second group picker, and preserve original question IDs.
+const tongShapeIds=[...tong.matchAll(/data-open-usage="([^"]+)"/g)].map(m=>m[1]).find(ids=>ids.split(' ').every(id=>id.startsWith('shape-')));
+assert(tongShapeIds.split(' ').length>1);
+app.run('openUsageClick({target:{closest:()=>({dataset:{openUsage:'+JSON.stringify(tongShapeIds)+'}})}})');
+assert(app.run('cardUsageDialog.innerHTML').includes('Luyện nhận mặt chữ'));
+const shapeCount=app.run('usageGroups.filter(g=>'+JSON.stringify(tongShapeIds.split(' '))+'.includes(g.id)).reduce((n,g)=>n+g.questions.length,0)');
+app.run("cardUsageClick({target:{closest:()=>({dataset:{},hasAttribute:a=>a==='data-usage-start'})}})");
+assert(app.run('cardUsageDialog.innerHTML').includes('Câu 1 / '+shapeCount));
+assert(!app.run('cardUsageDialog.innerHTML').includes('data-usage-group='));
+console.log('Combined shape entry starts one round with original comparison questions.');

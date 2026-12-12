@@ -245,7 +245,8 @@ const renderUsagePage = (function () {
    if(button&&typeof activeSpeech!=='undefined'&&activeSpeech?.button===button)stopSpeech();
   }
   if(inDialog)surface.addEventListener('close',endListening);
-  let menuFilter = 'all', menuScroll=0, comparisonScroll=0, cardGroupIds=null;
+  let menuFilter = 'all', menuScroll=0, comparisonScroll=0, cardGroupIds=null, mergedShape=null;
+  const sourceGroup=q=>q.sourceGroupId?allGroups.find(g=>g.id===q.sourceGroupId):active;
   const menuURL = () => path + (lesson ? '?lesson=' + lesson : '');
   const heading = title => inDialog ? `<h2 tabindex="-1" autofocus>${esc(title)}</h2>` : `<h1 tabindex="-1">${esc(title)}</h1>`;
   const backToGroups = () => inDialog
@@ -327,8 +328,9 @@ const renderUsagePage = (function () {
     return;
    }
    const shape = active.kind === 'shape';
-   const target = shape ? active.words.find(word => word.h === question.answers[0]) : null;
-   const options = shuffle([...active.words]).map(word =>
+   const origin=sourceGroup(question);
+   const target = shape ? origin.words.find(word => word.h === question.answers[0]) : null;
+   const options = shuffle([...origin.words]).map(word =>
     `<button type="button" data-usage-answer="${esc(word.h)}"><b lang="zh-CN">${esc(word.h)}</b>${active.kind === 'shape' ? '' : `<span>${esc(word.p)}</span>`}</button>`
    ).join('');
    render(`<p>Câu ${index + 1} / ${queue.length}${shape ? '' : ' · '+esc(active.title)}</p>${heading(shape ? 'Chọn đúng mặt chữ' : question.scene)}
@@ -349,15 +351,17 @@ const renderUsagePage = (function () {
    else if (button.dataset.usageGroup) {
     const returning=active?.id===button.dataset.usageGroup;
     if(inDialog&&!active)menuScroll=surface.scrollTop;
-    showGroup(allGroups.find(group => group.id === button.dataset.usageGroup));
+    const selected=mergedShape?.id===button.dataset.usageGroup?mergedShape:allGroups.find(group => group.id === button.dataset.usageGroup);
+    if(!selected)return;
+    showGroup(selected);
     if(returning){if(inDialog)surface.scrollTop=comparisonScroll;else window.scrollTo(0,comparisonScroll);}
    }
    else if (button.hasAttribute('data-usage-start')) {
     if(!queue||!answered)comparisonScroll=inDialog?surface.scrollTop:window.scrollY;
-    const missed=navigationData.usageMisses?.[active.id]||{};
+    const missed=q=>!!navigationData.usageMisses?.[q.sourceGroupId||active.id]?.[q.id||q.scene];
     const questions=active.kind==='sound'?soundQuestions(active,acquired()):active.questions;
     if(!questions.length){showGroup(active);return;}
-    queue = shuffle([...questions]).sort((a,b)=>Number(!!missed[b.id||b.scene])-Number(!!missed[a.id||a.scene]));
+    queue = shuffle([...questions]).sort((a,b)=>Number(missed(b))-Number(missed(a)));
     index = correct = 0;
     showQuestion();
    } else if (button.hasAttribute('data-usage-listen') && active?.kind==='sound' && queue && !answered) {
@@ -398,12 +402,14 @@ const renderUsagePage = (function () {
      option.classList.toggle('usage-invalid',option===button&&!ok);
     });
     surface.querySelector('.usage-feedback').innerHTML=`<h3>${ok?'Đúng rồi!':'Nghe và đối chiếu lại'}</h3><p>${esc(question.why)}</p><details><summary>Xem bảng so sánh</summary>${comparison(active)}</details><button type="button" class="primary" data-usage-next>${index+1===queue.length?'Xem kết quả':'Câu tiếp theo'}</button>`;
-   } else if (button.dataset.usageAnswer && !answered) {
-    answered = true;
+   } else if (button.dataset.usageAnswer && !answered && queue) {
     const question = queue[index];
+    const origin=sourceGroup(question);
+    if(!origin.words.some(w=>w.h===button.dataset.usageAnswer))return;
+    answered = true;
     const ok = question.answers.includes(button.dataset.usageAnswer);
     const misses=(navigationData.usageMisses||={});
-    (misses[active.id]||={})[question.scene]=!ok;
+    (misses[origin.id]||={})[question.scene]=!ok;
     navPersist();
     if (ok) correct++;
     surface.querySelectorAll('[data-usage-answer]').forEach(option => {
@@ -412,8 +418,8 @@ const renderUsagePage = (function () {
      option.classList.toggle('usage-invalid', option === button && !ok);
     });
     surface.querySelector('.usage-feedback').innerHTML = `<h3>${active.kind === 'shape' ? (ok ? 'Đúng mặt chữ!' : 'Nhìn lại nét khác nhau') : (ok ? 'Đúng tình huống!' : 'Chưa hợp tình huống này')}</h3>
-     <p>${esc(question.why)}</p>${!ok && active.kind === 'shape' ? '<p>' + esc(button.dataset.usageAnswer) + ' · ' + esc(active.words.find(w => w.h === button.dataset.usageAnswer).use) + '</p>' : ''}<p>${active.kind === 'shape' ? 'Mặt chữ đúng' : 'Cách nói phù hợp'}: <b>${question.answers.map(esc).join(' / ')}</b></p>
-     <details><summary>${active.kind === 'shape' ? 'Xem lại nét khác nhau' : 'So sánh lại các từ'}</summary>${comparison(active)}</details>
+     <p>${esc(question.why)}</p>${!ok && active.kind === 'shape' ? '<p>' + esc(button.dataset.usageAnswer) + ' · ' + esc(origin.words.find(w => w.h === button.dataset.usageAnswer).use) + '</p>' : ''}<p>${active.kind === 'shape' ? 'Mặt chữ đúng' : 'Cách nói phù hợp'}: <b>${question.answers.map(esc).join(' / ')}</b></p>
+     <details><summary>${active.kind === 'shape' ? 'Xem lại nét khác nhau' : 'So sánh lại các từ'}</summary>${comparison(origin)}</details>
      <button type="button" class="primary" data-usage-next>${index + 1 === queue.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>`;
    } else if (button.hasAttribute('data-usage-next') && answered) {
     index++;
@@ -432,7 +438,19 @@ const renderUsagePage = (function () {
    queue=null;answered=false;
    lesson = lessonId;
    const group = (inDialog ? allGroups : eligible(lesson)).find(group => group.id === groupId);
-   if (group && !cardGroupIds) showGroup(group);
+   mergedShape=null;
+   const related=cardGroupIds?allGroups.filter(g=>cardGroupIds.has(g.id)):[];
+   if(related.length>1&&related.every(g=>g.kind==='shape')){
+    const words=new Map();
+    for(const g of related)for(const w of g.words){
+     const prior=words.get(w.h);
+     if(!prior)words.set(w.h,{...w});
+     else if(!prior.use.split(' • ').includes(w.use))prior.use+=' • '+w.use;
+    }
+    mergedShape={id:'card-shape-combined',kind:'shape',title:'Phân biệt nét chữ',words:[...words.values()],
+     questions:related.flatMap(g=>g.questions.map(q=>({...q,sourceGroupId:g.id})))};
+    showGroup(mergedShape);
+   }else if(group&&!cardGroupIds)showGroup(group);
    else showMenu();
   };
  }

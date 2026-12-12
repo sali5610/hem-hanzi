@@ -82,3 +82,5 @@ Cloudflare: nhóm Tài khoản trong Cài đặt sau Dữ liệu học, nút Đ�
 
 ## Kiểu chữ và nhóm so sánh trên thẻ (2026-12-12)
 Dùng token --hanzi-face cho chữ Hán, phồn thể, thành phần, bộ thủ, mảnh ráp, game, ví dụ, bảng so sánh; --hanzi-fallback trong nội dung Việt. Ưu tiên LXGW WenKai Screen (kiểu 楷 thể đọc màn hình), fallback Kaiti SC/KaiTi/STKaiti rồi Noto Serif SC cho ký tự thiếu; giữ font Latin và màu hiện có. Kiểm tra glyph thành phần hiếm và font thực tải trên iPhone, iPad, desktop. Nút Chưa nhớ/Đã nhớ dùng hai cột bằng nhau, cùng chiều cao/viền/padding và không đổ bóng lệch kích thước. Trên một thẻ chỉ có một khung cho mỗi loại so nét, cách dùng và so âm; hợp danh sách bỏ trùng, một CTA mỗi loại, nếu có nhiều nhóm mở menu chỉ gồm các nhóm liên quan, giữ ID và câu luyện gốc.
+
+Riêng nhóm So nét chữ trùng trên cùng thẻ, CTA mở thẳng một lượt nhận mặt chữ tổng hợp, bảng so sánh bỏ trùng mặt chữ nhưng giữ giải thích khác biệt. Mỗi câu dùng tập lựa chọn và ID lịch sử của nhóm gốc. Không bắt chọn thêm nhóm; cách dùng và âm đọc giữ logic riêng.

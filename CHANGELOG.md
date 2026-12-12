@@ -785,3 +785,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 
 ## 2026-12-12 — Hanzi typography, review actions, comparison entries
 Base 8e7232404e842f89eaff7e45aae4e6ee7ee46d7c. Replace scattered Chinese font families with shared Kai-inspired LXGW WenKai Screen stack, pinned jsDelivr 1.7.0, local Kai and Noto fallback; preserve Vietnamese UI. Equal review action bounds and one comparison entry per practice kind across shared card renderer; deduplicate terms, retain original practice IDs and show only relevant groups when multiple exist. Add all-card and action contract regression assertions, cache revisions. CDN font coverage/actual iOS rendering and CI pending; no offline font bundling, no data/storage/hosting change, no deployment.
+
+- Combined shape action: when one card belongs to multiple visual groups, open one round directly and one deduplicated comparison table; each question retains original distractors, explanation and missed-question storage key. Other comparison types remain grouped visually with relevant-group picker where required. Updated regression fixture; real browser and font coverage still pending.
