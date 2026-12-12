@@ -1,3 +1,5 @@
+- Foundation batch 09: đối chiếu bốn partition với bản tab đã đọc trước khi học/ghi/đồng bộ, chặn tab cũ ghi đè và chặn replay khi bản lưu khác đã đổi; kiểm tra xung đột trong staged write và rollback phần ghi của chính tab. Thêm regression và cache revision; chưa đảm bảo crash atomicity, không thay schema, gate, SRS hay dữ liệu học.
+
 - Foundation batch 08: xác nhận quick-check của Batch 07; tổng hợp bằng chứng F1.0–F1.5, runbook nghiệm thu theo rủi ro và mẫu đo baseline ghi nhớ/so nét/chuyển ngữ cảnh/khối lượng ôn. Chưa thu dữ liệu baseline, chưa đạt gate Phase 1; không thay runtime, SRS, hosting, D1, tiến trình, cờ tính năng hoặc deploy.
 
 - Foundation batch 07: giữ checkpoint thẻ đã ghép đang chờ chấm khi thẻ khác được ôn từ phiên khác; lọc lại lượt đến hẹn sau khi xác nhận thẻ, không chấm trùng thẻ đã ôn ở nơi khác. Mở rộng regression vòng đời học/ôn, lỗi sai, gợi ý, giải thích ráp và kết quả cuối lượt. Không đổi SRS, ID, DB, hosting hoặc dữ liệu thật.
