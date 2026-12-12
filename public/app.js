@@ -555,6 +555,9 @@ function audioLevel(channel) {
 }
 const mixerLevels = Object.fromEntries(audioChannels.map(channel=>[channel,audioLevel(channel)]));
 const mediaGains = new WeakMap();
+const nativeAudioOnly = new WeakSet();
+function mediaRouteUnavailable(audio){const route=mediaGains.get(audio);return !!route&&(route.context!==audioContext||route.context.state!=='running');}
+function discardMedia(audio){try{audio.pause();}catch{}releaseSpeechMedia(audio);}
 // Reserve output headroom; never amplify quiet speech or alter its pitch.
 const SPEECH_PEAK_CEILING = Math.pow(10,-3/20);
 const speechAudioHooks = {pauseMusic:null,resumeMusic:null};
@@ -615,7 +618,8 @@ function releaseRecordingWave(request){
 }
 function beginSpeech(request){
  clearTimeout(speechMusicResumeTimer);speechMusicResumeTimer=null;
- stopGameSounds();activeSpeech=request;speechAudioHooks.pauseMusic?.();
+ stopGameSounds();activeSpeech=request;
+ try{speechAudioHooks.pauseMusic?.();}catch{}
 }
 function resumeMusicAfterSpeech(){
  clearTimeout(speechMusicResumeTimer);
@@ -633,23 +637,43 @@ function releaseSpeechMedia(audio){
 let audioContext = null, effectGain = null, currentCue = null;
 const cueBuffers = new Map();
 let audioResumePending=null;
+function ensureAudioGraph(){
+ if(audioContext&&audioContext.state!=='closed')return;
+ const Context=window.AudioContext||window.webkitAudioContext;
+ if(!Context||typeof fetch!=='function')return;
+ try{
+  const context=new Context({latencyHint:'interactive'}),gain=context.createGain();
+  gain.gain.value=mixerLevels.effects;gain.connect(context.destination);
+  audioContext=context;effectGain=gain;audioResumePending=null;
+  context.onstatechange=()=>{
+   if(audioContext!==context||context.state==='running')return;
+   // A source interrupted mid-word must not be replayed from the beginning.
+   if(activeSpeech?.source||activeSpeech?.audio&&mediaRouteUnavailable(activeSpeech.audio))stopSpeech('interrupted');
+   stopGameSounds();
+  };
+ }catch{audioContext=null;effectGain=null;}
+}
+function reapAbandonedSpeech(){
+ const button=activeSpeech?.button;
+ if(button&&(button.isConnected===false||button.closest?.('[hidden]')||button.closest?.('dialog:not([open])'))){
+  stopSpeech('interrupted');
+ }
+}
 function unlockAudio() {
  if(document.hidden)return;
+ ensureAudioGraph();
  try{const session=window.navigator?.audioSession;if(session&&session.type!=='playback')session.type='playback';}catch{}
  const context=audioContext;
- if(!context||context.state==='running'||context.state==='closed'||audioResumePending===context)return;
- audioResumePending=context;
- try{
-  Promise.resolve(context.resume()).catch(()=>{}).finally(()=>{if(audioResumePending===context)audioResumePending=null;});
- }catch{audioResumePending=null;}
- // Safari can leave resume() pending until the next trusted gesture. Do not
- // let a stalled promise permanently suppress a subsequent recovery attempt.
- setTimeout(()=>{if(audioResumePending===context)audioResumePending=null;},750);
+ if(!context||context.state==='running'||context.state==='closed'||audioResumePending?.context===context)return;
+ const attempt={context};audioResumePending=attempt;
+ const clear=()=>{if(audioResumePending===attempt)audioResumePending=null;};
+ try{Promise.resolve(context.resume()).catch(()=>{}).finally(clear);}catch{clear();}
+ // A late completion from an old resume attempt must not clear a newer one.
+ setTimeout(clear,750);
 }
 function audioForeground(){
  if(document.hidden)return;
  audioPageInactive=false;
- audioResumePending=null;
  unlockAudio();
 }
 function audioBackground(){
@@ -660,17 +684,19 @@ function audioBackground(){
  // this operation in a lifecycle callback or replay a previous cue.
  try{if(audioContext?.state==='running')audioContext.suspend?.()?.catch(()=>{});}catch{}
 }
-function setMediaVolume(audio, channel, scale=1) {
+function setMediaVolume(audio, channel, scale=1, nativeOnly=false) {
  if (!audio) return;
  const level = mixerLevels[channel]*scale;
- // iOS may ignore HTMLMediaElement.volume; use a same-origin media gain.
+ if(nativeOnly)nativeAudioOnly.add(audio);
+ // iOS may ignore HTMLMediaElement.volume; use a same-origin media gain
+ // unless this player is deliberately independent of a broken graph.
  try {
   let route=mediaGains.get(audio);
-  if (!route && audioContext?.state==='running' && typeof audioContext.createMediaElementSource === 'function') {
+  if (!route && !nativeAudioOnly.has(audio) && audioContext?.state==='running' && typeof audioContext.createMediaElementSource === 'function') {
    const gain=audioContext.createGain();
    const source=audioContext.createMediaElementSource(audio);
    source.connect(gain);gain.connect(audioContext.destination);
-   route={source,gain};mediaGains.set(audio,route);
+   route={source,gain,context:audioContext};mediaGains.set(audio,route);
   }
   // Once routed into WebAudio, HTML volume is not an independent fallback.
   if(route){audio.volume=1;route.gain.gain.value=level;audio.muted=level===0;return;}
@@ -695,59 +721,61 @@ function setAudioLevel(channel, value) {
 }
 function preloadGameSounds() {
  if (typeof Audio === 'undefined') return;
- const Context=window.AudioContext||window.webkitAudioContext;
- if(Context && typeof fetch==='function'){
-  try {
-   audioContext=new Context({latencyHint:'interactive'});
-   effectGain=audioContext.createGain();effectGain.gain.value=mixerLevels.effects;effectGain.connect(audioContext.destination);
-  } catch { audioContext=null;effectGain=null; }
- }
+ ensureAudioGraph();
  for(const cue of cueNames){
   const url='assets/audio/warm-'+cue+'.wav?v=1';
   if(audioContext){
+   const context=audioContext;
    fetch(url).then(r=>{if(!r.ok)throw Error('cue');return r.arrayBuffer()})
-    .then(bytes=>audioContext.decodeAudioData(bytes)).then(buffer=>cueBuffers.set(cue,buffer)).catch(()=>{});
+    .then(bytes=>context.decodeAudioData(bytes)).then(buffer=>cueBuffers.set(cue,buffer)).catch(()=>{cueBuffers.set(cue,null);});
   }else{
    try {const audio=new Audio(url);audio.preload='auto';gameSounds.set(cue,audio);audio.load?.();}catch{}
   }
  }
 }
 function stopGameSounds() {
- if(currentCue){try{currentCue.stop()}catch{}currentCue=null;}
- for(const sound of gameSounds.values()) if(sound.paused===false)sound.pause();
- if(typeof catVoice!=='undefined' && catVoice)catVoice.pause();
+ if(currentCue){try{currentCue.onended=null;currentCue.stop();}catch{}try{currentCue.disconnect?.();}catch{}currentCue=null;}
+ for(const sound of gameSounds.values()) if(sound.paused===false)try{sound.pause();}catch{}
+ if(typeof catVoice!=='undefined' && catVoice)try{catVoice.pause();}catch{}
 }
 function gameTone(kind) {
+ reapAbandonedSpeech();
  if (progress.sound === false || mixerLevels.effects===0 || document.hidden || activeSpeech || !cueNames.includes(kind)) return;
  try {
   if(audioContext){
    unlockAudio();
    const buffer=cueBuffers.get(kind);
    // Never enqueue a cold or locked sound to surprise the learner later.
-   if(!buffer)return Promise.resolve(false);
+   if(!buffer){if(cueBuffers.has(kind)||audioContext.state!=='running')return playFallbackCue(kind);return Promise.resolve(false);}
    if(audioContext.state!=='running')return playFallbackCue(kind);
    stopGameSounds();
    const source=audioContext.createBufferSource();source.buffer=buffer;source.connect(effectGain);
-   currentCue=source;source.onended=()=>{if(currentCue===source)currentCue=null;};source.start();
+   currentCue=source;source.onended=()=>{try{source.disconnect?.();}catch{}if(currentCue===source)currentCue=null;};source.start();
    return Promise.resolve(true);
   }
   return playFallbackCue(kind);
- } catch {return Promise.resolve(false);}
+ } catch {stopGameSounds();return playFallbackCue(kind);}
 }
 function playFallbackCue(kind){
  let sound=gameSounds.get(kind);
+ if(sound&&mediaRouteUnavailable(sound)){discardMedia(sound);gameSounds.delete(kind);sound=null;}
  if(!sound&&typeof Audio!=='undefined'){
   // A suspended graph must not swallow all future cues. Prime a plain
   // media element for the next tap; never schedule a delayed stale cue.
   try{sound=new Audio('assets/audio/warm-'+kind+'.wav?v=1');sound.preload='auto';gameSounds.set(kind,sound);sound.load?.();}catch{return Promise.resolve(false)}
  }
  if(!sound||(typeof sound.readyState==='number'&&sound.readyState<2))return Promise.resolve(false);
- stopGameSounds();setMediaVolume(sound,'effects');sound.currentTime=0;
- return Promise.resolve(sound.play()).then(()=>true).catch(()=>false);
+ stopGameSounds();setMediaVolume(sound,'effects',1,!!audioContext&&audioContext.state!=='running');sound.currentTime=0;
+ try{return Promise.resolve(sound.play()).then(()=>true).catch(()=>false);}catch{return Promise.resolve(false);}
 }
-document.addEventListener('pointerdown',unlockAudio,true);
-document.addEventListener('touchend',unlockAudio,true);
-document.addEventListener('click',unlockAudio,true);
+function recoverAudioOnGesture(){
+ reapAbandonedSpeech();
+ if(activeSpeech?.source&&audioContext?.state!=='running')stopSpeech('interrupted');
+ unlockAudio();
+}
+document.addEventListener('pointerdown',recoverAudioOnGesture,true);
+document.addEventListener('touchend',recoverAudioOnGesture,true);
+document.addEventListener('click',recoverAudioOnGesture,true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audioBackground();else audioForeground();});
 window.addEventListener?.('pagehide',audioBackground);
 window.addEventListener?.('pageshow',audioForeground);
@@ -790,18 +818,17 @@ function stopSpeech(reason='interrupted') {
  if (request) {
   clearTimeout(request.timer);
   if (request.audio) {
-   request.audio.onended = null;
-   request.audio.onerror = null;
-   request.audio.pause();
+   request.audio.onended = request.audio.onerror = request.audio.onplaying = request.audio.onwaiting = request.audio.onstalled = request.audio.onpause = null;
+   try{request.audio.pause();}catch{}
    releaseSpeechMedia(request.audio);
   }
   releaseRecordingWave(request);
   if (request.source) {
    request.source.onended = null;
    try {request.source.stop()} catch {}
-   request.source.disconnect();
+   try{request.source.disconnect();}catch{}
   }
-  request.gain?.disconnect();
+  try{request.gain?.disconnect();}catch{}
   if (request.button) request.button.textContent = request.label;
  }
  try {
@@ -838,19 +865,26 @@ function recordingKey(card) {
  return Array.from(h, c => c.codePointAt(0).toString(16)).join('-');
 }
 const preparedRecordings = new Map();
+const RECORDING_LOAD_LIMIT=2500, MEDIA_START_LIMIT=3500;
 function recordingURL(key) {
  return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-volume-1';
 }
 function recordingBuffer(key) {
- if (!audioContext?.decodeAudioData || typeof fetch !== 'function') return null;
+ if (!audioContext?.decodeAudioData || audioContext.state==='closed' || typeof fetch !== 'function') return null;
  if (preparedRecordings.has(key)) return preparedRecordings.get(key);
  const context = audioContext;
- const loading = fetch(recordingURL(key)).then(response => {
+ const controller=typeof AbortController!=='undefined'?new AbortController():null;
+ let deadline;
+ const expiry=new Promise(resolve=>{deadline=setTimeout(()=>{resolve(null);controller?.abort();},RECORDING_LOAD_LIMIT);});
+ const decoded=Promise.resolve().then(()=>fetch(recordingURL(key),controller?{signal:controller.signal}:undefined)).then(response => {
   if (!response.ok) throw Error('Recording unavailable');
   return response.arrayBuffer();
- }).then(bytes => context.decodeAudioData(bytes)).then(conditionRecordingBuffer).catch(() => {
-  if (preparedRecordings.get(key) === loading) preparedRecordings.delete(key);
-  return null;
+ }).then(bytes => context.decodeAudioData(bytes)).then(conditionRecordingBuffer).catch(()=>null);
+ const loading=Promise.race([decoded,expiry]).then(buffer=>{
+  clearTimeout(deadline);
+  if(!buffer&&preparedRecordings.get(key)===loading)preparedRecordings.delete(key);
+  if(buffer)loading.decoded=buffer;
+  return buffer;
  });
  preparedRecordings.set(key,loading);
  if (preparedRecordings.size > 24) preparedRecordings.delete(preparedRecordings.keys().next().value);
@@ -884,18 +918,25 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   audio.src = request.audioObjectURL || recordingURL(key);
   if(request.audioObjectURL)request.outputScale=1; // headroom is already baked into the transient PCM
   request.audio = audio;
-  const mediaFailed = () => {if (request.audio === audio) failed()};
+  const isCurrent=()=>activeSpeech===request&&request.audio===audio;
+  const mediaFailed = () => {if (isCurrent()) failed()};
+  const arm=ms=>{clearTimeout(request.timer);request.timer=setTimeout(mediaFailed,ms);};
   audio.onerror = mediaFailed;
+  audio.onplaying=()=>{if(isCurrent())arm(Number.isFinite(audio.duration)?Math.max(3500,audio.duration*1000+2500):10000);};
+  audio.onwaiting=()=>{if(isCurrent())arm(MEDIA_START_LIMIT);};
+  audio.onstalled=()=>{if(isCurrent()&&audio.readyState<3)arm(MEDIA_START_LIMIT);};
+  audio.onpause=()=>{if(isCurrent()&&!audio.ended&&audio.paused)mediaFailed();};
   audio.onended = () => {
    if(activeSpeech!==request||request.audio!==audio)return;
-   audio.onerror = audio.onended = null;
+   audio.onerror = audio.onended = audio.onplaying = audio.onwaiting = audio.onstalled = audio.onpause = null;
    releaseSpeechMedia(audio);
    releaseRecordingWave(request);
    request.audio = null;
    done();
   };
   if (button) button.textContent = 'Đang đọc…';
-  setMediaVolume(audio,'speech',request.outputScale);
+  setMediaVolume(audio,'speech',request.outputScale,!!audioContext&&audioContext.state!=='running');
+  arm(MEDIA_START_LIMIT);
   try {audio.play()?.catch(mediaFailed)} catch {mediaFailed()}
  }
 
@@ -908,37 +949,48 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   const done = () => next(index + 1);
   const loading = recordingBuffer(key);
   if (!loading) {playMedia(key, done);return}
+  // A suspended graph can leave asynchronous media.play outside the original
+  // iOS tap. Use the trusted activation immediately when available.
+  if(audioContext?.state!=='running'&&window.navigator?.userActivation?.isActive){
+   const buffer=loading.decoded||null;
+   playMedia(key,done,recordingOutputScale(buffer),buffer);return;
+  }
   if (button) button.textContent = 'Đang tải…';
   loading.then(buffer => {
    if (activeSpeech !== request) return;
    const outputScale=recordingOutputScale(buffer);
    if (!buffer || audioContext?.state !== 'running') {playMedia(key, done, outputScale,buffer);return}
    request.outputScale=outputScale;
-   // Start one decoded source at offset zero. Opening the card may prefetch
-   // the same recording, but it never reloads or rewinds the playing source.
-   const source = audioContext.createBufferSource();
-   if (!request.gain) {
-    request.gain = audioContext.createGain();
-    request.gain.connect(audioContext.destination);
+   let source;
+   try{
+    source=audioContext.createBufferSource();
+    if (!request.gain) {
+     request.gain = audioContext.createGain();
+     request.gain.connect(audioContext.destination);
+    }
+    request.gain.gain.value=mixerLevels.speech*request.outputScale;
+    source.buffer=buffer;source.connect(request.gain);request.source=source;
+    source.onended=()=>{
+     if(activeSpeech!==request||request.source!==source)return;
+     try{source.disconnect();}catch{}
+     request.source=null;done();
+    };
+    if (button) button.textContent = 'Đang đọc…';
+    source.start();
+    clearTimeout(request.timer);
+    request.timer=setTimeout(failed,Number.isFinite(buffer.duration)?Math.max(3500,buffer.duration*1000+2500):10000);
+   }catch{
+    if(source){source.onended=null;try{source.disconnect();}catch{}}
+    request.source=null;
+    if(activeSpeech===request)playMedia(key,done,outputScale,buffer);
    }
-   request.gain.gain.value=mixerLevels.speech*request.outputScale;
-   source.buffer = buffer;
-   source.connect(request.gain);
-   request.source = source;
-   source.onended = () => {
-    if(activeSpeech!==request||request.source!==source)return;
-    source.disconnect();
-    request.source = null;
-    done();
-   };
-   if (button) button.textContent = 'Đang đọc…';
-   source.start();
   }).catch(failed);
  }
 
  try {next(0)} catch {failed()}
 }
 function speakCards(cards, button = null) {
+ reapAbandonedSpeech();
  if(mixerLevels.speech===0)return;
  // A game-triggered reading must finish after a learner presses Listen.
  if (!button && activeSpeech?.button) return;

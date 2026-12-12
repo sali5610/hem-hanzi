@@ -21,17 +21,28 @@
 })();
 
 (() => {
-  const ambience = new Audio();
-  ambience.loop = true;
-  ambience.preload = 'auto';
-  ambience.src = 'assets/audio/warm-lane-48s.wav?v=1';
+  function createAmbience(){
+    const audio=new Audio();
+    audio.loop=true;audio.preload='auto';audio.src='assets/audio/warm-lane-48s.wav?v=1';
+    return audio;
+  }
+  let ambience=createAmbience();
   let enabled = true;
   if(typeof progress.audioPreferences?.musicEnabled==='boolean')enabled=progress.audioPreferences.musicEnabled;
   else try { enabled = localStorage.getItem(scoped('lane-audio')) !== 'off'; } catch {}
   const syncMusicControls = () => {
     document.querySelectorAll('[data-lane-sound]').forEach(input => { input.checked = enabled; });
   };
-  let playPending=false, musicWasActive=false, resumeAfterPending=false;
+  let playPending=null, musicWasActive=false, resumeAfterPending=false;
+  function renewAmbience(){
+    const old=ambience,position=old.currentTime;
+    if(typeof discardMedia==='function')discardMedia(old);else old.pause();
+    ambience=createAmbience();
+    if(Number.isFinite(position)&&position>0)try{ambience.currentTime=position;}catch{}
+  }
+  function invalidateMusicStart(){
+    if(playPending){clearTimeout(playPending.timer);playPending=null;}
+  }
   function pauseForSpeech(){
     if(!ambience.paused||playPending){musicWasActive=true;ambience.pause();}
   }
@@ -45,19 +56,33 @@
     speechAudioHooks.resumeMusic=resumeAfterSpeech;
   }
   function play() {
-    if (!enabled || mixerLevels.music===0 || document.hidden || activeSpeech || !ambience.paused || playPending) return;
-    unlockAudio();setMediaVolume(ambience,'music');
-    playPending=true;
-    Promise.resolve(ambience.play()).then(() => {
-      if(document.hidden||!enabled||mixerLevels.music===0||activeSpeech)ambience.pause();
-    }).catch(error => {
-      if (error.name === 'NotAllowedError' || error.name === 'AbortError') return;
-      // Playback failure is not a user's preference. Keep the switch on.
-      const message = 'Chưa tải được nhạc sân trà. Bật lại để thử.';
-      document.querySelector('#appnotice').textContent = message;
-      settingsStatus.textContent = message;
-      settingsStatus.hidden = false;
-    }).finally(()=>{playPending=false;if(resumeAfterPending){resumeAfterPending=false;resumeAfterSpeech();}});
+    if (!enabled || mixerLevels.music===0 || document.hidden || activeSpeech || playPending) return;
+    unlockAudio();
+    if(typeof mediaRouteUnavailable==='function'&&mediaRouteUnavailable(ambience))renewAmbience();
+    if(!ambience.paused)return;
+    setMediaVolume(ambience,'music',1,typeof audioContext!=='undefined'&&!!audioContext&&audioContext.state!=='running');
+    const player=ambience,attempt={player,timer:null};playPending=attempt;
+    attempt.timer=setTimeout(()=>{
+      if(playPending!==attempt)return;
+      playPending=null;renewAmbience();resumeAfterPending=false;
+      // Retry on the next real interaction, never replay a stale request.
+    },3500);
+    const failure=error=>{
+      if(playPending!==attempt)return;
+      if(error?.name==='NotAllowedError'||error?.name==='AbortError')return;
+      const message='Chưa tải được nhạc sân trà. Bật lại để thử.';
+      document.querySelector('#appnotice').textContent=message;
+      settingsStatus.textContent=message;settingsStatus.hidden=false;
+    };
+    let started;
+    try{started=player.play();}catch(error){failure(error);invalidateMusicStart();return;}
+    Promise.resolve(started).then(()=>{
+      if(player!==ambience||document.hidden||!enabled||mixerLevels.music===0||activeSpeech)player.pause();
+    }).catch(failure).finally(()=>{
+      if(playPending!==attempt)return;
+      invalidateMusicStart();
+      if(resumeAfterPending){resumeAfterPending=false;resumeAfterSpeech();}
+    });
   }
   const settings = document.querySelector('#settings-dialog');
   const syncVolumes = () => {
@@ -98,7 +123,7 @@
     settingsStatus.textContent = '';
     try { saveAudioPreference('musicEnabled',enabled); } catch(error) { if(typeof gameStorage!=='undefined'&&gameStorage.atomicActions)throw error; }
     syncMusicControls();
-    if (enabled) {playPending=false;play();} else ambience.pause();
+    if (enabled) {play();} else ambience.pause();
     if(typeof flushAccountPreferences==='function')flushAccountPreferences();
   });
   // Unlock the initial soundtrack on a game gesture, never on a pronunciation tap.
@@ -107,7 +132,7 @@
     if (event.target.closest('[data-example],[data-pattern],#listen,#quicklisten,#open-settings,#settings-dialog')) return;
     play();
   });
-  const pauseForBackground=()=>{musicWasActive=false;resumeAfterPending=false;ambience.pause();};
+  const pauseForBackground=()=>{musicWasActive=false;resumeAfterPending=false;if(playPending){invalidateMusicStart();renewAmbience();}else ambience.pause();};
   const resumeMusic=()=>{if(!document.hidden)play();};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForBackground();else resumeMusic();});
   if(typeof window!=='undefined'){

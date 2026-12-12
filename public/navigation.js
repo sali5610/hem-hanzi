@@ -194,8 +194,11 @@ function playCatVoice(){
  lastCatCall=choices[Math.floor(Math.random()*choices.length)];
  catVoice?.pause();
  catVoice=catAudio.get(lastCatCall);
+ if(catVoice&&mediaRouteUnavailable(catVoice)){
+  discardMedia(catVoice);try{catVoice=new Audio('assets/audio/'+lastCatCall+'.mp3');catVoice.preload='auto';catAudio.set(lastCatCall,catVoice);catVoice.load?.();}catch{return;}
+ }
  if(!catVoice || (typeof catVoice.readyState==='number' && catVoice.readyState<2))return;
- unlockAudio();setMediaVolume(catVoice,'effects',.17);
+ unlockAudio();setMediaVolume(catVoice,'effects',.17,!!audioContext&&audioContext.state!=='running');
  catVoice.currentTime=0;
  catVoice.play().catch(()=>{});
 }
