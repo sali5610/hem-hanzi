@@ -53,3 +53,42 @@ for(const activity of ['radicals','assembly','words']){
  assert.equal(JSON.parse(app.storage.get(prefix+partitions[0]))['foundation-fixture'].seen,1);
  console.log('Legacy direct persist grouped retry PASS');
 }
+
+// A later no-op lifecycle checkpoint must not beat a newer real action from
+// another device. Exercise the actual legacy navigation and merge functions.
+for(const activity of ['radicals','assembly','characters','words']){
+ const app=make(),run=app.run;
+ run('Date.now=()=>1000');
+ if(activity==='radicals')run('startLesson(1);pick(0)');
+ else openActivity(run,activity);
+ assert.equal(run('activeActivity().key'),activity);
+ const session=run('playSession.id');
+ const key=run('boardKey()');
+ const base=JSON.parse(run('JSON.stringify(navigationData)'));
+ const stamp=base.sessions[session].updated;
+ run('Date.now=()=>3000;checkpointOnDeparture();checkpointOnDeparture()');
+ const local=JSON.parse(run('JSON.stringify(navigationData)'));
+ assert.equal(local.sessions[session].updated,stamp,activity+' unchanged lifecycle stamp');
+ assert.deepEqual(local.sessions[session].boards[key],base.sessions[session].boards[key]);
+ const remote=JSON.parse(JSON.stringify(base));
+ remote.sessions[session].updated=2000;
+ remote.sessions[session].boards[key].tries++;
+ const k=partitions[3];
+ run('var mergeBase='+JSON.stringify({[k]:base})+';var mergeLocal='+JSON.stringify({[k]:local})+';var mergeRemote='+JSON.stringify({[k]:remote}));
+ const result=JSON.parse(run('JSON.stringify(mergeSave(mergeBase,mergeLocal,mergeRemote))'));
+ assert.deepEqual(result[k].sessions[session],remote.sessions[session],activity+' remote real edit survives');
+ // A real checkpoint change still receives the new timestamp.
+ run("tries++;savePlayState()");
+ assert.equal(run('playSession.updated'),3000);
+ console.log('No-op lifecycle checkpoint preserves merge ordering:',activity,'PASS');
+}
+{
+ const app=make(),run=app.run;
+ run('startLesson(1);pick(0)');app.setFailureKey(nav);
+ assert.throws(()=>run('pick(tiles.findIndex((t,i)=>i!==selected[0]&&t.key===tiles[selected[0]].key))'),/fixture quota/);
+ run('standaloneHosting=true;resumeCachedPage({persisted:true})');
+ assert.equal(app.reloads(),0,'bfcache must keep failed draft alive');
+ assert.equal(run('gameStorage.fenced'),true);
+ app.setFailureKey(null);run('retryLegacyFailure()');assert.equal(app.reloads(),1);
+ console.log('bfcache recovery keeps pending legacy draft PASS');
+}
