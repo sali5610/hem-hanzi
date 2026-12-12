@@ -434,6 +434,46 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}
   else {await assert.rejects(t.run('importPortableProgress(data)'),/transfer-uncertain/);assert.equal(t.memory.has('hanzi-user:player:'+key),false);}
   assert.equal(requests,1);
  }
+ // Import uses the same interruption marker as ordinary incoming sync.
+ {
+  const prefix='hanzi-user:player:',marker='incoming-install-v1';
+  const first=fresh();first.ctx.data=data;
+  let cloud={owner:'player',revision:0,data:{},receipts:{}},posts=0;
+  const shared=new Map();
+  const transport=async(_,o)=>{
+   if(o.method==='POST'){
+    posts++;const req=JSON.parse(o.body);
+    cloud={...cloud,revision:1,data:req.data,receipts:{[req.device]:req.mutation}};
+   }
+   return {ok:true,status:200,json:async()=>cloud};
+  };
+  const attach=tab=>{
+   tab.ctx.shared=shared;tab.ctx.fetch=transport;
+   tab.run("metadata=async(a,k,v)=>{if(a==='get')return shared.get(k);if(a==='put')shared.set(k,v);else shared.delete(k)}");
+  };
+  attach(first);
+  first.run("var normal=metadata;metadata=async(a,k,v)=>{if(a==='put'&&k==='baseline')throw Error('interrupted');return normal(a,k,v)}");
+  assert.equal((await first.run('importPortableProgress(data)')).local,false);
+  assert.equal(posts,1);assert.ok(shared.has(marker));
+  assert.equal(first.run('gameStorage.fenced'),true);
+  const offline=setup({sharedMemory:first.memory});attach(offline);
+  assert.equal(await offline.run('checkOfflineIncomingRecovery()'),false);
+  assert.equal(offline.run('gameStorage.fenced'),true);
+  assert.ok(shared.has(marker));
+  const reopened=setup({sharedMemory:first.memory});attach(reopened);
+  await reopened.run('sync(true)');
+  assert.equal(posts,1);assert.equal(shared.has(marker),false);
+  assert.equal(reopened.run('gameStorage.fenced'),false);
+  for(const [k,v] of Object.entries(data))assert.deepEqual(JSON.parse(reopened.memory.get(prefix+k)),v);
+  assert.equal(await reopened.run('checkOfflineIncomingRecovery()'),true);
+ }
+ // An offline authenticated client must fail closed if recovery metadata
+ // cannot be inspected; guest offline fallback does not need cloud metadata.
+ t=setup();t.run("metadata=async()=>{throw Error('metadata unavailable')}");
+ assert.equal(await t.run('checkOfflineIncomingRecovery()'),false);
+ assert.equal(t.run('gameStorage.fenced'),true);
+ t=setup();t.run("scope='guest';metadata=async()=>{throw Error('unexpected read')}");
+ assert.equal(await t.run('checkOfflineIncomingRecovery()'),true);
  // Import and reset share the ordinary sync receipt lock. Faults while
  // queued or awaiting a response must never mutate another account/view.
  for(const operation of ['import','reset']){
