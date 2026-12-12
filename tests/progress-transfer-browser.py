@@ -53,6 +53,27 @@ with sync_playwright() as p:
    with page.expect_download() as action:page.click('#export-progress')
    dl=action.value;raw=Path(dl.path()).read_bytes();assert json.loads(raw)['data']==data
    assert dl.suggested_filename.endswith('.json')
+   assert page.locator('#progress-download-link').is_visible()
+   # Exercise the installed-iOS capability branch using a mock OS share sheet.
+   # Actual native Save to Files is still a real-iPhone verification gate.
+   page.evaluate("""() => {
+     Object.defineProperty(navigator,'standalone',{value:true,configurable:true});
+     Object.defineProperty(navigator,'canShare',{value:({files})=>files[0].type==='text/plain',configurable:true});
+     Object.defineProperty(navigator,'share',{value:async({files})=>{window.sharedArchive={name:files[0].name,data:JSON.parse(await files[0].text())}},configurable:true});
+   }""")
+   page.click('#export-progress')
+   page.wait_for_function("!!window.sharedArchive && !document.querySelector('#export-progress').disabled")
+   result=page.evaluate('window.sharedArchive')
+   assert result['name'].endswith('.txt') and result['data']['data']==data
+   assert page.locator('#progress-download-link').is_visible()
+   page.evaluate("""() => Object.defineProperty(navigator,'share',{value:()=>Promise.reject(new DOMException('Cancelled','AbortError')),configurable:true})""")
+   page.click('#export-progress')
+   page.wait_for_function("document.querySelector('#progress-transfer-status').textContent.includes('Đã hủy')")
+   assert page.locator('#progress-download-link').is_visible()
+   with page.expect_download() as manual:page.click('#progress-download-link')
+   assert json.loads(Path(manual.value.path()).read_bytes())['data']==data
+   page.click('#settings-close')
+   page.wait_for_function("document.querySelector('#progress-download-link').hidden")
    accounts['target']={'owner':'target','revision':0,'data':{},'receipts':{}}
    page.goto(base+'/?owner=target');page.click('#show')
    page.once('dialog',lambda d:d.accept())

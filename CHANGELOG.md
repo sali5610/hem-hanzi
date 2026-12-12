@@ -764,3 +764,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Progress transfer QA: extend quick-check to exercise actual download/import handlers; add native Chromium/WebKit file chooser/download and dialog geometry fixture to existing full browser suite. Previous commit quick-check PASS; native browser and real-device validation pending.
 
 - Release v337: publish accumulated updates (candidate dd2fc013cbc4bd2a96b8bf93c17a5c36191104ef, seven full QA jobs PASS; production smoke PASS). No gate, domain or database change; real iPhone account transfer not exercised.
+
+- Fix silent progress-export action on installed iOS PWA: native file share (JSON or identical JSON in .txt), visible manual download inside modal, clear status and cancellation handling. Preserve import validation and all storage boundaries; add handler and browser regressions.

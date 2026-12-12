@@ -89,4 +89,5 @@
 /* Account portability follows the existing settings and button system. */
 #progress-transfer .transfer-help, #progress-transfer-status { font-size:13px; line-height:1.5; color:var(--soft); margin:0 0 10px; }
 #progress-transfer .transfer-actions { display:grid; gap:8px; }
-#progress-transfer-status { margin:10px 0 0; }
+#progress-transfer-status { margin:0; }
+#progress-download-link:not([hidden]) { display:block; }

@@ -3,7 +3,7 @@ const key='hanzi-garden-progress-v2';
 function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  const memory=new Map([['hanzi-active-player','player'],['hanzi-user:player:'+key,JSON.stringify({xp:local})],['hanzi-user:player:baseline',JSON.stringify({[key]:{xp:base}})]]);
  const ui={};let reloads=0,writes=0;
- const ctx={console,Blob,AbortController,crypto:require('node:crypto').webcrypto,location:{hash,reload(){reloads++}},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{querySelector:s=>s==='dialog[open]'?null:(ui[s]??={})},setTimeout:()=>1,clearTimeout(){},fetch:async(url,opts)=>{
+ const ctx={console,Blob,File,AbortController,crypto:require('node:crypto').webcrypto,location:{hash,reload(){reloads++}},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{querySelector:s=>s==='dialog[open]'?null:(ui[s]??={})},setTimeout:()=>1,clearTimeout(){},fetch:async(url,opts)=>{
   if(opts.method==='POST'){writes++;if(post)return post(ctx);return {ok:true,status:200}}
   return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:remote}},receipts:{}})};
  }};
@@ -90,22 +90,39 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  // Exercise actual dialog handlers (not only the import helpers).
  function transferUI(t){
   const dialog=t.ctx.document.querySelector('#settings-dialog');
-  dialog.addEventListener=()=>{};
+  const events={};dialog.addEventListener=(name,fn)=>events[name]=fn;
   const file=t.ctx.document.querySelector('#progress-file');
-  let picks=0,downloads=0,archive;
+  const link=t.ctx.document.querySelector('#progress-download-link');
+  let picks=0,downloads=0,archive,revoked=0;
   file.click=()=>picks++;
-  t.ctx.URL={createObjectURL:blob=>{archive=blob;return 'blob:fixture'},revokeObjectURL(){}};
-  t.ctx.document.createElement=()=>({click(){downloads++},remove(){}});
-  t.ctx.document.body={append(){}};
+  t.ctx.URL={createObjectURL:blob=>{archive=blob;return 'blob:fixture'},revokeObjectURL(){revoked++}};
+  link.removeAttribute=key=>delete link[key];
+  link.click=()=>{let denied=false;link.onclick({preventDefault(){denied=true}});if(!denied)downloads++};
   t.ctx.confirm=()=>true;
   t.run('setupProgressTransfer()');
-  return {file,download:t.ui['#export-progress'],upload:t.ui['#import-progress'],message:t.ui['#progress-transfer-status'],picks:()=>picks,downloads:()=>downloads,archive:()=>archive};
+  return {file,link,close:()=>events.close(),revoked:()=>revoked,download:t.ui['#export-progress'],upload:t.ui['#import-progress'],message:t.ui['#progress-transfer-status'],picks:()=>picks,downloads:()=>downloads,archive:()=>archive};
  }
  const fileFor=text=>({size:Buffer.byteLength(text),text:async()=>text});
  t=fresh();for(const [k,v] of Object.entries(data))t.memory.set('hanzi-user:player:'+k,JSON.stringify(v));
  let ui=transferUI(t);
- ui.download.onclick();assert.equal(ui.downloads(),1);assert.deepEqual(JSON.parse(await ui.archive().text()).data,data);
- t.ctx.location.hash='#play/lesson-2';ui.download.onclick();assert.equal(ui.downloads(),1);assert.match(ui.message.textContent,/thoát bàn chơi/);
+ await ui.download.onclick();assert.equal(ui.downloads(),1);assert.deepEqual(JSON.parse(await ui.archive().text()).data,data);assert.equal(ui.link.hidden,false);
+ t.ctx.location.hash='#play/lesson-2';await ui.download.onclick();assert.equal(ui.downloads(),1);assert.match(ui.message.textContent,/thoát bàn chơi/);
+ // The installed iOS PWA must call native sharing from the initial tap.
+ t.ctx.location.hash='#collection';let shared;
+ t.ctx.navigator={standalone:true,canShare:({files})=>files[0].type==='application/json',share:({files})=>{shared=files[0];return Promise.resolve()}};
+ const shareClick=ui.download.onclick();assert.ok(shared,'share starts synchronously in tap');await shareClick;
+ assert.match(shared.name,/\.json$/);assert.deepEqual(JSON.parse(await shared.text()).data,data);assert.equal(ui.downloads(),1);assert.equal(ui.link.hidden,false);
+ t.ctx.navigator.canShare=({files})=>files[0].type==='text/plain';
+ await ui.download.onclick();assert.match(shared.name,/\.txt$/);assert.deepEqual(JSON.parse(await shared.text()).data,data);
+ t.ctx.navigator.share=()=>Promise.reject(Object.assign(Error('cancelled'),{name:'AbortError'}));
+ await ui.download.onclick();assert.match(ui.message.textContent,/Đã hủy/);assert.equal(ui.link.hidden,false);assert.equal(ui.download.disabled,false);
+ t.ctx.navigator.share=()=>Promise.reject(Error('blocked'));
+ await ui.download.onclick();assert.match(ui.message.textContent,/Không mở được bảng chia sẻ/);assert.equal(ui.link.hidden,false);
+ ui.link.click();assert.equal(ui.downloads(),2);
+ // No file sharing API support: one ordinary download and persistent link.
+ t.ctx.navigator.canShare=()=>false;await ui.download.onclick();assert.equal(ui.downloads(),3);
+ ui.close();assert.equal(ui.link.hidden,true);assert.equal(ui.link.href,undefined);assert.ok(ui.revoked()>0);
+
  t=fresh();ui=transferUI(t);t.run('onlineOwner=null');ui.upload.onclick();assert.equal(ui.picks(),0);assert.match(ui.message.textContent,/Đăng nhập/);
  t.run('onlineOwner=scope');ui.upload.onclick();assert.equal(ui.picks(),1);
  let submissions=0;

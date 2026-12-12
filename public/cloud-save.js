@@ -365,22 +365,67 @@ function setupProgressTransfer(){
   // legacy import into an active V2 account or a standalone preview.
   group.hidden=!!v2Gameplay||localPreview;
   if(group.hidden)return;
-  let busy=false;
-  const say=text=>{message.textContent=text;message.hidden=false};
+  let busy=false,downloadUrl=null,downloadOwner=null;
+  const link=document.querySelector('#progress-download-link');
+  const say=text=>{message.textContent=text;message.hidden=false;message.scrollIntoView?.({block:'nearest'})};
   const ready=()=>{if(!transferCurrent()){say('Hãy thoát bàn chơi hoặc mở lại ứng dụng trước khi chuyển tiến trình.');return false}return true};
-  download.onclick=()=>{
-    if(!ready())return;
+  const setBusy=value=>{busy=value;download.disabled=upload.disabled=close.disabled=value};
+  function clearDownload(){
+    if(downloadUrl)URL.revokeObjectURL(downloadUrl);
+    downloadUrl=null;downloadOwner=null;link.hidden=true;link.removeAttribute('href');link.removeAttribute('download');
+  }
+  dialog.addEventListener('close',clearDownload);
+  // Keep the real download anchor inside the active modal. An anchor added
+  // to the inert document body may not activate in an installed iOS PWA.
+  link.onclick=event=>{
+    if(!downloadUrl||downloadOwner!==scope||!ready()){event.preventDefault();clearDownload();return;}
+    say('File đã được chuẩn bị. Kiểm tra mục Tệp / Tải về của trình duyệt.');
+  };
+  function shareableFile(json,name){
+    if(typeof navigator==='undefined'||typeof File==='undefined'||typeof navigator.share!=='function'||typeof navigator.canShare!=='function')return null;
+    // Standalone apps and iOS browsers use the native share sheet. A plain
+    // text extension is a fallback for implementations rejecting JSON files;
+    // the serialized archive bytes are identical and import accepts both.
+    const mobile=navigator.standalone===true||/iPad|iPhone|iPod/i.test(navigator.userAgent||'')||
+      (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||
+      (typeof matchMedia==='function'&&matchMedia('(display-mode: standalone)').matches);
+    if(!mobile)return null;
+    for(const [filename,type] of [[name,'application/json'],[name.replace(/\.json$/,'.txt'),'text/plain']]){
+      try{const candidate=new File([json],filename,{type});if(navigator.canShare({files:[candidate]}))return candidate;}catch{}
+    }
+    return null;
+  }
+  download.onclick=async()=>{
+    if(busy||!ready())return;
+    clearDownload();
     try{
       const json=portableProgress(snapshot());
-      const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
-      const link=document.createElement('a');
-      link.href=url;link.download='hem-hanzi-progress-'+new Date().toISOString().slice(0,10)+'.json';
-      document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-      say('Đã tạo bản sao tiến trình trên thiết bị. Hãy lưu file để nhập vào tài khoản khác.');
-    }catch{say('Không tạo được file tiến trình hợp lệ. Dữ liệu học vẫn được giữ nguyên.');}
+      const name='hem-hanzi-progress-'+new Date().toISOString().slice(0,10)+'.json';
+      downloadUrl=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+      downloadOwner=scope;link.href=downloadUrl;link.download=name;link.hidden=false;
+      say('File sao lưu đã được chuẩn bị.');
+      const shareFile=shareableFile(json,name);
+      if(shareFile){
+        setBusy(true);
+        try{
+          // Invoke immediately in the user's click, before any await or timer.
+          await navigator.share({files:[shareFile]});
+          say('Đã chuyển file đến bảng chia sẻ. Nếu chọn Lưu vào Tệp, hãy kiểm tra file trong ứng dụng Tệp.');
+        }catch(error){
+          say(error?.name==='AbortError'?'Đã hủy chia sẻ. Bấm Tải file tiến trình để thử lại hoặc dùng đường tải bên dưới.':'Không mở được bảng chia sẻ. Bấm đường tải bên dưới hoặc mở Hẻm Hanzi bằng Safari.');
+        }finally{setBusy(false)}
+        return;
+      }
+      // Preserve ordinary desktop download and leave a real link available
+      // when the browser silently ignores programmatic download activation.
+      link.click();
+    }catch{
+      clearDownload();
+      say('Không tạo được file tiến trình hợp lệ. Dữ liệu học vẫn được giữ nguyên.');
+    }
   };
   upload.onclick=()=>{
-    if(!ready())return;
+    if(busy||!ready())return;
     if(scope==='guest'||onlineOwner!==scope){say('Đăng nhập tài khoản nhận tiến trình trước khi nhập file.');return;}
     file.click();
   };
@@ -388,7 +433,7 @@ function setupProgressTransfer(){
   file.onchange=async()=>{
     const selected=file.files?.[0];file.value='';
     if(!selected||busy||!ready())return;
-    busy=true;download.disabled=upload.disabled=close.disabled=true;
+    setBusy(true);
     try{
       if(selected.size>TRANSFER_LIMIT)throw Error('invalid-transfer');
       const data=parsePortableProgress(await selected.text());
@@ -401,7 +446,7 @@ function setupProgressTransfer(){
     }catch(error){
       const messages={'transfer-not-empty':'Tài khoản này đã có tiến trình. Không nhập để tránh ghi đè dữ liệu.','transfer-signin':'Không xác nhận được tài khoản nhận. Hãy đăng nhập lại.','transfer-conflict':'Tiến trình vừa thay đổi. Mở lại ứng dụng rồi kiểm tra trước khi nhập.','transfer-uncertain':'Chưa xác nhận được kết quả. Mở lại ứng dụng để kiểm tra trước khi thử lại.','write:413':'File vượt quá dung lượng đồng bộ. Tiến trình hiện tại vẫn được giữ.'};
       say(messages[error?.message]|| (error?.message?.startsWith('write:')||error?.message?.startsWith('read:')?'Chưa nhập được tiến trình. Kiểm tra kết nối hoặc phiên đăng nhập.':'File không hợp lệ hoặc chưa nhập được. Không tự động ghi đè tiến trình.'));
-    }finally{busy=false;download.disabled=upload.disabled=close.disabled=false;}
+    }finally{setBusy(false);}
   };
 }
 
