@@ -53,6 +53,7 @@ jobs:
           node tests/storage-recovery-v2.cjs
           node tests/standalone-guard.mjs
           node tests/pattern-highlights.cjs
+          node tests/portable-validation.cjs
 
   paperwood-pilot:
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[paperwood pilot]')
@@ -206,6 +207,8 @@ jobs:
       - run: node tests/standalone-google-auth.mjs
       - run: node tests/standalone-import.cjs
       - run: node tests/standalone-progress.mjs
+      - run: node tests/audio-settings.cjs
+      - run: node tests/portable-validation.cjs
       - run: node tests/standalone-operator.mjs
       - run: npm run build:standalone-qa
       - name: Build staging binding with synthetic UUID (no deploy)
@@ -213,6 +216,7 @@ jobs:
         env:
           HH_STANDALONE_PROFILE: staging
           HH_STAGING_D1_ID: 12345678-1234-1234-1234-123456789abc
+      - run: node tests/standalone-built-entry.mjs
 
   storage-scale:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]') || contains(github.event.head_commit.message, '[qa curriculum]')

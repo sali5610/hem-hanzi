@@ -45,6 +45,10 @@ function schedule(){
   clearTimeout(timer);
   timer=setTimeout(()=>sync().catch(syncError),550);
 }
+function flushAccountPreferences(){
+  if(!appReady||!onlineOwner||localPreview||resetting)return;
+  clearTimeout(timer);sync().catch(syncError);
+}
 let resetting=false;
 let activeEpoch=store.getItem(scoped('reset-epoch')) || '';
 function generationChanged(){return activeEpoch !== (store.getItem(scoped('reset-epoch')) || '')}
@@ -489,7 +493,7 @@ function setupProgressTransfer(){
     status('Đã lưu trên thiết bị này');
   }else{
     try{await sync(true)}catch(error){syncError(error);if(standaloneHosting||upgradeBlocked){showAppLoadingError();return}migrateLegacyGuest();}
-    if(!localPreview)migrateLegacyMusic();
+    if(!localPreview&&!standaloneHosting)migrateLegacyMusic();
   }
   document.querySelector('#signin-save').hidden=localPreview||!!onlineOwner;
   const memoryRegistry=v2Gameplay?(await import('./storage-legacy-registry.mjs')).legacyIdentityRegistry():null;

@@ -18,6 +18,11 @@ assert.equal(app.run('progress.sound'),true);
 assert.equal(JSON.parse(app.storage.get('hanzi-garden-progress-v2')).sound,true);
 app.run("setAudioLevel('speech',0.35);setAudioLevel('effects',0);setAudioLevel('music',0.6);saveAudioPreference('musicEnabled',false)");
 assert.deepEqual(JSON.parse(app.storage.get('hanzi-garden-progress-v2')).audioPreferences,{speech:0.35,effects:0,music:0.6,musicEnabled:false});
+const restored=makeApp(app.storage);
+assert.equal(restored.run('mixerLevels.music'),0.6);
+assert.equal(restored.run('mixerLevels.effects'),0);
+assert.equal(restored.run('mixerLevels.speech'),0.35);
+assert.equal(restored.run('progress.audioPreferences.musicEnabled'),false);
 const nodes = Object.fromEntries(['#settings-dialog','#settings-audio-status','#open-settings','#settings-close','#sound','#appnotice'].map(s=>[s,{}]));
 const dialog=nodes['#settings-dialog'];
 dialog.open=false;dialog.showModal=()=>{dialog.open=true};dialog.close=()=>{dialog.open=false};
@@ -39,4 +44,8 @@ assert.equal(pauses,1);assert.equal(context.progress.audioPreferences.musicEnabl
 nodes['#settings-close'].onclick();
 assert.equal(dialog.open,false);
 nodes['#open-settings'].onclick();assert.equal(input.checked,false);
+// Cloud account preference wins over stale browser music fallback.
+context.progress.audioPreferences={musicEnabled:true};const before=plays;
+vm.runInContext(fs.readFileSync('public/feedback.js','utf8'),context);
+assert.equal(input.checked,true);assert.equal(plays,before+1);
 console.log('Global audio settings: one entry point, independent preferences, persistence and reopening PASS');

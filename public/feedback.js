@@ -73,15 +73,20 @@
     document.querySelector('#sound').checked = progress.sound !== false;
     settings.showModal();
   };
-  document.querySelector('#settings-close').onclick = () => {settings.close();if(typeof sync==='function'&&typeof onlineOwner!=='undefined'&&onlineOwner)sync().catch(syncError);};
+  document.querySelector('#settings-close').onclick = () => settings.close();
+  settings.addEventListener?.('close',()=>{if(typeof flushAccountPreferences==='function')flushAccountPreferences();});
   document.addEventListener('change', event => {
-    if (!event.target.matches('[data-lane-sound]')) return;
+    if (!event.target.matches('[data-lane-sound]')) {
+      if(event.target.matches('[data-volume],#sound')&&typeof flushAccountPreferences==='function')flushAccountPreferences();
+      return;
+    }
     enabled = event.target.checked;
     settingsStatus.hidden = true;
     settingsStatus.textContent = '';
     try { saveAudioPreference('musicEnabled',enabled); } catch(error) { if(typeof gameStorage!=='undefined'&&gameStorage.atomicActions)throw error; }
     syncMusicControls();
     if (enabled) play(); else ambience.pause();
+    if(typeof flushAccountPreferences==='function')flushAccountPreferences();
   });
   // Unlock the initial soundtrack on a game gesture, never on a pronunciation tap.
   document.addEventListener('click', event => {
