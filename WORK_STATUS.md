@@ -603,3 +603,6 @@ Base 4c39832a308103086378a7540d09787c0d9ee9de. CI #221 SUCCESS trên base (chưa
 
 ## Vocabulary cue batch QA candidate
 Quick-check #222 (48981170662) SUCCESS on 45c48cd97e46eb5c89caf58a491672e81fd40931. Batch complete, trigger full QA on documentation-only successor with identical runtime and tests. Physical iPhone/PWA visual QA remains unverified; no release, main merge, hosting or data change.
+
+## Hanzi comparison browser fixture repair
+Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required jobs successful; button-browser failed in six Chromium/WebKit viewport fixtures because isolated renderer omitted its esc closure dependency. Reuse actual esc and label definitions in fixture, add overlapping shape groups and verify deduplication, retained IDs, equal review button geometry and paint dimensions. No runtime changes; retain concurrent vocabulary cue changes. Full QA on successor required; iPhone and real font coverage remain unverified. No release or data changes.

@@ -791,3 +791,6 @@ Base 8e7232404e842f89eaff7e45aae4e6ee7ee46d7c. Replace scattered Chinese font fa
 - 2026-12-12: Tô nền tile từ vựng trong tài liệu học, tham khảo Bắt mạch và bàn nhận nghĩa học mới theo tám nhóm; giữ trung tính các bài kiểm tra và ráp chữ, xử lý nghĩa đa loại. Không đổi dữ liệu học.
 
 - 2026-12-12: Bàn chữ–hình khi ôn cũng tô nền mặt hình/nghĩa theo từ loại; mặt chữ giữ trung tính. Không đổi các mode khác hoặc tiến trình.
+
+## Hanzi comparison browser fixture repair
+Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required jobs successful; button-browser failed in six Chromium/WebKit viewport fixtures because isolated renderer omitted its esc closure dependency. Reuse actual esc and label definitions in fixture, add overlapping shape groups and verify deduplication, retained IDs, equal review button geometry and paint dimensions. No runtime changes; retain concurrent vocabulary cue changes. Full QA on successor required; iPhone and real font coverage remain unverified. No release or data changes.

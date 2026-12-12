@@ -76,7 +76,11 @@ def check(browser, width, height, touch):
     eq('#word-picker','background-color','rgb(98, 64, 43)')
     eq('button[data-usage-group]','text-align','left')
     eq('#reset-progress','color','rgb(150, 59, 44)')
-    eq('#grade-no','width',val('#grade-yes','width'))
+    for prop in ('width','height','padding-top','padding-bottom','padding-left','padding-right','border-top-width','border-bottom-width','border-radius','box-shadow'):
+        eq('#grade-no',prop,val('#grade-yes',prop))
+    left=page.locator('#grade-no').bounding_box()
+    right=page.locator('#grade-yes').bounding_box()
+    assert abs(left['y']-right['y'])<1 and abs(left['height']-right['height'])<1 and abs(left['width']-right['width'])<1,(width,left,right)
     page.locator('body').evaluate("(e)=>e.classList.add('review-theme')")
     eq('#startlesson','background-color','rgb(98, 64, 43)')
     page.close()
@@ -421,16 +425,20 @@ def check_card_comparison_gutter(browser, width, height, touch):
         page.add_style_tag(content=(root / name).read_text())
     script = (root / 'context-practice.js').read_text()
     renderer = script.split(' const oldNotes = renderLesson;',1)[1].split(" if (currentView === 'lesson')",1)[0]
-    page.add_script_tag(content="""
+    # Extract the renderer dependencies from source rather than relying on a missing closure.
+    escape_helper = script.split(" const esc = ",1)[1].split("\n",1)[0]
+    label_helper = " function label(group)" + script.split(" function label(group)",1)[1].split(" function comparison(group)",1)[0]
+    page.add_script_tag(content="const esc = "+escape_helper+"\n"+label_helper+"\n"+"""
         let playing=false;
         const usageGroups=[
             {id:'usage',words:[{h:'生'}]},
-            {id:'shape',kind:'shape',words:[{h:'生'}]},
+            {id:'shape',kind:'shape',words:[{h:'生'},{h:'土'}]},
+            {id:'shape2',kind:'shape',words:[{h:'生'},{h:'士'}]},
             {id:'sound',kind:'sound',words:[{h:'生'}]}
         ];
         const allGroups=usageGroups;
         const soundCardMatch=(word,card)=>word.h===card.h;
-        const label=()=> '生 / 土';
+        const comparisonTerm=word=>esc(word.h);
         let renderLesson=()=> {
             const notes='<div class="lesson-notes visual-lesson compact-lesson"><h3>Câu ví dụ</h3><div class="sentence-example">例句</div></div>';
             return playing ? '<details class="play-card-notes" open><summary>Chi tiết thẻ</summary>'+notes+'</details>' : notes;
@@ -448,6 +456,10 @@ def check_card_comparison_gutter(browser, width, height, touch):
             }""",play)
             reference=page.locator('.sentence-example').bounding_box()
             assert page.locator('#detail .usage-entry').count()==3
+            shape_entry=page.locator('#detail .usage-entry').filter(has_text='Dễ nhầm mặt chữ')
+            assert shape_entry.count()==1
+            assert shape_entry.locator('p').inner_text()=='生 / 土 / 士'
+            assert shape_entry.locator('button').get_attribute('data-open-usage')=='shape shape2'
             for entry in page.locator('#detail .usage-entry').all():
                 bounds=entry.bounding_box()
                 assert abs(bounds['x']-reference['x'])<1 and abs(bounds['x']+bounds['width']-reference['x']-reference['width'])<1,(width,review,play,bounds,reference)
