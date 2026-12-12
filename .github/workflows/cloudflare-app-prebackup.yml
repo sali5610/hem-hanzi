@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish approved Cloudflare login settings logout and audio recovery'
+    if: github.event.head_commit.message == 'Publish approved Cloudflare Hanzi typography comparison and vocabulary cues'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require seven successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 2d84fda6c841aa4a2debf9c5d6798935b04587d8
+          CANDIDATE: 25307b595fbdcdd472990d73f79b69f8f31793f6
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish approved Cloudflare login settings logout and audio recovery'
+    if: github.event.head_commit.message == 'Publish approved Cloudflare Hanzi typography comparison and vocabulary cues'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 2d84fda6c841aa4a2debf9c5d6798935b04587d8
+          ref: 25307b595fbdcdd472990d73f79b69f8f31793f6
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
