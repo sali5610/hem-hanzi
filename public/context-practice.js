@@ -117,7 +117,7 @@ function soundQuestions(group,known){
  const emitted=new Set();
  for(const w of learned){
   const others=learned.filter(v=>v.h!==w.h);
-  // Use the acquired sense and its own host; never borrow a later lesson's meaning.
+  // Use a sense from the supplied pool and its own host; never borrow another sense's meaning.
   const senses=[...w.senses].sort((a,b)=>Number(!!a.support)-Number(!!b.support)||a.lesson-b.lesson);
   for(const sense of senses){
    const catalogHost=typeof lessonExampleWord==='function'?lessonExampleWord(sense):null;
@@ -146,7 +146,7 @@ function soundQuestions(group,known){
     questions.push({id,answer:w.h,options:choices,clue,masked,key:recorded?key:null,speech:recorded?'':speech,
      why:w.h+' · '+w.p+' · '+ownGloss+(host?' — '+host.h+' · '+host.p+' · '+clue:'')+'. Các chữ cùng âm không thể phân biệt chỉ bằng âm đứng riêng.'});
    }
-   // A reviewed sense-linked example is eligible only if every glyph is learned,
+   // A reviewed sense-linked example is eligible only if every glyph is in the supplied pool,
    // exactly one target occurrence is masked, and the selected distractors do not
    // share the target gloss or form another known word in the host.
    if(typeof cardSentenceRows==='function'){
@@ -174,6 +174,9 @@ const renderUsagePage = (function () {
  const path = '#review/usage';
  const soundGroups = buildSoundGroups(hskCards);
  const allGroups = [...usageGroups,...soundGroups];
+ // Comparison is a learning reference, independent of collection/SRS ownership.
+ // Use the full reviewed catalog for both availability and the actual questions.
+ const comparisonQuestions = group => group.kind==='sound'?soundQuestions(group,hskCards):group.questions;
  const categories = [
   { kind: 'sound', title: 'Đồng âm', groups: soundGroups.filter(g=>g.soundMode==='same').map(g=>g.id) },
   { kind: 'sound', title: 'Khác thanh & gần âm', groups: soundGroups.filter(g=>g.soundMode==='tone').map(g=>g.id) },
@@ -319,11 +322,11 @@ const renderUsagePage = (function () {
   function showGroup(group) {
    active = group;
    if(group.kind==='sound'){
-    const count=soundQuestions(group,acquired()).length;
+    const count=comparisonQuestions(group).length;
     render((inDialog?backToGroups():'')+heading(group.title)
-     +(group.soundMode==='prosody'?'<p>Nghe cả từ, chú ý âm tiết được hỏi. Chọn thanh hoặc âm nhẹ. Chỉ luyện từ đã học.</p>':group.soundMode==='sandhi'?'<p>Nghe cả từ và chọn thanh của âm đầu khi nói liền. Pinyin gốc không đổi. Chỉ luyện từ đã học.</p>':'<p>Chỉ luyện các thẻ đã học. Cùng âm phải dựa vào nghĩa hoặc từ ghép; khác thanh nghe trước khi chọn.</p>')
+     +(group.soundMode==='prosody'?'<p>Nghe cả từ, chú ý âm tiết được hỏi. Chọn thanh hoặc âm nhẹ.</p>':group.soundMode==='sandhi'?'<p>Nghe cả từ và chọn thanh của âm đầu khi nói liền. Pinyin gốc không đổi.</p>':'<p>Cùng âm phải dựa vào nghĩa hoặc từ ghép; khác thanh nghe trước khi chọn.</p>')
      +'<button type="button" class="primary" data-usage-start'+(count?'':' disabled')+'>Luyện so âm</button>'
-     +(count?'':'<p>Chưa đủ thẻ đã học để tạo câu luyện cho nhóm này.</p>')
+     +(count?'':'<p>Nhóm này chưa có câu luyện phù hợp. Vẫn có thể xem bảng so sánh.</p>')
      +'<details><summary>Xem bảng so sánh</summary>'+comparison(group)+'</details>');
     return;
    }
@@ -378,7 +381,7 @@ const renderUsagePage = (function () {
    else if (button.hasAttribute('data-usage-start')) {
     if(!queue||!answered)comparisonScroll=inDialog?surface.scrollTop:window.scrollY;
     const missed=q=>!!navigationData.usageMisses?.[q.sourceGroupId||active.id]?.[q.id||q.scene];
-    const questions=active.kind==='sound'?soundQuestions(active,acquired()):active.questions;
+    const questions=comparisonQuestions(active);
     if(!questions.length){showGroup(active);return;}
     queue = shuffle([...questions]).sort((a,b)=>Number(missed(b))-Number(missed(a)));
     index = correct = 0;

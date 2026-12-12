@@ -818,3 +818,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-12 — Sync 503 recovery
 - Retry transient 502/503/504 reads once; after ambiguous write failure re-read same owner and reset epoch, check pending mutation receipt before any bounded resend. Permanent gate/unverified-save responses stay fail-closed with distinct diagnostics. Preserve local progress, pending metadata, account isolation, import/reset/logout safety and existing storage/hosting gates.
+
+## 2026-12-12 — Unrestricted comparison practice
+- Allow all reviewed curriculum terms in Bắt mạch sound comparison/practice, even before acquisition, using the same question source for CTA availability and start. Shape and usage remain open; preserve game acquisition, SRS, sound completion and stable question IDs.

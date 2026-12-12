@@ -24,7 +24,7 @@ Mỗi thẻ từ chính có ít nhất hai ví dụ khác nhau theo đúng nghĩ
 
 So âm chữ lấy cách đọc và nghĩa theo thẻ hiện hành, kể cả thành phần từ ghép đúng ngữ cảnh; gộp cách viết pinyin có/không khoảng trắng, giữ ü và dấu thanh, tách cách đọc đa âm. Không tạo thẻ mới ngoài chương trình. Cặp gần âm chỉ chọn tương phản đầu âm hoặc vần có căn cứ trong danh mục, không đánh đồng thanh khác nhau. Không dùng âm đồng nhất để yêu cầu đoán chữ thiếu nghĩa/ngữ cảnh.
 
-So âm chữ chỉ lấy nghĩa từ sense ID đã thu thập với đúng pinyin, từ chủ đúng bài đã thu thập; không lấy nghĩa của thẻ khác bài chỉ vì trùng chữ. Loại đáp án nhiễu chia sẻ mảnh nghĩa trong câu hỏi nghĩa/câu ví dụ; không dùng đáp án tạo từ ghép khác trong danh mục khi điền từ chủ. Đây là lọc bảo thủ, không thay cho rà ngữ nghĩa thủ công. Giữ ID câu cũ nếu nội dung vẫn dùng được.
+So âm chữ lấy nghĩa từ sense ID đúng pinyin trong danh mục, từ chủ đúng bài, kể cả chưa thu thập; không lấy nghĩa của thẻ khác bài chỉ vì trùng chữ. Loại đáp án nhiễu chia sẻ mảnh nghĩa trong câu hỏi nghĩa/câu ví dụ; không dùng đáp án tạo từ ghép khác trong danh mục khi điền từ chủ. Đây là lọc bảo thủ, không thay cho rà ngữ nghĩa thủ công. Giữ ID câu cũ nếu nội dung vẫn dùng được.
 
 Mẫu câu: lấy cấu trúc có thể thay thế làm đơn vị học. Mỗi nhóm có structures với ID, tiêu đề, forms (biến thể công thức), category theo 8 nhóm từ vựng hoặc null cho vai trò cú pháp chung, exampleIndices trỏ đúng câu. Phủ định, nghi vấn và trật tự khác nhau khi phù hợp viết thành biến thể riêng. Cụm giao tiếp cố định không gọi là cấu trúc sinh câu. Không đổi câu/sense link hoặc tạo SRS mới. Khi thêm bài rà cả ngữ pháp chính và cấu trúc trong hội thoại.
 

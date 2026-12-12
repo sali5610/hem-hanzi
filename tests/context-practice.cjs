@@ -521,7 +521,24 @@ for(const group of [same,tone]){
  app.run('renderUsagePage('+JSON.stringify('#review/usage/'+group.id)+')');
  assert(menu().includes('Luyện so âm'));
 }
-console.log('Phonetic practice: '+sg.length+' catalog groups, exact/near/tone normalization, learned-only questions, no bare homophone ambiguity, filter and card links.');
+console.log('Phonetic practice: '+sg.length+' catalog groups, exact/near/tone normalization, scoped question helper, no bare homophone ambiguity, filter and card links.');
+// Comparison must work even when no vocabulary is acquired; normal game
+// distractor acquisition, question identity, audio gate and SRS stay unchanged.
+{
+ const original=app.run('acquired');
+ app.run('var comparisonAcquired=acquired;acquired=()=>[];var comparisonBookBefore=JSON.stringify(book);');
+ for(const group of [same,tone,...sg.filter(g=>['sandhi','prosody'].includes(g.soundMode))]){
+  app.run('renderUsagePage('+JSON.stringify('#review/usage/'+group.id)+')');
+  assert(menu().includes('data-usage-start>Luyện so âm'),group.id);
+  assert(menu().includes('Xem bảng so sánh'),group.id);
+  assert(!/Chỉ luyện từ đã học|Chưa đủ thẻ đã học/.test(menu()),group.id);
+  clickUsage({},'data-usage-start');
+  assert(menu().includes('data-usage-answer='),group.id);
+  assert.equal(app.run('JSON.stringify(book)'),app.run('comparisonBookBefore'));
+ }
+ app.run('acquired=comparisonAcquired');
+ assert.equal(app.run('acquired'),original);
+}
 
 app.run('var soundFixtureGroup=buildSoundGroups(hskCards).find(g=>g.soundMode==="tone"&&g.words.some(w=>w.p==="shí")&&g.words.some(w=>w.p==="shì"));var originalAcquired=acquired;');
 app.run('for(const w of soundFixtureGroup.words)for(const c of w.cards)book[cardId(c)]={...c,seen:1};');
@@ -641,7 +658,7 @@ assert(menu().includes('data-usage-listen'));
 assert(!menu().includes('Pinyin gốc:'));
 assert(menu().includes('data-usage-answer="2"')&&menu().includes('data-usage-answer="3"'));
 assert(menu().includes('disabled'));
-console.log('Third-tone practice: 5 sandhi and 5 control words, full recording keys, learned gate, card links and hidden answers.');
+console.log('Third-tone practice: 5 sandhi and 5 control words, full recording keys, scoped helper, card links and hidden answers.');
 
 // Whole-word neutral-tone and 一/不 listening groups, with non-neutral controls.
 const prosodyGroups=app.run('buildSoundGroups(hskCards).filter(g=>g.soundMode==="prosody")');
