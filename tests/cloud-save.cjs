@@ -52,6 +52,56 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  t=setup({local:45});t.ctx.localStorage.setItem=()=>{throw Object.assign(Error('full'),{name:'QuotaExceededError'})};
  assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/full/);
  assert.match(t.ui['#save-status'].textContent,/chưa được lưu/);assert.equal(t.xp(),45);
+ // Real legacy storage boundary: all writes are staged until the outer
+ // action finishes, including nested reward and checkpoint writes.
+ {
+  const b='hanzi-garden-v1',n='hanzi-match-navigation-v1',l='hanzi-match-hsk-v1';
+  const prefix='hanzi-user:player:';
+  const values={[b]:{card:{seen:1}},[key]:{xp:11},[n]:{checkpoint:'matched'},[l]:{current:2}};
+  for(const fail of [b,key,n,l]){
+   t=setup({local:10,remote:10});t.ctx.values=values;
+   const raw=t.ctx.localStorage.setItem;let failing=true,actions=0;
+   t.ctx.localStorage.setItem=(k,v)=>{if(failing&&k===prefix+fail)throw Object.assign(Error('full'),{name:'QuotaExceededError'});raw(k,v)};
+   t.ctx.action=()=>actions++;
+   const before=new Map(t.memory);
+   assert.throws(()=>t.run(`gameStorage.runAction(()=>{
+     action();gameStorage.setItem('${b}',JSON.stringify(values['${b}']));
+     gameStorage.runAction(()=>gameStorage.setItem('${key}',JSON.stringify(values['${key}'])));
+     gameStorage.setItem('${l}',JSON.stringify(values['${l}']));
+   },()=>gameStorage.setItem('${n}',JSON.stringify(values['${n}'])))`),/full/);
+   for(const k of [b,key,n,l])assert.equal(t.memory.get(prefix+k),before.get(prefix+k),fail+' rollback '+k);
+   assert.equal(t.run('gameStorage.fenced'),true);
+   t.run('gameStorage.runAction(action)');assert.equal(actions,1);
+   await t.run('sync()');assert.equal(t.writes(),0);
+   failing=false;t.run('retryLegacyFailure()');assert.equal(t.reloads(),1);assert.equal(actions,1);
+   assert.equal(t.run('gameStorage.fenced'),false);
+   for(const [k,v] of Object.entries(values))assert.deepEqual(JSON.parse(t.memory.get(prefix+k)),v);
+  }
+  // A subsequent reset/account switch or changed partition must not replay.
+  for(const conflict of ['account','epoch','partition']){
+   t=setup();t.ctx.values=values;
+   const raw=t.ctx.localStorage.setItem;let failing=true;
+   t.ctx.localStorage.setItem=(k,v)=>{if(failing&&k===prefix+n)throw Error('full');raw(k,v)};
+   assert.throws(()=>t.run(`gameStorage.runAction(()=>{for(const [k,v] of Object.entries(values))gameStorage.setItem(k,JSON.stringify(v))})`),/full/);
+   failing=false;
+   if(conflict==='account')t.memory.set('hanzi-active-player','other');
+   if(conflict==='epoch')t.memory.set(prefix+'reset-epoch','new');
+   if(conflict==='partition')t.memory.set(prefix+key,'{"xp":42}');
+   t.run('retryLegacyFailure()');
+   assert.equal(t.reloads(),0);assert.equal(t.run('gameStorage.fenced'),true);
+   assert.equal(t.memory.get(prefix+key),conflict==='partition'?'{"xp":42}':'{"xp":10}');
+  }
+  // Cloud commit followed by local install failure: keep acknowledged
+  // baseline and retry from server instead of applying the local delta twice.
+  t=setup({local:15,remote:20});let remote={owner:'player',revision:1,data:{[key]:{xp:20}},receipts:{}},posts=0;
+  t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){posts++;const req=JSON.parse(o.body);remote={...remote,revision:2,data:req.data,receipts:{[req.device]:req.mutation}};return {ok:true,status:200}}return {ok:true,status:200,json:async()=>remote}};
+  const raw=t.ctx.localStorage.setItem;let failing=true;
+  t.ctx.localStorage.setItem=(k,v)=>{if(failing&&k===prefix+key&&JSON.parse(v).xp===25)throw Error('full');raw(k,v)};
+  await assert.rejects(t.run('sync()'),/full/);assert.equal(t.xp(),15);assert.equal(posts,1);
+  assert.equal((await t.run("readMetadata('baseline',{})"))[key].xp,15);
+  assert.equal(t.run('gameStorage.fenced'),true);failing=false;t.run('retryLegacyFailure()');
+  await t.run('sync()');assert.equal(t.xp(),25);assert.equal(posts,1);
+ }
  t=setup({local:45});t.ctx.fetch=async()=>({ok:false,status:426});await assert.rejects(t.run('sync(true)'),/read:426/);assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/upgrade-required/);assert.equal(t.xp(),45);assert.equal(t.writes(),0);
  t=setup({local:45,base:10,post:async()=>({ok:false,status:426})});await assert.rejects(t.run('sync()'),/write:426/);assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/upgrade-required/);assert.equal(t.xp(),45);assert.equal(t.writes(),1);
  // 503 recovery: read retry, ambiguous committed write, bounded failed write,
