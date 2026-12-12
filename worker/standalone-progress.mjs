@@ -1,6 +1,6 @@
 import { validatePortableArchive, validateTransferData, emptyTransferTarget } from "./portable-progress-validation.mjs";
 import { sessionTokenHash } from "./standalone-session-store.mjs";
-import { verifiedStandaloneSession } from "./standalone-google-auth.mjs";
+import { verifiedStandaloneSession, portableOwner } from "./standalone-google-auth.mjs";
 import { encodeSavePayload, decodeSavePayload, readSaveRequest, isSaveObject, SaveCapacityError } from "../app/api/progress/save-codec";
 const saveKeys=["hanzi-garden-v1","hanzi-garden-progress-v2","hanzi-match-hsk-v1","hanzi-match-navigation-v1"];
 const reply=(status,body={})=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store","X-HH-Hosting":"standalone","X-Content-Type-Options":"nosniff"}});
@@ -14,8 +14,7 @@ export function portableProgressEnabled(env){
 async function portableSession(req,env){
   const session=await verifiedStandaloneSession(req,env);
   if(!session)return null;
-  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(session.subject));
-  const owner="google-portable-v1:"+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+  const owner=await portableOwner(session.subject);
   return {...session,owner};
 }
 async function importPortable(req,env){
