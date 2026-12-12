@@ -1,3 +1,5 @@
+- Foundation batch 08: xác nhận quick-check của Batch 07; tổng hợp bằng chứng F1.0–F1.5, runbook nghiệm thu theo rủi ro và mẫu đo baseline ghi nhớ/so nét/chuyển ngữ cảnh/khối lượng ôn. Chưa thu dữ liệu baseline, chưa đạt gate Phase 1; không thay runtime, SRS, hosting, D1, tiến trình, cờ tính năng hoặc deploy.
+
 - Foundation batch 07: giữ checkpoint thẻ đã ghép đang chờ chấm khi thẻ khác được ôn từ phiên khác; lọc lại lượt đến hẹn sau khi xác nhận thẻ, không chấm trùng thẻ đã ôn ở nơi khác. Mở rộng regression vòng đời học/ôn, lỗi sai, gợi ý, giải thích ráp và kết quả cuối lượt. Không đổi SRS, ID, DB, hosting hoặc dữ liệu thật.
 
 - Foundation batch 06: kiểm tra pool và thứ tự tiền đề cả 15 bài; tách khóa nhận mặt hai nghĩa 班 ở bài 7, giữ coverage lịch sử và ráp chữ một hình thể. Regression catalogue kiểm tra ID/bộ thủ/biến thể, chín từ trung gian và round-trip bản lưu, namespace tương lai. Không đổi ID SRS, nội dung, DB, hosting, tiến trình thật hoặc gate.
