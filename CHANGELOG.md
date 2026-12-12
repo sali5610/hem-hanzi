@@ -776,3 +776,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 ## 2026-12-12 — Dữ liệu học
 - Sửa lỗi xuất và nhập file khi thẻ đã lên cấp. Giữ nguyên lịch sử lên cấp cũ và mới.
 - Chuyển trạng thái đồng bộ, đăng nhập, đồng bộ ngay và xoá tiến trình từ Bộ sưu tập vào Cài đặt → Dữ liệu học.
+
+- CI: dùng User-Agent định danh khi kiểm tra Cloudflare workers.dev; chạy smoke read-only độc lập và giữ nguyên các điều kiện xác thực.
