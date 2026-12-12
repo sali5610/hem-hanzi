@@ -1,3 +1,5 @@
+- Foundation batch 06: kiểm tra pool và thứ tự tiền đề cả 15 bài; tách khóa nhận mặt hai nghĩa 班 ở bài 7, giữ coverage lịch sử và ráp chữ một hình thể. Regression catalogue kiểm tra ID/bộ thủ/biến thể, chín từ trung gian và round-trip bản lưu, namespace tương lai. Không đổi ID SRS, nội dung, DB, hosting, tiến trình thật hoặc gate.
+
 - Foundation batch 05: chặn GET cũ ghi lại dấu tài khoản/reset; xác minh receipt khi nhập file gặp lỗi gateway hoặc mất phản hồi; ràng buộc đăng xuất với tài khoản vừa đồng bộ và giữ marker mới của tab khác. Thêm regression auth/sync/transfer, giữ quy tắc tài khoản nhận trống, CAS và audio preferences. Không thay DB, hosting, dữ liệu, SRS hoặc gate.
 
 - Foundation batch 04: thêm deadline tuyệt đối cho phát MP3 bị buffering lặp, chặn khởi phát âm/nhạc/cue sau pagehide, hủy âm cũ khi đổi bàn/route và play promise muộn; giữ khóa đáp án khi gián đoạn. Audit MP3 thêm thời lượng và khoảng yên đầu/cuối, chỉ báo chẩn đoán. Không thay file, thanh điệu, âm lượng, SRS, storage hoặc hosting.
