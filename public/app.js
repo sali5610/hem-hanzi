@@ -525,7 +525,28 @@ function showMatchedDetail(card, pair = null, explicit = false) {
 const gameSounds = new Map();
 const cueNames = ['tap','paper','select','place','navigate','drawer','hint','wrong','round','finish'];
 const audioChannels = ['music','effects','speech'];
+// Account progress is authoritative. Import old per-account browser values once,
+// only for preferences that do not yet exist in the synchronized save.
+function migrateAudioPreferences(){
+ const prefs={...progress.audioPreferences};let changed=false;
+ for(const key of ['musicEnabled',...audioChannels]){
+  if(Object.hasOwn(prefs,key))continue;
+  try{
+   const raw=localStorage.getItem(scoped(key==='musicEnabled'?'lane-audio':'volume-'+key));
+   if(key==='musicEnabled'&&(raw==='on'||raw==='off')){prefs[key]=raw==='on';changed=true;}
+   else if(key!=='musicEnabled'&&raw!==null&&raw!==undefined&&raw!==''&&Number.isFinite(Number(raw))){prefs[key]=Math.max(0,Math.min(1,Number(raw)));changed=true;}
+  }catch{}
+ }
+ if(changed){progress.audioPreferences=prefs;try{gameStorage.setItem('hanzi-garden-progress-v2',JSON.stringify(progress))}catch(error){if(gameStorage.atomicActions)throw error}}
+}
+migrateAudioPreferences();
+function saveAudioPreference(key,value){
+ progress.audioPreferences={...progress.audioPreferences,[key]:value};
+ gameStorage.setItem('hanzi-garden-progress-v2',JSON.stringify(progress));
+}
 function audioLevel(channel) {
+ const saved=progress.audioPreferences?.[channel];
+ if(typeof saved==='number'&&Number.isFinite(saved))return Math.max(0,Math.min(1,saved));
  try {
   const stored = localStorage.getItem(scoped('volume-'+channel));
   if (stored !== null && stored !== undefined && stored !== '' && Number.isFinite(Number(stored))) return Math.max(0,Math.min(1,Number(stored)));
@@ -561,7 +582,7 @@ function setMediaVolume(audio, channel, scale=1) {
 function setAudioLevel(channel, value) {
  if (!audioChannels.includes(channel) || !Number.isFinite(Number(value))) return;
  mixerLevels[channel]=Math.max(0,Math.min(1,Number(value)));
- try { localStorage.setItem(scoped('volume-'+channel),String(mixerLevels[channel])); } catch {}
+ try { saveAudioPreference(channel,mixerLevels[channel]); } catch(error) { if(gameStorage.atomicActions)throw error; }
  if(channel==='effects'){
   if(effectGain)effectGain.gain.value=mixerLevels.effects;
   for(const audio of gameSounds.values())setMediaVolume(audio,'effects');

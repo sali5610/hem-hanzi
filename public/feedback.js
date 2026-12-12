@@ -26,8 +26,9 @@
   ambience.preload = 'auto';
   ambience.src = 'assets/audio/warm-lane-48s.wav?v=1';
   let enabled = true;
-  try { enabled = localStorage.getItem(scoped('lane-audio')) !== 'off'; } catch {}
-  const sync = () => {
+  if(typeof progress.audioPreferences?.musicEnabled==='boolean')enabled=progress.audioPreferences.musicEnabled;
+  else try { enabled = localStorage.getItem(scoped('lane-audio')) !== 'off'; } catch {}
+  const syncMusicControls = () => {
     document.querySelectorAll('[data-lane-sound]').forEach(input => { input.checked = enabled; });
   };
   let started = false;
@@ -38,7 +39,7 @@
     ambience.play().then(() => { started = true; }).catch(error => {
       if (error.name === 'NotAllowedError' || error.name === 'AbortError') return;
       enabled = false;
-      sync();
+      syncMusicControls();
       const message = 'Chưa tải được nhạc sân trà. Bật lại để thử.';
       document.querySelector('#appnotice').textContent = message;
       settingsStatus.textContent = message;
@@ -68,18 +69,18 @@
   const settingsStatus = document.querySelector('#settings-audio-status');
   document.querySelector('#open-settings').onclick = () => {
     if (settings.open) return;
-    sync();syncVolumes();
+    syncMusicControls();syncVolumes();
     document.querySelector('#sound').checked = progress.sound !== false;
     settings.showModal();
   };
-  document.querySelector('#settings-close').onclick = () => settings.close();
+  document.querySelector('#settings-close').onclick = () => {settings.close();if(typeof sync==='function'&&typeof onlineOwner!=='undefined'&&onlineOwner)sync().catch(syncError);};
   document.addEventListener('change', event => {
     if (!event.target.matches('[data-lane-sound]')) return;
     enabled = event.target.checked;
     settingsStatus.hidden = true;
     settingsStatus.textContent = '';
-    try { localStorage.setItem(scoped('lane-audio'), enabled ? 'on' : 'off'); } catch {}
-    sync();
+    try { saveAudioPreference('musicEnabled',enabled); } catch(error) { if(typeof gameStorage!=='undefined'&&gameStorage.atomicActions)throw error; }
+    syncMusicControls();
     if (enabled) play(); else ambience.pause();
   });
   // Unlock the initial soundtrack on a game gesture, never on a pronunciation tap.
@@ -97,6 +98,6 @@
       play();
     }
   });
-  sync();syncVolumes();
+  syncMusicControls();syncVolumes();
   play();
 })();

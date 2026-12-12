@@ -32,6 +32,11 @@ export function validateTransferData(data){
     ));
     if('memorySrs' in card)transferAssert(transferObject(card.memorySrs));
   }
+  if(progress&&'audioPreferences' in progress){
+    const preferences=progress.audioPreferences;
+    transferAssert(transferObject(preferences)&&Object.keys(preferences).every(k=>['musicEnabled','music','effects','speech'].includes(k)));
+    for(const [key,value] of Object.entries(preferences))transferAssert(key==='musicEnabled'?typeof value==='boolean':typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=1);
+  }
   if(progress&&'completed' in progress)transferAssert(transferObject(progress.completed));
   if(lesson){
     if('done' in lesson)transferAssert(transferObject(lesson.done)&&Object.values(lesson.done).every(transferObject));
@@ -55,4 +60,18 @@ export function validateTransferData(data){
 export function validatePortableArchive(archive){
   transferAssert(transferObject(archive)&&archive.format==='hem-hanzi-progress'&&archive.version===1&&Object.keys(archive).length===3);
   return validateTransferData(archive.data);
+}
+
+export function emptyTransferTarget(data){
+  if(!transferObject(data)||Object.keys(data).some(k=>!saveKeys.includes(k)))return false;
+  const emptyMap=v=>transferObject(v)&&Object.keys(v).length===0;
+  const [cards,p,l,n]=saveKeys.map(k=>data[k]);
+  const only=(obj,allowed)=>transferObject(obj)&&Object.keys(obj).every(k=>allowed.includes(k));
+  return (cards===undefined||emptyMap(cards))&&
+    (p===undefined||(only(p,['completed','current','sound','autoDetail','faceDown','matchMode','routeVersion','faceCategory','structureMode','audioPreferences'])&&
+      (!('completed' in p)||transferObject(p.completed)&&Object.values(p.completed).every(v=>v===0||v===false))&&
+      (!('current' in p)||p.current===0)&&(!('faceDown' in p)||transferObject(p.faceDown)&&Object.values(p.faceDown).every(v=>typeof v==='boolean'))))&&
+    (l===undefined||(only(l,['current','mode','selected','done','withPrevious'])&&(!('current' in l)||l.current===1)&&(!('done' in l)||emptyMap(l.done))))&&
+    (n===undefined||(only(n,['version','coverage','sessions','lastSession','unlocked','streetStamps','componentPractice','usageMisses'])&&
+      n.version===1&&n.unlocked===1&&n.lastSession==null&&['coverage','sessions','streetStamps','componentPractice','usageMisses'].every(k=>!(k in n)||emptyMap(n[k]))));
 }

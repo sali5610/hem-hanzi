@@ -778,3 +778,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Chuyển trạng thái đồng bộ, đăng nhập, đồng bộ ngay và xoá tiến trình từ Bộ sưu tập vào Cài đặt → Dữ liệu học.
 
 - CI: dùng User-Agent định danh khi kiểm tra Cloudflare workers.dev; chạy smoke read-only độc lập và giữ nguyên các điều kiện xác thực.
+
+- Cloudflare: thiết kế login theo Hẻm Hanzi; tài khoản mới vào học ngay, nhập file tùy chọn trong Cài đặt. Lưu nhạc nền và ba mức âm lượng theo tài khoản, giữ cài đặt khi nhập và đồng bộ.

@@ -17,7 +17,7 @@ if code==403:
     page=body.decode("utf-8",errors="replace")
     match=re.search(r"(?i)(?:error\s*(?:code\s*)?)(1\d{3})\b",page)
     print("403 diagnostics:", "CF-Ray",headers.get("CF-Ray","missing"),"server",headers.get("Server","missing"),"Cloudflare error",match.group(1) if match else "not identified","challenge",headers.get("cf-mitigated","none"))
-assert code==200 and "Đăng nhập Google để nhập file" in body.decode("utf-8"), "Gated entry not confirmed"
+assert code==200 and "Đăng nhập bằng Google" in body.decode("utf-8"), "Gated entry not confirmed"
 for path in ["/%69ndex.html","/index","/pwa-shell-sw.js"]:
     assert get(path)[0]==404, "Unexpected asset access before migration"
 assert get("/api/progress")[0]==401, "Unauthenticated progress read not locked"

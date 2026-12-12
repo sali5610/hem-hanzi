@@ -38,11 +38,11 @@ try{
  await issueSession(db,sid,subject,clientId,exp);
  const get=(path,authenticated=true,method="GET")=>mf.dispatchFetch(origin+path,{method,headers:authenticated?{cookie}:{},redirect:"manual"});
  const guest=await get("/",false);
- assert.equal(guest.status,200);assert.match(await guest.text(),/Đăng nhập Google để nhập file/);
+ assert.equal(guest.status,200);assert.match(await guest.text(),/class="google-login"/);
  const fresh=await get("/");
- assert.equal(fresh.status,200);assert.match(await fresh.text(),/id="portable-file"/);
- assert.equal((await get("/api/progress")).status,409);
- for(const path of ["/portable-import.js","/portable-import.css"])assert.equal((await get(path)).status,200);
+ assert.equal(fresh.status,200);assert.match(await fresh.text(),/id="app-loading"/);
+ const empty=await (await get("/api/progress")).json();assert.equal(empty.revision,0);assert.deepEqual(empty.data,{});
+ assert.equal((await get("/login.css",false)).status,200);
  const archive={format:"hem-hanzi-progress",version:1,data:{"hanzi-garden-v1":{"好":{h:"好",p:"hǎo",m:"tốt",tier:1,seen:2,wrong:0,upgradeTimes:[{tier:1,at:123}]}}}};
  const upload=()=>mf.dispatchFetch(origin+"/api/progress/import",{method:"POST",headers:{cookie,origin,"content-type":"application/json"},body:JSON.stringify(archive)});
  assert.equal((await upload()).status,201);
@@ -51,7 +51,7 @@ try{
    const page=await get(path);assert.equal(page.status,200);assert.equal(page.headers.get("X-HH-Shell"),"direct-v1");assert.equal(page.headers.get("Cache-Control"),"private, no-store");
    assert.match(await page.text(),/id="app-loading"/);
  }
- assert.equal(served.filter(p=>p==="/index.html").length,2);
+ assert.equal(served.filter(p=>p==="/index.html").length,3);
  const save=await get("/api/progress");
  assert.equal(save.status,200);assert.deepEqual((await save.json()).data,archive.data);
  for(const path of ["/cloud-save.js","/save-merge.js","/fsrs-vendor.js","/style.css","/assets/hanzi-loading.gif","/assets/mandarin/l%C3%BC3.mp3"]){

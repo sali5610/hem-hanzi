@@ -1,4 +1,4 @@
-import { validatePortableArchive, validateTransferData } from "./portable-progress-validation.mjs";
+import { validatePortableArchive, validateTransferData, emptyTransferTarget } from "./portable-progress-validation.mjs";
 import { sessionTokenHash } from "./standalone-session-store.mjs";
 import { verifiedStandaloneSession } from "./standalone-google-auth.mjs";
 import { encodeSavePayload, decodeSavePayload, readSaveRequest, isSaveObject, SaveCapacityError } from "../app/api/progress/save-codec";
@@ -43,7 +43,7 @@ export async function standaloneProgressContext(req,env){
     if(!session)return {error:401};
     const db=env.HH_AUTH_DB;
     const row=await db.prepare("SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
-    if(!row)return {error:409,importRequired:true};
+    if(!row)return {session,db,row:{revision:0},data:{},receipts:{},portable:true};
     if(!Number.isSafeInteger(row.revision)||row.revision<1)return {error:503};
     const data=await decodeSavePayload(row.payload),receipts=JSON.parse(row.mutation);
     if(!saveKeys.some(k=>Object.hasOwn(data,k))||!isSaveObject(receipts)||Object.values(receipts).some(v=>typeof v!=="string"))return {error:503};
@@ -85,8 +85,10 @@ export async function standaloneProgress(req,env) {
     if(!portable&&env.HH_PROGRESS_WRITE_STAGING!=="1")return reply(503);
     let input;
     try{input=await readSaveRequest(req)}catch(e){return reply(e instanceof SaveCapacityError?413:400)}
-    if(!isSaveObject(input)||input.owner!==session.owner||!Number.isSafeInteger(input.revision)||input.revision<1||typeof input.epoch!=="string"||typeof input.mutation!=="string"||!input.mutation||input.mutation.length>64||typeof input.device!=="string"||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(input.device)||!isSaveObject(input.data))return reply(400);
+    if(!isSaveObject(input)||input.owner!==session.owner||!Number.isSafeInteger(input.revision)||input.revision<(portable?0:1)||typeof input.epoch!=="string"||typeof input.mutation!=="string"||!input.mutation||input.mutation.length>64||typeof input.device!=="string"||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(input.device)||!isSaveObject(input.data))return reply(400);
     if(input.revision!==row.revision||input.epoch!==(receipts.reset||""))return reply(409);
+    const importing=portable&&input.portableImport===true;
+    if(importing&&!emptyTransferTarget(data))return reply(409);
     if(!saveKeys.some(k=>Object.hasOwn(input.data,k)) || saveKeys.some(k=>Object.hasOwn(data,k)&&!Object.hasOwn(input.data,k)) || saveKeys.some(k=>Object.hasOwn(input.data,k)&&!isSaveObject(input.data[k])&&!Array.isArray(input.data[k])))return reply(400);
     // Legacy browser only knows four keys. Preserve all unknown top-level fields.
     const merged={...data};
@@ -96,6 +98,15 @@ export async function standaloneProgress(req,env) {
     try{payload=await encodeSavePayload(merged)}catch(e){return reply(e instanceof SaveCapacityError?413:500)}
     // Recheck revocable session in the same atomic UPDATE, not only before decoding.
     const tokenHash=await sessionTokenHash(session.sid);
+    const nextReceipts={...receipts,[input.device]:input.mutation,...(importing?{reset:crypto.randomUUID()}:{})};
+    if(portable&&row.revision===0){
+      const result=await db.prepare("INSERT INTO player_saves (owner,revision,payload,mutation) SELECT ?,1,?,? WHERE EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?) ON CONFLICT(owner) DO NOTHING").bind(session.owner,payload,JSON.stringify(nextReceipts),tokenHash,session.subject,session.clientId,Math.floor(Date.now()/1000)).run();
+      return reply(result.meta.changes===1?200:409);
+    }
+    if(importing){
+      const result=await db.prepare("UPDATE player_saves SET revision=revision+1,payload=?,mutation=? WHERE owner=? AND revision=? AND COALESCE(json_extract(mutation,'$.reset'),'')=? AND EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?)").bind(payload,JSON.stringify(nextReceipts),session.owner,input.revision,input.epoch,tokenHash,session.subject,session.clientId,Math.floor(Date.now()/1000)).run();
+      return reply(result.meta.changes===1?200:409);
+    }
     const result=await db.prepare("UPDATE player_saves SET revision=revision+1,payload=?,mutation=json_set(mutation,?,?) WHERE owner=? AND revision=? AND COALESCE(json_extract(mutation,'$.reset'),'')=? AND EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?)").bind(payload,"$."+input.device,input.mutation,session.owner,input.revision,input.epoch,tokenHash,session.subject,session.clientId,Math.floor(Date.now()/1000)).run();
     return reply(result.meta.changes===1?200:409);
   } catch{return reply(500)}

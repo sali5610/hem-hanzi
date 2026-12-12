@@ -130,6 +130,15 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  ui.file.files=[fileFor('{}')];await ui.file.onchange();assert.match(ui.message.textContent,/File không hợp lệ/);assert.equal(submissions,0);
  ui.file.files=[fileFor(exported)];t.ctx.confirm=()=>false;await ui.file.onchange();assert.equal(submissions,0);
  ui.file.files=[fileFor(exported)];t.ctx.confirm=()=>true;await ui.file.onchange();assert.equal(submissions,1);assert.equal(t.reloads(),1);assert.deepEqual(JSON.parse(t.memory.get('hanzi-user:player:'+key)),data[key]);
+ t=fresh();
+ const prefKey='hanzi-garden-progress-v2',prefs={musicEnabled:false,music:0.3,effects:0,speech:0.7};
+ t.ctx.fetch=async()=>({ok:true,status:200,headers:{get:n=>n==='X-HH-Hosting'?'standalone':null},json:async()=>({owner:'player',revision:4,data:{[prefKey]:{current:0,completed:{},audioPreferences:prefs}},receipts:{reset:'account-epoch'}})});
+ await t.run('sync(true)');assert.deepEqual(JSON.parse(t.memory.get('hanzi-user:player:'+prefKey)).audioPreferences,prefs);
+ assert.equal(t.run('emptyTransferTarget(snapshot())'),true);
+ t.ctx.data=data;t.run("onlineOwner=scope");
+ let importPost;
+ t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){importPost=JSON.parse(o.body);return {ok:true,status:200}}return {ok:true,status:200,headers:{get:n=>n==='X-HH-Hosting'?'standalone':null},json:async()=>({owner:'player',revision:4,data:{[prefKey]:{current:0,completed:{},audioPreferences:prefs}},receipts:{reset:'account-epoch'}})}};
+ await t.run('importPortableProgress(data)');assert.equal(importPost.portableImport,true);assert.deepEqual(importPost.data[prefKey].audioPreferences,prefs);
  console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

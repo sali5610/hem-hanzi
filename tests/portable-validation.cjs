@@ -5,3 +5,5 @@ const extract=s=>s.slice(s.indexOf('const TRANSFER_LIMIT='),s.indexOf('  return 
 assert(extract(client).length>1000);
 assert.equal(extract(client),extract(server),'Portable validation must remain identical across browser and Worker');
 console.log('Portable validator parity PASS');
+const empty=s=>s.slice(s.indexOf('function emptyTransferTarget(')).split('\n}\n')[0];
+assert.equal(empty(client),empty(server),'Empty target validation must remain identical');
