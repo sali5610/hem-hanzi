@@ -448,7 +448,8 @@ function renderPatternFormula(form){
   const role=patternFormulaRole(slot);
   const html=renderPatternSlot(slot,slot.text);
   const divider=i&&patternFormulaRole(form[i-1])==='subject'&&role!=='subject'&&!/^(吗|呢|吧|了|[，。！？、])$/.test(slot.text);
-  return (i?(divider?patternClauseDivider:'<span class="pattern-plus" aria-hidden="true">+</span>'):'')+(role?html.replace('class="pattern-slot"','class="pattern-slot pattern-formula-'+role+'"'):html);
+  const cell=role?html.replace('class="pattern-slot"','class="pattern-slot pattern-formula-'+role+'"'):html;
+  return divider?'<span class="pattern-formula-boundary">'+patternClauseDivider+cell+'</span>':(i?'<span class="pattern-plus" aria-hidden="true">+</span>':'')+cell;
  }).join('')+'</div>';
 }
 function renderAnnotatedHanzi(h,tokens){

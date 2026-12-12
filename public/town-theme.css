@@ -477,6 +477,13 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #lessonpage .pattern-formula .pattern-slot:is(.pattern-formula-object,.pattern-formula-adverbial,.pattern-formula-attribute,.pattern-formula-complement), #lessonpage .pattern-help :is(.pattern-formula-object,.pattern-formula-adverbial,.pattern-formula-attribute,.pattern-formula-complement) { border:3px solid var(--syntax-rim); }
 #lessonpage .pattern-formula .pattern-slot:is(.pattern-formula-subject,.pattern-formula-predicate) { border:0; }
 .pattern-clause-divider { display:inline-block; flex:0 0 2px; width:2px; height:1.5em; min-height:18px; align-self:center; vertical-align:middle; border-radius:1px; background:#88715a; margin-inline:4px; pointer-events:none; }
+/* Pin the divider to the first predicate line: it must not be a wrap item. */
+.sentence-hanzi .pattern-predicate:has(> .pattern-clause-divider) { position:relative; padding-inline-start:12px; }
+.sentence-hanzi .pattern-predicate > .pattern-clause-divider { position:absolute; inset-inline-start:3px; top:0.12em; margin:0; height:1.45em; }
+.sentence-hanzi :is(.pattern-subject,.pattern-object,.pattern-predicate,.pattern-adverbial,.pattern-attribute,.pattern-complement,.pattern-example-slot) { max-width:calc(100% - 2px); min-width:0; }
+.sentence-hanzi :is(.pattern-subject,.pattern-object,.pattern-predicate,.pattern-adverbial,.pattern-attribute,.pattern-complement) > :is(.pattern-subject,.pattern-object,.pattern-predicate,.pattern-adverbial,.pattern-attribute,.pattern-complement,.pattern-example-slot) { max-width:100%; }
+#lessonpage .pattern-formula-boundary { display:inline-flex; align-items:center; gap:0; max-width:100%; min-width:0; }
+#lessonpage .pattern-formula-boundary > .pattern-slot { min-width:0; }
 #lessonpage .pattern-help-clause { align-items:center; }
 #lessonpage .pattern-help-heading { display:block; font-weight:600; margin:8px 0 5px; }
 #lessonpage .pattern-help-legend { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 8px; }

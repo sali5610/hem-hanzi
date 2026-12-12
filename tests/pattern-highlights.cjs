@@ -78,7 +78,9 @@ assert.match(css,/\.sentence-hanzi \.pattern-object, #lessonpage \.pattern-formu
 assert.match(css,/\.sentence-hanzi :is\(\.pattern-subject,\.pattern-predicate\) \{ border:0; padding:0;/);
 assert.match(css,/\.sentence-hanzi :is\(\.pattern-object, \.pattern-adverbial, \.pattern-attribute, \.pattern-complement\) \{ border:3px solid var\(--syntax-rim\);/);
 assert.match(css,/\.pattern-clause-divider \{[^}]*width:2px;/);
-assert(formula([{text:'Chủ ngữ'},{text:'Động từ',category:'verb'},{text:'Tân ngữ'}]).includes('pattern-clause-divider'));
+assert.match(formula([{text:'Chủ ngữ'},{text:'Động từ',category:'verb'},{text:'Tân ngữ'}]),/<span class="pattern-formula-boundary"><span class="pattern-clause-divider"[^>]*><\/span><span class="pattern-slot"[^>]*>Động từ<\/span><\/span>/);
+assert.match(css,/\.sentence-hanzi \.pattern-predicate > \.pattern-clause-divider \{ position:absolute;/);
+assert.match(css,/#lessonpage \.pattern-formula-boundary \{ display:inline-flex;/);
 assert(!formula([{text:'Chủ ngữ'},{text:'呢',category:'grammar'}]).includes('pattern-clause-divider'));
 assert(!byKey('12/grammar-1-1','下雨了！').includes('pattern-clause-divider'));
 assert(!byKey('4/grammar-2-2','一百零五').includes('pattern-clause-divider'));

@@ -144,6 +144,7 @@ jobs:
       - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) }}
         run: python tests/storage-e2e-v2-browser.py
       - run: node tests/vocabulary-tint.cjs
+      - run: node tests/pattern-highlights.cjs
       - run: python tests/button-browser.py
       - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) }}
         run: python tests/progress-transfer-browser.py

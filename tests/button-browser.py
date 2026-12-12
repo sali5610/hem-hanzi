@@ -520,12 +520,98 @@ def check_vocabulary_image_frame(browser, width, height, touch):
     print(f'{browser.browser_type.name} {width}x{height} vocabulary image frame PASS',flush=True)
 
 
+# Real annotated renderer, real stylesheet order, all examples and shared detail renderer.
+def check_pattern_geometry(browser, width, height, touch):
+    import json
+    import re
+    page = browser.new_page(viewport={'width':width,'height':height}, has_touch=touch)
+    index = (root / 'index.html').read_text()
+    dialog = re.search(r'<dialog id="detail"[\s\S]*?</dialog>', index).group()
+    page.set_content('<!doctype html><html lang="vi"><body class="screen-hub"><section id="lessonpage" class="hub-page"><div class="lesson-resources" id="pattern-fixture"></div></section>'+dialog+'</body></html>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    data = (root / 'hsk-data.js').read_text()
+    first = data.index('const lessonPatternGroups = ')
+    last = data.index('for (const lesson of hskLessons)', first)
+    nav = (root / 'navigation.js').read_text()
+    start = nav.index('// Formula-first learning.')
+    end = nav.index('function renderLessonPage(', start)
+    cards = (root / 'study-cards.js').read_text()
+    card_start = cards.index('function sentenceExampleEscape')
+    card_end = cards.index('sentencesHTML=function',card_start)
+    page.add_script_tag(content="""const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const compactTraditional=()=>'';\n"""+data[first:last]+nav[start:end]+cards[card_start:card_end])
+    page.evaluate("""()=>{
+        const host=document.querySelector('#pattern-fixture');
+        host.innerHTML=lessonPatternGroups.map((gs,i)=>{
+            for(const g of gs)for(const p of g.structures)p.exampleLexical=lessonPatternLexical[(i+1)+'/'+p.id];
+            return renderLessonPatterns({patternGroups:gs});
+        }).join('');
+        for(const d of host.querySelectorAll('details'))d.open=true;
+        // The app displays one lesson at a time; avoid duplicate help IDs in this fixture.
+        [...host.querySelectorAll('[id="pattern-help"]')].forEach((h,i)=>{h.hidden=false;h.id='fixture-help-'+i});
+    }""")
+    palette = {'object':'rgb(21, 151, 244)','adverbial':'rgb(73, 186, 66)','attribute':'rgb(245, 154, 35)','complement':'rgb(152, 97, 244)'}
+    def inspect(scope, detail=False):
+        errors = page.locator(scope).evaluate("""(root,{palette,detail})=>{
+            const errors=[];
+            const fail=(msg,e)=>errors.push(msg+' '+e.textContent.slice(0,100));
+            const bound=(outer,e)=>{
+                const a=outer.getBoundingClientRect(),b=e.getBoundingClientRect();
+                if(b.left<a.left-2||b.right>a.right+2)fail('horizontal overflow',e);
+            };
+            const roles=Object.keys(palette);
+            for(const row of root.querySelectorAll('.sentence-hanzi')){
+                if(!row.getBoundingClientRect().width)continue;
+                for(const e of row.querySelectorAll('.pattern-example-slot,.pattern-subject,.pattern-predicate,.pattern-object,.pattern-adverbial,.pattern-attribute,.pattern-complement,.pattern-clause-divider'))bound(row,e);
+                for(const e of row.querySelectorAll('.pattern-subject,.pattern-predicate'))if(getComputedStyle(e).borderTopWidth!=='0px')fail('unexpected outer border',e);
+                for(const d of row.querySelectorAll('.pattern-clause-divider')){
+                    const p=d.parentElement,first=d.nextElementSibling;
+                    if(!p.matches('.pattern-predicate')||!first||getComputedStyle(d).position!=='absolute')fail('detached divider',d);
+                    else {
+                        const a=d.getBoundingClientRect(),b=first.getBoundingClientRect();
+                        if(a.right>b.left+1||a.top>b.bottom||a.bottom<b.top)fail('divider overlaps or misses first predicate item',p);
+                    }
+                }
+                const button=row.closest('.sentence-example').querySelector('[data-pattern],[data-example]');
+                if(button&&row.textContent!==(button.dataset.pattern||button.dataset.example))fail('audio text mismatch',row);
+            }
+            for(const role of roles){
+                for(const e of root.querySelectorAll('.pattern-'+role+',.pattern-formula-'+role)){
+                    if(!e.getBoundingClientRect().width)continue;
+                    const s=getComputedStyle(e);
+                    if(s.borderTopWidth!=='3px'||s.borderTopColor!==palette[role])fail('border color/width '+role,e);
+                }
+            }
+            if(!detail)for(const f of root.querySelectorAll('.pattern-formula')){
+                for(const e of f.querySelectorAll('.pattern-slot,.pattern-formula-boundary,.pattern-clause-divider'))bound(f,e);
+                for(const d of f.querySelectorAll('.pattern-clause-divider'))if(!d.parentElement.matches('.pattern-formula-boundary')||!d.nextElementSibling)fail('unpaired formula divider',f);
+            }
+            return errors.slice(0,20);
+        }""", {'palette':palette,'detail':detail})
+        assert not errors,(width,scope,errors)
+    assert page.locator('#pattern-fixture .sentence-hanzi').count()==317
+    inspect('#pattern-fixture')
+    # Actual shared card renderer, with the same annotations, including an unannotated fallback.
+    n=page.evaluate("""()=>{
+        const rows=Object.keys(lessonPatternLexicalByText).map(h=>[h,'pinyin','nghĩa']);
+        rows.push(['未知。','wèi zhī','chưa biết']);
+        document.querySelector('#detailbody').innerHTML='<div class="lesson-notes visual-lesson compact-lesson">'+sentenceExampleRowsHTML(rows)+'</div>';
+        document.querySelector('#detail').showModal();
+        return rows.length;
+    }""")
+    assert page.locator('#detail .sentence-hanzi').count()==n
+    inspect('#detail', True)
+    assert page.locator('#detail .sentence-hanzi').last.text_content()=='未知。'
+    assert page.locator('#detail .sentence-hanzi').last.locator('.pattern-slot').count()==0
+    page.close()
+    print(f'{browser.browser_type.name} {width}x{height} pattern geometry: 317 lesson examples, {n} shared card examples PASS',flush=True)
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame):
+            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame,check_pattern_geometry):
                 try:
                     result = test(browser,*size)
                     if result:
