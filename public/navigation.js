@@ -1687,7 +1687,18 @@ function dueGroupLabel(session){
  return session.context.adaptiveSrs?`Lượt ôn · ${session.context.reviewIds.length} thẻ · ${session.context.skillTargets.reduce((sum,t)=>sum+t.skills.length,0)} kỹ năng`:`Lượt ôn · ${session.context.reviewIds.length} từ`;
 }
 function captureBoard(){return {format:mode===1?'image':mode===0?'text':playSession.format,tiles,selected,matched,tries,wordIndex,hints,roundHits,roundHinted:[...roundHinted],lastMatch,roundToken,activeWords,assemblyWords,assemblyIndex,assemblyPieces,assemblySlots,chosenPiece,pendingMatchPreview,complete:total()>0&&matched===total()&&!pendingMatchPreview&&!queuedTransition&&!(mode===4&&assemblyRevealed),pending:mode===4&&assemblyRevealed?'assembly-reveal':queuedTransition?.kind||null,status:$('#status').textContent};}
-function savePlayState(strict=false){if(gameStorage.fenced||hydrating||!playSession||!activeActivity()||currentView!=='play')return;playSession.boards[boardKey()]=JSON.parse(JSON.stringify(captureBoard()));playSession.updated=Date.now();navigationData.sessions[playSession.id]=playSession;navigationData.lastSession=playSession.id;if(strict)gameStorage.setItem(NAV_KEY,JSON.stringify(navigationData));else navPersist();}
+function savePlayState(strict=false){
+ if(gameStorage.fenced||hydrating||!playSession||!activeActivity()||currentView!=='play')return;
+ const saved=JSON.parse(gameStorage.getItem(NAV_KEY)||'{}').sessions?.[playSession.id];
+ playSession.boards[boardKey()]=JSON.parse(JSON.stringify(captureBoard()));
+ navigationData.sessions[playSession.id]=playSession;navigationData.lastSession=playSession.id;
+ // Session merge is last-modified-wins. Background/foreground and repeated
+ // checkpoint calls must not make an unchanged older board look newer.
+ const state=s=>{const {updated,...rest}=s;return JSON.stringify(rest)};
+ if(!saved||state(saved)!==state(playSession))playSession.updated=Date.now();
+ else playSession.updated=saved.updated;
+ if(strict)gameStorage.setItem(NAV_KEY,JSON.stringify(navigationData));else navPersist();
+}
 function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(tile.d)}));selected=s.selected;matched=s.matched;tries=s.tries;wordIndex=s.wordIndex;hints=s.hints;roundHits=s.roundHits;roundHinted=new Set(s.roundHinted);lastMatch=s.lastMatch;pendingMatchPreview=s.pendingMatchPreview||(s.pending==='match'?lastMatch:null);roundToken=s.roundToken;activeWords=s.activeWords.map(currentCardContext);assemblyWords=s.assemblyWords.map(currentCardContext);assemblyIndex=s.assemblyIndex;assemblyPieces=s.assemblyPieces;assemblySlots=s.assemblySlots;chosenPiece=s.chosenPiece;assemblyRevealed=mode===4&&s.pending==='assembly-reveal';locked=assemblyRevealed;queuedTransition=null;
  // A checkpoint from an older version can contain a full selection before it was judged.
  if(!s.pending && mode!==4 && selected.length >= (mode===3 ? activeWords[wordIndex]?.h.length : 2))selected=[];
