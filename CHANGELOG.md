@@ -755,3 +755,8 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Qualify all HSK1 release storage scenarios at curriculum size; preserve 10k stress in a separate manual workflow, retain all safety and seven-job release gates.
 
 - 2026-12-10: Private opt-in Paperwood scene-first pilot, Bài 1–3 only; existing gameplay/state reused; no release.
+
+## Portable progress transfer
+- Add JSON download/import in Cài đặt → Dữ liệu học for the active legacy storage path, preserving collected cards, SRS history, lesson progress and saved sessions without exporting account/device identity or sync receipts.
+- Import explicitly into a signed-in account with no learning progress; existing authenticated revision/epoch checks prevent stale writes, and failures do not overwrite local data. Keep Storage V2/FSRS gates and existing hosting/database unchanged.
+- Add cloud-save round-trip, owner isolation, malformed archive, nonempty target, conflict and lost-response regressions to quick-check. Browser/device and CI verification pending.

@@ -3,7 +3,7 @@ const key='hanzi-garden-progress-v2';
 function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  const memory=new Map([['hanzi-active-player','player'],['hanzi-user:player:'+key,JSON.stringify({xp:local})],['hanzi-user:player:baseline',JSON.stringify({[key]:{xp:base}})]]);
  const ui={};let reloads=0,writes=0;
- const ctx={console,AbortController,crypto:require('node:crypto').webcrypto,location:{hash,reload(){reloads++}},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{querySelector:s=>s==='dialog[open]'?null:(ui[s]??={})},setTimeout:()=>1,clearTimeout(){},fetch:async(url,opts)=>{
+ const ctx={console,Blob,AbortController,crypto:require('node:crypto').webcrypto,location:{hash,reload(){reloads++}},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{querySelector:s=>s==='dialog[open]'?null:(ui[s]??={})},setTimeout:()=>1,clearTimeout(){},fetch:async(url,opts)=>{
   if(opts.method==='POST'){writes++;if(post)return post(ctx);return {ok:true,status:200}}
   return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:remote}},receipts:{}})};
  }};
@@ -51,5 +51,42 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  t=setup({local:10,remote:20});t.memory.set('hanzi-cloudflare-preview-v1:'+key,JSON.stringify({xp:99}));
  t.ctx.fetch=async()=>({ok:true,status:200,headers:{get:n=>n==='X-HH-Hosting'?'standalone':null},json:async()=>({owner:'player',revision:1,data:{[key]:{xp:20}},receipts:{}})});
  await t.run('sync(true)');assert.equal(t.xp(),20);assert.equal(t.writes(),0);
+ // Cross-account portable file: all four logical partitions, including
+ // a pending recall and frozen board, but never owner/device/receipt metadata.
+ const data={
+  'hanzi-garden-v1':{'你-1':{h:'你',p:'nǐ',m:'bạn',seen:4,wrong:1,tier:2,upgradeTimes:[100,200],nextReviewAt:12345,memorySrs:{recognition:{base:null,events:[[100,'board-1',3,0]]}}}},
+  [key]:{completed:{0:1},current:1,routeVersion:3,sound:true},
+  'hanzi-match-hsk-v1':{current:2,done:{1:{0:true,1:true,2:true}},selected:[2]},
+  'hanzi-match-navigation-v1':{version:1,unlocked:2,coverage:{1:{radicals:['你-1']}},lastSession:'lesson-2',sessions:{'lesson-2':{id:'lesson-2',context:{type:'lesson',lesson:2},activities:[{key:'characters',pool:[{h:'你',p:'nǐ',m:'bạn'}]}],index:0,page:0,completed:[],boards:{'0:0':{tiles:[],selected:[],roundHits:[],roundHinted:[],activeWords:[],assemblyWords:[],assemblyPieces:[],assemblySlots:[],pending:'match'}},pendingGrade:'你-1'}}}
+ };
+ const fresh=()=>{const x=setup();x.memory.delete('hanzi-user:player:'+key);x.memory.delete('hanzi-user:player:baseline');x.run("onlineOwner=scope");return x};
+ t=fresh();t.ctx.data=data;const exported=t.run('portableProgress(data)');
+ assert.deepEqual(JSON.parse(exported),{format:'hem-hanzi-progress',version:1,data});
+ assert.doesNotMatch(exported,/player|device|receipts|reset-epoch/);
+ t.ctx.exported=exported;
+ assert.deepEqual(JSON.parse(t.run('JSON.stringify(parsePortableProgress(exported))')),data);
+ for(const malformed of ['{}','null','{"format":"hem-hanzi-progress","version":2,"data":{}}',exported.replace('你-1','__proto__'),exported.replace('bạn','<img src=x onerror=alert(1)>'),exported.replace('"tier":2','"tier":99')]){
+  t.ctx.bad=malformed;assert.throws(()=>t.run('parsePortableProgress(bad)'));
+ }
+ let sent=null,cloud={owner:'player',revision:1,data:{[key]:{current:0,completed:{0:0},routeVersion:3}},receipts:{}};
+ t.ctx.fetch=async(_,opts)=>{if(opts.method==='POST'){sent=JSON.parse(opts.body);cloud={...cloud,revision:2,data:sent.data,receipts:{[sent.device]:sent.mutation}};return {ok:true,status:200}}return {ok:true,status:200,json:async()=>cloud}};
+ await t.run('importPortableProgress(parsePortableProgress(exported))');
+ assert.equal(sent.owner,'player');assert.equal(sent.revision,1);assert.deepEqual(sent.data,data);
+ for(const [k,v] of Object.entries(data))assert.deepEqual(JSON.parse(t.memory.get('hanzi-user:player:'+k)),v);
+ await assert.rejects(t.run('importPortableProgress(data)'),/transfer-not-empty/);
+ // Reject nonempty remote even if this device is empty.
+ t=fresh();t.ctx.data=data;t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>cloud});
+ await assert.rejects(t.run('importPortableProgress(data)'),/transfer-not-empty/);
+ assert.equal(t.memory.has('hanzi-user:player:'+key),false);
+ t=fresh();t.ctx.data=data;t.ctx.fetch=async(_,o)=>o.method==='POST'?{ok:false,status:409}:{ok:true,status:200,json:async()=>({owner:'player',revision:0,data:{},receipts:{}})};
+ await assert.rejects(t.run('importPortableProgress(data)'),/transfer-conflict/);
+ assert.equal(t.memory.has('hanzi-user:player:'+key),false);
+ t=fresh();t.ctx.data=data;t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:'other',revision:0,data:{},receipts:{}})});
+ await assert.rejects(t.run('importPortableProgress(data)'),/transfer-signin/);
+ t=fresh();t.ctx.data=data;t.run("onlineOwner=null");await assert.rejects(t.run('importPortableProgress(data)'),/transfer-signin/);
+ t=fresh();t.ctx.data=data;cloud={owner:'player',revision:0,data:{},receipts:{}};
+ t.ctx.fetch=async(_,opts)=>{if(opts.method==='POST'){const req=JSON.parse(opts.body);cloud={...cloud,revision:1,data:req.data,receipts:{[req.device]:req.mutation}};throw Error('lost response')}return {ok:true,status:200,json:async()=>cloud}};
+ await t.run('importPortableProgress(data)');assert.deepEqual(JSON.parse(t.memory.get('hanzi-user:player:'+key)),data[key]);
+ console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

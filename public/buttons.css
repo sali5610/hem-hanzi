@@ -19,7 +19,7 @@ body {
 #usage-dialog, #usagepage { --button-accent: #62402b; }
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -51,7 +51,7 @@ body {
 /* Primary/secondary hierarchy, including conditional result CTA. */
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -78,7 +78,7 @@ body {
 /* Tabs and filter selections indicate state, not a second primary CTA. */
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -103,7 +103,7 @@ body {
    correct/incorrect answer feedback, which has its own semantic colors. */
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -122,7 +122,7 @@ body {
 @media (hover: hover) and (pointer: fine) {
   :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -138,7 +138,7 @@ body {
 }
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -155,7 +155,7 @@ body {
 /* State rules scoped to action controls; board pieces keep gameplay states. */
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -176,7 +176,7 @@ body {
 }
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -211,7 +211,7 @@ body {
 /* Compact controls use the same height and state tokens, not CTA padding. */
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -230,7 +230,7 @@ body {
 }
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -243,7 +243,7 @@ body {
 ):where(.card-context-controls button) { font-size: 24px; }
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -256,7 +256,7 @@ body {
 ):where(.paired-word-picker button) { font-size: 18px; }
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -274,7 +274,7 @@ body {
 }
 :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,
@@ -292,7 +292,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   :root body :is(
   button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
-  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress,
+  #hint, #restart, #grade-no, #closebook, #sync-now, #reset-progress, #export-progress, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
   button[data-example], .sentence-foot button, .card-context-controls button,

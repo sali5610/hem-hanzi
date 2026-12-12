@@ -47,6 +47,7 @@ jobs:
           done
       - name: Fast dependency-free storage and security regressions
         run: |
+          node tests/cloud-save.cjs
           node tests/storage-rebase-v2.cjs
           node tests/storage-reconcile-v2.cjs
           node tests/storage-recovery-v2.cjs

@@ -235,6 +235,176 @@ async function sync(start=false){
     throw Error('busy');
   }finally{running=false;if(queued){queued=false;schedule()}}
 }
+// Portable progress is deliberately separate from owner-bound recovery,
+// receipts, device IDs, reset epochs, authentication and storage V2.
+const TRANSFER_LIMIT=12_000_000;
+const transferObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const transferInt=v=>Number.isSafeInteger(v)&&v>=0;
+function transferAssert(ok){if(!ok)throw Error('invalid-transfer')}
+function validateTransferData(data){
+  transferAssert(transferObject(data)&&Object.keys(data).length>0&&Object.keys(data).every(k=>saveKeys.includes(k)&&transferObject(data[k])));
+  // Saved cards and snapshots are rendered by the legacy HTML renderer.
+  // Reject markup, attribute delimiters, dangerous keys and executable URLs
+  // rather than importing arbitrary untrusted HTML or prototype properties.
+  function walk(value,depth=0){
+    transferAssert(depth<=64);
+    if(typeof value==='string'){
+      transferAssert(!/[<>"\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)&&!/(?:javascript|vbscript|data)\s*:/i.test(value));
+    }else if(typeof value==='number')transferAssert(Number.isFinite(value));
+    else if(Array.isArray(value))for(const entry of value)walk(entry,depth+1);
+    else if(transferObject(value))for(const [key,entry] of Object.entries(value)){
+      transferAssert(!['__proto__','prototype','constructor'].includes(key));
+      walk(key,depth+1);walk(entry,depth+1);
+    }else transferAssert(value===null||typeof value==='boolean');
+  }
+  walk(data);
+  const [cards,progress,lesson,nav]=saveKeys.map(k=>data[k]);
+  if(cards)for(const card of Object.values(cards)){
+    transferAssert(transferObject(card)&&typeof card.h==='string'&&typeof card.p==='string'&&typeof card.m==='string');
+    for(const key of ['seen','wrong','cleanRounds','tier'])if(key in card)transferAssert(transferInt(card[key]));
+    if('tier' in card)transferAssert(card.tier<=3);
+    if('upgradeTimes' in card)transferAssert(Array.isArray(card.upgradeTimes)&&card.upgradeTimes.every(transferInt));
+    if('memorySrs' in card)transferAssert(transferObject(card.memorySrs));
+  }
+  if(progress&&'completed' in progress)transferAssert(transferObject(progress.completed));
+  if(lesson){
+    if('done' in lesson)transferAssert(transferObject(lesson.done)&&Object.values(lesson.done).every(transferObject));
+    if('selected' in lesson)transferAssert(Array.isArray(lesson.selected)&&lesson.selected.every(transferInt));
+  }
+  if(nav){
+    transferAssert(nav.version===1&&transferObject(nav.coverage)&&transferObject(nav.sessions)&&transferInt(nav.unlocked)&&nav.unlocked>=1);
+    for(const [id,s] of Object.entries(nav.sessions)){
+      transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&s.activities.length>0&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&s.index<s.activities.length&&transferInt(s.page));
+      for(const a of s.activities)transferAssert(transferObject(a)&&['radicals','assembly','characters','words','pairs'].includes(a.key)&&Array.isArray(a.pool));
+      for(const b of Object.values(s.boards)){
+        transferAssert(transferObject(b));
+        if(b.reviewSkipped&&!b.tiles)continue;
+        for(const key of ['tiles','selected','roundHits','roundHinted','activeWords','assemblyWords','assemblyPieces','assemblySlots'])transferAssert(Array.isArray(b[key]));
+      }
+    }
+  }
+  return data;
+}
+function portableProgress(data){
+  validateTransferData(data);
+  const json=JSON.stringify({format:'hem-hanzi-progress',version:1,data});
+  transferAssert(new Blob([json]).size<=TRANSFER_LIMIT);
+  return json;
+}
+function parsePortableProgress(json){
+  transferAssert(new Blob([json]).size<=TRANSFER_LIMIT);
+  const archive=JSON.parse(json);
+  transferAssert(transferObject(archive)&&archive.format==='hem-hanzi-progress'&&archive.version===1&&Object.keys(archive).length===3);
+  return validateTransferData(archive.data);
+}
+// Accept only known fresh-account defaults. Unknown fields or any genuine
+// progress fail closed, including unfinished boards and uncollected mistakes.
+function emptyTransferTarget(data){
+  if(!transferObject(data)||Object.keys(data).some(k=>!saveKeys.includes(k)))return false;
+  const emptyMap=v=>transferObject(v)&&Object.keys(v).length===0;
+  const [cards,p,l,n]=saveKeys.map(k=>data[k]);
+  const only=(obj,allowed)=>transferObject(obj)&&Object.keys(obj).every(k=>allowed.includes(k));
+  return (cards===undefined||emptyMap(cards))&&
+    (p===undefined||(only(p,['completed','current','sound','autoDetail','faceDown','matchMode','routeVersion'])&&
+      (!('completed' in p)||transferObject(p.completed)&&Object.values(p.completed).every(v=>v===0||v===false))&&
+      (!('current' in p)||p.current===0)&&(!('faceDown' in p)||transferObject(p.faceDown)&&Object.values(p.faceDown).every(v=>v===false))))&&
+    (l===undefined||(only(l,['current','mode','selected','done','withPrevious'])&&(!('current' in l)||l.current===1)&&(!('done' in l)||emptyMap(l.done))))&&
+    (n===undefined||(only(n,['version','coverage','sessions','lastSession','unlocked','streetStamps','componentPractice','usageMisses'])&&
+      n.version===1&&n.unlocked===1&&n.lastSession==null&&['coverage','sessions','streetStamps','componentPractice','usageMisses'].every(k=>!(k in n)||emptyMap(n[k]))));
+}
+function transferCurrent(){
+  return appReady&&!v2Gameplay&&!localPreview&&!upgradeBlocked&&!resetting&&!generationChanged()&&
+    (store.getItem('hanzi-active-player')||'guest')===scope&&!location.hash.startsWith('#play/');
+}
+async function importPortableProgress(data){
+  validateTransferData(data);
+  if(!transferCurrent()||scope==='guest'||onlineOwner!==scope)throw Error('transfer-signin');
+  const owner=scope;
+  resetting=true;clearTimeout(timer);
+  try{
+    while(running)await new Promise(resolve=>setTimeout(resolve,50));
+    const cloud=await readCloud();
+    if(!cloud||cloud.preview||cloud.owner!==owner||scope!==owner||store.getItem('hanzi-active-player')!==owner||generationChanged())throw Error('transfer-signin');
+    const before=snapshot();
+    if(!emptyTransferTarget(before)||!emptyTransferTarget(cloud.data))throw Error('transfer-not-empty');
+    const epoch=cloud.receipts?.reset||'';
+    if(epoch!==activeEpoch)throw Error('transfer-conflict');
+    // Use the existing authenticated revision/epoch CAS, not a reset or a
+    // cross-account endpoint. No local writes before a confirmed cloud commit.
+    const mutation=crypto.randomUUID();
+    const imported={...cloud.data,...data};
+    const body=JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation,data:imported});
+    let response;
+    try{response=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body});}
+    catch(error){
+      // The server may have committed before the response was lost.
+      const check=await readCloud().catch(()=>null);
+      if(check?.owner!==owner||check.receipts?.[device]!==mutation)throw Error('transfer-uncertain');
+      response={ok:true};
+    }
+    if(response.status===409)throw Error('transfer-conflict');
+    if(!response.ok)throw Error('write:'+response.status);
+    // The server now owns the durable copy. Do not overwrite another tab's
+    // newer local changes; ordinary sync will reconcile on reload.
+    if(scope===owner&&store.getItem('hanzi-active-player')===owner&&!generationChanged()&&sameSave(snapshot(),before)){
+      try{install(imported);}
+      catch(error){
+        try{install(before)}catch{}
+        return {local:false};
+      }
+      try{await clearMetadata('pending');await writeMetadata('baseline',imported)}catch{}
+      return {local:true};
+    }
+    return {local:false};
+  }finally{resetting=false;}
+}
+function setupProgressTransfer(){
+  const dialog=document.querySelector('#settings-dialog'),group=document.querySelector('#progress-transfer');
+  const download=document.querySelector('#export-progress'),upload=document.querySelector('#import-progress'),file=document.querySelector('#progress-file'),message=document.querySelector('#progress-transfer-status'),close=document.querySelector('#settings-close');
+  // V2 recovery is owner-bound and remains gated; do not offer an unsafe
+  // legacy import into an active V2 account or a standalone preview.
+  group.hidden=!!v2Gameplay||localPreview;
+  if(group.hidden)return;
+  let busy=false;
+  const say=text=>{message.textContent=text;message.hidden=false};
+  const ready=()=>{if(!transferCurrent()){say('Hãy thoát bàn chơi hoặc mở lại ứng dụng trước khi chuyển tiến trình.');return false}return true};
+  download.onclick=()=>{
+    if(!ready())return;
+    try{
+      const json=portableProgress(snapshot());
+      const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+      const link=document.createElement('a');
+      link.href=url;link.download='hem-hanzi-progress-'+new Date().toISOString().slice(0,10)+'.json';
+      document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      say('Đã tạo bản sao tiến trình trên thiết bị. Hãy lưu file để nhập vào tài khoản khác.');
+    }catch{say('Không tạo được file tiến trình hợp lệ. Dữ liệu học vẫn được giữ nguyên.');}
+  };
+  upload.onclick=()=>{
+    if(!ready())return;
+    if(scope==='guest'||onlineOwner!==scope){say('Đăng nhập tài khoản nhận tiến trình trước khi nhập file.');return;}
+    file.click();
+  };
+  dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault()});
+  file.onchange=async()=>{
+    const selected=file.files?.[0];file.value='';
+    if(!selected||busy||!ready())return;
+    busy=true;download.disabled=upload.disabled=close.disabled=true;
+    try{
+      if(selected.size>TRANSFER_LIMIT)throw Error('invalid-transfer');
+      const data=parsePortableProgress(await selected.text());
+      if(!confirm('Nhập tiến trình từ file này vào tài khoản đang đăng nhập? Chỉ tài khoản chưa có tiến trình mới được nhập.'))return;
+      say('Đang nhập tiến trình…');
+      const result=await importPortableProgress(data);
+      if(!result.local){say('Đã lưu file vào tài khoản. Mở lại ứng dụng để đồng bộ bản trên thiết bị.');return;}
+      say('Đã nhập tiến trình vào tài khoản. Đang mở lại…');
+      location.reload();
+    }catch(error){
+      const messages={'transfer-not-empty':'Tài khoản này đã có tiến trình. Không nhập để tránh ghi đè dữ liệu.','transfer-signin':'Không xác nhận được tài khoản nhận. Hãy đăng nhập lại.','transfer-conflict':'Tiến trình vừa thay đổi. Mở lại ứng dụng rồi kiểm tra trước khi nhập.','transfer-uncertain':'Chưa xác nhận được kết quả. Mở lại ứng dụng để kiểm tra trước khi thử lại.','write:413':'File vượt quá dung lượng đồng bộ. Tiến trình hiện tại vẫn được giữ.'};
+      say(messages[error?.message]|| (error?.message?.startsWith('write:')||error?.message?.startsWith('read:')?'Chưa nhập được tiến trình. Kiểm tra kết nối hoặc phiên đăng nhập.':'File không hợp lệ hoặc chưa nhập được. Không tự động ghi đè tiến trình.'));
+    }finally{busy=false;download.disabled=upload.disabled=close.disabled=false;}
+  };
+}
+
 (async()=>{
   if(STORAGE_V2_GAMEPLAY_ENABLED){
     const {openLocalGameplayV2,progressStorageError}=await import('./storage-gameplay-v2.mjs');
@@ -274,6 +444,7 @@ async function sync(start=false){
   if(v2Gameplay)await v2Gameplay.settled();
   appReady=true;
   activeEpoch=store.getItem(scoped('reset-epoch')) || '';
+  setupProgressTransfer();
   const reset=document.querySelector('#reset-progress');
   if(v2Gameplay&&scope!=='guest'){reset.hidden=true;reset.disabled=true;} // Authenticated reset remains gated; guest reset is local only.
   reset.onclick=async()=>{

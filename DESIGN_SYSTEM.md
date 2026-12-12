@@ -70,3 +70,6 @@ Card mẫu cấp cụm dùng chính bố cục mẫu hiện có, ví dụ chỉ 
 Cụm giao tiếp cố định không hiện hàng công thức giả; dùng cùng card ví dụ và nút Nghe. Ô trong ngoặc là thành phần tùy chọn theo ngữ cảnh, không phải bắt buộc nối vào mọi câu.
 
 Mẫu câu: Hanzi trong ví dụ dùng cùng ô màu với đúng slot của biến thể công thức; vai trò trung tính giữ viền, dấu câu và phần ngoài mẫu giữ chữ thường. Pinyin, nghĩa Việt và nút nghe không đổi. Card ví dụ có padding 12px cả bốn cạnh, kể cả card cuối, tự wrap trên mobile.
+
+## Chuyển tiến trình học
+Trong dialog Cài đặt, thêm nhóm Dữ liệu học với hai nút phụ cùng chiều rộng theo button contract: Tải file tiến trình và Nhập file tiến trình. File JSON chỉ chứa tiến trình học của scope hiện tại; nhập cần đăng nhập tài khoản nhận chưa có tiến trình, xác nhận trước khi lưu. Hiện thông báo trạng thái/lỗi trong nhóm, không thêm nút nổi; thoát bàn chơi trước khi chuyển. Giữ reset, âm thanh, route và các gate storage hiện có.
