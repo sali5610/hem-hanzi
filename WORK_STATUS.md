@@ -586,3 +586,6 @@ Previous full QA 48975973960: 5/7 PASS; build failed in game-audio synthetic fix
 
 ## Approved Cloudflare release — login, account settings, logout, audio recovery
 User requested deployment. Exact candidate 2d84fda6c841aa4a2debf9c5d6798935b04587d8, full QA 48976811842 all seven required jobs successful. Publish only to existing hem-hanzi Worker with pinned candidate; independently recheck QA, built asset routing, dry-run, retained D1/OAuth/bindings and live smoke. No main/Sites release, no schema/data changes, preserve portable progress gate and closed legacy migration gates. Publication pending verification; real iPhone lifecycle and account round-trip remain device tests.
+
+## 2026-12-12 — Hanzi typography, review actions, comparison entries
+Base 8e7232404e842f89eaff7e45aae4e6ee7ee46d7c. Replace scattered Chinese font families with shared Kai-inspired LXGW WenKai Screen stack, pinned jsDelivr 1.7.0, local Kai and Noto fallback; preserve Vietnamese UI. Equal review action bounds and one comparison entry per practice kind across shared card renderer; deduplicate terms, retain original practice IDs and show only relevant groups when multiple exist. Add all-card and action contract regression assertions, cache revisions. CDN font coverage/actual iOS rendering and CI pending; no offline font bundling, no data/storage/hosting change, no deployment.

@@ -1,5 +1,7 @@
 const {makeApp}=require('./game-harness.cjs');
 const fs=require('fs'),assert=require('assert');const app=makeApp();
+const hasCardGroup=(html,id)=>[...html.matchAll(/data-open-usage="([^"]+)"/g)].some(m=>m[1].split(' ').includes(id));
+
 app.run(fs.readFileSync('public/context-data.js','utf8'));
 assert(app.run('usageGroups.length >= 38'));
 assert(app.run('usageGroups.flatMap(g=>g.questions).length >= 97'));
@@ -16,7 +18,7 @@ for (const group of app.run('usageGroups')) {
   app.run('renderUsagePage("#review/usage")');
   assert(app.elements.get('#usagepage').innerHTML.includes('#review/usage/' + group.id), group.id);
   for (const word of group.words) {
-    assert(app.run('renderLesson(hskCards.find(c => c.h === '+JSON.stringify(word.h)+') || lessonRadicalCards.get('+JSON.stringify(word.radical||word.h)+')).includes('+JSON.stringify('data-open-usage="'+group.id+'"')+')'), word.h);
+    assert(hasCardGroup(app.run('renderLesson(hskCards.find(c => c.h === '+JSON.stringify(word.h)+') || lessonRadicalCards.get('+JSON.stringify(word.radical||word.h)+'))'),group.id),word.h);
   }
 }
 assert(!app.run('renderLesson(hskCards.find(d=>d.h==="妈妈")).includes("Dễ nhầm cách dùng")'));
@@ -40,9 +42,9 @@ assert(shapes.some(g => ['日','月'].every(h => g.words.some(w => w.h === h))))
 assert(shapes.some(g => ['土','士','生'].every(h => g.words.some(w => w.h === h))));
 
 const radicalHTML = app.run("renderLesson(lessonRadicalCards.get('几'))");
-assert(radicalHTML.includes('data-open-usage="shape-table-legs"'));
-assert(!radicalHTML.includes('data-open-usage="count"'));
-assert(app.run("renderLesson(hskCards.find(c => c.h === '几')).includes('data-open-usage=\\\"count\\\"')"));
+assert(hasCardGroup(radicalHTML,'shape-table-legs'));
+assert(!hasCardGroup(radicalHTML,'count'));
+assert(hasCardGroup(app.run("renderLesson(hskCards.find(c => c.h === '几'))"),'count'));
 
 const menu = () => app.elements.get('#usagepage').innerHTML;
 const selectFilter = id => app.run('usageClick({target:{closest:()=>({dataset:{usageFilter:'+JSON.stringify(id)+'},hasAttribute:()=>false})}})');
@@ -65,7 +67,7 @@ console.log('Usage filter chips: selection, return to menu, and lesson scope pas
 
 const sheng = app.run("renderLesson(hskCards.find(c => c.h === '生' && c.lesson === 1))");
 for (const id of ['shape-king-life', 'shape-earth-scholar-life']) {
-  assert(sheng.includes('data-open-usage="' + id + '">Phân biệt nét chữ</button>'));
+  assert(hasCardGroup(sheng,id));
 }
 
  // All shape groups must ask meaning + reading directly, with no preview, hinting
@@ -120,7 +122,7 @@ app.run('unlockedLesson=originalUnlockForDegree');
 for(const h of ['很','太']){
  const card=app.run('hskCards.find(c=>c.h==='+JSON.stringify(h)+')');
  assert.equal(card.pos,'Phó từ');assert.equal(card.category,'grammar');
- assert(app.run('renderLesson('+JSON.stringify(card)+')').includes('data-open-usage="degree-hen-tai"'));
+ assert(hasCardGroup(app.run('renderLesson('+JSON.stringify(card)+')'),'degree-hen-tai'));
 }
 app.run('renderUsagePage("#review/usage/degree-hen-tai")');
 assert(menu().includes('Luyện tình huống') && menu().includes('Phó từ · Xám'));
@@ -143,7 +145,7 @@ for(const h of ['囗','口']){
  const entry=app.run('lessonRadicalCards.get('+JSON.stringify(h)+')');
  assert(entry,h);
  const html=app.run('renderLesson('+JSON.stringify(entry)+')');
- assert(html.includes('data-open-usage="shape-enclosure-mouth">Phân biệt nét chữ</button>'),h);
+ assert(hasCardGroup(html,'shape-enclosure-mouth'),h);
 }
 app.run('var originalUnlockForEnclosure=unlockedLesson;unlockedLesson=()=>true');
 for(const lesson of [2,12]){
@@ -160,11 +162,11 @@ console.log('Enclosure/mouth: radical cards, lesson 2/12, shape-only filters and
 const trio=shapes.find(g=>g.id==='shape-again-script-woman');
 assert(trio);
 assert.deepEqual(Array.from(trio.words,w=>w.h),['又','文','女']);
-const trioLink='data-open-usage="shape-again-script-woman">Phân biệt nét chữ</button>';
+const trioLink='shape-again-script-woman';
 for(const h of ['又','文','女']){
  const entries=app.run('[lessonRadicalCards.get('+JSON.stringify(h)+'),...hskCards.filter(c=>c.h==='+JSON.stringify(h)+')]');
  assert(entries[0],h);assert(entries.length>1,h);
- for(const entry of entries)assert(app.run('renderLesson('+JSON.stringify(entry)+')').includes(trioLink),h);
+ for(const entry of entries)assert(hasCardGroup(app.run('renderLesson('+JSON.stringify(entry)+')'),trioLink),h);
 }
 const trioLessons=app.run('hskLessons.filter(l=>l.radicals.some(h=>["又","文","女"].includes(h))||hskCards.some(c=>c.lesson===l.id&&["又","文","女"].includes(c.h))).map(l=>l.id)');
 assert(trioLessons.includes(1)&&trioLessons.includes(13));
@@ -406,7 +408,7 @@ for(const [id,expected] of auditedShapeGroups){
   const base=w.radical||w.h;
   const entries=app.run('[lessonRadicalCards.get('+JSON.stringify(base)+'),...hskCards.filter(c=>c.h==='+JSON.stringify(w.h)+')].filter(Boolean)');
   assert(entries.length,id+':'+w.h);
-  for(const entry of entries)assert(app.run('renderLesson('+JSON.stringify(entry)+')').includes('data-open-usage="'+id+'">Phân biệt nét chữ</button>'),id+':'+w.h);
+  for(const entry of entries)assert(hasCardGroup(app.run('renderLesson('+JSON.stringify(entry)+')'),id),id+':'+w.h);
  }
 }
 app.run('var unlockAuditOriginal=unlockedLesson;unlockedLesson=()=>true');
@@ -431,7 +433,7 @@ for(const id of auditedUsageIds){
  selectFilter('shape');assert(!menu().includes('/'+id),id);
  for(const w of group.words){
   const entries=app.run('hskCards.filter(c=>c.h==='+JSON.stringify(w.h)+')');assert(entries.length,w.h);
-  for(const entry of entries)assert(app.run('renderLesson('+JSON.stringify(entry)+')').includes('data-open-usage="'+id+'"'),id+':'+w.h);
+  for(const entry of entries)assert(hasCardGroup(app.run('renderLesson('+JSON.stringify(entry)+')'),id),id+':'+w.h);
  }
  for(const lesson of app.run('hskLessons.map(l=>l.id)')){
   app.run('renderUsagePage("#review/usage?lesson='+lesson+'")');selectFilter('usage');
@@ -513,7 +515,7 @@ for(const group of [same,tone]){
  assert(qs.every(q=>q.options.some(o=>o.value===q.answer)&&new Set(q.options.map(o=>o.value)).size===q.options.length));
  if(group.soundMode==='same')assert(qs.every(q=>q.clue));
  else assert(qs.every(q=>q.key&&q.options.every(o=>!/\p{Script=Han}/u.test(o.label))));
- for(const w of group.words)assert(app.run('renderLesson('+JSON.stringify(w.cards[0])+')').includes('data-open-usage="'+group.id+'"'));
+ for(const w of group.words)assert(hasCardGroup(app.run('renderLesson('+JSON.stringify(w.cards[0])+')'),group.id));
  app.run('renderUsagePage('+JSON.stringify('#review/usage/'+group.id)+')');
  assert(menu().includes('Luyện so âm'));
 }
@@ -626,7 +628,7 @@ for(const q of sandhiQs){
  assert.equal(q.answer,['你好','水果','哪里','可以','有点儿'].includes(w.h)?'2':'3');
  assert(q.why.includes(w.written)&&q.why.includes(w.spoken));
  assert.equal(q.options.length,4);
- assert(app.run('renderLesson('+JSON.stringify(w.cards[0])+')').includes('data-open-usage="'+sandhi.id+'"'));
+ assert(hasCardGroup(app.run('renderLesson('+JSON.stringify(w.cards[0])+')'),sandhi.id));
 }
 assert.equal(app.run('soundQuestions(buildSoundGroups(hskCards).find(g=>g.soundMode==="sandhi"),[]).length'),0);
 assert.equal(app.run('soundQuestions(buildSoundGroups(hskCards).find(g=>g.soundMode==="sandhi"),[hskCards.find(c=>c.h==="你好")]).length'),1);
@@ -653,7 +655,7 @@ for(const g of prosodyGroups){
   assert(q.key&&q.prompt.includes('âm thứ'));
   assert(app.run('recordedMandarin.has('+JSON.stringify(q.key)+')'));
  }
- for(const w of g.words)assert(app.run('renderLesson('+JSON.stringify(w.cards[0])+')').includes('data-open-usage="'+g.id+'"'));
+ for(const w of g.words)assert(hasCardGroup(app.run('renderLesson('+JSON.stringify(w.cards[0])+')'),g.id));
 }
 const neutralGroup=prosodyGroups.find(g=>g.id==='sound-neutral-tone');
 const yiBuGroup=prosodyGroups.find(g=>g.id==='sound-yi-bu');
@@ -701,3 +703,13 @@ clickUsage({},'data-usage-listen');
 app.run('var qaLateDone=qaDone;renderUsagePage("#review/usage");qaLateDone();playCardRecordings=qaOriginal');
 assert(menu().includes('data-usage-filter'));
 console.log('Listening lifecycle: duplicate tap suppression, failed/muted retry, replay gate, stale completion and menu exit.');
+
+// Every card uses at most one entry per comparison kind; every original ID stays reachable.
+for(const card of app.run('[...hskCards,...lessonRadicalCards.values()]')){
+ const html=app.run('renderLesson('+JSON.stringify(card)+')');
+ for(const title of ['Dễ nhầm mặt chữ','Dễ nhầm cách dùng','Dễ nhầm âm đọc'])assert((html.match(new RegExp('<h3>'+title+'</h3>','g'))||[]).length<=1,card.h+': '+title);
+}
+const tong=app.run('renderLesson(hskCards.find(c=>c.h==="同"))');
+assert.equal((tong.match(/<h3>Dễ nhầm mặt chữ<\/h3>/g)||[]).length,1);
+assert(tong.includes('回')&&tong.includes('问')&&tong.includes('间')&&tong.includes('司'));
+console.log('Comparison entries grouped for every character and radical; original IDs preserved.');

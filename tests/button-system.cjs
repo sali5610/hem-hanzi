@@ -46,3 +46,7 @@ assert.match(html, /id="settings-title" tabindex="-1" autofocus/);
 assert.match(read('public/navigation.js'), /group-menu-content" tabindex="-1" autofocus/);
 assert.match(read('public/context-practice.js'), /<h2 tabindex="-1" autofocus>/);
 console.log('Focus policy: shared keyboard-only transfers and static modal anchors PASS');
+
+assert.match(css, /#review-grade:not\(\[hidden\]\).*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+assert.match(css, /#review-grade > :is\(#grade-no, #grade-yes\).*height: var\(--button-height\).*box-shadow: none/);
+assert.match(read('public/style.css'), /--hanzi-fallback: "LXGW WenKai Screen"/);

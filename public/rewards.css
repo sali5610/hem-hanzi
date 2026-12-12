@@ -9,7 +9,7 @@
 .archive-page .archive-card .tier-title{font-size:15px;font-weight:700;letter-spacing:.04em;color:var(--rank)}
 .tier-steps{display:flex;justify-content:center;gap:6px}.tier-steps i{width:16px;height:3px;border-radius:4px;background:#d9d0ba}.tier-steps i.earned{background:var(--rank)}
 .archive-page .archive-card .tier-caption small{font-size:12px;line-height:1.5;margin:0;max-width:100%;color:#756a56;font-weight:400}
-.archive-page .archive-card .tier-medallion{position:absolute;right:24px;top:48px;z-index:2;width:39px;height:43px;display:grid;place-items:center;font:bold 20px Georgia,serif;color:var(--rank);border:1px solid var(--rank);background:#fff9e9;box-shadow:0 2px 4px #49341e1a;pointer-events:none}
+.archive-page .archive-card .tier-medallion{position:absolute;right:24px;top:48px;z-index:2;width:39px;height:43px;display:grid;place-items:center;font:bold 20px Georgia, var(--hanzi-fallback), serif;color:var(--rank);border:1px solid var(--rank);background:#fff9e9;box-shadow:0 2px 4px #49341e1a;pointer-events:none}
 .archive-page .tier-0 .tier-medallion{display:none}.archive-page .tier-0{--rank:#827157}
 .archive-page .tier-1{--rank:#a94132;border-color:#ba8a73;box-shadow:0 3px 0 #e5d2b8,0 5px 0 #b29679,0 9px 15px #72593618}
 .archive-page .tier-1 .tier-medallion{transform:none;color:#ab3f31;border:3px double #ab3f31;border-radius:5px;background:#fff6e5ed;outline:none;box-shadow:none}
@@ -21,7 +21,7 @@
 .archive-page .tier-3{--rank:#8c601b;border:6px solid #c29c49;border-top-color:var(--card-tint);padding:13px;background:radial-gradient(ellipse at 100% 0,#f4d78455,transparent 55%),repeating-linear-gradient(135deg,#b4881907 0,#b4881907 2px,transparent 2px,transparent 8px),#fff9e9;box-shadow:0 0 0 1px #8c631f,inset 0 0 0 2px #f8e1a0,0 4px 0 #987332,0 9px 20px #8f642f30}
 .archive-page .tier-3 .tier-medallion{right:19px;top:43px;border-radius:50%;width:46px;height:46px;border:4px double #8c601b;background:linear-gradient(130deg,#f8e6a9,#d8b05e 50%,#faeabb);color:#6b481b;box-shadow:0 3px 0 #ab823c,0 4px 7px #5a3d1928}
 .archive-page .tier-3 .tier-caption{background:linear-gradient(90deg,transparent,#e6c77544,transparent);border-top:1px solid #c5a560}
-.study-collectible{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 22px}.study-tier{display:flex;align-items:center;gap:12px;border:1px solid #c8baa0;background:#fff9e9bb;border-radius:10px;padding:12px 16px;flex:1;min-width:0}.study-tier small{display:block;font-size:14px;line-height:1.5;margin-top:3px}.study-tier-seal{display:grid;place-items:center;flex-shrink:0;width:38px;height:40px;border:3px double currentColor;font:bold 18px Georgia,serif;color:#827157}.study-tier.tier-1 .study-tier-seal{color:#a94132;transform:rotate(-7deg)}.study-tier.tier-2{border-color:#45675c}.study-tier.tier-2 .study-tier-seal{background:#45675c;color:#fff5dc}.study-tier.tier-3{border-color:#bc9142;background:#fff5d6}.study-tier.tier-3 .study-tier-seal{color:#80551c;background:#ecd18d;border-radius:50%}
+.study-collectible{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 22px}.study-tier{display:flex;align-items:center;gap:12px;border:1px solid #c8baa0;background:#fff9e9bb;border-radius:10px;padding:12px 16px;flex:1;min-width:0}.study-tier small{display:block;font-size:14px;line-height:1.5;margin-top:3px}.study-tier-seal{display:grid;place-items:center;flex-shrink:0;width:38px;height:40px;border:3px double currentColor;font:bold 18px Georgia, var(--hanzi-fallback), serif;color:#827157}.study-tier.tier-1 .study-tier-seal{color:#a94132;transform:rotate(-7deg)}.study-tier.tier-2{border-color:#45675c}.study-tier.tier-2 .study-tier-seal{background:#45675c;color:#fff5dc}.study-tier.tier-3{border-color:#bc9142;background:#fff5d6}.study-tier.tier-3 .study-tier-seal{color:#80551c;background:#ecd18d;border-radius:50%}
 @media(max-width:600px){.archive-page .archive-card{padding:12px 10px}.archive-page .archive-card .tier-medallion{right:16px;top:45px;width:32px;height:35px;font-size:16px}.archive-page .tier-2,.archive-page .tier-3{padding:8px 6px}.archive-page .tier-2 .tier-medallion,.archive-page .tier-3 .tier-medallion{right:12px;top:41px}.archive-page .tier-3 .tier-medallion{width:36px;height:36px}.archive-page .archive-card>b{font-size:34px}.archive-page .archive-card .card-index{font-size:9px}.archive-page .archive-card .tier-title{font-size:14px}.tier-corners i{width:16px;height:16px}.study-tier{padding:10px}.study-tier small{font-size:13px}}
 .archive-page .tier-1{border-top-color:var(--card-tint)}
 .archive-page .tier-2 .card-index,.archive-page .tier-3 .card-index{padding-left:5px;padding-right:5px}
@@ -98,7 +98,7 @@
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.archive-reading b { font: 28px/1.2 'Noto Serif SC', serif; }
+.archive-reading b { font: 28px/1.2 var(--hanzi-face); }
 .archive-reading span { font-size: 13px; }
 #booklist .archive-card .card-pos { margin: 0; padding: 2px 6px; }
 #booklist .archive-card .tier-caption { box-sizing: border-box; padding: 4px 8px 0; }
@@ -123,7 +123,7 @@
 #detail .summary-name strong { font-size: clamp(29px, 7vw, 44px); line-height: 1.15; }
 #detail .summary-copy h2 { margin: 5px 0; font-size: 1.12rem; }
 #detail .summary-meta { display: inline-block; background: var(--detail-tint, #efe6d2); padding: 2px 6px; border-radius: 3px; }
-#detail .compact-lesson h3 { color: #60452d; font: 600 1.12rem/1.35 Georgia, serif; margin: 20px 0 8px; }
+#detail .compact-lesson h3 { color: #60452d; font: 600 1.12rem/1.35 Georgia, var(--hanzi-fallback), serif; margin: 20px 0 8px; }
 #detail .word-component-boxes { padding: 0; border: 0; background: transparent; }
 #detail .sentence-example { border-left: 3px solid #9d6445; background: #fffdf6; }
 #detail .compact-lesson summary { text-decoration: none; }

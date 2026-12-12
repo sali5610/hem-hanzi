@@ -245,7 +245,7 @@ const renderUsagePage = (function () {
    if(button&&typeof activeSpeech!=='undefined'&&activeSpeech?.button===button)stopSpeech();
   }
   if(inDialog)surface.addEventListener('close',endListening);
-  let menuFilter = 'all', menuScroll=0, comparisonScroll=0;
+  let menuFilter = 'all', menuScroll=0, comparisonScroll=0, cardGroupIds=null;
   const menuURL = () => path + (lesson ? '?lesson=' + lesson : '');
   const heading = title => inDialog ? `<h2 tabindex="-1" autofocus>${esc(title)}</h2>` : `<h1 tabindex="-1">${esc(title)}</h1>`;
   const backToGroups = () => inDialog
@@ -269,7 +269,7 @@ const renderUsagePage = (function () {
 
   function showMenu(focus = true) {
    active = null;
-   const groups = new Map(eligible(lesson).map(group => [group.id, group]));
+   const groups = new Map(eligible(lesson).filter(group => !cardGroupIds || cardGroupIds.has(group.id)).map(group => [group.id, group]));
    const available = categories.map(category => ({
     ...category,
     kind: category.kind || 'usage',
@@ -424,13 +424,15 @@ const renderUsagePage = (function () {
    }
   });
 
-  return function open(groupId, lessonId) {
+  return function open(groupId, lessonId, relatedIds) {
+   cardGroupIds=inDialog&&relatedIds?.length>1?new Set(relatedIds):null;
+   if(cardGroupIds)menuFilter='all';
    if (lesson !== lessonId) menuFilter = 'all';
    if(inDialog){menuScroll=0;comparisonScroll=0;}
    queue=null;answered=false;
    lesson = lessonId;
    const group = (inDialog ? allGroups : eligible(lesson)).find(group => group.id === groupId);
-   if (group) showGroup(group);
+   if (group && !cardGroupIds) showGroup(group);
    else showMenu();
   };
  }
@@ -447,7 +449,8 @@ const renderUsagePage = (function () {
   if (!button) return;
   returnFocus = button;
   returnReaderScroll={body:$('#detailbody').scrollTop,dialog:$('#detail').scrollTop};
-  showCardPractice(button.dataset.openUsage);
+  const ids=button.dataset.openUsage.split(' ').filter(Boolean);
+  showCardPractice(ids[0],undefined,ids);
   dialog.showModal();
  });
 
@@ -461,10 +464,19 @@ const renderUsagePage = (function () {
  renderLesson = function (card, pair) {
   const html = oldNotes.apply(this, arguments);
   const cards = pair || [card];
-  return html + allGroups.filter(group => cards.some(entry => group.kind==='sound'?group.words.some(word=>soundCardMatch(word,entry)):(group.kind === 'shape' || !entry.radical) && group.words.some(word => word.h === entry.h || (group.kind === 'shape' && entry.radical && word.radical === (radicalByForm.get(entry.h) || entry.h))))).map(group =>
-   `<section class="usage-entry"><h3>${group.kind === 'sound' ? 'Dễ nhầm âm đọc' : group.kind === 'shape' ? 'Dễ nhầm mặt chữ' : 'Dễ nhầm cách dùng'}</h3><p>${label(group)}</p>
-    <button type="button" data-open-usage="${group.id}">${group.kind === 'sound' ? 'So âm chữ' : group.kind === 'shape' ? 'Phân biệt nét chữ' : 'So cách dùng & luyện tình huống'}</button></section>`
-  ).join('');
+  const related = allGroups.filter(group => cards.some(entry => group.kind==='sound'?group.words.some(word=>soundCardMatch(word,entry)):(group.kind === 'shape' || !entry.radical) && group.words.some(word => word.h === entry.h || (group.kind === 'shape' && entry.radical && word.radical === (radicalByForm.get(entry.h) || entry.h)))));
+  const sections = new Map();
+  for(const group of related){
+   const kind=group.kind||'usage';
+   if(!sections.has(kind))sections.set(kind,[]);
+   sections.get(kind).push(group);
+  }
+  return html + [...sections].map(([kind,groups])=>{
+   const words=[...new Map(groups.flatMap(group=>group.words).map(word=>[kind==='shape'?word.h:word.h+'|'+word.p,word])).values()];
+   const title=kind==='sound'?'Dễ nhầm âm đọc':kind==='shape'?'Dễ nhầm mặt chữ':'Dễ nhầm cách dùng';
+   const action=kind==='sound'?'So âm chữ':kind==='shape'?'Phân biệt nét chữ':'So cách dùng & luyện tình huống';
+   return `<section class="usage-entry"><h3>${title}</h3><p>${label({kind,words})}</p><button type="button" data-open-usage="${groups.map(group=>esc(group.id)).join(' ')}">${action}</button></section>`;
+  }).join('');
  };
 
  if (currentView === 'lesson') {

@@ -310,3 +310,7 @@ body {
 /* Non-interactive focus anchors used to announce a screen or contain modal focus. */
 :root body :is(h1, h2, #title, #detailbody)[tabindex="-1"]:focus,
 :root body .group-menu-content:focus { outline: none; }
+
+/* Identical review action bounds, with role color retained. */
+:root body #detail #review-grade:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+:root body #detail #review-grade > :is(#grade-no, #grade-yes) { box-sizing: border-box; width: 100%; min-width: 0; height: var(--button-height); min-height: var(--button-height); margin: 0; padding: var(--button-pad); border-width: 1px; box-shadow: none; line-height: 1.4; }

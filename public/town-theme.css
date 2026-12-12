@@ -19,7 +19,7 @@ body.review-theme.screen-hub,body.review-theme.screen-play{
 .hub-page .town-lesson-heading{padding-right:42%;min-height:clamp(165px,32vw,245px);display:grid;align-content:center}
 .town-lesson-heading:after{content:"";position:absolute;inset:6px 8px 4px auto;width:40%;background:var(--shop-art) center/contain no-repeat;pointer-events:none}
 #reviewpage .hub-heading{border-color:var(--seal);background:linear-gradient(95deg,#f7faed 65%,#dceacb)}
-.hub-page .hub-heading h1,.archive-heading h1,#playpage h2,dialog h2{color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;letter-spacing:-.035em}
+.hub-page .hub-heading h1,.archive-heading h1,#playpage h2,dialog h2{color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui, var(--hanzi-fallback), sans-serif;letter-spacing:-.035em}
 .hub-page :is(.eyebrow,.back-link,.secondary-link),#playpage .eyebrow,#playpage .section-label,.archive-label{color:var(--seal)}
 .hub-page :is(.hub-heading p,.activity-plan>p,.activity-meta,.activity-row small,.review-builder>p,.continue-panel p,.review-lessons small,.hub-empty,.lesson-vocabulary p,.activity-group>h3,.new-round-link){color:var(--soft)}
 .hub-page :is(.continue-panel,.review-builder,.activity-row,.lesson-vocabulary,.lesson-set,.set-summary),#playpage :is(.arena,.last-match,.garden-panel){
@@ -98,13 +98,13 @@ body #mainnav#mainnav a[data-nav][aria-current=page]:before { filter:brightness(
 
 #reviewpage { max-width:600px; }
 .herb-sign { text-align:center; padding:16px; background:#304d38; border:6px double #bda06a; border-radius:7px; color:#fff1cf; }
-.herb-sign h1 { margin:0; font: bold clamp(30px,6vw,43px)/1.2 Georgia,serif; }
+.herb-sign h1 { margin:0; font: bold clamp(30px,6vw,43px)/1.2 Georgia, var(--hanzi-fallback), serif; }
 .herb-sign p { margin:5px 0 0; color:#ffedc9; }
 .herb-jars { height:clamp(56px,15vw,90px); background:url(assets/pho/apothecary-shelf.svg) center bottom/contain no-repeat; }
 .herb-cabinet { padding:12px; display:grid;gap:7px; background:#513427; border:5px ridge #987151; box-shadow:0 5px 10px #52352139; }
 .herb-drawer { padding:12px 8%;display:grid;justify-items:center;gap:8px;width:100%; border:4px ridge #9f7353;border-radius:3px;background:repeating-linear-gradient(2deg,#805338 0px,#81533a 9px,#794d35 11px,#88593f 14px); }
 .herb-drawer span { width:100%; display:grid;gap:2px;padding:7px;background:#f8e9c7;border:3px double #a18450;color:#342d24; }
-.herb-drawer b {font: bold 23px/1.3 Georgia,serif} .herb-drawer small {color:#35513c;font-size:14px}
+.herb-drawer b {font: bold 23px/1.3 Georgia, var(--hanzi-fallback), serif} .herb-drawer small {color:#35513c;font-size:14px}
 .herb-drawer:after {content:'';width:55px;height:10px;border:4px solid #d1aa68;border-top:0;border-radius:0 0 25px 25px;box-shadow:0 2px 2px #493220}
 .herb-drawer:disabled {opacity:.76} .herb-drawer:enabled:active {transform:translateY(2px)}
 #mixdrawer {margin-top:18px}
@@ -128,7 +128,7 @@ body.screen-hub.review-theme:has(#reviewpage:not([hidden])) {
  linear-gradient(90deg,#fff1d7ed 20%,#fff1d766 62%,transparent),url(assets/pho/courtyard.webp) center 42% / cover;
  color:#442b21;box-shadow:0 2px 4px #63462e44;
 }
-#reviewpage .herb-sign h1 {font:800 clamp(24px,5.6vw,38px)/1.18 ui-rounded,system-ui,sans-serif;color:#40281d;text-wrap:balance;}
+#reviewpage .herb-sign h1 {font:800 clamp(24px,5.6vw,38px)/1.18 ui-rounded,system-ui, var(--hanzi-fallback), sans-serif;color:#40281d;text-wrap:balance;}
 #reviewpage .herb-sign p {color:#58402d;font-size:clamp(13px,2.8vw,17px);font-weight:600;line-height:1.4;margin-top:9px}
 #reviewpage .herb-sign:before,#reviewpage .herb-sign:after {content:"";position:absolute;width:26px;height:26px;background:url(assets/pho/frame-corner.svg) center/contain no-repeat;top:2px;left:2px;}
 #reviewpage .herb-sign:after {left:auto;right:2px;transform:scaleX(-1)}
@@ -136,14 +136,14 @@ body.screen-hub.review-theme:has(#reviewpage:not([hidden])) {
 #reviewpage .herb-cabinet {border:4px solid #62412c;padding:clamp(7px,2vw,13px);gap:5px;background:#493124;box-shadow:0 4px 0 #795239,0 6px 9px #63462e33;border-radius:0 0 7px 7px}
 #reviewpage .herb-drawer {border:3px double #c29462;border-radius:3px 6px 4px 3px;background:linear-gradient(95deg,#603e28e6,#795037dc 53%,#573724ed),url(assets/pho/courtyard.webp) center/cover;}
 #reviewpage .herb-drawer span {max-width:330px;border:3px double #aa8558;border-radius:8px 3px 8px 3px;background:#f6e6c7 url(assets/pho/lane-paper.webp) center/140px;}
-#reviewpage .herb-drawer b {font:750 22px/1.25 ui-rounded,system-ui,sans-serif;color:#483023}
+#reviewpage .herb-drawer b {font:750 22px/1.25 ui-rounded,system-ui, var(--hanzi-fallback), sans-serif;color:#483023}
 #reviewpage .herb-drawer:disabled {opacity:1}
 #reviewpage .herb-drawer:disabled small {color:#695646}
 
 .reward-rules .rank-steps {list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:16px 0;gap:3px;}
 .rank-steps li {display:grid;justify-items:center;align-content:start;gap:5px;text-align:center;font-size:clamp(12px,3vw,15px);color:#463528}
 .rank-steps small {font-size:.84em;color:#644e3d}
-.rank-chip {display:grid;place-items:center;width:34px;height:42px;border:1px solid #a58a66;border-radius:3px;background:#fff3d5;font:700 18px Georgia,serif;}
+.rank-chip {display:grid;place-items:center;width:34px;height:42px;border:1px solid #a58a66;border-radius:3px;background:#fff3d5;font:700 18px Georgia, var(--hanzi-fallback), serif;}
 .rank-chip.rank-1 {color:#a04434;border:3px double #a04434}
 .rank-chip.rank-2 {color:#583c2d;border:4px ridge #856148}
 .rank-chip.rank-3 {color:#62420d;border:4px double #9f701e;background:#ffe2a1}
@@ -173,7 +173,7 @@ body.screen-hub.review-theme:has(#reviewpage:not([hidden])) {
 @media(max-width:360px){.archive-today.archive-dashboard{padding:12px;gap:12px}.archive-dashboard .archive-kpi{padding:8px 6px}}
 
 /* Serif display type on paper signs, open humanist text for small controls. */
-body {--display-face:Georgia,"Noto Serif","Times New Roman",serif;--reading-face:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-family:var(--reading-face);font-size:1rem;line-height:1.45}
+body {--display-face:Georgia,"Noto Serif","Times New Roman", var(--hanzi-fallback), serif;--reading-face:"Trebuchet MS","Segoe UI",system-ui, var(--hanzi-fallback), sans-serif;font-family:var(--reading-face);font-size:1rem;line-height:1.45}
 button,input,select {font-family:var(--reading-face)}
 #learnpage #alley-title {clip-path:none;overflow:visible;width:auto;height:auto;left:27%;right:27%;top:14%;bottom:40%;display:grid;place-items:center;margin:0;color:#482918;white-space:nowrap;font:700 clamp(22px,6.8vw,47px)/1.08 var(--display-face);letter-spacing:-.025em}
 #learnpage .alley-heading-inner p {font:600 clamp(14px,3.4vw,21px)/1.3 var(--reading-face)}
@@ -288,7 +288,7 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #playpage .table-surface:has(#round-actions:not([hidden]))::before,
 #playpage .table-surface:has(#round-actions:not([hidden]))::after { display:none }
 #playpage #round-actions:not([hidden]) { width:100%; align-items:stretch; text-align:left; gap:16px }
-#playpage .round-heading { margin:0; color:#473021; font:600 1.4rem/1.2 Georgia,serif }
+#playpage .round-heading { margin:0; color:#473021; font:600 1.4rem/1.2 Georgia, var(--hanzi-fallback), serif}
 #playpage #due-summary { margin:0 0 6px; color:#634d3c; font-size:1rem; line-height:1.5 }
 #playpage #round-actions button { width:100%; margin:0 }
 @media(max-width:700px){
