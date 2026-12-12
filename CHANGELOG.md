@@ -1,3 +1,5 @@
+- Cloudflare: thêm màn nhập file tiến trình sau đăng nhập Google, chỉ tạo bản lưu mới một lần; đồng bộ CAS cùng tài khoản, không đụng dữ liệu Sites hoặc tiến trình thử.
+
 - Chuẩn bị phát hành lại bản v339 đã full QA lên Worker Cloudflare thử nghiệm hiện có, giữ khóa tiến trình và Sites; chưa mở nhập file trên Worker.
 
 - Mẫu câu cả 15 bài: bọc cụm Hanzi tương ứng với ô công thức, giữ dấu câu/phần ngoài mẫu không tô; sửa padding card ví dụ cả bốn cạnh.

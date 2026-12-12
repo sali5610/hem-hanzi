@@ -6,12 +6,44 @@ on:
       - '.github/workflows/cloudflare-app-prebackup.yml'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: hem-hanzi-auth-only-publish
   cancel-in-progress: false
 jobs:
+  qa:
+    if: github.event.head_commit.message == 'Publish approved Cloudflare portable progress import [full qa]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - name: Require seven successful QA jobs for exact SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, time
+          root='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']
+          sha=os.environ['CANDIDATE']
+          def read(path):
+              req=urllib.request.Request(root+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+              with urllib.request.urlopen(req,timeout=20) as res: return json.load(res)
+          required={'build','extended-regression','button-browser','migration-rehearsal','standalone-qa','storage-scale','pwa-shell'}
+          for attempt in range(120):
+              runs=read('/actions/workflows/verify-release.yml/runs?head_sha='+sha+'&event=push&per_page=20')['workflow_runs']
+              exact=[r for r in runs if r['head_sha']==sha]
+              if exact and exact[0]['status']=='completed':
+                  run=exact[0]
+                  jobs=read('/actions/runs/'+str(run['id'])+'/jobs?per_page=100')['jobs']
+                  assert run['conclusion']=='success' and required.issubset({j['name'] for j in jobs if j['conclusion']=='success'}), 'Required full QA failed'
+                  assert read('/git/ref/heads/development')['object']['sha']==sha, 'Candidate superseded'
+                  print('PASS exact full QA',run['id']);break
+              time.sleep(30)
+          else: raise SystemExit('Full QA not confirmed')
+          PY
   publish:
-    if: github.event.head_commit.message == 'Publish latest verified v339 to existing isolated Cloudflare preview'
+    needs: qa
+    if: github.event.head_commit.message == 'Publish approved Cloudflare portable progress import [full qa]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -21,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7283ad2d3a882f1a14ebddaaf8f4ce4a0ee5448e
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -36,6 +68,7 @@ jobs:
       - run: node tests/standalone-operator.mjs
       - run: node tests/cloud-save.cjs
       - run: node tests/pattern-highlights.cjs
+      - run: node tests/portable-validation.cjs
       - name: Build full gated app
         run: npm run build:standalone-qa
       - name: Verify generated target, free-tier asset limits and normalize obsolete Wrangler default
@@ -47,7 +80,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/hanzi-auth-cli" --no-audit --no-fund --save-exact wrangler@4.156.2
           test "$(node -p "require(process.env.RUNNER_TEMP + '/hanzi-auth-cli/node_modules/wrangler/package.json').version")" = 4.156.2
       - name: Dry-run full gated bundle
-        run: node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --dry-run --keep-vars
+        run: node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --dry-run --keep-vars --var HH_PORTABLE_PROGRESS:1
       - name: Verify target and existing configuration (read-only)
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -79,14 +112,15 @@ jobs:
               assert b.get(name,{}).get("type")=="secret_text", "Required secret missing"
           for name in ["HH_PROGRESS_STAGING","HH_PROGRESS_WRITE_STAGING"]:
               assert name not in b or (b[name].get("type")=="plain_text" and b[name].get("text")=="0"), "Progress gate not closed"
+          assert b.get("HH_PORTABLE_PROGRESS",{}).get("text","0") in ("0","1"), "Unexpected portable configuration"
           print("PASS: correct Worker, D1, OAuth configuration and closed progress gates")
           PY
 
-      - name: Publish full app with migration gate closed
+      - name: Publish full app with portable import enabled and legacy migration closed
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --keep-vars
+        run: node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --keep-vars --var HH_PORTABLE_PROGRESS:1
       - name: Verify retained bindings and secrets (read-only)
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -118,6 +152,7 @@ jobs:
               assert b.get(name,{}).get("type")=="secret_text", "Required secret missing"
           for name in ["HH_PROGRESS_STAGING","HH_PROGRESS_WRITE_STAGING"]:
               assert name not in b or (b[name].get("type")=="plain_text" and b[name].get("text")=="0"), "Progress gate not closed"
+          assert b.get("HH_PORTABLE_PROGRESS",{}).get("text")=="1", "Portable import not enabled"
           print("PASS: correct Worker, D1, OAuth configuration and closed progress gates")
           PY
 
@@ -137,10 +172,11 @@ jobs:
                   return res.code,res.headers,res.read()
           code,_,body=get("/")
           print("Gated entry HTTP",code)
-          assert code==200 and "Đăng nhập để chơi thử" in body.decode("utf-8"), "Gated entry not confirmed"
+          assert code==200 and "Đăng nhập Google để nhập file" in body.decode("utf-8"), "Gated entry not confirmed"
           for path in ["/%69ndex.html","/index","/pwa-shell-sw.js"]:
               assert get(path)[0]==404, "Unexpected asset access before migration"
-          assert get("/api/progress")[0]==503, "Progress read not locked"
+          assert get("/api/progress")[0]==401, "Unauthenticated progress read not locked"
+          assert get("/api/progress/import")[0]==405, "Import method not locked"
           assert get("/assets/street.webp")[0]==200, "Preview asset unavailable"
           assert get("/api/progress","DELETE")[0]==405, "Unexpected progress delete"
           assert get("/api/progress/v2/sync")[0] in (401,404), "V2 not locked"

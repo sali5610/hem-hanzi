@@ -75,3 +75,5 @@ Mẫu câu: Hanzi trong ví dụ dùng cùng ô màu với đúng slot của bi�
 Trong dialog Cài đặt, thêm nhóm Dữ liệu học với hai nút phụ cùng chiều rộng theo button contract: Tải file tiến trình và Nhập file tiến trình. File JSON chỉ chứa tiến trình học của scope hiện tại; nhập cần đăng nhập tài khoản nhận chưa có tiến trình, xác nhận trước khi lưu. Hiện thông báo trạng thái/lỗi trong nhóm, không thêm nút nổi; thoát bàn chơi trước khi chuyển. Giữ reset, âm thanh, route và các gate storage hiện có.
 
 - Trên iOS/PWA, Tải file tiến trình ưu tiên bảng chia sẻ của thiết bị (Lưu vào Tệp); giữ link tải thủ công trong dialog sau khi chuẩn bị file. Thông báo đặt ngay dưới nút tải, không khẳng định đã lưu nếu chỉ chuẩn bị file. File .txt nếu hệ điều hành không hỗ trợ share .json vẫn là dữ liệu JSON và dùng chung kiểm tra nhập.
+
+Cloudflare: tài khoản Google chưa có bản lưu mở màn nhập file trước gameplay. Giữ nút Nhập file tiến trình, thông báo trạng thái, lựa chọn đổi tài khoản; sau khi nhập thành công mở Dạo hẻm. Không cho ghi đè bản lưu đã tồn tại. Không chuyển tiến trình chơi thử vào tài khoản thật.

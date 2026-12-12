@@ -1,9 +1,54 @@
+import { validatePortableArchive, validateTransferData } from "./portable-progress-validation.mjs";
 import { sessionTokenHash } from "./standalone-session-store.mjs";
 import { verifiedStandaloneSession } from "./standalone-google-auth.mjs";
 import { encodeSavePayload, decodeSavePayload, readSaveRequest, isSaveObject, SaveCapacityError } from "../app/api/progress/save-codec";
 const saveKeys=["hanzi-garden-v1","hanzi-garden-progress-v2","hanzi-match-hsk-v1","hanzi-match-navigation-v1"];
 const reply=(status,body={})=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store","X-HH-Hosting":"standalone","X-Content-Type-Options":"nosniff"}});
+// Fresh Google accounts are isolated from the legacy owner namespace and the old
+// operator migration gate. Never derive an account from a filename, email or request.
+export function portableProgressEnabled(env){
+  return env.HH_PORTABLE_PROGRESS==="1"&&env.HH_GOOGLE_STAGING==="1"&&!!env.HH_AUTH_DB&&
+    env.HH_PROGRESS_STAGING!=="1"&&env.HH_PROGRESS_WRITE_STAGING!=="1";
+}
+async function portableSession(req,env){
+  const session=await verifiedStandaloneSession(req,env);
+  if(!session)return null;
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(session.subject));
+  const owner="google-portable-v1:"+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+  return {...session,owner};
+}
+async function importPortable(req,env){
+  if(!portableProgressEnabled(env))return reply(503);
+  if(req.method!=="POST")return reply(405);
+  if(req.headers.get("origin")!==new URL(req.url).origin||!/^application\\/json(?:\\s*;|$)/i.test(req.headers.get("content-type")||""))return reply(403);
+  const session=await portableSession(req,env);
+  if(!session)return reply(401);
+  const db=env.HH_AUTH_DB;
+  if(await db.prepare("SELECT owner FROM player_saves WHERE owner=?").bind(session.owner).first())return reply(409);
+  let data;
+  try{data=validatePortableArchive(await readSaveRequest(req));}
+  catch(e){return reply(e instanceof SaveCapacityError?413:400);}
+  let payload;
+  try{payload=await encodeSavePayload(data);}catch(e){return reply(e instanceof SaveCapacityError?413:500);}
+  const tokenHash=await sessionTokenHash(session.sid);
+  const receipts=JSON.stringify({reset:crypto.randomUUID()});
+  // Atomic, session-fenced create-only insert. Never UPDATE or REPLACE on import.
+  const result=await db.prepare("INSERT INTO player_saves (owner,revision,payload,mutation) SELECT ?,1,?,? WHERE EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?) ON CONFLICT(owner) DO NOTHING").bind(session.owner,payload,receipts,tokenHash,session.subject,session.clientId,Math.floor(Date.now()/1000)).run();
+  return reply(result.meta.changes===1?201:409);
+}
 export async function standaloneProgressContext(req,env){
+  if(env.HH_PORTABLE_PROGRESS==="1"){
+    if(!portableProgressEnabled(env))return {error:503};
+    const session=await portableSession(req,env);
+    if(!session)return {error:401};
+    const db=env.HH_AUTH_DB;
+    const row=await db.prepare("SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
+    if(!row)return {error:409,importRequired:true};
+    if(!Number.isSafeInteger(row.revision)||row.revision<1)return {error:503};
+    const data=await decodeSavePayload(row.payload),receipts=JSON.parse(row.mutation);
+    if(!saveKeys.some(k=>Object.hasOwn(data,k))||!isSaveObject(receipts)||Object.values(receipts).some(v=>typeof v!=="string"))return {error:503};
+    return {session,db,row,data,receipts,portable:true};
+  }
   const baseline=Number(env.HH_IMPORTED_REVISION);
   if(env.HH_PROGRESS_STAGING!=="1" || !env.HH_AUTH_DB || !/^[1-9]\d*$/.test(String(env.HH_IMPORTED_REVISION||"")) || !Number.isSafeInteger(baseline))return {error:503};
   const session=await verifiedStandaloneSession(req,env);
@@ -17,13 +62,15 @@ export async function standaloneProgressContext(req,env){
   return {session,db,row,data,receipts};
 }
 export async function standaloneProgress(req,env) {
-  if(new URL(req.url).pathname!=="/api/progress")return null;
+  const path=new URL(req.url).pathname;
+  if(path!=="/api/progress"&&path!=="/api/progress/import")return null;
   try {
+    if(path==="/api/progress/import")return await importPortable(req,env);
     if(!["GET","POST"].includes(req.method))return reply(405);
     if(req.method==="POST" && (req.headers.get("origin")!==new URL(req.url).origin || !/^application\/json(?:\s*;|$)/i.test(req.headers.get("content-type")||"")))return reply(403);
     // Advertise local-only test mode only on authenticated GET while both
     // migration gates are closed. No player_saves read/write is performed.
-    if(req.method==="GET"&&env.HH_AUTH_DB&&env.HH_GOOGLE_STAGING==="1"&&
+    if(env.HH_PORTABLE_PROGRESS!=="1"&&req.method==="GET"&&env.HH_AUTH_DB&&env.HH_GOOGLE_STAGING==="1"&&
        env.HH_PROGRESS_STAGING!=="1"&&env.HH_PROGRESS_WRITE_STAGING!=="1"&&
        await verifiedStandaloneSession(req,env)){
       const out=reply(503);
@@ -32,10 +79,10 @@ export async function standaloneProgress(req,env) {
     }
     const context=await standaloneProgressContext(req,env);
     if(context.error)return reply(context.error);
-    const {session,db,row,data,receipts}=context;
+    const {session,db,row,data,receipts,portable}=context;
     if(req.method==="GET")return reply(200,{owner:session.owner,revision:row.revision,data,receipts});
     // Separate operator gate: enabling restored reads does not permit writes.
-    if(env.HH_PROGRESS_WRITE_STAGING!=="1")return reply(503);
+    if(!portable&&env.HH_PROGRESS_WRITE_STAGING!=="1")return reply(503);
     let input;
     try{input=await readSaveRequest(req)}catch(e){return reply(e instanceof SaveCapacityError?413:400)}
     if(!isSaveObject(input)||input.owner!==session.owner||!Number.isSafeInteger(input.revision)||input.revision<1||typeof input.epoch!=="string"||typeof input.mutation!=="string"||!input.mutation||input.mutation.length>64||typeof input.device!=="string"||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(input.device)||!isSaveObject(input.data))return reply(400);
@@ -44,6 +91,7 @@ export async function standaloneProgress(req,env) {
     // Legacy browser only knows four keys. Preserve all unknown top-level fields.
     const merged={...data};
     for(const k of saveKeys)if(Object.hasOwn(input.data,k))merged[k]=input.data[k];
+    if(portable){try{validateTransferData(merged)}catch{return reply(400)}}
     let payload;
     try{payload=await encodeSavePayload(merged)}catch(e){return reply(e instanceof SaveCapacityError?413:500)}
     // Recheck revocable session in the same atomic UPDATE, not only before decoding.

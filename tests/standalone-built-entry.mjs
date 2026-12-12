@@ -20,7 +20,7 @@ const types={html:"text/html; charset=utf-8",js:"application/javascript",mjs:"ap
 // html_handling:none separately. Deliberately return 404 on "/" so tests must
 // traverse the explicit index.html mapping.
 const mf=new Miniflare({modules:true,scriptPath:resolve(dirname(configPath),c.main),modulesRoot:dirname(configPath),modulesRules:[{type:"ESModule",include:["**/*.js","**/*.mjs"]}],compatibilityDate:c.compatibility_date,compatibilityFlags:c.compatibility_flags,
-  bindings:{HH_GOOGLE_STAGING:"1",HH_AUTH_ORIGIN:origin,HH_GOOGLE_CLIENT_ID:clientId,HH_GOOGLE_CLIENT_SECRET:"synthetic",HH_SESSION_SECRET:secret,HH_PROGRESS_STAGING:"0",HH_PROGRESS_WRITE_STAGING:"0"},
+  bindings:{HH_GOOGLE_STAGING:"1",HH_AUTH_ORIGIN:origin,HH_GOOGLE_CLIENT_ID:clientId,HH_GOOGLE_CLIENT_SECRET:"synthetic",HH_SESSION_SECRET:secret,HH_PROGRESS_STAGING:"0",HH_PROGRESS_WRITE_STAGING:"0",HH_PORTABLE_PROGRESS:"1"},
   d1Databases:{HH_AUTH_DB:"synthetic-preview"},
   serviceBindings:{HH_STATIC:async request=>{
     const path=decodeURIComponent(new URL(request.url).pathname);
@@ -38,20 +38,28 @@ try{
  await issueSession(db,sid,subject,clientId,exp);
  const get=(path,authenticated=true,method="GET")=>mf.dispatchFetch(origin+path,{method,headers:authenticated?{cookie}:{},redirect:"manual"});
  const guest=await get("/",false);
- assert.equal(guest.status,200);assert.match(await guest.text(),/Đăng nhập để chơi thử/);
+ assert.equal(guest.status,200);assert.match(await guest.text(),/Đăng nhập Google để nhập file/);
+ const fresh=await get("/");
+ assert.equal(fresh.status,200);assert.match(await fresh.text(),/id="portable-file"/);
+ assert.equal((await get("/api/progress")).status,409);
+ for(const path of ["/portable-import.js","/portable-import.css"])assert.equal((await get(path)).status,200);
+ const archive={format:"hem-hanzi-progress",version:1,data:{"hanzi-garden-v1":{"好":{h:"好",p:"hǎo",m:"tốt",tier:1,seen:2,wrong:0,upgradeTimes:[{tier:1,at:123}]}}}};
+ const upload=()=>mf.dispatchFetch(origin+"/api/progress/import",{method:"POST",headers:{cookie,origin,"content-type":"application/json"},body:JSON.stringify(archive)});
+ assert.equal((await upload()).status,201);
+ assert.equal((await upload()).status,409);
  for(const path of ["/","/index.html"]){
    const page=await get(path);assert.equal(page.status,200);assert.equal(page.headers.get("X-HH-Shell"),"direct-v1");assert.equal(page.headers.get("Cache-Control"),"private, no-store");
    assert.match(await page.text(),/id="app-loading"/);
  }
  assert.equal(served.filter(p=>p==="/index.html").length,2);
  const save=await get("/api/progress");
- assert.equal(save.status,503);assert.equal(save.headers.get("X-HH-Preview"),"local-only");
+ assert.equal(save.status,200);assert.deepEqual((await save.json()).data,archive.data);
  for(const path of ["/cloud-save.js","/save-merge.js","/fsrs-vendor.js","/style.css","/assets/hanzi-loading.gif","/assets/mandarin/l%C3%BC3.mp3"]){
    const response=await get(path);assert.equal(response.status,200,"missing "+path);assert.ok((await response.arrayBuffer()).byteLength>0);
  }
  assert.equal((await get("/pwa-shell-sw.js")).status,404);
  assert.equal((await get("/api/progress",true,"POST")).status,403);
  assert.equal((await get("/api/progress",true,"DELETE")).status,405);
- assert.equal((await db.prepare("SELECT count(*) AS n FROM player_saves").first()).n,0);
- console.log("PASS: built Worker authenticated HTML, direct asset routing, scripts/audio and closed progress API");
+ assert.equal((await db.prepare("SELECT count(*) AS n FROM player_saves").first()).n,1);
+ console.log("PASS: built Worker authenticated HTML, direct asset routing, scripts/audio and isolated portable import API");
 }finally{await mf.dispose()}
