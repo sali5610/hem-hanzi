@@ -1,3 +1,5 @@
+- Cloudflare: giữ phiên đăng nhập Google 30 ngày thay vì 1 giờ; đồng bộ hạn cookie đã ký và phiên D1, giữ OAuth 10 phút và thu hồi phiên khi đăng xuất. Phiên cũ giữ hạn gốc, đăng nhập lại một lần để nhận phiên mới.
+
 - Sửa mất tiếng giữa bàn: giải phóng lượt đọc của nút đã thay, timeout và evict cache tải/giải mã, phục hồi graph, fallback native độc lập, chống promise/callback cũ chặn âm thanh. Thêm regression phục hồi nhiều lượt.
 
 - Audit 697 bản ghi phát hiện 371 file lệch DC: xử lý lệch ở kênh PCM trước khi cache, WAV tạm đã sửa khi WebAudio bị gián đoạn; không nén lại file gốc. Thêm đo residual và test giữ tần số giọng đọc.

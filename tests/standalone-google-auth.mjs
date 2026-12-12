@@ -79,7 +79,26 @@ await failure(await standaloneGoogleAuth(new Request(origin+callbackPath,cbInit)
 exchanges=0;
 const callback=await call("/auth/google/callback?code=fake&state="+params.get("state"),{headers:{cookie:flow}},mock);
 assert.equal(callback.status,303);assert.equal(exchanges,1);
-const session=callback.headers.getSetCookie().find(x=>x.startsWith("__Host-hh-session=")).split(";")[0];
+const sessionCookie=callback.headers.getSetCookie().find(x=>x.startsWith("__Host-hh-session="));
+assert.match(sessionCookie,/; Path=\/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000$/);
+assert.match(start.headers.getSetCookie()[0],/Max-Age=600$/);
+const session=sessionCookie.split(";")[0];
+const sessionClaims=JSON.parse(Buffer.from(session.slice(session.indexOf("=")+1).split(".")[0],"base64url").toString("utf8"));
+const storedSession=await env.HH_AUTH_DB.prepare("SELECT expires_at FROM hh_auth_sessions WHERE subject=? AND client_id=?").bind("subject1",env.HH_GOOGLE_CLIENT_ID).first();
+assert.equal(storedSession.expires_at,sessionClaims.exp,"server and signed-cookie expirations must agree");
+const issuedAt=sessionClaims.exp-2592000;
+assert.ok(Math.abs(issuedAt-Math.floor(Date.now()/1000))<=5,"session must last 30 days");
+const realNow=Date.now;
+try {
+  for(const elapsed of [3601,86400,29*86400,2591999]){
+    Date.now=()=> (issuedAt+elapsed)*1000;
+    const resumed=await call("/auth/google/session",{headers:{cookie:session}});
+    assert.equal(resumed.status,200,"resume after "+elapsed+" seconds");
+    assert.equal((await resumed.json()).signedIn,true);
+  }
+  Date.now=()=>sessionClaims.exp*1000;
+  await failure(await call("/auth/google/session",{headers:{cookie:session}}),"SESSION_COOKIE");
+} finally {Date.now=realNow;}
 const sessionRes=await call("/auth/google/session",{headers:{cookie:session}});
 assert.deepEqual(await sessionRes.json(),{signedIn:true,googleSubject:"subject1",linked:true,progressEnabled:false});
 await failure(await call("/auth/google/session",{headers:{cookie:session+"x"}}),"SESSION_COOKIE");

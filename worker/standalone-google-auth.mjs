@@ -5,6 +5,8 @@ const TOKEN = "https://oauth2.googleapis.com/token";
 const KEYS = "https://www.googleapis.com/oauth2/v3/certs";
 const FLOW = "__Host-hh-oauth";
 const SESSION = "__Host-hh-session";
+// Persistent, revocable app session; the short OAuth flow remains 10 minutes.
+const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 const ISSUER = "https://accounts.google.com";
 const enc = new TextEncoder(), dec = new TextDecoder("utf-8", {fatal:true});
 function b64(bytes) { return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
@@ -141,14 +143,14 @@ export async function standaloneGoogleAuth(req,env,fetcher=fetch,appEntry=false)
       failureStage="ID_TOKEN";
       const {id_token}=await tokens.json();
       const sub=await verifyGoogleIdToken(id_token,c.clientId,flow.nonce,fetcher);
-      const sid=random(),expires=now()+3600;
+      const sid=random(),expires=now()+SESSION_TTL_SECONDS;
       failureStage="SESSION_WRITE";
       await issueSession(env.HH_AUTH_DB,sid,sub,c.clientId,expires);
       failureStage="SESSION_COOKIE_WRITE";
       const session=await seal(c.secret,{purpose:"session",origin:c.origin,clientId:c.clientId,exp:expires,sub,sid});
       const out=response(303,null,{"Location":appEntry?"/":"/auth/google/session"});
       out.headers.append("Set-Cookie",setCookie(FLOW,"",0));
-      out.headers.append("Set-Cookie",setCookie(SESSION,session,3600));
+      out.headers.append("Set-Cookie",setCookie(SESSION,session,SESSION_TTL_SECONDS));
       return out;
     }
     failureStage="SESSION_COOKIE";
