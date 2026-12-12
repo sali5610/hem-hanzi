@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish approved Cloudflare navigation sync comparison and pattern fixes'
+    if: github.event.head_commit.message == 'Publish approved Cloudflare batch after comparison test repair'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require seven successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 930c2276ddd73b513a467654929abeac592f8694
+          CANDIDATE: 7d3eb7af65d01973c7dcaa57140eac3948b7f714
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish approved Cloudflare navigation sync comparison and pattern fixes'
+    if: github.event.head_commit.message == 'Publish approved Cloudflare batch after comparison test repair'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 930c2276ddd73b513a467654929abeac592f8694
+          ref: 7d3eb7af65d01973c7dcaa57140eac3948b7f714
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
