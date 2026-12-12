@@ -1,3 +1,5 @@
+- Foundation storage qualification: chặn V2 migration nếu bản legacy còn dấu incoming-install-v1 chưa phục hồi trong localStorage hoặc metadata IndexedDB; chỉ đọc, không sửa bản nguồn, giữ cách capture dữ liệu sạch và tách tài khoản. Bổ sung regression, giữ toàn bộ gate tắt và kiến trúc/schema hiện tại.
+
 - Foundation batch 14: tái sử dụng recovery cho nhập file, chặn fallback offline tài khoản nếu chưa xác minh được dấu phục hồi, giữ guest fallback, kiểm tra phân vùng khi retry ghi lỗi và trước logout. 15 assertion cô lập PASS; gom nghiệm thu Foundation còn lại thay vì tiếp tục tách batch legacy. Không đổi schema, SRS, flags, hosting hay dữ liệu thật.
 
 - Foundation batch 13: lưu dấu phục hồi cục bộ trong kho metadata IndexedDB hiện có trước khi cài bản đồng bộ, khôi phục baseline khi bản sau giao dịch khớp chính xác, đồng bộ lại nếu khớp bản trước, khóa thao tác nếu bản lưu ghi dở hoặc không khớp. Bổ sung regression mở lại document sau gián đoạn. Không đổi bốn partition học, schema DB, SRS, gate, hosting hay dữ liệu thật; chưa đảm bảo transaction nhiều partition bền vững.
