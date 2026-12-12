@@ -84,6 +84,42 @@ const semantic=JSON.parse(run(`JSON.stringify((()=>{
 assert.deepEqual(semantic,{errors:[],rows:653,ids:641,words:178,reviewed:12});
 console.log('Component context classification, restored snapshots and compound notes PASS');
 
+// Phase 2: contextual semantics must not overwrite acquisition identity,
+// independent readings or approved artwork. Date POS and teaching colour differ.
+const phase2=JSON.parse(run(`JSON.stringify((()=>{
+ const rows=[
+  [5,'号',null,'Lượng từ chỉ ngày tháng','time','ngày (trong tháng)'],
+  [5,'日',null,'Lượng từ chỉ ngày tháng','time','ngày (trong cách ghi ngày tháng)'],
+  [1,'大','大家','Tính từ','adjective','phạm vi cả nhóm'],
+  [1,'家','大家','Danh từ','noun','không chỉ nhà riêng'],
+  [1,'老','老师','Yếu tố xưng hô','grammar','không chỉ tuổi tác'],
+  [2,'对','对不起','Hình vị trong cụm cố định','grammar','hướng tới người chịu ảnh hưởng'],
+  [2,'起','对不起','Hình vị trong cụm cố định','grammar','không dịch là đứng dậy'],
+  [5,'好','好看','Tính từ','adjective','trải nghiệm nhìn'],
+  [6,'好','好吃','Tính từ','adjective','trải nghiệm ăn'],
+  [9,'好','好听','Tính từ','adjective','trải nghiệm nghe'],
+  [6,'明','明天','Hình vị chỉ thời gian','time','thời điểm kế tiếp'],
+  [6,'包','包子','Động từ','verb','gói, bọc'],
+  [6,'安','西安饭店','Thành phần tên riêng','noun','yếu tố tên riêng']
+ ];
+ const errors=[];
+ for(const [lesson,h,host,pos,category,meaning] of rows){
+  const matches=hskCards.filter(c=>c.lesson===lesson&&c.h===h&&(host?c.wordComponent&&c.exampleWord===host:!c.support));
+  if(matches.length!==1){errors.push([lesson,h,'count',matches.length]);continue;}
+  const c=matches[0], old={...c,m:'old',pos:'old',category:'old',bg:'old'}, r=currentCardContext(old);
+  if(c.pos!==pos||c.category!==category||!c.m.includes(meaning)||c.posWord||r.m!==c.m||r.pos!==pos||r.category!==category||r.bg!==c.bg||cardId(r)!==cardId(c)||r.p!==c.p||r.image!==c.image||r.componentImage!==c.componentImage)errors.push([lesson,h,'context']);
+ }
+ if(hskCards.find(c=>c.h==='号'&&c.lesson===6)?.pos!=='Danh từ')errors.push('phone number sense');
+ if(hskCards.find(c=>c.h==='学生'&&!c.support)?.p!=='xuéshēng')errors.push('student card');
+ if(JSON.stringify(hskLessons).includes('xuésheng')||JSON.stringify(cardExtraSentenceRows).includes('xuésheng'))errors.push('student practice pinyin');
+ if(hskLessons[3].patternGroups.find(g=>g.title.includes('二 và 两'))?.note.includes('số thứ tự thông thường'))errors.push('cardinal note');
+ return {errors,checked:rows.length};
+})())`));
+assert.deepEqual(phase2,{errors:[],checked:13});
+assert.ok(!require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/hsk.js'),'utf8').includes('xuésheng'));
+console.log('Phase 2 contextual content, restored cards and pedagogic pinyin PASS');
+
+
 (async()=>{
  const {legacyIdentityRegistry}=await import('../public/storage-legacy-registry.mjs');
  const {buildIdentityRegistry,seedIdentity,lessonIdentity,legacyToRecords,recordsToLegacy}=await import('../public/storage-model-v2.mjs');
