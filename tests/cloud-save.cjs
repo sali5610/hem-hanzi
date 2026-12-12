@@ -174,6 +174,53 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}
   const pending=t.run('sync()');t.memory.set('hanzi-active-player','other');resume();await pending;
   assert.equal(requests,0);assert.equal(t.reloads(),1);assert.equal(t.run('running'),false);
  }
+ // Reopen a fresh document after interruption between incoming install
+ // and baseline acknowledgement; never count downloaded progress again.
+ for(const phase of ['before-install','after-install','partial','unexpected']){
+  const prefix='hanzi-user:player:',book='hanzi-garden-v1',marker='incoming-install-v1';
+  const first=setup({local:15,remote:20});
+  first.memory.delete(prefix+'baseline');
+  const shared=new Map([['baseline',{[key]:{xp:10}}]]);
+  let cloud={owner:'player',revision:1,data:{[key]:{xp:20},[book]:{fixture:{seen:2}}},receipts:{}},posts=0;
+  const transport=async(_,o)=>{
+   if(o.method==='POST'){
+    posts++;const req=JSON.parse(o.body);
+    cloud={...cloud,revision:cloud.revision+1,data:req.data,receipts:{...cloud.receipts,[req.device]:req.mutation}};
+   }
+   return {ok:true,status:200,json:async()=>cloud};
+  };
+  const attach=tab=>{
+   tab.ctx.shared=shared;tab.ctx.fetch=transport;
+   tab.run("captureLegacyView();metadata=async(a,k,v)=>{if(a==='get')return shared.get(k);if(a==='put')shared.set(k,v);else shared.delete(k)}");
+  };
+  attach(first);first.ctx.phase=phase;
+  first.run(`var ordinary=metadata;metadata=async(a,k,v)=>{
+   if(a==='put'&&k==='baseline'&&phase==='after-install'&&JSON.parse(store.getItem(scoped('${key}'))||'{}').xp===27)throw Error('interrupted');
+   const result=await ordinary(a,k,v);
+   if(a==='put'&&k==='incoming-install-v1'&&phase!=='after-install')throw Error('interrupted');
+   if(a==='delete'&&k==='pending'&&phase==='after-install')gameStorage.setItem('${key}','{"xp":17}');
+   return result;
+  }`);
+  await assert.rejects(first.run('sync()'),/interrupted/);
+  assert.equal(posts,1);assert.ok(shared.has(marker));
+  assert.equal(first.xp(),phase==='after-install'?27:15);
+  if(phase==='partial')first.memory.set(prefix+book,JSON.stringify(cloud.data[book]));
+  if(phase==='unexpected')first.memory.set(prefix+key,'{"xp":99}');
+  const reopened=setup({sharedMemory:first.memory});attach(reopened);
+  await reopened.run('sync(true)');
+  if(phase==='partial'||phase==='unexpected'){
+   assert.equal(reopened.run('gameStorage.fenced'),true);
+   assert.ok(shared.has(marker));assert.equal(posts,1);
+   assert.equal(reopened.xp(),phase==='unexpected'?99:15);
+   if(phase==='partial')assert.deepEqual(JSON.parse(reopened.memory.get(prefix+book)),cloud.data[book]);
+  }else{
+   assert.equal(reopened.run('gameStorage.fenced'),false);
+   assert.equal(shared.has(marker),false);
+   assert.equal(cloud.data[key].xp,phase==='after-install'?27:25);
+   assert.equal(reopened.xp(),cloud.data[key].xp);
+   assert.equal(posts,phase==='after-install'?2:1);
+  }
+ }
  // The new API keeps a JSON-object wire contract; an accidental old
  // backend returning a storage envelope cannot replace a local save.
  t=setup({local:45});t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:'player',revision:5,data:['hanzi-gzip-json-v1',100,'bad'],receipts:{reset:'new'}})});
