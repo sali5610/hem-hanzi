@@ -740,7 +740,7 @@ function stopGameSounds() {
 }
 function gameTone(kind) {
  reapAbandonedSpeech();
- if (progress.sound === false || mixerLevels.effects===0 || document.hidden || activeSpeech || !cueNames.includes(kind)) return;
+ if (progress.sound === false || mixerLevels.effects===0 || document.hidden || audioPageInactive || activeSpeech || !cueNames.includes(kind)) return;
  try {
   if(audioContext){
    unlockAudio();
@@ -792,7 +792,7 @@ function prepareCompletionCue(kind, restored=false) {
 }
 function playCompletionCue() {
  const cue = completionCue;
- if (!cue || cue.epoch !== round || cue.played || progress.sound === false || document.hidden) return;
+ if (!cue || cue.epoch !== round || cue.played || progress.sound === false || document.hidden || audioPageInactive) return;
  clearTimeout(cue.timer);
  if (activeSpeech) {
   if (Date.now()<cue.deadline) cue.timer=setTimeout(playCompletionCue,120);
@@ -817,6 +817,7 @@ function stopSpeech(reason='interrupted') {
  activeSpeech = null;
  if (request) {
   clearTimeout(request.timer);
+  clearTimeout(request.hardTimer);
   if (request.audio) {
    request.audio.onended = request.audio.onerror = request.audio.onplaying = request.audio.onwaiting = request.audio.onstalled = request.audio.onpause = null;
    try{request.audio.pause();}catch{}
@@ -865,7 +866,7 @@ function recordingKey(card) {
  return Array.from(h, c => c.codePointAt(0).toString(16)).join('-');
 }
 const preparedRecordings = new Map();
-const RECORDING_LOAD_LIMIT=2500, MEDIA_START_LIMIT=3500;
+const RECORDING_LOAD_LIMIT=2500, MEDIA_START_LIMIT=3500, MEDIA_TOTAL_LIMIT=20000;
 function recordingURL(key) {
  return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-volume-1';
 }
@@ -896,6 +897,7 @@ function prepareRecording(card) {
  if (recordedMandarin.has(key)) recordingBuffer(key);
 }
 function playCardRecordings(keys, button, onEnd, onInterrupt) {
+ if(document.hidden||audioPageInactive){onInterrupt?.('interrupted');return;}
  if(mixerLevels.speech===0){if(onInterrupt)onInterrupt('muted');else onEnd?.();return;}
  stopSpeech();
  if (button) button.dataset.speechLabel ||= button.textContent;
@@ -912,6 +914,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
 
  function playMedia(key, done, outputScale=SPEECH_PEAK_CEILING, buffer=null) {
   if(activeSpeech!==request)return;
+  if(document.hidden||audioPageInactive){stopSpeech('interrupted');return;}
   request.outputScale=outputScale;
   const audio = new Audio();
   try{request.audioObjectURL=recordingWaveURL(buffer,outputScale);}catch{}
@@ -929,6 +932,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   audio.onended = () => {
    if(activeSpeech!==request||request.audio!==audio)return;
    audio.onerror = audio.onended = audio.onplaying = audio.onwaiting = audio.onstalled = audio.onpause = null;
+   clearTimeout(request.hardTimer);
    releaseSpeechMedia(audio);
    releaseRecordingWave(request);
    request.audio = null;
@@ -937,11 +941,15 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   if (button) button.textContent = 'Đang đọc…';
   setMediaVolume(audio,'speech',request.outputScale,!!audioContext&&audioContext.state!=='running');
   arm(MEDIA_START_LIMIT);
-  try {audio.play()?.catch(mediaFailed)} catch {mediaFailed()}
+  // Repeated waiting/stalled events may extend the soft timer, but never
+  // keep the listening control locked forever. This deadline is per clip.
+  request.hardTimer=setTimeout(mediaFailed,Math.max(MEDIA_TOTAL_LIMIT,Number.isFinite(buffer?.duration)?buffer.duration*1000+10000:0));
+  try {Promise.resolve(audio.play()).then(()=>{if(!isCurrent())try{audio.pause()}catch{}}).catch(mediaFailed)} catch {mediaFailed()}
  }
 
  function next(index) {
   if (activeSpeech !== request) return;
+  if(document.hidden||audioPageInactive){stopSpeech('interrupted');return;}
   clearTimeout(request.timer);
   if (index === keys.length) {stopSpeech(null);onEnd?.();return}
   request.timer=setTimeout(failed,20000);
@@ -958,6 +966,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   if (button) button.textContent = 'Đang tải…';
   loading.then(buffer => {
    if (activeSpeech !== request) return;
+   if(document.hidden||audioPageInactive){stopSpeech('interrupted');return;}
    const outputScale=recordingOutputScale(buffer);
    if (!buffer || audioContext?.state !== 'running') {playMedia(key, done, outputScale,buffer);return}
    request.outputScale=outputScale;
@@ -991,7 +1000,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
 }
 function speakCards(cards, button = null) {
  reapAbandonedSpeech();
- if(mixerLevels.speech===0)return;
+ if(mixerLevels.speech===0||document.hidden||audioPageInactive)return;
  // A game-triggered reading must finish after a learner presses Listen.
  if (!button && activeSpeech?.button) return;
  const groups = [];
@@ -1016,6 +1025,7 @@ function speakCards(cards, button = null) {
  play(0);
 }
 function speak(h, button = null, onEnd = null, onInterrupt = null) {
+ if(document.hidden||audioPageInactive){onInterrupt?.('interrupted');return;}
  if(mixerLevels.speech===0){if(onInterrupt)onInterrupt('muted');else onEnd?.();return;}
  const synthesis = window.speechSynthesis;
  stopSpeech();
