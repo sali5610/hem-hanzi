@@ -101,3 +101,6 @@ Mẫu câu: icon help 44px cạnh tiêu đề disclosure, nội dung hướng d�
 Mẫu câu: viền tân ngữ áp dụng cả ví dụ và slot công thức xác định rõ vai trò; hỗ trợ nhiều tân ngữ và phạm vi lồng nhau, không đổi 8 màu từ vựng. Help ẩn mặc định, mở ra có chú giải trực quan đủ 8 màu nền và 6 màu viền đã duyệt.
 
 Mẫu câu: viền cú pháp dùng chủ ngữ nâu hiện có, tân ngữ #577d9b, vị ngữ #ae6c42, trạng ngữ #59846c, định ngữ #a66b8a, bổ ngữ #8972a8. Bao đúng phạm vi, vị ngữ có thể bao trạng ngữ/tân ngữ, định ngữ nằm trong cụm danh từ; dùng cùng màu cho ô công thức đã xác định vai trò, ví dụ và help. Không ép viền đủ sáu vai trò hoặc tách từ vựng cố định. Giữ nền tám màu và help thu gọn.
+
+
+Ôn đến hẹn: giữ khung giấy và CTA chính hiện có, thêm nhóm ôn tập dùng activity-row/group-choice cùng trang bài học. Mỗi hàng có tên nhóm, chữ Hán, số mục tiêu và mức ưu tiên SRS hoặc tiến độ số bàn/%; chú giải điểm ưu tiên thu gọn, lịch ôn tiếp theo khi có, nhóm đã hoàn thành hôm nay. Chỉ nhóm đang ôn có thể tiếp tục khi có checkpoint, nhóm chờ chọn được khi không có lượt dở. Không đổi màu thẻ, dashboard hoặc xác suất FSRS.

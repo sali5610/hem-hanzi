@@ -523,3 +523,24 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
  assert.equal(run('location.hash'),'#review/due');
 }
 console.log('PASS: externally reviewed targets pruned from suspended due turns; own grades and saved work remain.');
+
+
+// New related due groups: priority, full coverage, related components and saved plan.
+{
+ const {run}=makeApp();
+ run(`{
+  const cards=uniqueCards([cardFor('你好'),cardFor('好'),...lessonRadicalCards.values()]).slice(0,35),now=Date.now();
+  cards.forEach((d,i)=>book[cardId(d)]={...d,seen:1,tier:1,nextReviewAt:now-1000-i,needsReview:i===0});
+  const groups=planDueGroups(cards,now);
+  if(groups.flat().length!==cards.length||new Set(groups.flat().map(cardId)).size!==cards.length||groups.some(g=>g.length>12))throw Error('Invalid due grouping');
+  if(cardId(groups[0][0])!==cardId(cards[0])||duePriority(cards[0],now)!==100)throw Error('Urgent target not first');
+  const targets=[cardFor('你好'),cardFor('好')];
+  const legacy=makeSession({type:'review',dueBatch:true,ids:[],reviewIds:targets.map(cardId)});
+  const fresh=makeSession({type:'review',dueBatch:true,relatedDue:1,ids:[],reviewIds:targets.map(cardId)});
+  if(!fresh.activities.find(a=>a.key==='radicals')?.pool.length)throw Error('Missing components');
+  for(const a of fresh.activities){if(new Set(a.pool.map(cardId)).size!==a.pool.length)throw Error('Repeated prerequisite');}
+  const positions=packedPositions(fresh);
+  for(let p=packedNextPosition(fresh);p;p=packedNextPosition(fresh))fresh.boards[p.index+':'+p.page]={complete:true};
+  if(dueSessionProgress(fresh).percent!==100||Object.keys(fresh.boards).length!==positions.length)throw Error('Unreachable group board');
+ }`);
+}

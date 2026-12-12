@@ -599,30 +599,99 @@ function currentDueTurn(){
   .sort((a,b)=>b.updated-a.updated);
  for(const session of sessions){reconcileDueTurn(session);if(!session.finished)return session;}
 }
+// Priority is an explicit scheduling heuristic, not a prediction of recall.
+function duePriority(card,now=Date.now()){
+ const item=book[cardId(card)]||{};
+ if(item.needsReview||item.assemblyRetry)return 100;
+ const tier=Math.max(0,Math.min(3,Number(item.tier)||0));
+ const interval=reviewIntervals[tier]||86400000;
+ const overdue=Math.max(0,now-(item.nextReviewAt||0));
+ return Math.round(40+20*(3-tier)/3+39*Math.min(1,overdue/interval));
+}
+function dueAffinity(card){
+ const singles=reviewSingles([card]);
+ const path=characterPath(singles);
+ return new Set([...card.h].map(h=>'h:'+h).concat(
+  (card.radical?[card]:path.pieces).map(d=>'r:'+cardId(d)),
+  card.h.length>1?wordPrerequisites(card).map(d=>'w:'+d.h):[]));
+}
+function planDueGroups(cards,now=Date.now()){
+ const ranked=uniqueCards(cards).map(card=>({card,priority:duePriority(card,now),links:dueAffinity(card)}))
+  .sort((a,b)=>b.priority-a.priority||(book[cardId(a.card)]?.nextReviewAt||0)-(book[cardId(b.card)]?.nextReviewAt||0)||cardId(a.card).localeCompare(cardId(b.card)));
+ const groups=[];
+ while(ranked.length){
+  const size=Math.ceil(ranked.length/Math.ceil(ranked.length/REVIEW_BOARD_LIMIT));
+  const group=[ranked.shift()],links=new Set(group[0].links);
+  while(group.length<size&&ranked.length){
+   // Keep urgent cards near the front while clustering shared characters and radicals.
+   const anchor=ranked[0].priority;
+   const candidates=ranked.slice(0,REVIEW_BOARD_LIMIT*2).filter(x=>x.priority>=anchor-10);
+   let best=candidates[0],score=-1;
+   for(const candidate of candidates){
+    const shared=[...candidate.links].filter(k=>links.has(k)).reduce((sum,k)=>sum+(k.startsWith('h:')?3:1),0);
+    if(shared>score){best=candidate;score=shared;}
+   }
+   ranked.splice(ranked.indexOf(best),1);group.push(best);best.links.forEach(k=>links.add(k));
+  }
+  groups.push(group.map(x=>x.card));
+ }
+ return groups;
+}
+function pendingDueGroups(turn=null,cards=dueReviewCards()){
+ const reserved=new Set(turn?.context.reviewIds||[]);
+ return planDueGroups(cards.filter(d=>!reserved.has(cardId(d))));
+}
 function nextDueCards(){
  if(SRS_ACTIVE)return srsCandidateDue().slice(0,REVIEW_BOARD_LIMIT).map(e=>e.card);
- const due=dueReviewCards().sort((a,b)=>Number(!!book[cardId(b)]?.assemblyRetry)-Number(!!book[cardId(a)]?.assemblyRetry));
- if(!due.length)return [];
- const kind=d=>d.h.length>1?'word':characterPath([d]).tasks.length?'assembly':'other';
- const first=kind(due[0]);
- const sorted=[...due.filter(d=>kind(d)===first),...due.filter(d=>kind(d)!==first)];
- const turns=Math.ceil(sorted.length/REVIEW_BOARD_LIMIT);
- return dueReviewBatch(sorted).slice(0,Math.ceil(sorted.length/turns));
+ return pendingDueGroups()[0]||[];
 }
-function startDueTurn(){
+function startDueTurn(groupIds=null){
  let session=currentDueTurn();
  if(!session&&SRS_ACTIVE)return startAdaptiveDueTurn();
  if(!session){
-  const reviewIds=nextDueCards().map(cardId);
+  const groups=pendingDueGroups();
+  const chosen=groupIds?groups.find(g=>g.length===groupIds.length&&g.every((d,i)=>cardId(d)===groupIds[i])):groups[0];
+  const reviewIds=(chosen||[]).map(cardId);
   if(!reviewIds.length){go('#review/due');return}
-  session=makeSession({type:'review',dueBatch:true,started:true,ids:[],reviewIds,origin:'#review/due'});
+  session=makeSession({type:'review',dueBatch:true,relatedDue:1,priorityPercent:Math.round(chosen.reduce((sum,d)=>sum+duePriority(d),0)/chosen.length),started:true,ids:[],reviewIds,origin:'#review/due'});
+  if(!session){go('#review/due');return}
   setPackedStart(session);
-  session.id='due-turn-'+Date.now();
+  session.id='due-turn-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
   navigationData.sessions[session.id]=session;
  }
  session.context.origin='#review/due';
  navigationData.lastSession=session.id;
  navPersist();go(sessionLink(session));
+}
+function dueSessionProgress(session){
+ let done=0,total=0;
+ for(const [index,activity] of session.activities.entries()){
+  for(let page=0;page<activityPages(activity,session);page++){
+   if(session.boards[index+':'+page]?.reviewSkipped)continue;
+   total++;
+   if(session.boards[index+':'+page]?.complete)done++;
+  }
+ }
+ return {done,total,percent:total?Math.round(100*done/total):0};
+}
+function dueGroupMarkup(cards,label,index,session=null,disabled=false){
+ const priority=session?.context.priorityPercent??(cards.length?Math.round(cards.reduce((sum,d)=>sum+duePriority(d),0)/cards.length):0);
+ const progress=session?dueSessionProgress(session):{done:0,total:0,percent:0};
+ const summary=session?progress.done+'/'+progress.total+' bàn · '+progress.percent+'% hoàn thành':cards.length+' thẻ đến hạn';
+ return '<button class="activity-row group-choice due-group-row" data-due-group="'+index+'" '+(disabled?'disabled':'')+'><span class="activity-copy"><span class="activity-heading"><b>'+label+'</b><span class="activity-meta">'+(session?summary:priority+'% ưu tiên')+'</span></span><small>'+cards.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+(session?cards.length+' thẻ · '+priority+'% ưu tiên':summary+' · Bộ → chữ → từ (nếu có)')+'</small></span></button>';
+}
+function dueGroupsMarkup(turn,due){
+ const groups=pendingDueGroups(turn,due);
+ const today=new Date().toDateString();
+ const completed=dueGroups().filter(s=>s.finished&&!s.reviewClosed&&new Date(s.updated).toDateString()===today);
+ const active=turn?dueGroupMarkup(turn.context.reviewIds.map(reviewCardFor).filter(Boolean),'Nhóm đang ôn',-1,turn):'';
+ const waiting=groups.map((g,i)=>dueGroupMarkup(g,'Nhóm '+(i+1),i,null,!!turn)).join('');
+ const done=completed.map((s,i)=>dueGroupMarkup(s.context.reviewIds.map(reviewCardFor).filter(Boolean),'Nhóm đã ôn '+(i+1),-2,s,true)).join('');
+ const eligible=studiedCards();
+ const upcoming=acquired().filter(d=>canonical(cardId(d))&&eligible.has(coverageKey(d))&&d.nextReviewAt>Date.now()).sort((a,b)=>a.nextReviewAt-b.nextReviewAt);
+ const next=upcoming[0];
+ const nextText=next?'<p class="due-next">Lần ôn tiếp theo: '+new Date(next.nextReviewAt).toLocaleString('vi-VN',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'</p>':'';
+ return '<section class="activity-plan due-group-plan"><h2>Nhóm ôn tập</h2>'+ (active||waiting?active+waiting:'<p>Không có nhóm chờ ôn.</p>')+(turn&&groups.length?'<p>Hoàn thành nhóm đang ôn trước khi bắt đầu nhóm khác.</p>':'')+nextText+'<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên SRS (%)</summary><p>Điểm ưu tiên của nhóm là trung bình điểm các thẻ đến hạn. Thẻ có lỗi đang cần sửa: 100%. Các thẻ khác: 40 điểm nền, tối đa 20 điểm theo cấp thẻ thấp và 39 điểm theo thời gian quá hạn so với chu kỳ ôn. Đây là mức ưu tiên xếp lịch, không phải xác suất nhớ.</p></details>'+(done?'<h2>Đã ôn hôm nay</h2>'+done:'')+'</section>';
 }
 function mixReviewCards(ids){
  return uniqueCards(hskCards.filter(card=>ids.includes(card.lesson)&&!card.support));
@@ -669,7 +738,8 @@ function renderReview(drawerKey=''){
   const caption=isDue?dueCaption:mistakeCaption;
   const label=isDue?(turn?'Tiếp tục lượt ôn':'Bắt đầu lượt ôn'):(resumeMistakes?'Tiếp tục lượt ôn':'Bắt đầu ôn');
   const id=isDue?'startneeded':'startmistakes';
-  page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>'+title+'</h1><p>'+caption+'</p><button class="primary" id="'+id+'" '+(enabled?'':'disabled')+'>'+label+'</button></section>';
+  page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>'+title+'</h1><p>'+caption+'</p><button class="primary" id="'+id+'" '+(enabled?'':'disabled')+'>'+label+'</button>'+(isDue&&!SRS_ACTIVE?dueGroupsMarkup(turn,due):'')+'</section>';
+  if(isDue&&!SRS_ACTIVE){const groups=pendingDueGroups(turn,due);page.querySelectorAll('[data-due-group]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.dueGroup);if(index===-1&&turn)startDueTurn();else if(index>=0&&!turn&&groups[index])startDueTurn(groups[index].map(cardId));});}
   $('#'+id).onclick=()=>{
    if(!enabled)return;
    if(isDue)startDueTurn();
@@ -907,12 +977,15 @@ function reconcileAdaptiveTurn(session,now=Date.now()){
  if(changed){session.updated=now;navPersist();}
  return changed;
 }
+function reviewSingles(cards){
+ return uniqueCards(cards.flatMap(d=>[...d.h].map(h=>d.h===h ? d : hskCards.find(part=>part.h===h && part.lesson===d.lesson && part.exampleWord===d.h) || lessonCharacters([d.lesson]).find(part=>part.h===h) || cardFor(h)).filter(Boolean))).filter(d=>!d.radical);
+}
 function makeSession(ctx,only='all'){
  const mixBatch=ctx.type==='mix'&&only==='all';
  const reviewing=ctx.type==='review';
  const cards=reviewing?(ctx.reviewIds||[]).map(reviewCardFor).filter(Boolean):[];
  const definitions=ACTIVITY_DEFS.filter(a=>only==='all'||a.key===only);
- const singles=uniqueCards(cards.flatMap(d=>[...d.h].map(h=>d.h===h ? d : hskCards.find(part=>part.h===h && part.lesson===d.lesson && part.exampleWord===d.h) || lessonCharacters([d.lesson]).find(part=>part.h===h) || cardFor(h)).filter(Boolean))).filter(d=>!d.radical);
+ const singles=reviewSingles(cards);
  const path=reviewing?characterPath(singles):null;
  const activities=definitions.map(def=>{
   let pool;
@@ -923,9 +996,8 @@ function makeSession(ctx,only='all'){
   else {
    const targets=cards.filter(d=>d.radical).map(d=>lessonRadicalCards.get(radicalByForm.get(d.h)||d.h)).filter(Boolean);
    // SRS schedules radical identities independently of the words they build.
-   // Keep genuinely unlearned prerequisites (including new curriculum additions),
-   // but never pull an already collected radical into a different due batch.
-   const prerequisites=ctx.dueBatch?path.pieces.filter(d=>{
+   // Legacy due turns omit collected prerequisites; new related turns practice the full path.
+   const prerequisites=ctx.dueBatch&&!ctx.relatedDue?path.pieces.filter(d=>{
     const saved=book[cardId(d)];
     return !(saved?.seen>0||saved?.cleanRounds>0);
    }):path.pieces;
@@ -1646,7 +1718,7 @@ function nextSessionAction(session) {
  const {type, lesson, ids, origin}=session.context;
  if(session.context.dueBatch){
   const count=nextDueCards().length;
-  return {dueReview:true,label:count?'Bắt đầu lượt ôn · '+count+' từ':'Về Ôn tập',open:()=>count?startDueTurn():go('#review/due')};
+  return {dueReview:true,label:session.context.relatedDue?'Về nhóm ôn tập':count?'Bắt đầu lượt ôn · '+count+' từ':'Về Ôn tập',open:()=>session.context.relatedDue?go('#review/due'):count?startDueTurn():go('#review/due')};
  }
  const lastLesson=type==='challenge'?ids.at(-1):lesson;
  if(type==='lesson' && lessonComplete(lesson) && lesson%3===0){
@@ -1702,7 +1774,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  const {type,lesson}=playSession.context;
  const finishedLesson=type==='lesson' && !next && lessonComplete(lesson);
  const finishedBatch=!next && playSession.finished && (type!=='lesson'||finishedLesson);
- if(playSession.context.dueBatch&&a.key!=='characters'&&a.pool.length===1&&next){$('#nextstage').onclick();return}
+ if(playSession.context.dueBatch&&!playSession.context.relatedDue&&a.key!=='characters'&&a.pool.length===1&&next){$('#nextstage').onclick();return}
  prepareCompletionCue(finishedBatch?'finish':'round',restored);
  $('#review-cheer').hidden=!(finishedLesson || type==='review' || type==='mix');
  const continueButton=$('#continue-round');
@@ -1781,7 +1853,7 @@ function renderRoute(){
    reconcileDueTurn(saved);
    if(saved.reviewClosed||saved.context.adaptiveSrs&&saved.finished){playSession=null;go('#review/due',true);return}
    if(saved.context.adaptiveSrs&&saved.boards[boardKey(saved)]?.complete){const next=nextUnfinishedDuePosition(saved);if(next){saved.index=next.index;saved.page=next.page;delete saved.pendingGrade;navPersist();}}
-   if(!saved.context.adaptiveSrs&&!saved.reviewBoardOverrides){
+   if(!saved.context.adaptiveSrs&&!saved.context.relatedDue&&!saved.reviewBoardOverrides){
     const first=saved.activities.findIndex(a=>!saved.completed.includes(a.key));
     if(first>=0&&saved.index>first){saved.index=first;saved.page=0}
    }

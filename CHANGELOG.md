@@ -828,3 +828,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 - Mẫu câu: thêm viền xanh lam cho tân ngữ trong ví dụ đã rà và ô công thức xác định rõ vai trò; help giải thích đủ tám màu nền từ vựng và hai màu viền cú pháp. Giữ nguyên câu, màu nền và audio.
 
 - Mẫu câu: hoàn thiện sáu màu viền cú pháp và chú giải Help, rà vị ngữ/trạng ngữ/định ngữ/bổ ngữ theo phạm vi; giữ nguyên tám màu từ vựng, nội dung câu và phát âm.
+
+
+- Ôn đến hẹn: chia nhóm theo mức ưu tiên SRS và liên hệ cấu tạo, giữ đủ bộ–chữ–từ trong lượt mới; trang chọn nhóm, tiến độ bàn, chú giải mức ưu tiên và nhóm đã ôn trong ngày. Giữ lịch SRS và lượt đã lưu; chưa phát hành.
