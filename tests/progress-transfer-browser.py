@@ -94,5 +94,55 @@ with sync_playwright() as p:
    assert not errors,errors
    context.close()
    print(f'PASS {engine.name} {width}x{height}: file download, picker, cross-account copy, occupied target, invalid file, dialog bounds and >=44px actions')
+  # Native same-origin storage + Web Locks across two documents. The
+  # network is synthetic and no production account or device is involved.
+  context=browser.new_context(viewport={'width':390,'height':844})
+  a=context.new_page();b=context.new_page();errors=[]
+  for page in (a,b):
+   page.on('pageerror',lambda e:errors.append(str(e)))
+   page.goto(base+'/?owner=source')
+  assert a.evaluate("typeof navigator.locks?.request==='function'"),engine.name
+  key='hanzi-garden-progress-v2'
+  a.evaluate("""async k=>{
+   localStorage.setItem(scoped(k),JSON.stringify({xp:15}));
+   await writeMetadata('baseline',{[k]:{xp:10}});
+   captureLegacyView();location.hash='#play/lesson-1';
+  }""",key)
+  b.evaluate("()=>{captureLegacyView();location.hash='#play/lesson-1'}")
+  state={'owner':'source','revision':1,'data':{key:{'xp':20}},'receipts':{}}
+  posts=[];held=[]
+  def receipt_route(route):
+   if route.request.method=='POST':
+    req=route.request.post_data_json;posts.append(req)
+    assert req['revision']==state['revision'],req
+    state.update(revision=state['revision']+1,data=req['data'],receipts={req['device']:req['mutation']})
+    # Server accepted but the response is held until tab B requests sync.
+    if len(posts)==1:held.append(route);return
+    route.fulfill(status=200,json={})
+   else:route.fulfill(status=200,json=state)
+  for page in (a,b):page.route('**/api/progress',receipt_route)
+  # Schedule (rather than await) promises so both real documents can run.
+  a.evaluate("()=>{window.result=null;sync().then(()=>window.result='ok',()=>window.result='lost')}")
+  a.wait_for_function("running && !!window.result===false")
+  for _ in range(100):
+   if held:break
+   a.wait_for_timeout(25)
+  assert len(held)==1,'first POST did not reach synthetic server'
+  b.evaluate("()=>{window.result=null;sync().then(()=>window.result='ok',e=>window.result=String(e))}")
+  b.wait_for_function("running")
+  # Inspect actual Web Locks queue (not a simulated lock implementation).
+  b.wait_for_function("""async()=> (await navigator.locks.query()).pending.some(l=>l.name==='hem-hanzi-legacy-receipt')""")
+  assert len(posts)==1
+  held[0].fulfill(status=503,json={})
+  a.wait_for_function("window.result!==null")
+  b.wait_for_function("window.result!==null")
+  assert a.evaluate('window.result')=='ok',a.evaluate('window.result')
+  assert b.evaluate('window.result')=='ok',b.evaluate('window.result')
+  assert len(posts)==1 and state['data'][key]['xp']==25,(posts,state)
+  assert a.evaluate("readMetadata('pending',null)") is None
+  assert a.evaluate("readMetadata('baseline',{})")[key]['xp']==15
+  assert not errors,errors
+  context.close()
+  print(f'PASS {engine.name}: native two-document receipt lock, accepted gateway failure, no duplicate POST')
   browser.close()
 server.shutdown()
