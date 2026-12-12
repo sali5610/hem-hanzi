@@ -45,6 +45,46 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  t=setup({local:45});t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:'player',revision:5,data:{},receipts:{reset:'fresh'}})});
  await t.run('sync()');assert.equal(t.memory.has('hanzi-user:player:'+key),false,'remote reset discards stale offline progress');assert.equal(t.reloads(),1);
  t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')");assert.equal(t.memory.has('hanzi-user:player:'+key),false,'stale tab cannot write after reset');
+ // Stale in-memory partitions cannot overwrite a newer tab even before
+ // its storage event is delivered. Test both the target and other partitions.
+ {
+  const prefix='hanzi-user:player:',b='hanzi-garden-v1';
+  for(const changed of [key,b]){
+   t=setup({local:10,remote:10});t.run('captureLegacyView()');
+   t.memory.set(prefix+changed,JSON.stringify({external:20}));
+   let calls=0;t.ctx.action=()=>calls++;
+   t.run(`gameStorage.runAction(()=>{action();gameStorage.setItem('${key}','{"xp":11}')})`);
+   assert.equal(calls,0);
+   assert.equal(t.memory.get(prefix+changed),'{"external":20}');
+   assert.equal(t.run('gameStorage.fenced'),true);
+   await t.run('sync()');assert.equal(t.writes(),0);
+   t.run('retryLegacyFailure()');assert.equal(t.reloads(),1);
+  }
+  t=setup();t.run('captureLegacyView()');
+  t.memory.set(prefix+b,'{"external":20}');
+  assert.throws(()=>t.run(`gameStorage.setItem('${key}','{"xp":11}')`),/legacy-stale-view/);
+  assert.equal(t.xp(),10);
+  // Sequential actions in the same document must not falsely fence.
+  t=setup();t.run('captureLegacyView()');
+  t.run(`gameStorage.setItem('${key}','{"xp":11}');gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":12}'))`);
+  assert.equal(t.xp(),12);assert.equal(t.run('gameStorage.fenced'),false);
+  // Another partition changes during a synchronous commit: rollback own
+  // write, preserve external value, refuse replay of the now-stale draft.
+  t=setup();t.run('captureLegacyView()');
+  const write=t.ctx.localStorage.setItem;
+  t.ctx.localStorage.setItem=(k,v)=>{write(k,v);if(k===prefix+key&&v==='{"xp":11}')t.memory.set(prefix+b,'{"external":20}')};
+  assert.throws(()=>t.run(`gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":11}'))`),/legacy-write-conflict/);
+  assert.equal(t.xp(),10);assert.equal(t.memory.get(prefix+b),'{"external":20}');
+  assert.equal(t.run('gameStorage.fenced'),true);
+  t.run('retryLegacyFailure()');assert.equal(t.reloads(),0);
+  // An external change while waiting to retry a quota failure is also unsafe.
+  t=setup();t.run('captureLegacyView()');
+  const save=t.ctx.localStorage.setItem;t.ctx.localStorage.setItem=(k,v)=>{if(k===prefix+key)throw Error('full');save(k,v)};
+  assert.throws(()=>t.run(`gameStorage.setItem('${key}','{"xp":11}')`),/full/);
+  t.ctx.localStorage.setItem=save;t.memory.set(prefix+b,'{"external":20}');
+  t.run('retryLegacyFailure()');assert.equal(t.reloads(),0);assert.equal(t.xp(),10);
+  assert.equal(t.memory.get(prefix+b),'{"external":20}');
+ }
  // The new API keeps a JSON-object wire contract; an accidental old
  // backend returning a storage envelope cannot replace a local save.
  t=setup({local:45});t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:'player',revision:5,data:['hanzi-gzip-json-v1',100,'bad'],receipts:{reset:'new'}})});
