@@ -1,3 +1,5 @@
+- Foundation batch 03: checkpoint không đổi giữ timestamp cũ để không thắng thao tác học thật từ thiết bị khác; giữ draft chưa lưu khi Safari khôi phục BFCache. Thêm regression mở lại bàn dở và thứ tự đồng bộ cho bốn hoạt động, cập nhật cache revision. Không bật offline shell/Storage V2, không đổi SRS, dữ liệu hoặc hosting.
+
 - Foundation batch 02: gom ghi legacy theo thao tác và cài bản đồng bộ; rollback khi lỗi ghi, khóa học/sync, thử lại đúng draft mà không chấm lại, chặn thay đổi tài khoản/reset/partition. Ghi baseline đã được server nhận trước khi dọn receipt để tránh cộng lặp khi local install thất bại. Thêm regression lỗi từng partition và luồng game 1–3; dùng lại màn lỗi/thử lại hiện có. Không kích hoạt Storage V2, không đổi database/SRS/dữ liệu; localStorage vẫn không có transaction bền vững khi app bị kill.
 
 - Foundation batch F1.5: kiểm tra toàn bộ danh mục runtime trước dedupe, ID/ngữ cảnh bài, liên kết ví dụ, bộ thủ và chữ ráp; thêm 6 assertion vào storage-model-v2. Ghi kết quả Quick QA và tái hiện lỗi ghi từng partition khi hết bộ nhớ; lỗi này chưa sửa. Không đổi runtime/dữ liệu/hosting.
