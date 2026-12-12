@@ -2090,8 +2090,11 @@ if(gameStorage.atomicActions){
  $('#hint').onclick=wrap($('#hint').onclick);
  $('#continue').onclick=wrap($('#continue').onclick);
  if(typeof legacyAction==='function'&&!v2Gameplay){
-  startLesson=wrap(startLesson);startContext=wrap(startContext);startDueTurn=wrap(startDueTurn);
-  switchRecognitionFormat=wrap(switchRecognitionFormat);loadPlay=wrap(loadPlay);go=wrap(go);
+  // Navigation already captures its own checkpoint before changing route.
+  // Do not capture a second board after suspendPlay has reset its transient state.
+  const wrapLegacy=fn=>function(...args){return gameStorage.runAction(()=>fn.apply(this,args))};
+  startLesson=wrapLegacy(startLesson);startContext=wrapLegacy(startContext);startDueTurn=wrapLegacy(startDueTurn);
+  switchRecognitionFormat=wrapLegacy(switchRecognitionFormat);loadPlay=wrapLegacy(loadPlay);go=wrapLegacy(go);
  }
 }
 // Throttle background checkpointing is unnecessary: writes only follow interactions.
