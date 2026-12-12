@@ -39,5 +39,28 @@ const flush=()=>new Promise(r=>setImmediate(r));
  const next=media.at(-1);run("audioContext.state='running';setAudioLevel('speech',.5)");
  assert.equal(run('mediaGains.has(activeSpeech.audio)'),false,'native fallback stays independent of the graph');
  next.onended();assert.equal(run('activeSpeech'),null);
- console.log('Audio recovery: detached controls, bounded cache, stalled playback, interrupted graph, stale events and next-gesture native recovery PASS');
+ // A continuous stream of waiting events must not indefinitely renew the
+ // native player's startup timeout. Absolute timer is independent of it.
+ run("audioContext=null;playCardRecordings(['ni3'],null,()=>events.push('done'),r=>events.push(r))");
+ const buffering=media.at(-1);for(let i=0;i<15;i++)buffering.onwaiting();
+ assert.equal([...timers.values()].filter(t=>t.delay===20000).length,1);
+ fire(20000);assert.equal(run('activeSpeech'),null);assert.equal(events.at(-1),'failed');
+ assert.equal(events.filter(x=>x==='done').length,0);
+ // Pagehide can precede document.hidden. No new recording, TTS or cue
+ // may start until the foreground callback, even with hidden=false.
+ run("audioBackground()");const count=media.length;
+ run("playCardRecordings(['ni3'],null,null,r=>events.push(r));speak('你好',null,null,r=>events.push(r));gameTone('tap')");
+ assert.equal(run('activeSpeech'),null);assert.equal(media.length,count);
+ assert.deepEqual(events.slice(-2),['interrupted','interrupted']);
+ run("audioForeground();playCardRecordings(['ni3'],null)");
+ assert.equal(run('activeSpeech.audio.src.includes("ni3")'),true);
+ media.at(-1).onended();assert.equal(run('activeSpeech'),null);
+ // A late play promise is attached to the old player only. It cannot
+ // keep playing after the route/reading has already been cancelled.
+ let release;const previousPlay=Audio.prototype.play;
+ Audio.prototype.play=function(){return new Promise(resolve=>{release=()=>{this.paused=false;resolve()}})};
+ run("playCardRecordings(['ni3'],null)");const delayed=media.at(-1);
+ run("stopSpeech()");release();await flush();assert.equal(delayed.paused,true);
+ Audio.prototype.play=previousPlay;
+ console.log('Audio recovery: detached controls, bounded cache, stalled playback, interrupted graph, stale events, pagehide fence and late native play PASS');
 })().catch(e=>{console.error(e);process.exitCode=1;});
