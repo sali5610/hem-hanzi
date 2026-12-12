@@ -467,7 +467,7 @@ const componentUses={
   家:['nhà, gia đình','大家','u5927-5bb6'],
   生:['người học','学生','u5b66-751f'],
   老:['tiếng gọi kính trọng','老师','u8001-5e08'],
-  气:['hơi, khí','不客气','u4e0d-5ba2-6c14'],
+  气:['khí; trong 客气 gợi thái độ, cách cư xử','不客气','u4e0d-5ba2-6c14'],
   再:['lại, lần sau','再见','u518d-89c1']
  },
  2:{
@@ -498,6 +498,7 @@ const componentUses={
   儿:['đuôi uốn lưỡi -r','哪儿','l6-54ea-513f'],
   东:['ghép với 西 (xi đọc nhẹ): đồ đạc, vật dụng','东西','l6-4e1c-897f'],
   西:['đọc nhẹ xi khi 东西 có nghĩa “đồ đạc”','东西','l6-4e1c-897f'],
+  超:['siêu, vượt mức thường; rút từ 超级 trong 超市','超市'],
   机:['máy, thiết bị','手机','l6-624b-673a'],
   子:['hậu tố danh từ, đọc nhẹ zi','包子','l6-5305-5b50'],
   好:['ngon, dễ ăn','好吃','l6-597d-5403'],
@@ -580,6 +581,15 @@ const componentClassGroups = [
  ['Danh từ','noun','高兴:兴 不客气:客 工作:工 中文:文 星期:星 病人:病 分钟:钟 售货员:货 起床:床 睡觉:觉 打电话:电 打电话:话 说话:话 服务员:务 怎么样:样 汉语:语 北京:京'],
  ['Động từ','verb','工作:作 出租车:出 出租车:租 售货员:售 下班:下 电视:视 飞机:飞 服务员:服 公司:司'],
  ['Danh từ chỉ thời gian','time','晚饭:晚 晚上:晚 早饭:早 午饭:午'],
+ // Context-specific morphemes must not inherit the whole compound's
+ // grammatical class. The compound card itself keeps its approved label.
+ ['Hình vị nghi vấn','grammar','什么:什 什么:么 怎么:么 怎么样:么'],
+ ['Tiền tố','grammar','超市:超'],
+ ['Danh từ','noun','不客气:气 知道:道'],
+ ['Tính từ','adjective','同学:同'],
+ ['Động từ','verb','没关系:关 没关系:系'],
+ ['Phó từ','grammar','先生:先'],
+ ['Danh từ riêng','people','胡医生:胡'],
  ['Lượng từ','measure','一下:下']
 ];
 const componentClasses = new Map();
