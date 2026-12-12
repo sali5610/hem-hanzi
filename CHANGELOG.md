@@ -762,3 +762,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Add cloud-save round-trip, owner isolation, malformed archive, nonempty target, conflict and lost-response regressions to quick-check. Browser/device and CI verification pending.
 
 - Progress transfer QA: extend quick-check to exercise actual download/import handlers; add native Chromium/WebKit file chooser/download and dialog geometry fixture to existing full browser suite. Previous commit quick-check PASS; native browser and real-device validation pending.
+
+- Release v337: publish accumulated updates (candidate dd2fc013cbc4bd2a96b8bf93c17a5c36191104ef, seven full QA jobs PASS; production smoke PASS). No gate, domain or database change; real iPhone account transfer not exercised.
