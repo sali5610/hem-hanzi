@@ -600,3 +600,6 @@ Base 053b918242c99ca9b0c24acf97ffdb90dc7b2dcf (source kiểm tra từ 43b9e9f; c
 
 ## Review image-only category cues
 Base 4c39832a308103086378a7540d09787c0d9ee9de. CI #221 SUCCESS trên base (chưa phải full QA). Mở màu từ loại cho mặt hình/nghĩa của bàn ôn, giữ mặt chữ trung tính; học mới giữ hai mặt có màu, các mode khác không đổi. Regression kiểm tra cả học mới, các loại ôn, bài hoàn thành, tile đã ghép, bộ thủ và mode không hỗ trợ. CI mới và QA iPhone/PWA chưa xác minh. Chỉ development.
+
+## Vocabulary cue batch QA candidate
+Quick-check #222 (48981170662) SUCCESS on 45c48cd97e46eb5c89caf58a491672e81fd40931. Batch complete, trigger full QA on documentation-only successor with identical runtime and tests. Physical iPhone/PWA visual QA remains unverified; no release, main merge, hosting or data change.
