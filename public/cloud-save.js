@@ -236,11 +236,13 @@ async function sync(start=false){
         }
         if(!r.ok)throw syncResponseError('write',r);
       }
-      // Preserve changes made while the request was in flight.
+      // IndexedDB cleanup yields to gameplay. Read the latest local save
+      // only after that await, immediately before the synchronous install.
+      await clearMetadata('pending');
+      if(generationChanged() || (store.getItem('hanzi-active-player')||'guest')!==scope){location.reload();return;}
       const latest=snapshot();
       const received=mergeSave(local,latest,merged);
       const hasIncoming=!sameSave(received,latest);
-      await clearMetadata('pending');
       if(start || (hasIncoming && appReady && canRefresh())){
         install(received);
         await writeMetadata('baseline',merged);
