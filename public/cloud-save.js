@@ -261,8 +261,12 @@ async function sync(start=false){
   if(running){queued=true;return}
   running=true;
   try{
+    // A GET may complete after another tab changes the account or reset.
+    const initialScope=scope,initialMarker=store.getItem('hanzi-active-player'),initialEpoch=store.getItem(scoped('reset-epoch'));
+    if(!start&&(!activeLegacyScope()||generationChanged())){location.reload();return}
     let cloud=await readCloud();
     if(legacyFailure)return;
+    if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
     if(cloud?.preview===true&&standaloneHosting){
       if(!start){location.reload();return;}
       localPreview=true;onlineOwner=null;
@@ -275,6 +279,7 @@ async function sync(start=false){
     if(!start && owner!==scope){location.reload();return}
     scope=owner;
     store.setItem('hanzi-active-player',scope);
+    activeEpoch=store.getItem(scoped('reset-epoch'))||'';
     document.querySelector('#signin-save').hidden=!!cloud;
     if(!cloud){onlineOwner=null;status('Đã lưu trên thiết bị này · Đăng nhập để đồng bộ');return}
     onlineOwner=owner;
@@ -291,11 +296,16 @@ async function sync(start=false){
     let retriedUnavailableWrite=false;
     for(let attempt=0;attempt<4;attempt++){
       if(legacyFailure)return;
+      if(!activeLegacyScope()||generationChanged()){location.reload();return}
       const epoch=cloud.receipts?.reset || '';
       if(epoch !== (store.getItem(scoped('reset-epoch')) || '')){
         install(cloud.data);
         await clearMetadata('pending');
+        if(legacyFailure)return;
+        if(!activeLegacyScope()||generationChanged()){location.reload();return}
         await writeMetadata('baseline',cloud.data);
+        if(legacyFailure)return;
+        if(!activeLegacyScope()||generationChanged()){location.reload();return}
         store.setItem(scoped('reset-epoch'),epoch);
         if(!start){location.reload();return}
       }
@@ -304,8 +314,11 @@ async function sync(start=false){
       const base=await readMetadata('baseline',{});
       const pending=await readMetadata('pending',null);
       if(legacyFailure)return;
+      if(!activeLegacyScope()||generationChanged()){location.reload();return}
       if(pending && cloud.receipts?.[device]===pending.id){
         await writeMetadata('baseline',pending.local);
+        if(legacyFailure)return;
+        if(!activeLegacyScope()||generationChanged()){location.reload();return}
         await clearMetadata('pending');continue;
       }
       const merged=mergeSave(base,local,cloud.data);
@@ -316,6 +329,7 @@ async function sync(start=false){
         if(generationChanged()||!activeLegacyScope()){location.reload();return;}
         const r=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})});
         if(legacyFailure)return;
+        if(!activeLegacyScope()||generationChanged()){location.reload();return}
         if(r.status===409){cloud=await readCloud();if(cloud?.owner!==owner)throw Error('identity');continue}
         if(transientSyncResponse(r)&&!retriedUnavailableWrite&&attempt<3){
           // A gateway failure may follow a committed write. Re-read the same
@@ -332,8 +346,10 @@ async function sync(start=false){
       // baseline before deleting the receipt: a later failed local install
       // must not replay already accepted counters on the next sync.
       if(legacyFailure)return;
+      if(!activeLegacyScope()||generationChanged()){location.reload();return}
       await writeMetadata('baseline',local);
       if(legacyFailure)return;
+      if(!activeLegacyScope()||generationChanged()){location.reload();return}
       // IndexedDB cleanup yields to gameplay. Read the latest local save
       // only after that await, immediately before the synchronous install.
       await clearMetadata('pending');
@@ -469,8 +485,10 @@ async function importPortableProgress(data){
     const body=JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation,data:imported,...(standaloneHosting?{portableImport:true}:{})});
     let response;
     try{response=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body});}
-    catch(error){
-      // The server may have committed before the response was lost.
+    catch{response=null;}
+    if(!response||transientSyncResponse(response)){
+      // Network loss or a gateway error can follow a committed import.
+      // Verify this exact mutation; never resubmit the archive blindly.
       const check=await readCloud().catch(()=>null);
       if(check?.owner!==owner||check.receipts?.[device]!==mutation)throw Error('transfer-uncertain');
       response={ok:true};
@@ -504,12 +522,13 @@ async function signOutAccount(){
     for(let attempt=0;attempt<3;attempt++){
       const before=snapshot(),result=await sync();
       if(!result?.synced||result.owner!==owner||scope!==owner||onlineOwner!==owner)throw Error('signout-sync');
+      if(!activeLegacyScope()||generationChanged()||legacyFailure)throw Error('signout-sync');
       if(!sameSave(snapshot(),before))continue;
-      const response=await cloudRequest({method:'POST'},15000,'/auth/google/logout');
+      const response=await cloudRequest({method:'POST',headers:{'X-HH-Expected-Owner':owner}},15000,'/auth/google/logout');
       if(!response.ok||(await response.json()).signedIn!==false)throw Error('signout-failed');
       success=true;
       onlineOwner=null;
-      store.removeItem('hanzi-active-player');
+      if(store.getItem('hanzi-active-player')===owner)store.removeItem('hanzi-active-player');
       location.replace('/');
       return;
     }
