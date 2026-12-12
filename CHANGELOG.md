@@ -1,3 +1,5 @@
+- Foundation device qualification: bổ sung browser fixture hai document dùng native IndexedDB/Web Locks, mô phỏng mất phản hồi POST đã nhận; gom UI, transfer, PWA guest, audio và auth vào scoped QA device. Không đổi runtime, full release gate, hosting, dữ liệu hay cờ tính năng. Test thiết bị thật vẫn chưa chạy.
+
 - Foundation storage qualification: chặn V2 migration nếu bản legacy còn dấu incoming-install-v1 chưa phục hồi trong localStorage hoặc metadata IndexedDB; chỉ đọc, không sửa bản nguồn, giữ cách capture dữ liệu sạch và tách tài khoản. Bổ sung regression, giữ toàn bộ gate tắt và kiến trúc/schema hiện tại.
 
 - Foundation batch 14: tái sử dụng recovery cho nhập file, chặn fallback offline tài khoản nếu chưa xác minh được dấu phục hồi, giữ guest fallback, kiểm tra phân vùng khi retry ghi lỗi và trước logout. 15 assertion cô lập PASS; gom nghiệm thu Foundation còn lại thay vì tiếp tục tách batch legacy. Không đổi schema, SRS, flags, hosting hay dữ liệu thật.
