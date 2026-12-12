@@ -63,6 +63,7 @@ jobs:
         run: |
           node tests/cloud-save.cjs
           node tests/legacy-write-gameplay.cjs
+          node tests/catalogue-foundation.cjs
           node tests/storage-rebase-v2.cjs
           node tests/storage-reconcile-v2.cjs
           node tests/storage-recovery-v2.cjs
@@ -204,7 +205,7 @@ jobs:
         shell: bash
         run: |
           failed=0
-          for suite in audio-recovery speech-quality paperwood-pilot storage-model-v2 card-art card-gallery card-recordings cloud-save legacy-write-gameplay collection-grouping component-practice curriculum-groups game-order han-viet hsk-flow lesson-entry lesson-radical-resume navigation-flow rewards-flow speech-playback textbook-index; do
+          for suite in audio-recovery speech-quality paperwood-pilot storage-model-v2 catalogue-foundation card-art card-gallery card-recordings cloud-save legacy-write-gameplay collection-grouping component-practice curriculum-groups game-order han-viet hsk-flow lesson-entry lesson-radical-resume navigation-flow rewards-flow speech-playback textbook-index; do
             echo "::group::tests/$suite.cjs"
             if node "tests/$suite.cjs"; then
               echo "PASS $suite"
