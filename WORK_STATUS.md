@@ -555,3 +555,6 @@ Base 9b1b1d69734d8c811d0c1c593721b638bdc00ee8. User reports no visible response 
 
 ## iOS export hotfix release candidate
 User explicitly requests deploy. Quick-check 48954784957 SUCCESS on 306462cee452925b9576cf30517be495c45c944d; run full QA on the document-only candidate. Preserve v337 storage gates, hosting/domain and learner data. Native iPhone share sheet remains real-device verification, not inferred from mocked browser tests.
+
+## Release v338 — iOS PWA progress export (2026-12-12)
+GitHub main fast-forwarded to 29553d5d3b6237a9518c0a28806d7bc0e40c98d2; full QA run 48969701857 all seven required jobs SUCCESS on exact SHA; local build PASS, source tree 1e64b012f9cea19db8c8f7f9c4c5e034f297ee4a exact. Sites v338 published with source commit 446e138a18c572615e08480e6b2d39612940d99b, deployment appgdep_6b1d33c10cb081919e2bd265ac54da8d succeeded on existing https://hanzi-alley.moonlithen.chatgpt.site. Smoke: root HTTP 200, index cache version progress-transfer-2 and visible manual download link, deployed cloud-save calls native navigator.share with file. Browser tests PASS 6/6; actual iPhone Save to Files not yet verified. No database, migration, domain or gate changes. v337 retained for rollback. Record only on development; main remains published candidate.

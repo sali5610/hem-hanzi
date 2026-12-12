@@ -766,3 +766,5 @@ Phase 8b CI #162 browser E2E failed at return-A route timeout, after A→B isola
 - Release v337: publish accumulated updates (candidate dd2fc013cbc4bd2a96b8bf93c17a5c36191104ef, seven full QA jobs PASS; production smoke PASS). No gate, domain or database change; real iPhone account transfer not exercised.
 
 - Fix silent progress-export action on installed iOS PWA: native file share (JSON or identical JSON in .txt), visible manual download inside modal, clear status and cancellation handling. Preserve import validation and all storage boundaries; add handler and browser regressions.
+
+- Released v338: iOS PWA progress export hotfix, full QA 7/7 PASS and production smoke PASS; real-device Save to Files unverified. No storage or hosting change.
