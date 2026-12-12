@@ -559,6 +559,25 @@ const mediaGains = new WeakMap();
 const SPEECH_PEAK_CEILING = Math.pow(10,-3/20);
 const speechAudioHooks = {pauseMusic:null,resumeMusic:null};
 let speechMusicResumeTimer=null, audioPageInactive=false;
+// Correct the measured DC bias without changing timing, tone, or source MP3.
+// A first-order 20 Hz DC blocker is far below Mandarin's pitch range.
+const RECORDING_DC_THRESHOLD=.01, RECORDING_DC_HZ=20;
+function conditionRecordingBuffer(buffer){
+ if(!buffer||typeof buffer.getChannelData!=='function'||!(buffer.sampleRate>0))return buffer;
+ const a=Math.exp(-2*Math.PI*RECORDING_DC_HZ/buffer.sampleRate);
+ for(let channel=0;channel<buffer.numberOfChannels;channel++){
+  const samples=buffer.getChannelData(channel);
+  if(!samples.length)continue;
+  let sum=0;for(let i=0;i<samples.length;i++)sum+=samples[i];
+  if(Math.abs(sum/samples.length)<RECORDING_DC_THRESHOLD)continue;
+  let previousInput=samples[0],previousOutput=0;
+  for(let i=0;i<samples.length;i++){
+   const input=samples[i],output=a*(previousOutput+input-previousInput);
+   samples[i]=output;previousInput=input;previousOutput=output;
+  }
+ }
+ return buffer;
+}
 function recordingOutputScale(buffer){
  if(!buffer || typeof buffer.getChannelData!=='function')return SPEECH_PEAK_CEILING;
  let peak=0;
@@ -567,6 +586,32 @@ function recordingOutputScale(buffer){
   for(let i=0;i<samples.length;i++){const amplitude=Math.abs(samples[i]);if(Number.isFinite(amplitude)&&amplitude>peak)peak=amplitude;}
  }
  return peak>SPEECH_PEAK_CEILING?SPEECH_PEAK_CEILING/peak:1;
+}
+// If iOS leaves the graph suspended after decoding, play corrected PCM as
+// a transient lossless WAV rather than returning to the uncorrected MP3.
+function recordingWaveURL(buffer,scale){
+ if(!buffer||typeof buffer.getChannelData!=='function'||!(buffer.sampleRate>0)||
+  typeof Blob==='undefined'||typeof URL==='undefined'||typeof URL.createObjectURL!=='function')return null;
+ const channels=buffer.numberOfChannels,frames=buffer.length;
+ if(!Number.isInteger(frames)||frames<=0||!channels)return null;
+ const bytes=new ArrayBuffer(44+frames*channels*2),view=new DataView(bytes);
+ const label=(offset,text)=>{for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i));};
+ label(0,'RIFF');view.setUint32(4,bytes.byteLength-8,true);label(8,'WAVE');label(12,'fmt ');
+ view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);
+ view.setUint32(24,buffer.sampleRate,true);view.setUint32(28,buffer.sampleRate*channels*2,true);
+ view.setUint16(32,channels*2,true);view.setUint16(34,16,true);label(36,'data');
+ view.setUint32(40,bytes.byteLength-44,true);
+ const samples=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));
+ for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){
+  const x=Math.max(-1,Math.min(1,samples[c][i]*scale));
+  view.setInt16(44+(i*channels+c)*2,Math.round(x*(x<0?32768:32767)),true);
+ }
+ return URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+}
+function releaseRecordingWave(request){
+ if(!request.audioObjectURL)return;
+ try{URL.revokeObjectURL(request.audioObjectURL);}catch{}
+ request.audioObjectURL=null;
 }
 function beginSpeech(request){
  clearTimeout(speechMusicResumeTimer);speechMusicResumeTimer=null;
@@ -609,7 +654,7 @@ function audioForeground(){
 }
 function audioBackground(){
  audioPageInactive=true;
- clearTimeout(speechMusicResumeTimer);speechMusicResumeTimer=null;
+ if(speechMusicResumeTimer!==null)clearTimeout(speechMusicResumeTimer);speechMusicResumeTimer=null;
  audioResumePending=null;stopGameSounds();stopSpeech();
  // Explicitly pause the graph before iOS suspends the process. Do not await
  // this operation in a lifecycle callback or replay a previous cue.
@@ -750,6 +795,7 @@ function stopSpeech(reason='interrupted') {
    request.audio.pause();
    releaseSpeechMedia(request.audio);
   }
+  releaseRecordingWave(request);
   if (request.source) {
    request.source.onended = null;
    try {request.source.stop()} catch {}
@@ -802,7 +848,7 @@ function recordingBuffer(key) {
  const loading = fetch(recordingURL(key)).then(response => {
   if (!response.ok) throw Error('Recording unavailable');
   return response.arrayBuffer();
- }).then(bytes => context.decodeAudioData(bytes)).catch(() => {
+ }).then(bytes => context.decodeAudioData(bytes)).then(conditionRecordingBuffer).catch(() => {
   if (preparedRecordings.get(key) === loading) preparedRecordings.delete(key);
   return null;
  });
@@ -830,11 +876,13 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   $('#status').textContent = 'Chưa tải được âm. Chạm để thử lại.';
  }
 
- function playMedia(key, done, outputScale=SPEECH_PEAK_CEILING) {
+ function playMedia(key, done, outputScale=SPEECH_PEAK_CEILING, buffer=null) {
   if(activeSpeech!==request)return;
   request.outputScale=outputScale;
   const audio = new Audio();
-  audio.src = recordingURL(key);
+  try{request.audioObjectURL=recordingWaveURL(buffer,outputScale);}catch{}
+  audio.src = request.audioObjectURL || recordingURL(key);
+  if(request.audioObjectURL)request.outputScale=1; // headroom is already baked into the transient PCM
   request.audio = audio;
   const mediaFailed = () => {if (request.audio === audio) failed()};
   audio.onerror = mediaFailed;
@@ -842,6 +890,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
    if(activeSpeech!==request||request.audio!==audio)return;
    audio.onerror = audio.onended = null;
    releaseSpeechMedia(audio);
+   releaseRecordingWave(request);
    request.audio = null;
    done();
   };
@@ -863,7 +912,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   loading.then(buffer => {
    if (activeSpeech !== request) return;
    const outputScale=recordingOutputScale(buffer);
-   if (!buffer || audioContext?.state !== 'running') {playMedia(key, done, outputScale);return}
+   if (!buffer || audioContext?.state !== 'running') {playMedia(key, done, outputScale,buffer);return}
    request.outputScale=outputScale;
    // Start one decoded source at offset zero. Opening the card may prefetch
    // the same recording, but it never reloads or rewinds the playing source.

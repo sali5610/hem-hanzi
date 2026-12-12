@@ -17,6 +17,15 @@ run("speechAudioHooks.pauseMusic=()=>{};speechAudioHooks.resumeMusic=()=>{}");
 c.events=events;c.gainRoutes=gainRoutes;
 run("speechAudioHooks.pauseMusic=()=>events.push('pause');speechAudioHooks.resumeMusic=()=>events.push('resume')");
 assert.equal(run("recordingOutputScale({numberOfChannels:1,getChannelData:()=>[.1,-.4]})"),1);
+run("var dcSignal=Float32Array.from({length:24000},(_,i)=>.06+.25*Math.sin(i*2*Math.PI*180/24000));var cleanSignal=Float32Array.from({length:24000},(_,i)=>.25*Math.sin(i*2*Math.PI*180/24000));var cleanCopy=cleanSignal.slice();var corrected={sampleRate:24000,numberOfChannels:2,length:24000,getChannelData:i=>i?cleanSignal:dcSignal};conditionRecordingBuffer(corrected)");
+assert.ok(Math.abs(run("dcSignal.reduce((a,b)=>a+b,0)/dcSignal.length"))<.001);
+assert.equal(run("cleanSignal.every((x,i)=>x===cleanCopy[i])"),true,'unbiased channel unchanged');
+assert.ok(run("Math.max(...dcSignal)-Math.min(...dcSignal)")>.48,'preserve speech-frequency signal');
+let waveBlob=null,revoked=[];
+c.Blob=Blob;c.URL={createObjectURL:blob=>{waveBlob=blob;return 'blob:corrected'},revokeObjectURL:url=>revoked.push(url)};
+assert.equal(run("recordingWaveURL(corrected,.5)"),'blob:corrected');
+assert.equal(waveBlob.type,'audio/wav');
+assert.equal(waveBlob.size,44+24000*2*2);
 assert.ok(Math.abs(run("recordingOutputScale({numberOfChannels:2,getChannelData:i=>i?[1.1]:[.2]})")-Math.pow(10,-3/20)/1.1)<1e-8);
 run("playCardRecordings(['ni3'],null);");
 assert.equal(media.at(-1).volume,Math.pow(10,-3/20));
@@ -46,3 +55,15 @@ run("audioBackground()");
 for(const [id,t] of [...timers])if(t.delay===150){timers.delete(id);t.fn();}
 assert.equal(events.filter(x=>x==='resume').length,1);
 console.log('Speech output: headroom, no boost, isolated requests, neutral TTS, stale callback, media route and lifecycle PASS');
+
+(async()=>{
+ const frames=new Float32Array([0,.5,-.5,0]);
+ c.testBuffer={sampleRate:24000,numberOfChannels:1,length:4,getChannelData:()=>frames};
+ c.fetch=async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(0)});
+ run("audioForeground();audioContext={state:'interrupted',decodeAudioData:async()=>testBuffer,resume:()=>Promise.resolve(),destination:{}};playCardRecordings(['test'],null)");
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(media.at(-1).src,'blob:corrected');
+ assert.equal(run('activeSpeech.outputScale'),1);
+ run('stopSpeech()');assert.deepEqual(revoked,['blob:corrected']);
+ console.log('DC correction preserves clean channels and speech-frequency signal; transient corrected WAV fallback and cleanup PASS');
+})().catch(error=>{console.error(error);process.exitCode=1;});

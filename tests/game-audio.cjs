@@ -17,7 +17,7 @@ class Audio {
 const context = {
  Audio, document: {hidden: false, addEventListener(name, fn) { listeners[name] = fn; }},
  window: {navigator: {audioSession: {}}}, activeSpeech: null,
- stopSpeech() { context.activeSpeech = null; }, progress: {sound: true}, combo: 3, setTimeout, gameStorage:{setItem(){}}
+ stopSpeech() { context.activeSpeech = null; }, progress: {sound: true}, combo: 3, setTimeout, clearTimeout, gameStorage:{setItem(){}}
 };
 vm.createContext(context);
 vm.runInContext(source.slice(0, source.indexOf('const $=')), context);
@@ -72,7 +72,7 @@ vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf(
   suspend(){this.state='suspended';return Promise.resolve()}
  }
  const lifecycle={};
- const ctx={Audio,window:{AudioContext:Context},document:{hidden:false,addEventListener(n,fn){lifecycle[n]=fn}},progress:{sound:true},activeSpeech:null,stopSpeech(){},setTimeout,gameStorage:{setItem(){}},fetch:()=>new Promise(resolve=>resolvers.push(resolve))};
+ const ctx={Audio,window:{AudioContext:Context},document:{hidden:false,addEventListener(n,fn){lifecycle[n]=fn}},progress:{sound:true},activeSpeech:null,stopSpeech(){},setTimeout,clearTimeout,gameStorage:{setItem(){}},fetch:()=>new Promise(resolve=>resolvers.push(resolve))};
  vm.createContext(ctx);
  vm.runInContext(source.slice(source.indexOf('const gameSounds'),source.indexOf('// Completion is tied')),ctx);
  assert.equal(resolvers.length,10);

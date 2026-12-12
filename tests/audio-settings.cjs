@@ -30,7 +30,7 @@ const input={checked:true,matches:s=>s==='[data-lane-sound]'};
 const listeners={}; const values=new Map([['player:lane-audio','off']]);
 let plays=0,pauses=0;
 class Audio { constructor(){this.paused=true} play(){plays++;this.paused=false;return Promise.resolve()} pause(){pauses++;this.paused=true} }
-const context={Audio,mixerLevels:{music:1,effects:1,speech:1},unlockAudio(){},setMediaVolume(a,c){a.volume=this.mixerLevels?.[c]??1},progress:{sound:false},saveAudioPreference(k,v){context.progress.audioPreferences={...context.progress.audioPreferences,[k]:v}},activeSpeech:null,scoped:k=>'player:'+k,localStorage:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},document:{hidden:false,querySelector:s=>nodes[s],querySelectorAll:s=>s==='[data-lane-sound]'?[input]:[],addEventListener:(n,fn)=>(listeners[n]??=[]).push(fn)}};
+const context={Audio,mixerLevels:{music:1,effects:1,speech:1},unlockAudio(){},setMediaVolume(a,c){a.volume=this.mixerLevels?.[c]??1},progress:{sound:false},saveAudioPreference(k,v){context.progress.audioPreferences={...context.progress.audioPreferences,[k]:v}},activeSpeech:null,speechAudioHooks:{},scoped:k=>'player:'+k,localStorage:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},document:{hidden:false,querySelector:s=>nodes[s],querySelectorAll:s=>s==='[data-lane-sound]'?[input]:[],addEventListener:(n,fn)=>(listeners[n]??=[]).push(fn)}};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync('public/feedback.js','utf8'),context);
 assert.equal(input.checked,false);
@@ -49,3 +49,20 @@ context.progress.audioPreferences={musicEnabled:true};const before=plays;
 vm.runInContext(fs.readFileSync('public/feedback.js','utf8'),context);
 assert.equal(input.checked,true);assert.equal(plays,before+1);
 console.log('Global audio settings: one entry point, independent preferences, persistence and reopening PASS');
+
+// Music already playing must stop for speech, and must not resume between
+// recordings or after the user turns the music preference off.
+(async()=>{
+ await new Promise(resolve=>setImmediate(resolve));
+ const beforePause=pauses,beforePlay=plays;
+ context.activeSpeech={};context.speechAudioHooks.pauseMusic();
+ assert.equal(pauses,beforePause+1);
+ context.activeSpeech=null;context.speechAudioHooks.resumeMusic();
+ assert.equal(plays,beforePlay+1);
+ await new Promise(resolve=>setImmediate(resolve));
+ context.activeSpeech={};context.speechAudioHooks.pauseMusic();
+ input.checked=false;listeners.change.at(-1)({target:input});
+ const disabledPlays=plays;context.activeSpeech=null;context.speechAudioHooks.resumeMusic();
+ assert.equal(plays,disabledPlays);
+ console.log('Music pauses during speech and respects disabled preference on resume PASS');
+})().catch(error=>{console.error(error);process.exitCode=1;});
