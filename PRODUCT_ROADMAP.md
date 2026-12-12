@@ -33,12 +33,12 @@ Dependencies are delivery gates, not instructions to rebuild existing approved f
 - Source documents fetched at initial pinned SHA: AGENTS, DESIGN_SYSTEM, GAMEPLAY_RULES, CONTENT_RULES, WORK_STATUS, CHANGELOG, README and workflow configuration. Current branch contains approved 15-lesson and relatedDue v2 work; do not reverse it.
 
 ### F1.1 — Progress/sync/account/transfer
-Status: FIXED / targeted isolated regression verified; integrated QA pending.
+Status: FIXED / isolated regression and targeted quick QA verified on 8bfb741be99f936c0d660c4ef21a628fe9e2c9a5.
 - Confirmed race: public/cloud-save.js computed latest and received before awaiting pending metadata cleanup; user activity during the await was overwritten by install. Move final snapshot after await and fence changed reset epoch/active owner before install. No changes to merge rules, storage schema, SRS or server.
 - Isolated execution of actual old/patched sync and merge source with mocked storage/network/metadata: progress synthetic xp 25 -> 27 (expected 27), external reset 25 -> retained 15, account switch 25 -> retained 15. All three expected outcomes verified for patch; synthetic xp is a fixture, not learner metrics.
-- Runtime commit 2f8c6be63bd27a96931f5661e2495b24f2bedbbd, test a5311a928e34d131908101df12f2d522009f19c4, bootstrap cache 13ea553b866bb91c5012504a3d492824ed3b89a9. New tests/cloud-save.cjs cases; run targeted quick suite once at batch close.
+- Runtime commit 2f8c6be63bd27a96931f5661e2495b24f2bedbbd, test a5311a928e34d131908101df12f2d522009f19c4, bootstrap cache 13ea553b866bb91c5012504a3d492824ed3b89a9. New tests/cloud-save.cjs cases; quick-check run 49017189101 SUCCESS on 8bfb741be99f936c0d660c4ef21a628fe9e2c9a5 (syntax and nine fast regression suites). Full/browser jobs intentionally skipped.
 - Existing source/regression coverage: owner-scoped local save, CAS/revision/reset-epoch, 503 bounded recovery and receipt re-read, portable four-partition archive with version and size/markup validation, empty destination only, native file sharing initiated from tap with fallback link, sync before logout. Previous full QA included transfer browser tests and standalone auth/progress; real iOS file picker/share sheet, authenticated 503 behavior and two physical devices not confirmed.
-- OPEN critical risk: legacy persist() and navPersist() catch errors (app.js/navigation.js); multiple partitions are written separately while Storage V2 remains disabled. Quota/write failure can leave partial checkpoint/reward state and permit further interaction. Source-level risk, not reproduced on production. Rehearse injected quota failure between partitions and recovery, verify no duplicate grading or false completion; design a fail-closed recovery within existing contract before approving Phase 1. Do not switch V2 on to bypass this.
+- OPEN critical risk: legacy persist() and navPersist() catch errors (app.js/navigation.js); multiple partitions are written separately while Storage V2 remains disabled. Quota/write failure can leave partial checkpoint/reward state and permit further interaction. Confirmed in isolated runtime with fault injection: first book partition changed, second progress partition failed with QuotaExceededError, persist() returned without throwing. Not reproduced on physical device or production. Rehearse injected quota failure between partitions and recovery, verify no duplicate grading or false completion; design a fail-closed recovery within existing contract before approving Phase 1. Do not switch V2 on to bypass this.
 - OPEN: historical public repository secret/artifact/license audit noted in WORK_STATUS; do not export real personal data for tests. Verify authenticated owner A/B sign-in/out, cross-tab reset, offline edits then online, concurrent edits, 503/401/409, lost response, failed local install, backup export/import round-trip and empty account restriction using synthetic accounts only. No production write tests on the learner account.
 
 ### F1.2 — Audio
@@ -58,20 +58,28 @@ Status: existing automated coverage verified on prior candidate; current full ma
 - Extend/execute matrix for every reachable activity/format: lesson, mixed, cumulative, due, mistakes, manual and replay. Interrupt after first tap, wrong response, hint, correct before animation, partial assembly/word, last-card reveal, pending grade, completed board, next-board and final result. Close/switch route, kill/reopen, refresh, offline/reconnect and account/device switch. Assert exact board/order/selection, counters, no repeated audio/fanfare, no lost or duplicate SRS update. Mark each actual run environment and SHA. Bắt mạch is independent; do not add SRS.
 
 ### F1.5 — Data and identity
-Status: initial code/relationship audit, broader integrity and scale UNVERIFIED.
+Status: structural catalogue integrity and six new isolated regression assertions verified; semantic and future-level scale acceptance UNVERIFIED.
 - hsk-data.js holds lessons/card content, lesson-context key, component readings/uses, scene mappings, grammar structures, example annotations/sense links. Navigation builds prerequisite/session plans; app allData deduplicates cardId; legacy saves four named partitions with card/session snapshots. Frozen storage-legacy-catalog and storage-model-v2 define canonical kind IDs, versioned lesson keys, reviewed aliases, radical forms and registry conflicts. V2 registry regression asserts 15 lessons, frozen identity and distinctions for senses and left/right 阝. HSK1 full QA includes synthetic storage-scale at required scope; 10k WebKit reset remains unverified per AGENTS.
 - Risks to test before HSK expansion: duplicate/ambiguous source IDs hidden by first-match dedupe, glyph vs sense/lesson identity, variant aliases (especially 阝), missing prerequisite/compound nodes, dangling examples, image/audio mapping, reordering lessons with saved board IDs, unknown future versions, import compatibility, size/performance and old-user preservation. Generate coverage and orphan/duplicate reports against actual full runtime datasets, not only literal initial array; distinguish intentional aliases. No DB change proposed as mandatory until evidence supports it. Any eventual schema/migration plan must include mapping, rollback, backup, capacity and user approval.
+
+#### F1.5 batch evidence (2026-12-13)
+- Executed 16 actual runtime sources with existing game-harness DOM/storage stubs, FSRS not invoked. 15 lessons; 653 HSK card records (178 word / 475 character), 641 distinct IDs; frozen registry exactly matches all 641 (no missing/obsolete IDs). 214 distinct radical IDs, 282 radical form mappings in frozen catalogue; 656 allData entries; 697 recording keys. No missing recording-key mapping across hskCards/allData/radicals (file availability/auditory quality not independently rechecked). 
+- Ten repeated component IDs account for 12 extra contextual records: part-么, part-没, part-女, part-儿, part-子, part-今, part-天, part-饭, part-电, part-好. Context keys include glyph, ID, lesson and kind, no collisions. Not duplicate cards to delete: part-儿 and part-子 intentionally share legacy IDs across lexical and grammatical contexts; review separation of pedagogic sense vs historical acquisition ID in Phase 2, never silently remap SRS. 
+- 483 sentence/corpus keys and 2,120 sense links, zero dangling target IDs; zero invalid lesson IDs, unknown radical references or assembly glyph references. Structural check only; does not prove linguistic correctness or complete media coverage. 
+- Regression 2284830b8df9172cb4394b4a55aab1d489c89d27 extends existing tests/storage-model-v2.cjs. All six new assertions executed against real runtime sources in isolated V8 with stubs and passed. Full Node storage-model test, native browser and HSK2 scale not executed on this successor. No additional hosted QA triggered for this test/documentation batch.
+- Legacy quota fault injection (actual persist() with mocked setItem) confirmed non-atomic two-partition write and suppressed exception. Critical OPEN, not fixed. No unsafe storage format rewrite or activation of gated Storage V2 in this batch. Require recovery/fault-injection validation across actions and sync before Phase 2 acceptance.
 
 ### Phase 1 exit ledger
 - [x] Compare Git refs and verify previous publication/QA evidence.
 - [x] Create master roadmap and define Phase 8 protocol.
 - [x] Fix demonstrated sync cleanup race and execute isolated before/after scenarios.
-- [ ] Exact batch quick QA result (request one run, no repeat on billing blocker).
+- [x] Exact batch quick QA result: 49017189101 SUCCESS, only scoped quick suite.
 - [ ] Close legacy write-failure atomicity/recovery risk.
 - [ ] Validate live authenticated production without changing learner data; direct live/Sites provenance.
 - [ ] Actual device audio and PWA/offline/update acceptance.
 - [ ] Full current checkpoint matrix and cross-device/account/backup verification.
-- [ ] Complete catalogue identity and relationship integrity audit plus scale plan.
+- [x] Baseline structural catalogue ID/lesson/radical/assembly/sentence link integrity checked and regression added.
+- [ ] Complete semantic/context, remaining dataset relationship and future-level scale audit.
 - [ ] Resolve/explicitly record outstanding blockers; no known critical unresolved loss/interruption defect. Phase 2 NOT READY.
 
 ## Phase 8 — measurement protocol (proposed, not results)
