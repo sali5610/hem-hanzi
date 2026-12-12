@@ -463,10 +463,18 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
  border:4px solid var(--vocab-bg);border-radius:7px;z-index:1;pointer-events:none;
 }
 
-/* A subject is a syntactic range, not a replacement lexical background. */
-.sentence-hanzi .pattern-subject { display:inline-flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-start; gap:2px; max-width:100%; box-sizing:border-box; border:1px solid var(--rim); border-radius:6px; padding:2px; margin:2px 2px 2px 0; vertical-align:baseline; }
-.sentence-hanzi .pattern-subject .pattern-example-slot { margin:0; min-width:0; }
-.sentence-hanzi:has(.pattern-subject) { line-height:1.85; }
+/* Syntactic ranges are independent of lexical backgrounds. */
+.sentence-hanzi .pattern-subject, .sentence-hanzi .pattern-object { display:inline-flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-start; gap:2px; max-width:100%; box-sizing:border-box; border:1px solid var(--syntax-rim,var(--rim)); border-radius:6px; padding:2px; margin:2px 2px 2px 0; vertical-align:baseline; }
+.sentence-hanzi .pattern-subject .pattern-example-slot, .sentence-hanzi .pattern-object .pattern-example-slot { margin:0; min-width:0; }
+.sentence-hanzi .pattern-subject .pattern-object, .sentence-hanzi .pattern-object .pattern-subject { margin:0; min-width:0; }
+.sentence-hanzi:has(.pattern-subject), .sentence-hanzi:has(.pattern-object) { line-height:1.85; }
+.sentence-hanzi .pattern-subject, #lessonpage .pattern-formula-subject { --syntax-rim:var(--rim); }
+.sentence-hanzi .pattern-object, #lessonpage .pattern-formula-object { --syntax-rim:#577d9b; }
+#lessonpage .pattern-formula .pattern-slot.pattern-formula-subject, #lessonpage .pattern-formula .pattern-slot.pattern-formula-object, #lessonpage .pattern-help .pattern-formula-subject, #lessonpage .pattern-help .pattern-formula-object { border:1px solid var(--syntax-rim); }
+#lessonpage .pattern-help-heading { display:block; font-weight:600; margin:8px 0 5px; }
+#lessonpage .pattern-help-legend { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 8px; }
+#lessonpage .pattern-help-legend .pattern-slot { display:inline-block; background:var(--pattern-color,transparent); color:#302b34; padding:4px 7px; border-radius:5px; font-size:.85rem; }
+#lessonpage .pattern-help-legend .pattern-slot[data-category="number"] { color:#fff; }
 
 /* Compact help lives on the disclosure title, not in the default reading flow. */
 #lessonpage .lesson-resources .lesson-pattern-section > summary { position:relative; padding-inline-end:68px; }

@@ -69,7 +69,7 @@ Card mẫu cấp cụm dùng chính bố cục mẫu hiện có, ví dụ chỉ 
 
 Cụm giao tiếp cố định không hiện hàng công thức giả; dùng cùng card ví dụ và nút Nghe. Ô trong ngoặc là thành phần tùy chọn theo ngữ cảnh, không phải bắt buộc nối vào mọi câu.
 
-Mẫu câu: màu nền Hanzi theo đơn vị từ vựng và nghĩa trong ngữ cảnh, độc lập với slot công thức. Chủ ngữ có viền chung bao trọn phạm vi, giữ màu từng từ bên trong; đại từ làm tân ngữ giữ màu nhưng không có viền chủ ngữ. Cụm chủ ngữ nhiều từ chỉ một viền, giữ được khi wrap trên mobile. Dấu câu không tô. Dùng chung renderer cho câu đã có annotation trong thẻ từ; không tự suy đoán câu chưa có annotation. Pinyin, nghĩa Việt và nút nghe không đổi. Card ví dụ có padding 12px cả bốn cạnh, kể cả card cuối, tự wrap trên mobile.
+Mẫu câu: màu nền Hanzi theo đơn vị từ vựng và nghĩa trong ngữ cảnh, độc lập với slot công thức. Chủ ngữ có viền chung bao trọn phạm vi, giữ màu từng từ bên trong; tân ngữ có viền xanh lam trầm #577d9b, chủ ngữ giữ viền nâu hiện có; cả hai giữ màu từng từ bên trong. Cụm chủ ngữ nhiều từ chỉ một viền, giữ được khi wrap trên mobile. Dấu câu không tô. Dùng chung renderer cho câu đã có annotation trong thẻ từ; không tự suy đoán câu chưa có annotation. Pinyin, nghĩa Việt và nút nghe không đổi. Card ví dụ có padding 12px cả bốn cạnh, kể cả card cuối, tự wrap trên mobile.
 
 ## Chuyển tiến trình học
 Trong dialog Cài đặt, thêm nhóm Dữ liệu học với hai nút phụ cùng chiều rộng theo button contract: Tải file tiến trình và Nhập file tiến trình. File JSON chỉ chứa tiến trình học của scope hiện tại; nhập cần đăng nhập tài khoản nhận chưa có tiến trình, xác nhận trước khi lưu. Hiện thông báo trạng thái/lỗi trong nhóm, không thêm nút nổi; thoát bàn chơi trước khi chuyển. Giữ reset, âm thanh, route và các gate storage hiện có.
@@ -97,3 +97,5 @@ Bản ghi: audit 697 MP3 phát hiện lệch DC ở 371 file (2026-12-12). Sửa
 Bảng so sánh và nút luyện trong Bắt mạch không phụ thuộc tiến độ thu thập thẻ, dùng chung ở trang Tiệm thuốc bắc, bài học và dialog chi tiết. Chỉ vô hiệu hóa lượt luyện khi thật sự không có câu hỏi hợp lệ; bảng so sánh vẫn mở. Không thêm nhãn hoặc đổi layout.
 
 Mẫu câu: icon help 44px cạnh tiêu đề disclosure, nội dung hướng dẫn ẩn mặc định; chạm icon mở/tắt riêng phần hướng dẫn (nếu disclosure đang đóng thì mở để xem), đóng disclosure ẩn lại help. Ô từ trong ví dụ không kế thừa kích thước/padding của công thức; khung chủ ngữ bao trọn token cùng baseline, wrap nội bộ không lệch viền. Cùng màu cho từ cố định trong công thức và ví dụ theo từ loại đã rà; vai trò cú pháp trung tính vẫn giữ riêng.
+
+Mẫu câu: viền tân ngữ áp dụng cả ví dụ và slot công thức xác định rõ vai trò; hỗ trợ nhiều tân ngữ và phạm vi lồng nhau, không đổi 8 màu từ vựng. Help ẩn mặc định, mở ra có chú giải trực quan đủ 8 màu nền và 2 màu viền đã duyệt. Không thêm viền vị ngữ/trạng ngữ/định ngữ/bổ ngữ khi chưa được duyệt.

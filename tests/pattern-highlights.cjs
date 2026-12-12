@@ -8,7 +8,7 @@ assert(first>=0&&last>first&&start>=0&&end>start);
 const ctx=vm.createContext({escapeText:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))});
 vm.runInContext(source.slice(first,last)+nav.slice(start,end),ctx);
 const {groups,maps,lexical,render,formula,renderLesson,shared}=vm.runInContext('({groups:lessonPatternGroups,maps:lessonPatternHighlights,lexical:lessonPatternLexical,render:renderPatternExampleHanzi,formula:renderPatternFormula,renderLesson:renderLessonPatterns,shared:lessonPatternLexicalByText})',ctx);
-let count=0,fixed=0;
+let count=0,fixed=0,objectExamples=0,objectGroups=0;
 const categories=new Set(['time','people','verb','noun','number','measure','adjective','grammar']);
 for(const [i,gs] of groups.entries())for(const g of gs)for(const p of g.structures){
  const key=(i+1)+'/'+p.id;
@@ -23,12 +23,15 @@ for(const [i,gs] of groups.entries())for(const g of gs)for(const p of g.structur
   assert.equal(html.replace(/<[^>]+>/g,''),ctx.escapeText(h),key);
   assert.equal((html.match(/class="pattern-slot pattern-example-slot"/g)||[]).length,tokens.filter(t=>t[1]).length,key);
   assert.equal((html.match(/class="pattern-subject"/g)||[]).length,new Set(tokens.map(t=>t[2]).filter(Boolean)).size,key);
-  for(const [word,category,subject] of tokens){assert(word.length&&Number.isInteger(subject)&&subject>=0);assert(category===null?/^[，。！？：、…,.!?]+$/.test(word):categories.has(category),key+' '+word);}
+  const objects=new Set(tokens.map(t=>t[3]).filter(Boolean));
+  assert.equal((html.match(/class="pattern-object"/g)||[]).length,objects.size,key+' '+h);
+  if(objects.size)objectExamples++;objectGroups+=objects.size;
+  for(const [word,category,subject,object=0] of tokens){assert(Number.isInteger(object)&&object>=0&&(!object||category!==null));assert(word.length&&Number.isInteger(subject)&&subject>=0);assert(category===null?/^[，。！？：、…,.!?]+$/.test(word):categories.has(category),key+' '+word);}
   if(p.kind==='expression')fixed++;else count++;
  }
 }
-assert.equal(count,309);assert.equal(fixed,8);
-const tokens=(key,h)=>JSON.parse(JSON.stringify(lexical[key][h]));
+assert.equal(count,309);assert.equal(fixed,8);assert.equal(objectExamples,171);assert.equal(objectGroups,199);
+const tokens=(key,h)=>JSON.parse(JSON.stringify(lexical[key][h].map(t=>t.slice(0,3))));
 assert.deepEqual(tokens('7/grammar-4-1','我下午还有课呢。'),[['我','people',1],['下午','time',0],['还','grammar',0],['有','verb',0],['课','noun',0],['呢','grammar',0],['。',null,0]]);
 assert.deepEqual(tokens('7/grammar-4-1','他晚上有事呢。').slice(0,4),[['他','people',1],['晚上','time',0],['有','verb',0],['事','noun',0]]);
 assert.deepEqual(tokens('14/grammar-3-1','我和姐姐都会写汉字。').slice(0,3),[['我','people',1],['和','grammar',1],['姐姐','people',1]]);
@@ -41,19 +44,30 @@ assert.equal(formula([{text:'Chủ ngữ',category:null}]).includes('data-catego
 const p=groups[6].find(g=>g.id==='grammar-4').structures[0];
 assert.match(render('我下午还有课呢。',p),/<span class="pattern-subject"[^>]*><span class="pattern-slot pattern-example-slot" data-category="people"[^>]*>我<\/span><\/span>/);
 assert.equal(render('未知。',p),'未知。');
+const byKey=(key,h)=>render(h,{exampleLexical:lexical[key]});
+assert.match(byKey('2/grammar-1-1','我叫小林。'),/<span class="pattern-object" data-object="1"><span[^>]*data-category="people"[^>]*>小林<\/span><\/span>/);
+assert.match(byKey('4/grammar-1-1','我有两个孩子。'),/<span class="pattern-object" data-object="1">.*两<\/span>.*个<\/span>.*孩子<\/span><\/span>/);
+assert.equal((byKey('13/grammar-3-1','我给妈妈一个苹果。').match(/class="pattern-object"/g)||[]).length,2);
+assert(!byKey('8/grammar-2-1','爸爸不在医院工作。').includes('pattern-object'));
+assert.match(byKey('11/text-1-3','你知不知道书店在哪里？'),/<span class="pattern-object"[^>]*><span class="pattern-subject"[^>]*>.*书店/);
+assert(formula([{text:'Tân ngữ',category:null}]).includes('pattern-formula-object'));
+assert(formula([{text:'Chủ ngữ',category:null}]).includes('pattern-formula-subject'));
 assert(shared['我下午还有课呢。']);
 assert(renderLesson({patternGroups:groups[6]}).includes('data-pattern="我下午还有课呢。">Nghe câu</button>'));
 const css=read('town-theme.css');
 assert.match(css,/#lessonpage \.sentence-pattern-group \.sentence-example \{[^}]*padding:12px;/);
 assert.match(css,/\.sentence-hanzi \.pattern-example-slot \{[^}]*font:inherit;/);
-assert.match(css,/\.sentence-hanzi \.pattern-subject \{[^}]*display:inline-flex;[^}]*flex-wrap:wrap;[^}]*align-items:baseline;/);
-assert.match(css,/\.sentence-hanzi \.pattern-subject \.pattern-example-slot \{[^}]*margin:0;/);
+assert.match(css,/\.sentence-hanzi \.pattern-subject, \.sentence-hanzi \.pattern-object \{[^}]*display:inline-flex;[^}]*flex-wrap:wrap;[^}]*align-items:baseline;/);
+assert.match(css,/\.sentence-hanzi \.pattern-subject \.pattern-example-slot, \.sentence-hanzi \.pattern-object \.pattern-example-slot \{[^}]*margin:0;/);
+assert.match(css,/\.sentence-hanzi \.pattern-object, #lessonpage \.pattern-formula-object \{ --syntax-rim:#577d9b;/);
 assert(!css.includes('#lessonpage .pattern-slot, .sentence-hanzi'));
 assert.match(css,/\.pattern-help\[hidden\] \{ display:none; \}/);
 for(const gs of groups){
  const html=renderLesson({patternGroups:gs});
  assert.match(html,/<summary>Mẫu câu trong bài<button[^>]*data-pattern-help[^>]*aria-expanded="false"/);
  assert.match(html,/<p id="pattern-help" class="pattern-help" hidden>/);
+ assert.match(html,/Màu nền · Nhóm từ vựng/);assert.match(html,/Màu viền · Vai trò trong câu/);
+ for(const label of ['Thời gian','Người &amp; đại từ','Động từ','Danh từ &amp; địa điểm','Số từ','Lượng từ','Tính từ &amp; trạng thái','Từ ngữ pháp'])assert(html.includes(label),label);
 }
 // The formula and lexical examples must agree for fixed Hanzi slots that
 // have a single lexical category. Generic/mixed syntactic slots stay separate.
