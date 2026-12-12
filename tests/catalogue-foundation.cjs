@@ -62,6 +62,28 @@ assert.equal(coverage.assembly,'班');
 assert.equal(coverage.oldSnapshot,'part-7-班');
 console.log('Catalogue prerequisites and independent recognition coverage; historical coverage preserved PASS');
 
+// Semantic guard: component cards must use the reviewed local class,
+// not a host compound's grammar or colour. Saved snapshots use this same
+// current-context mapping; whole words and stable acquisition IDs stay intact.
+const semantic=JSON.parse(run(`JSON.stringify((()=>{
+ const reviewed=[['不客气','气','Danh từ','noun'],['同学','同','Tính từ','adjective'],['什么','什','Hình vị nghi vấn','grammar'],['什么','么','Hình vị nghi vấn','grammar'],['没关系','关','Động từ','verb'],['没关系','系','Động từ','verb'],['超市','超','Tiền tố','grammar'],['怎么','么','Hình vị nghi vấn','grammar'],['胡医生','胡','Danh từ riêng','people'],['怎么样','么','Hình vị nghi vấn','grammar'],['知道','道','Danh từ','noun'],['先生','先','Phó từ','grammar']];
+ const errors=[],cats=new Set(['time','people','verb','noun','number','measure','adjective','grammar']);
+ for(const [host,h,pos,category] of reviewed){
+  const rows=hskCards.filter(x=>x.wordComponent&&x.exampleWord===host&&x.h===h);
+  if(rows.length!==1){errors.push([host,h,'count',rows.length]);continue;}
+  const c=rows[0],restored=currentCardContext({...c,pos:'old',category:'old',bg:'old'});
+  const palette=hskCards.find(x=>x.category===category&&!x.wordComponent)?.bg;
+  if(c.pos!==pos||c.category!==category||c.bg!==palette||c.posWord||restored.pos!==pos||restored.category!==category||restored.bg!==palette||cardId(restored)!==cardId(c))errors.push([host,h,'classification']);
+ }
+ for(const c of hskCards){
+  if(!c.pos||!cats.has(c.category)||!c.bg||!c.m||!c.p)errors.push([cardId(c),'fields']);
+  if(c.kind==='word'&&!(compoundStudyNotes[c.h]?.length===2&&compoundStudyNotes[c.h].every(s=>typeof s==='string'&&s.trim())))errors.push([cardId(c),'compound note']);
+ }
+ return {errors,rows:hskCards.length,ids:new Set(hskCards.map(cardId)).size,words:hskCards.filter(c=>c.kind==='word').length,reviewed:reviewed.length};
+})())`));
+assert.deepEqual(semantic,{errors:[],rows:653,ids:641,words:178,reviewed:12});
+console.log('Component context classification, restored snapshots and compound notes PASS');
+
 (async()=>{
  const {legacyIdentityRegistry}=await import('../public/storage-legacy-registry.mjs');
  const {buildIdentityRegistry,seedIdentity,lessonIdentity,legacyToRecords,recordsToLegacy}=await import('../public/storage-model-v2.mjs');
