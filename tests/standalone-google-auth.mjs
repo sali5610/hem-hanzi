@@ -104,7 +104,11 @@ assert.deepEqual(await sessionRes.json(),{signedIn:true,googleSubject:"subject1"
 await failure(await call("/auth/google/session",{headers:{cookie:session+"x"}}),"SESSION_COOKIE");
 assert.equal((await call("/auth/google/session",{headers:{cookie:session+"; "+session}})).status,401);
 assert.equal((await call("/auth/google/logout",{method:"POST",headers:{origin:"https://evil.invalid",cookie:session}})).status,403);
-const logout=await call("/auth/google/logout",{method:"POST",headers:{origin,cookie:session}});
+const mismatched=await call("/auth/google/logout",{method:"POST",headers:{origin,cookie:session,"X-HH-Expected-Owner":"wrong-owner"}});
+assert.equal(mismatched.status,409);assert.equal(mismatched.headers.getSetCookie().length,0);
+assert.equal((await call("/auth/google/session",{headers:{cookie:session}})).status,200);
+const expectedOwner=env.HH_LEGACY_OWNER;
+const logout=await call("/auth/google/logout",{method:"POST",headers:{origin,cookie:session,"X-HH-Expected-Owner":expectedOwner}});
 assert.equal(logout.status,200);assert.ok(logout.headers.getSetCookie().every(x=>x.includes("Max-Age=0")));
 await failure(await call("/auth/google/session",{headers:{cookie:session}}),"SESSION_LOOKUP");
 assert.equal((await env.HH_AUTH_DB.prepare("SELECT COUNT(*) AS n FROM hh_auth_sessions").first()).n,0);
