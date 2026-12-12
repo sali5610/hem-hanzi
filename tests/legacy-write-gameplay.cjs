@@ -105,3 +105,47 @@ for(const activity of ['radicals','assembly','characters','words']){
  app.setFailureKey(null);run('retryLegacyFailure()');assert.equal(app.reloads(),1);
  console.log('bfcache recovery keeps pending legacy draft PASS');
 }
+
+
+// A cross-device grade of another due target must not erase an already
+// solved match awaiting its explicit recall grade. If the pending target
+// itself was resolved elsewhere, it must still be pruned without regrading.
+for(const externalOwn of [false,true]){
+ let app=make(),run=app.run;
+ run(`{const cs=[...lessonRadicalCards.values()].slice(0,5),now=Date.now();
+  for(const c of cs)book[cardId(c)]={...c,seen:2,tier:0,memoryVersion:1,upgradeTimes:[],lastQualifiedAt:now-86400000,nextReviewAt:now-1};
+  navigationData.coverage[1]={radicals:cs.map(c=>c.h)};persist();
+  const s=makeSession({type:'review',dueBatch:true,relatedDue:2,started:true,ids:[],reviewIds:cs.map(cardId),origin:'#review/due'});
+  setPackedStart(s);s.id='due-fixture';navigationData.sessions[s.id]=s;navPersist();go(sessionLink(s));
+ }`);
+ const own=run(`(()=>{const i=tiles.findIndex(t=>!t.done),id=cardId(tiles[i].d);pick(i);pick(tiles.findIndex((t,j)=>j!==i&&t.key===tiles[i].key));settleTransition();return id})()`);
+ const external=externalOwn?own:run(`playSession.context.reviewIds.find(id=>id!==${JSON.stringify(own)}&&tiles.some(t=>cardId(t.d)===id))`);
+ assert.ok(external);
+ assert.equal(run('playSession.pendingGrade'),own);
+ const token=run('roundToken');
+ // Inject the exact persisted fields of an external recall; no production data.
+ run(`go('#learn');Object.assign(book[${JSON.stringify(external)}],{nextReviewAt:Date.now()+86400000,needsReview:false,assemblyRetry:false,recallSession:'review-mistakes'});persist()`);
+ const before=run('JSON.stringify(book)');
+ app=make(app.storage,'#play/due-fixture');run=app.run;
+ assert.equal(run('JSON.stringify(book)'),before,'cold reopen must not record another attempt');
+ if(externalOwn){
+  assert.equal(run('playSession.pendingGrade'),undefined);
+  assert.equal(run(`playSession.context.reviewIds.includes(${JSON.stringify(own)})`),false);
+  assert.equal(run(`tiles.some(t=>cardId(t.d)===${JSON.stringify(own)})`),false);
+ }else{
+  assert.equal(run('playSession.pendingGrade'),own);
+  assert.equal(run('roundToken'),token);
+  assert.equal(run('matched'),1);
+  assert.equal(run("$('#detail').open"),true);
+  run("$('#grade-yes').onclick()");
+  assert.equal(run(`playSession.recall.answers[${JSON.stringify(own)}]`),'remembered');
+  assert.equal(run('playSession.pendingGrade'),undefined);
+  assert.equal(run(`playSession.context.reviewIds.includes(${JSON.stringify(external)})`),false);
+  assert.equal(run(`tiles.some(t=>[${JSON.stringify(own)},${JSON.stringify(external)}].includes(cardId(t.d)))`),false);
+  assert.ok(run('Object.values(playSession.reviewReplacedBoards).flat().some(b=>b.matched===1)'));
+  const graded=run('JSON.stringify(book)');
+  app=make(app.storage,run('location.hash'));run=app.run;
+  assert.equal(run('JSON.stringify(book)'),graded,'acknowledged grade is not replayed on second reopen');
+ }
+}
+console.log('Due checkpoint: retained pending grade survives external resolution; resolved pending target is pruned PASS');
