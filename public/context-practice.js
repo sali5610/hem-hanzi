@@ -207,30 +207,49 @@ const renderUsagePage = (function () {
   )));
  }
 
+ // Resolve comparison terms by their meaning, not just the first matching glyph.
+ function comparisonCards(word){
+  const candidates=(word.cards||hskCards.filter(c=>c.h===word.h&&!c.legacyAlias)).filter(c=>vocabularyTint(c));
+  const normalize=s=>String(s||'').trim().toLowerCase();
+  const exact=candidates.filter(c=>normalize(c.m)===normalize(word.meaning));
+  const pool=exact.length?exact:candidates.filter(c=>!c.support);
+  return pool.length?pool:candidates;
+ }
+ function comparisonTint(rows){
+  const tints=[...new Set(rows.map(vocabularyTint).filter(Boolean))];
+  return tints.length===1?tints[0]:'';
+ }
+ function comparisonTerm(word,showPinyin=true){
+  const tint=comparisonTint(comparisonCards(word));
+  return `<span class="usage-term${tint}" lang="zh-CN">${esc(word.h)}${showPinyin?' · '+esc(word.p):''}</span>`;
+ }
+ function comparisonSenseLabels(rows){
+  const distinct=[...new Map(rows.map(c=>[c.category,c])).values()];
+  return distinct.map(c=>`<small class="usage-sense${vocabularyTint(c)}">${esc(c.pos)} · ${esc(wordCategories[c.category]||'')}${distinct.length>1?' · '+esc(c.m):''}</small>`).join('');
+ }
  function label(group) {
-  if (group.kind === 'sound') return [...new Set(group.words.map(word=>word.h+' · '+word.p))].map(esc).join(' / ');
+  if (group.kind === 'sound') return [...new Map(group.words.map(word=>[word.h+' · '+word.p,word])).values()].map(word=>comparisonTerm(word)).join(' / ');
   if (group.kind === 'shape') return group.words.map(word => '<span lang="zh-CN">'+esc(word.h)+'</span>').join(' / ');
-  return group.words.map(word => '<span lang="zh-CN">'+esc(word.h)+'</span> · '+esc(word.p)).join(' / ');
+  return group.words.map(word => comparisonTerm(word)).join(' / ');
  }
 
  function comparison(group) {
   if (group.kind === 'shape') return '<div class="usage-comparison shape-comparison">' + group.words.map(word =>
    `<article><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)} · ${esc(word.meaning)}</span><p>${esc(word.use)}</p></article>`).join('') + '</div>';
-  if(group.soundMode==='prosody')return '<div class="usage-comparison">'+group.words.map(word=>`<article style="--word-color:${esc(word.cards[0]?.bg||'#dededc')}"><h3 lang="zh-CN">${esc(word.h)}</h3><p>${esc(word.meaning)} · ${esc(word.written)}</p><p>Âm thứ ${word.position}: ${word.answer==='0'?'âm nhẹ':'thanh '+esc(word.answer)}</p>${word.note?'<p>'+esc(word.note)+'</p>':''}</article>`).join('')+'</div>';
+  if(group.soundMode==='prosody')return '<div class="usage-comparison">'+group.words.map(word=>`<article class="${comparisonTint(comparisonCards(word)).trim()}"><h3 lang="zh-CN">${esc(word.h)}</h3><p>${esc(word.meaning)} · ${esc(word.written)}</p><p>Âm thứ ${word.position}: ${word.answer==='0'?'âm nhẹ':'thanh '+esc(word.answer)}</p>${word.note?'<p>'+esc(word.note)+'</p>':''}</article>`).join('')+'</div>';
   if(group.soundMode==='sandhi')return '<div class="usage-comparison">'+group.words.map(word=>
-   `<article style="--word-color:${esc(word.cards[0]?.bg||'#dededc')}"><h3 lang="zh-CN">${esc(word.h)}</h3><p>${esc(word.meaning)}</p><p>Pinyin gốc: ${esc(word.written)}</p><p>Cách đọc liền: ${esc(word.spoken)}</p></article>`).join('')+'</div>';
+   `<article class="${comparisonTint(comparisonCards(word)).trim()}"><h3 lang="zh-CN">${esc(word.h)}</h3><p>${esc(word.meaning)}</p><p>Pinyin gốc: ${esc(word.written)}</p><p>Cách đọc liền: ${esc(word.spoken)}</p></article>`).join('')+'</div>';
   if(group.kind==='sound')return '<div class="usage-comparison">'+group.words.map(word=>{
    const rows=[...new Map(word.cards.map(c=>[(c.exampleWord||'')+'|'+c.m+'|'+c.pos,c])).values()];
-   const color=rows[0]?.bg||'#dededc';
-   return `<article style="--word-color:${esc(color)}"><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)}</span>`+
-    rows.map(c=>`<p>${c.wordComponent&&c.exampleWord?'<b lang="zh-CN">'+esc(c.exampleWord)+'</b>':''}${esc(c.m)}</p><small>${esc(c.pos)} · ${esc(wordCategories[c.category]||'Màu theo thẻ từ')}</small>`).join('')+'</article>';
+   return `<article class="${comparisonTint(rows).trim()}"><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)}</span>`+
+    rows.map(c=>`<p>${c.wordComponent&&c.exampleWord?'<b lang="zh-CN">'+esc(c.exampleWord)+'</b>':''}${esc(c.m)}</p><small class="usage-sense${vocabularyTint(c)}">${esc(c.pos)} · ${esc(wordCategories[c.category]||'Màu theo thẻ từ')}</small>`).join('')+'</article>';
   }).join('')+'</div>';
   return '<div class="usage-comparison">' + group.words.map(word => {
-   const card = group.kind==='sound' ? word.cards.find(c=>!c.support)||word.cards[0] : hskCards.find(card => card.h === word.h);
-   return `<article style="--word-color:${esc(card?.bg || '#dededc')}">
+   const rows=comparisonCards(word);
+   return `<article class="${comparisonTint(rows).trim()}">
     <h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)}</span>
     <b>${esc(word.meaning)}</b><p>${esc(word.use)}</p>
-    ${card ? `<small>${esc(card.pos)} · ${esc(wordCategories[card.category] || 'Màu theo thẻ từ')}</small>` : ''}
+    ${comparisonSenseLabels(rows)}
    </article>`;
   }).join('') + '</div>' + (group.note ? '<p class="usage-note">' + esc(group.note) + '</p>' : '');
  }

@@ -24,3 +24,5 @@ Nhóm Biến thanh 3 trong chip So âm chữ dùng bản ghi cả từ, hỏi th
 Hai nhóm Âm nhẹ và Biến thanh 一／不 dùng chung bộ luyện So âm chữ, câu hỏi chỉ vị trí âm tiết, tối đa bốn lựa chọn gồm âm nhẹ và thanh, bản ghi nguyên từ, chỉ thẻ đã học, chấm sau khi nghe hết. Giữ lịch sử sai và SRS.
 
 Câu nghe So âm chữ: khóa nút Nghe khi đang tải/phát; replay khóa đáp án đến khi nghe lại xong. Lỗi tải, tắt âm hoặc gián đoạn báo ngay tại câu và cho nghe lại; không chấm sai hay tự mở đáp án. Thoát màn/dialog dừng audio của lượt đó; callback cũ không mở câu mới.
+
+Màu từ loại chỉ trợ giúp nhận nghĩa ở bàn chữ–hình/nghĩa của bài học mới (cả tile chữ và tile hình); không áp dụng ghép mặt chữ giống nhau, ráp bộ/chữ/từ, bài đã hoàn thành, Tổng ôn, ôn đến hẹn, ôn trộn hoặc câu hỏi Bắt mạch. Khôi phục bàn áp dụng đúng điều kiện hiện hành, không lưu màu vào checkpoint.

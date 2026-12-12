@@ -594,3 +594,6 @@ Base 8e7232404e842f89eaff7e45aae4e6ee7ee46d7c. Replace scattered Chinese font fa
 
 ## Hanzi typography and comparison batch QA
 Quick-check 48980138182 SUCCESS on 43b9e9fdaa2a4c91c5cc5af80bbde1aaddeafdf5. User requests next QA step. Trigger full seven-job QA on this documentation-only candidate. Real iPhone typography, rare-glyph coverage and CDN availability remain unverified. No runtime change, main merge, deployment, database or progress changes.
+
+## Batch vocabulary category cues
+Base 053b918242c99ca9b0c24acf97ffdb90dc7b2dcf (source kiểm tra từ 43b9e9f; commit xen giữa chỉ cập nhật WORK_STATUS.md). Dùng palette mẫu câu cho tile tài liệu, bảng tham khảo Bắt mạch, bàn chữ–hình học mới. Không sửa tranh, SRS, dữ liệu hay gameplay; giữ trung tính khi ôn/ráp/nhớ mặt chữ. Thêm regression điều kiện hiển thị; CI và QA trực quan trên iPhone/PWA chưa xác minh. Chỉ development.

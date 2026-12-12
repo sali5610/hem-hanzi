@@ -437,3 +437,20 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #lessonpage .pattern-plus { color:var(--ink); font-size:.85rem; }
 #lessonpage .pattern-card .sentence-example .sentence-hanzi { line-height:1.85; }
 #lessonpage .sentence-hanzi .pattern-example-slot { font:inherit; line-height:1.45; padding:2px 4px; margin:2px 2px 2px 0; vertical-align:baseline; }
+
+/* Shared vocabulary cues: the approved eight-category pattern palette. */
+.vocab-tint{--vocab-ink:#302b34}
+.vocab-time{--vocab-bg:#d4e9f9}
+.vocab-people{--vocab-bg:#f4b6c3}
+.vocab-verb{--vocab-bg:#f8e7ad}
+.vocab-noun{--vocab-bg:#fae4e7}
+.vocab-number{--vocab-bg:#306447;--vocab-ink:#fff}
+.vocab-measure{--vocab-bg:#dcebbd}
+.vocab-adjective{--vocab-bg:#ddd0f0}
+.vocab-grammar{--vocab-bg:#dededc}
+#lessonpage .lesson-vocabulary .syllabus-words button.vocab-tint,
+#playpage #board .tile.vocab-tint:not(.hidden):not(.done){
+ background:var(--vocab-bg);color:var(--vocab-ink)
+}
+#lessonpage .syllabus-words button.vocab-tint small,
+#playpage #board .tile.vocab-tint :is(.tile-hanzi,.match-context,.radical-clue,small){color:var(--vocab-ink)}
