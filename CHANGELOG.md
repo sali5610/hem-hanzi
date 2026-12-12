@@ -1,3 +1,5 @@
+- QA: kiểm tra đăng xuất WebKit bằng HTTP 401 thật từ server test, sau khi lượt đồng bộ cũ hoàn tất; giữ nguyên assertion cô lập tài khoản và khóa bàn chơi. Không đổi runtime.
+
 - Bàn chữ–hình: neo ảnh vào toàn bộ vùng mặt tile để không phụ thuộc kích thước nội tại của grid trên Chromium/WebKit; giữ khung màu và kích thước tile. Bổ sung kiểm tra cả vị trí và kích thước ảnh.
 
 - Tiết kiệm quota GitHub Actions: commit thường không chạy runner; chọn QA theo phạm vi bằng marker hoặc Run workflow, giữ nguyên 7 job bắt buộc khi release. Diagnostic Cloudflare chạy chủ động, không tự động theo source. Không đổi billing/hosting/dữ liệu.

@@ -235,7 +235,7 @@ def check(engine,origin):
     ctx.set_extra_http_headers({'x-test-owner':other})
     fence_test="""async()=>{
       const r=await v2Gameplay.syncCloud();
-      if(r.status!=='deferred-reset'||v2Gameplay.state().error?.code!=='generation-changed')throw Error('confirmed identity change did not fence board');
+      if(r.status!=='deferred-reset'||v2Gameplay.state().error?.code!=='generation-changed')throw Error('confirmed identity change did not fence board: '+JSON.stringify({status:r.status,error:v2Gameplay.state().error?.code}));
       let ran=false;
       try{gameStorage.runAction(()=>{ran=true},()=>{});throw Error('old action allowed')}catch(e){if(e.code!=='generation-changed')throw e}
       if(ran)throw Error('old action executed');
@@ -280,8 +280,21 @@ def check(engine,origin):
     }""",account_a)
     page.evaluate("clearTimeout(timer); schedule=()=>{}")
     # Confirmed 401 is deliberately distinct from a TypeError offline path.
+    # Drain any automatic boot sync before changing the synthetic identity.
+    # Explicitly verify the real server response, rather than assuming WebKit
+    # applies a context header update to an already open document immediately.
+    page.wait_for_function("!running")
+    page.evaluate("async()=>{await v2Gameplay.syncCloud();if(v2Gameplay.state().error)throw v2Gameplay.state().error;}")
     ctx.set_extra_http_headers({'x-test-owner':'signed-out'})
+    signed_out_responses=[]
+    def confirmed_signout(route):
+        response=route.fetch(headers={**route.request.headers,'x-test-owner':'signed-out'})
+        signed_out_responses.append(response.status)
+        assert response.status==401, response.text()
+        route.fulfill(response=response)
+    page.route(api_pattern,confirmed_signout)
     page.evaluate(fence_test)
+    assert signed_out_responses and all(s==401 for s in signed_out_responses),signed_out_responses
     page.goto(origin+'/index.html?qa=signed-out#learn')
     page.wait_for_function("appReady && !v2Gameplay.state().pending")
     assert page.evaluate("scope==='guest' && acquired().length===0")
