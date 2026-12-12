@@ -1,3 +1,5 @@
+- Foundation closure / Phase 2 preparation: xác nhận Quick QA cuối PASS, đối chiếu 653 ngữ cảnh, 641 ID legacy, 513 ID quy chiếu; đề xuất tách lớp chữ/nghĩa/ngữ cảnh/quan hệ khỏi lịch sử học. Chỉ tài liệu, không đổi ID, schema, runtime, SRS hoặc cờ tính năng.
+
 - Foundation content checkpoint: sửa 12 nhãn từ loại/màu chữ thành phần theo ngữ cảnh, làm rõ 气 và 超, giữ nguyên 641 ID, đọc, hình, từ ghép và SRS. Bổ sung kiểm tra toàn danh mục và thẻ khôi phục, chốt phạm vi ba nhóm Foundation; baseline học thật chưa thu thập. Không deploy.
 
 - Foundation device qualification: bổ sung browser fixture hai document dùng native IndexedDB/Web Locks, mô phỏng mất phản hồi POST đã nhận; gom UI, transfer, PWA guest, audio và auth vào scoped QA device. Không đổi runtime, full release gate, hosting, dữ liệu hay cờ tính năng. Test thiết bị thật vẫn chưa chạy.
