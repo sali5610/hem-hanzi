@@ -228,12 +228,42 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  let importPost;
  t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){importPost=JSON.parse(o.body);return {ok:true,status:200}}return {ok:true,status:200,headers:{get:n=>n==='X-HH-Hosting'?'standalone':null},json:async()=>({owner:'player',revision:4,data:{[prefKey]:{current:0,completed:{},audioPreferences:prefs}},receipts:{reset:'account-epoch'}})}};
  await t.run('importPortableProgress(data)');assert.equal(importPost.portableImport,true);assert.deepEqual(importPost.data[prefKey].audioPreferences,prefs);
+ // Stale GETs must not restore a previous account or reset generation.
+ for(const start of [false,true])for(const change of ['account','reset']){
+  t=setup({local:15,remote:20});let posts=0;
+  t.ctx.fetch=async(_,o)=>{
+   if(o.method==='POST'){posts++;return {ok:true,status:200}}
+   if(change==='account')t.memory.set('hanzi-active-player','other');
+   else t.memory.set('hanzi-user:player:reset-epoch','new-epoch');
+   return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:20}},receipts:{}})};
+  };
+  await t.run('sync('+start+')');
+  assert.equal(t.memory.get('hanzi-active-player'),change==='account'?'other':'player');
+  assert.equal(t.memory.get('hanzi-user:player:reset-epoch'),change==='reset'?'new-epoch':undefined);
+  assert.equal(t.xp(),15);assert.equal(posts,0);assert.equal(t.reloads(),1);
+ }
+ // A 503 may arrive after import was committed. Confirm exact receipt, never POST again.
+ for(const accepted of [true,false]){
+  t=fresh();t.ctx.data=data;let requests=0;
+  cloud={owner:'player',revision:0,data:{},receipts:{}};
+  t.ctx.fetch=async(_,o)=>{
+   if(o.method==='POST'){
+    requests++;const req=JSON.parse(o.body);
+    if(accepted)cloud={...cloud,revision:1,data:req.data,receipts:{[req.device]:req.mutation}};
+    return {ok:false,status:503};
+   }
+   return {ok:true,status:200,json:async()=>cloud};
+  };
+  if(accepted){await t.run('importPortableProgress(data)');assert.deepEqual(JSON.parse(t.memory.get('hanzi-user:player:'+key)),data[key]);}
+  else {await assert.rejects(t.run('importPortableProgress(data)'),/transfer-uncertain/);assert.equal(t.memory.has('hanzi-user:player:'+key),false);}
+  assert.equal(requests,1);
+ }
  // Logout must sync before revocation and preserve the owner's local save.
  t=setup({local:15,remote:10});t.run("standaloneHosting=true;onlineOwner=scope");
  let order=[],target=null;
  t.ctx.location.replace=url=>{target=url};
  t.ctx.fetch=async(url,o)=>{
-  if(url==='/auth/google/logout'){order.push('logout');return {ok:true,status:200,json:async()=>({signedIn:false})}}
+  if(url==='/auth/google/logout'){assert.equal(o.headers['X-HH-Expected-Owner'],'player');order.push('logout');return {ok:true,status:200,json:async()=>({signedIn:false})}}
   if(o.method==='POST'){order.push('save');return {ok:true,status:200}}
   return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}})};
  };
@@ -242,6 +272,14 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  t.ctx.fetch=async(url,o)=>{if(url==='/auth/google/logout'){logoutCalls++;return {ok:true,status:200}}if(o.method==='POST')return {ok:false,status:503};return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}})}};
  await assert.rejects(t.run('signOutAccount()'),/write:503/);assert.equal(logoutCalls,0);assert.equal(t.memory.get('hanzi-active-player'),'player');assert.equal(t.xp(),15);
  t.ctx.location.hash='#play/lesson-1';await assert.rejects(t.run('signOutAccount()'),/signout-playing/);
+ // Account marker changes while logout awaits acknowledgement.
+ t=setup({local:15,remote:15});t.run("standaloneHosting=true;onlineOwner=scope");
+ t.ctx.location.replace=()=>{};
+ t.ctx.fetch=async(url,o)=>{
+  if(url==='/auth/google/logout'){t.memory.set('hanzi-active-player','other');return {ok:true,status:200,json:async()=>({signedIn:false})}}
+  return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:15}},receipts:{}})};
+ };
+ await t.run('signOutAccount()');assert.equal(t.memory.get('hanzi-active-player'),'other');assert.equal(t.xp(),15);
  console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
