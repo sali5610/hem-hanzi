@@ -838,3 +838,5 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 - Tinh chỉnh nhóm ôn đến hẹn: xen kẽ cụm liên quan và cụm khác, giới hạn mềm 36 mục luyện gồm tiền đề, xếp ưu tiên 70% thẻ cấp thiết nhất + 30% trung bình; nhóm lỗi luôn trước. Hiện khối lượng luyện ở hàng nhóm, giữ nguyên các phiên đã lưu và lịch SRS.
 
 - Mẫu câu: neo vạch chủ–vị khi xuống dòng, giữ vạch với ô công thức kế tiếp và hạn chế tràn viền lồng nhau; bổ sung browser regression cho cả bài học và chi tiết thẻ.
+
+- QA: cô lập đồng hồ mô phỏng theo từng game harness, ngăn test ngày hôm sau ảnh hưởng các test khác; không đổi lịch ôn production.

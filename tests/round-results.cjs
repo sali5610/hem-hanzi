@@ -1,5 +1,26 @@
 const assert=require('node:assert/strict');
 const {makeApp}=require('./game-harness.cjs');
+// Time travel must remain local to one app and use one clock for timestamps and calendar dates.
+{
+ const hostNow=Date.now;
+ const a=makeApp(),b=makeApp();
+ const fixed=Date.UTC(2040,0,2,12);
+ a.run('Date.now=()=>'+fixed);
+ assert.equal(a.run('Date.now()'),fixed);
+ assert.equal(a.run('new Date().getTime()'),fixed);
+ assert.equal(a.run('Date()===new Date().toString()'),true);
+ assert.equal(a.run('new Date(Date.now()).toDateString()===new Date().toDateString()'),true);
+ assert.equal(a.run('new Date(0).getTime()'),0);
+ assert.equal(a.run('Date.UTC(2040,0,2,12)'),fixed);
+ assert.equal(a.run('Date.parse("2040-01-02T12:00:00Z")'),fixed);
+ assert.equal(a.run('new Date() instanceof Date'),true);
+ assert.equal(Date.now,hostNow);
+ assert.ok(Math.abs(b.run('Date.now()')-Date.now())<1000);
+ const fresh=makeApp();
+ assert.ok(Math.abs(fresh.run('Date.now()')-Date.now())<1000);
+ assert.ok(Math.abs(fresh.run('new Date().getTime()')-Date.now())<1000);
+}
+
 for(const type of ['review','mix']){
  let app=makeApp();
  let run=app.run;
