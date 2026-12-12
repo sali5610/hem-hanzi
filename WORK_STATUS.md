@@ -597,3 +597,6 @@ Quick-check 48980138182 SUCCESS on 43b9e9fdaa2a4c91c5cc5af80bbde1aaddeafdf5. Use
 
 ## Batch vocabulary category cues
 Base 053b918242c99ca9b0c24acf97ffdb90dc7b2dcf (source kiểm tra từ 43b9e9f; commit xen giữa chỉ cập nhật WORK_STATUS.md). Dùng palette mẫu câu cho tile tài liệu, bảng tham khảo Bắt mạch, bàn chữ–hình học mới. Không sửa tranh, SRS, dữ liệu hay gameplay; giữ trung tính khi ôn/ráp/nhớ mặt chữ. Thêm regression điều kiện hiển thị; CI và QA trực quan trên iPhone/PWA chưa xác minh. Chỉ development.
+
+## Review image-only category cues
+Base 4c39832a308103086378a7540d09787c0d9ee9de. CI #221 SUCCESS trên base (chưa phải full QA). Mở màu từ loại cho mặt hình/nghĩa của bàn ôn, giữ mặt chữ trung tính; học mới giữ hai mặt có màu, các mode khác không đổi. Regression kiểm tra cả học mới, các loại ôn, bài hoàn thành, tile đã ghép, bộ thủ và mode không hỗ trợ. CI mới và QA iPhone/PWA chưa xác minh. Chỉ development.

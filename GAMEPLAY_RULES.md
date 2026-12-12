@@ -25,4 +25,4 @@ Hai nhóm Âm nhẹ và Biến thanh 一／不 dùng chung bộ luyện So âm c
 
 Câu nghe So âm chữ: khóa nút Nghe khi đang tải/phát; replay khóa đáp án đến khi nghe lại xong. Lỗi tải, tắt âm hoặc gián đoạn báo ngay tại câu và cho nghe lại; không chấm sai hay tự mở đáp án. Thoát màn/dialog dừng audio của lượt đó; callback cũ không mở câu mới.
 
-Màu từ loại chỉ trợ giúp nhận nghĩa ở bàn chữ–hình/nghĩa của bài học mới (cả tile chữ và tile hình); không áp dụng ghép mặt chữ giống nhau, ráp bộ/chữ/từ, bài đã hoàn thành, Tổng ôn, ôn đến hẹn, ôn trộn hoặc câu hỏi Bắt mạch. Khôi phục bàn áp dụng đúng điều kiện hiện hành, không lưu màu vào checkpoint.
+Màu từ loại trợ giúp nhận nghĩa ở bàn chữ–hình/nghĩa: học mới tô cả tile chữ và tile hình; khi ôn lại bài đã hoàn thành, Tổng ôn, ôn đến hẹn, ôn trộn hoặc ôn thủ công chỉ tô tile hình/nghĩa, giữ tile chữ trung tính. Không áp dụng ghép mặt chữ giống nhau, ráp bộ/chữ/từ, bộ thủ hoặc câu hỏi Bắt mạch. Khôi phục bàn áp dụng đúng điều kiện hiện hành, không lưu màu vào checkpoint.

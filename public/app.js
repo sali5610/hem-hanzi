@@ -959,16 +959,17 @@ function vocabularyTint(card){
  if(!d||d.radical||d.kind==='radical'||!d.pos||/^(Bộ thủ|Thành phần chữ)$/.test(d.pos))return '';
  return ['time','people','verb','noun','number','measure','adjective','grammar'].includes(d.category)?' vocab-tint vocab-'+d.category:'';
 }
-function matchVocabularyTint(card){
- // Only the open meaning-association board in a new lesson gets a category cue.
- // No cue on memory backs, same-radical matching, assembly, words or review/test.
- return mode===1&&variant==='open'&&!practice&&progress.faceCategory==='vocabulary'&&
-  typeof playSession!=='undefined'&&playSession?.context.type==='lesson'&&!playSession.finished&&
-  !lessonComplete(playSession.context.lesson)?vocabularyTint(card):'';
+function matchVocabularyTint(tile){
+ // Open picture/meaning faces carry semantic cues in both learning and review.
+ // In review the character face stays neutral; no cues on memory or assembly boards.
+ if(mode!==1||variant!=='open'||progress.faceCategory!=='vocabulary')return '';
+ const newLesson=!practice&&typeof playSession!=='undefined'&&playSession?.context.type==='lesson'&&
+  !playSession.finished&&!lessonComplete(playSession.context.lesson);
+ return tile.image||newLesson?vocabularyTint(tile.d):'';
 }
 function tileAppearance(t,i){
  const hide=mode<2&&variant==='memory'&&!selected.includes(i)&&!t.done;
- return {hide,cls:'tile '+(t.text.length>1&&!t.image?'long-text ':'')+(hide?'hidden ':'')+(t.done?'done ':'')+(selected.includes(i)?'selected':'')+(!hide&&!t.done?matchVocabularyTint(t.d):''),
+ return {hide,cls:'tile '+(t.text.length>1&&!t.image?'long-text ':'')+(hide?'hidden ':'')+(t.done?'done ':'')+(selected.includes(i)?'selected':'')+(!hide&&!t.done?matchVocabularyTint(t):''),
   pressed:String(selected.includes(i)),label:hide?'Ô úp '+(i+1):t.image?quizMeaning(t.d):t.text};
 }
 function render(){

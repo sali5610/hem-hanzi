@@ -789,3 +789,5 @@ Base 8e7232404e842f89eaff7e45aae4e6ee7ee46d7c. Replace scattered Chinese font fa
 - Combined shape action: when one card belongs to multiple visual groups, open one round directly and one deduplicated comparison table; each question retains original distractors, explanation and missed-question storage key. Other comparison types remain grouped visually with relevant-group picker where required. Updated regression fixture; real browser and font coverage still pending.
 
 - 2026-12-12: Tô nền tile từ vựng trong tài liệu học, tham khảo Bắt mạch và bàn nhận nghĩa học mới theo tám nhóm; giữ trung tính các bài kiểm tra và ráp chữ, xử lý nghĩa đa loại. Không đổi dữ liệu học.
+
+- 2026-12-12: Bàn chữ–hình khi ôn cũng tô nền mặt hình/nghĩa theo từ loại; mặt chữ giữ trung tính. Không đổi các mode khác hoặc tiến trình.
