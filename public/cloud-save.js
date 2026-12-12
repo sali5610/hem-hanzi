@@ -431,7 +431,8 @@ async function sync(start=false){
         if(!start){location.reload();return}
       }
       activeEpoch=epoch;
-      if(!await recoverIncomingInstall(owner,epoch))return;
+      try{if(!await recoverIncomingInstall(owner,epoch))return;}
+      catch(error){legacyFence(error);throw error;}
       if(!syncLegacyViewCurrent(start))return;
       const local=snapshot();
       const base=await readMetadata('baseline',{});
@@ -490,7 +491,8 @@ async function sync(start=false){
       const received=mergeSave(local,latest,merged);
       const hasIncoming=!sameSave(received,latest);
       if(start || (hasIncoming && appReady && canRefresh())){
-        if(!await installIncomingWithRecovery(received,merged,owner,epoch,start))return;
+        try{if(!await installIncomingWithRecovery(received,merged,owner,epoch,start))return;}
+        catch(error){legacyFence(error);throw error;}
         if(!start){location.reload();return}
       }
       if(legacyFailure)return;
