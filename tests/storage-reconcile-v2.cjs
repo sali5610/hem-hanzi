@@ -26,5 +26,40 @@ const assert=require('node:assert/strict');
  assert.deepEqual(ordered.records,records(expected));
  assert.deepEqual(ordered.patch,{puts:records(expected).filter(r=>r.path.length===1&&r.path[0]===k),deletes:[]});
  assert.equal(ordered.inverse.puts.length,1);
+ // Legacy recovery metadata is not an ordinary sync baseline. Refuse
+ // migration/claim without mutating or guessing at the interrupted source.
+ const {captureLegacyLocal,captureLegacyWithMetadata}=await import('../public/storage-local-v2.mjs');
+ const prefix='hanzi-user:a:',marker='incoming-install-v1';
+ const raw=new Map([[prefix+k,'{"xp":27}'],['hanzi-user:b:'+marker,'{}']]);
+ const storage={getItem:key=>raw.get(key)??null};
+ const makeFactory=values=>{
+  const reads=[];let closed=0;
+  return {reads,closed:()=>closed,open(name){
+   assert.equal(name,'hanzi-sync-metadata');
+   const request={};queueMicrotask(()=>{
+    request.result={objectStoreNames:{contains:n=>n==='metadata'},transaction(n,mode){
+     assert.equal(n,'metadata');assert.equal(mode,'readonly');
+     const tx={objectStore:()=>({get(key){
+      reads.push(key);const req={};queueMicrotask(()=>{req.result=values.get(key);req.onsuccess()});return req;
+     }})};
+     queueMicrotask(()=>queueMicrotask(()=>tx.oncomplete()));return tx;
+    },close(){closed++}};
+    request.onsuccess();
+   });return request;
+  }};
+ };
+ for(const value of [{version:1,owner:'a',before:[],after:[]},null]){
+  const factory=makeFactory(new Map([[prefix+marker,value]]));
+  await assert.rejects(captureLegacyWithMetadata(storage,'a',{factory}),{code:'legacy-incoming-recovery-required'});
+  assert.ok(factory.reads.includes(prefix+marker));assert.equal(factory.closed(),1);
+  assert.equal(raw.get(prefix+k),'{"xp":27}');
+ }
+ raw.set(prefix+marker,'{}');
+ assert.throws(()=>captureLegacyLocal(storage,'a'),{code:'legacy-incoming-recovery-required'});
+ raw.delete(prefix+marker);
+ const clean=await captureLegacyWithMetadata(storage,'a',{factory:makeFactory(new Map([[prefix+'baseline',{[k]:{xp:25}}],['hanzi-user:b:'+marker,{}]]))});
+ assert.equal(clean.save[k].xp,27);assert.equal(clean.sync.baseline[k].xp,25);
+ assert.equal(Object.hasOwn(clean.sync,marker),false);
+ assert.throws(()=>captureLegacyLocal(storage,'b'),{code:'legacy-incoming-recovery-required'});
  console.log('V2 reconciliation PASS: legacy receipt proof, unproven/epoch guard, guest disjoint merge, ambiguous counters retained');
 })().catch(e=>{console.error(e);process.exitCode=1});
