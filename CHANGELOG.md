@@ -1,3 +1,5 @@
+- Bàn chữ–hình: neo ảnh vào toàn bộ vùng mặt tile để không phụ thuộc kích thước nội tại của grid trên Chromium/WebKit; giữ khung màu và kích thước tile. Bổ sung kiểm tra cả vị trí và kích thước ảnh.
+
 - Tiết kiệm quota GitHub Actions: commit thường không chạy runner; chọn QA theo phạm vi bằng marker hoặc Run workflow, giữ nguyên 7 job bắt buộc khi release. Diagnostic Cloudflare chạy chủ động, không tự động theo source. Không đổi billing/hosting/dữ liệu.
 
 - Bàn chữ–hình: khung màu từ loại 4px trên ảnh tràn viền, dùng đúng tám màu đã duyệt; giữ mặt chữ trung tính khi ôn, không thay đổi kích thước tile, hình hay gameplay.

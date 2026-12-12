@@ -485,7 +485,7 @@ def check_collection_dashboard_surface(browser, width, height, touch):
 
 # Full-bleed art must not cover the vocabulary cue. Test actual CSS cascade.
 def check_vocabulary_image_frame(browser, width, height, touch):
-    page = browser.new_page(viewport={'width':width,'height':height}, has_touch=touch)
+    page = browser.new_page(viewport={'width':width,'height':height}, has_touch=touch, reduced_motion='reduce')
     palette = {'time':'rgb(212, 233, 249)','people':'rgb(244, 182, 195)',
                'verb':'rgb(248, 231, 173)','noun':'rgb(250, 228, 231)',
                'number':'rgb(48, 100, 71)','measure':'rgb(220, 235, 189)',
@@ -500,6 +500,7 @@ def check_vocabulary_image_frame(browser, width, height, touch):
     page.set_content('<body class="screen-play"><main id="playpage" class="game-layout"><section class="arena"><div class="table-surface"><div id="board" class="board image-board">'+tiles+'</div></div></section></main></body>')
     for name in links.styles:
         page.add_style_tag(content=(root / name).read_text())
+    page.locator('#board img').evaluate_all('imgs=>Promise.all(imgs.map(i=>i.decode()))')
     def frame(id):
         return page.locator('#'+id+' .tile-face').evaluate("""e=>{const s=getComputedStyle(e,'::after');return [s.content,s.borderTopWidth,s.borderTopColor,s.position,s.pointerEvents,s.zIndex]}""")
     for review in [False,True]:
@@ -508,9 +509,8 @@ def check_vocabulary_image_frame(browser, width, height, touch):
             f=frame(k)
             assert f[0] != 'none' and f[1:] == ['4px',color,'absolute','none','1'],(width,review,k,f)
             face=page.locator('#'+k+' .tile-face')
-            image=face.locator('img')
-            assert abs(image.bounding_box()['width']-face.bounding_box()['width'])<1
-            assert abs(image.bounding_box()['height']-face.bounding_box()['height'])<1
+            bounds=face.evaluate("""e=>{const a=e.getBoundingClientRect(),b=e.querySelector('img').getBoundingClientRect();return {face:[a.x,a.y,a.width,a.height],image:[b.x,b.y,b.width,b.height]}}""")
+            assert all(abs(a-b)<1 for a,b in zip(bounds['face'],bounds['image'])),(width,review,k,bounds)
         for k in ['neutral','text','learning','done','hidden']:
             assert frame(k)[0]=='none',(width,review,k,frame(k))
         for k in ['selected','hinted']:

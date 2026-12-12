@@ -50,8 +50,8 @@
 }
 /* Keep content inside the tile's inset border at every board size. */
 .image-board .tile:has(.tile-art){box-sizing:border-box;padding:0;overflow:hidden}
-.image-board .tile:has(.tile-art) .tile-face{display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden}
-.image-board .tile .tile-art{display:block;box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:cover;object-position:center;margin:0;padding:0}
+.image-board .tile:has(.tile-art) .tile-face{position:relative;display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;min-width:0;min-height:0;overflow:hidden}
+.image-board .tile .tile-art{position:absolute;inset:0;display:block;box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:cover;object-position:center;margin:0;padding:0}
 .assembly-pieces button,.assembly-slot{box-sizing:border-box;align-items:center;justify-content:center;text-align:center}
 .assembly-pieces button{display:grid;place-items:center;padding:0;line-height:1;letter-spacing:normal;text-indent:0}
 #detail .study-summary :is(.study-summary > .word-art, .card-context-gallery > .word-art){display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center;margin:0;padding:0;align-self:center}
