@@ -2070,7 +2070,7 @@ $('#mainnav [data-nav="collection"]').onclick=event=>{
  event.preventDefault();enterCollection();
 };$('#closebook').onclick=()=>go('#learn');$('#review').onclick=()=>go('#review');
 function checkpointOnDeparture(){if(gameStorage.fenced)return;return gameplayAction(()=>{settleTransition();savePlayState()})}
-window.addEventListener('hashchange',renderRoute);window.addEventListener('pagehide',checkpointOnDeparture);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')checkpointOnDeparture()});
+window.addEventListener('hashchange',()=>renderRoute());window.addEventListener('pagehide',checkpointOnDeparture);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')checkpointOnDeparture()});
 // Shared action boundary: stage legacy partitions or use the gated V2 repository.
 // Nested callbacks (e.g. settleTransition -> finish) share the outer action.
 function gameplayAction(action){
@@ -2094,7 +2094,8 @@ if(gameStorage.atomicActions){
   // Do not capture a second board after suspendPlay has reset its transient state.
   const wrapLegacy=fn=>function(...args){return gameStorage.runAction(()=>fn.apply(this,args))};
   startLesson=wrapLegacy(startLesson);startContext=wrapLegacy(startContext);startDueTurn=wrapLegacy(startDueTurn);
-  switchRecognitionFormat=wrapLegacy(switchRecognitionFormat);loadPlay=wrapLegacy(loadPlay);go=wrapLegacy(go);
+  switchRecognitionFormat=wrapLegacy(switchRecognitionFormat);loadPlay=wrapLegacy(loadPlay);go=wrapLegacy(go);renderRoute=wrapLegacy(renderRoute);
+  $('#playactivities').onclick=wrapLegacy($('#playactivities').onclick);$('#restart').onclick=restartBoard;
  }
 }
 // Throttle background checkpointing is unnecessary: writes only follow interactions.
