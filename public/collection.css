@@ -24,13 +24,9 @@ body.collection-open{background:#e7decb}body.collection-open>header,body.collect
 
 .archive-search{display:grid;gap:8px}
 
-.collection-sync { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin-top: .5rem; font-size: .875rem; }
-.collection-sync a { color: inherit; text-underline-offset: .2em; }
 
 #collection-more:not([hidden]) { display: block; margin: 0 auto 20px; min-height: 44px; padding-inline: 24px; }
 
-.collection-sync #sync-now{font-size:13px;line-height:1.4;padding:5px 10px;min-height:0;width:auto;border-radius:8px;}
-.collection-sync #sync-now[hidden]{display:none!important;}
 
 .archive-advanced > summary,
 .archive-picker-field summary {

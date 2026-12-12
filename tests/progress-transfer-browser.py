@@ -8,8 +8,8 @@ dialog=re.search(r'<dialog id="settings-dialog"[\s\S]*?</dialog>',(root/'index.h
 cloud=(root/'cloud-save.js').read_text().split('(async()=>{')[0]
 css='\n'.join((root/p.split('?')[0]).read_text() for p in re.findall(r'<link rel="stylesheet" href="([^"]+)"',(root/'index.html').read_text()))
 merge=(root/'save-merge.js').read_text()
-data={'hanzi-garden-v1':{'你-1':{'h':'你','p':'nǐ','m':'bạn','seen':4,'wrong':1,'tier':2,'upgradeTimes':[100,200],'nextReviewAt':12345,'memorySrs':{'recognition':{'base':None,'events':[[100,'board-1',3,0]]}}}},'hanzi-garden-progress-v2':{'completed':{'0':1},'current':1,'routeVersion':3,'sound':True},'hanzi-match-hsk-v1':{'current':2,'done':{'1':{'0':True,'1':True,'2':True}},'selected':[2]},'hanzi-match-navigation-v1':{'version':1,'unlocked':2,'coverage':{'1':{'radicals':['你-1']}},'lastSession':'lesson-2','sessions':{'lesson-2':{'id':'lesson-2','context':{'type':'lesson','lesson':2},'activities':[{'key':'characters','pool':[{'h':'你','p':'nǐ','m':'bạn'}]}],'index':0,'page':0,'completed':[],'boards':{'0:0':{'tiles':[],'selected':[],'roundHits':[],'roundHinted':[],'activeWords':[],'assemblyWords':[],'assemblyPieces':[],'assemblySlots':[],'pending':'match'}},'pendingGrade':'你-1'}}}}
-html='''<!DOCTYPE html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>'''+css+'''</style><span id=save-status></span><button id=sync-now></button><a id=signin-save></a><button id=reset-progress></button><button id=show>Settings</button>'''+dialog+'''<script>
+data={'hanzi-garden-v1':{'你-1':{'h':'你','p':'nǐ','m':'bạn','seen':4,'wrong':1,'tier':2,'upgradeTimes':[{'tier':1,'at':100},{'tier':2,'at':200}],'nextReviewAt':12345,'memorySrs':{'recognition':{'base':None,'events':[[100,'board-1',3,0]]}}}},'hanzi-garden-progress-v2':{'completed':{'0':1},'current':1,'routeVersion':3,'sound':True},'hanzi-match-hsk-v1':{'current':2,'done':{'1':{'0':True,'1':True,'2':True}},'selected':[2]},'hanzi-match-navigation-v1':{'version':1,'unlocked':2,'coverage':{'1':{'radicals':['你-1']}},'lastSession':'lesson-2','sessions':{'lesson-2':{'id':'lesson-2','context':{'type':'lesson','lesson':2},'activities':[{'key':'characters','pool':[{'h':'你','p':'nǐ','m':'bạn'}]}],'index':0,'page':0,'completed':[],'boards':{'0:0':{'tiles':[],'selected':[],'roundHits':[],'roundHinted':[],'activeWords':[],'assemblyWords':[],'assemblyPieces':[],'assemblySlots':[],'pending':'match'}},'pendingGrade':'你-1'}}}}
+html='''<!DOCTYPE html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>'''+css+'''</style><button id=show>Settings</button>'''+dialog+'''<script>
 const owner=new URLSearchParams(location.search).get('owner');
 localStorage.setItem('hanzi-active-player',owner);
 </script><script>'''+merge+'\n'+cloud+'''
@@ -47,7 +47,8 @@ with sync_playwright() as p:
    page.evaluate('(data)=>{for(const [k,v] of Object.entries(data))localStorage.setItem(scoped(k),JSON.stringify(v))}',data)
    page.click('#show')
    assert page.locator('#export-progress').is_visible()
-   for selector in ['#export-progress','#import-progress']:
+   assert page.locator('#learning-data #save-status').is_visible()
+   for selector in ['#export-progress','#import-progress','#learning-data #reset-progress']:
     box=page.locator(selector).bounding_box(); assert box['height']>=44,box
    box=page.locator('#settings-dialog').bounding_box();assert box['width']<=width and box['height']<=height,(width,height,box)
    with page.expect_download() as action:page.click('#export-progress')

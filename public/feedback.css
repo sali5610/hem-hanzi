@@ -91,3 +91,7 @@
 #progress-transfer .transfer-actions { display:grid; gap:8px; }
 #progress-transfer-status { margin:0; }
 #progress-download-link:not([hidden]) { display:block; }
+.settings-sync { display:grid; gap:8px; font-size:13px; line-height:1.5; margin-bottom:12px; overflow-wrap:anywhere; }
+.settings-sync a { color:inherit; text-underline-offset:.2em; }
+#learning-data #reset-progress { width:100%; margin-top:16px; }
+#learning-data [hidden] { display:none!important; }

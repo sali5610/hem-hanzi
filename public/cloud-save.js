@@ -263,7 +263,10 @@ function validateTransferData(data){
     transferAssert(transferObject(card)&&typeof card.h==='string'&&typeof card.p==='string'&&typeof card.m==='string');
     for(const key of ['seen','wrong','cleanRounds','tier'])if(key in card)transferAssert(transferInt(card[key]));
     if('tier' in card)transferAssert(card.tier<=3);
-    if('upgradeTimes' in card)transferAssert(Array.isArray(card.upgradeTimes)&&card.upgradeTimes.every(transferInt));
+    if('upgradeTimes' in card)transferAssert(Array.isArray(card.upgradeTimes)&&card.upgradeTimes.every(entry=>
+      transferInt(entry)||(transferObject(entry)&&Object.keys(entry).length===2&&
+        transferInt(entry.tier)&&entry.tier>=1&&entry.tier<=3&&transferInt(entry.at))
+    ));
     if('memorySrs' in card)transferAssert(transferObject(card.memorySrs));
   }
   if(progress&&'completed' in progress)transferAssert(transferObject(progress.completed));
