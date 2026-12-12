@@ -583,6 +583,14 @@ function reconcileDueTurn(session){
  if(remaining.length===ids.length)return false;
  const fresh=remaining.length?makeSession({...session.context,reviewIds:remaining}):null;
  const allowed=new Map((fresh?.activities||[]).map(a=>[a.key,new Set(a.pool.map(cardId))]));
+ // A retained solved card may still be awaiting its recall grade/preview.
+ // Do not discard that checkpoint just because a different card was graded
+ // elsewhere. Reconcile immediately after its dialog is acknowledged.
+ const currentSnap=session.boards[session.index+':'+session.page];
+ const currentActivity=session.activities[session.index];
+ const pendingCard=currentSnap?.pendingMatchPreview?.d||(['match','assembly-reveal'].includes(currentSnap?.pending)?currentSnap.lastMatch?.d:null);
+ const pendingId=session.pendingGrade||(pendingCard&&cardId(pendingCard));
+ if(pendingId&&!currentSnap?.complete&&allowed.get(currentActivity?.key)?.has(pendingId)&&(!ids.includes(pendingId)||remaining.includes(pendingId)))return false;
  session.context.reviewIds=remaining;
  session.reviewBoardOverrides||={};
  session.reviewReplacedBoards||={};
@@ -2064,10 +2072,20 @@ $('#detail').addEventListener('close',()=>{if(!$('#detail').open){reapAbandonedS
 $('#detail').addEventListener('cancel',e=>{e.preventDefault();$('#continue').click()});
 $('#continue').onclick=()=>{
  if($('#continue').hidden)return;
+ const acknowledgedMatch=!!pendingMatchPreview;
  pendingMatchPreview=null;
  $('#detail').close();reapAbandonedSpeech();
  savePlayState();
  if(pendingFinish===round){pendingFinish=0;finish()}
+ // The retained match is acknowledged. Prune externally resolved targets
+ // before offering another answer on the stale due board.
+ if(acknowledgedMatch&&currentView==='play'&&playSession?.context.dueBatch&&!playSession.context.adaptiveSrs&&!pendingMatchPreview&&!playSession.pendingGrade){
+  if(reconcileDueTurn(playSession)){
+   if(playSession.reviewClosed)go('#review/due',true);
+   else loadPlay(playSession.id);
+   return;
+  }
+ }
  leaveCard();
 };
 $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playactivities').onclick=()=>{
