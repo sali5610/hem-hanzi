@@ -66,6 +66,13 @@ def inspect(path):
         residual_dc = 0
         corrected_channels = 0
         corrected_peak = 0
+        # Diagnostic only: measure quiet edges in 10 ms windows after the
+        # same per-channel conditioning. Quiet is RMS < -40 dBFS, not proof
+        # of an error or an instruction to trim speech.
+        window_frames = max(1, round(rate * 0.01))
+        frames = len(samples) // channels
+        window_count = (frames + window_frames - 1) // window_frames
+        audible_windows = [False] * window_count
         alpha = math.exp(-2*math.pi*20/rate)
         for ch in range(channels):
             track = samples[ch::channels]
@@ -80,6 +87,18 @@ def inspect(path):
                     prev_x, prev_y = x, y
             residual_dc = max(residual_dc,abs(sum(track)/len(track)))
             corrected_peak = max(corrected_peak,max(abs(x) for x in track))
+            for index, offset in enumerate(range(0, len(track), window_frames)):
+                if audible_windows[index]:
+                    continue
+                window = track[offset:offset + window_frames]
+                if sum(x*x for x in window) >= 0.0001 * len(window):
+                    audible_windows[index] = True
+        active_windows = [i for i, active in enumerate(audible_windows) if active]
+        leading_frames = active_windows[0] * window_frames if active_windows else frames
+        trailing_frames = max(0, frames - (active_windows[-1]+1)*window_frames) if active_windows else frames
+        duration_ms = round(frames * 1000 / rate)
+        leading_ms = round(leading_frames * 1000 / rate)
+        trailing_ms = round(trailing_frames * 1000 / rate)
         flags = []
         if peak < 0.001: flags.append("silent")
         if peak >= 0.99: flags.append("near_full_scale")
@@ -88,7 +107,10 @@ def inspect(path):
         if dc >= 0.01: flags.append("dc_offset")
         if residual_dc >= 0.01: flags.append("dc_residual")
         if active_rms and active_rms < 0.02: flags.append("low_active_rms")
-        return {"file":path.name,"samples":len(samples),"peak_dbfs":db(peak),
+        if leading_ms >= 250: flags.append("quiet_leading_250ms")
+        if trailing_ms >= 500: flags.append("quiet_trailing_500ms")
+        return {"file":path.name,"samples":len(samples),"duration_ms":duration_ms,
+                "leading_quiet_ms":leading_ms,"trailing_quiet_ms":trailing_ms,"peak_dbfs":db(peak),
                 "active_rms_dbfs":db(active_rms),"over_rail_samples":over_rail,
                 "near_rail_samples":near_rail,"longest_near_rail_run":longest,
                 "dc":round(dc,6),"dc_after":round(residual_dc,6),
@@ -110,7 +132,12 @@ def main():
     for row in results:
         for flag in row["flags"]:
             counts[flag] = counts.get(flag,0)+1
+    durations = sorted(r["duration_ms"] for r in results if "duration_ms" in r)
     report = {"files":len(entries),"manifest_keys":len(expected),"missing":missing,
+              "duration_ms":{"min":durations[0] if durations else None,
+                             "p95":durations[max(0,math.ceil(len(durations)*0.95)-1)] if durations else None,
+                             "max":durations[-1] if durations else None},
+              "quiet_window":{"frame_ms":10,"rms_dbfs":-40,"leading_flag_ms":250,"trailing_flag_ms":500},
               "flags":counts,
               "dc_corrected_files":sum(r.get("corrected_channels",0)>0 for r in results),
               "max_residual_dc":max((r.get("dc_after",0) for r in results),default=0),
