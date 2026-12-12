@@ -50,6 +50,11 @@ export function linkedOwner(subject,env) {
   if(typeof subject!=="string" || !subject || subject!==env.HH_LINKED_GOOGLE_SUB || typeof env.HH_LEGACY_OWNER!=="string" || !env.HH_LEGACY_OWNER.trim() || env.HH_LEGACY_OWNER==="guest") return null;
   return env.HH_LEGACY_OWNER;
 }
+// Shared portable owner derivation, never selected from client input.
+export async function portableOwner(subject){
+  const digest=await crypto.subtle.digest("SHA-256",enc.encode(subject));
+  return "google-portable-v1:"+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+}
 // Verify the cookie and active server-side session before resolving an owner.
 export async function verifiedStandaloneSession(req,env) {
   const c=config(env);
@@ -106,6 +111,14 @@ export async function standaloneGoogleAuth(req,env,fetcher=fetch,appEntry=false)
       failureStage="LOGOUT_SESSION";
       const previous=await unseal(c.secret,cookie(req,SESSION),"session",c.origin);
       if(previous.clientId!==c.clientId) throw Error("session");
+      // Older clients omit the header. New clients bind logout to the owner
+      // whose progress they just synced, even if another tab changed cookies.
+      const expected=req.headers.get("X-HH-Expected-Owner");
+      if(expected!==null){
+        if(typeof previous.sub!=="string"||!await sessionActive(env.HH_AUTH_DB,previous.sid,previous.sub,c.clientId,now()))throw Error("session");
+        const owner=env.HH_PORTABLE_PROGRESS==="1"?await portableOwner(previous.sub):linkedOwner(previous.sub,env);
+        if(!owner||owner!==expected)return response(409);
+      }
       await revokeSession(env.HH_AUTH_DB,previous.sid);
       const out=response(200,{signedIn:false});
       out.headers.append("Set-Cookie",setCookie(SESSION,"",0));
