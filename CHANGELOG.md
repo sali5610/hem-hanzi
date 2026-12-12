@@ -1,3 +1,5 @@
+- Phát âm: tạm dừng nhạc/hiệu ứng trong lúc đọc, giữ headroom theo đỉnh giải mã, tránh gain chồng và giải phóng media route; giọng TTS dùng pitch tự nhiên. Thêm audit PCM toàn bộ kho MP3, regression âm thanh và cache revision.
+
 - Mẫu câu: tách màu từ vựng và viền chủ ngữ độc lập; 317 ví dụ ở 15 bài có annotation, dùng lại câu đã chú giải ở thẻ từ. Giữ palette gốc, công thức, audio và SRS.
 
 - Cloudflare: thêm màn nhập file tiến trình sau đăng nhập Google, chỉ tạo bản lưu mới một lần; đồng bộ CAS cùng tài khoản, không đụng dữ liệu Sites hoặc tiến trình thử.

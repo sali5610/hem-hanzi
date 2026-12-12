@@ -555,6 +555,36 @@ function audioLevel(channel) {
 }
 const mixerLevels = Object.fromEntries(audioChannels.map(channel=>[channel,audioLevel(channel)]));
 const mediaGains = new WeakMap();
+// Reserve output headroom; never amplify quiet speech or alter its pitch.
+const SPEECH_PEAK_CEILING = Math.pow(10,-3/20);
+const speechAudioHooks = {pauseMusic:null,resumeMusic:null};
+let speechMusicResumeTimer=null, audioPageInactive=false;
+function recordingOutputScale(buffer){
+ if(!buffer || typeof buffer.getChannelData!=='function')return SPEECH_PEAK_CEILING;
+ let peak=0;
+ for(let channel=0;channel<buffer.numberOfChannels;channel++){
+  const samples=buffer.getChannelData(channel);
+  for(let i=0;i<samples.length;i++){const amplitude=Math.abs(samples[i]);if(Number.isFinite(amplitude)&&amplitude>peak)peak=amplitude;}
+ }
+ return peak>SPEECH_PEAK_CEILING?SPEECH_PEAK_CEILING/peak:1;
+}
+function beginSpeech(request){
+ clearTimeout(speechMusicResumeTimer);speechMusicResumeTimer=null;
+ stopGameSounds();activeSpeech=request;speechAudioHooks.pauseMusic?.();
+}
+function resumeMusicAfterSpeech(){
+ clearTimeout(speechMusicResumeTimer);
+ speechMusicResumeTimer=setTimeout(()=>{
+  speechMusicResumeTimer=null;
+  if(!activeSpeech&&!document.hidden&&!audioPageInactive)speechAudioHooks.resumeMusic?.();
+ },150);
+}
+function releaseSpeechMedia(audio){
+ const route=mediaGains.get(audio);
+ if(!route)return;
+ try{route.source.disconnect();route.gain.disconnect();}catch{}
+ mediaGains.delete(audio);
+}
 let audioContext = null, effectGain = null, currentCue = null;
 const cueBuffers = new Map();
 let audioResumePending=null;
@@ -573,10 +603,13 @@ function unlockAudio() {
 }
 function audioForeground(){
  if(document.hidden)return;
+ audioPageInactive=false;
  audioResumePending=null;
  unlockAudio();
 }
 function audioBackground(){
+ audioPageInactive=true;
+ clearTimeout(speechMusicResumeTimer);speechMusicResumeTimer=null;
  audioResumePending=null;stopGameSounds();stopSpeech();
  // Explicitly pause the graph before iOS suspends the process. Do not await
  // this operation in a lifecycle callback or replay a previous cue.
@@ -587,15 +620,15 @@ function setMediaVolume(audio, channel, scale=1) {
  const level = mixerLevels[channel]*scale;
  // iOS may ignore HTMLMediaElement.volume; use a same-origin media gain.
  try {
-  if (audioContext?.state==='running' && typeof audioContext.createMediaElementSource === 'function') {
-   let gain=mediaGains.get(audio);
-   if (!gain) {
-    gain=audioContext.createGain();gain.connect(audioContext.destination);
-    const source=audioContext.createMediaElementSource(audio);source.connect(gain);
-    mediaGains.set(audio,gain);
-   }
-   audio.volume=1;gain.gain.value=level;audio.muted=level===0;return;
+  let route=mediaGains.get(audio);
+  if (!route && audioContext?.state==='running' && typeof audioContext.createMediaElementSource === 'function') {
+   const gain=audioContext.createGain();
+   const source=audioContext.createMediaElementSource(audio);
+   source.connect(gain);gain.connect(audioContext.destination);
+   route={source,gain};mediaGains.set(audio,route);
   }
+  // Once routed into WebAudio, HTML volume is not an independent fallback.
+  if(route){audio.volume=1;route.gain.gain.value=level;audio.muted=level===0;return;}
  } catch {}
  audio.volume=level;audio.muted=level===0;
 }
@@ -610,8 +643,8 @@ function setAudioLevel(channel, value) {
   if(typeof catVoice!=='undefined' && catVoice)setMediaVolume(catVoice,'effects',.17);
  }
  if(channel==='speech' && activeSpeech){
-  if(activeSpeech.audio)setMediaVolume(activeSpeech.audio,'speech');
-  if(activeSpeech.gain)activeSpeech.gain.gain.value=mixerLevels.speech;
+  if(activeSpeech.audio)setMediaVolume(activeSpeech.audio,'speech',activeSpeech.outputScale??SPEECH_PEAK_CEILING);
+  if(activeSpeech.gain)activeSpeech.gain.gain.value=mixerLevels.speech*(activeSpeech.outputScale??SPEECH_PEAK_CEILING);
   if(mixerLevels.speech===0)stopSpeech();
  }
 }
@@ -715,6 +748,7 @@ function stopSpeech(reason='interrupted') {
    request.audio.onended = null;
    request.audio.onerror = null;
    request.audio.pause();
+   releaseSpeechMedia(request.audio);
   }
   if (request.source) {
    request.source.onended = null;
@@ -727,6 +761,7 @@ function stopSpeech(reason='interrupted') {
  try {
   if (synthesis && (request?.utterance || synthesis.speaking || synthesis.pending)) synthesis.cancel();
  } catch {}
+ if(request)resumeMusicAfterSpeech();
  if(reason)request?.onInterrupt?.(reason);
 }
 // Guide the browser for standalone forms whose default reading can differ
@@ -781,11 +816,11 @@ function prepareRecording(card) {
  if (recordedMandarin.has(key)) recordingBuffer(key);
 }
 function playCardRecordings(keys, button, onEnd, onInterrupt) {
- if(mixerLevels.speech===0&&onInterrupt){onInterrupt('muted');return;}
+ if(mixerLevels.speech===0){if(onInterrupt)onInterrupt('muted');else onEnd?.();return;}
  stopSpeech();
  if (button) button.dataset.speechLabel ||= button.textContent;
- const request = {button,label:button?.dataset.speechLabel,onInterrupt};
- activeSpeech = request;
+ const request = {button,label:button?.dataset.speechLabel,onInterrupt,outputScale:SPEECH_PEAK_CEILING};
+ beginSpeech(request);
  unlockAudio();
 
  function failed() {
@@ -795,19 +830,23 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   $('#status').textContent = 'Chưa tải được âm. Chạm để thử lại.';
  }
 
- function playMedia(key, done) {
+ function playMedia(key, done, outputScale=SPEECH_PEAK_CEILING) {
+  if(activeSpeech!==request)return;
+  request.outputScale=outputScale;
   const audio = new Audio();
   audio.src = recordingURL(key);
   request.audio = audio;
   const mediaFailed = () => {if (request.audio === audio) failed()};
   audio.onerror = mediaFailed;
   audio.onended = () => {
+   if(activeSpeech!==request||request.audio!==audio)return;
    audio.onerror = audio.onended = null;
+   releaseSpeechMedia(audio);
    request.audio = null;
    done();
   };
   if (button) button.textContent = 'Đang đọc…';
-  setMediaVolume(audio,'speech');
+  setMediaVolume(audio,'speech',request.outputScale);
   try {audio.play()?.catch(mediaFailed)} catch {mediaFailed()}
  }
 
@@ -823,19 +862,22 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   if (button) button.textContent = 'Đang tải…';
   loading.then(buffer => {
    if (activeSpeech !== request) return;
-   if (!buffer || audioContext?.state !== 'running') {playMedia(key, done);return}
+   const outputScale=recordingOutputScale(buffer);
+   if (!buffer || audioContext?.state !== 'running') {playMedia(key, done, outputScale);return}
+   request.outputScale=outputScale;
    // Start one decoded source at offset zero. Opening the card may prefetch
    // the same recording, but it never reloads or rewinds the playing source.
    const source = audioContext.createBufferSource();
    if (!request.gain) {
     request.gain = audioContext.createGain();
-    request.gain.gain.value = mixerLevels.speech;
     request.gain.connect(audioContext.destination);
    }
+   request.gain.gain.value=mixerLevels.speech*request.outputScale;
    source.buffer = buffer;
    source.connect(request.gain);
    request.source = source;
    source.onended = () => {
+    if(activeSpeech!==request||request.source!==source)return;
     source.disconnect();
     request.source = null;
     done();
@@ -878,11 +920,12 @@ function speak(h, button = null, onEnd = null, onInterrupt = null) {
  stopSpeech();
  if (button) button.dataset.speechLabel ||= button.textContent;
  const request = {button, label:button?.dataset.speechLabel, timer:null, utterance:null,onInterrupt};
- activeSpeech = request;
+ beginSpeech(request);
  function finish(failed) {
   if (activeSpeech !== request) return;
   activeSpeech = null;
   clearTimeout(request.timer);
+  resumeMusicAfterSpeech();
   if (button) button.textContent = failed ? 'Thử nghe lại' : request.label;
   if (failed) {try {synthesis?.cancel()} catch {} $('#status').textContent = 'Chưa phát được âm. Chạm để thử lại.';onInterrupt?.('failed');}
   else onEnd?.();
@@ -906,8 +949,8 @@ function speak(h, button = null, onEnd = null, onInterrupt = null) {
   if (voice) utterance.voice = voice;
   utterance.lang = utterance.voice?.lang || 'zh-CN';
   utterance.rate = .72;
-  utterance.pitch = 1.13;
-  utterance.volume = mixerLevels.speech;
+  utterance.pitch = 1;
+  utterance.volume = mixerLevels.speech*SPEECH_PEAK_CEILING;
   const failed = () => {
    if (activeSpeech !== request) return;
    finish(true);

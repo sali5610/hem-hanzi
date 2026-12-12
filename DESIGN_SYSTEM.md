@@ -87,3 +87,5 @@ Riêng nhóm So nét chữ trùng trên cùng thẻ, CTA mở thẳng một lư�
 
 
 Màu từ vựng: dùng đúng tám màu của mẫu câu cho tile Nội dung bài, từ/bảng tham khảo Bắt mạch và cả hai mặt đang mở của bàn chữ–hình/nghĩa trong học mới; khi ôn (kể cả ôn lại bài, ôn đến hẹn, ôn trộn, Tổng ôn) chỉ tô mặt hình/nghĩa, mặt chữ giữ trung tính. Tô nền tile, không chỉnh tranh; số từ dùng chữ trắng. Không tô bộ thủ, thành phần chưa có từ loại, thẻ úp, ghép chữ–chữ, ráp chữ/từ hay lựa chọn Bắt mạch trước khi trả lời. Bảng đa nghĩa chỉ tô một màu khi các nghĩa có cùng nhóm; nếu khác, hiện màu riêng ở từng nghĩa. Giữ đúng/sai, selected, hint, gameplay và tiến trình.
+
+Phát âm: ưu tiên một nguồn giọng duy nhất, dừng hiệu ứng và tạm dừng nhạc nền trong toàn bộ lượt đọc (kể cả TTS); chỉ khôi phục nhạc nếu trước đó đang phát và còn bật. Chừa 3 dB headroom theo đỉnh PCM đã giải mã, không tăng âm file nhỏ, không chỉnh pitch bản ghi; TTS pitch tự nhiên. Slider giữ giá trị đã chọn, gain áp dụng hệ số headroom nhất quán khi đổi mức. Không phát lại âm cũ, không mở đáp án khi audio lỗi/gián đoạn. Không sửa file nguồn bằng lọc mạnh hoặc thay phát âm khi chưa xác định lỗi bản ghi.

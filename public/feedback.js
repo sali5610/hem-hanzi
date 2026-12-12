@@ -31,13 +31,25 @@
   const syncMusicControls = () => {
     document.querySelectorAll('[data-lane-sound]').forEach(input => { input.checked = enabled; });
   };
-  let playPending=false;
+  let playPending=false, musicWasActive=false, resumeAfterPending=false;
+  function pauseForSpeech(){
+    if(!ambience.paused||playPending){musicWasActive=true;ambience.pause();}
+  }
+  function resumeAfterSpeech(){
+    if(!musicWasActive)return;
+    if(playPending){resumeAfterPending=true;return;}
+    musicWasActive=false;play();
+  }
+  if(typeof speechAudioHooks!=='undefined'){
+    speechAudioHooks.pauseMusic=pauseForSpeech;
+    speechAudioHooks.resumeMusic=resumeAfterSpeech;
+  }
   function play() {
     if (!enabled || mixerLevels.music===0 || document.hidden || activeSpeech || !ambience.paused || playPending) return;
     unlockAudio();setMediaVolume(ambience,'music');
     playPending=true;
     Promise.resolve(ambience.play()).then(() => {
-      if(document.hidden||!enabled||mixerLevels.music===0)ambience.pause();
+      if(document.hidden||!enabled||mixerLevels.music===0||activeSpeech)ambience.pause();
     }).catch(error => {
       if (error.name === 'NotAllowedError' || error.name === 'AbortError') return;
       // Playback failure is not a user's preference. Keep the switch on.
@@ -45,7 +57,7 @@
       document.querySelector('#appnotice').textContent = message;
       settingsStatus.textContent = message;
       settingsStatus.hidden = false;
-    }).finally(()=>{playPending=false;});
+    }).finally(()=>{playPending=false;if(resumeAfterPending){resumeAfterPending=false;resumeAfterSpeech();}});
   }
   const settings = document.querySelector('#settings-dialog');
   const syncVolumes = () => {
@@ -95,8 +107,8 @@
     if (event.target.closest('[data-example],[data-pattern],#listen,#quicklisten,#open-settings,#settings-dialog')) return;
     play();
   });
-  const pauseForBackground=()=>{playPending=false;ambience.pause();};
-  const resumeMusic=()=>{if(!document.hidden){playPending=false;play();}};
+  const pauseForBackground=()=>{musicWasActive=false;resumeAfterPending=false;ambience.pause();};
+  const resumeMusic=()=>{if(!document.hidden)play();};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForBackground();else resumeMusic();});
   if(typeof window!=='undefined'){
     window.addEventListener?.('pagehide',pauseForBackground);
