@@ -282,6 +282,15 @@ function syncLegacyViewCurrent(start){
   if(start||!legacyObserved||legacyViewCurrent())return true;
   legacyFence(Error('legacy-stale-view'));return false;
 }
+// All legacy syncs on this origin share device and receipt metadata. Serialize
+// them where the browser provides Web Locks; older browsers retain the existing
+// guarded path, not a claim of cross-document atomicity.
+function withLegacyReceiptLock(action){
+  if(typeof navigator!=='undefined'&&typeof navigator.locks?.request==='function'){
+    return navigator.locks.request('hem-hanzi-legacy-receipt',{mode:'exclusive'},action);
+  }
+  return action();
+}
 async function sync(start=false){
   if(localPreview||legacyFailure)return;
   if(v2Gameplay){
@@ -308,7 +317,13 @@ async function sync(start=false){
   try{
     // A GET may complete after another tab changes the account or reset.
     const initialScope=scope,initialMarker=store.getItem('hanzi-active-player'),initialEpoch=store.getItem(scoped('reset-epoch'));
+    return await withLegacyReceiptLock(async () => {
+    // Waiting for another document's receipt transaction also yields. Recheck
+    // the owner, generation and loaded view before issuing any request.
+    if(resetting||legacyFailure)return;
+    if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
     if(!start&&(!activeLegacyScope()||generationChanged())){location.reload();return}
+    if(!syncLegacyViewCurrent(start))return;
     let cloud=await readCloud();
     if(legacyFailure)return;
     if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
@@ -425,6 +440,7 @@ async function sync(start=false){
       return {owner,synced:true};
     }
     throw Error('busy');
+    });
   }finally{running=false;if(queued){queued=false;schedule()}}
 }
 // Portable progress is deliberately separate from owner-bound recovery,
