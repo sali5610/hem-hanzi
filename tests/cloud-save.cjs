@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const key='hanzi-garden-progress-v2';
-function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
- const memory=new Map([['hanzi-active-player','player'],['hanzi-user:player:'+key,JSON.stringify({xp:local})],['hanzi-user:player:baseline',JSON.stringify({[key]:{xp:base}})]]);
+function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}={}){
+ const memory=sharedMemory??new Map([['hanzi-active-player','player'],['hanzi-user:player:'+key,JSON.stringify({xp:local})],['hanzi-user:player:baseline',JSON.stringify({[key]:{xp:base}})]]);
  const ui={};let reloads=0,writes=0;
  const ctx={console,Blob,File,AbortController,crypto:require('node:crypto').webcrypto,location:{hash,reload(){reloads++}},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{querySelector:s=>s==='dialog[open]'?null:(ui[s]??={})},setTimeout:()=>1,clearTimeout(){},fetch:async(url,opts)=>{
   if(opts.method==='POST'){writes++;if(post)return post(ctx);return {ok:true,status:200}}
@@ -124,6 +124,56 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
    return result;
  }`);
  await t.run('sync()');assert.equal(t.xp(),27);assert.equal(t.writes(),1);assert.equal(t.reloads(),1);
+ // Two documents share a device ID and IndexedDB receipts. Losing the
+ // response to A after acceptance must not allow B to replace A's pending
+ // receipt and replay the same delta after a revision conflict.
+ {
+  const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
+  const entered=deferred(),queued=deferred(),unexpectedPost=deferred(),release=deferred();
+  const a=setup({local:15,remote:20,hash:'#play/lesson-1'});
+  const b=setup({sharedMemory:a.memory,hash:'#play/lesson-1'});
+  const meta=new Map([['baseline',{[key]:{xp:10}}]]);
+  a.memory.delete('hanzi-user:player:baseline');
+  let cloud={owner:'player',revision:1,data:{[key]:{xp:20}},receipts:{}},posts=0,requests=0,tail=Promise.resolve();
+  const locks={request(name,options,callback){
+   assert.equal(name,'hem-hanzi-legacy-receipt');assert.equal(options.mode,'exclusive');
+   if(++requests===2)queued.resolve();
+   const task=tail.then(callback);tail=task.catch(()=>{});return task;
+  }};
+  for(const [label,tab] of [['A',a],['B',b]]){
+   tab.ctx.navigator={locks};tab.ctx.sharedMeta=meta;
+   tab.run("captureLegacyView();metadata=async(action,k,v)=>{if(action==='get')return sharedMeta.get(k);if(action==='put')sharedMeta.set(k,v);else sharedMeta.delete(k)}");
+   tab.ctx.fetch=async(_,o)=>{
+    if(o.method!=='POST')return {ok:true,status:200,json:async()=>cloud};
+    posts++;const req=JSON.parse(o.body);
+    if(label==='A'){entered.resolve();await release.promise;}
+    else unexpectedPost.resolve();
+    if(req.revision!==cloud.revision)return {ok:false,status:409};
+    cloud={...cloud,revision:cloud.revision+1,data:req.data,receipts:{...cloud.receipts,[req.device]:req.mutation}};
+    if(label==='A')throw Error('lost response');
+    return {ok:true,status:200};
+   };
+  }
+  const first=assert.rejects(a.run('sync()'),/lost response/);
+  await entered.promise;
+  const second=b.run('sync()');
+  await Promise.race([queued.promise,unexpectedPost.promise,second]);
+  const during=posts;release.resolve();await first;await second;
+  assert.equal(during,1,'second tab cannot POST while first owns receipt lock');
+  assert.equal(requests,2);assert.equal(posts,1,'accepted delta not replayed');
+  assert.equal(cloud.data[key].xp,25);assert.equal(meta.get('baseline')[key].xp,15);
+  assert.equal(meta.has('pending'),false);
+  assert.equal(a.run('running'),false);assert.equal(b.run('running'),false);
+ }
+ // Identity may change while waiting for the cross-document lock.
+ {
+  t=setup({local:15});t.run('captureLegacyView()');
+  let resume;const gate=new Promise(r=>resume=r);
+  t.ctx.navigator={locks:{request:async(_n,_o,callback)=>{await gate;return callback()}}};
+  let requests=0;t.ctx.fetch=async()=>{requests++;throw Error('unexpected request')};
+  const pending=t.run('sync()');t.memory.set('hanzi-active-player','other');resume();await pending;
+  assert.equal(requests,0);assert.equal(t.reloads(),1);assert.equal(t.run('running'),false);
+ }
  // The new API keeps a JSON-object wire contract; an accidental old
  // backend returning a storage envelope cannot replace a local save.
  t=setup({local:45});t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:'player',revision:5,data:['hanzi-gzip-json-v1',100,'bad'],receipts:{reset:'new'}})});
