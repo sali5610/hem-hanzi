@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish approved consolidated batch after due completion regression repair'
+    if: github.event.head_commit.message == 'Publish approved consolidated batch after harness clock isolation'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require seven successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: d3eae85718de600d75c7d6147a391440149bc39b
+          CANDIDATE: ace40dbaa3ae4a91c44eb1776dd2c2cd01868dfa
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish approved consolidated batch after due completion regression repair'
+    if: github.event.head_commit.message == 'Publish approved consolidated batch after harness clock isolation'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d3eae85718de600d75c7d6147a391440149bc39b
+          ref: ace40dbaa3ae4a91c44eb1776dd2c2cd01868dfa
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
