@@ -1,3 +1,5 @@
+- Foundation batch 05: chặn GET cũ ghi lại dấu tài khoản/reset; xác minh receipt khi nhập file gặp lỗi gateway hoặc mất phản hồi; ràng buộc đăng xuất với tài khoản vừa đồng bộ và giữ marker mới của tab khác. Thêm regression auth/sync/transfer, giữ quy tắc tài khoản nhận trống, CAS và audio preferences. Không thay DB, hosting, dữ liệu, SRS hoặc gate.
+
 - Foundation batch 04: thêm deadline tuyệt đối cho phát MP3 bị buffering lặp, chặn khởi phát âm/nhạc/cue sau pagehide, hủy âm cũ khi đổi bàn/route và play promise muộn; giữ khóa đáp án khi gián đoạn. Audit MP3 thêm thời lượng và khoảng yên đầu/cuối, chỉ báo chẩn đoán. Không thay file, thanh điệu, âm lượng, SRS, storage hoặc hosting.
 
 - Foundation batch 03: checkpoint không đổi giữ timestamp cũ để không thắng thao tác học thật từ thiết bị khác; giữ draft chưa lưu khi Safari khôi phục BFCache. Thêm regression mở lại bàn dở và thứ tự đồng bộ cho bốn hoạt động, cập nhật cache revision. Không bật offline shell/Storage V2, không đổi SRS, dữ liệu hoặc hosting.
