@@ -1,3 +1,5 @@
+- Foundation batch 12: dùng chung khóa receipt giữa đồng bộ, nhập file và reset legacy khi có Web Locks; kiểm tra lại tài khoản, reset epoch và phân vùng trước/sau yêu cầu, giữ quy tắc tài khoản đích trống và xác nhận reset hiện có. Regression 18 kịch bản giả lập; chưa đảm bảo crash atomicity. Không thay schema, SRS, hosting, gate hoặc dữ liệu học.
+
 - Foundation batch 11: tuần tự hóa các lượt sync legacy giữa tab có chung device ID bằng Web Locks khi trình duyệt hỗ trợ, kiểm tra lại tài khoản/reset/view sau khi nhận khóa; bảo toàn receipt khi server đã nhận POST nhưng mất phản hồi. Sửa fixture metadata Batch 10 và thêm regression hai tab. Chưa bảo đảm crash atomicity hoặc trình duyệt không có Web Locks; không đổi schema, SRS, hosting hay dữ liệu học.
 
 - Foundation batch 10: chặn view lỗi thời tại các điểm bất đồng bộ của sync; giữ pending receipt nếu POST đã được chấp nhận, đối chiếu phân vùng trước khi cài bản lưu nhận về; bảo toàn thao tác hợp lệ cùng tab. Bổ sung regression và cache revision; chưa đảm bảo crash atomicity, không đổi schema, gate, SRS hay dữ liệu thật.
