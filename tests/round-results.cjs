@@ -544,3 +544,35 @@ console.log('PASS: externally reviewed targets pruned from suspended due turns; 
   if(dueSessionProgress(fresh).percent!==100||Object.keys(fresh.boards).length!==positions.length)throw Error('Unreachable group board');
  }`);
 }
+
+
+// Due workload and grouping v2 use full real curriculum paths, not just target count.
+{
+ const {run}=makeApp();
+ run(`{
+  const cards=uniqueCards(hskCards.filter(d=>d.kind==='word'&&!d.support&&d.h.length>=2)).slice(0,40),now=Date.now();
+  if(cards.length<25)throw Error('Insufficient compound targets');
+  cards.forEach((d,i)=>book[cardId(d)]={...d,seen:1,tier:1,nextReviewAt:now-1000-i,needsReview:i===0});
+  const groups=planDueGroups(cards,now);
+  const all=groups.flat().map(cardId);
+  if(all.length!==cards.length||new Set(all).size!==cards.length||groups.some(g=>g.length>12))throw Error('Coverage or target cap');
+  if(!groups[0].some(d=>cardId(d)===cardId(cards[0])))throw Error('Unresolved error not prioritized');
+  if(groups.every(g=>g.length===1))throw Error('Excessive singleton groups');
+  for(const g of groups){
+   const s=duePreviewSession(g),work=duePracticeCount(s);
+   if(work!==s.activities.reduce((n,a)=>n+a.pool.length*(recognition(a.key)?2:1),0))throw Error('Workload count');
+   if(work>DUE_WORK_LIMIT&&g.length!==1)throw Error('Oversize group');
+   if(!s.activities.some(a=>a.key==='words')||!s.activities.some(a=>a.key==='characters'))throw Error('Lost word prerequisites');
+   const positions=packedPositions(s);
+   for(let p=packedNextPosition(s);p;p=packedNextPosition(s))s.boards[p.index+':'+p.page]={complete:true};
+   if(Object.keys(s.boards).length!==positions.length)throw Error('Dependency deadlock');
+  }
+  const sample=[cards[0],cards[1]],score=dueGroupPriority(sample,now),mean=sample.reduce((n,d)=>n+duePriority(d,now),0)/2;
+  if(score<=mean||score>100)throw Error('Peak priority diluted');
+  const old=makeSession({type:'review',dueBatch:true,relatedDue:1,ids:[],reviewIds:sample.map(cardId)});
+  const before=JSON.stringify(packedPositions(old));
+  planDueGroups(cards,now);
+  if(JSON.stringify(packedPositions(old))!==before)throw Error('Saved plan changed');
+  if(!dueGroupMarkup(groups[0],'Nhóm 1',0).includes('mục luyện'))throw Error('Missing workload label');
+ }`);
+}

@@ -104,3 +104,6 @@ Mẫu câu: chủ–vị tách bằng vạch đứng trung tính #88715a rộng 
 
 
 Ôn đến hẹn: giữ khung giấy và CTA chính hiện có, thêm nhóm ôn tập dùng activity-row/group-choice cùng trang bài học. Mỗi hàng có tên nhóm, chữ Hán, số mục tiêu và mức ưu tiên SRS hoặc tiến độ số bàn/%; chú giải điểm ưu tiên thu gọn, lịch ôn tiếp theo khi có, nhóm đã hoàn thành hôm nay. Chỉ nhóm đang ôn có thể tiếp tục khi có checkpoint, nhóm chờ chọn được khi không có lượt dở. Không đổi màu thẻ, dashboard hoặc xác suất FSRS.
+
+
+Ôn đến hẹn: hàng nhóm chờ hiện số thẻ đến hạn và tổng mục luyện thực tế bao gồm tiền đề; hàng đang ôn/đã ôn giữ tiến độ bàn và thêm số mục luyện của kế hoạch. Chú giải thu gọn nêu công thức 70/30, cách đếm và giới hạn; không gọi đây là xác suất nhớ hay số thao tác chạm/ước lượng thời gian. Giữ layout và màu đã duyệt.

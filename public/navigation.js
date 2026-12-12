@@ -625,27 +625,91 @@ function dueAffinity(card){
   (card.radical?[card]:path.pieces).map(d=>'r:'+cardId(d)),
   card.h.length>1?wordPrerequisites(card).map(d=>'w:'+d.h):[]));
 }
+// Count actual practice items, not just scheduled targets. A recognition
+// item is played in both formats; assembly and composition each count once.
+const DUE_WORK_LIMIT=36;
+function duePracticeCount(session){
+ return (session?.activities||[]).reduce((sum,a)=>sum+a.pool.length*(recognition(a.key)?2:1),0);
+}
+function duePreviewSession(cards){
+ return makeSession({type:'review',dueBatch:true,relatedDue:2,ids:[],reviewIds:cards.map(cardId),origin:'#review/due'});
+}
+function dueWorkload(cards){return duePracticeCount(duePreviewSession(cards));}
+function dueGroupPriority(cards,now=Date.now()){
+ if(!cards.length)return 0;
+ const scores=cards.map(d=>duePriority(d,now));
+ return Math.round(.7*Math.max(...scores)+.3*scores.reduce((a,b)=>a+b,0)/scores.length);
+}
+function dueLinkWeight(a,b){
+ let weight=0;
+ for(const link of a)if(b.has(link))weight+=link.startsWith('h:')?3:1;
+ return weight;
+}
+function dueSimilarity(a,b){
+ return dueLinkWeight(a.links,b.links)+(a.card.h.length===1&&b.card.h.length===1&&visualConflict(a.card,b.card)?4:0);
+}
 function planDueGroups(cards,now=Date.now()){
  const ranked=uniqueCards(cards).map(card=>({card,priority:duePriority(card,now),links:dueAffinity(card)}))
   .sort((a,b)=>b.priority-a.priority||(book[cardId(a.card)]?.nextReviewAt||0)-(book[cardId(b.card)]?.nextReviewAt||0)||cardId(a.card).localeCompare(cardId(b.card)));
  const groups=[];
  while(ranked.length){
   const size=Math.ceil(ranked.length/Math.ceil(ranked.length/REVIEW_BOARD_LIMIT));
-  const group=[ranked.shift()],links=new Set(group[0].links);
-  while(group.length<size&&ranked.length){
-   // Keep urgent cards near the front while clustering shared characters and radicals.
+  const group=[ranked.shift()];
+  let workload=dueWorkload(group.map(x=>x.card));
+  while(group.length<size&&ranked.length&&workload<=DUE_WORK_LIMIT){
    const anchor=ranked[0].priority;
    const candidates=ranked.slice(0,REVIEW_BOARD_LIMIT*2).filter(x=>x.priority>=anchor-10);
-   let best=candidates[0],score=-1;
-   for(const candidate of candidates){
-    const shared=[...candidate.links].filter(k=>links.has(k)).reduce((sum,k)=>sum+(k.startsWith('h:')?3:1),0);
-    if(shared>score){best=candidate;score=shared;}
+   const relatedStep=group.length%2===1;
+   const rankedCandidates=candidates.map((candidate,index)=>{
+    const similarities=group.map(other=>dueSimilarity(candidate,other));
+    const strongest=Math.max(0,...similarities);
+    const shared=similarities.reduce((sum,x)=>sum+x,0);
+    const crowded=similarities.filter(x=>x>=3).length;
+    // Prefer a connection for the second item, then a different cluster.
+    // Repeated common characters cannot monopolize a group if alternatives fit.
+    const score=relatedStep?Math.min(strongest,6)-3*Math.max(0,crowded-1):-shared;
+    return {candidate,score,index};
+   }).sort((a,b)=>b.score-a.score||a.index-b.index);
+   let chosen=null;
+   for(const {candidate} of rankedCandidates){
+    const count=dueWorkload([...group,candidate].map(x=>x.card));
+    if(count<=DUE_WORK_LIMIT){chosen=candidate;workload=count;break;}
    }
-   ranked.splice(ranked.indexOf(best),1);group.push(best);best.links.forEach(k=>links.add(k));
+   if(!chosen)break;
+   ranked.splice(ranked.indexOf(chosen),1);group.push(chosen);
   }
   groups.push(group.map(x=>x.card));
  }
- return groups;
+ // Avoid a one-target tail when its whole path fits into a nearby, equally
+ // urgent group. Never exceed either cap or move an urgent card behind normal cards.
+ for(let i=groups.length-1;i>0;i--){
+  if(groups[i].length!==1)continue;
+  const card=groups[i][0],priority=duePriority(card,now);
+  for(let j=i-1;j>=Math.max(0,i-3);j--){
+   if(groups[j].length>=REVIEW_BOARD_LIMIT)continue;
+   if(Math.abs(Math.max(...groups[j].map(d=>duePriority(d,now)))-priority)>10)continue;
+   const combined=[...groups[j],card];
+   if(dueWorkload(combined)>DUE_WORK_LIMIT)continue;
+   groups[j]=combined;groups.splice(i,1);break;
+  }
+ }
+ const firstError=g=>g.some(d=>duePriority(d,now)===100);
+ return groups.sort((a,b)=>Number(firstError(b))-Number(firstError(a))||dueGroupPriority(b,now)-dueGroupPriority(a,now));
+}
+// Within a dependency-safe activity, separate consecutive lookalikes when
+// possible. Word length and same-board dependency order remain hard rules.
+function interleaveDueNodes(nodes,key){
+ const remaining=[...nodes],ordered=[];
+ const affinity=new Map(nodes.map(n=>[n,{card:n.card,links:dueAffinity(n.card)}]));
+ while(remaining.length){
+  const shortest=key==='words'?Math.min(...remaining.map(n=>n.card.h.length)):0;
+  const available=remaining.filter(n=>(key!=='words'||n.card.h.length===shortest)&&n.deps.every(d=>!remaining.includes(d)));
+  if(!available.length)return nodes;
+  const previous=ordered.at(-1);
+  const chosen=previous?available.reduce((best,n)=>dueSimilarity(affinity.get(n),affinity.get(previous))<dueSimilarity(affinity.get(best),affinity.get(previous))?n:best):available[0];
+  ordered.push(chosen);remaining.splice(remaining.indexOf(chosen),1);
+ }
+ return ordered;
 }
 function pendingDueGroups(turn=null,cards=dueReviewCards()){
  const reserved=new Set(turn?.context.reviewIds||[]);
@@ -659,11 +723,13 @@ function startDueTurn(groupIds=null){
  let session=currentDueTurn();
  if(!session&&SRS_ACTIVE)return startAdaptiveDueTurn();
  if(!session){
-  const groups=pendingDueGroups();
-  const chosen=groupIds?groups.find(g=>g.length===groupIds.length&&g.every((d,i)=>cardId(d)===groupIds[i])):groups[0];
+  const groups=groupIds?[]:pendingDueGroups();
+  const dueById=new Map(dueReviewCards().map(d=>[cardId(d),d]));
+  const selected=groupIds&&[...new Set(groupIds)].map(id=>dueById.get(id)).filter(Boolean);
+  const chosen=groupIds?(selected.length===groupIds.length&&selected.length<=REVIEW_BOARD_LIMIT&&(selected.length===1||dueWorkload(selected)<=DUE_WORK_LIMIT)?selected:null):groups[0];
   const reviewIds=(chosen||[]).map(cardId);
   if(!reviewIds.length){go('#review/due');return}
-  session=makeSession({type:'review',dueBatch:true,relatedDue:1,priorityPercent:Math.round(chosen.reduce((sum,d)=>sum+duePriority(d),0)/chosen.length),started:true,ids:[],reviewIds,origin:'#review/due'});
+  session=makeSession({type:'review',dueBatch:true,relatedDue:2,priorityPercent:dueGroupPriority(chosen),started:true,ids:[],reviewIds,origin:'#review/due'});
   if(!session){go('#review/due');return}
   setPackedStart(session);
   session.id='due-turn-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
@@ -685,13 +751,13 @@ function dueSessionProgress(session){
  return {done,total,percent:total?Math.round(100*done/total):0};
 }
 function dueGroupMarkup(cards,label,index,session=null,disabled=false){
- const priority=session?.context.priorityPercent??(cards.length?Math.round(cards.reduce((sum,d)=>sum+duePriority(d),0)/cards.length):0);
+ const priority=session?.context.priorityPercent??dueGroupPriority(cards);
+ const workload=session?duePracticeCount(session):dueWorkload(cards);
  const progress=session?dueSessionProgress(session):{done:0,total:0,percent:0};
  const summary=session?progress.done+'/'+progress.total+' bàn · '+progress.percent+'% hoàn thành':cards.length+' thẻ đến hạn';
- return '<button class="activity-row group-choice due-group-row" data-due-group="'+index+'" '+(disabled?'disabled':'')+'><span class="activity-copy"><span class="activity-heading"><b>'+label+'</b><span class="activity-meta">'+(session?summary:priority+'% ưu tiên')+'</span></span><small>'+cards.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+(session?cards.length+' thẻ · '+priority+'% ưu tiên':summary+' · Bộ → chữ → từ (nếu có)')+'</small></span></button>';
+ return '<button class="activity-row group-choice due-group-row" data-due-group="'+index+'" '+(disabled?'disabled':'')+'><span class="activity-copy"><span class="activity-heading"><b>'+label+'</b><span class="activity-meta">'+(session?summary:priority+'% ưu tiên')+'</span></span><small>'+cards.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+(session?cards.length+' thẻ · '+priority+'% ưu tiên · '+workload+' mục luyện':summary+' · '+workload+' mục luyện')+'</small></span></button>';
 }
-function dueGroupsMarkup(turn,due){
- const groups=pendingDueGroups(turn,due);
+function dueGroupsMarkup(turn,due,groups=pendingDueGroups(turn,due)){
  const today=new Date().toDateString();
  const completed=dueGroups().filter(s=>s.finished&&!s.reviewClosed&&new Date(s.updated).toDateString()===today);
  const active=turn?dueGroupMarkup(turn.context.reviewIds.map(reviewCardFor).filter(Boolean),'Nhóm đang ôn',-1,turn):'';
@@ -701,7 +767,7 @@ function dueGroupsMarkup(turn,due){
  const upcoming=acquired().filter(d=>canonical(cardId(d))&&eligible.has(coverageKey(d))&&d.nextReviewAt>Date.now()).sort((a,b)=>a.nextReviewAt-b.nextReviewAt);
  const next=upcoming[0];
  const nextText=next?'<p class="due-next">Lần ôn tiếp theo: '+new Date(next.nextReviewAt).toLocaleString('vi-VN',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'</p>':'';
- return '<section class="activity-plan due-group-plan"><h2>Nhóm ôn tập</h2>'+ (active||waiting?active+waiting:'<p>Không có nhóm chờ ôn.</p>')+(turn&&groups.length?'<p>Hoàn thành nhóm đang ôn trước khi bắt đầu nhóm khác.</p>':'')+nextText+'<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên SRS (%)</summary><p>Điểm ưu tiên của nhóm là trung bình điểm các thẻ đến hạn. Thẻ có lỗi đang cần sửa: 100%. Các thẻ khác: 40 điểm nền, tối đa 20 điểm theo cấp thẻ thấp và 39 điểm theo thời gian quá hạn so với chu kỳ ôn. Đây là mức ưu tiên xếp lịch, không phải xác suất nhớ.</p></details>'+(done?'<h2>Đã ôn hôm nay</h2>'+done:'')+'</section>';
+ return '<section class="activity-plan due-group-plan"><h2>Nhóm ôn tập</h2>'+ (active||waiting?active+waiting:'<p>Không có nhóm chờ ôn.</p>')+(turn&&groups.length?'<p>Hoàn thành nhóm đang ôn trước khi bắt đầu nhóm khác.</p>':'')+nextText+'<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên SRS (%)</summary><p>Điểm nhóm = 70% điểm thẻ cấp thiết nhất + 30% điểm trung bình. Nhóm có lỗi chưa sửa được ưu tiên trước. Thẻ có lỗi đang cần sửa: 100%. Các thẻ khác: 40 điểm nền, tối đa 20 điểm theo cấp thẻ thấp và 39 điểm theo thời gian quá hạn so với chu kỳ ôn. Đây là mức ưu tiên xếp lịch, không phải xác suất nhớ. Mục luyện tính cả hai kiểu nhận mặt bộ/chữ và từng lượt ráp chữ/từ; mỗi nhóm tối đa 36 mục luyện, trừ khi riêng một từ cần nhiều hơn để giữ đủ cấu tạo. Mỗi bàn vẫn tối đa 12 thẻ.</p></details>'+(done?'<h2>Đã ôn hôm nay</h2>'+done:'')+'</section>';
 }
 function mixReviewCards(ids){
  return uniqueCards(hskCards.filter(card=>ids.includes(card.lesson)&&!card.support));
@@ -726,7 +792,8 @@ function renderReview(drawerKey=''){
   .sort((a,b)=>b.updated-a.updated)[0];
  const need=reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
  const turn=currentDueTurn(),due=dueReviewCards(need);
- const count=turn?.context.reviewIds.length||nextDueCards().length;
+ const duePlans=SRS_ACTIVE?null:pendingDueGroups(turn,due);
+ const count=turn?.context.reviewIds.length||(duePlans?duePlans[0]?.length||0:nextDueCards().length);
  const dueCount=due.length;
  const dueCaption=count?`${turn?'Tiếp tục':'Bắt đầu'} lượt ôn · ${count} từ · Còn ${dueCount} từ đến hạn chưa ôn`:'Đã ôn hết từ đến hạn';
  const tricky=need.filter(d=>SRS_ACTIVE?srsHasMistake(book[cardId(d)],d):book[cardId(d)]?.needsReview);
@@ -748,11 +815,11 @@ function renderReview(drawerKey=''){
   const caption=isDue?dueCaption:mistakeCaption;
   const label=isDue?(turn?'Tiếp tục lượt ôn':'Bắt đầu lượt ôn'):(resumeMistakes?'Tiếp tục lượt ôn':'Bắt đầu ôn');
   const id=isDue?'startneeded':'startmistakes';
-  page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>'+title+'</h1><p>'+caption+'</p><button class="primary" id="'+id+'" '+(enabled?'':'disabled')+'>'+label+'</button>'+(isDue&&!SRS_ACTIVE?dueGroupsMarkup(turn,due):'')+'</section>';
-  if(isDue&&!SRS_ACTIVE){const groups=pendingDueGroups(turn,due);page.querySelectorAll('[data-due-group]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.dueGroup);if(index===-1&&turn)startDueTurn();else if(index>=0&&!turn&&groups[index])startDueTurn(groups[index].map(cardId));});}
+  page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>'+title+'</h1><p>'+caption+'</p><button class="primary" id="'+id+'" '+(enabled?'':'disabled')+'>'+label+'</button>'+(isDue&&!SRS_ACTIVE?dueGroupsMarkup(turn,due,duePlans):'')+'</section>';
+  if(isDue&&!SRS_ACTIVE){const groups=duePlans;page.querySelectorAll('[data-due-group]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.dueGroup);if(index===-1&&turn)startDueTurn();else if(index>=0&&!turn&&groups[index])startDueTurn(groups[index].map(cardId));});}
   $('#'+id).onclick=()=>{
    if(!enabled)return;
-   if(isDue)startDueTurn();
+   if(isDue)startDueTurn(!turn&&duePlans?.[0]?duePlans[0].map(cardId):null);
    else if(resumeMistakes){mistakes.context.origin='#review/mistakes';navPersist();go(sessionLink(mistakes));}
    else startContext({type:'review',drawer:'mistakes',ids:hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id),reviewIds:tricky.map(cardId),origin:'#review/mistakes'});
   };
@@ -1417,6 +1484,7 @@ function packedCurriculumGroups(session){
   for(const key of keys){
    if(!batch[key].length)continue;
    if(key==='words')batch[key].sort((a,b)=>a.card.h.length-b.card.h.length);
+   if(session.context.relatedDue>=2)batch[key]=interleaveDueNodes(batch[key],key);
 
    // Keep the group together even if two cards cannot share the same matching board.
    const rounds=[];
