@@ -878,3 +878,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 - Mẫu câu: neo vạch chủ–vị khi xuống dòng, giữ vạch với ô công thức kế tiếp và hạn chế tràn viền lồng nhau; bổ sung browser regression cho cả bài học và chi tiết thẻ.
 
 - QA: cô lập đồng hồ mô phỏng theo từng game harness, ngăn test ngày hôm sau ảnh hưởng các test khác; không đổi lịch ôn production.
+
+## 2026-12-13 — Phase 2 coverage audit (documentation only)
+- Record all-15-lesson textbook lexical coverage, contextual identity and etymology provenance gaps in docs/phase2-knowledge-audit.md. 344/344 expected occurrences found; seven issue groups pending. No runtime, art, acquisition, database or deployment changes; implementation remains gated by Foundation exit.
