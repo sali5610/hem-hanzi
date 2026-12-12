@@ -74,7 +74,10 @@ assert.match(css,/#lessonpage \.sentence-pattern-group \.sentence-example \{[^}]
 assert.match(css,/\.sentence-hanzi \.pattern-example-slot \{[^}]*font:inherit;/);
 assert.match(css,/\.sentence-hanzi :is\(\.pattern-subject, \.pattern-object, \.pattern-predicate, \.pattern-adverbial, \.pattern-attribute, \.pattern-complement\) \{[^}]*display:inline-flex;[^}]*flex-wrap:wrap;[^}]*align-items:baseline;/);
 assert.match(css,/\.sentence-hanzi :is\([^\n]+\) :is\(\.pattern-example-slot,[^\n]+\) \{ margin:0;/);
-assert.match(css,/\.sentence-hanzi \.pattern-object, #lessonpage \.pattern-formula-object \{ --syntax-rim:#1597F4;/);
+assert.match(css,/\.sentence-hanzi \.pattern-object, #lessonpage \.pattern-formula-object \{ --syntax-rim:#F59A23;/);
+assert.match(css,/\.sentence-hanzi \.pattern-adverbial, #lessonpage \.pattern-formula-adverbial \{ --syntax-rim:#1597F4;/);
+assert.match(css,/\.sentence-hanzi \.pattern-attribute, #lessonpage \.pattern-formula-attribute \{ --syntax-rim:#E84C89;/);
+assert.match(css,/\.sentence-hanzi \.pattern-complement, #lessonpage \.pattern-formula-complement \{ --syntax-rim:#49BA42;/);
 assert.match(css,/\.sentence-hanzi :is\(\.pattern-subject,\.pattern-predicate\) \{ border:0; padding:0;/);
 assert.match(css,/\.sentence-hanzi :is\(\.pattern-object, \.pattern-adverbial, \.pattern-attribute, \.pattern-complement\) \{ border:3px solid var\(--syntax-rim\);/);
 assert.match(css,/\.pattern-clause-divider \{[^}]*width:2px;/);

@@ -100,7 +100,7 @@ Mẫu câu: icon help 44px cạnh tiêu đề disclosure, nội dung hướng d�
 
 Mẫu câu: viền tân ngữ áp dụng cả ví dụ và slot công thức xác định rõ vai trò; hỗ trợ nhiều tân ngữ và phạm vi lồng nhau, không đổi 8 màu từ vựng. Help ẩn mặc định, mở ra có chú giải trực quan đủ 8 màu nền, 4 màu viền và vạch chủ–vị.
 
-Mẫu câu: chủ–vị tách bằng vạch đứng trung tính #88715a rộng 2px, không có viền bao. Bốn viền cú pháp dày 3px, tươi và phân biệt rõ: tân ngữ #1597F4 (xanh lam), trạng ngữ #49BA42 (xanh lá), định ngữ #F59A23 (cam), bổ ngữ #9861F4 (tím). Dùng cùng palette và độ dày cho công thức, câu ví dụ, thẻ từ và Help. Giữ nguyên tám màu nền và sáu vai trò trong annotation, chỉ đổi cách hiển thị. Vạch không phải ký tự câu, không vào pinyin hoặc audio; không tự thêm khi thiếu chủ/vị. Giữ cấu trúc lồng nhau và Help thu gọn.
+Mẫu câu: chủ–vị tách bằng vạch đứng trung tính #88715a rộng 2px, không có viền bao. Bốn viền cú pháp dày 3px, tươi và phân biệt rõ: tân ngữ #F59A23 (cam), trạng ngữ #1597F4 (xanh biển), định ngữ #E84C89 (hồng), bổ ngữ #49BA42 (xanh lá). Dùng cùng palette và độ dày cho công thức, câu ví dụ, thẻ từ và Help. Giữ nguyên tám màu nền và sáu vai trò trong annotation, chỉ đổi cách hiển thị. Vạch không phải ký tự câu, không vào pinyin hoặc audio; không tự thêm khi thiếu chủ/vị. Giữ cấu trúc lồng nhau và Help thu gọn.
 
 
 Ôn đến hẹn: giữ khung giấy và CTA chính hiện có, thêm nhóm ôn tập dùng activity-row/group-choice cùng trang bài học. Mỗi hàng có tên nhóm, chữ Hán, số mục tiêu và mức ưu tiên SRS hoặc tiến độ số bàn/%; chú giải điểm ưu tiên thu gọn, lịch ôn tiếp theo khi có, nhóm đã hoàn thành hôm nay. Chỉ nhóm đang ôn có thể tiếp tục khi có checkpoint, nhóm chờ chọn được khi không có lượt dở. Không đổi màu thẻ, dashboard hoặc xác suất FSRS.

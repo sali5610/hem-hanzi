@@ -806,3 +806,7 @@ Base 8dc857451a00febd4288e1da9c4f92a3511592b3. Reopened exact textbook printed p
 
 ## 2026-12-13 — Phase 2 implementation authorized
 Base d9c0400ab86613a8ff1761232e4a6f5d61250170. 2026-12-13 — User explicitly confirmed Phase 1 no longer blocks Phase 2. Foundation implementation is closed for roadmap sequencing; remaining physical-device, protected offline, durable-crash and provider acceptance gaps are tracked separately as unverified, not waived as PASS. Phase 2 content fixes, read-only knowledge projection, shared rendering and scoped regression may proceed on development. No permission to activate Storage V2/FSRS/PWA, migrate IDs or storage, change learner data, hosting/domain/database, merge or deploy. Historical blocked statements below are superseded for Phase 2 sequencing only. P2.1/P2.2 audit issues remain queued for actual source fixes; no runtime change in this status reconciliation.
+
+
+## 2026-12-13 — Syntax rim palette
+Base ec93fc3eae35302dd8fb1a6c92ec0f0c8abf70e3. Shared town-theme.css mapping: object #F59A23, adverbial #1597F4, attribute #E84C89, complement #49BA42. Updated four regression expectations, design contract and index CSS cache key. 10 isolated static assertions on actual fetched CSS PASS, including unchanged non-palette CSS, shared help rule and four updated regexes. Full Node/browser suite not run; no hosted QA trigger for this minor change. Preserve eight vocabulary fills, clause divider, annotation, layout, data and learning progress. No main merge or deploy.
