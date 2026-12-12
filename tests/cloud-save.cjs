@@ -20,6 +20,23 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  let t=setup();await t.run("readMetadata('baseline',{})");assert.equal(t.memory.has('hanzi-user:player:baseline'),false,'legacy metadata removed only after migration');await t.run('sync()');assert.equal(t.xp(),20);assert.equal(t.reloads(),1);
  t=setup({hash:'#play/lesson-1'});await t.run('sync()');assert.equal(t.xp(),10);assert.equal(t.reloads(),0);assert.match(t.ui['#save-status'].textContent,/thoát bàn chơi/);t.ctx.location.hash='#collection';await t.run('sync()');assert.equal(t.xp(),20);
  t=setup({local:15,remote:20,post:async c=>{vm.runInContext(`gameStorage.setItem('${key}',JSON.stringify({xp:17}))`,c);return {ok:true,status:200}}});await t.run('sync()');assert.equal(t.xp(),27,'in-flight progress preserved');
+ // The final metadata cleanup also yields to the learner and other tabs.
+ for(const scenario of ['progress','reset','account']){
+  t=setup({local:15,remote:20});t.ctx.scenario=scenario;
+  t.run(`var originalMetadata=metadata;metadata=async(action,k,v)=>{
+   const result=await originalMetadata(action,k,v);
+   if(action==='delete'&&k==='pending'){
+    if(scenario==='progress')gameStorage.setItem('hanzi-garden-progress-v2',JSON.stringify({xp:17}));
+    if(scenario==='reset')store.setItem(scoped('reset-epoch'),'external-reset');
+    if(scenario==='account')store.setItem('hanzi-active-player','other');
+   }
+   return result;
+  }`);
+  await t.run('sync()');
+  assert.equal(t.xp(),scenario==='progress'?27:15,scenario+' during metadata cleanup');
+  assert.equal(t.reloads(),1);
+  assert.equal(t.writes(),1);
+ }
  t=setup({local:15,remote:20,post:async()=>({ok:false,status:413})});await assert.rejects(t.run('sync()'),/write:413/);assert.equal(t.xp(),15);assert.equal(t.reloads(),0);
  t=setup({remote:10});await t.run('sync()');assert.equal(t.reloads(),0);assert.equal(t.writes(),0);
  t=setup();t.ctx.fetch=async()=>({ok:false,status:401});await t.run('sync(true)');assert.equal(t.ui['#signin-save'].hidden,false);assert.equal(t.writes(),0);
