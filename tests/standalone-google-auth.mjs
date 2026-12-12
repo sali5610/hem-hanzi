@@ -107,6 +107,12 @@ assert.equal((await call("/auth/google/logout",{method:"POST",headers:{origin:"h
 const mismatched=await call("/auth/google/logout",{method:"POST",headers:{origin,cookie:session,"X-HH-Expected-Owner":"wrong-owner"}});
 assert.equal(mismatched.status,409);assert.equal(mismatched.headers.getSetCookie().length,0);
 assert.equal((await call("/auth/google/session",{headers:{cookie:session}})).status,200);
+// A linked legacy owner is not the portable account namespace.
+env.HH_PORTABLE_PROGRESS="1";
+const portableMismatch=await call("/auth/google/logout",{method:"POST",headers:{origin,cookie:session,"X-HH-Expected-Owner":env.HH_LEGACY_OWNER}});
+assert.equal(portableMismatch.status,409);assert.equal(portableMismatch.headers.getSetCookie().length,0);
+assert.equal((await call("/auth/google/session",{headers:{cookie:session}})).status,200);
+delete env.HH_PORTABLE_PROGRESS;
 const expectedOwner=env.HH_LEGACY_OWNER;
 const logout=await call("/auth/google/logout",{method:"POST",headers:{origin,cookie:session,"X-HH-Expected-Owner":expectedOwner}});
 assert.equal(logout.status,200);assert.ok(logout.headers.getSetCookie().every(x=>x.includes("Max-Age=0")));
