@@ -212,6 +212,23 @@ Phase 1 IN PROGRESS / BLOCKED for exit; Phase 2 NOT READY. Critical durable stor
 - [ ] Collect actual baseline before later gameplay/scheduling changes.
 - [ ] Resolve critical loss/interruption blockers and remaining exit tests. Phase 2 NOT READY.
 
+## Phase 2 — Knowledge Architecture / design preparation only
+Entry gate remains BLOCKED; no Phase 2 runtime implementation or storage migration. Foundation final scoped Quick QA 49037159900 SUCCESS on b47c3f19594483931affec7789a289d9cbecf5e1, other jobs skipped. Prior grouped curriculum and device evidence retained at their respective SHAs.
+Read-only execution of actual HSK1 data and frozen identity map at that SHA: 653 unique lesson/card contexts; 641 legacy acquisition IDs; 513 distinct frozen canonical IDs (including conservative legacy identities), 79 canonical groups with multiple aliases; 10 repeated legacy IDs spanning 22 contexts; zero missing mappings or context-key collisions. The 513 figure is not a validated count of linguistic senses. Existing runtime cardId and numeric lesson/session routes remain unchanged.
+
+| Layer | Proposed contract | Existing evidence / constraint |
+| --- | --- | --- |
+| Glyph/form | Graphic form and component relationships; positional radical variant separate from identity | Shared assembly uses glyph; 阝 cannot identify radical without position |
+| Lexical sense | Reviewed reading, meaning, POS, custom color, explicit semantic equivalence | Distinct contextual meanings must not be merged merely by glyph or gloss |
+| Lesson occurrence | Course + edition + level + lesson + local sense/context; explicit example host | Existing lessonCardContextKey is unique across 653 rows; lessonIdentity utility exists but gameplay routes still numeric |
+| Knowledge relationships | Typed contains-component, forms-word, prerequisite, sense-example, confusable-with and variant-of links | Reuse current component/prerequisite/sentence data; structural DAG and reference tests, no new learning rules |
+| Learner evidence | Existing acquisition ID, history and exact checkpoint mapped losslessly; separate recognition, assembly and contextual knowledge claims | Frozen legacy registry, no copying or splitting SRS histories, no inferred mastery; ambiguity stays historical |
+| Provenance and media | Source/edition/context, review status, recorded reading and approved image reference | Preserve documented provenance and artwork; distinguish mnemonic from etymology; no synthetic source claims |
+
+Review queue: part-儿 and part-子 mix lexical child meanings with suffix use; part-好 has host-specific sensory glosses; part-么 appears in different interrogative compounds; part-没 appears in different negative constructions. Remaining repeated IDs part-女/今/天/饭/电 retain contextual occurrences even when sense appears equivalent. Do not change frozen groups or acquisition IDs from this audit. HSK2 must explicitly reference reviewed shared senses or use newly namespaced IDs; do not infer cross-level identity from a repeated glyph or lesson number. Keep HSK1 lesson routes and saved boards compatible. No HSK2 dataset asserted to exist.
+Once entry conditions are satisfied, implement as one grouped work package: read-only catalogue projection and typed relationship validation first, then adapt existing renderers behind compatibility adapters, then test HSK1 parity and actual HSK2 source when available. Reject collisions and dangling links; preserve old snapshots, card counts, SRS, audio/images, curriculum order and approved gameplay. Any progress remapping, physical storage or schema changes require separate explicit approval. No new runtime feature or QA runner in this design-only checkpoint.
+**Next actionable decision:** retain current production storage and complete physical-device/real-baseline acceptance, or explicitly approve a separate V2 qualification/activation plan (not an immediate enablement). No further polling-only batches. Phase 2 design prepared, implementation NOT STARTED.
+
 ## Phase 8 — measurement protocol (proposed, not results)
 Freeze baseline before changing exercises/scheduling. Use consented or local opt-in actual learner observations only; no new telemetry or storage changes in Phase 1. Use level-matched held-out prompts, counterbalance variants, separate new from previously seen items, use same delay windows and scoring across comparisons. Record first response and hints, distinguish unavailable/abandoned from incorrect, report denominators and missingness, use stable item/sense IDs and test version; avoid collecting identity or free-text beyond purpose.
 | Metric | Operational definition | Test design |
