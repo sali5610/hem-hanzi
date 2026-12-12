@@ -660,7 +660,7 @@ function reapAbandonedSpeech(){
  }
 }
 function unlockAudio() {
- if(document.hidden)return;
+ if(document.hidden||audioPageInactive)return;
  ensureAudioGraph();
  try{const session=window.navigator?.audioSession;if(session&&session.type!=='playback')session.type='playback';}catch{}
  const context=audioContext;
@@ -925,7 +925,19 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   const mediaFailed = () => {if (isCurrent()) failed()};
   const arm=ms=>{clearTimeout(request.timer);request.timer=setTimeout(mediaFailed,ms);};
   audio.onerror = mediaFailed;
-  audio.onplaying=()=>{if(isCurrent())arm(Number.isFinite(audio.duration)?Math.max(3500,audio.duration*1000+2500):10000);};
+  const startedAt=Date.now();
+  let hardBudget=Math.max(MEDIA_TOTAL_LIMIT,Number.isFinite(buffer?.duration)?buffer.duration*1000+10000:0),durationMeasured=false;
+  audio.onplaying=()=>{
+   if(!isCurrent())return;
+   // Native metadata may become available only once playback starts. Allow
+   // a genuinely long clip its duration, once, from the original start.
+   if(!durationMeasured&&Number.isFinite(audio.duration)&&audio.duration>0){
+    durationMeasured=true;
+    const budget=Math.max(hardBudget,audio.duration*1000+10000);
+    if(budget>hardBudget){hardBudget=budget;clearTimeout(request.hardTimer);request.hardTimer=setTimeout(mediaFailed,Math.max(0,startedAt+hardBudget-Date.now()));}
+   }
+   arm(Number.isFinite(audio.duration)?Math.max(3500,audio.duration*1000+2500):10000);
+  };
   audio.onwaiting=()=>{if(isCurrent())arm(MEDIA_START_LIMIT);};
   audio.onstalled=()=>{if(isCurrent()&&audio.readyState<3)arm(MEDIA_START_LIMIT);};
   audio.onpause=()=>{if(isCurrent()&&!audio.ended&&audio.paused)mediaFailed();};
@@ -943,7 +955,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
   arm(MEDIA_START_LIMIT);
   // Repeated waiting/stalled events may extend the soft timer, but never
   // keep the listening control locked forever. This deadline is per clip.
-  request.hardTimer=setTimeout(mediaFailed,Math.max(MEDIA_TOTAL_LIMIT,Number.isFinite(buffer?.duration)?buffer.duration*1000+10000:0));
+  request.hardTimer=setTimeout(mediaFailed,hardBudget);
   try {Promise.resolve(audio.play()).then(()=>{if(!isCurrent())try{audio.pause()}catch{}}).catch(mediaFailed)} catch {mediaFailed()}
  }
 
