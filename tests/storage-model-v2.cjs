@@ -3,6 +3,25 @@ const {makeApp}=require('./game-harness.cjs');
 (async()=>{
  const {lessonIdentity,seedIdentity,buildIdentityRegistry,legacyToRecords,recordsToLegacy}=await import('../public/storage-model-v2.mjs');
  const app=makeApp();
+ // Foundation catalogue checks operate on the full runtime arrays before deduplication.
+ const audit=JSON.parse(app.run(`JSON.stringify((()=>{
+  const ids=new Set(hskCards.map(cardId)),lessonIds=new Set(hskLessons.map(l=>l.id));
+  const grouped=new Map();for(const card of hskCards){const id=cardId(card);if(!grouped.has(id))grouped.set(id,[]);grouped.get(id).push(card);}
+  return {
+   invalidLessons:hskCards.filter(c=>!lessonIds.has(c.lesson)).map(cardId),
+   contextCollisions:hskCards.length-new Set(hskCards.map(lessonCardContextKey)).size,
+   invalidSharedIds:[...grouped].filter(([id,cs])=>cs.length>1&&(!cs.every(c=>c.wordComponent&&c.h===cs[0].h&&c.kind===cs[0].kind)||new Set(cs.map(c=>c.lesson)).size!==cs.length)).map(([id])=>id),
+   missingSentenceIds:Object.values(cardSentenceTargets).flat().filter(id=>!ids.has(id)),
+   missingRadicals:hskLessons.flatMap(l=>l.radicals.filter(g=>!radicalByForm.has(g))),
+   missingAssembly:hskLessons.flatMap(l=>l.assembly.filter(g=>!hskCards.some(c=>c.h===g&&c.kind==='character')))
+  };
+ })())`));
+ assert.deepEqual(audit.invalidLessons,[]);
+ assert.equal(audit.contextCollisions,0);
+ assert.deepEqual(audit.invalidSharedIds,[],'Repeated legacy IDs must be explicit component contexts, not silent identity collisions');
+ assert.deepEqual(audit.missingSentenceIds,[]);
+ assert.deepEqual(audit.missingRadicals,[]);
+ assert.deepEqual(audit.missingAssembly,[]);
  const cards=JSON.parse(app.run('JSON.stringify([...hskCards,...lessonRadicalCards.values()])'));
  const forms=JSON.parse(app.run('JSON.stringify([...radicalByForm])'));
  const registry=buildIdentityRegistry(cards,forms);
