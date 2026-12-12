@@ -653,3 +653,7 @@ Full QA run 48990052998 on 3b264c743804fc26a978f54c39ee4d89fc5845c9: 6/7 SUCCESS
 
 ## Collection entry scroll
 Base 3ec92f5dbbe29e0efea55881dd696b4ebdc4212e. Separate deliberate collection entry from history/card return in shared route handling; reset only the saved collection Y on entry, keep row/disclosure state and filters, intercept unmodified collection tab activation. Bump navigation/bootstrap asset version. Extend navigation-flow.cjs for tab/reselect/header/garden/legacy entry, browser Back and detail return. Static patch assertions verified; executable suite and real iPhone PWA scroll behavior not yet run. No QA marker, no release, no storage/hosting changes.
+
+## Sync 503 recovery
+Base 87e2afdb77a8fe93336679cdbebc765b474ad230. User screenshot shows 503 on sync; prior Cloudflare publication run 48990847382 succeeded with binding checks and unauthenticated smoke, which cannot prove authenticated production sync. Exact live error origin remains unknown. Implement bounded read/write recovery in shared legacy sync and distinguish intentional server gate/unverified saved record from generic gateway errors; no gate or data changes. Add regressions for transient read, committed write with lost response, persistent outage, reset fencing and explicit gate. Full Node/D1/device QA pending. No deploy; container cannot resolve GitHub for local checkout.
+ Focused actual-client isolated JS mock checks: 6/6 PASS (not full Node regression or D1 QA).

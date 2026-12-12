@@ -13,6 +13,7 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('public/save-merge.js','utf8'),ctx);
  vm.runInContext(fs.readFileSync('public/cloud-save.js','utf8').split('(async()=>{')[0]+'\nappReady=true;',ctx);
  vm.runInContext("const metadataMemory=new Map(); metadata=async(action,key,value)=>{const id=scoped(key);if(action==='get')return metadataMemory.get(id);if(action==='put')metadataMemory.set(id,value);else metadataMemory.delete(id)}",ctx);
+ vm.runInContext('waitSyncRetry=async()=>{}',ctx);
  return {ctx,memory,ui,run:s=>vm.runInContext(s,ctx),reloads:()=>reloads,writes:()=>writes,xp:()=>JSON.parse(memory.get('hanzi-user:player:'+key)).xp};
 }
 (async()=>{
@@ -36,6 +37,27 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  assert.match(t.ui['#save-status'].textContent,/chưa được lưu/);assert.equal(t.xp(),45);
  t=setup({local:45});t.ctx.fetch=async()=>({ok:false,status:426});await assert.rejects(t.run('sync(true)'),/read:426/);assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/upgrade-required/);assert.equal(t.xp(),45);assert.equal(t.writes(),0);
  t=setup({local:45,base:10,post:async()=>({ok:false,status:426})});await assert.rejects(t.run('sync()'),/write:426/);assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/upgrade-required/);assert.equal(t.xp(),45);assert.equal(t.writes(),1);
+ // 503 recovery: read retry, ambiguous committed write, bounded failed write,
+ // and explicit server gate. Never re-send without a fresh owner/epoch check.
+ {
+  const success=data=>({ok:true,status:200,json:async()=>data});
+  const unavailable={ok:false,status:503};
+  let reads=0,posts=0;
+  const remote=()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}});
+  t=setup({local:15});t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){posts++;return success({})}return ++reads===1?unavailable:success(remote())};
+  await t.run('sync()');assert.equal(reads,2);assert.equal(posts,1);assert.equal(t.xp(),15);
+  t=setup({local:15});reads=posts=0;let cloud=remote();
+  t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){posts++;const sent=JSON.parse(o.body);cloud={...cloud,revision:2,data:sent.data,receipts:{[sent.device]:sent.mutation}};return unavailable}reads++;return success(cloud)};
+  await t.run('sync()');assert.equal(posts,1);assert.equal(reads,2);assert.equal(t.xp(),15);assert.equal(await t.run("readMetadata('pending',null)"),null);
+  t=setup({local:15});reads=posts=0;t.ctx.fetch=async(_,o)=>o.method==='POST'?(posts++,unavailable):(reads++,success(remote()));
+  await assert.rejects(t.run('sync()'),/write:503/);assert.equal(posts,2);assert.equal(reads,2);assert.equal(t.xp(),15);assert.ok(await t.run("readMetadata('pending',null)"));
+  t=setup({local:15});reads=0;t.ctx.fetch=async()=>{reads++;return unavailable};
+  await assert.rejects(t.run('sync()'),/read:503/);assert.equal(reads,2);assert.equal(t.xp(),15);
+  t=setup({local:15});reads=0;t.ctx.fetch=async()=>{reads++;return {...unavailable,headers:{get:n=>n==='X-HH-Progress-Error'?'progress-gated':null}}};
+  await assert.rejects(t.run('sync()'),e=>e.message==='read:503'&&e.progressReason==='progress-gated');assert.equal(reads,1);assert.equal(t.xp(),15);
+  t=setup({local:15});reads=posts=0;t.ctx.fetch=async(_,o)=>o.method==='POST'?(posts++,unavailable):success(++reads===1?remote():{...remote(),receipts:{reset:'new-epoch'}});
+  await assert.rejects(t.run('sync()'),/write:503/);assert.equal(posts,1);assert.equal(t.xp(),15);assert.equal(t.reloads(),0);
+ }
  // Preview mode must never touch the real scoped save or send a POST.
  t=setup({local:45});let requests=0;
  t.ctx.fetch=async()=>{requests++;return {ok:false,status:503,headers:{get:n=>n==='X-HH-Hosting'?'standalone':n==='X-HH-Preview'?'local-only':null}}};

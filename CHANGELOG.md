@@ -815,3 +815,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-12 — Collection entry scroll
 - Explicit Bộ sưu tập entry from the navigation tab, header, garden or legacy entry opens the dashboard at the top, including reselecting the active tab. Preserve loaded rows, filters, disclosures, browser Back and card-detail return scroll. Add navigation-flow regression; no learning-data or hosting changes.
+
+## 2026-12-12 — Sync 503 recovery
+- Retry transient 502/503/504 reads once; after ambiguous write failure re-read same owner and reset epoch, check pending mutation receipt before any bounded resend. Permanent gate/unverified-save responses stay fail-closed with distinct diagnostics. Preserve local progress, pending metadata, account isolation, import/reset/logout safety and existing storage/hosting gates.

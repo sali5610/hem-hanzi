@@ -25,6 +25,9 @@ function syncError(error){
   const message=error?.message;
   status(message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
     error?.name==='SyntaxError' ? 'Không đọc được dữ liệu đồng bộ · Cần kiểm tra bản lưu' :
+    error?.progressReason==='progress-gated' ? 'Dịch vụ đồng bộ đang tạm khóa · Bản trên máy vẫn được giữ' :
+    error?.progressReason==='save-unverified' ? 'Chưa xác minh được bản lưu trên server · Không ghi đè dữ liệu' :
+    /^(read|write):(502|503|504)$/.test(message||'') ? 'Dịch vụ đồng bộ tạm thời không phản hồi ('+message.split(':')[1]+') · Bản trên máy vẫn được giữ' :
     message==='write:413' ? 'Dữ liệu quá lớn để đồng bộ · Bản trên máy vẫn được giữ' :
     message==='write:401' ? 'Phiên đăng nhập hết hạn · Đăng nhập lại để đồng bộ' :
     message?.startsWith('write:') || message?.startsWith('read:') ? 'Chưa đồng bộ được ('+message.split(':')[1]+') · Thử lại' :
@@ -38,6 +41,9 @@ async function cloudRequest(options={},timeout=15000,path='/api/progress'){
   try{const response=await fetch(path,{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===426)upgradeBlocked=true;return response}
   finally{clearTimeout(deadline)}
 }
+function transientSyncResponse(response){return [502,503,504].includes(response.status)&&!response.headers.get('X-HH-Preview')&&!response.headers.get('X-HH-Progress-Error')}
+function syncResponseError(operation,response){const error=Error(operation+':'+response.status);error.progressReason=response.headers.get('X-HH-Progress-Error');return error}
+function waitSyncRetry(){return new Promise(resolve=>setTimeout(resolve,750))}
 function canRefresh(){return !location.hash.startsWith('#play/') && !document.querySelector('dialog[open]')}
 
 function schedule(){
@@ -122,7 +128,8 @@ async function writeMetadata(key,value){
 }
 async function clearMetadata(key){await metadata('delete',key);store.removeItem(scoped(key))}
 async function readCloud(){
-  const r=await cloudRequest();
+  let r=await cloudRequest();
+  if(transientSyncResponse(r)){await waitSyncRetry();r=await cloudRequest();}
   if(r.headers.get('X-HH-Hosting')==='standalone'){
     standaloneHosting=true;
     document.querySelector('#signin-save').href='/auth/google/start';
@@ -132,7 +139,7 @@ async function readCloud(){
   if(standaloneHosting&&r.status===503&&r.headers.get('X-HH-Preview')==='local-only')return {preview:true};
   if(r.status===401&&!standaloneHosting)return null;
   if(r.status===426){upgradeBlocked=true;throw Error('read:426');}
-  if(!r.ok)throw Error('read:'+r.status);
+  if(!r.ok)throw syncResponseError('read',r);
   const cloud=await r.json();
   // A rollback to an old server may expose an internal encoded envelope.
   // Never install an array, null, or malformed response as learner progress.
@@ -194,6 +201,7 @@ async function sync(start=false){
       install(mergeSave({},guest,snapshot()));
       for(const key of saveKeys)store.removeItem('hanzi-user:guest:'+key);
     }
+    let retriedUnavailableWrite=false;
     for(let attempt=0;attempt<4;attempt++){
       const epoch=cloud.receipts?.reset || '';
       if(epoch !== (store.getItem(scoped('reset-epoch')) || '')){
@@ -217,7 +225,16 @@ async function sync(start=false){
         await writeMetadata('pending',{id,local});
         const r=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})});
         if(r.status===409){cloud=await readCloud();if(cloud?.owner!==owner)throw Error('identity');continue}
-        if(!r.ok)throw Error('write:'+r.status);
+        if(transientSyncResponse(r)&&!retriedUnavailableWrite&&attempt<3){
+          // A gateway failure may follow a committed write. Re-read the same
+          // account/epoch first; the pending receipt prevents duplicate merging.
+          retriedUnavailableWrite=true;
+          await waitSyncRetry();
+          const checked=await readCloud();
+          if(checked?.owner!==owner||(checked.receipts?.reset||'')!==epoch)throw syncResponseError('write',r);
+          cloud=checked;continue;
+        }
+        if(!r.ok)throw syncResponseError('write',r);
       }
       // Preserve changes made while the request was in flight.
       const latest=snapshot();

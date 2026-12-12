@@ -4,6 +4,7 @@ import { verifiedStandaloneSession } from "./standalone-google-auth.mjs";
 import { encodeSavePayload, decodeSavePayload, readSaveRequest, isSaveObject, SaveCapacityError } from "../app/api/progress/save-codec";
 const saveKeys=["hanzi-garden-v1","hanzi-garden-progress-v2","hanzi-match-hsk-v1","hanzi-match-navigation-v1"];
 const reply=(status,body={})=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store","X-HH-Hosting":"standalone","X-Content-Type-Options":"nosniff"}});
+const unavailable=reason=>{const response=reply(503);response.headers.set('X-HH-Progress-Error',reason);return response;};
 // Fresh Google accounts are isolated from the legacy owner namespace and the old
 // operator migration gate. Never derive an account from a filename, email or request.
 export function portableProgressEnabled(env){
@@ -18,7 +19,7 @@ async function portableSession(req,env){
   return {...session,owner};
 }
 async function importPortable(req,env){
-  if(!portableProgressEnabled(env))return reply(503);
+  if(!portableProgressEnabled(env))return unavailable('progress-gated');
   if(req.method!=="POST")return reply(405);
   if(req.headers.get("origin")!==new URL(req.url).origin||!/^application\/json(?:\s*;|$)/i.test(req.headers.get("content-type")||""))return reply(403);
   const session=await portableSession(req,env);
@@ -38,27 +39,27 @@ async function importPortable(req,env){
 }
 export async function standaloneProgressContext(req,env){
   if(env.HH_PORTABLE_PROGRESS==="1"){
-    if(!portableProgressEnabled(env))return {error:503};
+    if(!portableProgressEnabled(env))return {error:503,reason:'progress-gated'};
     const session=await portableSession(req,env);
     if(!session)return {error:401};
     const db=env.HH_AUTH_DB;
     const row=await db.prepare("SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
     if(!row)return {session,db,row:{revision:0},data:{},receipts:{},portable:true};
-    if(!Number.isSafeInteger(row.revision)||row.revision<1)return {error:503};
+    if(!Number.isSafeInteger(row.revision)||row.revision<1)return {error:503,reason:'save-unverified'};
     const data=await decodeSavePayload(row.payload),receipts=JSON.parse(row.mutation);
-    if(!saveKeys.some(k=>Object.hasOwn(data,k))||!isSaveObject(receipts)||Object.values(receipts).some(v=>typeof v!=="string"))return {error:503};
+    if(!saveKeys.some(k=>Object.hasOwn(data,k))||!isSaveObject(receipts)||Object.values(receipts).some(v=>typeof v!=="string"))return {error:503,reason:'save-unverified'};
     return {session,db,row,data,receipts,portable:true};
   }
   const baseline=Number(env.HH_IMPORTED_REVISION);
-  if(env.HH_PROGRESS_STAGING!=="1" || !env.HH_AUTH_DB || !/^[1-9]\d*$/.test(String(env.HH_IMPORTED_REVISION||"")) || !Number.isSafeInteger(baseline))return {error:503};
+  if(env.HH_PROGRESS_STAGING!=="1" || !env.HH_AUTH_DB || !/^[1-9]\d*$/.test(String(env.HH_IMPORTED_REVISION||"")) || !Number.isSafeInteger(baseline))return {error:503,reason:'progress-gated'};
   const session=await verifiedStandaloneSession(req,env);
   if(!session)return {error:401};
   if(!session.owner)return {error:403};
   const db=env.HH_AUTH_DB;
   const row=await db.prepare("SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
-  if(!row || !Number.isSafeInteger(row.revision) || row.revision<baseline)return {error:503};
+  if(!row || !Number.isSafeInteger(row.revision) || row.revision<baseline)return {error:503,reason:'save-unverified'};
   const data=await decodeSavePayload(row.payload),receipts=JSON.parse(row.mutation);
-  if(!saveKeys.some(k=>Object.hasOwn(data,k)) || !isSaveObject(receipts) || Object.values(receipts).some(v=>typeof v!=="string"))return {error:503};
+  if(!saveKeys.some(k=>Object.hasOwn(data,k)) || !isSaveObject(receipts) || Object.values(receipts).some(v=>typeof v!=="string"))return {error:503,reason:'save-unverified'};
   return {session,db,row,data,receipts};
 }
 export async function standaloneProgress(req,env) {
@@ -78,11 +79,11 @@ export async function standaloneProgress(req,env) {
       return out;
     }
     const context=await standaloneProgressContext(req,env);
-    if(context.error)return reply(context.error);
+    if(context.error)return context.error===503?unavailable(context.reason||'save-unverified'):reply(context.error);
     const {session,db,row,data,receipts,portable}=context;
     if(req.method==="GET")return reply(200,{owner:session.owner,revision:row.revision,data,receipts});
     // Separate operator gate: enabling restored reads does not permit writes.
-    if(!portable&&env.HH_PROGRESS_WRITE_STAGING!=="1")return reply(503);
+    if(!portable&&env.HH_PROGRESS_WRITE_STAGING!=="1")return unavailable('progress-gated');
     let input;
     try{input=await readSaveRequest(req)}catch(e){return reply(e instanceof SaveCapacityError?413:400)}
     if(!isSaveObject(input)||input.owner!==session.owner||!Number.isSafeInteger(input.revision)||input.revision<(portable?0:1)||typeof input.epoch!=="string"||typeof input.mutation!=="string"||!input.mutation||input.mutation.length>64||typeof input.device!=="string"||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(input.device)||!isSaveObject(input.data))return reply(400);

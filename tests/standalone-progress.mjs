@@ -44,7 +44,7 @@ for(const path of ["/app.js","/assets/street.webp","/assets/mandarin/l%C3%BC3.mp
 assert.equal((await standaloneEntry(new Request(origin+"/"),{...closed,HH_GOOGLE_STAGING:undefined})).status,503);
 assert.equal((await standaloneEntry(new Request("https://wrong.workers.dev/"),closed)).status,503);
 const call=(method="GET",body,opts={})=>standaloneProgress(new Request(origin+"/api/progress",{method,headers:{"cookie":cookie,origin,"content-type":"application/json",...opts.headers},...(body?{body:JSON.stringify(body)}:{})}),opts.env||env);
-assert.equal((await call()).status,503);
+const missing=await call();assert.equal(missing.status,503);assert.equal(missing.headers.get('X-HH-Progress-Error'),'save-unverified');
 const preview=await call("GET",null,{env:closed});
 assert.equal(preview.status,503);
 assert.equal(preview.headers.get("X-HH-Preview"),"local-only");
@@ -66,7 +66,7 @@ assert.equal((await standaloneEntry(new Request(origin+'/pwa-shell-sw.js',{heade
 assert.equal((await standaloneEntry(new Request(origin+"/index.html"),env)).status,200);
 const read=await call();assert.equal(read.headers.get("X-HH-Hosting"),"standalone");assert.deepEqual(await read.json(),{owner,revision:7,data,receipts});
 const body={owner,revision:7,epoch:"old-epoch",device:"12345678-1234-1234-1234-123456789abc",mutation:"m1",data:{"hanzi-garden-v1":{好:{tier:4}},"hanzi-match-hsk-v1":data["hanzi-match-hsk-v1"],future:{changed:true}}};
-assert.equal((await call("POST",body)).status,503);
+const gatedWrite=await call("POST",body);assert.equal(gatedWrite.status,503);assert.equal(gatedWrite.headers.get('X-HH-Progress-Error'),'progress-gated');
 const writable={...env,HH_PROGRESS_WRITE_STAGING:"1"};
 for(const [v,code] of [[{...body,owner:"other"},400],[{...body,revision:6},409],[{...body,epoch:"other"},409],[{...body,data:{}},400],[{...body,data:{"hanzi-garden-v1":{}}},400]])assert.equal((await call("POST",v,{env:writable})).status,code);
 assert.equal((await call("POST",body,{env:writable,headers:{origin:"https://evil.invalid"}})).status,403);
