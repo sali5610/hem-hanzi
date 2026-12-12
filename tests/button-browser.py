@@ -483,12 +483,49 @@ def check_collection_dashboard_surface(browser, width, height, touch):
     page.close()
     print(f'{browser.browser_type.name} {width}x{height} collection dashboard surface PASS',flush=True)
 
+# Full-bleed art must not cover the vocabulary cue. Test actual CSS cascade.
+def check_vocabulary_image_frame(browser, width, height, touch):
+    page = browser.new_page(viewport={'width':width,'height':height}, has_touch=touch)
+    palette = {'time':'rgb(212, 233, 249)','people':'rgb(244, 182, 195)',
+               'verb':'rgb(248, 231, 173)','noun':'rgb(250, 228, 231)',
+               'number':'rgb(48, 100, 71)','measure':'rgb(220, 235, 189)',
+               'adjective':'rgb(221, 208, 240)','grammar':'rgb(222, 222, 220)'}
+    def tile(id, cls, image=True):
+        face = '<img class="word-art tile-art" alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27%3E%3Crect width=%27100%27 height=%27100%27 fill=%27black%27/%3E%3C/svg%3E">' if image else '<span class="tile-hanzi">字</span>'
+        return f'<button id="{id}" class="tile {cls}"><span class="tile-face">{face}</span></button>'
+    tiles = ''.join(tile(k,'vocab-tint vocab-'+k) for k in palette)
+    tiles += tile('neutral','') + tile('text','',False) + tile('learning','vocab-tint vocab-people',False)
+    tiles += tile('done','vocab-tint vocab-people done') + tile('hidden','vocab-tint vocab-people hidden')
+    tiles += tile('selected','vocab-tint vocab-people selected') + tile('hinted','vocab-tint vocab-people hinted')
+    page.set_content('<body class="screen-play"><main id="playpage" class="game-layout"><section class="arena"><div class="table-surface"><div id="board" class="board image-board">'+tiles+'</div></div></section></main></body>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    def frame(id):
+        return page.locator('#'+id+' .tile-face').evaluate("""e=>{const s=getComputedStyle(e,'::after');return [s.content,s.borderTopWidth,s.borderTopColor,s.position,s.pointerEvents,s.zIndex]}""")
+    for review in [False,True]:
+        page.locator('body').evaluate('(e,v)=>e.classList.toggle("review-theme",v)',review)
+        for k,color in palette.items():
+            f=frame(k)
+            assert f[0] != 'none' and f[1:] == ['4px',color,'absolute','none','1'],(width,review,k,f)
+            face=page.locator('#'+k+' .tile-face')
+            image=face.locator('img')
+            assert abs(image.bounding_box()['width']-face.bounding_box()['width'])<1
+            assert abs(image.bounding_box()['height']-face.bounding_box()['height'])<1
+        for k in ['neutral','text','learning','done','hidden']:
+            assert frame(k)[0]=='none',(width,review,k,frame(k))
+        for k in ['selected','hinted']:
+            assert frame(k)[1:3]==['4px',palette['people']]
+            assert page.locator('#'+k).evaluate('e=>getComputedStyle(e).outlineStyle')=='solid'
+    page.close()
+    print(f'{browser.browser_type.name} {width}x{height} vocabulary image frame PASS',flush=True)
+
+
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface):
+            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame):
                 try:
                     result = test(browser,*size)
                     if result:

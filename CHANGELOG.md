@@ -1,3 +1,5 @@
+- Bàn chữ–hình: khung màu từ loại 4px trên ảnh tràn viền, dùng đúng tám màu đã duyệt; giữ mặt chữ trung tính khi ôn, không thay đổi kích thước tile, hình hay gameplay.
+
 - Cloudflare: giữ phiên đăng nhập Google 30 ngày thay vì 1 giờ; đồng bộ hạn cookie đã ký và phiên D1, giữ OAuth 10 phút và thu hồi phiên khi đăng xuất. Phiên cũ giữ hạn gốc, đăng nhập lại một lần để nhận phiên mới.
 
 - Sửa mất tiếng giữa bàn: giải phóng lượt đọc của nút đã thay, timeout và evict cache tải/giải mã, phục hồi graph, fallback native độc lập, chống promise/callback cũ chặn âm thanh. Thêm regression phục hồi nhiều lượt.
