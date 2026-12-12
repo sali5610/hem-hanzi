@@ -387,6 +387,55 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}
   else {await assert.rejects(t.run('importPortableProgress(data)'),/transfer-uncertain/);assert.equal(t.memory.has('hanzi-user:player:'+key),false);}
   assert.equal(requests,1);
  }
+ // Import and reset share the ordinary sync receipt lock. Faults while
+ // queued or awaiting a response must never mutate another account/view.
+ for(const operation of ['import','reset']){
+  for(const phase of ['normal','wait-account','wait-epoch','wait-progress','get-account','get-epoch','get-progress','response-account','response-progress']){
+   t=operation==='import'?fresh():setup({local:15,remote:15});
+   t.ctx.data=data;t.run('captureLegacyView()');
+   const prefix='hanzi-user:player:',calls=[];
+   let requests=0,changed=false;
+   const change=()=>{
+    changed=true;
+    if(phase.endsWith('account'))t.memory.set('hanzi-active-player','other');
+    else if(phase.endsWith('epoch'))t.memory.set(prefix+'reset-epoch','external');
+    else t.memory.set(prefix+key,'{"xp":17}');
+   };
+   t.ctx.navigator={locks:{request:async(name,options,fn)=>{
+    assert.equal(name,'hem-hanzi-legacy-receipt');assert.equal(options.mode,'exclusive');
+    requests++;if(phase.startsWith('wait-'))change();return fn();
+   }}};
+   t.ctx.location.pathname='/';t.ctx.location.replace=()=>{};
+   t.ctx.fetch=async(_,o)=>{
+    const method=o.method||'GET';calls.push(method);
+    if(method==='GET'){
+     if(phase.startsWith('get-'))change();
+     return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:operation==='import'?{}:{[key]:{xp:15}},receipts:{}})};
+    }
+    if(phase.startsWith('response-'))change();
+    return {ok:true,status:200,json:async()=>({epoch:'new-epoch'})};
+   };
+   const run=operation==='import'?"importPortableProgress(data)":"(async()=>{resetting=true;try{return await resetLegacyProgress()}finally{resetting=false}})()";
+   let result,error;
+   try{result=await t.run(run)}catch(e){error=e}
+   assert.equal(requests,1,operation+' lock');
+   assert.equal(t.run('resetting'),false,operation+' clears busy');
+   if(phase==='normal'){
+    assert.ifError(error);
+    assert.deepEqual(calls,['GET',operation==='import'?'POST':'DELETE']);
+    if(operation==='import'){assert.equal(result.local,true);assert.deepEqual(JSON.parse(t.memory.get(prefix+key)),data[key]);}
+    else{assert.equal(t.memory.has(prefix+key),false);assert.equal(t.memory.get(prefix+'reset-epoch'),'new-epoch');assert.equal(t.reloads(),1)}
+   }else{
+    assert.equal(changed,true,operation+' '+phase+' injected');
+    assert.ok(error||result?.local===false,operation+' '+phase+' must not install');
+    if(phase.startsWith('wait-'))assert.deepEqual(calls,[]);
+    if(phase.startsWith('get-'))assert.deepEqual(calls,['GET']);
+    if(phase.endsWith('progress'))assert.equal(t.memory.get(prefix+key),'{"xp":17}');
+    if(phase.endsWith('account'))assert.equal(t.memory.get('hanzi-active-player'),'other');
+    if(phase.endsWith('epoch'))assert.equal(t.memory.get(prefix+'reset-epoch'),'external');
+   }
+  }
+ }
  // Logout must sync before revocation and preserve the owner's local save.
  t=setup({local:15,remote:10});t.run("standaloneHosting=true;onlineOwner=scope");
  let order=[],target=null;
