@@ -525,8 +525,8 @@ console.log('Phonetic practice: '+sg.length+' catalog groups, exact/near/tone no
 // Comparison must work even when no vocabulary is acquired; normal game
 // distractor acquisition, question identity, audio gate and SRS stay unchanged.
 {
- const original=app.run('acquired');
- app.run('var comparisonAcquired=acquired;acquired=()=>[];var comparisonBookBefore=JSON.stringify(book);');
+ app.run('var comparisonOriginalBook=book;book={};var comparisonBookBefore=JSON.stringify(book);');
+ assert.equal(app.run('acquired().length'),0);
  for(const group of [same,tone,...sg.filter(g=>['sandhi','prosody'].includes(g.soundMode))]){
   app.run('renderUsagePage('+JSON.stringify('#review/usage/'+group.id)+')');
   assert(menu().includes('data-usage-start>Luyện so âm'),group.id);
@@ -536,8 +536,7 @@ console.log('Phonetic practice: '+sg.length+' catalog groups, exact/near/tone no
   assert(menu().includes('data-usage-answer='),group.id);
   assert.equal(app.run('JSON.stringify(book)'),app.run('comparisonBookBefore'));
  }
- app.run('acquired=comparisonAcquired');
- assert.equal(app.run('acquired'),original);
+ app.run('book=comparisonOriginalBook');
 }
 
 app.run('var soundFixtureGroup=buildSoundGroups(hskCards).find(g=>g.soundMode==="tone"&&g.words.some(w=>w.p==="shí")&&g.words.some(w=>w.p==="shì"));var originalAcquired=acquired;');
