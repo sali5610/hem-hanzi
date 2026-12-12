@@ -561,3 +561,6 @@ GitHub main fast-forwarded to 29553d5d3b6237a9518c0a28806d7bc0e40c98d2; full QA 
 
 ## 2026-12-12 — Progress transfer and settings
 Base b0dd6719. Reproduced invalid-transfer on rewards.js {tier,at} entries. Export and import now validate both legacy timestamps and earned tiers 1–3. Sync controls and confirmed reset moved from collection into settings outside the transfer visibility gate. Local cloud-save, audio-settings, rewards-flow, button-system and storage-reset-v2 passed. Browser fixture uses real upgrade records and settings markup. Local Playwright executables unavailable. Verify native iPhone sharing after release. No production or data changes.
+
+## Release v339 — 2026-12-12
+Main 7283ad2d3a882f1a14ebddaaf8f4ce4a0ee5448e, full QA 48971344178 7/7 successful, build passed. Sites 544a2f258e220cbb6c95bfdb3a40b94683b637d3 published successfully. Live smoke HTTP 200, all five settings controls grouped and cloud-save.js byte-identical. Physical iPhone sharing unverified.
