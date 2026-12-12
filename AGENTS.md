@@ -16,19 +16,15 @@ For learner-facing character origins, start from a recognizable scene, object or
 Work chỉ build, regression, QA và release theo batch khi được yêu cầu. Fetch lại hai nhánh, đối chiếu toàn bộ diff, tích hợp commit mới phát sinh và kiểm lại trước khi merge. Không force push hoặc ghi đè commit của Chat. Production dùng main. Chỉ khi có yêu cầu release mới merge bản đã QA vào main và deploy đúng SHA qua Sites hiện tại. Ghi lại SHA, version, kết quả smoke test. Không nối development với production.
 Giữ secrets ngoài Git. Không đưa database, bản lưu tiến độ hay dữ liệu cá nhân vào source. Xem README.md cho môi trường build và .openai/hosting.json cho binding.
 
-## Quy trình kiểm thử theo batch (áp dụng ngay)
+## Quy trình kiểm thử tiết kiệm quota (2026-12-12)
 
-- Commit thường trên development chỉ chạy quick-check (syntax và regression nhẹ). Không coi job skipped hay quick-check thành nghiệm thu release.
-- Gom các thay đổi cùng mục tiêu vào một work package có tiêu chí kết thúc, không tự sinh thêm các phase nhỏ hoặc yêu cầu người dùng bấm Next chỉ để chờ CI. Chỉ mở thêm sửa lỗi khi có bằng chứng hoặc release blocker cụ thể.
-- Khi toàn bộ code trong work package đã hoàn thành, chọn HEAD chính xác của development, kích hoạt Verify release candidate bằng workflow_dispatch trên development, hoặc commit kết thúc batch có marker [full qa] trong message. Không đặt marker trên commit sửa lẻ. Full QA vẫn có đủ 7 job, không tự hủy bởi commit thường. Không gọi kết quả từ SHA khác là PASS cho HEAD mới.
-- Kiểm tra log, nếu chỉ lỗi hạ tầng/test flaky có bằng chứng thì rerun đúng job lỗi trên SHA cũ; nếu sửa source thì gom tất cả lỗi liên quan rồi kiểm thử lại trên SHA mới. Không lặp full QA liên tục khi chưa gom xong batch.
-- Release vẫn cần 7/7 full jobs SUCCESS trên candidate được nghiệm thu, kiểm tra thiết bị/provider và các blocker tương ứng. Không merge/deploy/đổi flag nếu chưa được yêu cầu. Không bỏ qua assertion, không dùng skipped làm bằng chứng PASS.
-
-- Khi sửa fixture cho ba job storage/browser còn lỗi sau full QA, dùng marker [qa repair] để chạy quick-check, button-browser, migration-rehearsal và storage-scale thôi. Không coi đây là full QA hoặc chấp nhận release khi thiếu 7/7 cùng SHA. Chỉ chạy full QA cuối sau khi các job lỗi đã qua hoặc khi nghiệm thu release.
-
-- Marker [qa reset] dùng để kiểm tra đúng reset fix: quick-check, button-browser và full-size lifecycle-only (147207 records); không lặp bootstrap/recovery/D1 benchmark đã qua để debug reset. Full QA vẫn chạy toàn bộ khi nghiệm thu release.
-
-- Marker [qa curriculum] chỉ chạy quick-check và bài lifecycle theo quy mô chương trình (ít nhất 1000 thẻ giả lập, có lịch sử dài), không chạy lại 10000-card stress. Full QA vẫn giữ stress cũ và điều kiện 7/7; không dùng kết quả curriculum để tuyên bố stress 10000-card PASS. Ghi rõ blocker WebKit tải lớn nếu chưa hoàn thành. Không tự mở rộng scope, không bật Storage V2 nếu chưa được nghiệm thu.
+- Commit thường trên development KHÔNG chạy runner GitHub-hosted; workflow có thể hiện skipped nhưng không tính phút runner. Không gắn marker QA vào commit sửa lẻ, kể cả cập nhật WORK_STATUS. Ưu tiên chạy test liên quan trong môi trường local có sẵn khi truy cập source và dependencies được; không báo PASS nếu chưa chạy.
+- Gom các thay đổi cùng mục tiêu thành một work package; chỉ chạy QA theo phạm vi khi cần xác minh batch. Dùng workflow_dispatch với input suite (mặc định quick), hoặc marker duy nhất trên commit kết thúc batch nếu connector không hỗ trợ dispatch. Không dùng marker để tự kích hoạt test trên mỗi commit.
+- [qa quick] = syntax + regression nhẹ; [qa ui] = vocabulary tint + browser UI Chromium/WebKit, không chạy các storage browser suites; [qa audio] = speech, recovery, game audio và audit MP3; [qa auth] = Google auth, guard, portable progress/import và operator regressions, không build Worker hai lần. Các QA này không thay cho full release.
+- [qa repair] = quick-check, button-browser, migration-rehearsal và storage-scale; [qa reset] = quick-check, button-browser và lifecycle-only; [qa curriculum] = quick-check và curriculum-lifecycle; [paperwood pilot] = riêng pilot. Giữ assertions và phạm vi stress cũ; không coi partial/skipped là release PASS.
+- Full QA chỉ chạy khi người dùng chốt release hoặc yêu cầu rõ full QA. Chọn đúng HEAD, dùng suite full hoặc marker [full qa] (giữ event push tương thích gate Cloudflare hiện tại). Vẫn bắt buộc đủ 7/7 job build, extended-regression, button-browser, migration-rehearsal, standalone-qa, storage-scale, pwa-shell SUCCESS trên đúng SHA; giữ tất cả test, build provenance và các điều kiện thiết bị/provider. Full ưu tiên phạm vi đầy đủ kể cả nếu có marker repair/reset. Không tự giảm chuẩn nghiệm thu, không tự merge/deploy.
+- Diagnostic Cloudflare auth dry run, connection check và live smoke chỉ chạy khi dispatch hoặc marker riêng [qa auth dry-run], [qa connection], [qa live smoke] trên commit phù hợp path trigger. Không chạy tự động khi sửa source thông thường. Giữ nguyên quy trình publish được ủy quyền/pinned SHA, OAuth initialization và storage stress.
+- Khi billing/quota chặn runner, dừng retry; lưu bằng chứng, tiếp tục sửa và commit, dùng local QA nếu khả dụng. Không tăng budget, thêm thanh toán, chuyển repo public, cấu hình runner hoặc bỏ release gate khi chưa được duyệt. Chỉ rerun job lỗi có bằng chứng hạ tầng/flaky sau khi blocker được xử lý; không lặp full QA hoặc bắt người dùng bấm Next để poll. Không tuyên bố PASS từ SHA khác.
 
 ## Phạm vi nghiệm thu HSK1 (thay quy định bắt buộc stress 10k trong QA release ở trên)
 

@@ -1,3 +1,5 @@
+- Tiết kiệm quota GitHub Actions: commit thường không chạy runner; chọn QA theo phạm vi bằng marker hoặc Run workflow, giữ nguyên 7 job bắt buộc khi release. Diagnostic Cloudflare chạy chủ động, không tự động theo source. Không đổi billing/hosting/dữ liệu.
+
 - Bàn chữ–hình: khung màu từ loại 4px trên ảnh tràn viền, dùng đúng tám màu đã duyệt; giữ mặt chữ trung tính khi ôn, không thay đổi kích thước tile, hình hay gameplay.
 
 - Cloudflare: giữ phiên đăng nhập Google 30 ngày thay vì 1 giờ; đồng bộ hạn cookie đã ký và phiên D1, giữ OAuth 10 phút và thu hồi phiên khi đăng xuất. Phiên cũ giữ hạn gốc, đăng nhập lại một lần để nhận phiên mới.

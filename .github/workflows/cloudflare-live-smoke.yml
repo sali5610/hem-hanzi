@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   smoke:
+    if: ${{ github.ref == 'refs/heads/development' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa live smoke]'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:

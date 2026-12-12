@@ -14,18 +14,32 @@ on:
       - '.github/workflows/verify-release.yml'
       - 'WORK_STATUS.md'
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Choose only the QA scope needed; full is for release'
+        required: true
+        default: quick
+        type: choice
+        options:
+          - full
+          - quick
+          - ui
+          - audio
+          - auth
+          - repair
+          - reset
+          - curriculum
+          - paperwood
 permissions:
   contents: read
-# Normal commits: lightweight checks only. Full QA requires explicit dispatch
-# or a deliberate [full qa] marker on the final batch commit.
-# Each candidate SHA has independent concurrency; a routine push cannot
-# cancel the expensive suite of an earlier candidate.
+# Ordinary commits create only skipped jobs (zero hosted runner execution).
+# Explicit markers remain available to Chat and to the pinned release gate.
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')) && format('full-qa-{0}', github.sha) || (contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]') || contains(github.event.head_commit.message, '[qa curriculum]')) && format('repair-qa-{0}', github.sha) || format('quick-qa-{0}', github.ref) }}
-  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]') && !contains(github.event.head_commit.message, '[qa repair]') && !contains(github.event.head_commit.message, '[qa reset]') && !contains(github.event.head_commit.message, '[qa curriculum]') }}
+  group: ${{ format('qa-{0}-{1}', github.sha, github.event_name == 'workflow_dispatch' && inputs.suite || 'push') }}
+  cancel-in-progress: false
 jobs:
   quick-check:
-    if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[full qa]')
+    if: ${{ github.ref == 'refs/heads/development' && (!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'quick') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa quick]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'curriculum') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa curriculum]'))))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -56,22 +70,9 @@ jobs:
           node tests/portable-validation.cjs
           node tests/speech-quality.cjs
           node tests/audio-recovery.cjs
-      - name: Audit pronunciation sources when audio changes
-        shell: bash
-        run: |
-          if git diff --name-only HEAD^ HEAD | grep -Eq '^(public/(app\.js|feedback\.js|mandarin-recordings\.js|assets/mandarin/)|scripts/audit-mandarin-audio\.py|tests/speech-quality\.cjs)'; then
-            command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
-            python3 scripts/audit-mandarin-audio.py
-          fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: mandarin-audio-audit-${{ github.sha }}
-          path: mandarin-audio-audit.json
-          if-no-files-found: ignore
 
   paperwood-pilot:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[paperwood pilot]')
+    if: ${{ github.ref == 'refs/heads/development' && (!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'paperwood') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[paperwood pilot]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -97,7 +98,7 @@ jobs:
           if-no-files-found: ignore
 
   build:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
+    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]')))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -118,7 +119,7 @@ jobs:
           retention-days: 30
 
   button-browser:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]')
+    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'ui') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa ui]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -128,21 +129,27 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright==1.56.0
       - run: python -m playwright install --with-deps chromium webkit
-      - run: python tests/storage-local-v2-browser.py
-      - run: python tests/storage-sync-v2-browser.py
+      - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) }}
+        run: python tests/storage-local-v2-browser.py
+      - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) }}
+        run: python tests/storage-sync-v2-browser.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
       - run: npm run install:ci
       - run: node scripts/prepare-fsrs.mjs
-      - run: python tests/storage-gameplay-v2-browser.py
-      - run: python tests/storage-e2e-v2-browser.py
+      - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) }}
+        run: python tests/storage-gameplay-v2-browser.py
+      - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) }}
+        run: python tests/storage-e2e-v2-browser.py
+      - run: node tests/vocabulary-tint.cjs
       - run: python tests/button-browser.py
-      - run: python tests/progress-transfer-browser.py
+      - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) }}
+        run: python tests/progress-transfer-browser.py
 
   pwa-shell:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
+    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -161,7 +168,7 @@ jobs:
       - run: python tests/pwa-shell-browser.py
 
   migration-rehearsal:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]')
+    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -181,7 +188,7 @@ jobs:
       - run: python tests/storage-migration-e2e-browser.py
 
   extended-regression:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
+    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]')))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -218,7 +225,7 @@ jobs:
           if-no-files-found: error
 
   standalone-qa:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]')
+    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'auth') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa auth]')))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -232,19 +239,23 @@ jobs:
       - run: node tests/standalone-google-auth.mjs
       - run: node tests/standalone-import.cjs
       - run: node tests/standalone-progress.mjs
-      - run: node tests/audio-settings.cjs
+      - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) }}
+        run: node tests/audio-settings.cjs
       - run: node tests/portable-validation.cjs
       - run: node tests/standalone-operator.mjs
-      - run: npm run build:standalone-qa
+      - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) }}
+        run: npm run build:standalone-qa
       - name: Build staging binding with synthetic UUID (no deploy)
+        if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) }}
         run: npm run build:standalone-qa
         env:
           HH_STANDALONE_PROFILE: staging
           HH_STAGING_D1_ID: 12345678-1234-1234-1234-123456789abc
-      - run: node tests/standalone-built-entry.mjs
+      - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) }}
+        run: node tests/standalone-built-entry.mjs
 
   storage-scale:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa repair]') || contains(github.event.head_commit.message, '[qa reset]') || contains(github.event.head_commit.message, '[qa curriculum]')
+    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'curriculum') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa curriculum]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -254,7 +265,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm run install:ci
-      - if: "!contains(github.event.head_commit.message, '[qa reset]') && !contains(github.event.head_commit.message, '[qa curriculum]')"
+      - if: ${{ !(!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]')))) && !(!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'curriculum') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa curriculum]')))) }}
         run: node tests/storage-scale-v2.cjs --curriculum
       - uses: actions/setup-python@v5
         with:
@@ -264,8 +275,8 @@ jobs:
       - name: Run browser scale scenarios
         shell: bash
         env:
-          LIFECYCLE_ONLY: ${{ contains(github.event.head_commit.message, '[qa reset]') && '1' || '0' }}
-          CURRICULUM_ONLY: ${{ contains(github.event.head_commit.message, '[qa curriculum]') && '1' || '0' }}
+          LIFECYCLE_ONLY: ${{ (!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]')))) && '1' || '0' }}
+          CURRICULUM_ONLY: ${{ (!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'curriculum') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa curriculum]')))) && '1' || '0' }}
         run: |
           if [ "$CURRICULUM_ONLY" = 1 ]; then
             python tests/storage-scale-v2-browser.py --curriculum-lifecycle
@@ -274,3 +285,29 @@ jobs:
           else
             python tests/storage-scale-v2-browser.py --curriculum
           fi
+
+  audio-focused:
+    if: ${{ github.ref == 'refs/heads/development' && !((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'audio') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa audio]'))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - run: node tests/audio-recovery.cjs
+      - run: node tests/speech-quality.cjs
+      - run: node tests/game-audio.cjs
+      - run: node tests/speech-playback.cjs
+      - name: Audit all committed Mandarin recordings
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+          python3 scripts/audit-mandarin-audio.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mandarin-audio-audit-${{ github.sha }}
+          path: mandarin-audio-audit.json
+          if-no-files-found: error
