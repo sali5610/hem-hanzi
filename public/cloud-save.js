@@ -468,7 +468,9 @@ async function importPortableProgress(data){
   resetting=true;clearTimeout(timer);
   try{
     while(running)await new Promise(resolve=>setTimeout(resolve,50));
+    if(legacyFailure||upgradeBlocked)throw Error('transfer-conflict');
     const cloud=await readCloud();
+    if(legacyFailure||upgradeBlocked)throw Error('transfer-conflict');
     if(!cloud||cloud.preview||cloud.owner!==owner||scope!==owner||store.getItem('hanzi-active-player')!==owner||generationChanged())throw Error('transfer-signin');
     const before=snapshot();
     if(!emptyTransferTarget(before)||!emptyTransferTarget(cloud.data))throw Error('transfer-not-empty');
@@ -497,7 +499,7 @@ async function importPortableProgress(data){
     if(!response.ok)throw Error('write:'+response.status);
     // The server now owns the durable copy. Do not overwrite another tab's
     // newer local changes; ordinary sync will reconcile on reload.
-    if(scope===owner&&store.getItem('hanzi-active-player')===owner&&!generationChanged()&&sameSave(snapshot(),before)){
+    if(!legacyFailure&&scope===owner&&store.getItem('hanzi-active-player')===owner&&!generationChanged()&&sameSave(snapshot(),before)){
       try{install(imported);}
       catch(error){
         try{install(before)}catch{}
