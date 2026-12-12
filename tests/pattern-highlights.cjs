@@ -25,6 +25,8 @@ for(const [i,gs] of groups.entries())for(const g of gs)for(const p of g.structur
   assert.equal(html.replace(/<[^>]+>/g,''),ctx.escapeText(h),key);
   assert.equal((html.match(/class="pattern-slot pattern-example-slot"/g)||[]).length,tokens.filter(t=>t[1]).length,key);
   assert.equal((html.match(/class="pattern-subject"/g)||[]).length,new Set(tokens.map(t=>t[2]).filter(Boolean)).size,key);
+  const expectedDividers=tokens.reduce((n,t,i)=>n+Number(i>0&&Boolean(tokens[i-1][2])&&tokens[i-1][2]!==t[2]&&Boolean(t[4])&&t[4]!==tokens[i-1][4]),0);
+  assert.equal((html.match(/class="pattern-clause-divider"/g)||[]).length,expectedDividers,key+' '+h);
   const objects=new Set(tokens.map(t=>t[3]).filter(Boolean));
   assert.equal((html.match(/class="pattern-object"/g)||[]).length,objects.size,key+' '+h);
   if(objects.size)objectExamples++;objectGroups+=objects.size;
@@ -61,7 +63,7 @@ assert.match(byKey('11/text-1-3','你知不知道书店在哪里？'),/<span cla
 assert(formula([{text:'Tân ngữ',category:null}]).includes('pattern-formula-object'));
 assert(formula([{text:'Chủ ngữ',category:null}]).includes('pattern-formula-subject'));
 for(const role of syntaxRoles)assert(formula([{text:'Test',category:null,syntaxRole:role}]).includes('pattern-formula-'+role));
-assert.match(byKey('8/grammar-2-1','我在学校吃午饭。'),/<span class="pattern-predicate"[^>]*><span class="pattern-adverbial"[^>]*>.*在<\/span>.*学校<\/span><\/span>.*吃<\/span><span class="pattern-object"/);
+assert.match(byKey('8/grammar-2-1','我在学校吃午饭。'),/<span class="pattern-predicate"[^>]*><span class="pattern-clause-divider" aria-hidden="true"><\/span><span class="pattern-adverbial"[^>]*>.*在<\/span>.*学校<\/span><\/span>.*吃<\/span><span class="pattern-object"/);
 assert.match(byKey('13/grammar-2-1','看一下'),/<span class="pattern-complement"[^>]*>.*一下/);
 assert(!byKey('4/grammar-2-2','一百零五').includes('pattern-predicate'));
 assert(!byKey('12/grammar-1-1','下雨了！').includes('pattern-subject'));
@@ -72,14 +74,21 @@ assert.match(css,/#lessonpage \.sentence-pattern-group \.sentence-example \{[^}]
 assert.match(css,/\.sentence-hanzi \.pattern-example-slot \{[^}]*font:inherit;/);
 assert.match(css,/\.sentence-hanzi :is\(\.pattern-subject, \.pattern-object, \.pattern-predicate, \.pattern-adverbial, \.pattern-attribute, \.pattern-complement\) \{[^}]*display:inline-flex;[^}]*flex-wrap:wrap;[^}]*align-items:baseline;/);
 assert.match(css,/\.sentence-hanzi :is\([^\n]+\) :is\(\.pattern-example-slot,[^\n]+\) \{ margin:0;/);
-assert.match(css,/\.sentence-hanzi \.pattern-object, #lessonpage \.pattern-formula-object \{ --syntax-rim:#577d9b;/);
+assert.match(css,/\.sentence-hanzi \.pattern-object, #lessonpage \.pattern-formula-object \{ --syntax-rim:#1597F4;/);
+assert.match(css,/\.sentence-hanzi :is\(\.pattern-subject,\.pattern-predicate\) \{ border:0; padding:0;/);
+assert.match(css,/\.sentence-hanzi :is\(\.pattern-object, \.pattern-adverbial, \.pattern-attribute, \.pattern-complement\) \{ border:3px solid var\(--syntax-rim\);/);
+assert.match(css,/\.pattern-clause-divider \{[^}]*width:2px;/);
+assert(formula([{text:'Chủ ngữ'},{text:'Động từ',category:'verb'},{text:'Tân ngữ'}]).includes('pattern-clause-divider'));
+assert(!formula([{text:'Chủ ngữ'},{text:'呢',category:'grammar'}]).includes('pattern-clause-divider'));
+assert(!byKey('12/grammar-1-1','下雨了！').includes('pattern-clause-divider'));
+assert(!byKey('4/grammar-2-2','一百零五').includes('pattern-clause-divider'));
 assert(!css.includes('#lessonpage .pattern-slot, .sentence-hanzi'));
 assert.match(css,/\.pattern-help\[hidden\] \{ display:none; \}/);
 for(const gs of groups){
  const html=renderLesson({patternGroups:gs});
  assert.match(html,/<summary>Mẫu câu trong bài<button[^>]*data-pattern-help[^>]*aria-expanded="false"/);
  assert.match(html,/<p id="pattern-help" class="pattern-help" hidden>/);
- assert.match(html,/Màu nền · Nhóm từ vựng/);assert.match(html,/Màu viền · Vai trò trong câu/);for(const role of syntaxRoles)assert(html.includes('pattern-help-role"><span class="pattern-slot pattern-formula-'+role));
+ assert.match(html,/Màu nền · Nhóm từ vựng/);assert.match(html,/Vạch chủ–vị và màu viền/);assert.match(html,/class="pattern-help-legend pattern-help-clause"/);for(const role of syntaxRoles.filter(r=>r!=='subject'&&r!=='predicate'))assert(html.includes('pattern-help-role"><span class="pattern-slot pattern-formula-'+role));
  for(const label of ['Thời gian','Người &amp; đại từ','Động từ','Danh từ &amp; địa điểm','Số từ','Lượng từ','Tính từ &amp; trạng thái','Từ ngữ pháp'])assert(html.includes(label),label);
 }
 // The formula and lexical examples must agree for fixed Hanzi slots that

@@ -831,3 +831,5 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 
 - Ôn đến hẹn: chia nhóm theo mức ưu tiên SRS và liên hệ cấu tạo, giữ đủ bộ–chữ–từ trong lượt mới; trang chọn nhóm, tiến độ bàn, chú giải mức ưu tiên và nhóm đã ôn trong ngày. Giữ lịch SRS và lượt đã lưu; chưa phát hành.
+
+- Mẫu câu: bỏ khung chủ–vị, dùng vạch đứng; đổi bốn viền còn lại sang xanh lam, xanh lá, cam và tím tươi, dày 3px. Đồng bộ công thức, ví dụ và Help.

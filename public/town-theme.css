@@ -463,18 +463,21 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
  border:4px solid var(--vocab-bg);border-radius:7px;z-index:1;pointer-events:none;
 }
 
-/* Syntactic ranges are independent of lexical backgrounds. Nested ranges wrap
-   within their own borders without changing word colors. */
-.sentence-hanzi :is(.pattern-subject, .pattern-object, .pattern-predicate, .pattern-adverbial, .pattern-attribute, .pattern-complement) { display:inline-flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-start; gap:2px; max-width:100%; box-sizing:border-box; border:1px solid var(--syntax-rim,var(--rim)); border-radius:6px; padding:2px; margin:2px 2px 2px 0; vertical-align:baseline; }
+/* Subject and predicate are unframed ranges separated by a neutral rule.
+   The other four roles have vivid 3px borders; lexical fills stay independent. */
+.sentence-hanzi :is(.pattern-subject, .pattern-object, .pattern-predicate, .pattern-adverbial, .pattern-attribute, .pattern-complement) { display:inline-flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-start; gap:2px; max-width:100%; box-sizing:border-box; margin:2px 2px 2px 0; vertical-align:baseline; }
+.sentence-hanzi :is(.pattern-subject,.pattern-predicate) { border:0; padding:0; }
+.sentence-hanzi :is(.pattern-object, .pattern-adverbial, .pattern-attribute, .pattern-complement) { border:3px solid var(--syntax-rim); border-radius:6px; padding:2px; }
 .sentence-hanzi :is(.pattern-subject, .pattern-object, .pattern-predicate, .pattern-adverbial, .pattern-attribute, .pattern-complement) :is(.pattern-example-slot,.pattern-subject,.pattern-object,.pattern-predicate,.pattern-adverbial,.pattern-attribute,.pattern-complement) { margin:0; min-width:0; }
 .sentence-hanzi:has(:is(.pattern-subject,.pattern-object,.pattern-predicate,.pattern-adverbial,.pattern-attribute,.pattern-complement)) { line-height:1.85; }
-.sentence-hanzi .pattern-subject, #lessonpage .pattern-formula-subject { --syntax-rim:var(--rim); }
-.sentence-hanzi .pattern-object, #lessonpage .pattern-formula-object { --syntax-rim:#577d9b; }
-.sentence-hanzi .pattern-predicate, #lessonpage .pattern-formula-predicate { --syntax-rim:#ae6c42; }
-.sentence-hanzi .pattern-adverbial, #lessonpage .pattern-formula-adverbial { --syntax-rim:#59846c; }
-.sentence-hanzi .pattern-attribute, #lessonpage .pattern-formula-attribute { --syntax-rim:#a66b8a; }
-.sentence-hanzi .pattern-complement, #lessonpage .pattern-formula-complement { --syntax-rim:#8972a8; }
-#lessonpage .pattern-formula .pattern-slot:is(.pattern-formula-subject,.pattern-formula-object,.pattern-formula-predicate,.pattern-formula-adverbial,.pattern-formula-attribute,.pattern-formula-complement), #lessonpage .pattern-help :is(.pattern-formula-subject,.pattern-formula-object,.pattern-formula-predicate,.pattern-formula-adverbial,.pattern-formula-attribute,.pattern-formula-complement) { border:1px solid var(--syntax-rim); }
+.sentence-hanzi .pattern-object, #lessonpage .pattern-formula-object { --syntax-rim:#1597F4; }
+.sentence-hanzi .pattern-adverbial, #lessonpage .pattern-formula-adverbial { --syntax-rim:#49BA42; }
+.sentence-hanzi .pattern-attribute, #lessonpage .pattern-formula-attribute { --syntax-rim:#F59A23; }
+.sentence-hanzi .pattern-complement, #lessonpage .pattern-formula-complement { --syntax-rim:#9861F4; }
+#lessonpage .pattern-formula .pattern-slot:is(.pattern-formula-object,.pattern-formula-adverbial,.pattern-formula-attribute,.pattern-formula-complement), #lessonpage .pattern-help :is(.pattern-formula-object,.pattern-formula-adverbial,.pattern-formula-attribute,.pattern-formula-complement) { border:3px solid var(--syntax-rim); }
+#lessonpage .pattern-formula .pattern-slot:is(.pattern-formula-subject,.pattern-formula-predicate) { border:0; }
+.pattern-clause-divider { display:inline-block; flex:0 0 2px; width:2px; height:1.5em; min-height:18px; align-self:center; vertical-align:middle; border-radius:1px; background:#88715a; margin-inline:4px; pointer-events:none; }
+#lessonpage .pattern-help-clause { align-items:center; }
 #lessonpage .pattern-help-heading { display:block; font-weight:600; margin:8px 0 5px; }
 #lessonpage .pattern-help-legend { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 8px; }
 #lessonpage .pattern-help-roles { display:grid; gap:5px; margin:0 0 8px; }
