@@ -74,8 +74,7 @@ for(const activity of ['radicals','assembly','characters','words']){
  remote.sessions[session].updated=2000;
  remote.sessions[session].boards[key].tries++;
  const k=partitions[3];
- run('var mergeBase='+JSON.stringify({[k]:base})+';var mergeLocal='+JSON.stringify({[k]:local})+';var mergeRemote='+JSON.stringify({[k]:remote}));
- const result=JSON.parse(run('JSON.stringify(mergeSave(mergeBase,mergeLocal,mergeRemote))'));
+ const result=JSON.parse(run('JSON.stringify(mergeSave('+JSON.stringify({[k]:base})+','+JSON.stringify({[k]:local})+','+JSON.stringify({[k]:remote})+'))'));
  assert.deepEqual(result[k].sessions[session],remote.sessions[session],activity+' remote real edit survives');
  // A real checkpoint change still receives the new timestamp.
  run("tries++;savePlayState()");
