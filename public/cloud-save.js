@@ -529,21 +529,23 @@ function emptyTransferTarget(data){
       n.version===1&&n.unlocked===1&&n.lastSession==null&&['coverage','sessions','streetStamps','componentPractice','usageMisses'].every(k=>!(k in n)||emptyMap(n[k]))));
 }
 function transferCurrent(){
-  return appReady&&!v2Gameplay&&!legacyFailure&&!localPreview&&!upgradeBlocked&&!resetting&&!generationChanged()&&
+  return appReady&&!v2Gameplay&&!legacyFailure&&!localPreview&&!upgradeBlocked&&!resetting&&!generationChanged()&&legacyViewCurrent()&&
     (store.getItem('hanzi-active-player')||'guest')===scope&&!location.hash.startsWith('#play/');
 }
 async function importPortableProgress(data){
   validateTransferData(data);
   if(!transferCurrent()||scope==='guest'||onlineOwner!==scope)throw Error('transfer-signin');
-  const owner=scope;
+  const owner=scope,initialEpoch=activeEpoch;
+  const current=()=>scope===owner&&onlineOwner===owner&&activeEpoch===initialEpoch&&activeLegacyScope()&&!generationChanged()&&!legacyFailure&&!upgradeBlocked&&legacyViewCurrent()&&!location.hash.startsWith('#play/');
   resetting=true;clearTimeout(timer);
   try{
     while(running)await new Promise(resolve=>setTimeout(resolve,50));
-    if(legacyFailure||upgradeBlocked)throw Error('transfer-conflict');
+    return await withLegacyReceiptLock(async () => {
+    if(!current())throw Error('transfer-conflict');
     const cloud=await readCloud();
-    if(legacyFailure||upgradeBlocked)throw Error('transfer-conflict');
+    if(!current())throw Error('transfer-conflict');
     if(!cloud||cloud.preview||cloud.owner!==owner||scope!==owner||store.getItem('hanzi-active-player')!==owner||generationChanged())throw Error('transfer-signin');
-    const before=snapshot();
+    const before=snapshot(),expected=new Map(saveKeys.map(key=>[scoped(key),store.getItem(scoped(key))]));
     if(!emptyTransferTarget(before)||!emptyTransferTarget(cloud.data))throw Error('transfer-not-empty');
     const epoch=cloud.receipts?.reset||'';
     if(epoch!==activeEpoch)throw Error('transfer-conflict');
@@ -556,6 +558,7 @@ async function importPortableProgress(data){
     const prefs={...remote.audioPreferences,...saved.audioPreferences};
     if(Object.keys(prefs).length)imported[settingsKey]={...imported[settingsKey],audioPreferences:{...imported[settingsKey]?.audioPreferences,...prefs}};
     const body=JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation,data:imported,...(standaloneHosting?{portableImport:true}:{})});
+    if(!current()||!sameSave(snapshot(),before))throw Error('transfer-conflict');
     let response;
     try{response=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body});}
     catch{response=null;}
@@ -563,24 +566,58 @@ async function importPortableProgress(data){
       // Network loss or a gateway error can follow a committed import.
       // Verify this exact mutation; never resubmit the archive blindly.
       const check=await readCloud().catch(()=>null);
-      if(check?.owner!==owner||check.receipts?.[device]!==mutation)throw Error('transfer-uncertain');
+      if(check?.owner!==owner||(check.receipts?.reset||'')!==epoch||check.receipts?.[device]!==mutation)throw Error('transfer-uncertain');
       response={ok:true};
     }
     if(response.status===409)throw Error('transfer-conflict');
     if(!response.ok)throw Error('write:'+response.status);
     // The server now owns the durable copy. Do not overwrite another tab's
     // newer local changes; ordinary sync will reconcile on reload.
-    if(!legacyFailure&&scope===owner&&store.getItem('hanzi-active-player')===owner&&!generationChanged()&&sameSave(snapshot(),before)){
-      try{install(imported);}
-      catch(error){
-        try{install(before)}catch{}
-        return {local:false};
-      }
-      try{await clearMetadata('pending');await writeMetadata('baseline',imported)}catch{}
+    if(current()&&sameSave(snapshot(),before)){
+      try{install(imported,expected);}
+      catch(error){return {local:false};}
+      // Do not advertise the old rendered objects as current after install.
+      // Keep acknowledgement metadata inside the same exclusive lock.
+      if(!activeLegacyScope()||generationChanged())return {local:false};
+      try{await writeMetadata('baseline',imported);if(activeLegacyScope()&&!generationChanged())await clearMetadata('pending')}catch{}
       return {local:true};
     }
     return {local:false};
+    });
   }finally{resetting=false;}
+}
+// Caller confirms the reset and sets resetting before entering. Use the same
+// lock as sync/import so no cooperating tab can overwrite receipt metadata
+// between a reset request and its local acknowledgement.
+async function resetLegacyProgress(){
+  const owner=scope,epochAtStart=activeEpoch;
+  const current=()=>scope===owner&&activeEpoch===epochAtStart&&activeLegacyScope()&&!generationChanged()&&!legacyFailure&&!upgradeBlocked&&legacyViewCurrent();
+  while(running)await new Promise(resolve=>setTimeout(resolve,50));
+  return await withLegacyReceiptLock(async () => {
+    if(!current())throw Error('reset-conflict');
+    const cloud=await readCloud();
+    if(!current()||(cloud?.owner||'guest')!==owner||cloud?.preview)throw Error('reset-conflict');
+    if(cloud&&(cloud.receipts?.reset||'')!==epochAtStart)throw Error('reset-conflict');
+    const expected=new Map(saveKeys.map(key=>[scoped(key),store.getItem(scoped(key))]));
+    let epoch=crypto.randomUUID();
+    if(cloud){
+      const response=await cloudRequest({method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner})});
+      if(!response.ok)throw Error('reset');
+      epoch=(await response.json()).epoch;
+      if(typeof epoch!=='string'||!epoch)throw Error('reset');
+    }
+    // A confirmed cloud reset can be recovered on reload. Never clear a
+    // different account or newly changed local view using an old response.
+    if(!current())throw Error('reset-conflict');
+    install({},expected);
+    await clearMetadata('pending');
+    if(!activeLegacyScope()||generationChanged())throw Error('reset-conflict');
+    await clearMetadata('baseline');
+    if(!activeLegacyScope()||generationChanged())throw Error('reset-conflict');
+    store.setItem(scoped('reset-epoch'),epoch);
+    location.replace(location.pathname+'#learn');
+    location.reload();
+  });
 }
 async function signOutAccount(){
   if(!appReady||!standaloneHosting||!onlineOwner||scope!==onlineOwner||signingOut||resetting||localPreview||v2Gameplay||legacyFailure)throw Error('signout-unavailable');
@@ -785,21 +822,7 @@ function setupProgressTransfer(){
     reset.disabled=true;
     clearTimeout(timer);
     try{
-      while(running)await new Promise(resolve=>setTimeout(resolve,50));
-      const cloud=await readCloud();
-      if((cloud?.owner || 'guest')!==scope)throw Error('identity');
-      let epoch=crypto.randomUUID();
-      if(cloud){
-        const response=await cloudRequest({method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:scope})});
-        if(!response.ok)throw Error('reset');
-        epoch=(await response.json()).epoch;
-      }
-      install({});
-      await clearMetadata('pending');
-      await clearMetadata('baseline');
-      store.setItem(scoped('reset-epoch'),epoch);
-      location.replace(location.pathname+'#learn');
-      location.reload();
+      await resetLegacyProgress();
     }catch{
       status('Chưa xác nhận được việc xoá tiến trình. Kiểm tra kết nối và thử lại.');
       resetting=false;
