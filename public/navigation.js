@@ -1723,7 +1723,10 @@ function restoreRouteScroll(hash,restoreDisclosures=true){
  window.scrollTo(0,snapshot?.y||0);
 }
 
-function go(hash,replace=false){if(gameStorage.fenced)return;rememberRouteScroll();routeDepartureSaved=true;if(currentView==='play')suspendPlay();if(location.hash===hash){renderRoute();return}if(replace){history.replaceState(null,'',hash);renderRoute()}else location.hash=hash;}
+function go(hash,replace=false,freshCollection=false){if(gameStorage.fenced)return;rememberRouteScroll();
+ // Explicit collection entry starts at the dashboard; history/detail Back still restores scroll.
+ if(freshCollection&&hash==='#collection'){const saved=pageScrollMemory.get(hash);if(saved)saved.y=0;}
+ routeDepartureSaved=true;if(currentView==='play')suspendPlay();if(location.hash===hash){renderRoute();return}if(replace){history.replaceState(null,'',hash);renderRoute()}else location.hash=hash;}
 function renderRoute(){
  if(gameStorage.fenced)return;
  const hash=location.hash||'#learn';if(hash.startsWith('#card/')){routeDepartureSaved=false;openCardRoute(hash);return}
@@ -1780,7 +1783,8 @@ function renderRoute(){
  activePageRoute=hash;restoreRouteScroll(hash);
  const heading=document.querySelector(currentView==='play'?'#title':currentView==='collection'?'#book h1':currentView==='review'&&reviewDrawerKey(hash)?'#reviewdrawerpage h1':'#'+currentView+'page h1');if(heading){heading.setAttribute('tabindex','-1');focusForKeyboard(heading)}
 }
-openCollection=function(filter='all'){bookFilter=filter;go('#collection')};closeCollection=function(){go('#learn')};startReview=function(){go('#review')};exitPractice=function(){go('#review')};
+function enterCollection(){go('#collection',false,true)}
+openCollection=function(filter='all'){bookFilter=filter;enterCollection()};closeCollection=function(){go('#learn')};startReview=function(){go('#review')};exitPractice=function(){go('#review')};
 let displayCard=showDetail;
 function resetGradeButtons(){
  $('#continue').hidden=false;
@@ -1883,7 +1887,11 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
  };
  dialog.showModal();
 };
-$('#restart').onclick=restartBoard;$('#enterpractice').onclick=()=>go('#review');$('#exitpractice').onclick=()=>go('#review');$('#notebook').onclick=()=>go('#collection');$('#garden').onclick=()=>go('#collection');$('#closebook').onclick=()=>go('#learn');$('#review').onclick=()=>go('#review');
+$('#restart').onclick=restartBoard;$('#enterpractice').onclick=()=>go('#review');$('#exitpractice').onclick=()=>go('#review');$('#notebook').onclick=enterCollection;$('#garden').onclick=enterCollection;
+$('#mainnav [data-nav="collection"]').onclick=event=>{
+ if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();enterCollection();
+};$('#closebook').onclick=()=>go('#learn');$('#review').onclick=()=>go('#review');
 function checkpointOnDeparture(){if(gameStorage.fenced)return;settleTransition();savePlayState()}
 window.addEventListener('hashchange',renderRoute);window.addEventListener('pagehide',checkpointOnDeparture);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')checkpointOnDeparture()});
 // Explicit action boundary for the V2 repository. Legacy path is unchanged.

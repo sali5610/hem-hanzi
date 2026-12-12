@@ -49,6 +49,31 @@ run("go('#learn');startContext({type:'challenge',ids:[1,2,3],origin:'#learn'})")
 // URL navigation and study-card Back return to the exact board without points duplication.
 run('pick(0)');const before=run('JSON.stringify(tiles)');run("showDetail(cardFor('好'))");assert(run("location.hash.startsWith('#card/')"));run('history.back()');assert.equal(run('currentView'),'play');assert.equal(run('JSON.stringify(tiles)'),before);assert.equal(run('selected.length'),1);
 run("go('#collection')");assert.equal(run('currentView'),'collection');run('history.back()');assert.equal(run('currentView'),'play');
+// Explicit collection entry (tab, notebook, garden, legacy filter entry) starts at top.
+ // Browser Back and card close retain the parent scroll and expanded collection rows.
+{
+ const nav=makeApp(),r=nav.run;
+ r("$('#notebook').onclick();window.scrollY=860;collectionRows=21;go('#review');window.scrollY=450");
+ r("history.back()");
+ assert.equal(r('currentView'),'collection');
+ assert.equal(r('window.scrollY'),860);
+ assert.equal(r('collectionRows'),21);
+ r("showDetail(cardFor('好'));window.scrollY=0;history.back()");
+ assert.equal(r('window.scrollY'),860);
+ assert.equal(r('collectionRows'),21);
+ r("go('#learn');window.scrollY=700");
+ r("$('#mainnav [data-nav=\\\"collection\\\"]').onclick({button:0,preventDefault(){}})");
+ assert.equal(r('currentView'),'collection');
+ assert.equal(r('window.scrollY'),0);
+ assert.equal(r('collectionRows'),21);
+ r("window.scrollY=900;$('#mainnav [data-nav=\\\"collection\\\"]').onclick({button:0,preventDefault(){}})");
+ assert.equal(r('window.scrollY'),0);
+ r("window.scrollY=800;go('#learn');$('#garden').onclick()");
+ assert.equal(r('window.scrollY'),0);
+ r("window.scrollY=600;go('#review');openCollection('all')");
+ assert.equal(r('window.scrollY'),0);
+ console.log('PASS: explicit collection entry starts at top; history/detail Back retains scroll and rows.');
+}
 // Partial word and assembly interactions survive a full app reload.
 run("go('#learn');startLesson(2,'assembly')");
 run('chosenPiece=assemblyPieces.find(p=>p.h===assemblyWords[assemblyIndex].parts[0]).id;placeAssembly(0)');

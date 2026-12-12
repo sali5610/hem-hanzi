@@ -812,3 +812,6 @@ Base 8e7232404e842f89eaff7e45aae4e6ee7ee46d7c. Replace scattered Chinese font fa
 
 ## Hanzi comparison browser fixture repair
 Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required jobs successful; button-browser failed in six Chromium/WebKit viewport fixtures because isolated renderer omitted its esc closure dependency. Reuse actual esc and label definitions in fixture, add overlapping shape groups and verify deduplication, retained IDs, equal review button geometry and paint dimensions. No runtime changes; retain concurrent vocabulary cue changes. Full QA on successor required; iPhone and real font coverage remain unverified. No release or data changes.
+
+## 2026-12-12 — Collection entry scroll
+- Explicit Bộ sưu tập entry from the navigation tab, header, garden or legacy entry opens the dashboard at the top, including reselecting the active tab. Preserve loaded rows, filters, disclosures, browser Back and card-detail return scroll. Add navigation-flow regression; no learning-data or hosting changes.
