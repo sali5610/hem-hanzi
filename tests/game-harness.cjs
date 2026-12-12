@@ -19,6 +19,7 @@ function makeApp(existing=new Map(),initial='#learn',legacy=null,options={}){
  }
  // Never inject the host Date: tests can override Date.now without leaking across apps.
  vm.runInContext("(()=>{\n const NativeDate=Date;\n function HarnessDate(...args){\n  if(!new.target)return new NativeDate(HarnessDate.now()).toString();\n  return Reflect.construct(NativeDate,args.length?args:[HarnessDate.now()],new.target);\n }\n HarnessDate.prototype=NativeDate.prototype;\n Object.defineProperty(HarnessDate.prototype,'constructor',{value:HarnessDate,writable:true,configurable:true});\n Object.defineProperties(HarnessDate,{\n  now:{value:()=>NativeDate.now(),writable:true,configurable:true},\n  parse:{value:NativeDate.parse,writable:true,configurable:true},\n  UTC:{value:NativeDate.UTC,writable:true,configurable:true}\n });\n globalThis.Date=HarnessDate;\n})()",c);
+ if(Number.isFinite(options.now))vm.runInContext('Date.now=()=>'+options.now,c);
  for(const f of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','app','hsk','radical-notes','character-structure-data','character-structures','memory-srs','rewards','navigation','han-viet','card-gallery']){let source=fs.readFileSync(path.join(__dirname,'../public',f+'.js'),'utf8');if(f==='memory-srs'&&options.adaptive)source=source.replace('const SRS_ACTIVE=false','const SRS_ACTIVE=true');vm.runInContext(source,c,{filename:f+'.js'});}
  const run=s=>vm.runInContext(s,c);run('progress.sound=false;progress.autoDetail=false;');function advance(ms){
  const end=clock+ms;
