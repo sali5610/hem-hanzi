@@ -552,3 +552,6 @@ User explicitly requested release of accumulated updates. GitHub main fast-forwa
 
 ## Fix iOS PWA progress export (2026-12-12)
 Base 9b1b1d69734d8c811d0c1c593721b638bdc00ee8. User reports no visible response when tapping export in installed iPhone PWA on v337. Prefer native file sharing from the initial user gesture for iOS/standalone, JSON first and plain-text .txt fallback with identical JSON bytes. Replace programmatically appended inert-body anchor with persistent real download link inside the settings dialog; release object URL when dialog closes/replaced, show feedback adjacent to export and keep fallback after cancellation/failure. Import accepts .txt containing the same validated archive. Preserve scoped snapshot, validation, CAS, data and gates. Node cloud-save and button system PASS locally; extend browser test with mock iOS share, rejection, manual fallback and cleanup; Python syntax PASS. Native installed iPhone Save to Files still needs real device verification. No release.
+
+## iOS export hotfix release candidate
+User explicitly requests deploy. Quick-check 48954784957 SUCCESS on 306462cee452925b9576cf30517be495c45c944d; run full QA on the document-only candidate. Preserve v337 storage gates, hosting/domain and learner data. Native iPhone share sheet remains real-device verification, not inferred from mocked browser tests.
