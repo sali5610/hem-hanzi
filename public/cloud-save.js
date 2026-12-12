@@ -63,6 +63,23 @@ function generationChanged(){return activeEpoch !== (store.getItem(scoped('reset
 // roll back writes that completed before a storage exception. No new save keys,
 // schema, or Storage V2 activation. This is not crash-atomic localStorage.
 let legacyDraft=null,legacyDraftBefore=null,legacyFailure=null;
+// Remember the four partitions loaded into this document, not the values
+// found just before a stale in-memory object is serialized.
+let legacyObserved=null;
+function captureLegacyView(){legacyObserved=new Map(saveKeys.map(key=>[scoped(key),store.getItem(scoped(key))]));}
+function legacyViewCurrent(){
+  if(!legacyObserved)return true;
+  return [...legacyObserved].every(([key,value])=>store.getItem(key)===value);
+}
+function ensureLegacyView(){
+  if(!legacyObserved)captureLegacyView();
+  if(legacyViewCurrent())return true;
+  legacyFence(Error('legacy-stale-view'));return false;
+}
+function recordLegacyWrites(writes){
+  if(!legacyObserved)return;
+  for(const [key,value] of writes)if(legacyObserved.has(key))legacyObserved.set(key,value);
+}
 const activeLegacyScope=()=>localPreview||(store.getItem('hanzi-active-player')||'guest')===scope;
 function legacyFence(error,entries=[],retryWrites=false){
   if(!legacyFailure)legacyFailure={error,entries,retryWrites,scope,epoch:activeEpoch,preview:localPreview};
@@ -70,7 +87,7 @@ function legacyFence(error,entries=[],retryWrites=false){
   showLegacyFailure();
 }
 function showLegacyFailure(){
-  const message=legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
+  const message=legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
   status('Thay đổi mới chưa được lưu · Tạm dừng đồng bộ');
   const overlay=document.getElementById?.('app-loading'),label=document.getElementById?.('app-loading-status'),retry=document.getElementById?.('app-loading-retry');
   if(!overlay||!label||!retry)return;
@@ -95,20 +112,31 @@ function rollbackLegacyEntries(entries){
   }
   return ok;
 }
-function commitLegacyWrites(writes,retryWrites=false,expected=null){
+function commitLegacyWrites(writes,retryWrites=false,expected=null,trackView=false){
   const entries=[...writes].map(([key,after])=>({key,before:expected?.has(key)?expected.get(key):store.getItem(key),after,applied:false})).filter(e=>e.before!==e.after);
   // Shrinking writes first reduce transient quota pressure.
   entries.sort((a,b)=>((a.after?.length||0)-(a.before?.length||0))-((b.after?.length||0)-(b.before?.length||0)));
   try{
+    const verifyView=()=>{
+      if(!trackView)return;
+      if(!activeLegacyScope()||generationChanged())throw Error('legacy-write-conflict');
+      for(const [key,before] of expected){
+        const written=entries.find(e=>e.key===key&&e.applied);
+        if(store.getItem(key)!==(written?written.after:before))throw Error('legacy-write-conflict');
+      }
+    };
+    verifyView();
     for(const entry of entries){
       if(store.getItem(entry.key)!==entry.before)throw Error('legacy-write-conflict');
       writeLegacyRaw(entry.key,entry.after);entry.applied=true;
+      verifyView();
     }
   }catch(error){
     rollbackLegacyEntries(entries);
     legacyFence(error,entries,retryWrites);
     throw error;
   }
+  if(trackView)recordLegacyWrites(writes);
   return entries.length>0;
 }
 function resumeCachedPage(event){
@@ -116,7 +144,7 @@ function resumeCachedPage(event){
   // Do not discard a recoverable, not-yet-saved action simply because Safari
   // restores the same document from its back/forward cache.
   if(legacyFailure){showLegacyFailure();return;}
-  if(v2Gameplay||standaloneHosting)location.reload();
+  if(v2Gameplay||standaloneHosting||!legacyViewCurrent())location.reload();
 }
 function retryLegacyFailure(){
   const failure=legacyFailure;if(!failure)return;
@@ -128,6 +156,13 @@ function retryLegacyFailure(){
     return;
   }
   if(!rollbackLegacyEntries(failure.entries)){showLegacyFailure();return}
+  // Even an untouched partition can contain an external change that makes
+  // the failed gameplay draft unsafe to replay.
+  if(failure.retryWrites&&!legacyViewCurrent()){
+    const label=document.getElementById?.('app-loading-status');
+    if(label)label.textContent='Tiến độ đã thay đổi ở phiên khác. Không thể lưu lại thao tác cũ an toàn.';
+    return;
+  }
   legacyFailure=null;
   try{
     if(failure.retryWrites)commitLegacyWrites(new Map(failure.entries.map(e=>[e.key,e.after])),true);
@@ -137,13 +172,15 @@ function retryLegacyFailure(){
 function legacyAction(action,checkpoint){
   if(legacyFailure||upgradeBlocked||resetting||generationChanged()||!activeLegacyScope())return;
   if(legacyDraft)return action();
-  const draft=new Map(),before=new Map();legacyDraft=draft;legacyDraftBefore=before;
+  if(!ensureLegacyView())return;
+  const draft=new Map(),before=new Map(legacyObserved);legacyDraft=draft;legacyDraftBefore=before;
   let result;
   try{result=action();checkpoint?.();}
   catch(error){legacyDraft=null;legacyDraftBefore=null;legacyFence(error);throw error;}
   legacyDraft=null;legacyDraftBefore=null;
   if(generationChanged()||!activeLegacyScope()){legacyFence(Error('legacy-write-conflict'));return}
-  if(commitLegacyWrites(draft,true,before)){
+  if(!ensureLegacyView())return;
+  if(commitLegacyWrites(draft,true,before,true)){
     status(localPreview?'Chơi thử · Chỉ lưu trên thiết bị này':'Đã lưu trên máy · Chờ đồng bộ');
     schedule();
   }
@@ -163,7 +200,8 @@ const gameStorage={
     if(resetting || generationChanged() || !activeLegacyScope())return;
     const id=scoped(key);
     if(legacyDraft){if(!legacyDraftBefore.has(id))legacyDraftBefore.set(id,store.getItem(id));legacyDraft.set(id,value);return}
-    if(!commitLegacyWrites(new Map([[id,value]]),true))return;
+    if(!ensureLegacyView())throw legacyFailure.error;
+    if(!commitLegacyWrites(new Map([[id,value]]),true,new Map(legacyObserved),true))return;
     status(localPreview?'Chơi thử · Chỉ lưu trên thiết bị này':'Đã lưu trên máy · Chờ đồng bộ');
     schedule();
   }
@@ -258,6 +296,7 @@ async function sync(start=false){
     return;
   }
   if(resetting)return;
+  if(!start&&appReady&&legacyObserved&&!legacyViewCurrent()){legacyFence(Error('legacy-stale-view'));return;}
   if(running){queued=true;return}
   running=true;
   try{
@@ -684,6 +723,7 @@ function setupProgressTransfer(){
     },true);
     addEventListener('beforeunload',event=>{if(legacyFailure){event.preventDefault();event.returnValue='';}});
   }
+  if(!v2Gameplay)captureLegacyView();
   const memoryRegistry=v2Gameplay?(await import('./storage-legacy-registry.mjs')).legacyIdentityRegistry():null;
   for(const src of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback']){
     const version = src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src === 'han-viet' ? 'radical-readings-1' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
