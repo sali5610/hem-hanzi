@@ -883,3 +883,5 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 - Record all-15-lesson textbook lexical coverage, contextual identity and etymology provenance gaps in docs/phase2-knowledge-audit.md. 344/344 expected occurrences found; seven issue groups pending. No runtime, art, acquisition, database or deployment changes; implementation remains gated by Foundation exit.
 
 - P2.1 documentation-only: audit lessons 1–3, record six contextual/written discrepancies and four validation issues; verify host, annotation reconstruction and direct sense references. No runtime change.
+
+- P2.2 documentation-only: review lessons 4–6, confirm date 号/日 source POS, 学生 example pinyin consistency and 二/两 grammar-note discrepancy, contextual support and intermediate-link queue; no runtime change.
