@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event.head_commit.message == 'Retry approved preview routing with exact license path support'
+    if: github.event.head_commit.message == 'Publish latest verified v339 to existing isolated Cloudflare preview'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: 7283ad2d3a882f1a14ebddaaf8f4ce4a0ee5448e
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -35,6 +35,7 @@ jobs:
       - run: node tests/standalone-progress.mjs
       - run: node tests/standalone-operator.mjs
       - run: node tests/cloud-save.cjs
+      - run: node tests/pattern-highlights.cjs
       - name: Build full gated app
         run: npm run build:standalone-qa
       - name: Verify generated target, free-tier asset limits and normalize obsolete Wrangler default

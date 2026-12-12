@@ -564,3 +564,6 @@ Base b0dd6719. Reproduced invalid-transfer on rewards.js {tier,at} entries. Expo
 
 ## Release v339 — 2026-12-12
 Main 7283ad2d3a882f1a14ebddaaf8f4ce4a0ee5448e, full QA 48971344178 7/7 successful, build passed. Sites 544a2f258e220cbb6c95bfdb3a40b94683b637d3 published successfully. Live smoke HTTP 200, all five settings controls grouped and cloud-save.js byte-identical. Physical iPhone sharing unverified.
+
+## Approved update of existing Cloudflare preview — 2026-12-12
+User requests latest code on existing Cloudflare Worker and intends to manually import portable progress JSON. Pin published v339 source 7283ad2d3a882f1a14ebddaaf8f4ce4a0ee5448e (full QA 48971344178 7/7 successful); use existing scoped publication workflow with standalone regressions, exact target checks, dry-run and post-upload verification. Do not change Worker, D1, Google credentials, Sites, domain or current data. Both legacy migration gates remain closed. Portable archive is not an owner/revision/receipts recovery envelope; preview deliberately cannot import or sync yet. A separate verified fresh-account portable-import path is required before any progress access; never fabricate source metadata, store private archive in Git/CI, or enable legacy migration gates. Publication status pending; physical-device smoke needed.

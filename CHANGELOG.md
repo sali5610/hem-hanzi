@@ -1,3 +1,5 @@
+- Chuẩn bị phát hành lại bản v339 đã full QA lên Worker Cloudflare thử nghiệm hiện có, giữ khóa tiến trình và Sites; chưa mở nhập file trên Worker.
+
 - Mẫu câu cả 15 bài: bọc cụm Hanzi tương ứng với ô công thức, giữ dấu câu/phần ngoài mẫu không tô; sửa padding card ví dụ cả bốn cạnh.
 
 - Cloudflare preview: sửa whitelist tên file giấy phép có dấu chấm; giữ các kiểm thử routing và khóa tiến trình.
