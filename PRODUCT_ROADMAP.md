@@ -69,12 +69,20 @@ Status: structural catalogue integrity and six new isolated regression assertion
 - Regression 2284830b8df9172cb4394b4a55aab1d489c89d27 extends existing tests/storage-model-v2.cjs. All six new assertions executed against real runtime sources in isolated V8 with stubs and passed. Full Node storage-model test, native browser and HSK2 scale not executed on this successor. No additional hosted QA triggered for this test/documentation batch.
 - Legacy quota fault injection (actual persist() with mocked setItem) confirmed non-atomic two-partition write and suppressed exception. Critical OPEN, not fixed. No unsafe storage format rewrite or activation of gated Storage V2 in this batch. Require recovery/fault-injection validation across actions and sync before Phase 2 acceptance.
 
+#### F1.1 follow-up — Legacy storage fault recovery (batch 02)
+- Prior source-level fault reproduced: first partition written, second throws quota, application continues. New shared synchronous legacy action boundary stages partition writes in memory (including nested reward, match/assembly/word, hint, grade, finish, checkpoint and navigation handlers). Direct persist and remote install also group their writes. Commit compares captured prior values, orders shrinking writes before growth and rolls back completed writes on exception; refuses to overwrite unrelated values during rollback/retry. No change to four partition keys, database, SRS, approved gameplay or disabled V2/FSRS/PWA flags.
+- On failure, fence further actions, scheduled/manual sync, export/import and logout; reuse existing loading/retry surface. Keep pending action draft in memory and retry exact serialized values without re-running grading; reject reset/account/partition conflicts. For failed incoming install, retain prior partitions and reopen/reconcile instead of replaying stale incoming data. Acknowledged local baseline is persisted before pending receipt cleanup to prevent duplicate counters when remote commit succeeds but local install fails. 
+- Source changes integrated through f390fcef552877e3dcf20fffc32053f10869c44f. Fault injection added to tests/cloud-save.cjs; tests/legacy-write-gameplay.cjs uses actual game harness plus real legacy storage implementation, no adaptive FSRS. On d6fd79a28d175303d763fe840fabe821de1071ef isolated V8 execution of all 37 new gameplay assertions passed (radicals, assembly, words, direct persist): old four partitions retained, fenced, successful retry and reload exactly one solved item, no duplicate acquisition. DOM/storage/network mocked, not native browser. New test included in existing quick/full suites; one scoped quick run requested on batch closing commit.
+- LIMITATION: localStorage does not provide durable multi-key transactions. This mitigates recoverable synchronous storage failures while app is alive; OS/process termination mid-write, browser data eviction, simultaneous cross-tab writes, failed rollback, IndexedDB failure and unsaved in-memory draft loss on kill remain risks. Do not claim crash atomicity, auto-recovery after kill, real iOS acceptance or complete Phase 1 closure. Native fault injection and lifecycle/device verification remain necessary. A durable transaction architecture would require explicit review of existing gated Storage V2 or other compatible migration; no activation here.
+- Current status: FIXED for reproduced recoverable quota scenario in scoped tests; broader durable persistence acceptance still OPEN. Phase 2 NOT READY.
+
 ### Phase 1 exit ledger
 - [x] Compare Git refs and verify previous publication/QA evidence.
 - [x] Create master roadmap and define Phase 8 protocol.
 - [x] Fix demonstrated sync cleanup race and execute isolated before/after scenarios.
 - [x] Exact batch quick QA result: 49017189101 SUCCESS, only scoped quick suite.
-- [ ] Close legacy write-failure atomicity/recovery risk.
+- [x] Mitigate reproduced synchronous legacy write failure and verify grouped rollback/retry in isolated core gameplay.
+- [ ] Close durable crash/inter-tab/eviction/recovery risk and native storage lifecycle acceptance.
 - [ ] Validate live authenticated production without changing learner data; direct live/Sites provenance.
 - [ ] Actual device audio and PWA/offline/update acceptance.
 - [ ] Full current checkpoint matrix and cross-device/account/backup verification.
