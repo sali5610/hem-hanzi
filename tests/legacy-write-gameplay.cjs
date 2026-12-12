@@ -54,6 +54,20 @@ for(const activity of ['radicals','assembly','words']){
  console.log('Legacy direct persist grouped retry PASS');
 }
 
+// Cold reopen, with a later clock, must preserve a partially played board
+// including its original modification timestamp and exact tile ordering.
+for(const activity of ['radicals','assembly','characters','words']){
+ const app=makeApp(new Map(),'#learn',null,{legacyStorage:true,now:1000}),run=app.run;
+ if(activity==='radicals')run('startLesson(1)');
+ else openActivity(run,activity);
+ if(activity==='assembly')run('chosenPiece=assemblyPieces[0].id;placeAssembly(0)');
+ else run('pick(0)');
+ const saved=JSON.parse(run('JSON.stringify(playSession)'));
+ const reopened=makeApp(app.storage,run('location.hash'),null,{legacyStorage:true,now:3000});
+ const restored=JSON.parse(reopened.run('JSON.stringify(playSession)'));
+ assert.deepEqual(restored,saved,activity+' cold reopen preserves exact session, board and timestamp');
+ console.log('Legacy cold reopen without new progress:',activity,'PASS');
+}
 // A later no-op lifecycle checkpoint must not beat a newer real action from
 // another device. Exercise the actual legacy navigation and merge functions.
 for(const activity of ['radicals','assembly','characters','words']){
