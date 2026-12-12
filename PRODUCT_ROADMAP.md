@@ -235,6 +235,9 @@ Audit-only checkpoint 871162c008cd7a5a9ea6316a8d4c1f332a9c59be; baseline 007e49c
 ### P2.1 — Lessons 1–3 initial contextual audit (2026-12-13)
 See docs/phase2-knowledge-audit.md P2.1, base d16c7ccb9ae1beeacf20d02c2edc2447c170a2c1. 110 rows / 50 textbook lexical occurrences, 27 compound notes, 71 glyphs (53 with source-map references), 43 host links, 43 annotations, 213 direct sense links checked. Six contextual/written discrepancies and four further validation issues recorded; no runtime fixes. Independent paleography, Sino-Vietnamese, media and intermediate/assembly runtime checks remain pending. Phase 2 audit only; next P2.2; implementation and Phase 3 blocked by existing entry/exit gates.
 
+### P2.2 — Lessons 4–6 initial contextual audit (2026-12-13)
+See docs/phase2-knowledge-audit.md P2.2, base 8dc857451a00febd4288e1da9c4f92a3511592b3. Reopened exact PDF pp18–44. 149 contexts / 140 legacy IDs / 80 primary; 39 compound notes, 65 host links, 60 lexical annotations, 417 direct sense links checked; 67/94 glyphs source-map referenced. Five observed issue groups and seven further review groups recorded; no fixes under blocked Foundation gate. Hán Việt, independent origins, media, runtime intermediate/graph QA still pending. Next P2.3; no Phase 3 acceptance.
+
 ## Phase 8 — measurement protocol (proposed, not results)
 Freeze baseline before changing exercises/scheduling. Use consented or local opt-in actual learner observations only; no new telemetry or storage changes in Phase 1. Use level-matched held-out prompts, counterbalance variants, separate new from previously seen items, use same delay windows and scoring across comparisons. Record first response and hints, distinguish unavailable/abandoned from incorrect, report denominators and missingness, use stable item/sense IDs and test version; avoid collecting identity or free-text beyond purpose.
 | Metric | Operational definition | Test design |
