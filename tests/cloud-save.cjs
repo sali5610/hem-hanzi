@@ -90,6 +90,9 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
  // progress from a stale in-memory document. Own actions remain valid.
  for(const phase of ['get','read','pending','post','baseline','cleanup']){
   t=setup({local:15,remote:20});t.run('captureLegacyView()');
+  // Migrate the legacy fixture first so both read and baseline-write hooks
+  // actually run on IndexedDB metadata, not on the migration branch.
+  await t.run("readMetadata('baseline',{})");
   let changed=false,posts=0;const prefix='hanzi-user:player:';
   const change=()=>{if(!changed){changed=true;t.memory.set(prefix+key,'{"xp":17}')}};
   t.ctx.phase=phase;t.ctx.change=change;
@@ -107,6 +110,7 @@ function setup({local=10,remote=20,base=10,hash='#collection',post}={}){
     return result;
   }`);
   await t.run('sync()');
+  assert.equal(changed,true,phase+' fault hook executed');
   assert.equal(t.xp(),17,phase+' external progress retained');
   assert.equal(t.run('gameStorage.fenced'),true,phase+' stale view fenced');
   assert.equal(posts,['get','read','pending'].includes(phase)?0:1,phase+' POST count');
