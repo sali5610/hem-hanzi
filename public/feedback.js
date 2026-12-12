@@ -56,7 +56,7 @@
     speechAudioHooks.resumeMusic=resumeAfterSpeech;
   }
   function play() {
-    if (!enabled || mixerLevels.music===0 || document.hidden || activeSpeech || playPending) return;
+    if (!enabled || mixerLevels.music===0 || document.hidden || (typeof audioPageInactive!=='undefined'&&audioPageInactive) || activeSpeech || playPending) return;
     unlockAudio();
     if(typeof mediaRouteUnavailable==='function'&&mediaRouteUnavailable(ambience))renewAmbience();
     if(!ambience.paused)return;
@@ -77,7 +77,7 @@
     let started;
     try{started=player.play();}catch(error){failure(error);invalidateMusicStart();return;}
     Promise.resolve(started).then(()=>{
-      if(player!==ambience||document.hidden||!enabled||mixerLevels.music===0||activeSpeech)player.pause();
+      if(player!==ambience||document.hidden||(typeof audioPageInactive!=='undefined'&&audioPageInactive)||!enabled||mixerLevels.music===0||activeSpeech)player.pause();
     }).catch(failure).finally(()=>{
       if(playPending!==attempt)return;
       invalidateMusicStart();
