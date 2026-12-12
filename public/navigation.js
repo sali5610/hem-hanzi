@@ -1828,14 +1828,14 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  }
 }savePlayState();$('#complete-title').textContent=playSession.context.dueBatch?dueGameTitle(a):a.name;$('#complete .eyebrow').textContent=playSession.context.dueBatch?dueGroupLabel(playSession):next||playSession.context.mixBatch?'HOÀN THÀNH LƯỢT':'HOÀN THÀNH BUỔI HỌC';const afterSession=next?null:nextSessionAction(playSession);
  $('#nextstage').textContent=next?(next.index===playSession.index?(playSession.context.dueBatch?(!playSession.context.adaptiveSrs&&recognition(a.key)&&next.page%2?'Tiếp: Ghép với hình':'Bàn tiếp theo trong game này'):playSession.context.mixBatch?'Ôn lượt nữa':'Lượt tiếp theo →'):'Tiếp: '+playSession.activities[next.index].name+' →'):afterSession.label;
- $('#nextstage').onclick=()=>{
+ $('#nextstage').onclick=()=>gameplayAction(()=>{
   playCompletionCue();
   if(!next){afterSession.open();return}
   hideRoundResults();settleTransition();savePlayState();
   playSession.index=next.index;playSession.page=next.page;
   navPersist();loadPlay(playSession.id);
   window.scrollTo(0,0);focusForKeyboard($('#title'));
- };
+ });
  const summary=$('#due-summary');
  summary.hidden=!playSession.context.dueBatch;
  $('#due-result').hidden=summary.hidden;
@@ -2055,13 +2055,13 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
  document.body.append(dialog);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
- for(const button of dialog.querySelectorAll('[data-activity]'))button.onclick=()=>{
+ for(const button of dialog.querySelectorAll('[data-activity]'))button.onclick=()=>gameplayAction(()=>{
   const key=button.dataset.activity,page=Number(button.dataset.page);
   if(!groupAvailable(playSession,key,page))return;
   dialog.close();savePlayState();
   playSession.index=playSession.activities.findIndex(a=>a.key===key);
   playSession.page=page;navPersist();loadPlay(playSession.id);
- };
+ });
  dialog.showModal();
 };
 $('#restart').onclick=restartBoard;$('#enterpractice').onclick=()=>go('#review');$('#exitpractice').onclick=()=>go('#review');$('#notebook').onclick=enterCollection;$('#garden').onclick=enterCollection;
@@ -2069,9 +2069,9 @@ $('#mainnav [data-nav="collection"]').onclick=event=>{
  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();enterCollection();
 };$('#closebook').onclick=()=>go('#learn');$('#review').onclick=()=>go('#review');
-function checkpointOnDeparture(){if(gameStorage.fenced)return;settleTransition();savePlayState()}
+function checkpointOnDeparture(){if(gameStorage.fenced)return;return gameplayAction(()=>{settleTransition();savePlayState()})}
 window.addEventListener('hashchange',renderRoute);window.addEventListener('pagehide',checkpointOnDeparture);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')checkpointOnDeparture()});
-// Explicit action boundary for the V2 repository. Legacy path is unchanged.
+// Shared action boundary: stage legacy partitions or use the gated V2 repository.
 // Nested callbacks (e.g. settleTransition -> finish) share the outer action.
 function gameplayAction(action){
  if(!gameStorage.atomicActions)return action();
@@ -2089,6 +2089,10 @@ if(gameStorage.atomicActions){
  restartBoard=wrap(restartBoard);
  $('#hint').onclick=wrap($('#hint').onclick);
  $('#continue').onclick=wrap($('#continue').onclick);
+ if(typeof legacyAction==='function'&&!v2Gameplay){
+  startLesson=wrap(startLesson);startContext=wrap(startContext);startDueTurn=wrap(startDueTurn);
+  switchRecognitionFormat=wrap(switchRecognitionFormat);loadPlay=wrap(loadPlay);go=wrap(go);
+ }
 }
 // Throttle background checkpointing is unnecessary: writes only follow interactions.
 navPersist();updateGarden();renderRoute();
