@@ -67,11 +67,17 @@ def check(engine):
         page.locator('#startlesson').click()
         page.wait_for_function("location.hash.startsWith('#play/') && !!playSession")
         # Persist an actual board, then reopen the same route and storage.
+        # Generate real shadow memory evidence, which uses quoted JSON keys.
+        event=page.evaluate("""()=>{const item=book['好'];const event=[Date.now(),'synthetic-memory-round',3,'assembly'];if(!srsRecordItem(item,'assembly',event,Date.now()+SRS_DAY))throw Error('no memory observation');persist();return event}""")
+        page.evaluate("async()=>{await sync()}")
+        assert account['data'][KEY]['好']['memorySrs']['assembly']['observations']
+        assert event in account['data'][KEY]['好']['memorySrs']['assembly']['observations'].values()
         page.evaluate("async()=>{savePlayState();await sync();}")
         state=page.evaluate("({session:playSession.id,token:roundToken,selected:JSON.stringify(selected)})")
         page.reload()
         boot()
         assert page.evaluate("({session:playSession.id,token:roundToken,selected:JSON.stringify(selected)})")==state
+        assert page.evaluate("Object.values(book['好'].memorySrs.assembly.observations).some(e=>e[1]==='synthetic-memory-round')")
         assert not errors,errors
         # A script failure must block startup with a code, not proceed with
         # half-loaded definitions. Retry without clearing learner data.
