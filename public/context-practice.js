@@ -204,11 +204,7 @@ const renderUsagePage = (function () {
  let returnFocus, returnReaderScroll;
 
  function eligible(lesson) {
-  if (!lesson) return allGroups;
-  const radicals = hskLessons.find(entry => entry.id === lesson)?.radicals || [];
-  return allGroups.filter(group => group.words.some(word => (group.kind === 'shape' && radicals.includes(word.radical || word.h)) || hskCards.some(card =>
-   card.lesson === lesson && (group.kind==='sound'?soundCardMatch(word,card):card.h===word.h)
-  )));
+  return knowledgeLessonComparisonGroups(lesson,allGroups);
  }
 
  // Resolve comparison terms by their meaning, not just the first matching glyph.
