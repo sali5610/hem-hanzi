@@ -604,6 +604,14 @@ Object.assign(radicalInfo,{日:['Nhật',4,['日']]});
 Object.assign(hskAssembly,{他:{parts:['亻','也'],layout:'horizontal'},妈:{parts:['女','马'],layout:'horizontal'},妹:{parts:['女','未'],layout:'horizontal'},休:{parts:['亻','木'],layout:'horizontal'},做:{parts:['亻','故'],layout:'horizontal'},吃:{parts:['口','乞'],layout:'horizontal'},奶:{parts:['女','乃'],layout:'horizontal'}});
 Object.assign(componentInfo,{未:['wèi','chưa'],木:['mù','cây; gỗ'],故:['gù','cũ; nguyên do'],乞:['qǐ','xin'],乃:['nǎi','bèn (văn cổ)']});
 // Teach real two-character words before the longer expressions that use them.
+// These occurrence readings follow the existing whole-word pinyin, not the
+// independent glyph reading of 上.
+Object.assign(wordParts,{
+ 早上:[['早','zǎo','sớm'],['上','shang','thành phần chỉ buổi trong ngày']],
+ 晚上:[['晚','wǎn','tối'],['上','shang','thành phần chỉ buổi trong ngày']],
+ 上课:[['上','shàng','vào; bắt đầu hoạt động học'],['课','kè','tiết học','課']],
+ 上学:[['上','shàng','đi học; theo học'],['学','xué','học','學']]
+});
 const wordPrerequisiteText={
  王老师:"老师",
  不客气:'客气', 没关系:'关系', 女朋友:'朋友', 男朋友:'朋友',
@@ -1085,7 +1093,7 @@ function buildKnowledgeCatalogue(){
     const rest=chars.slice(i).join('');
     const p=prerequisites.find(p=>rest.startsWith(p.h));
     if(p){result.push([p.h,p.p,p.m,p.traditional]);i+=[...p.h].length;continue;}
-    const h=chars[i++],local=contextFor(h)?.card,v=charsInWords[h];
+    const h=chars[i++],local=contextFor(h)?.card,v=lessonReadings[c.lesson]?.[h]||componentReadings[h]||charsInWords[h];
     const reading=h==='儿'&&local?.pos==='Hậu tố uốn lưỡi'?'r':h==='子'&&local?.pos==='Hậu tố'?'zi':local?.p||v?.[0]||'';
     result.push([h,reading,local?.m||v?.[1]||'',local?.traditional||v?.[2]||h]);
    }
