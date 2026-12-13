@@ -193,3 +193,25 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
  })()`);
  assert(result.boards>=4&&result.answers>=4);
 }
+
+// Fresh single-activity boards follow the same no-stroke rule, but explicitly
+// legacy reconstruction retains the original pool and board indices.
+{
+ const {run}=makeApp();
+ run(`(()=>{let rejected=[];
+ for(const l of hskLessons){const ctx=lessonContext(l.id),old=makeSession(ctx,'assembly',true),fresh=makeSession(ctx,'assembly');const a=old?.activities[0].pool||[],b=fresh?.activities[0].pool||[];
+ if(!b.every(playableAssemblyTask)||b.length!==a.filter(playableAssemblyTask).length)throw Error('Direct assembly pool');
+ rejected.push(...a.filter(t=>!playableAssemblyTask(t)).map(t=>t.h));}
+ if(!rejected.length)throw Error('No legacy fixture');const ctx={type:'review',ids:[1],reviewIds:[rejected[0]],origin:'#review'};
+ if(makeSession(ctx,'assembly')||!makeSession(ctx,'assembly',true)?.activities[0].pool.some(t=>!playableAssemblyTask(t)))throw Error('Legacy compatibility');
+ })()`);
+}
+// Resume a completed current mix board without writing its snapshot into
+// the next board, even when the request starts inside that mix.
+{
+ const {run}=makeApp();
+ run(`(()=>{const ctx={type:'mix',ids:[1],origin:'#review'};navigationData.coverage[1]={radicals:[targetsFor(1,'radicals')[0]]};startContext(ctx);const s=playSession,pos=boardKey();let guard=0;
+ while(matched<total()||$('#detail').open){if(++guard>80)throw Error('Mix stalled');if($('#detail').open){$(s.pendingGrade?'#grade-yes':'#continue').click();continue}const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,j)=>i!==j&&!t.done&&matchingTiles(tiles[i],t));pick(i);pick(j);settleTransition()}
+ const old=JSON.stringify(s.boards[pos]);if(!s.boards[pos].complete)throw Error('Old board incomplete');startContext(ctx);
+ if(boardKey()===pos||JSON.stringify(s.boards[pos])!==old||s.boards[boardKey()].complete)throw Error('Mix resume overwritten');})()`);
+}
