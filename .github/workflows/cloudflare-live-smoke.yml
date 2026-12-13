@@ -17,3 +17,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 -m py_compile scripts/cloudflare-live-smoke.py
       - run: python3 scripts/cloudflare-live-smoke.py
+
+# Phase 3 pinned release read-only preflight; no behavioral changes.
