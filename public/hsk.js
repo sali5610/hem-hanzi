@@ -663,6 +663,7 @@ renderLesson=function(d,pair){
  }
  if(!d.hsk)return baseRenderLesson(d,pair);const ds=pair||[d];let html='';if(pair)html+=`<p class="shared-family">${ds.map(x=>x.h).join(' và ')} cùng bộ ${cardRadical(d)}${cardRadical(d)==='心'?' · 忄 là dạng bên trái của 心':cardRadical(d)==='人'?' · 亻 là dạng bên trái của 人':''}.</p>`;
  for(const x of ds){
+ const displayedRadicalExamples=new Set();
  if(['他','她'].includes(x.h))html+='<p>他 (anh ấy) và 她 (cô ấy) đều đọc là tā. Nhìn bên trái: 他 có 亻, 她 có 女.</p>';
  if(['男朋友','女朋友'].includes(x.h))html+='<p>男朋友 · nánpéngyou · bạn trai<br>女朋友 · nǚpéngyou · bạn gái</p>';
  if(pair)html+=`<h3>${x.h} · ${x.p}</h3>`;
@@ -683,10 +684,11 @@ renderLesson=function(d,pair){
  for(const card of hskCards){
   if(card.h!==x.h && [...card.h].length===1 && cardRadical(card)===cardRadical(x) && card.lesson<=Math.max(x.lesson||0,lessonState.current) && !examples.has(card.h))examples.set(card.h,card.p);
  }
- const rows=[...examples].map(([glyph,reading])=>{
+ const rows=[...examples].filter(([glyph])=>glyph!==x.h).map(([glyph,reading])=>{
   const entry=hskCards.find(c=>c.h===glyph&&!c.radical&&!c.support);
   return [glyph,entry?.p||reading,entry?.m||radicalExampleMeanings[glyph]||hskCards.find(c=>c.h===glyph&&c.m)?.m,entry?.traditional||glyph,hskAssembly[glyph]?.parts.join(' + ')];
  });
+ for(const [glyph] of rows)displayedRadicalExamples.add(glyph);
  html+='<div class="radical-examples">'+studyExamples(rows,'Chữ chứa bộ này',true)+'</div>' ;}
  else if(x.h.length===1){html+=characterStructureHTML(x.h,x);const examples=hskCards.filter(c=>c.h.length>1&&c.h.includes(x.h)&&c.lesson<=Math.max(x.lesson||0,lessonState.current));if(examples.length&&!x.wordComponent)html+=studyExamples(examples.map(c=>[c.h,c.p,c.m,c.traditional]),'Từ / cụm từ');}
  else{const parts=knowledgeWordRows(x)||wordParts[x.h]||[...x.h].map(h=>{const c=hskCards.find(entry=>entry.lesson===x.lesson && entry.h===h && entry.kind==='character') || cardFor(h),v=charsInWords[h];return [h,c?.p||v?.[0]||'',c?.m||v?.[1]||'Thành phần chữ',c?.traditional||v?.[2]]});html+=`<h3>Thành phần của từ</h3><div class="structure-card word-component-boxes"><div class="structure-branches">${parts.map(([h,p,m,t])=>`<div class="structure-part word-component"><div class="part-identity"><b>${h}</b><span>${p}</span></div><p>${m}</p>${t&&t!==h?compactTraditional(h,t):''}</div>`).join('')}</div></div>`;html+=compoundNotesHTML(x.h)+wordCharacterStructuresHTML(x.h,x); }
@@ -703,7 +705,7 @@ renderLesson=function(d,pair){
   if(!examples.length)examples=hskSentences.filter(s=>hskCards.some(c=>cardRadical(c)===cardRadical(x)&&s[0].includes(c.h))&&s[4]<=limit);
  }else examples=cardSentenceRows(x);
  if(examples.length)html+=isRadical?sentencesHTML(uniqueStudyExamples(examples).slice(0,2)):sentencesHTML(examples,{expandable:true});
- if(!pair)html+=knowledgeRelationsHTML(x);
+ if(!pair)html+=knowledgeRelationsHTML(x,displayedRadicalExamples);
  }
  return `<div class="lesson-notes visual-lesson compact-lesson">${html}${ds.some(x=>[...x.h].length>1||x.radical||x.kind==='radical')?'':`<details class="lesson-sources"><summary>Nguồn & ghi chú</summary><p>新HSK教程1 · ${[...new Set(ds.map(x=>x.lesson).filter(n=>hskLessons[n-1]))].map(n=>'Bài '+n+' · trang '+hskLessons[n-1].pages).join('; ')}. Hình trên thẻ từ vựng được vẽ riêng theo ngữ cảnh. Câu ví dụ có điều chỉnh ngắn theo từ đang học.</p>${ds.map(x=>`<a href="https://www.zdic.net/hans/${encodeURIComponent(x.h)}" target="_blank" rel="noopener">Tra ${x.h} · Hán Điển</a>`).join(' · ')}<p>Cấu tạo chỉ ghi lục thư khi đã đối chiếu; các ô Trái/Phải/Trên/Dưới mô tả vị trí hiện nay.</p></details>`}</div>`;
 };
@@ -1203,7 +1205,7 @@ function knowledgeCardNode(card){
 }
 // This is a local, read-only disclosure in the existing detail reader, not
 // an answer hint, new route, game, or acquisition action.
-function knowledgeRelationsHTML(card){
+function knowledgeRelationsHTML(card,displayedRadicalExamples=new Set()){
  const g=knowledgeCatalogue(),center=knowledgeCardNode(card);
  if(!center)return '';
  const limit=Math.max(card.lesson||0,typeof lessonState==='undefined'?0:lessonState.current||0);
@@ -1219,8 +1221,20 @@ function knowledgeRelationsHTML(card){
  }
  const related=(id,type,direction)=>g.neighbours(id,type).filter(x=>direction===undefined||x.outgoing===direction).map(x=>x.node);
  if(center.kind==='radical'){
-  add('Dạng chữ của bộ',related(center.id,'radical-variant',false));
-  add('Chữ chứa bộ',related(center.id,'contains-radical',false).flatMap(n=>g.contexts(n.h).filter(c=>c.lesson<=limit&&c.card.kind==='character')));
+  const variants=related(center.id,'radical-variant',false);
+  add('Dạng chữ của bộ',variants);
+  // Keep dictionary-radical identity in the graph, but avoid self examples,
+  // repeated glyphs across contextual cards and already rendered examples.
+  const shown=new Set([center.h,card.h,...displayedRadicalExamples,...variants.map(n=>n.h)]);
+  const containing=[];
+  for(const n of related(center.id,'contains-radical',false)){
+   if(shown.has(n.h))continue;
+   const eligible=g.contexts(n.h).filter(c=>c.lesson<=limit&&c.card.kind==='character');
+   if(!eligible.length)continue;
+   const example=eligible.find(c=>!c.card.support)||eligible[0];
+   shown.add(n.h);containing.push(example);
+  }
+  add('Chữ chứa bộ',containing);
  }else{
   if(card.kind==='word'){
    add('Từ cần biết trước',related(center.id,'requires-word',true));
