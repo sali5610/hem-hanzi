@@ -1126,16 +1126,14 @@ function vocabularyTint(card){
  return ['time','people','verb','noun','number','measure','adjective','grammar'].includes(d.category)?' vocab-tint vocab-'+d.category:'';
 }
 function matchVocabularyTint(tile){
- // Open picture/meaning faces carry semantic cues in both learning and review.
- // In review the character face stays neutral; no cues on memory or assembly boards.
- if(mode!==1||variant!=='open'||progress.faceCategory!=='vocabulary')return '';
- const newLesson=!practice&&typeof playSession!=='undefined'&&playSession?.context.type==='lesson'&&
-  !playSession.finished&&!lessonComplete(playSession.context.lesson);
- return tile.image||newLesson?vocabularyTint(tile.d):'';
+ // Keep semantic tint on the meaning face only, even in new lessons.
+ // A matching color on the glyph would allow pairing without reading it.
+ if(mode!==1||variant!=='open'||progress.faceCategory!=='vocabulary'||!tile.image)return '';
+ return vocabularyTint(tile.d);
 }
 function tileAppearance(t,i){
  const hide=mode<2&&variant==='memory'&&!selected.includes(i)&&!t.done;
- return {hide,cls:'tile '+(t.text.length>1&&!t.image?'long-text ':'')+(hide?'hidden ':'')+(t.done?'done ':'')+(selected.includes(i)?'selected':'')+(!hide&&!t.done?matchVocabularyTint(t):''),
+ return {hide,cls:'tile '+(!hide&&t.text.length>1&&!t.image?'long-text ':'')+(hide?'hidden ':'')+(t.done?'done ':'')+(selected.includes(i)?'selected':'')+(!hide&&!t.done?matchVocabularyTint(t):''),
   pressed:String(selected.includes(i)),label:hide?'Ô úp '+(i+1):t.image?quizMeaning(t.d):t.text};
 }
 function render(){
@@ -1197,7 +1195,7 @@ function matchingTiles(first,second){
  const radical=cardRadical(first.d);
  return !!radical && first.d.h!==second.d.h && radical===cardRadical(second.d);
 }
-function pick(i){if(locked||matched>=total()||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();return}selected.push(i);const completesSelection=selected.length>=(mode===3?wordTiles(activeWords[wordIndex]).length:2);if(!completesSelection)gameTone(mode===3?'select':variant==='memory'?'paper':'tap');render();document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===3&&typeof srsCaptureWordFailure==='function')srsCaptureWordFailure(activeWords[wordIndex]);if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent='Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
+function pick(i){if(locked||matched>=total()||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();if(mode===3)$('#answer').textContent=selected.map(n=>tiles[n].text).join('');return}selected.push(i);const completesSelection=selected.length>=(mode===3?wordTiles(activeWords[wordIndex]).length:2);if(!completesSelection)gameTone(mode===3?'select':variant==='memory'?'paper':'tap');render();document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===3&&typeof srsCaptureWordFailure==='function')srsCaptureWordFailure(activeWords[wordIndex]);if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent='Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
 const d=mode===3?activeWords[wordIndex]:tiles[ids[0]].d,pair=mode===2?ids.map(n=>tiles[n].d):null;const assisted=roundHinted.has(d.h)||ids.some(n=>roundHinted.has(tiles[n].d.h));matched++;const learned=pair||[d];learned.forEach(item=>{record(item,true,assisted || isHiddenMemoryBoard());if(!roundHits.some(x=>cardId(x)===cardId(item)))roundHits.push(item)});lastMatch={d,pair};pendingMatchPreview=lastMatch;updateQuick(d,pair);animateMatch(ids);$('#status').textContent='Ghép đúng · '+matchRewardLabel(learned);updateHUD();queueTransition('match',()=>{if(epoch!==round)return;ids.forEach(n=>tiles[n].done=true);selected=[];locked=false;if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();else render()}else render();showMatchedDetail(d,pair);if(matched===total()){if($('#detail').open)pendingFinish=round;else finish()}},matchMotionMs);soundEffect(true);if(mixerLevels.speech>0)speakCards(pair||[d]);}
 function wordTiles(card){
  const parts=wordPrerequisites(card).map(d=>d.h);
