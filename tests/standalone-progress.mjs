@@ -103,6 +103,20 @@ assert.equal((await requestImport()).status,409);
 const update={owner:imported.owner,revision:1,epoch:imported.receipts.reset,device:body.device,mutation:"portable-1",data:{"hanzi-garden-v1":{"好":{...validData["hanzi-garden-v1"]["好"],seen:5}}}};
 assert.equal((await call("POST",{...update,owner},{env:portable})).status,400);
 assert.equal((await call("POST",{...update,epoch:"wrong"},{env:portable})).status,409);
+// Invalid writes report fixed categories without exposing saved values or
+// weakening the portable import schema. Rejected writes leave revision intact.
+for(const [bad,reason] of [
+ [{...update,device:'bad-device'},'REQUEST-ENVELOPE'],
+ [{...update,data:{}},'SAVE-PARTITIONS'],
+ [{...update,data:{...update.data,'hanzi-match-navigation-v1':{version:1,coverage:{},sessions:{bad:{id:'bad'}},unlocked:1}}},'PORTABLE-SESSION'],
+ [{...update,data:{'hanzi-garden-v1':{'好':{h:'<img>',p:'hǎo',m:'tốt'}}}},'PORTABLE-VALUE'],
+ [{...update,data:{'hanzi-garden-v1':{'好':{h:'好',p:'hǎo',m:'tốt',tier:9}}}},'PORTABLE-CARD']
+]){
+ const res=await call('POST',bad,{env:portable});assert.equal(res.status,400);
+ assert.equal(res.headers.get('X-HH-Progress-Error'),reason);
+ assert.deepEqual(await res.json(),{});
+ assert.equal((await (await call('GET',null,{env:portable})).json()).revision,1);
+}
 assert.equal((await call("POST",update,{env:portable})).status,200);
 assert.equal((await call("POST",update,{env:portable})).status,409);
 assert.equal((await (await call("GET",null,{env:portable})).json()).data["hanzi-garden-v1"]["好"].seen,5);
