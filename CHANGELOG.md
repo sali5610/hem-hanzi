@@ -1,3 +1,5 @@
+- Phase 3 release QA: tách fixture migration cũ và checkpoint component version mới, audit audio bắt buộc vẫn chạy khi regression khác lỗi. Không đổi runtime; full QA trên successor chưa xác minh.
+
 - Phase 3 release preflight: reconcile isolated production hotfix ancestry with development, preserve runtime and full QA workflow; no deployment.
 
 - Phase 3: xác minh CI curriculum-lifecycle trên 2c618f1 PASS cả Chromium/WebKit; kết quả không thay thế full QA trên HEAD mới. Chỉ cập nhật tài liệu, không deploy.
