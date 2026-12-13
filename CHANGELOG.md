@@ -1,3 +1,5 @@
+- Phase 3: xác minh CI curriculum-lifecycle trên 2c618f1 PASS cả Chromium/WebKit; kết quả không thay thế full QA trên HEAD mới. Chỉ cập nhật tài liệu, không deploy.
+
 - Phase 3 acceptance: áp dụng lọc nét lẻ cho phiên ráp riêng mới, bảo toàn checkpoint ôn trộn khi resume; 36 runtime checks PASS. Quick-check 3.6 PASS, curriculum CI chưa kết thúc. Không deploy.
 
 - P3.6: audit tích hợp sáu luồng, lọc nét đơn còn lọt từ bản lưu cũ vào mảnh nhiễu, bổ sung regression thực tế. Browser CI 3.5 PASS; quick-check lỗi whitespace tài liệu đã sửa, QA tiếp theo chưa xác nhận. Không deploy.
