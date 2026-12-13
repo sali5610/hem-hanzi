@@ -51,3 +51,5 @@ P3.4: chỉ tính bằng chứng nhận diện thành phần đã xác nhận �
 P3.5: Game 3 phân biệt sai thứ tự khi đủ đúng mảnh (kể cả cụm trung gian) với chọn sai mảnh, không tiết lộ đáp án. Game 2 mở thẻ từ quick card sau ráp đúng đi qua cùng xác nhận Mở thẻ, không bỏ bước chấm nhớ hoặc kết lượt. Bỏ thao tác ô/mảnh ngoài phạm vi hoặc mảnh đã đặt; sửa mảnh xóa thông báo lỗi cũ, không đổi chấm điểm.
 
 P3.6: không lấy nét đơn làm mảnh nhiễu ngay cả khi bản lưu cũ chứa nét đó trong bộ sưu tập. Giữ ứng viên đã thu thập hợp lệ và cap 2/3.
+
+Phase 3 acceptance: phiên ráp chữ riêng mới cũng loại task bắt ráp nét lẻ, giữ nguyên reconstruction legacy và kế hoạch đã lưu. Ôn trộn lưu/tách bàn đang chơi trước khi tiến chỉ số resume.
