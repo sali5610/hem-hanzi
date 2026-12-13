@@ -5240,5 +5240,101 @@
       "date": "2026-12-13"
     }
   },
-  "phase27RemainingInventoryReferenceGaps": []
+  "phase27RemainingInventoryReferenceGaps": [],
+  "independentVerificationCheckpoint": {
+    "date": "2026-12-13",
+    "base": "3685d678f068ab0dc5ad62d29daa15dbc7e334e8",
+    "policy": "The prior source-check/depth fields are recorded review metadata, not independently reproducible evidence by themselves. The following bounded list records actual source passages retrieved and inspected at this checkpoint. Do not certify unlisted entries from the presence of a URL or a previous count. This is claim-level corroboration, not every sentence or every card.",
+    "etymology": {
+      "明": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%98%8E",
+        "scope": "Two scholarly interpretations of sun/moon: dawn or brightness; also window/moon variant; 形義通解 lines 175–178.",
+        "status": "passage-inspected"
+      },
+      "看": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9C%8B",
+        "scope": "Hand and eye; Shuowen and Gui Fu interpretation; 形義通解 lines 170–172.",
+        "status": "passage-inspected"
+      },
+      "半": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8D%8A",
+        "scope": "Spring and Autumn bronze 八 and 牛; 八 also phonetic; 形義通解 lines 172–174.",
+        "status": "passage-inspected"
+      },
+      "好": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A5%BD",
+        "scope": "Three interpretations; mother-child favored but no direct ancient usage attestation of that sense; lines 175–178.",
+        "status": "passage-inspected"
+      },
+      "先": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%85%88",
+        "scope": "Foot 止/之 ahead of person 人, preceding; lines 176–178.",
+        "status": "passage-inspected"
+      },
+      "见": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%A6%8B",
+        "scope": "Eye and kneeling figure; lines 174–179.",
+        "status": "passage-inspected"
+      },
+      "话": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%A9%B1",
+        "scope": "言 and 𠯑 phonetic; variant forms; lines 157 and 168–170.",
+        "status": "passage-inspected"
+      },
+      "容": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%AE%B9",
+        "scope": "Bronze 宀 and 公 phonetic, later 谷 form; lines 171–175.",
+        "status": "passage-inspected"
+      },
+      "今": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%8A",
+        "scope": "Competing analyses; database favors mouth/tongue account and phonetic borrowing for time, attested in oracle inscriptions; lines 173–176.",
+        "status": "passage-inspected"
+      },
+      "多": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A4%9A",
+        "scope": "Two 肉 forms later conflated with 夕; actual reason for creation uncertain; lines 173–180.",
+        "status": "passage-inspected"
+      },
+      "是": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%98%AF",
+        "scope": "Bronze 早 and 止 phonetic account, original motivation unknown; later 日/正 Shuowen account; early borrowing and later copula; lines 173–179.",
+        "status": "passage-inspected"
+      }
+    },
+    "hanViet": {
+      "什": {
+        "url": "https://hvdic.thivien.net/whv/%E4%BB%80",
+        "scope": "Trần Văn Chánh explicitly gives 什麼 thậm ma, shénme; lines 88–96.",
+        "status": "entry-inspected"
+      },
+      "覺": {
+        "url": "https://hvdic.thivien.net/whv/%E8%A6%BA",
+        "scope": "Giáo for sleep noun and giấc classifier; giác for perception; lines 101–122.",
+        "status": "entry-inspected"
+      },
+      "麵": {
+        "url": "https://hvdic.thivien.net/whv/%E9%BA%B5",
+        "scope": "Hán Việt miến; lines 35–43.",
+        "status": "entry-inspected"
+      },
+      "興": {
+        "url": "https://hvdic.thivien.net/whv/%E8%88%88",
+        "scope": "Hứng for 高興 and hưng for rise/prosperity; dictionary entry and xīng/xìng word listings.",
+        "status": "entry-inspected"
+      }
+    },
+    "unavailable": [
+      {
+        "h": "早",
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A9",
+        "reason": "Direct entry unavailable in this checkpoint"
+      },
+      {
+        "h": "班",
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8F%AD",
+        "reason": "Direct entry unavailable in this checkpoint"
+      }
+    ]
+  }
 }
