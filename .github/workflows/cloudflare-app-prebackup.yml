@@ -19,7 +19,7 @@ jobs:
       - name: Require seven successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 4ea57c4c61b57a7444ce905d6a17702a38475b84
+          CANDIDATE: 25113500b2bda5cb81915953c5e4a7168e3ced7a
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4ea57c4c61b57a7444ce905d6a17702a38475b84
+          ref: 25113500b2bda5cb81915953c5e4a7168e3ced7a
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
