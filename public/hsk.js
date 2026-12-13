@@ -1252,6 +1252,22 @@ function knowledgeComparisonGroups(cards,groups){
   ?ids.has(group.id)||unresolved.some(c=>knowledgeComparisonMatches(c,group))
   :cards.some(c=>knowledgeComparisonMatches(c,group)));
 }
+function knowledgeComponentMap(h){
+ const source=componentMapFor(h),graph=cachedKnowledgeCatalogue;
+ if(!graph?.get(knowledgeGlyphKey(h)))return source;
+ const projected=graph.neighbours(knowledgeGlyphKey(h),'contains-radical').filter(x=>x.outgoing).map(x=>x.node.h);
+ // Non-curriculum shapes may only exist as nested or historical forms.
+ // Keep the original modern structure and ordered radical resolver.
+ return projected.length===source.radicals.size&&projected.every(r=>source.radicals.has(r))
+  ?{radicals:new Set(projected),branches:source.branches}:source;
+}
+function knowledgeLessonComparisonGroups(lesson,groups){
+ if(!lesson)return groups;
+ const cards=hskCards.filter(c=>c.lesson===lesson);
+ const matched=new Set(knowledgeComparisonGroups(cards,groups).map(g=>g.id));
+ const radicals=hskLessons.find(l=>l.id===lesson)?.radicals||[];
+ return groups.filter(group=>matched.has(group.id)||(group.kind==='shape'&&group.words.some(w=>radicals.includes(w.radical||w.h))));
+}
 function knowledgeOriginAnalysis(h,card){
  if(!card)return null;
  const node=knowledgeCardNode(card);
