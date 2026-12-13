@@ -17,3 +17,10 @@ for(const [h,expected] of Object.entries({丨:'cổn',丿:'phiệt',氵:'thủy'
 }
 
 for(const [card,expected] of [[{h:'觉',p:'jiào'},'giáo'],[{h:'觉',p:'jué'},'giác'],[{h:'觉得',p:'juéde'},'giác đắc'],[{h:'什',p:'shén'},'thậm'],[{h:'什',p:'shí'},'thập'],[{h:'什么',p:'shénme'},'thậm ma'],[{h:'什麼',p:'shénme'},'thậm ma'],[{h:'睡覺',p:'shuìjiào'},'thụy giáo']]) assert.equal(run(`hanVietReading(${JSON.stringify(card)})`),expected);
+
+// Contextual simplified/traditional distinctions and polyphonic readings.
+for(const [card,expected] of [[{h:'面',traditional:'麵',p:'miàn'},'miến'],[{h:'面',exampleWord:'面包'},'miến'],[{h:'面',traditional:'面'},'diện'],[{h:'面条儿'},'miến điều nhi'],[{h:'面包'},'miến bao'],[{h:'麵條兒'},'miến điều nhi'],[{h:'高兴'},'cao hứng'],[{h:'高興'},'cao hứng'],[{h:'兴',p:'xìng'},'hứng'],[{h:'兴',p:'xīng'},'hưng'],[{h:'大兴机场'},'đại hưng cơ trường'],[{h:'大興機場'},'đại hưng cơ trường'],[{h:'便宜',p:'piányi'},'tiện nghi'],[{h:'面',radical:true},'diện']]) assert.equal(run(`hanVietReading(${JSON.stringify(card)})`),expected);
+for(const card of run("hskCards.filter(c=>c.h==='面'||c.h==='兴')")) {
+ const expected=card.h==='面'?(card.traditional==='麵'?'miến':'diện'):(card.p==='xìng'?'hứng':'hưng');
+ assert.equal(run(`hanVietReading(${JSON.stringify(card)})`),expected,card.exampleWord);
+}

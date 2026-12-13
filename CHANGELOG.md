@@ -1,3 +1,5 @@
+- P2.7C: sửa Hán Việt theo ngữ cảnh 面/麵 và 兴/興; bổ sung regression, kiểm tra đường dẫn hình/âm toàn danh mục. Chưa deploy.
+
 - P2.7B: đối chiếu 48 mục còn thiếu nguồn, cập nhật lời giải và phân tích 话/容/今/多; không dùng âm 舌 thay thanh phù cổ. Chưa deploy.
 
 - P2.7B: gom rà nguồn 39 chữ, cập nhật 25 giải thích; đưa nguồn ghi chú vào Knowledge Graph, phân biệt mức đối chiếu và lưu danh sách thiếu nguồn. Chưa deploy.
