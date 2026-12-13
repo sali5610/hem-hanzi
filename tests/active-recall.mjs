@@ -38,14 +38,19 @@ function regression(engine,rows){
    check(!!quest,'valid '+row[0]+':'+modality);count++;
    check(new Set(quest.options.map(o=>o.id)).size===quest.options.length,'unique ids');
    const first=engine.start(quest),shown=engine.transition(quest,first,{type:'show-options'});
-   const optionIds=quest.answer.map((a,i)=>quest.options.find(o=>{const label=o.label.normalize('NFC').trim();return (quest.normalize==='pinyin'?label.toLowerCase().replace(/\s+/g,''):quest.normalize==='glyph'?label:label.toLocaleLowerCase('vi').replace(/\s+/g,' '))===a&&!quest.answer.slice(0,i).some(x=>x===a)})?.id);
+   const used=new Set();
+   const optionIds=quest.answer.map(a=>{const option=quest.options.find(o=>{const label=o.label.normalize('NFC').trim();return (quest.normalize==='pinyin'?label.toLowerCase().replace(/\s+/g,''):quest.normalize==='glyph'?label:label.toLocaleLowerCase('vi').replace(/\s+/g,' '))===a&&!used.has(o.id)});if(option)used.add(option.id);return option?.id});
    check(optionIds.every(Boolean),'answer available');
    const reveal=engine.transition(quest,shown,{type:'submit',ids:optionIds});
    check(reveal.outcome==='correct','correct option accepted');
    check(!('options' in engine.view(quest,first)),'no pre-choice options');
    if(quest.ordered){
     check(engine.transition(quest,shown,{type:'submit',ids:[optionIds[0]]})===shown,'no partial compound');
-    check(engine.transition(quest,shown,{type:'submit',ids:[...optionIds].reverse()}).outcome==='incorrect','word order enforced');
+    check(engine.view(quest,first).responseKind==='word','word task labelled before options');
+    check(engine.transition(quest,shown,{type:'submit',ids:Array(optionIds.length).fill(optionIds[0])})===shown,'cannot reuse one tile');
+    if(quest.answer.join('')!==[...quest.answer].reverse().join(''))check(engine.transition(quest,shown,{type:'submit',ids:[...optionIds].reverse()}).outcome==='incorrect','word order enforced');
+    const wrong=quest.options.find(o=>!used.has(o.id));
+    check(engine.transition(quest,shown,{type:'submit',ids:[wrong.id,...optionIds.slice(1)]}).outcome==='incorrect','wrong compound tile');
    }
   }
  }
