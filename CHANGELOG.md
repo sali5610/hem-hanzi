@@ -937,3 +937,9 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-13 — Historical role test repair
 - Normalize arrays returned from the test VM before strict deep comparison; preserve all original expected values and runtime behavior.
+
+
+## 2026-12-13 — Phase 3.1–3.2 Core Gameplay
+- Prevent color-matching shortcuts on new/review glyph faces and hidden length-class cues; correct word deselection and chunk-aware checkpoint restoration.
+- Rank learned distractors using shared modern components below curated confusions, contextual sound and real-word substitutions; index catalogue readings once per word. Keep eligibility, caps, SRS and checkpoint schema unchanged.
+- Add regression cases and record open non-radical prerequisite/interaction/device acceptance gaps in roadmap. No release.
