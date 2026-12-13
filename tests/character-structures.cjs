@@ -72,7 +72,7 @@ run("var playedComponent=null;speakCards=(cards,button)=>playedComponent={cards,
 assert.equal(run('playedComponent.cards[0].h'),'尔');
 assert.equal(run('playedComponent.cards[0].p'),'ěr');
 
-for(const h of ['您','他','住','话','机','租','现']){
+for(const h of ['您','他','住','机','租','现']){
  const html=run('characterStructureHTML('+JSON.stringify(h)+')');
  const roles=Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1]);
  assert(roles.includes('Gợi nghĩa'),h);
@@ -231,3 +231,11 @@ for(const [h,evidence] of Object.entries(noteEvidenceDoc)){
 assert(run("characterStructureHTML('多')").includes('không có nghĩa là hai buổi tối'));
 assert(run("characterStructureHTML('早')").includes('棗'));
 assert(run("characterStructureHTML('是')").includes('chưa xác định'));
+
+// Modern 舌 in 话 must not play its independent shé as the ancient phonetic.
+assert(run("characterStructureHTML('话')").includes('𠯑'));
+assert(!run("characterStructureHTML('话')").includes('data-component-sound='));
+assert.equal(run("characterLiushu('今')"),'Giả tá');
+assert(run("characterStructureHTML('容')").includes('data-component-sound=\"公\"'));
+assert(run("characterStructureHTML('多')").includes('miếng thịt'));
+assert.deepEqual(require('../docs/etymology-review.json').phase27RemainingInventoryReferenceGaps,[]);

@@ -1,6 +1,10 @@
 const notionHanzi = {"们": {"type": "Hình thanh", "components": "NHÂN 亻: người, dạng của 人.\nMÔN 门: cửa.", "meaning": "hậu tố chỉ số nhiều"}, "年": {"type": "Hội ý kiêm hình thanh", "components": "NIÊN 年: năm.", "meaning": "năm"}, "现": {"type": "Hình thanh", "components": "NGỌC 王: ngọc; dạng của bộ 玉.\nKIẾN 见: thấy, gặp.", "meaning": "hiện; xuất hiện; hiện tại (trong 现在)"}, "睡": {"type": "Hình thanh", "components": "MỤC 目: mắt.\nTHÙY 垂: rủ xuống.", "meaning": "ngủ"}, "多": {"type": "Hội ý", "components": "TỊCH 夕: chiều tối.\nTỊCH 夕: chiều tối.", "meaning": "nhiều; bao nhiêu (trong 多少)"}, "七": {"type": "Hội ý", "components": "THẤT 七: bảy.", "meaning": "bảy"}, "水": {"type": "Tượng hình", "components": "THỦY 水: nước.", "meaning": "nước"}, "作": {"type": "Hội ý", "components": "NHÂN 亻: người, dạng của 人.\nSẠ 乍: chợt, mới; tên chữ thành phần.", "meaning": "làm; tác"}, "那": {"type": "Hình thanh", "components": "NHIỄM 冄: dạng cổ của 冉, dùng làm phần gợi âm.\nẤP 阝: vùng đất, thành ấp; dạng bên phải của 邑.\nẤP 阝 nằm bên phải; NHIỄM 冄 biến dạng ở bên trái. Nhận diện theo mẫu của 那, không viết hai chữ đứng riêng cạnh nhau.", "meaning": "kia; đó"}, "请": {"type": "Hình thanh", "components": "NGÔN 讠: lời nói, dạng của 言.\nTHANH 青: xanh.", "meaning": "mời; xin; vui lòng"}, "校": {"type": "Hình thanh", "components": "MỘC 木: cây, gỗ.\nGIAO 交: giao nhau.", "meaning": "trường học; trường"}, "谢": {"type": "Hình thanh", "components": "NGÔN 讠: lời nói, dạng của 言.\nXẠ 射: bắn.", "meaning": "cảm ơn"}, "医": {"type": "Hình thanh", "components": "PHƯƠNG 匚: đồ đựng, khung hở bên phải.\nTHỈ 矢: mũi tên.\n医 là dạng giản thể của 醫. Trong chữ cũ, 酉 chỉ rượu, gợi nghĩa chữa bệnh; 殹 (yī) gợi âm. Sự có mặt của rượu lưu lại dấu vết của y thuật cổ: rượu từng được dùng trong việc chữa bệnh. Từ nghĩa người chữa bệnh, 醫 còn chỉ y thuật và y học.", "meaning": "y; y khoa"}, "天": {"type": "Tượng hình", "components": "ĐẠI 大: lớn.\nĐẠI 大 là thành phần có nghĩa được giữ lại; dấu chỉ phía trên không tách thành một chữ NHẤT để ghép nghĩa.", "meaning": "trời; ngày"}, "欢": {"type": "Hình thanh", "components": "HỮU 又: tay phải trong hình chữ cổ.\nKHIẾM 欠: thiếu; hình há miệng trong chữ cổ.\n欢 giản hóa từ 歡: 欠 có hình người há miệng, gợi nghĩa; 雚 gợi âm. Chữ diễn tả niềm vui. Dạng giản thể giữ 欠 và viết gọn phần còn lại thành 又.", "meaning": "vui; huan trong 喜欢: thích"}, "个": {"type": "Hình thanh", "components": "CÁ 个: lượng từ thông dụng; thường đọc nhẹ ge.\n个 là dạng giản thể của 個. Ở dạng cũ, 亻 gợi nghĩa người, 固 gợi âm; khi giản hóa, cấu tạo hình thanh này không còn hiện rõ. Ngày nay 个 được dùng rộng rãi để đếm người và nhiều loại sự vật.", "meaning": "lượng từ thông dụng; thường đọc nhẹ ge"}, "家": {"type": "Hội ý kiêm hình thanh", "components": "MIÊN 宀: mái nhà.\nTHỈ 豕: lợn.\n宀 là mái nhà, 豕 là con lợn: hình chữ gắn với việc nuôi gia súc trong khuôn viên nhà ở thời xưa. Phần chỉ lợn còn liên hệ với 豭 (jiā, lợn đực), giúp gợi âm jiā. Vì vậy, 家 vừa kết hợp hình ảnh để gợi nghĩa nơi cư trú, vừa có yếu tố gợi âm.", "meaning": "nhà; gia đình"}, "块": {"type": "Hình thanh", "components": "THỔ 土: đất.\nQUÁI 夬: quyết, tên chữ thành phần.\n塊 vốn chỉ cục đất: 土 gợi nghĩa đất, 鬼 gợi âm. Dạng giản thể 块 thay 鬼 bằng 夬. Từ một cục đất cụ thể, chữ được dùng rộng hơn để chỉ khối, miếng.", "meaning": "khối; đồng (lượng tiền khẩu ngữ)"}, "影": {"type": "Hình thanh", "components": "CẢNH 景: cảnh, ánh sáng.\nSAM 彡: lông, nét trang trí.", "meaning": "bóng; hình ảnh; ảnh (trong 电影)"}, "杯": {"type": "Hình thanh", "components": "MỘC 木: cây, gỗ.\nBẤT 不: không.\n木 gợi vật liệu gỗ của đồ đựng, 不 gợi âm: hai phần tạo nên chữ hình thanh 杯, nghĩa là cốc. Chữ lưu lại dấu vết vật liệu xưa ngay cả khi chiếc cốc ngày nay làm bằng sứ hay thủy tinh.", "meaning": "cốc; ly"}, "他": {"type": "Hình thanh", "components": "NHÂN 亻: người, dạng của 人.\nDÃ 也: cũng; tên chữ thành phần.", "meaning": "anh ấy; ông ấy"}, "电": {"type": "Hội ý kiêm hình thanh", "components": "ĐIỆN 电: điện; điện năng.", "meaning": "điện; điện năng"}, "西": {"type": "Tượng hình", "components": "TÂY 西: phía tây; tây.", "meaning": "phía tây; tây"}, "些": {"type": "Hội ý", "components": "THỬ 此: này.\nNHỊ 二: hai.\n些 gồm 此 ở trên và 二 ở dưới, thường được xếp vào hội ý; ý nghĩa ban đầu của cách ghép này vẫn chưa rõ. Trong văn học cổ Sở từ, chữ còn đọc suò, dùng cuối câu để biểu lộ giọng điệu. Cách dùng ấy khác với xiē chỉ lượng không xác định trong 一些 (yìxiē, một ít/một số) ngày nay.", "meaning": "một vài; một số"}, "是": {"type": "Hội ý", "components": "NHẬT 日: mặt trời, ngày.\nSƠ 疋: dạng biến thể ở phần dưới.\nPhần dưới là dạng biến đổi gần SƠ 疋, không trùng nguyên chữ 疋. Đây là tên để nhận diện thành phần, không phải ghép nghĩa “ngày + chân”.", "meaning": "là; đúng"}, "里": {"type": "Hình thanh", "components": "ĐIỀN 田: ruộng.\nTHỔ 土: đất.\n里 ghép 田 (ruộng) với 土 (đất), gợi nơi cư trú gắn với ruộng đất: một cấu tạo hội ý. Riêng khi mang nghĩa “bên trong”, 里 là dạng viết gọn của 裡 hoặc 裏, có lịch sử cấu tạo khác.", "meaning": "bên trong; dặm (nghĩa khác)"}, "冷": {"type": "Hình thanh", "components": "BĂNG 冫: băng, nước đá.\nLỆNH 令: mệnh lệnh.", "meaning": "lạnh"}, "对": {"type": "Hội ý kiêm hình thanh", "components": "HỮU 又: tay phải trong hình chữ cổ.\nTHỐN 寸: đơn vị thốn; hình bàn tay trong chữ cổ.", "meaning": "đối với; đúng"}, "五": {"type": null, "components": "NGŨ 五: năm.", "meaning": "năm"}, "打": {"type": "Hình thanh", "components": "THỦ 扌: tay, dạng của 手.\nĐINH 丁: đinh; tên chữ thành phần.", "meaning": "đánh; gọi điện"}, "吗": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nMÃ 马: ngựa.", "meaning": "trợ từ nghi vấn cuối câu"}, "学": {"type": "Hội ý kiêm hình thanh", "components": "MỊCH 冖: che phủ.\nTỬ 子: con, trẻ nhỏ.\nDanh sách nhận diện phần có tên trong dạng giản thể. Không dùng “mái che + con” làm kết luận từ nguyên của 學.", "meaning": "học; học tập"}, "爱": {"type": "Hình thanh", "components": "TRẢO 爫: móng, bàn tay nắm, dạng của 爪.\nMỊCH 冖: che phủ.\nHỮU 友: bạn.", "meaning": "yêu; thích"}, "脑": {"type": "Hình thanh", "components": "NHỤC ⺼: thịt; dạng của 肉, dễ nhầm với 月.\nĐẦU 亠: phần đầu, nắp.\nHUNG 凶: hung dữ, điều dữ.", "meaning": "não; bộ não"}, "不": {"type": "Tượng hình", "components": "BẤT 不: không.", "meaning": "không"}, "小": {"type": "Tượng hình", "components": "TIỂU 小: nhỏ.", "meaning": "nhỏ"}, "东": {"type": "Tượng hình", "components": "ĐÔNG 东: phía đông; đông.", "meaning": "phía đông; đông"}, "见": {"type": "Hội ý", "components": "QUYNH 冂: khung hở phía dưới.\nNHÂN 儿: hình người.\nDạng giản thể nhận diện bằng 冂 và 儿. Nguồn gốc của 見 là MỤC 目 (mắt) và hình người 儿; không ghép nghĩa “khung + trẻ em”.", "meaning": "thấy; gặp"}, "字": {"type": "Hội ý kiêm hình thanh", "components": "MIÊN 宀: mái nhà.\nTỬ 子: con, trẻ nhỏ.\n宀 là mái nhà, 子 là trẻ nhỏ: đứa trẻ trong nhà gợi nghĩa nuôi dưỡng ban đầu của 字. 子 (zǐ) còn gợi âm zì, nên chữ vừa hội ý vừa hình thanh. Nghĩa chữ viết xuất hiện về sau.", "meaning": "chữ; chữ Hán; tên chữ"}, "午": {"type": "Tượng hình", "components": "NGỌ 午: trưa; buổi trưa (trong 中午/上午).", "meaning": "trưa; buổi trưa (trong 中午/上午)"}, "苹": {"type": "Hình thanh", "components": "THẢO 艹: cỏ, thực vật.\nBÌNH 平: bằng, phẳng.", "meaning": "苹; dùng chủ yếu trong 苹果 (táo)"}, "下": {"type": "Chỉ sự", "components": "HẠ 下: dưới; xuống.", "meaning": "dưới; xuống"}, "四": {"type": "Chỉ sự", "components": "VI 囗: bao quanh.\nNHÂN 儿: hình người.", "meaning": "bốn"}, "叫": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nCƯU 丩: quấn, mắc vào nhau.", "meaning": "gọi; tên là"}, "做": {"type": "Hội ý", "components": "NHÂN 亻: người, dạng của 人.\nCỐ 故: cũ, nguyên do.", "meaning": "làm; thực hiện"}, "飞": {"type": "Tượng hình", "components": "PHI 飞: bay.", "meaning": "bay"}, "写": {"type": "Hình thanh", "components": "MỊCH 冖: che phủ.\nDỮ 与: với, cho.", "meaning": "viết"}, "菜": {"type": "Hình thanh", "components": "THẢO 艹: cỏ, thực vật.\nTHẢI 采: hái, lấy.", "meaning": "rau; món ăn"}, "服": {"type": "Hình thanh", "components": "NGUYỆT 月: trăng, tháng.\nTIẾT 卩: hình người quỳ.\nHỮU 又: tay phải trong hình chữ cổ.", "meaning": "fú trong 服务: phục vụ; fu trong 衣服: quần áo"}, "听": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nCÂN 斤: rìu trong chữ cổ.", "meaning": "nghe"}, "今": {"type": "Hội ý", "components": "KIM 今: nay; hôm nay; hiện tại.", "meaning": "nay; hôm nay; hiện tại"}, "视": {"type": "Hình thanh", "components": "THỊ 礻: thờ cúng, dạng của 示.\nKIẾN 见: thấy, gặp.\n视 giản hóa từ 視. Theo cách phân tích hội ý kiêm hình thanh, 見 chỉ nhìn thấy, 示 gợi ý cho thấy và đồng thời gợi âm shì. 示 khi đứng bên trái viết thành 礻; hai phần kết hợp thành nghĩa nhìn, xem.", "meaning": "nhìn; xem; thị giác (trong 电视)"}, "钱": {"type": "Hình thanh", "components": "KIM 钅: kim loại, dạng của 金.\nTIÊN 戋: ít, nhỏ; tên chữ thành phần.", "meaning": "tiền"}, "猫": {"type": "Hình thanh", "components": "KHUYỂN 犭: chó, thú, dạng của 犬.\nMIÊU 苗: mầm cây.", "meaning": "mèo"}, "雨": {"type": "Tượng hình", "components": "VŨ 雨: mưa.", "meaning": "mưa"}, "同": {"type": "Hội ý", "components": "QUYNH 冂: khung hở phía dưới.\nKHẨU 口: miệng.\nGiữ QUYNH 冂 và KHẨU 口; không tách đường ngang còn lại thành chữ NHẤT để ghép nghĩa.", "meaning": "cùng; giống; đồng"}, "北": {"type": "Hội ý", "components": "NHÂN 人: hình người trong chữ cổ; đã biến dạng.\nNHÂN 人: hình người trong chữ cổ; đã biến dạng.\nTheo nguồn gốc hội ý, hai hình người quay lưng vào nhau. Không ghép hai chữ 人 hiện đại; khi viết, theo mẫu 北.", "meaning": "phía bắc; bắc"}, "关": {"type": "Hình thanh", "components": "BÁT 丷: dạng biến thể của 八.\nTHIÊN 天: trời.", "meaning": "đóng; liên quan"}, "的": {"type": "Hình thanh", "components": "BẠCH 白: trắng.\nCHƯỚC 勺: cái thìa.", "meaning": "trợ từ kết cấu; của"}, "儿": {"type": "Tượng hình", "components": "NHI 儿: con; trẻ em; nhi.", "meaning": "con; trẻ em; nhi"}, "三": {"type": "Chỉ sự", "components": "TAM 三: ba.", "meaning": "ba"}, "朋": {"type": "Tượng hình", "components": "NGUYỆT 月: trăng, tháng.\nNGUYỆT 月: trăng, tháng.", "meaning": "bạn; bạn bè (trong 朋友)"}, "九": {"type": "Tượng hình", "components": "CỬU 九: chín.", "meaning": "chín"}, "先": {"type": "Hội ý", "components": "NGƯU 牛: hình gần bộ Ngưu ở phần trên.\nNHÂN 儿: hình người.\nPhần trên có hình gần NGƯU 牛; đây là nhận diện hình thể hiện đại. Không suy ra nguồn gốc “bò + trẻ em”.", "meaning": "trước; trước tiên"}, "习": {"type": "Hình thanh", "components": "TẬP 习: học; luyện; tập.", "meaning": "học; luyện; tập"}, "米": {"type": "Tượng hình", "components": "MỄ 米: gạo; cơm (trong 米饭).", "meaning": "gạo; cơm (trong 米饭)"}, "会": {"type": "Hội ý", "components": "NHÂN 人: người.\nVÂN 云: mây.", "meaning": "biết; có thể; hội/họp"}, "子": {"type": "Tượng hình", "components": "TỬ 子: con; zi là hậu tố danh từ.", "meaning": "con; zi là hậu tố danh từ"}, "汉": {"type": "Hình thanh", "components": "THỦY 氵: nước, dạng của 水.\nHỮU 又: tay phải trong hình chữ cổ.", "meaning": "Hán; tiếng Hán; người Hán"}, "钟": {"type": "Hình thanh", "components": "KIM 钅: kim loại, dạng của 金.\nTRUNG 中: giữa.\n鐘 có 金 gợi nghĩa kim loại, 童 gợi âm, ban đầu chỉ chuông. Về sau chữ xuất hiện trong từ chỉ đồng hồ. Dạng giản thể 钟 dùng 中 thay cho 童; một chữ khác là 鍾 cũng được viết gọn thành 钟.", "meaning": "đồng hồ; chuông; họ Chung (dạng khác)"}, "名": {"type": "Hội ý", "components": "TỊCH 夕: chiều tối.\nKHẨU 口: miệng.", "meaning": "tên; danh; nổi tiếng"}, "八": {"type": "Chỉ sự", "components": "BÁT 八: tám.", "meaning": "tám"}, "能": {"type": "Tượng hình", "components": "TƯ 厶: riêng tư; tên bộ để nhận diện.\nNHỤC ⺼: thịt; dạng của 肉, dễ nhầm với 月.\nCHỦY 匕: cái thìa; tên bộ để nhận diện.\nCHỦY 匕: cái thìa; tên bộ để nhận diện.", "meaning": "có thể; có khả năng"}, "候": {"type": "Hình thanh", "components": "NHÂN 亻: người, dạng của 人.\nHẦU 侯: tước hầu; thành phần gợi âm.\nNHÂN 亻 gợi nghĩa, HẦU 侯 gợi âm theo Hán Điển; 侯 biến đổi khi nằm trong 候.", "meaning": "chờ; lúc trong 时候"}, "老": {"type": "Tượng hình", "components": "LÃO 老: già; cũ; lão.", "meaning": "già; cũ; lão"}, "样": {"type": "Hình thanh", "components": "MỘC 木: cây, gỗ.\nDƯƠNG 羊: dê, cừu.\n样 giản hóa từ 樣: 木 gợi nghĩa cây, 羕 gợi âm. Nghĩa gốc liên quan đến quả cây, về sau chữ dùng để nói hình dạng, kiểu mẫu. Trong dạng giản thể, phần gợi âm được rút thành 羊.", "meaning": "dạng; kiểu; tình trạng"}, "狗": {"type": "Hình thanh", "components": "KHUYỂN 犭: chó, thú, dạng của 犬.\nCÚ 句: câu.\n犭 là dạng của 犬, gợi nghĩa chó; 句 gợi âm, với cách đọc gōu gần gǒu. Đây là chữ hình thanh. 句 có nhiều cách đọc: âm jù quen thuộc trong nghĩa “câu văn” là một cách dùng khác.", "meaning": "chó"}, "坐": {"type": "Hội ý", "components": "NHÂN 人: người.\nNHÂN 人: người.\nTHỔ 土: đất.", "meaning": "ngồi; đi bằng"}, "爸": {"type": "Hình thanh", "components": "PHỤ 父: cha.\nBA 巴: bám; tên chữ thành phần.", "meaning": "ba; bố"}, "喂": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nÚY 畏: sợ.", "meaning": "alo; này"}, "哪": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nNA 那: kia, đó.", "meaning": "nào"}, "么": {"type": "Hình thanh", "components": "MA 么: trợ tố trong 什么; âm nhẹ.", "meaning": "trợ tố trong 什么; âm nhẹ"}, "漂": {"type": "Hình thanh", "components": "THỦY 氵: nước, dạng của 水.\nPHIẾU 票: phiếu, vé.", "meaning": "đẹp (trong 漂亮); trôi, nổi (cách đọc khác)"}, "岁": {"type": "Hình thanh", "components": "SƠN 山: núi.\nTỊCH 夕: chiều tối.\n岁 giản hóa từ 歲. Theo cách phân tích chữ tiểu triện, 歲 gồm 步 và 戌; các dạng cổ còn liên hệ với binh khí 戉. Qua nhiều lần biến đổi, chữ được viết gọn thành 山 trên 夕 dưới và dùng để chỉ năm, tuổi.", "meaning": "tuổi"}, "院": {"type": "Hình thanh", "components": "PHỤ 阝: gò đất; dạng bên trái của 阜.\nHOÀN 完: xong, đầy đủ.", "meaning": "viện; sân; khu nhà"}, "兴": {"type": "Hội ý", "components": "HƯNG 兴: vui; hứng (trong 高兴).", "meaning": "vui; hứng (trong 高兴)"}, "读": {"type": "Hình thanh", "components": "NGÔN 讠: lời nói, dạng của 言.\nMẠI 卖: bán.", "meaning": "đọc"}, "国": {"type": "Hình thanh", "components": "VI 囗: bao quanh.\nNGỌC 玉: ngọc.\n国 giản hóa từ 國: 囗 gợi vùng có ranh giới bao quanh, 或 gợi âm. Dạng giản thể thay phần trong bằng 玉. Vì vậy, muốn hiểu cấu tạo hình thanh của chữ “nước, quốc gia”, cần nhìn lại 國.", "meaning": "nước; quốc gia"}, "饭": {"type": "Hình thanh", "components": "THỰC 饣: ăn, thức ăn, dạng của 食.\nPHẢN 反: ngược, trở lại.", "meaning": "cơm; bữa ăn; ăn"}, "起": {"type": "Hình thanh", "components": "TẨU 走: đi, chạy; phần gợi nghĩa.\nKỶ 己: phần gợi âm; hình thay đổi theo mẫu chữ.\nTẨU 走 gợi nghĩa, KỶ 己 gợi âm theo Hán Điển. Phần phải có khác biệt hình thể giữa các mẫu chữ; khi viết, theo mẫu nét của 起.", "meaning": "dậy; bắt đầu; đứng lên"}, "店": {"type": "Hình thanh", "components": "NGHIỄM 广: mái nhà có vách.\nCHIÊM 占: bói, xem điềm.", "meaning": "cửa hàng; quán"}, "这": {"type": "Hình thanh", "components": "SƯỚC 辶: đi lại.\nVĂN 文: chữ viết, văn vẻ.\n這 vốn có nghĩa đón, với 辶 gợi việc đi lại và 言 gợi âm. Về sau chữ được dùng với âm zhè để chỉ “này”. Khi giản hóa thành 这, 言 được thay bằng 文.", "meaning": "này; đây"}, "怎": {"type": "Hình thanh", "components": "SẠ 乍: chợt, mới; tên chữ thành phần.\nTÂM 心: tim, tâm trí.", "meaning": "thế nào; làm sao"}, "喝": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nHẠT 曷: sao, gì; tên chữ thành phần.", "meaning": "uống"}, "看": {"type": "Hội ý", "components": "THỦ 手: tay; dạng biến thể phía trên.\nMỤC 目: mắt.\nTHỦ 手 biến dạng phía trên MỤC 目. Khi viết, dùng hình tay trong 看.", "meaning": "xem; nhìn; đọc"}, "一": {"type": "Chỉ sự", "components": "NHẤT 一: một.", "meaning": "một"}, "月": {"type": "Tượng hình", "components": "NGUYỆT 月: tháng; mặt trăng.", "meaning": "tháng; mặt trăng"}, "女": {"type": "Tượng hình", "components": "NỮ 女: nữ; con gái; phụ nữ.", "meaning": "nữ; con gái; phụ nữ"}, "椅": {"type": "Hình thanh", "components": "MỘC 木: cây, gỗ.\nKỲ 奇: lạ, khác thường.", "meaning": "ghế; ghế tựa (trong 椅子)"}, "昨": {"type": "Hình thanh", "components": "NHẬT 日: mặt trời, ngày.\nSẠ 乍: chợt, mới; tên chữ thành phần.", "meaning": "hôm qua"}, "好": {"type": "Hội ý", "components": "NỮ 女: nữ giới.\nTỬ 子: con, trẻ nhỏ.", "meaning": "tốt; khỏe"}, "什": {"type": "Hội ý kiêm hình thanh", "components": "NHÂN 亻: người, dạng của 人.\nTHẬP 十: mười.", "meaning": "gì (trong 什么)"}, "租": {"type": "Hình thanh", "components": "HÒA 禾: lúa.\nTHẢ 且: tạm, hơn nữa; tên chữ thành phần.", "meaning": "thuê"}, "书": {"type": "Hình thanh", "components": "THƯ 书: sách.\n書 có 聿, hình tay cầm bút, gợi việc viết; 者 gợi âm trong cách phân tích này. Từ hoạt động viết, chữ còn chỉ sách. Dạng giản thể 书 viết gọn toàn bộ hình chữ, nên hình cây bút cổ khó nhận ra hơn.", "meaning": "sách"}, "都": {"type": "Hình thanh", "components": "GIẢ 者: người, kẻ.\nẤP 阝: vùng đất, thành ấp; dạng bên phải của 邑.", "meaning": "đều; tất cả"}, "二": {"type": "Chỉ sự", "components": "NHỊ 二: hai.", "meaning": "hai"}, "师": {"type": "Hình thanh", "components": "CÂN 巾: khăn, vải.\n师 giản hóa từ 師, gồm 𠂤 và 帀 trong dạng cũ. Quá trình viết gọn làm phần bên trái trông giống 刂; hình ấy bắt nguồn từ 𠂤. Dạng phồn thể giúp nhận ra các thành phần trước khi giản hóa.", "meaning": "thầy; giáo viên (trong 老师)"}, "了": {"type": "Tượng hình", "components": "LIỄU 了: trợ từ biểu thị hoàn thành hoặc thay đổi.", "meaning": "trợ từ biểu thị hoàn thành hoặc thay đổi"}, "话": {"type": "Hình thanh", "components": "NGÔN 讠: lời nói, dạng của 言.\nTHIỆT 舌: lưỡi.", "meaning": "lời nói; lời; câu chuyện"}, "气": {"type": "Tượng hình", "components": "KHÍ 气: khí; hơi; không khí.", "meaning": "khí; hơi; không khí"}, "太": {"type": "Chỉ sự", "components": "ĐẠI 大: lớn.\nGiữ thành phần ĐẠI 大; dấu phụ không tạo thành một mục nét riêng.", "meaning": "quá; rất"}, "面": {"type": "Hình thanh", "components": "DIỆN 面: mì; bột mì; mặt; phía.\n面 mang nghĩa mặt, bề mặt là chữ tượng hình. Qua giản hóa, cùng hình chữ này còn được dùng thay 麵 để chỉ mì hoặc bột mì. Vì vậy, nghĩa trong từ đang học giúp phân biệt hai nguồn gốc.", "meaning": "mì; bột mì; mặt; phía"}, "点": {"type": "Hình thanh", "components": "CHIÊM 占: bói, xem điềm.\nHỎA 灬: lửa, dạng của 火.\n點 ban đầu chỉ chấm đen: 黑 gợi nghĩa màu đen, 占 gợi âm. Khi giản hóa thành 点, phần 黑 chỉ còn bốn chấm 灬 phía dưới. Dạng cũ giúp thấy mối liên hệ giữa chấm mực và nghĩa của chữ.", "meaning": "giờ; điểm; chấm"}, "想": {"type": "Hình thanh", "components": "TƯƠNG 相: nhìn, dáng vẻ.\nTÂM 心: tim, tâm trí.", "meaning": "nghĩ; muốn; nhớ"}, "客": {"type": "Hội ý kiêm hình thanh", "components": "MIÊN 宀: mái nhà.\nCÁC 各: mỗi.", "meaning": "khách; người khách"}, "没": {"type": "Hình thanh", "components": "THỦY 氵: nước, dạng của 水.\nTHÙ 殳: binh khí, tên bộ.\n沒 vốn diễn tả việc chìm trong nước, kết hợp hình nước với hình tay và vật trong cách giải thích chữ cổ. Dạng giản thể 没 giữ 氵 bên trái, còn bên phải đổi nét. Ngày nay mò vẫn gặp trong nghĩa chìm, còn méi dùng để nói không có hoặc chưa.", "meaning": "không; chưa"}, "后": {"type": "Hội ý", "components": "HẬU 后: sau; hoàng hậu (nghĩa khác).", "meaning": "sau; hoàng hậu (nghĩa khác)"}, "住": {"type": "Hình thanh", "components": "NHÂN 亻: người, dạng của 人.\nCHỦ 主: chủ.", "meaning": "ở; cư trú; dừng"}, "前": {"type": "Hội ý", "components": "NGUYỆT 月: trăng, tháng.\nĐAO 刂: dao, dạng của 刀.\nCác phần có tên trong hình hiện đại; không suy nguồn gốc từ cách ghép “trăng + dao”.", "meaning": "trước; phía trước; trước đây"}, "谁": {"type": "Hình thanh", "components": "NGÔN 讠: lời nói, dạng của 言.\nCHUY 隹: chim đuôi ngắn.", "meaning": "ai"}, "觉": {"type": "Hình thanh", "components": "MỊCH 冖: che phủ.\nKIẾN 见: thấy, gặp.\n觉 giản hóa từ 覺: 見 chỉ nhìn thấy, nhận biết; phần rút gọn của 學 gợi âm. Đây là chữ hình thanh. Khi chuyển sang dạng giản thể, phần trên được viết gọn thành các nét quen thuộc trong 觉.", "meaning": "jiào trong 睡觉: ngủ; jué trong 觉得: cảm thấy"}, "她": {"type": "Hình thanh", "components": "NỮ 女: nữ giới.\nDÃ 也: cũng; tên chữ thành phần.", "meaning": "cô ấy; bà ấy"}, "本": {"type": "Chỉ sự", "components": "MỘC 木: cây, gỗ.\nMỘC 木 và dấu chỉ phần gốc cây. Không coi dấu chỉ đó là chữ NHẤT có nghĩa “một”.", "meaning": "lượng từ cho sách; gốc, vốn"}, "桌": {"type": "Hình thanh", "components": "TRÁC 卓: phần gợi âm, dạng rút gọn.\nMỘC 木: gỗ, phần gợi nghĩa.\nMỘC 木 gợi nghĩa, TRÁC 卓 gợi âm ở dạng rút gọn. Đây là phân tích cấu tạo, không phải chồng hai chữ nguyên dạng để đếm nét.", "meaning": "bàn; cái bàn"}, "星": {"type": "Hình thanh", "components": "NHẬT 日: mặt trời, ngày.\nSINH 生: sinh ra, sống.", "meaning": "sao; ngôi sao"}, "分": {"type": "Hội ý kiêm hình thanh", "components": "BÁT 八: tám; phân chia trong một số hình chữ cổ.\nĐAO 刀: dao.\n刀 là dao, 八 có hình tách ra hai phía: cả chữ gợi động tác chia vật ra. Theo cách phân tích hội ý kiêm hình thanh, 八 còn gợi âm ở thời trước. Hình chữ giúp thấy rõ ý phân chia.", "meaning": "chia; phút; phần"}, "妈": {"type": "Hình thanh", "components": "NỮ 女: nữ giới.\nMÃ 马: ngựa.", "meaning": "mẹ"}, "在": {"type": "Hình thanh", "components": "TÀI 才: tài năng; tên chữ thành phần.\nTHỔ 土: đất.", "meaning": "ở; tại; đang"}, "亮": {"type": "Hội ý kiêm hình thanh", "components": "ĐẦU 亠: phần đầu, nắp.\nKHẨU 口: miệng.\nMỊCH 冖: che phủ.\nKỶ 几: cái bàn nhỏ; tên chữ thành phần.", "meaning": "sáng; đẹp (trong 漂亮)"}, "几": {"type": "Hội ý", "components": "KỶ 几: bao nhiêu; mấy (số lượng nhỏ).\n几 (jī) vốn mô phỏng một chiếc bàn nhỏ. Còn 几 đọc jǐ, nghĩa là “mấy, bao nhiêu”, được giản hóa từ 幾. Hai chữ khác nguồn gốc đã gặp nhau ở cùng một dạng viết.", "meaning": "bao nhiêu; mấy (số lượng nhỏ)"}, "有": {"type": "Hội ý", "components": "HỮU 又: hình bàn tay; có phần đã đổi dạng.\nNGUYỆT 月: trăng, tháng.\nChữ cổ vẽ bàn tay cầm miếng thịt: một hình ảnh cụ thể để diễn tả việc có và nắm giữ. Phần thịt 肉 dần đổi thành hình 月 như ngày nay. Hai hình ảnh cùng tạo nghĩa nên 有 thuộc hội ý.", "meaning": "có; tồn tại"}, "上": {"type": "Chỉ sự", "components": "THƯỢNG 上: trên; lên.", "meaning": "trên; lên"}, "高": {"type": "Tượng hình", "components": "CAO 高: cao; cao lớn.", "meaning": "cao; cao lớn"}, "和": {"type": "Hình thanh", "components": "HÒA 禾: lúa.\nKHẨU 口: miệng.", "meaning": "và; cùng với"}, "人": {"type": "Tượng hình", "components": "NHÂN 人: người.", "meaning": "người"}, "识": {"type": "Hình thanh", "components": "NGÔN 讠: lời nói, dạng của 言.\nCHỈ 只: chỉ; tên chữ thành phần.\n识 giản hóa từ 識: 言 gợi nghĩa, 戠 gợi âm. Phần lời nói viết gọn thành 讠, còn 戠 được thay bằng 只. Dạng cũ cho thấy rõ cấu tạo hình thanh của chữ chỉ sự biết, nhận ra.", "meaning": "biết; nhận biết"}, "中": {"type": "Chỉ sự", "components": "TRUNG 中: giữa; trong; trung.", "meaning": "giữa; trong; trung"}, "来": {"type": "Tượng hình", "components": "LAI 来: đến; tới.", "meaning": "đến; tới"}, "大": {"type": "Tượng hình", "components": "ĐẠI 大: to; lớn.", "meaning": "to; lớn"}, "回": {"type": "Tượng hình", "components": "VI 囗: bao quanh.\nKHẨU 口: miệng.", "meaning": "trở về; quay lại"}, "吃": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nKHẤT 乞: xin.", "meaning": "ăn"}, "姐": {"type": "Hình thanh", "components": "NỮ 女: nữ giới.\nTHẢ 且: tạm, hơn nữa; tên chữ thành phần.", "meaning": "chị; cô gái (trong 小姐)"}, "友": {"type": "Hội ý kiêm hình thanh", "components": "HỮU 又: hình bàn tay; có phần đã đổi dạng.\nHỮU 又: hình bàn tay; có phần đã đổi dạng.\nHai hình bàn tay 又 trong cấu tạo cổ; bàn tay phía trên đã đổi dạng trong chữ hiện đại.", "meaning": "bạn; hữu"}, "认": {"type": "Hình thanh", "components": "NGÔN 讠: lời nói, dạng của 言.\nNHÂN 人: người.\n認 kết hợp 言 gợi nghĩa với 忍 gợi âm để ghi nghĩa nhận biết. Dạng giản thể 认 giữ 讠 và thay 忍 bằng 人 (rén), vẫn gần âm rèn của cả chữ.", "meaning": "nhận biết; nhận ra; công nhận"}, "说": {"type": "Hình thanh", "components": "NGÔN 讠: lời nói, dạng của 言.\nĐOÁI 兑: đổi; tên chữ thành phần.", "meaning": "nói; kể"}, "机": {"type": "Hình thanh", "components": "MỘC 木: cây, gỗ.\nKỶ 几: cái bàn nhỏ; tên chữ thành phần.", "meaning": "máy; cơ hội"}, "衣": {"type": "Tượng hình", "components": "Y 衣: áo quần; quần áo.", "meaning": "áo quần; quần áo"}, "十": {"type": "Chỉ sự", "components": "THẬP 十: mười.", "meaning": "mười"}, "时": {"type": "Hình thanh", "components": "NHẬT 日: mặt trời, ngày.\nTHỐN 寸: đơn vị thốn; hình bàn tay trong chữ cổ.", "meaning": "thời gian; lúc; giờ"}, "明": {"type": "Hội ý", "components": "NHẬT 日: mặt trời, ngày.\nNGUYỆT 月: trăng, tháng.", "meaning": "sáng; rõ; ngày mai (trong 明天)"}, "再": {"type": "Hội ý", "components": "NHIỄM 冉: dần dần; tên chữ thành phần.\nGiữ phần NHIỄM 冉 để nhận diện; không tách các dấu phụ thành chữ có nghĩa riêng.", "meaning": "lại; lần nữa"}, "京": {"type": "Tượng hình", "components": "KINH 京: kinh đô; dùng trong 北京.", "meaning": "kinh đô; dùng trong 北京"}, "六": {"type": null, "components": "ĐẦU 亠: phần đầu, nắp.\nBÁT 八: tám; phân chia trong một số hình chữ cổ.", "meaning": "sáu"}, "出": {"type": "Hội ý", "components": "TRIỆT 屮: mầm cây.\nKHẢM 凵: hõm, khung hở phía trên.", "meaning": "ra; đi ra; xuất"}, "工": {"type": "Tượng hình", "components": "CÔNG 工: công; công việc.", "meaning": "công; công việc"}, "商": {"type": "Hội ý", "components": "THƯƠNG 商: buôn bán; thương mại.\nNguồn gốc 商 còn có nhiều cách giải thích. Một thuyết xem hình cổ là củi đặt trên bệ, nhưng nghĩa ban đầu chưa được thống nhất. Với nghĩa thương mại ngày nay, có thể gặp chữ trong 商人 (shāngrén, thương nhân) và 商店 (shāngdiàn, cửa hàng).", "meaning": "buôn bán; thương mại"}, "很": {"type": "Hình thanh", "components": "XÍCH 彳: bước chân.\nCẤN 艮: dừng; tên chữ thành phần.", "meaning": "rất"}, "茶": {"type": "Hình thanh", "components": "THẢO 艹: cỏ, thực vật.\nNHÂN 人: người.\nMỘC 木: cây, gỗ.", "meaning": "trà; chè"}, "生": {"type": "Hội ý", "components": "SINH 生: sinh; sống; sinh ra.", "meaning": "sinh; sống; sinh ra"}, "我": {"type": "Tượng hình", "components": "THỦ 扌: tay, dạng của 手.\nQUA 戈: binh khí cổ.", "meaning": "tôi; ta"}, "果": {"type": "Tượng hình", "components": "MỘC 木: cây, gỗ.\nGiữ thành phần MỘC 木. Phần trên biểu thị quả trong hình chữ cổ, không giải thích thành “ruộng + cây”.", "meaning": "quả; trái cây"}, "少": {"type": "Hình thanh", "components": "TIỂU 小: nhỏ.\nGiữ TIỂU 小 để nhận diện; phần còn lại không tách thành một nét có nghĩa riêng.", "meaning": "ít; thiếu"}, "买": {"type": "Hội ý", "components": "ĐẦU 头: đầu.\nChỉ liệt kê phần ĐẦU 头 có tên để nhận diện hình giản thể; không gán nghĩa cho nét còn lại. Nguồn gốc của 買 được tra riêng.", "meaning": "mua"}, "你": {"type": "Hình thanh", "components": "NHÂN 亻: người, dạng của 人.\nNHĨ 尔: ngươi, anh.", "meaning": "bạn; anh/chị/cậu"}, "喜": {"type": "Hội ý", "components": "CHÚ 壴: hình cái trống.\nKHẨU 口: miệng.", "meaning": "vui; thích; niềm vui"}, "去": {"type": "Hội ý", "components": "THỔ 土: đất.\nTƯ 厶: riêng tư; tên bộ để nhận diện.", "meaning": "đi; rời đi"}, "期": {"type": "Hình thanh", "components": "KỲ 其: của nó; tên chữ thành phần.\nNGUYỆT 月: trăng, tháng.", "meaning": "kỳ; tuần; thời kỳ"}, "语": {"type": "Hình thanh", "components": "NGÔN 讠: lời nói, dạng của 言.\nNGÔ 吾: ta, tôi.", "meaning": "ngôn ngữ; lời nói"}, "呢": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nNI 尼: ni cô; tên chữ thành phần.", "meaning": "trợ từ cuối câu; còn… thì sao?"}, "开": {"type": "Hội ý", "components": "CỦNG 廾: hai tay nâng lên.\nGiữ bộ CỦNG 廾; phần còn lại không tách thành chữ NHẤT để ghép nghĩa.", "meaning": "mở; bắt đầu; lái"}, "系": {"type": "Hội ý kiêm hình thanh", "components": "MỊCH 糸: tơ, sợi.\nMỊCH 糸 là phần có nghĩa để nhận diện; không liệt kê nét phụ riêng.", "meaning": "quan hệ; hệ thống"}, "车": {"type": "Tượng hình", "components": "XA 车: xe; phương tiện.", "meaning": "xe; phương tiện"}, "热": {"type": "Hình thanh", "components": "CHẤP 执: cầm, giữ.\nHỎA 灬: lửa, dạng của 火.\n熱 dùng 火, viết thành 灬, để gợi sức nóng; 埶 gợi âm. Dạng giản thể 热 thay phần trên bằng 执. Bốn chấm phía dưới vẫn giữ dấu vết của lửa trong chữ chỉ nóng.", "meaning": "nóng; nhiệt"}, "号": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nKHẢO 丂: tên chữ thành phần.", "meaning": "số; ngày (mùng); hiệu"}, "容": {"type": "Hình thanh", "components": "MIÊN 宀: mái nhà.\nCỐC 谷: thung lũng.", "meaning": "chứa đựng; dung nạp; dung mạo; tha thứ; cho phép"}, "胡": {"type": "Hình thanh", "components": "CỔ 古: xưa, cũ.\nNHỤC ⺼: thịt; dạng của 肉, dễ nhầm với 月.", "meaning": "họ Hồ; râu; tại sao (văn ngôn)"}, "火": {"type": "Tượng hình", "components": "HỎA 火: lửa.", "meaning": "lửa"}, "馆": {"type": "Hình thanh", "components": "THỰC 饣: ăn, thức ăn, dạng của 食.\nQUAN 官: quan chức.", "meaning": "quán, cơ sở (trong từ ghép)"}, "零": {"type": "Hình thanh", "components": "VŨ 雨: mưa.\nLỆNH 令: mệnh lệnh.", "meaning": "số không"}, "日": {"type": "Tượng hình", "components": "NHẬT 日: ngày; mặt trời.", "meaning": "ngày; mặt trời"}, "站": {"type": "Hình thanh", "components": "LẬP 立: đứng.\nCHIÊM 占: bói, xem điềm.", "meaning": "đứng; trạm"}, "士": {"type": "Tượng hình", "components": "SĨ 士: người có học; trong 女士: quý cô/quý bà.", "meaning": "người có học; trong 女士: quý cô/quý bà"}, "交": {"type": "Tượng hình", "components": "GIAO 交: giao; kết giao; trao đổi.", "meaning": "giao; kết giao; trao đổi"}, "接": {"type": "Hình thanh", "components": "THỦ 扌: tay, dạng của 手.\nTHIẾP 妾: người thiếp.", "meaning": "đón; nhận; nối"}, "马": {"type": "Tượng hình", "components": "MÃ 马: ngựa.", "meaning": "ngựa"}, "道": {"type": "Hình thanh", "components": "SƯỚC 辶: đi lại.\nTHỦ 首: đầu.\n辶 gợi việc đi lại, 首 là phần gợi âm trong cách phân tích hình thanh này. Quan hệ âm có từ thời trước, nên shǒu và dào ngày nay nghe khá khác nhau. Chữ có nghĩa đường đi, rồi còn được dùng để nói về con đường hay cách thức thực hiện một việc.", "meaning": "đường; cách; trong 知道: biết"}, "息": {"type": "Hội ý kiêm hình thanh", "components": "TỰ 自: bản thân; hình mũi trong chữ cổ.\nTÂM 心: tim, tâm trí.\nTrong cách giải thích từ chữ kim văn, 自 là hình mũi, 心 là tim: hai phần gắn với hơi thở và sự sống. 心 còn gợi âm trong cách phân tích này, nên 息 vừa hội ý vừa hình thanh. Từ nghĩa hơi thở, chữ còn được dùng trong nghĩa nghỉ ngơi.", "meaning": "nghỉ; hơi thở; xi trong 休息"}, "唱": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nXƯƠNG 昌: thịnh vượng.", "meaning": "hát"}, "病": {"type": "Hình thanh", "components": "NẠCH 疒: bệnh tật.\nBÍNH 丙: can Bính.", "meaning": "bệnh; bị bệnh"}, "场": {"type": "Hình thanh", "components": "THỔ 土: đất.\nDƯƠNG 昜: phần gợi âm của 場, đã giản hóa trong 场.\nTHỔ 土 gợi nghĩa; DƯƠNG 昜 gợi âm trong dạng gốc 場. Phần phải của 场 là dạng giản hóa, không phải VẬT 勿.", "meaning": "sân; nơi; bãi"}, "斤": {"type": "Tượng hình", "components": "CÂN 斤: cân Trung Quốc (500 g ở đại lục).", "meaning": "cân Trung Quốc (500 g ở đại lục)"}, "目": {"type": "Tượng hình", "components": "MỤC 目: mắt; mục.", "meaning": "mắt; mục"}, "以": {"type": "Hội ý", "components": "DĨ 以: dùng; lấy; trong 可以: có thể.", "meaning": "dùng; lấy; trong 可以: có thể"}, "且": {"type": "Tượng hình", "components": "THẢ 且: vả lại; hơn nữa.", "meaning": "vả lại; hơn nữa"}, "便": {"type": "Hội ý", "components": "NHÂN 亻: người, dạng của 人.\nCANH 更: đổi, thay; tên chữ thành phần.", "meaning": "pián trong 便宜: rẻ; biàn: thuận tiện"}, "外": {"type": "Hình thanh", "components": "TỊCH 夕: chiều tối.\nBỐC 卜: bói.", "meaning": "bên ngoài"}, "疋": {"type": "Tượng hình", "components": "SƠ / THẤT 疋: shū: chân (nghĩa cổ); pǐ: tấm vải.", "meaning": "shū: chân (nghĩa cổ); pǐ: tấm vải"}, "问": {"type": "Hình thanh", "components": "MÔN 门: cửa.\nKHẨU 口: miệng.", "meaning": "hỏi"}, "课": {"type": "Hình thanh", "components": "NGÔN 讠: lời nói, dạng của 言.\nQUẢ 果: quả, trái cây.", "meaning": "bài học; tiết học"}, "只": {"type": "Hội ý", "components": "KHẨU 口: miệng.\nBÁT 八: tám; phân chia trong một số hình chữ cổ.\n只 vốn là trợ từ, với hình miệng và dấu hơi phát ra. Sau giản hóa, 只 còn thay cho 隻, đọc zhī và dùng để đếm. Cùng một hình chữ có thể giữ lại lịch sử của nhiều chữ khác nhau.", "meaning": "zhī: lượng từ cho động vật; zhǐ: chỉ"}, "卖": {"type": "Hình thanh", "components": "THẬP 十: mười.\nMÃI 买: mua.\nTrong dạng cũ 賣, 出 gợi đưa ra, 買 gợi mua bán: đưa hàng ra trao đổi là bán. Hai phần cùng tạo nghĩa nên chữ thuộc hội ý. Khi giản hóa thành 卖, phần trên được viết gọn thành 十.", "meaning": "bán"}, "包": {"type": "Hội ý kiêm hình thanh", "components": "BAO 勹: bao bọc.\nTỊ 巳: chi Tị; tên chữ thành phần.", "meaning": "gói; bao; túi"}, "巾": {"type": "Tượng hình", "components": "CÂN 巾: khăn.", "meaning": "khăn"}, "田": {"type": "Tượng hình", "components": "ĐIỀN 田: ruộng.", "meaning": "ruộng"}, "口": {"type": "Tượng hình", "components": "KHẨU 口: miệng; lượng từ đếm người trong gia đình.", "meaning": "miệng; lượng từ đếm người trong gia đình"}, "新": {"type": "Hội ý kiêm hình thanh", "components": "THÂN 亲: thân, gần gũi.\nCÂN 斤: rìu trong chữ cổ.", "meaning": "mới"}, "公": {"type": "Hội ý", "components": "BÁT 八: tám; phân chia trong một số hình chữ cổ.\nTƯ 厶: riêng tư; tên bộ để nhận diện.", "meaning": "công cộng; trong 公司: công ty"}, "牛": {"type": "Tượng hình", "components": "NGƯU 牛: bò.", "meaning": "bò"}, "白": {"type": "Tượng hình", "components": "BẠCH 白: trắng; ban ngày trong 白天.", "meaning": "trắng; ban ngày trong 白天"}, "还": {"type": "Hình thanh", "components": "SƯỚC 辶: đi lại.\nBẤT 不: không.\n还 giản hóa từ 還: 辶 gợi việc đi lại, 睘 gợi âm. Cấu tạo này gắn với nghĩa trở về, quay lại. Ở dạng giản thể, phần bên trong được thay bằng 不.", "meaning": "hái: vẫn, còn; huán: trả lại"}, "售": {"type": "Hình thanh", "components": "CHUY 隹: chim đuôi ngắn.\nKHẨU 口: miệng.", "meaning": "bán"}, "市": {"type": "Hình thanh", "components": "ĐẦU 亠: phần đầu, nắp.\nCÂN 巾: khăn, vải.", "meaning": "chợ; thành phố"}, "金": {"type": "Hội ý kiêm hình thanh", "components": "KIM 金: vàng; kim loại.", "meaning": "vàng; kim loại"}, "手": {"type": "Tượng hình", "components": "THỦ 手: tay.", "meaning": "tay"}, "货": {"type": "Hình thanh", "components": "HÓA 化: biến đổi.\nBỐI 贝: vỏ sò, tiền của.", "meaning": "hàng hóa"}, "贝": {"type": "Tượng hình", "components": "QUYNH 冂: khung hở phía dưới.\nNHÂN 人: người.", "meaning": "vỏ sò"}, "鸡": {"type": "Hình thanh", "components": "HỮU 又: tay phải trong hình chữ cổ.\nĐIỂU 鸟: chim.\nTrong dạng cũ 雞, 隹 chỉ chim, 奚 gợi âm. Khi giản hóa thành 鸡, phần bên trái được thay bằng 又 và phần chỉ chim viết thành 鸟. Dấu vết nghĩa “loài chim” vẫn còn rõ trong chữ chỉ con gà.", "meaning": "gà"}, "班": {"type": "Hội ý", "components": "NGỌC 王: ngọc; dạng của bộ 玉.\nĐAO 刀: dao.\nNGỌC 王: ngọc; dạng của bộ 玉.", "meaning": "lớp; ca làm"}, "木": {"type": "Tượng hình", "components": "MỘC 木: cây; gỗ.", "meaning": "cây; gỗ"}, "走": {"type": "Hội ý", "components": "THỔ 土: đất.\nCHỈ 止: dừng; hình bàn chân trong chữ cổ.", "meaning": "đi bộ; đi"}, "蛋": {"type": "Hình thanh", "components": "SƠ 疋: chân, dạng chữ cổ.\nTRÙNG 虫: sâu, côn trùng.\n蛋 từng có dạng viết 蜑: 虫 gợi nghĩa liên quan đến động vật, 延 gợi âm. Về sau 延 được viết gọn thành hình 疋 ở phía trên. Nhìn lại dạng cũ sẽ thấy rõ cấu tạo hình thanh đã bị che khuất trong chữ ngày nay.", "meaning": "trứng"}, "玩": {"type": "Hình thanh", "components": "NGỌC 王: ngọc; dạng của bộ 玉.\nNGUYÊN 元: đầu, gốc.", "meaning": "chơi"}, "哥": {"type": "Hội ý", "components": "KHẢ 可: có thể.\nKHẢ 可: có thể.", "meaning": "anh trai"}, "药": {"type": "Hình thanh", "components": "THẢO 艹: cỏ, thực vật.\nƯỚC 约: hẹn, ước định.\n藥 có 艹 gợi nghĩa cây thuốc, 樂 gợi âm. Bộ cỏ lưu lại mối liên hệ giữa thuốc và thực vật. Khi giản hóa thành 药, phần gợi âm được thay bằng 约.", "meaning": "thuốc"}, "食": {"type": "Hội ý", "components": "THỰC 食: ăn; thức ăn.", "meaning": "ăn; thức ăn"}, "门": {"type": "Tượng hình", "components": "MÔN 门: cửa.", "meaning": "cửa"}, "晚": {"type": "Hình thanh", "components": "NHẬT 日: mặt trời, ngày.\nMIỄN 免: miễn, tránh.", "meaning": "muộn; tối"}, "肉": {"type": "Tượng hình", "components": "NHỤC 肉: thịt.", "meaning": "thịt"}, "半": {"type": "Hội ý", "components": "BÁT 八: tám; phân chia trong một số hình chữ cổ.\nNGƯU 牛: bò.\nTheo Hán Điển, BÁT 八 chỉ sự phân chia, NGƯU 牛 là phần hình con bò trong cấu tạo cổ. Các phần đã biến đổi hình dạng.", "meaning": "nửa"}, "穿": {"type": "Hội ý", "components": "HUYỆT 穴: hang, lỗ.\nNHA 牙: răng.\n穴 là hang, lỗ; 牙 là răng. Hai phần kết hợp gợi việc dùng răng làm thủng, xuyên qua, tạo nên chữ hội ý 穿. Từ nghĩa xuyên qua, chữ còn được dùng cho việc mặc quần áo.", "meaning": "mặc; mang; xuyên qua"}, "第": {"type": "Hình thanh", "components": "TRÚC ⺮: tre, dạng của 竹.\nĐỆ 弟: phần gợi âm, đã lược phần đầu.\nTRÚC ⺮ gợi nghĩa, ĐỆ 弟 gợi âm ở dạng lược phần đầu. Không viết nguyên chữ 弟 dưới ⺮.", "meaning": "tiền tố số thứ tự"}, "贵": {"type": "Hình thanh", "components": "TRUNG 中: giữa.\nBỐI 贝: vỏ sò, tiền của.\nDanh sách chỉ giữ phần có tên trong dạng giản thể; không giải thích nguồn gốc là “giữa + tiền”.", "meaning": "đắt; quý"}, "到": {"type": "Hình thanh", "components": "CHÍ 至: đến.\nĐAO 刂: dao, dạng của 刀.\n至 chỉ đến nơi; 刀 (dāo), viết thành 刂, gợi âm cho 到 (dào).", "meaning": "đến; tới"}, "得": {"type": "Hội ý", "components": "XÍCH 彳: bước chân.\nĐÁN 旦: sáng sớm.\nTHỐN 寸: đơn vị thốn; hình bàn tay trong chữ cổ.", "meaning": "de trong 觉得; dé: được; děi: phải"}, "条": {"type": "Hình thanh", "components": "TRUY 夂: bước đến.\nMỘC 木: cây, gỗ.", "meaning": "sợi; dải; lượng từ cho vật dài"}, "员": {"type": "Hội ý kiêm hình thanh", "components": "KHẨU 口: miệng.\nBỐI 贝: vỏ sò, tiền của.", "meaning": "người thuộc tổ chức hoặc nghề"}, "戈": {"type": "Tượng hình", "components": "QUA 戈: binh khí cổ có lưỡi ngang.", "meaning": "binh khí cổ có lưỡi ngang"}, "饺": {"type": "Hình thanh", "components": "THỰC 饣: ăn, thức ăn, dạng của 食.\nGIAO 交: giao nhau.", "meaning": "trong 饺子: sủi cảo"}, "休": {"type": "Hội ý", "components": "NHÂN 亻: người, dạng của 人.\nMỘC 木: cây, gỗ.", "meaning": "nghỉ"}, "题": {"type": "Hình thanh", "components": "THỊ 是: là, đúng.\nHIỆT 页: đầu, dạng giản thể của 頁.", "meaning": "đề; câu hỏi"}, "王": {"type": "Tượng hình", "components": "VƯƠNG 王: vua; họ Vương.", "meaning": "vua; họ Vương"}, "男": {"type": "Hội ý", "components": "ĐIỀN 田: ruộng.\nLỰC 力: sức lực.", "meaning": "nam; đàn ông"}, "隹": {"type": "Tượng hình", "components": "CHUY 隹: chim đuôi ngắn (nghĩa cổ).", "meaning": "chim đuôi ngắn (nghĩa cổ)"}, "巴": {"type": "Tượng hình", "components": "BA 巴: mong; bám; thường gặp như thành phần chữ.", "meaning": "mong; bám; thường gặp như thành phần chữ"}, "力": {"type": "Tượng hình", "components": "LỰC 力: sức; lực.", "meaning": "sức; lực"}, "元": {"type": "Tượng hình", "components": "NHỊ 二: hai.\nNHÂN 儿: hình người.", "meaning": "đồng nhân dân tệ; đầu tiên"}, "禾": {"type": "Tượng hình", "components": "HÒA 禾: cây lúa; ngũ cốc.", "meaning": "cây lúa; ngũ cốc"}, "言": {"type": "Chỉ sự", "components": "NGÔN 言: lời; nói.", "meaning": "lời; nói"}, "您": {"type": "Hình thanh", "components": "NHĨ 你: bạn.\nTÂM 心: tim, tâm trí.", "meaning": "ông/bà/anh/chị (kính ngữ)"}, "正": {"type": "Hội ý kiêm hình thanh", "components": "CHỈ 止: dừng; hình bàn chân trong chữ cổ.\nGiữ thành phần CHỈ 止; dấu phía trên không được gán nghĩa “một”.", "meaning": "đúng; ngay; đang trong 正在"}, "要": {"type": "Tượng hình", "components": "Á 覀: che phủ, dạng của 襾.\nNỮ 女: nữ giới.", "meaning": "muốn; cần"}, "超": {"type": "Hình thanh", "components": "TẨU 走: đi, chạy.\nTRIỆU 召: gọi.", "meaning": "vượt; trong 超市: siêu thị"}, "乍": {"type": "Hội ý", "components": "SẠ 乍: chợt; mới đầu.", "meaning": "chợt; mới đầu"}, "它": {"type": "Tượng hình", "components": "MIÊN 宀: mái nhà.\nCHỦY 匕: cái thìa; tên bộ để nhận diện.", "meaning": "nó (vật; động vật)"}, "又": {"type": "Tượng hình", "components": "HỰU 又: lại; thêm nữa.", "meaning": "lại; thêm nữa"}, "夕": {"type": "Tượng hình", "components": "TỊCH 夕: chiều tối (thường trong từ ghép).", "meaning": "chiều tối (thường trong từ ghép)"}, "孩": {"type": "Hình thanh", "components": "TỬ 子: con, trẻ nhỏ.\nHỢI 亥: chi Hợi.", "meaning": "trẻ; con"}, "床": {"type": "Hình thanh", "components": "NGHIỄM 广: mái nhà có vách.\nMỘC 木: cây, gỗ.", "meaning": "giường"}, "非": {"type": "Tượng hình", "components": "PHI 非: không phải; trong 非常: rất.", "meaning": "không phải; trong 非常: rất"}, "占": {"type": "Hội ý", "components": "BỐC 卜: bói.\nKHẨU 口: miệng.", "meaning": "zhàn: chiếm; zhān: bói"}, "件": {"type": "Hội ý", "components": "NHÂN 亻: người, dạng của 人.\nNGƯU 牛: bò.", "meaning": "lượng từ cho áo, đồ vật hoặc việc"}, "丁": {"type": "Tượng hình", "components": "ĐINH 丁: can Đinh; người trưởng thành (nghĩa cổ).", "meaning": "can Đinh; người trưởng thành (nghĩa cổ)"}, "奶": {"type": "Hình thanh", "components": "NỮ 女: nữ giới.\nNÃI 乃: bèn, là.", "meaning": "sữa"}, "真": {"type": "Hình thanh", "components": "THẬP 十: mười.\nCỤ 具: đồ dùng, đầy đủ.", "meaning": "thật; thật là"}, "间": {"type": "Hội ý", "components": "MÔN 门: cửa.\nNHẬT 日: mặt trời, ngày.", "meaning": "khoảng; phòng; giữa"}, "弟": {"type": "Tượng hình", "components": "ĐỆ 弟: em trai.", "meaning": "em trai"}, "常": {"type": "Hình thanh", "components": "THƯỢNG 尚: chuộng, cao.\nCÂN 巾: khăn, vải.", "meaning": "thường; bình thường"}, "司": {"type": "Hội ý", "components": "KHẨU 口: miệng; thành phần nhận diện và luyện riêng.\nTY 司: khối chữ hoàn chỉnh, nghĩa quản lý; trong 公司: công ty. Ôn 口 rồi luyện nguyên chữ 司; không tách nét bao và nét ngang thành component riêng.", "meaning": "quản lý; trong 公司: công ty"}, "矢": {"type": "Tượng hình", "components": "THỈ 矢: mũi tên.", "meaning": "mũi tên"}, "也": {"type": "Chỉ sự", "components": "DÃ 也: cũng.", "meaning": "cũng"}, "卜": {"type": "Tượng hình", "components": "BỐC 卜: bói; dự đoán bằng bói.", "meaning": "bói; dự đoán bằng bói"}, "早": {"type": "Hội ý", "components": "NHẬT 日: mặt trời, ngày.\nTHẬP 十: mười.", "meaning": "sớm; sáng"}, "可": {"type": "Hình thanh", "components": "ĐINH 丁: đinh; tên chữ thành phần.\nKHẨU 口: miệng.\nTheo cách giải thích trong Thuyết văn, 口 là miệng, kết hợp với 丂 gợi âm: đây là cách phân tích hình thanh. Nghĩa quen thuộc “có thể” là cách dùng về sau. Hình giống 丁 trong chữ ngày nay là kết quả biến đổi nét chữ.", "meaning": "có thể"}, "给": {"type": "Hình thanh", "components": "MỊCH 纟: tơ, dạng giản thể của 糸.\nHỢP 合: hợp lại.", "meaning": "cho; đưa cho"}, "土": {"type": "Tượng hình", "components": "THỔ 土: đất.", "meaning": "đất"}, "未": {"type": "Tượng hình", "components": "VỊ 未: chưa.", "meaning": "chưa"}, "宜": {"type": "Hội ý", "components": "MIÊN 宀: mái nhà.\nTHẢ 且: tạm, hơn nữa; tên chữ thành phần.", "meaning": "phù hợp; trong 便宜: rẻ"}, "房": {"type": "Hình thanh", "components": "HỘ 户: cửa một cánh.\nPHƯƠNG 方: phương hướng, vuông.", "meaning": "phòng; nhà"}, "心": {"type": "Tượng hình", "components": "TÂM 心: tim; lòng; tâm trí.", "meaning": "tim; lòng; tâm trí"}, "犬": {"type": "Tượng hình", "components": "KHUYỂN 犬: chó (thường dùng trong từ ghép).", "meaning": "chó (thường dùng trong từ ghép)"}, "吧": {"type": "Hình thanh", "components": "KHẨU 口: miệng.\nBA 巴: bám; tên chữ thành phần.", "meaning": "trợ từ gợi ý hoặc đề nghị"}, "刀": {"type": "Tượng hình", "components": "ĐAO 刀: dao.", "meaning": "dao"}, "雪": {"type": "Hình thanh", "components": "VŨ 雨: mưa.\nKỆ 彐: tên bộ, hình mõm lợn theo cách gọi truyền thống.\n雨 gợi nghĩa mưa và các hiện tượng từ trời rơi xuống. Theo một cách giải thích chữ cổ, 彗 là phần gợi âm, về sau rút thành 彐. Tuyết vì thế được xếp cùng nhóm hiện tượng thời tiết qua bộ 雨; hình và âm của phần còn lại đã thay đổi theo thời gian.", "meaning": "tuyết"}, "忙": {"type": "Hình thanh", "components": "TÂM 忄: tim, tâm trí, dạng của 心.\nVONG 亡: mất.", "meaning": "bận"}, "妹": {"type": "Hình thanh", "components": "NỮ 女: nữ giới.\nVỊ 未: chưa.", "meaning": "em gái"}, "寸": {"type": "Chỉ sự", "components": "THỐN 寸: thốn (đơn vị chiều dài truyền thống).", "meaning": "thốn (đơn vị chiều dài truyền thống)"}, "知": {"type": "Hình thanh", "components": "THỈ 矢: mũi tên.\nKHẨU 口: miệng.", "meaning": "biết"}, "务": {"type": "Hình thanh", "components": "TRUY 夂: bước đến.\nLỰC 力: sức lực.", "meaning": "việc; công việc"}, "找": {"type": "Hình thanh", "components": "THỦ 扌: tay, dạng của 手.\nQUA 戈: binh khí cổ.", "meaning": "tìm; trả tiền thừa"}, "事": {"type": "Hình thanh", "components": "SỰ 事: việc; chuyện.", "meaning": "việc; chuyện"}, "匕": {"type": "Tượng hình", "components": "CHỦY 匕: thìa (nghĩa cổ); trong 匕首: dao găm.", "meaning": "thìa (nghĩa cổ); trong 匕首: dao găm"}, "边": {"type": "Hình thanh", "components": "SƯỚC 辶: đi lại.\nLỰC 力: sức lực.", "meaning": "bên; phía"}, "歌": {"type": "Hình thanh", "components": "CA 哥: anh trai.\nKHIẾM 欠: thiếu; hình há miệng trong chữ cổ.", "meaning": "bài hát"}, "欠": {"type": "Tượng hình", "components": "KHIẾM 欠: nợ; thiếu.", "meaning": "nợ; thiếu"}, "百": {"type": null, "components": null, "meaning": "trăm"}, "千": {"type": null, "components": null, "meaning": "nghìn"}, "文": {"type": null, "components": null, "meaning": "văn, chữ viết; trong 中文: tiếng Trung"}, "两": {"type": null, "components": null, "meaning": "hai (trước lượng từ)"}};
 // Reviewed interpretations: keep stage, semantic identity and sound target together.
 const etymologyReviews = {
+"话": {"type":"Hình thanh","parts":[{"glyph":"讠","pinyin":"yán","meaning":"lời nói, dạng giản thể của 言","kind":"meaning"},{"glyph":"舌","pinyin":"shé","meaning":"hình giống lưỡi trong chữ hiện nay; thanh phù cổ là 𠯑","kind":"sound","sound":{"glyph":"𠯑","pinyin":""},"note":"Không dùng âm shé làm âm của thanh phù cổ."}],"note":"Dạng phồn thể 話 có 言 gợi lời nói. Thuyết Văn ghi thanh phù là 𠯑; dạng ngày nay nhìn giống 舌 nhưng không lấy âm shé của chữ lưỡi để giải âm huà. Giản thể 话 đổi 言 thành 讠. Nhớ 说话 bằng hai người đang nói chuyện.","sources":["https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%A9%B1"]},
+"容": {"type":"Hình thanh","parts":[{"glyph":"宀","pinyin":"mián","meaning":"nhà hoặc kho chứa","kind":"meaning"},{"glyph":"公","pinyin":"gōng","meaning":"thanh phù trong kim văn","kind":"sound"}],"note":"Trong kim văn, 宀 là nhà hoặc kho có thể chứa đồ; 公 gợi âm. Về sau hình chữ đổi thành 宀 và 谷 như ngày nay. Nghĩa gốc là chứa đựng. Không lấy âm gǔ của 谷 để giải cách đọc róng.","sources":["https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%AE%B9"],"form":"容 (kim văn)"},
+"今": {"type":"Giả tá","parts":[{"glyph":"今","kind":"borrowed","meaning":"mượn hình chữ có sẵn để ghi nghĩa nay"}],"note":"Một cách đọc chữ cổ xem 今 là hình miệng úp và một dấu ngang, liên hệ với chữ 吟 (ngâm). Chữ được mượn để ghi nghĩa hiện nay; nghĩa “nay” không trực tiếp suy ra từ hình miệng. Hãy nhớ 今天 là hôm nay.","sources":["https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%8A"]},
+"多": {"type":"Hội ý","parts":[{"glyph":"肉","pinyin":"ròu","meaning":"miếng thịt ở trên","kind":"meaning"},{"glyph":"肉","pinyin":"ròu","meaning":"miếng thịt ở dưới","kind":"meaning"}],"note":"Giáp cốt văn của 多 có hai hình giống miếng thịt 肉; về sau hình ấy viết giống 夕. Có học giả giải thích hai miếng thịt biểu thị sự nhiều, nhưng động cơ tạo chữ chưa xác định chắc chắn. Hai 夕 hiện nay không có nghĩa là hai buổi tối. Mẹo nhớ 很多: tưởng tượng thêm một miếng thức ăn lên đĩa.","sources":["https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A4%9A"],"form":"多 (giáp cốt văn)"},
 "明": {"type":"Hội ý","parts":[{"glyph":"日","pinyin":"rì","meaning":"mặt trời","kind":"meaning"},{"glyph":"月","pinyin":"yuè","meaning":"mặt trăng","kind":"meaning"}],"note":"Trong một dạng giáp cốt văn, 日 và 月 cùng gợi ánh sáng. Có cách hiểu đây là lúc mặt trời vừa lên mà trăng chưa lặn, có cách hiểu là hai nguồn sáng cùng chiếu. Chữ cổ còn có dạng 朙 với hình cửa sổ và trăng. Với 明天, nhớ 明 chỉ ngày kế tiếp, không phải trời sáng.","sources":["https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=明"]},
 "看": {"type":"Hội ý","parts":[{"glyph":"手","pinyin":"shǒu","meaning":"bàn tay","kind":"meaning"},{"glyph":"目","pinyin":"mù","meaning":"con mắt","kind":"meaning"}],"note":"手 đặt trên 目: Thuyết văn phân tích chữ này là tay ở trên mắt. Một cách giải thích của học giả Quế Phức là đưa tay che mắt để nhìn rõ vật. Thử làm động tác ấy để nhớ 看 (nhìn, xem). Trong 看见, 看 là hành động nhìn còn 见 là kết quả nhìn thấy.","sources":["https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=看"]},
 "半": {"type":"Hội ý kiêm hình thanh","parts":[{"glyph":"八","pinyin":"bā","meaning":"hai phần tách ra; cũng là yếu tố gợi âm cổ","kind":"both"},{"glyph":"牛","pinyin":"niú","meaning":"con bò, vật được chia","kind":"meaning"}],"note":"Một dạng kim văn thời Xuân Thu ghép 八 với 牛, gợi việc chia con bò làm hai. Theo phân tích chữ cổ, 八 vừa biểu thị sự tách đôi vừa gợi âm. Nghĩa ban đầu là chia ra, từ đó có nghĩa một nửa. Không lấy âm bā hiện nay làm cách đọc 半. Nhớ 三点半 bằng nửa giờ trên mặt đồng hồ.","sources":["https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=半"],"form":"半 (kim văn)"},
@@ -1637,6 +1641,342 @@ const learnerOriginEvidence = Object.freeze({
     "depth": "excerpt",
     "scope": "Kangxi notes connection to 作; no proof of 故 role",
     "date": "2026-12-13"
+  },
+  "他": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%96",
+    "form": "他",
+    "depth": "entry",
+    "scope": "Early other/third-person pronoun; male restriction modern",
+    "date": "2026-12-13"
+  },
+  "同": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%90%8C",
+    "form": "同",
+    "depth": "entry",
+    "scope": "Ancient vessel-shaped component; 口 optional",
+    "date": "2026-12-13"
+  },
+  "会": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%9C%83",
+    "form": "會",
+    "depth": "entry",
+    "scope": "Covered vessel; joining",
+    "date": "2026-12-13"
+  },
+  "八": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%85%AB",
+    "form": "八",
+    "depth": "entry",
+    "scope": "Separation, borrowed for number eight; original pictograph disputed",
+    "date": "2026-12-13"
+  },
+  "话": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%A9%B1",
+    "form": "話",
+    "depth": "entry",
+    "scope": "言 semantic; 𠯑 phonetic in Shuowen, not the independent 舌 reading",
+    "date": "2026-12-13"
+  },
+  "高": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%AB%98",
+    "form": "高",
+    "depth": "entry",
+    "scope": "Tower on raised foundation",
+    "date": "2026-12-13"
+  },
+  "出": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%87%BA",
+    "form": "出",
+    "depth": "entry",
+    "scope": "Foot leaving cave; competing Shuowen plant account",
+    "date": "2026-12-13"
+  },
+  "很": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%BE%88",
+    "form": "很",
+    "depth": "entry",
+    "scope": "彳 + 艮 phonetic; original disobedience; later degree adverb",
+    "date": "2026-12-13"
+  },
+  "你": {
+    "url": "https://zdic.net/hans/%E4%BD%A0",
+    "form": "你",
+    "depth": "excerpt",
+    "scope": "Zdic explicitly identifies 亻 and 尔 phonetic",
+    "date": "2026-12-13"
+  },
+  "喜": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%96%9C",
+    "form": "喜",
+    "depth": "entry",
+    "scope": "壴 drum and 口; music and joy",
+    "date": "2026-12-13"
+  },
+  "开": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%96%8B",
+    "form": "開",
+    "depth": "entry",
+    "scope": "閂 and 廾; lifting door bar",
+    "date": "2026-12-13"
+  },
+  "容": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%AE%B9",
+    "form": "容",
+    "depth": "entry",
+    "scope": "Early 宀 + 公 phonetic; later 宀 and 谷",
+    "date": "2026-12-13"
+  },
+  "馆": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A4%A8",
+    "form": "館",
+    "depth": "entry",
+    "scope": "食 + 官 phonetic; lodging for guests",
+    "date": "2026-12-13"
+  },
+  "站": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%AB%99",
+    "form": "站",
+    "depth": "entry",
+    "scope": "立 + 占 phonetic; standing and station uses",
+    "date": "2026-12-13"
+  },
+  "交": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BA%A4",
+    "form": "交",
+    "depth": "excerpt",
+    "scope": "Human with crossed legs",
+    "date": "2026-12-13"
+  },
+  "且": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%94",
+    "form": "且",
+    "depth": "excerpt",
+    "scope": "Top view of sacrificial stand; early 俎",
+    "date": "2026-12-13"
+  },
+  "疋": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%96%8B",
+    "form": "疋",
+    "depth": "excerpt",
+    "scope": "Leg and foot; originally shared 足 form",
+    "date": "2026-12-13"
+  },
+  "巾": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E5%B7%BE",
+    "form": "巾",
+    "depth": "excerpt",
+    "scope": "Hanging cloth",
+    "date": "2026-12-13"
+  },
+  "公": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%85%AC",
+    "form": "公",
+    "depth": "entry",
+    "scope": "Traditional 八/厶 account; alternate vessel and borrowing",
+    "date": "2026-12-13"
+  },
+  "金": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%87%91",
+    "form": "金",
+    "depth": "excerpt",
+    "scope": "Bronze axe and metal pieces; 今 phonetic",
+    "date": "2026-12-13"
+  },
+  "贝": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%B2%9D",
+    "form": "貝",
+    "depth": "excerpt",
+    "scope": "Shell used as currency",
+    "date": "2026-12-13"
+  },
+  "木": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%9C%A8",
+    "form": "木",
+    "depth": "excerpt",
+    "scope": "Tree, branches above and roots below",
+    "date": "2026-12-13"
+  },
+  "走": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%B5%B0",
+    "form": "走",
+    "depth": "excerpt",
+    "scope": "Old meaning run; later walk",
+    "date": "2026-12-13"
+  },
+  "哥": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%93%A5",
+    "form": "哥",
+    "depth": "excerpt",
+    "scope": "Two 可; old graph for song; later elder brother",
+    "date": "2026-12-13"
+  },
+  "食": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A3%9F",
+    "form": "食",
+    "depth": "excerpt",
+    "scope": "Competing covered vessel and mouth approaching vessel accounts",
+    "date": "2026-12-13"
+  },
+  "肉": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%82%89",
+    "form": "肉",
+    "depth": "excerpt",
+    "scope": "Animal meat; graphic convergence with 月",
+    "date": "2026-12-13"
+  },
+  "戈": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%88%88",
+    "form": "戈",
+    "depth": "excerpt",
+    "scope": "Ancient long-handled transverse blade",
+    "date": "2026-12-13"
+  },
+  "王": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8E%8B",
+    "form": "王",
+    "depth": "excerpt",
+    "scope": "Axe symbol of authority account",
+    "date": "2026-12-13"
+  },
+  "隹": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%9A%B9",
+    "form": "隹",
+    "depth": "excerpt",
+    "scope": "Bird pictograph; relationship with 鳥",
+    "date": "2026-12-13"
+  },
+  "巴": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%B7%B4",
+    "form": "巴",
+    "depth": "entry",
+    "scope": "Legendary snake in Shuowen",
+    "date": "2026-12-13"
+  },
+  "力": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8A%9B",
+    "form": "力",
+    "depth": "excerpt",
+    "scope": "Ancient agricultural tool; extended to strength",
+    "date": "2026-12-13"
+  },
+  "禾": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%A6%BE",
+    "form": "禾",
+    "depth": "excerpt",
+    "scope": "Cereal with drooping ear",
+    "date": "2026-12-13"
+  },
+  "乍": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B9%8D",
+    "form": "乍",
+    "depth": "excerpt",
+    "scope": "CUHK interpretation of cutting vegetation; early 柞",
+    "date": "2026-12-13"
+  },
+  "夕": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A4%95",
+    "form": "夕",
+    "depth": "excerpt",
+    "scope": "Moon shape differentiates 月 and 夕",
+    "date": "2026-12-13"
+  },
+  "占": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8D%A0",
+    "form": "占",
+    "depth": "excerpt",
+    "scope": "卜 + 口, interpreting divination cracks",
+    "date": "2026-12-13"
+  },
+  "件": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%B6",
+    "form": "件",
+    "depth": "excerpt",
+    "scope": "人 + 牛; early meaning divide",
+    "date": "2026-12-13"
+  },
+  "丁": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%81",
+    "form": "丁",
+    "depth": "excerpt",
+    "scope": "Competing ancient form hypotheses; no settled nail origin",
+    "date": "2026-12-13"
+  },
+  "司": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8F%B8",
+    "form": "司",
+    "depth": "excerpt",
+    "scope": "Competing hand near mouth and ritual utensil interpretations",
+    "date": "2026-12-13"
+  },
+  "矢": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E7%9F%A2&sub=1",
+    "form": "矢",
+    "depth": "excerpt",
+    "scope": "Arrow meaning in oracle inscriptions",
+    "date": "2026-12-13"
+  },
+  "卜": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E5%8D%9C&sub=1",
+    "form": "卜",
+    "depth": "excerpt",
+    "scope": "Divination cracks on heated bone or shell",
+    "date": "2026-12-13"
+  },
+  "土": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E5%9C%9F",
+    "form": "土",
+    "depth": "excerpt",
+    "scope": "Mound of earth",
+    "date": "2026-12-13"
+  },
+  "未": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E6%9C%AA",
+    "form": "未",
+    "depth": "excerpt",
+    "scope": "Tree with multiple layers of branches",
+    "date": "2026-12-13"
+  },
+  "宜": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%AE%9C",
+    "form": "宜",
+    "depth": "excerpt",
+    "scope": "Two pieces of meat on sacrificial stand; suitability",
+    "date": "2026-12-13"
+  },
+  "犬": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8A%AC",
+    "form": "犬",
+    "depth": "excerpt",
+    "scope": "Dog viewed from side",
+    "date": "2026-12-13"
+  },
+  "刀": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%88%80",
+    "form": "刀",
+    "depth": "entry",
+    "scope": "Blade and handle in ancient knife pictograph",
+    "date": "2026-12-13"
+  },
+  "寸": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%AF%B8",
+    "form": "寸",
+    "depth": "excerpt",
+    "scope": "Hand component in bronze forms; original wrist marking disputed",
+    "date": "2026-12-13"
+  },
+  "匕": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8C%95",
+    "form": "匕",
+    "depth": "excerpt",
+    "scope": "Crouching or sideways person; spoon meaning borrowed",
+    "date": "2026-12-13"
+  },
+  "欠": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%AC%A0",
+    "form": "欠",
+    "depth": "entry",
+    "scope": "Person exhaling or yawning; later lack",
+    "date": "2026-12-13"
   }
 });
 const learnerReadingNotes = {
@@ -1653,7 +1993,7 @@ const learnerReadingNotes = {
   "条": "Hãy hình dung một nhánh cây nhỏ. Đó là nghĩa xưa của 條. 木 chỉ cây, còn 攸 giúp ghi âm thời chữ hình thành. Viết gọn thành 条, ta vẫn thấy 木 ở dưới. Để nhớ cách đếm, hình dung một con cá dài như nhánh cây rồi đọc 一条鱼 (một con cá).",
   "真": "Trong dạng chữ cổ có phần trông giống 貝, qua nhiều lần đổi nét nên khó nhận ra trong 真 ngày nay. Muốn nhớ nghĩa “thật”, hãy hình dung vừa nghe một tin khó tin rồi hỏi 真的吗？ (Thật hả?).",
   "欢": "Trong 歡, 欠 có hình người há miệng, còn 雚 gợi âm. Viết gọn thành 欢, bên trái chỉ còn 又. Để nhớ 喜欢 (thích), hình dung mình vừa trông thấy món khoái khẩu và reo lên.",
-  "话": "Bên trái 話 là 言, nghĩa là lời nói. Viết gọn thành 话, lời nói chỉ còn hai nét 讠. Bên phải 舌 từng gợi âm. Hãy hình dung hai người đang trò chuyện khi đọc 说话 (nói chuyện).",
+  "话": "Dạng phồn thể 話 có 言 gợi lời nói. Thuyết Văn ghi thanh phù là 𠯑; dạng ngày nay nhìn giống 舌 nhưng không lấy âm shé của chữ lưỡi để giải âm huà. Giản thể 话 đổi 言 thành 讠. Nhớ 说话 bằng hai người đang nói chuyện.",
   "市": "Tưởng tượng hai người hẹn gặp nhau ở chợ. 市 trong 市场 chỉ chợ, nơi người ta đem hàng đến mua bán. Trong 城市, cả từ lại chỉ thành phố. Nhìn chấm nhỏ trên đầu để nhận ra chữ 市 ở cả hai từ.",
   "那": "Phần 阝 bên phải 那 bắt nguồn từ 邑, chữ chỉ thành ấp. Khi học 那里 (ở đó), thử chỉ tay về phía một căn nhà ở xa rồi đọc nàli. Cử chỉ chỉ xa giúp nhớ cách dùng trong câu.",
   "非": "Một cách đọc hình chữ cổ là hai cánh xòe về hai phía. Hai phía ngược nhau giúp nhớ ý phủ định của 非. Riêng 非常好 diễn tả mức độ vượt thường lệ, nghĩa là “rất tốt”.",
@@ -1690,17 +2030,17 @@ const learnerReadingNotes = {
   "爱": "Nhìn giữa chữ phồn thể 愛 sẽ thấy 心, trái tim. Chữ 爱 viết gọn đã mất phần tim ấy. Khi nói 我爱你 (tôi yêu bạn), thử đặt tay lên ngực để nhớ lại hình chữ cũ.",
   "京": "Trong 北京, 北 là phương bắc, 京 là kinh đô. Để nhớ tên Bắc Kinh, hãy hình dung mình chỉ lên phía bắc của bản đồ để tìm kinh đô. Phần vuông ở giữa giúp nhận ra 京 khi đọc nhanh.",
   "接": "扌 là bàn tay, 妾 bên phải từng gợi âm. Hãy hình dung đưa tay đón lấy chiếc điện thoại đang reo. 接电话 là nghe điện thoại. Cùng động tác đón ấy, 接人 lại là đi đón người.",
-  "王": "王 nghĩa là vua và cũng là một họ. Trong 王老师, hãy hình dung cả lớp chào người thầy họ Vương. Ba nét ngang nối bằng một nét dọc là 王. Thêm chấm ở bên phải sẽ thành 玉, nghĩa là ngọc.",
-  "很": "Bên trái 很 là 彳, dấu bước đi. Bên phải 艮 từng gợi âm. Khi hỏi thăm, 我很好 nghĩa là “tôi khỏe”. Muốn nhớ thứ tự, hãy đặt 很 ngay trước tính chất được nói tới, như 很忙 (rất bận).",
+  "王": "Một cách đọc chữ cổ thấy hình rìu với lưỡi hướng xuống, biểu tượng quyền lực. 王 nghĩa vua và là họ Vương. Trong 王老师, đây là họ; đừng dịch thành vua. So 王 với 玉 bằng chấm của 玉.",
+  "很": "彳 gợi bước đi, 艮 là phần gợi âm. Nghĩa cổ của 很 là trái ý, không nghe theo; nghĩa phó từ chỉ mức độ xuất hiện về sau. Trong 很忙, đặt 很 trước tính chất để nói rất bận.",
   "也": "Người xưa đã dùng 也 làm trợ từ cuối câu. Hình vẽ ban đầu của chữ còn nhiều cách giải thích. Để nhớ nghĩa “cũng”, hình dung một người nói 我是学生 (tôi là học sinh), rồi bạn đáp 我也是学生 (tôi cũng là học sinh).",
   "山": "Hãy nhìn đường viền một dãy núi từ xa. Chữ 山 cổ vẽ các đỉnh nhô lên, rồi nét cong dần thành ba nét dựng như ngày nay. Trong 上山 (lên núi), thử lần ngón tay từ chân lên đỉnh giữa.",
   "河": "Nước chảy thành dòng là hình ảnh để nhớ 河. Bên trái 氵 gợi nước, bên phải 可 từng gợi âm. Trong 黄河 (Hoàng Hà), 黄 là vàng, 河 là sông. Người học tiếng Việt còn gặp âm Hán Việt “hà” trong tên con sông này.",
   "海": "Ba chấm 氵 gợi nước, còn 每 từng gợi âm cho 海. Hãy hình dung đứng ở bờ nhìn ra một vùng nước trải tới chân trời rồi đọc 大海 (biển cả).",
   "森": "Một cây là 木. Trong 森, ba chữ 木 đứng sát nhau, một trên hai dưới, gợi cây mọc dày. Khi đọc 森林 (rừng), thử tưởng tượng giữa những thân cây chỉ còn một lối nhỏ đủ để bước qua.",
   "马": "Chữ 馬 cổ phác con ngựa với đầu, bờm, thân và chân. Dạng gọn 马 chỉ còn vài nét. Để nhớ 骑马 (cưỡi ngựa), hình dung mình nắm dây cương và cảm thấy lưng ngựa chuyển động dưới yên.",
-  "站": "立 là người đứng, 占 gợi âm cho 站 (zhàn). Hãy hình dung mình đứng đợi xe. Trong 站起来, 站 là đứng. Trong 车站, cả từ chỉ bến hay nhà ga nơi mình đợi xe.",
+  "站": "立 gợi đứng, 占 gợi âm zhàn. Nghĩa gốc là đứng thẳng. 站 còn chỉ trạm dừng; chữ từng được dùng phiên âm tên trạm dịch thời Nguyên. Nhớ 车站 bằng nơi chờ xe, không coi việc đứng đợi là nguồn gốc chắc chắn của nghĩa trạm.",
   "图": "Dạng cũ 圖 có khung 囗 bao quanh. Một cách giải thích phần bên trong liên hệ nó với thành ấp và vùng đất quanh thành. Để nhớ 地图 (bản đồ), tưởng tượng trải tờ giấy ra và tìm đường giữa hai thành phố.",
-  "馆": "Bên trái 館 là 食, thức ăn, còn 官 gợi âm. Chữ từng chỉ nơi lo chỗ ăn ở cho khách. Viết gọn thành 馆, 食 thành 饣. Gặp 饭馆, hãy hình dung bước vào một quán ăn.",
+  "馆": "館 gồm 食 gợi thức ăn và 官 gợi âm. Nghĩa gốc là nơi tiếp khách ở lại; về sau dùng cho nhiều cơ sở khác nhau. Giản thể 馆 đổi 食 thành 饣. Nhớ 饭馆 bằng nơi vào ăn cơm, còn 图书馆 là thư viện.",
   "我": "Theo một cách đọc chữ cổ, 我 vẽ một loại binh khí có răng. Chữ được mượn để ghi đại từ tự xưng; tên chính xác của loại binh khí còn có cách giải thích khác nhau. Ngày nay chỉ vào mình khi nói 我, không ghép nghĩa các nét thành đại từ.",
   "您": "Trong 您, phía trên có nguyên chữ 你 (nǐ), gợi âm cho nín. Phía dưới là 心, trái tim. Để nhớ cách xưng hô, hãy hình dung mình đặt tay lên ngực rồi chào thầy cô 您好. Cùng là người đối diện, 您 bày tỏ sự kính trọng.",
   "不": "Từ thời khắc chữ trên xương, 不 đã được dùng để phủ định. Hình vẽ ban đầu còn có nhiều cách đọc, trong đó có cách nhìn thấy rễ dưới mặt đất. Muốn nhớ cách dùng, thử đặt 不 trước 好: 好 là tốt, 不好 là không tốt.",
@@ -1708,7 +2048,7 @@ const learnerReadingNotes = {
   "这": "Trong dạng cũ 這, 辶 gợi bước đi và 言 từng gợi âm. Chữ từng ghi nghĩa đón, về sau được dùng với âm zhè để chỉ “này”. Sang dạng giản thể 这, bên trong là 文. Muốn nhớ cách dùng, thử chỉ vào món đồ ngay cạnh mình khi nói 这个 (cái này).",
   "国": "Ở dạng 國, khung 囗 bao bọc phần 或 từng gợi âm. Hãy hình dung đường ranh trên bản đồ bao lấy một vùng đất để nhớ nghĩa “nước, quốc gia”. Viết giản thể 国, phần ở trong khung đổi thành 玉. Trong 中国, chữ 国 là phần mang nghĩa nước.",
   "她": "Đặt 她 và 他 cạnh nhau. Cả hai cùng có 也 bên phải và đều đọc tā. Khi viết về người nữ, 女 bên trái giúp chọn 她. Hãy hình dung đang chỉ vào một người bạn gái để nhớ 她是谁？ (Cô ấy là ai?). Khi nghe, ngữ cảnh mới cho biết tā chỉ ai.",
-  "他": "Trong 他, 亻 là hình người và 也 từng giữ vai trò gợi âm. Đọc riêng 也 ngày nay là yě, còn 他 đọc tā. Khi kể về một người bạn nam, có thể nói 他是学生 (anh ấy là học sinh). Thêm 们 thành 他们 để chỉ cả nhóm.",
+  "他": "Trong 他, 亻 gợi người và 也 là phần thường được phân tích là gợi âm. Chữ từng chỉ người hoặc vật khác, rồi dùng làm đại từ ngôi ba. Cách dành 他 cho nam giới là quy ước viết hiện đại. Nhớ 他是学生 bằng người mình đang kể đến.",
   "它": "Chữ cổ của 它 vẽ con rắn. Qua nhiều lần đổi nét, đầu và thân thành hai phần trông như 宀 và 匕 ngày nay. Trong bài, 它 đọc tā, dùng để nhắc lại con vật hay đồ vật đã nói tới. Thử giới thiệu một con mèo rồi nói 它很小 (nó nhỏ lắm).",
   "喂": "口 bên trái là miệng cất tiếng, còn 畏 bên phải đọc wèi, giúp nhớ âm của 喂. Hình dung điện thoại vừa đổ chuông: nhấc máy lên và nói 喂，你好 (a lô, chào bạn). Đây là tiếng mở lời để người bên kia biết mình đang nghe.",
   "还": "Trong dạng 還, 辶 gợi việc đi lại, 睘 từng gợi âm. Dấu chân ấy hợp với nghĩa “trở về, trả lại”, còn gặp với âm huán trong 还书 (trả sách). Trong bài này 还 đọc hái. Gặp 他还在家, hãy nhớ người ấy vẫn đang ở nhà.",
@@ -1724,7 +2064,7 @@ const learnerReadingNotes = {
   "四": "Số bốn từng được ghi bằng bốn vạch ngang 亖, nhìn là đếm được. Về sau cách viết 四 thay thế nó. Theo một cách đọc, hình 四 ban đầu gợi hơi thở ra rồi được mượn theo âm để ghi số bốn. Vì vậy khi gặp 四月 (tháng Tư), hãy nhớ bốn vạch cổ, dù mặt chữ nay có khung bao.",
   "五": "Trên xương khắc đã thấy 五月 để ghi tháng thứ năm. Hình ban đầu là dấu đếm hay một hình được mượn theo âm vẫn còn nhiều cách giải. Muốn nhớ nghĩa trong bài, thử xòe đủ một bàn tay khi đọc 五 (wǔ). Bàn tay là mẹo đếm của mình.",
   "六": "Một cách đọc hình cổ nhận ra dáng mái lều, cách khác liên hệ nó với 入. Điều rõ hơn là người xưa đã dùng chữ này để ghi số sáu. Khi viết 六, thử nhớ phần trên như cái mái để tìm đúng mặt chữ trong 六月 (tháng Sáu).",
-  "八": "Hai nét của 八 tách nhau ở đầu rồi mở rộng ra hai phía. Hãy đặt 八 cạnh 人: ở 人, hai nét chạm nhau, còn ở 八 có một khe hở. Khi đọc 八个人 (tám người), chính khe hở giúp nhận ra số 八 đứng trước 个.",
+  "八": "Hai nét 八 tách nhau, theo Thuyết Văn gợi sự phân ra. Chữ đã được mượn ghi số tám từ thời giáp cốt văn. Có giả thuyết về hình hai tay hoặc hai ngón nhưng chưa chắc chắn. So với 人, hãy nhớ 八 có khe hở ở đầu.",
   "百": "Trên xương khắc và đồ đồng, người viết ghép 一 với 白 thành một khối để ghi “một trăm”. 白 được dùng theo âm. Cả khối dần thành chữ 百 mang nghĩa “trăm”. Đọc 一百元 trên bảng giá, hãy hình dung một tờ tiền một trăm tệ.",
   "千": "Theo một cách đọc chữ cổ, người viết đặt một nét đếm ngang lên hình 人, dùng hình người để gợi âm. Cả khối ghi “một nghìn”, rồi thành chữ 千. Khi đọc số, nhìn nét phẩy ở trên để phân biệt 千 (nghìn) với 十 (mười).",
   "两": "Một cách giải hình 兩 trên đồ đồng nhận ra hai chiếc ách đặt trên thanh ngang của xe kéo. Hãy nhớ hình ảnh một cặp để đọc 两 trước lượng từ. Hai người là 两个人 (liǎng ge rén), còn khi đếm một, hai, ba thì tiếng thứ hai là 二 (èr).",
@@ -1743,7 +2083,7 @@ const learnerReadingNotes = {
   "囗": "Thử vẽ một đường khép kín quanh một vật. 囗 biểu thị phần bao quanh. Trong 回, khung ngoài ôm trọn ô nhỏ bên trong: bên ngoài là 囗 (vây quanh), bên trong là 口 (miệng). Nhìn xem nét nào đang bao lấy nét nào sẽ dễ phân biệt hai hình vuông.",
   "言": "Trong một cách giải hình cổ, người viết dùng hình lưỡi rồi thêm dấu để ghi việc cất lời. Ở dạng 言 ngày nay vẫn dễ nhận ra 口 (miệng) phía dưới. Đứng bên trái chữ giản thể như 说 (nói), 言 thu lại thành 讠.",
   "口": "Chữ 口 bắt đầu từ hình cái miệng mở. Qua thời gian, đường bao của miệng trở thành ô vuông nhỏ. Thử tìm ô ấy ở bên trái 喝 (uống), đúng chỗ mình đưa cốc đến khi uống nước.",
-  "木": "Mắt nhìn ngang giữa chữ 木 sẽ gặp thân cây. Ở hình cổ, phía trên thân có cành xòe ra, bên dưới có rễ. Nhớ cả cây khi đọc nghĩa “cây”, rồi nghĩ đến vật liệu lấy từ thân cây khi gặp 木 trong chữ chỉ đồ bằng gỗ như 桌 (bàn).",
+  "木": "Dạng cổ vẽ thân cây, cành phía trên và rễ phía dưới. Hãy nhìn cả cây khi nhớ 木. Trong 桌, bộ 木 gợi đồ làm bằng gỗ.",
   "火": "Hình cổ vẽ ngọn lửa bốc lên; một số dạng có thêm chấm hai bên. Trong 火车 (tàu hỏa), hãy liên tưởng đến lò đốt của đầu máy hơi nước để nhớ tên đoàn tàu ngày nay.",
   "雪": "Nhìn lên đầu 雪 sẽ thấy 雨, dấu hiệu của thứ từ trời rơi xuống. Ở một dạng cổ, 彗 bên dưới từng gợi âm. Viết lâu ngày, phần ấy thu lại còn 彐. Nhớ cùng một bầu trời: 下雨 là mưa rơi, còn 下雪 là tuyết rơi.",
   "雨": "Trên chữ khắc cổ, những giọt nước rơi xuống dưới một đường ngang gợi trời hoặc mây. Viết 雨 ngày nay, vẫn còn bốn chấm như bốn giọt mưa. Khi đọc 下雨 (trời mưa), thử vạch ngón tay từ trên xuống theo hướng giọt rơi.",
@@ -1778,7 +2118,7 @@ const learnerReadingNotes = {
   "热": "Nhìn xuống chân chữ 热: bốn chấm 灬 là một cách viết của 火, ngọn lửa. Trong dạng 熱, phía trên là 埶, phần từng gợi âm. Dạng giản thể thay phần trên bằng 执. Thử tưởng tượng hơi nóng bốc từ bếp khi nói 很热 (rất nóng).",
   "冷": "Thử chạm vào thành cốc nước đá. Cái lạnh ở đầu ngón tay giúp nhớ hai chấm 冫 bên trái 冷, vốn chỉ băng. Bên phải là 令 (lìng), phần từng gợi âm cho 冷 (lěng). Khi ráp chữ, đếm đúng hai chấm băng.",
   "兴": "Trong chữ khắc cổ, nhiều bàn tay cùng nâng một vật lên. Hình ảnh hợp sức nâng ấy giúp hiểu nghĩa “dấy lên” của 興. Chữ giản thể 兴 đã rút gọn các bàn tay. Khi gặp chữ này, nhìn cả từ để chọn âm đọc.",
-  "高": "Chữ 高 cổ vẽ một công trình cao, có mái phía trên và phần nhà nhô khỏi mặt đất. Nhìn chữ từ dưới lên như đang ngước nhìn mái nhà. Trong 高兴, hãy nhớ cả từ gāoxìng mang nghĩa “vui, mừng”.",
+  "高": "Hình cổ vẽ một công trình xây trên nền cao, nghĩa gốc là lầu đài cao. Hãy nhìn từ chân lên mái để nhớ 高. Trong 高兴, nhớ cả từ gāoxìng mang nghĩa vui, mừng.",
   "小": "Những dạng cổ của 小 chỉ có vài chấm li ti. Có người đọc chúng là hạt cát, cũng có người hiểu rộng là những vật rất nhỏ. Nhìn từ 大 sang 小, hãy khép hai bàn tay đang dang rộng lại, chừa một khe nhỏ giữa hai ngón.",
   "大": "Thử đứng dang hai tay, hai chân. Chữ 大 trên xương khắc cổ vẽ một người đứng nhìn từ phía trước với dáng ấy. Khi viết 大, cứ tưởng tượng mình đang dang tay đo bề ngang của một món đồ lớn.",
   "院": "Bên trái 院 là 阝, ở vị trí này vốn là 阜 (gò đất). Bên phải là 完 (wán), phần gợi âm cho 院 (yuàn). Khi gặp 院, hãy đọc cả tên nơi chốn: 医院 là bệnh viện, còn 电影院 là rạp chiếu phim.",
@@ -1842,7 +2182,7 @@ const learnerReadingNotes = {
   "米": "Chữ 米 thời xưa vẽ những hạt gạo rời nhau. Nhìn mấy nét nhỏ tỏa ra ở hai bên, thử hình dung một nhúm gạo vừa rơi xuống nia. Trong 米饭, 米 là hạt gạo trước khi nấu, còn cả từ là cơm đã nấu chín.",
   "麵": "Hãy hình dung hạt lúa mì được xay thành bột. Bên trái chữ 麵 là 麥 (lúa mì), cho biết nguyên liệu. Bên phải là 面 (miàn), cho biết âm đọc. Khi viết giản thể, phần lúa mì biến mất, chỉ còn 面. Vì vậy phải nhìn cả từ mới biết miàn ở đây nói đến món gì.",
   "们": "Trong dạng 們, bên trái là người 亻, bên phải là cửa 門 gợi âm. Viết giản thể thì 門 thành 门 (mén). Đặt 们 sau 我 (tôi) sẽ thành 我们 (chúng tôi). Thử hình dung nhiều người cùng bước qua một cửa để nhớ cả mặt chữ và ý số nhiều. Trong 我们, men đọc nhẹ.",
-  "你": "Trong 你, 亻 ở bên trái gợi người, 尔 ở bên phải từng gợi âm. Đọc riêng 尔 ngày nay là ěr, còn 你 đọc nǐ. Khi chào 你好, hãy nhìn người đối diện rồi tìm 亻: đó chính là người mình gọi là “bạn”.",
+  "你": "Trong 你, 亻 gợi người, 尔 gợi âm. Âm ěr của 尔 ngày nay khác nǐ. Khi chào 你好, nhìn người đối diện rồi tìm 亻 ở trái: đó là người mình gọi là bạn.",
   "人": "Hình cổ vẽ dáng người đứng nhìn nghiêng, tay buông xuống. Khi đứng bên trái chữ khác, 人 thường thu lại thành 亻. Tìm dáng người ấy ở bên trái 你 (bạn).",
   "客": "各 trong cách giải chữ cổ gợi một người từ ngoài bước đến, còn 宀 là mái nhà. Thêm mái lên trên thì thấy ngay người vừa đến nhà mình là khách. 各 cũng từng gợi âm cho 客. Khi gặp 客人 (khách), thử tưởng tượng mình mở cửa đón người ấy.",
   "老": "Chữ cổ vẽ người lưng còng, tóc dài, tay chống gậy. Nhìn dáng đi ấy sẽ nhớ nghĩa “già”, như 老人 (người già). Trong 老师 (thầy, cô), 老 lại thể hiện sự kính trọng. Một cô giáo còn trẻ vẫn được gọi là 老师.",
@@ -1896,42 +2236,65 @@ const learnerReadingNotes = {
   "多": "Giáp cốt văn của 多 có hai hình giống miếng thịt 肉; về sau hình ấy viết giống 夕. Có học giả giải thích hai miếng thịt biểu thị sự nhiều, nhưng động cơ tạo chữ chưa xác định chắc chắn. Hai 夕 hiện nay không có nghĩa là hai buổi tối. Mẹo nhớ 很多: tưởng tượng thêm một miếng thức ăn lên đĩa.",
   "班": "Thuyết Văn giải 班 là chia ngọc dùng trong nghi lễ. Hai bên hình chữ hiện nay giống 王, ở đây liên hệ với ngọc 玉. Mẹo nhớ: hình dung chia một khối thành nhiều phần, rồi liên tưởng lớp học hoặc ca làm. Trong 上班, 班 gợi ca làm; không phải lúc nào chữ cũng mang nghĩa ngọc.",
   "看": "手 đặt trên 目: Thuyết văn phân tích chữ này là tay ở trên mắt. Một cách giải thích của học giả Quế Phức là đưa tay che mắt để nhìn rõ vật. Thử làm động tác ấy để nhớ 看 (nhìn, xem). Trong 看见, 看 là hành động nhìn còn 见 là kết quả nhìn thấy.",
-  "喜": "Hãy hình dung một người đánh trống, người bên cạnh cất tiếng hát. Trên chữ khắc cổ, phần trên của 喜 là 壴, hình chiếc trống đặt trên giá. Phần dưới là 口, cái miệng. Tiếng trống hòa tiếng người thành cảnh vui mừng. Khi gặp 喜 trong 喜欢 (yêu thích), tìm cái miệng đang hát ở hàng dưới cùng.",
+  "喜": "壴 mô phỏng trống, 口 là miệng cất tiếng. Hình ảnh đánh trống và hát gợi niềm vui. Nhớ 喜欢 bằng tiếng hát vui vẻ; tìm 口 ở đáy chữ.",
   "明": "Trong một dạng giáp cốt văn, 日 và 月 cùng gợi ánh sáng. Có cách hiểu đây là lúc mặt trời vừa lên mà trăng chưa lặn, có cách hiểu là hai nguồn sáng cùng chiếu. Chữ cổ còn có dạng 朙 với hình cửa sổ và trăng. Với 明天, nhớ 明 chỉ ngày kế tiếp, không phải trời sáng.",
   "坐": "Chữ thời Chiến Quốc có hình người quỳ trên 土 (đất), gợi tư thế ngồi sát đất. Dạng hiện nay có hai 人 trên 土; đây là cách nhận mặt chữ, không phải bằng chứng rằng phải có hai người mới tạo ra nghĩa ngồi. Nhớ 请坐 bằng cách hình dung mình hạ người xuống ngồi.",
-  "出": "Một cách đọc hình cổ thấy bàn chân bước qua một miệng hang, từ trong ra ngoài. Nhớ bước chân vừa vượt ngưỡng để nhận ra nghĩa “ra” của 出. Trong 出租车, nên đọc theo cụm 出租 (cho thuê) và 车 (xe): cả từ là taxi.",
+  "出": "Một cách giải giáp cốt văn thấy 止 là bàn chân, 凵 hoặc 口 là hang; bàn chân hướng ra ngoài gợi rời khỏi nơi ở. Thuyết Văn lại giải bằng cây cỏ mọc lên. Nhớ 出 bằng động tác bước qua ngưỡng cửa. Trong 出租车, đọc theo 出租 và 车.",
   "早": "Một cách giải kim văn sớm nhận ra 日 (mặt trời) và 甲 (đứng đầu thiên can), gợi lúc mặt trời mới mọc. Kim văn muộn còn có dạng lấy 棗 gợi âm. Hình 十 trong 早 hiện nay không có nghĩa số mười. Nhớ 早上 là buổi sáng; đừng coi mọi dạng cổ đều có chung cấu tạo.",
   "半": "Một dạng kim văn thời Xuân Thu ghép 八 với 牛, gợi việc chia con bò làm hai. Theo phân tích chữ cổ, 八 vừa biểu thị sự tách đôi vừa gợi âm. Nghĩa ban đầu là chia ra, từ đó có nghĩa một nửa. Không lấy âm bā hiện nay làm cách đọc 半. Nhớ 三点半 bằng nửa giờ trên mặt đồng hồ.",
   "间": "Kim văn 間 có 門 (cửa) và 日 (mặt trời): ánh sáng lọt qua khe cửa, gợi một khoảng hở. Dạng 閒 dùng 月 (trăng) cũng từng biểu thị khoảng hở. Dạng giản thể 间 giữ 日. Từ khe hở mở rộng ra khoảng cách và khoảng thời gian. Nhớ 房间 là một không gian trong nhà.",
-  "开": "Hình dung một bộ cửa gỗ hai cánh có thanh ngang cài ở mặt trong. Dạng 開 gợi cảnh hai tay 廾 nhấc thanh cài để mở cửa 門. Chữ giản thể 开 đã lược khung cửa. Để nhớ, thử làm động tác nâng then bằng hai tay khi đọc 开门 (mở cửa).",
+  "开": "Kim văn 開 ghép 閂 là then cửa với 廾 là hai bàn tay, gợi tháo then để mở. Giản thể 开 đã bỏ khung 門. Nhớ 开门 bằng động tác hai tay nâng then.",
   "先": "Dạng giáp cốt văn có hình bàn chân 止 hoặc 之 ở trên hình người 人, gợi người tiến lên trước trong hàng. Từ đó 先 chỉ thứ tự trước hoặc làm trước. Trong 先生, đây là một phần của cách gọi lịch sự đã cố định; không dịch ghép thành người sinh trước mỗi lần sử dụng.",
-  "公": "Theo lối giải của Thuyết Văn, 八 gợi tách khỏi, 厶 gợi phần riêng. Tách khỏi lợi ích riêng để hướng về việc chung là cách sách này giải thích nghĩa “công”. Hình cổ còn có cách đọc khác.",
-  "件": "Trong cách giải của Thuyết Văn, 亻 là người, 牛 là bò, và nghĩa cổ gắn với việc chia ra từng phần. Khi đếm quần áo, hãy hình dung nhấc từng món ra khỏi chồng đồ. Một chiếc áo là 一件衣服. 件 đứng giữa số lượng và tên thứ đang đếm.",
+  "公": "Thuyết Văn giải 八 tách khỏi 厶 (riêng), gợi việc chung. Một cách đọc chữ cổ khác xem 公 là hình đồ đựng, sau được mượn ghi nghĩa công. Hai cách giải không đồng nhất. Mẹo nhớ 公共: nghĩ đến việc dùng chung thay vì giữ riêng.",
+  "件": "Thuyết Văn phân tích 件 gồm 人 và 牛, nghĩa cổ là phân chia. Chưa cần suy ra một cảnh chia bò cụ thể. Khi đếm quần áo, hình dung lấy từng món khỏi chồng đồ: 一件衣服 là một chiếc áo.",
   "做": "亻 gợi người thực hiện hành động. Từ điển Khang Hy ghi 做 thông với 作, nghĩa làm. Vai trò lịch sử của 故 chưa đủ căn cứ để khẳng định gợi âm hay nghĩa. Khi nhớ 做饭, hình dung một người đang nấu cơm.",
-  "哥": "Chữ 哥 có hai khối 可, một trên một dưới. Thuyết Văn ghi nhận nghĩa xưa là “hát”, về sau thường viết bằng 歌. Vì sao hai khối 可 biểu đạt tiếng hát vẫn chưa rõ. Muốn nhớ nghĩa hiện nay, hãy tưởng tượng mình gọi anh hai tiếng gēge, đúng như cách viết 哥哥 (anh trai).",
+  "哥": "哥 gồm hai 可; đây từng là chữ ghi nghĩa hát, sau thường viết 歌. Vì sao hai khối 可 biểu đạt tiếng hát chưa rõ. Nhớ 哥哥 bằng cách gọi anh hai tiếng gēge; không coi mẹo ấy là nguồn gốc.",
   "今": "Một cách đọc chữ cổ xem 今 là hình miệng úp và một dấu ngang, liên hệ với chữ 吟 (ngâm). Chữ được mượn để ghi nghĩa hiện nay; nghĩa “nay” không trực tiếp suy ra từ hình miệng. Hãy nhớ 今天 là hôm nay.",
-  "同": "Thuyết Văn tách 𠔼 và 口, ghi nghĩa “hợp lại”. Có nhà nghiên cứu đọc phần ngoài là hình vật đựng dạng ống và xem 口 là phần thêm về sau. Mối liên hệ giữa hình ấy và nghĩa “cùng” còn chưa rõ.",
+  "同": "Dạng chữ cổ có hình giống ống hoặc thùng đựng; 口 được thêm trong một số dạng. Thuyết Văn giải 同 là hợp lại, nhưng chưa rõ hình vật đựng dẫn đến nghĩa cùng như thế nào. Trong 同学, 同 gợi người học cùng; hãy tưởng tượng hai bạn ngồi chung lớp để nhớ.",
   "对": "Một cách đọc 對 cổ thấy 又 là bàn tay cầm dụng cụ 丵 để khai đất 土. Dạng 对 giữ hình bàn tay nhưng đã giản lược dụng cụ. Quan hệ giữa cảnh khai đất và nghĩa “đối đáp” về sau còn chưa rõ.",
-  "会": "Dạng cổ 會 gợi một vật đựng có nắp đậy vừa khít. Nắp và thân vốn rời nhau, đậy lại thì hợp thành một. Từ hình ảnh “hợp lại” ấy, hãy hình dung những người ở nhiều nơi cùng đến một phòng để nhớ 开会 (họp). Chữ 会 là dạng viết gọn.",
+  "会": "Dạng cổ 會 mô phỏng vật đựng và nắp khép lại, gợi các phần hợp với nhau. Hãy nhớ 开会 bằng hình ảnh nhiều người cùng đến một phòng họp. 会 là dạng giản thể; trong 我会说汉语, cả chữ chỉ khả năng, không phải nghĩa họp.",
   "去": "Một cách đọc chữ cổ thấy 大 là người, 口 là miệng mở rộng, gợi động tác há miệng. 去 về sau dùng cho nghĩa “rời đi”. 土 và 厶 là hai hình dễ nhận khi viết chữ ngày nay.",
   "包": "Theo một cách đọc kim văn, 勹 là màng thai ôm lấy hình thai nhi ở giữa. Lớp ngoài bao kín phần bên trong gợi nghĩa “bao bọc”. Trong 包子, lớp bột cũng bọc lấy nhân.",
   "亮": "Đoàn Ngọc Tài giải hình cổ của 亮 qua người 人 và một công trình cao 京. Hãy tưởng tượng bước lên chỗ cao, thoáng ánh sáng để nhớ nghĩa “sáng”. Theo cách giải ấy, 京 còn gợi âm. 亮 đứng riêng đọc liàng, còn trong 漂亮, tiếng liang thường đọc nhẹ.",
   "前": "Một cách đọc chữ khắc trên đồ đồng nhận ra hình bàn chân và chiếc giày. Tưởng tượng xỏ chân vào giày, bước lên một bước: chỗ vừa bước tới ở phía trước. Gặp 前边 (đằng trước), nhớ bàn chân sắp đặt xuống đâu.",
   "便": "Thuyết Văn giải 便 qua 亻 (người) và 更 (đổi). Hình dung ai đó chỉnh một thứ vướng víu cho dễ dùng hơn để nhớ 方便 (thuận tiện), đọc fāngbiàn. Khi hỏi giá, lại gặp 便 trong 便宜 (rẻ), đọc piányi. Tiếng đầu đổi cả phụ âm lẫn thanh.",
-  "宜": "Trên xương khắc và đồ đồng, một cách đọc chữ 宜 thấy hai miếng thịt được đặt trên bàn lễ. Chữ gắn với việc bày lễ vật, rồi có nghĩa “thích hợp”. Đứng riêng, 宜 đọc yí. Đi mua đồ mà nghe 便宜 thì đọc cả từ piányi, nghĩa là “rẻ”, với tiếng yi nhẹ.",
-  "司": "Trong giáp cốt văn có 口 và một hình nét bao bên ngoài. 司 đã gắn với việc trông coi, cai quản, nhưng hình ngoài vẽ gì và hai phần kết hợp ra sao vẫn còn tranh luận.",
+  "宜": "Một cách đọc chữ cổ thấy hai miếng thịt đặt trên bàn lễ 且, gợi lễ vật đầy đủ và từ đó nghĩa thích hợp. Trong 便宜, hãy nhớ cả cụm piányi là rẻ, tiếng yi đọc nhẹ.",
+  "司": "Chữ cổ có 口 và phần hình bao phía trên; có cách giải là bàn tay che miệng để lên tiếng, cách khác liên hệ dụng cụ lễ nghi. Chưa thống nhất hình gốc. Nghĩa quản lý, trông coi giúp nhớ 司 trong 公司.",
   "男": "田 là ruộng; theo một cách đọc chữ cổ, 力 vẽ dụng cụ cày đất. Hình ảnh làm ruộng được dùng để ghi người đàn ông trong xã hội xưa. Thuyết Văn giải là dùng sức ở ruộng. Đây là cách giải lịch sử, không phải quy định vai trò nam nữ ngày nay. Nhìn ô ruộng trên cùng để nhớ 男 trong 男朋友.",
-  "走": "Chữ cổ vẽ người vung tay chạy, về sau thêm 止, hình bàn chân. Dáng người và bàn chân cùng nhấn vào chuyển động. Nghĩa cổ là “chạy”, ngày nay thường là “đi”.",
-  "食": "Dạng cổ đặt hình miệng ngay trên một vật đựng thức ăn. Người cúi miệng xuống món ăn diễn tả hành động ăn.",
-  "占": "卜 là dấu nứt dùng để bói, 口 là miệng. Người xem vết nứt rồi nói ra điềm lành dữ, gợi nghĩa “bói đoán”.",
-  "乍": "Theo một cách đọc giáp cốt văn, lưỡi dao chặt vào thân cây gợi việc phát cây, dọn cỏ. Đây là cách hiểu về hình cổ của 乍.",
-  "金": "Theo Thuyết Văn, những chấm trong đất gợi kim loại nằm trong lòng đất, còn 今 gợi âm. Chữ từng chỉ đồng, rồi mở rộng ra các kim loại.",
+  "走": "Nghĩa cổ của 走 là chạy; về sau dùng chỉ đi bộ. Hình chữ cổ có dáng người chuyển động, một số dạng thêm bàn chân 止. Nhớ 走 bằng chuyển động đi tới.",
+  "食": "Dạng cổ có 皀 (vật đựng thức ăn) với 亼 phía trên. Một cách giải xem 亼 là nắp, cách khác là miệng cúi về phía thức ăn. Hai cách đều liên hệ ăn uống. Nhớ 食 và dạng giản thể 饣 khi gặp 饭.",
+  "占": "卜 gợi dấu nứt khi bói trên xương hoặc mai rùa, 口 gợi lời giải đoán. Hai phần liên hệ việc xem điềm. Trong 站, 占 gợi âm, không phải nghĩa bói.",
+  "乍": "Một cách đọc giáp cốt văn xem 乍 là hình dùng dao phát cây hoặc cỏ; liên hệ chữ 柞. Đây là một cách giải, không phải kết luận duy nhất. Trong 作, 乍 là phần gợi âm.",
+  "金": "Một cách phân tích kim văn nhận ra hình đầu rìu, hai mảnh kim loại và phần rút gọn của 今 gợi âm. Dạng chữ thay đổi theo thời gian. Nhớ 金 bằng kim loại; khi gặp 钅, nhận ra dạng giản thể của bộ này.",
   "幾": "Theo một cách giải, hai bó tơ nhỏ 𢆶 gợi điều rất nhỏ, còn 戍 là canh giữ. Đề phòng từ dấu hiệu nhỏ nhất là ý kết hợp của hai phần. Trong 几个, 几 là dạng giản thể dùng để hỏi số lượng.",
   "商": "Một giả thuyết đọc 丙 là bệ cao, 辛 là củi đặt trên bệ. Hai phần gợi cảnh đốt củi làm lễ tế sao. Nghĩa ban đầu còn tranh luận, còn trong 商店 ngày nay, 商 chỉ việc buôn bán.",
   "是": "Thuyết Văn phân tích dạng chữ muộn với 日 và 正, giải nghĩa là ngay, đúng. Chưa rõ 日 góp nghĩa thế nào. Một cách phân tích kim văn sớm lại xem 止 là phần gợi âm, còn nghĩa gốc của hình chữ chưa xác định. Chữ đã dùng làm hư từ từ rất sớm. Trong 我是学生, 是 nối người nói với danh phận học sinh.",
   "目": "Chữ cổ vẽ con mắt; một số dạng kim văn xoay hình mắt theo chiều dọc. Nhớ 目 là mắt, như bộ chỉ mắt ở dưới chữ 看 (nhìn).",
   "田": "Hình cổ của 田 gợi những ô ruộng chia thành từng khoảnh. Nhìn khung và các đường phân chia bên trong để nhớ nghĩa ruộng.",
-  "门": "Dạng cổ của 門 mô phỏng hai cánh cửa. Giản thể 门 giữ hình khung cửa thu gọn. Hãy liên tưởng đến cửa khi gặp 开门."
+  "门": "Dạng cổ của 門 mô phỏng hai cánh cửa. Giản thể 门 giữ hình khung cửa thu gọn. Hãy liên tưởng đến cửa khi gặp 开门.",
+  "容": "Trong kim văn, 宀 là nhà hoặc kho có thể chứa đồ; 公 gợi âm. Về sau hình chữ đổi thành 宀 và 谷 như ngày nay. Nghĩa gốc là chứa đựng. Không lấy âm gǔ của 谷 để giải cách đọc róng.",
+  "交": "Hình cổ mô phỏng người dang tay, hai chân bắt chéo. Nghĩa gốc liên quan giao nhau. Nhớ 交 bằng hai đường cắt nhau; trong 交通, liên tưởng đến các đường đi nối với nhau.",
+  "且": "Một cách giải chữ cổ thấy mặt trên của bàn kê lễ vật, dạng sớm của 俎. 且 từng được mượn ghi nghĩa khác. Khi gặp 租, hãy nhận 且 là phần gợi âm chứ không ghép nghĩa bàn lễ vào việc thuê.",
+  "疋": "Hình cổ mô phỏng chân từ đùi xuống bàn chân; 疋 và 足 từng cùng dạng. Các cách dùng về sau không đều mang nghĩa chân. Hãy nhận cả hình 疋 như một khối khi gặp thành phần này.",
+  "巾": "Chữ cổ mô phỏng tấm khăn đeo rủ xuống. Hãy nhớ đường dọc ở giữa như nếp gấp của khăn. Trong chữ có bộ 巾, hình này có thể gợi vải hoặc đồ làm bằng vải.",
+  "贝": "Dạng cổ mô phỏng vỏ sò; vỏ sò từng được dùng làm vật trao đổi. Vì thế 貝 thường gợi tiền của trong chữ liên quan tài sản. Giản thể 贝 giữ dạng thu gọn. Nhớ 贵 bằng liên tưởng đến giá trị.",
+  "肉": "Hình cổ mô phỏng miếng thịt. Về sau dạng bộ viết bên cạnh chữ khác có thể giống 月. Trong 脑, phần giống 月 là bộ thịt chỉ cơ thể, không phải mặt trăng.",
+  "戈": "Chữ cổ mô phỏng một loại binh khí có cán dài và lưỡi ngang. Nhớ cả hình 戈 như một khối, không tách thành những nét vô nghĩa.",
+  "隹": "Chữ cổ mô phỏng chim; dạng 隹 và 鳥 có lúc dùng thay nhau trong thành phần chữ cổ. Thuyết Văn phân biệt 隹 là chim đuôi ngắn. Nhớ đây là một bộ hình chữ, không cần suy nghĩa của mọi chữ chứa nó từ con vật.",
+  "巴": "Thuyết Văn giải 巴 là hình một loại rắn lớn trong truyền thuyết. Chữ có thêm nhiều nghĩa về sau. Khi gặp 爸, 巴 là phần gợi âm; không ghép nghĩa con rắn vào nghĩa cha.",
+  "力": "Một cách đọc hình cổ xem 力 là dụng cụ làm đất; sử dụng dụng cụ cần sức, gợi nghĩa sức lực. Nhớ 力 bằng việc bỏ sức làm một công việc.",
+  "禾": "Hình cổ mô phỏng cây ngũ cốc, với bông và lá ở phía trên. Bông trĩu xuống giúp phân biệt 禾 với 木. Nhớ 禾 trong 租 bằng liên tưởng đến nông sản.",
+  "夕": "Dạng cổ dùng hình trăng để ghi lúc trăng lên; về sau 月 và 夕 được phân biệt bằng dấu bên trong. Nhớ 夕 là chiều tối, không nhầm hai hình giống 夕 trong 多 với hai buổi tối.",
+  "丁": "Các dạng cổ có hình vuông rỗng hoặc đặc. Có cách giải là thành ấp, cũng có giả thuyết đinh, đỉnh đầu hoặc vật khác; chưa thống nhất. Mẹo nhớ mặt chữ 丁 hiện nay: nét ngang và nét móc đứng, không coi mẹo là nguồn gốc.",
+  "矢": "Chữ cổ ghi nghĩa mũi tên. Nhớ hình chữ như một mũi tên; khi xuất hiện trong chữ ghép, vai trò cụ thể phải xét riêng.",
+  "卜": "Hình cổ mô phỏng vết nứt trên xương hoặc mai rùa khi bói. Hãy nhớ dấu dọc với nhánh nhỏ; 卜 trong 占 liên hệ việc xem điềm.",
+  "土": "Hình cổ mô phỏng khối đất đắp trên mặt đất. Nhớ 土 bằng mô đất, phân biệt 士 qua độ dài hai nét ngang.",
+  "未": "Hình cổ có cây với nhiều lớp cành lá; không đồng nghĩa rằng mọi chữ có 未 đều chỉ cây. Nhớ mặt chữ bằng hai nét ngang và thân cây, phân biệt 末. Trong 妹, 未 gợi âm.",
+  "犬": "Hình cổ mô phỏng con chó nhìn nghiêng. Khi làm bộ bên trái, 犬 thường thu lại thành 犭. Nhớ bộ này trong 狗.",
+  "刀": "Hình cổ mô phỏng dao có phần lưỡi và cán. Khi viết bên phải chữ khác, 刀 thường có dạng 刂. Nhớ hình dao trong 分, nơi hai phần được tách ra.",
+  "寸": "Trong nhiều chữ khắc đồng, 寸 là thành phần chỉ bàn tay, có thể thay cho 又. Cách giải liên hệ dấu ở cổ tay vẫn còn tranh luận. 寸 còn là đơn vị chiều dài; đừng lấy nghĩa đo lường áp vào mọi chữ chứa bộ.",
+  "匕": "Có cách đọc chữ cổ xem 匕 là người nằm nghiêng hoặc phủ phục, liên hệ chữ 妣; nghĩa cái thìa là một cách dùng vay mượn theo âm. Nhớ hình chữ như một khối, không khẳng định mọi chữ chứa 匕 đều chỉ cái thìa.",
+  "欠": "Hình cổ mô phỏng người há miệng thở ra, liên hệ ngáp. Chữ còn mang nghĩa thiếu hoặc nợ về sau. Trong 欢, hãy tìm 欠 ở bên phải như một phần hình chữ."
 };
 function lessonOriginExample(h,card){
  const word=card?.exampleWord || card?.h;
