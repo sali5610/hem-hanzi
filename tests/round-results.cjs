@@ -647,3 +647,14 @@ console.log('PASS: externally reviewed targets pruned from suspended due turns; 
  assert.equal(run('selected.length'),0);
  assert.equal(run("$('#answer').textContent"),'');
 }
+
+// Structural fallback uses the actual shared modern components, below curated confusions.
+{
+ const {run}=makeApp();
+ assert(run("structuralDistractorRank('问',['间'])")>0);
+ assert(run("structuralDistractorRank('大学',['小学'])")>0);
+ assert.equal(run("structuralDistractorRank('口',['马'])"),0);
+ assert.equal(run("structuralDistractorRank('大学',['学'])"),0);
+ assert.equal(run("structuralDistractorRank('问',['问'])"),0);
+ assert(run("structuralDistractorRank('大学',['小学'])")<80);
+}
