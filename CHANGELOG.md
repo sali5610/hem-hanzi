@@ -1,3 +1,5 @@
+- Phase 3: phát hành 95af213, full QA 7/7 và Cloudflare publish/smoke PASS; main c77e6df, giữ các thay đổi sau candidate trên development. Nghiệm thu thiết bị thật còn mở.
+
 - Phase 3 release QA: tách fixture migration cũ và checkpoint component version mới, audit audio bắt buộc vẫn chạy khi regression khác lỗi. Không đổi runtime; full QA trên successor chưa xác minh.
 
 - Phase 3 release preflight: reconcile isolated production hotfix ancestry with development, preserve runtime and full QA workflow; no deployment.
