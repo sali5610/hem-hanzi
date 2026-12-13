@@ -9,8 +9,8 @@ run("playSession={context:{type:'lesson',lesson:1},finished:false};mode=1;varian
 const tint=(image=false)=>run("matchVocabularyTint({d:hskCards.find(c=>c.h==='学生'),image:"+image+"})");
 const faces=(text,image)=>{assert.equal(tint(false),text);assert.equal(tint(true),image)};
 const colored=' vocab-tint vocab-people';
-faces(colored,colored);
-assert.match(run("tileAppearance({d:hskCards.find(c=>c.h==='学生'),text:'学生'},0).cls"),/vocab-people/);
+faces('',colored);
+assert.doesNotMatch(run("tileAppearance({d:hskCards.find(c=>c.h==='学生'),text:'学生'},0).cls"),/vocab-tint/);
 assert.match(run("tileAppearance({d:hskCards.find(c=>c.h==='学生'),text:'học sinh',image:true},0).cls"),/vocab-people/);
 assert.doesNotMatch(run("tileAppearance({d:hskCards.find(c=>c.h==='学生'),text:'学生',done:true},0).cls"),/vocab-tint/);
 for(const m of [0,2,3,4]){run('mode='+m);faces('','')}
@@ -29,4 +29,8 @@ run("playSession.finished=false;navigationData.coverage[1]=Object.fromEntries(AC
 run("playSession=null;practice=true");faces('',colored);
 run("renderLessonPage(1)");
 assert.match(run("$('#lessonpage').innerHTML"),/class="vocab-tint vocab-people" data-syllabus="学生"/);
-console.log('Vocabulary tint: both learning faces, image-only review and neutral quiz modes.');
+run("mode=0;variant='memory';selected=[]");
+assert.equal(run("tileAppearance({d:hskCards.find(c=>c.h==='学生'),text:'学生'},0).cls"),run("tileAppearance({d:hskCards.find(c=>c.h==='学'),text:'学'},0).cls"));
+run("selected=[0]");
+assert.match(run("tileAppearance({d:hskCards.find(c=>c.h==='学生'),text:'学生'},0).cls"),/long-text/);
+console.log('Vocabulary tint: meaning-only learning/review, neutral hidden and quiz faces.');
