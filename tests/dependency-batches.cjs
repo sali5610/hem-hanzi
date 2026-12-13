@@ -129,3 +129,18 @@ console.log('Balanced singleton tail and saved prefix migration checked.');
  assert.equal(restored.run("assemblyShapeCard('乛')===null&&assemblyShapeCard('𠃌')===null&&assemblyShapeCard('亻')===null"),true);
  console.log('P3.3: '+count+' explicit shape dependencies; saved plan and SRS isolation passed');
 }
+
+// Shape-only recognition in review opens the existing detail without a recall grade.
+{
+ const app=makeApp(),run=app.run;
+ run(`(()=>{
+  const s=makeSession({type:'review',ids:[1],reviewIds:[cardId(cardFor('你'))],origin:'#review'}),g=groupsForSession(s);
+  s.index=s.activities.findIndex(a=>a.key==='radicals');s.page=2*g.radicals.findIndex(b=>b.some(d=>d.componentOnly))+1;
+  navigationData.sessions[s.id]=s;navPersist();go(sessionLink(s));
+  const first=tiles.findIndex(t=>t.d.componentOnly),second=tiles.findIndex((t,j)=>j!==first&&matchingTiles(tiles[first],t));
+  if(first<0||second<0)throw Error('Missing component pair');
+  const before=JSON.stringify(book);pick(first);pick(second);settleTransition();
+  if(JSON.stringify(book)!==before||playSession.pendingGrade||!roundHits.some(d=>d.componentOnly)||!$('#detail').open||!$('#review-grade').hidden)throw Error('Component review mutation');
+  if(!$('#detailbody').innerHTML.includes('Nhận diện hình dạng'))throw Error('Missing component detail');
+ })()`);
+}
