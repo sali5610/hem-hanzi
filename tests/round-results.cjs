@@ -627,3 +627,23 @@ console.log('PASS: externally reviewed targets pruned from suspended due turns; 
  assert.ok(pages>0);
  assert.equal(run("(id=>{\n const assert=(x,m)=>{if(!x)throw Error(m)};\n const s=getSession(id),page=$('#reviewdrawerpage');\n const progress=dueSessionProgress(s);\n assert(s.finished&&!s.reviewClosed&&progress.percent===100,'Actual group not finished: '+JSON.stringify({finished:s.finished,closed:s.reviewClosed,progress}));\n assert(page.innerHTML.includes('Đã ôn hôm nay')&&page.innerHTML.includes('100% hoàn thành'),'Completed section missing: '+JSON.stringify({today:new Date().toDateString(),updated:new Date(s.updated).toDateString(),progress,html:page.innerHTML.slice(-1600)}));\n assert(page.innerHTML.includes('Lần ôn tiếp theo'),'Future due hint missing');\n assert(page.dueTestButtons.some(b=>b.dataset.dueGroup==='-2'&&b.disabled),'Completed button clickable');\n for(const d of dueReviewCards())book[cardId(d)].nextReviewAt=Date.now()+86400000;\n go('#review/due');\n assert(/id=\"startneeded\"\\s+disabled/.test(page.innerHTML)&&page.innerHTML.includes('Không có nhóm chờ ôn.'),'Empty state incorrect');\n assert(dueReviewCards().length===0,'Due targets unexpectedly remain');\n return true;\n})"+'('+JSON.stringify(id)+')'),true);
 }
+
+
+// Phase 3: a compound chunk is one selectable piece, not two separate glyphs.
+{
+ const {run}=makeApp();
+ run("mode=3;wordIndex=0;activeWords=[hskCards.find(d=>d.h==='大学生'&&d.kind==='word')];newWord()");
+ assert.equal(run("JSON.stringify(wordTiles(activeWords[0]))"),'["大学","生"]');
+ run("pick(tiles.findIndex(t=>t.text==='大学'))");
+ assert.equal(run("$('#answer').textContent"),'大学');
+ run("pick(selected[0])");
+ assert.equal(run("$('#answer').textContent"),'');
+ assert.equal(run('selected.length'),0);
+ run("pick(tiles.findIndex(t=>t.text==='大学'))");
+ run("playSession={format:'text'};restoreBoard(JSON.parse(JSON.stringify(captureBoard())))");
+ assert.equal(run('selected.length'),1);
+ assert.equal(run("$('#answer').textContent"),'大学');
+ run("restoreBoard({...captureBoard(),selected:[tiles.findIndex(t=>t.text==='大学'),tiles.findIndex(t=>t.text==='生')],pending:null})");
+ assert.equal(run('selected.length'),0);
+ assert.equal(run("$('#answer').textContent"),'');
+}
