@@ -1,3 +1,5 @@
+- P3.4: giữ bằng chứng thành phần đã xác nhận trong phiên dở/bàn ôn thay thế; lưu và tách phiên cũ trước khi mở lại/chuyển bàn. Thêm regression runtime và browser. Không đổi SRS hay deploy.
+
 - P3.3: thêm tiền đề nhận mặt thành phần ngoài 214 bộ vào Game 1 của kế hoạch đầy đủ mới; không tạo SRS/thẻ bộ sưu tập, giữ giới hạn bàn và khóa ráp đúng dependency. Bỏ ráp nét đơn trong phiên mới, giữ nhận mặt nguyên chữ; đóng băng pool phiên mới khi mở lại, giữ phiên cũ. Audit runtime cô lập 3.837 checks PASS, native/browser QA còn chờ. Không deploy.
 
 - PWA SYNC-WRITE-400-PORTABLE-VALUE: chấp nhận khóa JSON định danh quan sát FSRS hợp lệ trong memorySrs, cùng khóa kết quả kỹ năng đúng cấu trúc; tiếp tục từ chối markup, URL thực thi, khóa giả mạo và prototype. Không đổi tiến trình hay lịch ôn. Regression cô lập tái hiện lỗi bằng srsObserve thực tế, 10 checks PASS và client/Worker parity; browser/API QA mới cần chạy.
