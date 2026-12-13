@@ -51,7 +51,7 @@ export const recallBank = [
     [
       "她",
       "妈",
-      "妙",
+      "妨",
       "如",
       "妆",
       "妒",
@@ -88,7 +88,7 @@ export const recallBank = [
       "地",
       "池",
       "驰",
-      "佗",
+      "施",
       "伉",
       "休",
       "体"
@@ -675,6 +675,163 @@ export const recallBank = [
       "jīntiǎn"
     ],
     null
+  ],
+  [
+    "妈妈",
+    "妈妈",
+    "māma",
+    "mẹ",
+    [
+      "妹",
+      "姐",
+      "姓",
+      "妨",
+      "妃",
+      "吗",
+      "码"
+    ],
+    [
+      "ba",
+      "anh trai",
+      "em gái",
+      "con trai",
+      "ông nội"
+    ],
+    [],
+    null
+  ],
+  [
+    "爸爸",
+    "爸爸",
+    "bàba",
+    "ba; bố",
+    [
+      "把",
+      "巴",
+      "爷",
+      "斧",
+      "釜",
+      "爬"
+    ],
+    [
+      "mẹ",
+      "anh trai",
+      "em gái",
+      "con trai",
+      "bà nội"
+    ],
+    [],
+    null
+  ],
+  [
+    "哥哥",
+    "哥哥",
+    "gēge",
+    "anh trai",
+    [
+      "可",
+      "何",
+      "歌",
+      "河",
+      "呵",
+      "奇"
+    ],
+    [
+      "em trai",
+      "chị gái",
+      "em gái",
+      "ba",
+      "mẹ"
+    ],
+    [],
+    null
+  ],
+  [
+    "妹妹",
+    "妹妹",
+    "mèimei",
+    "em gái",
+    [
+      "姐",
+      "味",
+      "妙",
+      "昧",
+      "沫",
+      "妈"
+    ],
+    [
+      "anh trai",
+      "chị gái",
+      "em trai",
+      "ba",
+      "mẹ"
+    ],
+    [],
+    null
+  ],
+  [
+    "出租车",
+    "出租车",
+    "chūzūchē",
+    "taxi",
+    [
+      "山",
+      "凹",
+      "且",
+      "祖",
+      "牛",
+      "午"
+    ],
+    [
+      "xe buýt",
+      "tàu hỏa",
+      "máy bay",
+      "xe đạp",
+      "thuyền"
+    ],
+    [],
+    null
+  ],
+  [
+    "西安饭店",
+    "西安饭店",
+    "Xī’ān Fàndiàn",
+    "nhà hàng Tây An",
+    [
+      "四",
+      "酉",
+      "完",
+      "案",
+      "板",
+      "占",
+      "站"
+    ],
+    [],
+    [],
+    null
+  ],
+  [
+    "对不起",
+    "对不起",
+    "duìbuqǐ",
+    "xin lỗi",
+    [
+      "树",
+      "寸",
+      "坐",
+      "己",
+      "走",
+      "记"
+    ],
+    [
+      "cảm ơn",
+      "tạm biệt",
+      "xin chào",
+      "không có gì",
+      "chúc ngủ ngon"
+    ],
+    [],
+    null
   ]
 ];
 function makeRecallEngine(rows){
@@ -746,7 +903,7 @@ function makeRecallEngine(rows){
  function view(q,s){
   if(!q||!s)return null;
   // Only this projection is safe for the prompt renderer/accessible labels.
-  const result={stage:s.stage,modality:q.modality,prompt:q.prompt};
+  const result={stage:s.stage,modality:q.modality,prompt:q.prompt,...(q.modality==='meaning-to-glyph'?{responseKind:q.ordered?'word':'single-character'}:{})};
   if(s.stage==='choices')Object.assign(result,{options:q.options.map(o=>({...o})),ordered:q.ordered,hasHint:!!q.hint,hint:s.hintUsed?q.hint:null});
   if(['reveal','done'].includes(s.stage))Object.assign(result,{outcome:s.outcome,selected:s.selected.slice()});
   return result;
