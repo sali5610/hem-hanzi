@@ -144,3 +144,25 @@ console.log('Balanced singleton tail and saved prefix migration checked.');
   if(!$('#detailbody').innerHTML.includes('Nhận diện hình dạng'))throw Error('Missing component detail');
  })()`);
 }
+
+// P3.4: evidence survives a partial due-board replacement, but never an unacknowledged match.
+{
+ const {run}=makeApp();
+ run(`(()=>{
+  const s=makeSession(lessonContext(1)),g=groupsForSession(s),i=s.activities.findIndex(a=>a.key==='radicals'),k=g.radicals.findIndex(b=>b.some(d=>d.componentOnly)),shape=g.radicals[k].find(d=>d.componentOnly),p=i+':'+2*k,q=i+':'+(2*k+1);
+  const check=(expected,message)=>{if(knownAssemblyShapes().has(shape.h)!==expected)throw Error(message)};
+  s.boards[p]={complete:true,format:'text',roundHits:[shape]};navigationData.sessions[s.id]=s;check(false,'One format');
+  s.boards[q]={complete:true,format:'image',roundHits:[shape]};check(true,'Unfinished session');
+  s.reviewReplacedBoards={[p]:[s.boards[p]]};s.boards[p]={complete:true,reviewSkipped:true};check(true,'Archived board');
+  s.reviewReplacedBoards[p]=[{complete:false,format:'text',roundHits:[shape],tiles:[{done:true,d:shape},{done:true,d:shape}]}];check(true,'Archived partial board');
+  s.reviewReplacedBoards[p][0].pendingMatchPreview={d:shape};check(false,'Unacknowledged match');
+  delete s.reviewReplacedBoards[p][0].pendingMatchPreview;s.reviewReplacedBoards[p][0].tiles[0].done=false;check(false,'Incomplete match');
+ })()`);
+}
+// Starting a fresh session or choosing a page must not write the outgoing board to it.
+{
+ const {run}=makeApp();
+ run(`(()=>{startLesson(1);pick(0);const old=playSession,key=boardKey(old),snap=JSON.stringify(captureBoard());startLesson(1,'radicals',0);
+ if(JSON.stringify(old.boards[key])!==snap||selected.length!==1)throw Error('Same-board resume');
+ old.finished=true;startLesson(1);if(playSession===old||navigationData.sessions[old.id]===old||selected.length)throw Error('Outgoing board overwrote new session');})()`);
+}
