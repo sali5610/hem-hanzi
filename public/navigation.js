@@ -1797,7 +1797,7 @@ function savePlayState(strict=false){
 }
 function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(tile.d)}));selected=s.selected;matched=s.matched;tries=s.tries;wordIndex=s.wordIndex;hints=s.hints;roundHits=s.roundHits;roundHinted=new Set(s.roundHinted);lastMatch=s.lastMatch;pendingMatchPreview=s.pendingMatchPreview||(s.pending==='match'?lastMatch:null);roundToken=s.roundToken;activeWords=s.activeWords.map(currentCardContext);assemblyWords=s.assemblyWords.map(currentCardContext);assemblyIndex=s.assemblyIndex;assemblyPieces=s.assemblyPieces;assemblySlots=s.assemblySlots;chosenPiece=s.chosenPiece;assemblyRevealed=mode===4&&s.pending==='assembly-reveal';locked=assemblyRevealed;queuedTransition=null;
  // A checkpoint from an older version can contain a full selection before it was judged.
- if(!s.pending && mode!==4 && selected.length >= (mode===3 ? activeWords[wordIndex]?.h.length : 2))selected=[];
+ if(!s.pending && mode!==4 && selected.length >= (mode===3 ? (activeWords[wordIndex]?wordTiles(activeWords[wordIndex]).length:Infinity) : 2))selected=[];
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
