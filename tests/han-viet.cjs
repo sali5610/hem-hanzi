@@ -24,3 +24,7 @@ for(const card of run("hskCards.filter(c=>c.h==='面'||c.h==='兴')")) {
  const expected=card.h==='面'?(card.traditional==='麵'?'miến':'diện'):(card.p==='xìng'?'hứng':'hưng');
  assert.equal(run(`hanVietReading(${JSON.stringify(card)})`),expected,card.exampleWord);
 }
+
+// Trần Văn Chánh: piàoliang = phiếu lượng; piāo remains phiêu.
+for(const [card,expected] of [[{h:'漂',p:'piào'},'phiếu'],[{h:'漂',p:'piāo'},'phiêu'],[{h:'漂',exampleWord:'漂亮'},'phiếu'],[{h:'漂亮'},'phiếu lượng']]) assert.equal(run(`hanVietReading(${JSON.stringify(card)})`),expected);
+for(const card of run("hskCards.filter(c=>c.h==='漂'||c.h==='漂亮')")) assert.equal(run(`hanVietReading(${JSON.stringify(card)})`),card.h==='漂'?'phiếu':'phiếu lượng');
