@@ -5,6 +5,8 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import mimetypes
 import copy
+import json
+import subprocess
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]/'public'
@@ -16,7 +18,7 @@ def check(engine):
     browser=engine.launch()
     context=browser.new_context(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce')
     account={'owner':OWNER,'revision':1,'data':{KEY:{'好':{'h':'好','p':'hǎo','m':'tốt','tier':1,'seen':2,'wrong':0,'upgradeTimes':[{'tier':1,'at':123}]} }},'receipts':{}}
-    errors=[]; posts=[]; faults={'script':False,'sync':False}
+    errors=[]; posts=[]; faults={'script':False,'sync':False,'write':False}; rejected=[]
     def serve(route):
         path=unquote(urlsplit(route.request.url).path).lstrip('/') or 'index.html'
         if path=='api/progress':
@@ -28,6 +30,15 @@ def check(engine):
                 assert body['owner']==OWNER
                 if body['revision']!=account['revision']:
                     route.fulfill(status=409,headers=headers,json={});return
+                # Validate actual runtime-generated data with the real Worker
+                # portable validator, not an unconditional mock acceptance.
+                check=subprocess.run(['node','--input-type=module','-e',
+                    "import {validateTransferData} from './worker/portable-progress-validation.mjs'; import {readFileSync} from 'node:fs'; validateTransferData(JSON.parse(readFileSync(0,'utf8')));"],
+                    input=json.dumps(body['data']),text=True,capture_output=True,cwd=ROOT.parent)
+                assert check.returncode==0,check.stderr
+                if faults['write']:
+                    rejected.append(copy.deepcopy(body))
+                    route.fulfill(status=400,headers={**headers,'X-HH-Progress-Error':'PORTABLE-BOARD'},json={});return
                 posts.append(copy.deepcopy(body))
                 account.update(revision=account['revision']+1,data=body['data'])
                 account['receipts'][body['device']]=body['mutation']
@@ -85,7 +96,23 @@ def check(engine):
         faults['sync']=False
         page.locator('#app-loading-retry').click()
         boot()
-        print('PASS',engine.name,'authenticated existing account, board reopen, script retry and sync failure recovery',flush=True)
+        # A valid unsynced local change plus HTTP 400 must not trap the user
+        # behind the startup overlay or overwrite the acknowledged baseline.
+        faults['write']=True
+        page.evaluate("""()=>{const key=scoped('hanzi-garden-progress-v2');const p=JSON.parse(localStorage.getItem(key)||'{}');p.xp=123;localStorage.setItem(key,JSON.stringify(p));}""")
+        page.reload()
+        boot()
+        assert page.evaluate("syncWriteBlocked")== 'WRITE-400-PORTABLE-BOARD'
+        assert page.evaluate("JSON.parse(gameStorage.getItem('hanzi-garden-progress-v2')).xp")==123
+        assert rejected
+        assert account['data'].get('hanzi-garden-progress-v2',{}).get('xp')!=123
+        assert page.evaluate("!!document.querySelector('#sync-now')&&!document.querySelector('#sync-now').hidden")
+        faults['write']=False
+        page.evaluate("()=>sync().catch(syncError)")
+        page.wait_for_function("appReady && !syncWriteBlocked",timeout=60000)
+        assert account['data']['hanzi-garden-progress-v2']['xp']==123
+        assert page.evaluate("book['好'].seen")==2
+        print('PASS',engine.name,'authenticated existing account, board reopen, validated real payload, script retry, 503 and rejected 400 recovery',flush=True)
     finally:
         context.close()
         browser.close()
