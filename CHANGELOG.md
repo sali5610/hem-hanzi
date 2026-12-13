@@ -1,3 +1,21 @@
+- Phase 3 release QA: tách fixture migration cũ và checkpoint component version mới, audit audio bắt buộc vẫn chạy khi regression khác lỗi. Không đổi runtime; full QA trên successor chưa xác minh.
+
+- Phase 3 release preflight: reconcile isolated production hotfix ancestry with development, preserve runtime and full QA workflow; no deployment.
+
+- Phase 3: xác minh CI curriculum-lifecycle trên 2c618f1 PASS cả Chromium/WebKit; kết quả không thay thế full QA trên HEAD mới. Chỉ cập nhật tài liệu, không deploy.
+
+- Phase 3 acceptance: áp dụng lọc nét lẻ cho phiên ráp riêng mới, bảo toàn checkpoint ôn trộn khi resume; 36 runtime checks PASS. Quick-check 3.6 PASS, curriculum CI chưa kết thúc. Không deploy.
+
+- P3.6: audit tích hợp sáu luồng, lọc nét đơn còn lọt từ bản lưu cũ vào mảnh nhiễu, bổ sung regression thực tế. Browser CI 3.5 PASS; quick-check lỗi whitespace tài liệu đã sửa, QA tiếp theo chưa xác nhận. Không deploy.
+
+- P3.5: phân biệt sai thứ tự/sai mảnh, bảo toàn xác nhận ráp đúng khi mở thẻ nhanh, chặn chọn/đặt ngoài phạm vi và làm mới feedback; sửa fixture browser 3.4. Audit renderer 188 chữ/187 từ, 16 kiểm tra runtime cô lập PASS; native/browser QA còn chờ. Không deploy.
+
+- P3.4: giữ bằng chứng thành phần đã xác nhận trong phiên dở/bàn ôn thay thế; lưu và tách phiên cũ trước khi mở lại/chuyển bàn. Thêm regression runtime và browser. Không đổi SRS hay deploy.
+
+- P3.3: thêm tiền đề nhận mặt thành phần ngoài 214 bộ vào Game 1 của kế hoạch đầy đủ mới; không tạo SRS/thẻ bộ sưu tập, giữ giới hạn bàn và khóa ráp đúng dependency. Bỏ ráp nét đơn trong phiên mới, giữ nhận mặt nguyên chữ; đóng băng pool phiên mới khi mở lại, giữ phiên cũ. Audit runtime cô lập 3.837 checks PASS, native/browser QA còn chờ. Không deploy.
+
+- PWA SYNC-WRITE-400-PORTABLE-VALUE: chấp nhận khóa JSON định danh quan sát FSRS hợp lệ trong memorySrs, cùng khóa kết quả kỹ năng đúng cấu trúc; tiếp tục từ chối markup, URL thực thi, khóa giả mạo và prototype. Không đổi tiến trình hay lịch ôn. Regression cô lập tái hiện lỗi bằng srsObserve thực tế, 10 checks PASS và client/Worker parity; browser/API QA mới cần chạy.
+
 - PWA: xử lý SYNC-WRITE-400 khi khởi động, chỉ mở bản lưu cục bộ đã xác minh đúng tài khoản/epoch; tạm dừng đồng bộ và giữ receipt, bổ sung mã từ chối an toàn. Không xóa tiến trình. QA quick/UI/auth trên ee09b2b PASS; chưa xác minh trên iPhone thật.
 
 - P2.7F: đồng bộ 17 phân loại trong hồ sơ với runtime, kiểm tra tiền đề và giới hạn bàn học trên 20 nhóm/45 cấu hình; không đổi gameplay.
@@ -939,6 +957,18 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-13 — Historical role test repair
 - Normalize arrays returned from the test VM before strict deep comparison; preserve all original expected values and runtime behavior.
+
+
+## 2026-12-13 — Phase 3.1–3.2 Core Gameplay
+- Prevent color-matching shortcuts on new/review glyph faces and hidden length-class cues; correct word deselection and chunk-aware checkpoint restoration.
+- Rank learned distractors using shared modern components below curated confusions, contextual sound and real-word substitutions; index catalogue readings once per word. Keep eligibility, caps, SRS and checkpoint schema unchanged.
+- Add regression cases and record open non-radical prerequisite/interaction/device acceptance gaps in roadmap. No release.
+
+## 2026-12-13 — PWA startup recovery
+- Report safe bootstrap/sync error codes instead of one generic error, stop loading dependencies after a script execution failure, and retry with a cache-bypassing script URL without clearing account storage.
+
+## 2026-12-13 — Rejected-sync startup recovery
+- Distinguish safe server validation failure categories without loosening validation. After an authenticated same-owner/same-epoch write rejection, allow startup from an already-present valid local snapshot only; retain pending receipts and baseline, pause automatic retries, permit explicit sync and show unsynced status. Unsafe or incomplete snapshots remain fenced.
 
 ## 2026-12-13 — PWA startup hotfix
 - Add safe startup error codes, stop on script execution failure, and retry dependency loads without clearing learner storage. No Phase 3 changes.

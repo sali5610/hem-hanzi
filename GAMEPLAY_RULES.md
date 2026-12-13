@@ -25,7 +25,7 @@ Hai nhóm Âm nhẹ và Biến thanh 一／不 dùng chung bộ luyện So âm c
 
 Câu nghe So âm chữ: khóa nút Nghe khi đang tải/phát; replay khóa đáp án đến khi nghe lại xong. Lỗi tải, tắt âm hoặc gián đoạn báo ngay tại câu và cho nghe lại; không chấm sai hay tự mở đáp án. Thoát màn/dialog dừng audio của lượt đó; callback cũ không mở câu mới.
 
-Màu từ loại trợ giúp nhận nghĩa ở bàn chữ–hình/nghĩa: học mới tô cả tile chữ và tile hình; khi ôn lại bài đã hoàn thành, Tổng ôn, ôn đến hẹn, ôn trộn hoặc ôn thủ công chỉ tô tile hình/nghĩa, giữ tile chữ trung tính. Không áp dụng ghép mặt chữ giống nhau, ráp bộ/chữ/từ, bộ thủ hoặc câu hỏi Bắt mạch. Khôi phục bàn áp dụng đúng điều kiện hiện hành, không lưu màu vào checkpoint.
+Màu từ loại trợ giúp nhận nghĩa ở bàn chữ–hình/nghĩa: mọi luồng, kể cả học mới, chỉ tô tile hình/nghĩa, giữ tile chữ trung tính để không ghép bằng màu thay vì nhận mặt chữ. Không áp dụng ghép mặt chữ giống nhau, ráp bộ/chữ/từ, bộ thủ hoặc câu hỏi Bắt mạch. Khôi phục bàn áp dụng đúng điều kiện hiện hành, không lưu màu vào checkpoint.
 
 Bắt mạch (so nét, cách dùng, so âm/biến thanh) là luyện bổ trợ tự do: không khóa vì chưa học từ hoặc chưa mở bài khác. Không tự thu thập thẻ, mở khóa bài, chấm SRS hay thay đổi tập nhiễu của game chính. Vẫn giữ yêu cầu nghe xong, nghĩa đúng ngữ cảnh và lưu lỗi Bắt mạch riêng.
 
@@ -34,3 +34,22 @@ Bắt mạch (so nét, cách dùng, so âm/biến thanh) là luyện bổ trợ 
 
 
 Ôn đến hẹn (relatedDue v2): ngoài 12 mục tiêu/12 thẻ mỗi bàn, mỗi nhóm tối đa 36 mục luyện (hai kiểu nhận mặt mỗi bộ/chữ tính hai, mỗi lượt ráp chữ/từ tính một). Tính từ pool thật của phiên bao gồm tiền đề, không ước lượng số phút. Nếu riêng một mục tiêu vượt giới hạn, giữ trọn cấu tạo trong nhóm riêng. Cân bằng nhóm liên quan và xen kẽ cụm khác trong dải điểm ưu tiên 10 điểm, ưu tiên phân tán mặt chữ dễ nhầm khi có lựa chọn hợp lệ, không phá chuỗi phụ thuộc, thứ tự từ ngắn/dài hoặc luật tách bàn hình. Điểm nhóm = 70% điểm cao nhất + 30% trung bình, nhóm có lỗi chưa khắc phục luôn trước nhóm thường. Không đổi lịch chấm SRS, dữ liệu, FSRS hoặc phiên đã tạo theo v1/legacy. Tính lại danh sách chờ từ SRS và xác nhận mục tiêu còn đến hạn khi chọn nhóm.
+
+
+Phase 3: mặt thẻ đang úp không được mang class phân biệt độ dài trước khi lật. Game 3 cập nhật ô trả lời cả khi bỏ chọn mảnh; khi restore dùng số mảnh thực tế (wordTiles), không dùng số chữ Hán, vì cụm trung gian là một mảnh. Giữ thứ tự, số lượt, SRS và checkpoint cũ.
+
+Phase 3 distractor ranking: when no stronger reviewed confusion, near sound or real-word substitution applies, rank already eligible pieces by shared modern multi-stroke component or matching character within a same-length chunk. Do not introduce new eligible glyphs or confuse a structural heuristic with a validated learning difficulty. Keep existing learned fallback and maximum 2/3 distractions.
+
+
+## Phase 3.3 — Tiền đề thành phần trong phiên mới
+- Game 1 của kế hoạch đầy đủ mới (bài học, Tổng ôn, ôn trộn, ôn thủ công, relatedDue) nhận thêm thành phần hình dạng ngoài danh mục bộ thủ nếu chữ cần ráp thực sự chứa thành phần đó và người học chưa có bằng chứng nhận mặt. Thành phần được ghép hình dạng, mở thẻ giải thích ngữ cảnh chứa chữ; không giả nghĩa, không tự phát âm, không thêm thẻ bộ sưu tập, SRS, điểm thành thạo hay coverage bộ thủ. Biến thể bộ có định danh bộ chuẩn, 阝 phân theo vị trí trong cấu tạo.
+- Hai lượt nhận mặt của tiền đề phải hoàn thành trước bàn ráp phụ thuộc. Mỗi nhóm tối đa 12 mục, relatedDue giữ trần 36 lượt thực hành (ngoại lệ mục đơn hiện có). Các hình một nét như 乛/𠃌 không được thêm vào bàn; với phân tích chỉ có thể ráp bằng nét đơn, phiên mới giữ học nhận mặt nguyên chữ thay vì bắt ráp nét rời.
+- Phiên đã có componentPlanVersion giữ nguyên pool và chỉ số checkpoint khi mở lại; các phiên cũ không bị tự động chuyển sang kế hoạch mới. Không sửa lịch ôn, không thay hosting, D1, dữ liệu cá nhân hoặc cờ kích hoạt.
+
+P3.4: chỉ tính bằng chứng nhận diện thành phần đã xác nhận ở cả hai format trong cùng phiên, kể cả phiên chưa kết thúc và checkpoint gốc của bàn ôn được thay thế. Không tính match chưa đóng thẻ, bàn bỏ qua hay cặp chưa hoàn thành. Lưu bàn rời đi trước khi đổi ID/chỉ số phiên, không gán bàn cũ cho phiên mới.
+
+P3.5: Game 3 phân biệt sai thứ tự khi đủ đúng mảnh (kể cả cụm trung gian) với chọn sai mảnh, không tiết lộ đáp án. Game 2 mở thẻ từ quick card sau ráp đúng đi qua cùng xác nhận Mở thẻ, không bỏ bước chấm nhớ hoặc kết lượt. Bỏ thao tác ô/mảnh ngoài phạm vi hoặc mảnh đã đặt; sửa mảnh xóa thông báo lỗi cũ, không đổi chấm điểm.
+
+P3.6: không lấy nét đơn làm mảnh nhiễu ngay cả khi bản lưu cũ chứa nét đó trong bộ sưu tập. Giữ ứng viên đã thu thập hợp lệ và cap 2/3.
+
+Phase 3 acceptance: phiên ráp chữ riêng mới cũng loại task bắt ráp nét lẻ, giữ nguyên reconstruction legacy và kế hoạch đã lưu. Ôn trộn lưu/tách bàn đang chơi trước khi tiến chỉ số resume.

@@ -33,7 +33,7 @@ function lessonComplete(n){return [0,1,2].every(i=>lessonState.done[n]?.[i])}
 function unlockedLesson(n){return n===1||lessonComplete(n-1)}
 function activeLessonIds(){if(lessonState.mode==='challenge')return [1,2,3];if(lessonState.mode==='mix')return lessonState.selected.filter(unlockedLesson);return lessonState.withPrevious&&lessonState.current>1?[lessonState.current-1,lessonState.current]:[lessonState.current]}
 function uniqueCards(a){return a.filter((d,i)=>a.findIndex(x=>cardId(x)===cardId(d))===i)}
-function cardFor(h){if(h.startsWith("component-"))return lessonRadicalCards.get(radicalByForm.get(h.slice(10)))||book[h];if(h.startsWith("radical-"))return lessonRadicalCards.get(h.slice("radical-".length));return hskCards.find(d=>cardId(d)===h)||canonical(h)||hskCards.find(d=>d.h===h)}
+function cardFor(h){if(h.startsWith('shape-')&&typeof assemblyShapeCard==='function')return assemblyShapeCard(h.slice(6));if(h.startsWith("component-"))return lessonRadicalCards.get(radicalByForm.get(h.slice(10)))||book[h];if(h.startsWith("radical-"))return lessonRadicalCards.get(h.slice("radical-".length));return hskCards.find(d=>cardId(d)===h)||canonical(h)||hskCards.find(d=>d.h===h)}
 function reviewCardFor(id){
  const saved=book[id];
  const entry=saved && lessonCardContexts.get(lessonCardContextKey(saved));

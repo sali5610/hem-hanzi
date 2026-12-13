@@ -92,6 +92,7 @@ function wordPartImage(d){
  return '';
 }
 function cardImage(card) {
+ if(card.componentOnly)return '';
  if(card.radical || card.pos==='Bộ thủ' || cardType(card)==='radical'){
   const number=radicalImages[card.h];
   return number ? 'radicals/'+number : '';
@@ -453,6 +454,7 @@ function quizMeaning(card) {
 
 function art(card, cls = '', study = false) {
  const d=currentCardContext(card);
+ if(d.componentOnly)return '<span class="tile-hanzi" lang="zh-CN">'+escapeText(d.h)+'</span>';
  const asset=cardImage(d);
  const quiz=cls==='tile-art'||cls==='prompt-art';
  if(!asset)return artClue(d,quiz);
@@ -468,6 +470,7 @@ function artClue(card,quiz=false){
  return `<span class="radical-clue">${escapeText(quiz?quizMeaning(card):currentCardContext(card).m)}</span>`;
 }
 function boardArt(tile){
+ if(tile.d.componentOnly)return '<span class="tile-hanzi">'+escapeText(tile.d.h)+'</span>';
  // Older saved boards can contain distractors the current planner separates.
  const shared=tiles.some(other=>other.image && other.key!==tile.key && visualConflict(tile.d,other.d));
  return shared ? artClue(tile.d,true) : art(tile.d,'tile-art');
@@ -495,7 +498,7 @@ const canonical=h=>allData.find(d=>cardId(d)===h)||book[h]||allData.find(d=>d.h=
 const acquired=()=>Object.values(book).filter(d=>d.seen>0||d.cleanRounds>0);
 function mastery(d){return d.tier===3&&!(typeof SRS_ACTIVE!=='undefined'&&SRS_ACTIVE?srsHasMistake(d):d.needsReview)?'known':d.tier>0||d.wrong>0||d.seen>1?'learning':'new'}
 function persist(){const write=()=>{gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));gameStorage.setItem('hanzi-garden-progress-v2',JSON.stringify(progress))};try{if(gameStorage.batchWrites)gameStorage.batchWrites(write);else write()}catch(error){if(gameStorage.atomicActions)throw error}updateGarden()}
-function record(d,success,assisted=false){rewardRecord(d,success,assisted)}
+function record(d,success,assisted=false){if(!d.componentOnly)rewardRecord(d,success,assisted)}
 let roundToken='',pendingFinish=0,queuedTransition=null,pendingMatchPreview=null;
 function queueTransition(kind, fn, ms) {
  const entry = {kind, fn};
@@ -892,7 +895,7 @@ function recordingBuffer(key) {
  return loading;
 }
 function prepareRecording(card) {
- if (!card) return;
+ if (!card||card.componentOnly) return;
  const key = recordingKey(card);
  if (recordedMandarin.has(key)) recordingBuffer(key);
 }
@@ -1011,6 +1014,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
  try {next(0)} catch {failed()}
 }
 function speakCards(cards, button = null) {
+ cards=cards.filter(card=>!card.componentOnly);if(!cards.length)return;
  reapAbandonedSpeech();
  if(mixerLevels.speech===0||document.hidden||audioPageInactive)return;
  // A game-triggered reading must finish after a learner presses Listen.
@@ -1097,7 +1101,7 @@ function speak(h, button = null, onEnd = null, onInterrupt = null) {
 function renderPath(){const completed=practice?practiceDone:progress.completed;$('#stagepath').innerHTML=stages.map((s,i)=>`<button data-stage="${i}" class="path-step ${stage===i?'active':''} ${completed[i]?'complete':''}" aria-current="${stage===i?'step':'false'}"><span class="step-number">${String(i+1).padStart(2,'0')}</span><span><b>${s.name}</b><small>${completed[i]?'Đã hoàn thành':practice?practiceCount(i)+' mục ôn':s.tag}</small></span><span class="step-dot"></span></button>`).join('');document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>startStage(+b.dataset.stage))}
 function startStage(i){lessonPage=0;stage=i;mode=selectedMode(i);if(!practice)progress.current=i;persist();init()}
 function total(){return mode===4?assemblyWords.length:mode===3?activeWords.length:tiles.length/2}
-function init(){$('.last-match').hidden=true;$('#round-actions').hidden=true;$('#board').hidden=false;$('#prompt').hidden=false;$('#continue-round').hidden=true;$('#show-results').classList.add('primary');dismissQuickPopup();renderHskPanel();variant=mode===0?'memory':'open';round++;pendingFinish=0;pendingMatchPreview=null;roundToken=Date.now()+'-'+round;selected=[];matched=0;tries=0;locked=false;wordIndex=0;hints=lessonState.mode==='challenge'?1:3;roundHits=[];roundHinted=new Set();lastMatch=null;$('#detail').close();hideRoundResults();$('#sound').checked=progress.sound!==false;$('#autodetail').checked=progress.autoDetail===true;$('#matchtype').hidden=mode>1;document.querySelectorAll('[data-match]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.match==='image')===(mode===1))));$('#lesson').textContent=practice?'LUYỆN TẬP · VÒNG '+(stage+1)+' / 03':stage>=0?'MÀN '+String(stage+1).padStart(2,'0')+' / 03':'LUYỆN TỰ DO';$('#title').textContent=stage>=0?stages[stage].name:modes[mode][1];$('#difficulty').textContent=variant==='memory'?'TRÚC XANH':'';$('#instruction').textContent=['Lật hai thẻ để tìm chữ giống nhau.','Ghép chữ với tranh, nghĩa hoặc chỗ trống trong câu.','Ghép hai chữ khác nhau có cùng bộ thủ.','Chọn các chữ theo thứ tự để tạo từ.','Chọn bộ thủ, rồi chạm vào vị trí của bộ trong chữ.'][mode];$('#status').textContent='Chọn ô đầu tiên.';$('#prompt').innerHTML='';$('#quickcard').innerHTML='<div class="empty-quick"><span>字</span><p>Ghép một cặp để xem<br>nghĩa và phát âm tại đây.</p></div>';renderModeControls();renderPractice();renderPath();if(mode===4){initAssembly();return}activeWords=lessonChunk('words');if(mode===3){if(activeWords.length)newWord();else emptyPractice();return}const pool=lessonChunk(progress.faceCategory==='vocabulary'?'characters':'radicals');if(mode<2)tiles=shuffle(pool.flatMap((d,i)=>[{d,key:i,text:d.h},{d,key:i,text:mode===1?d.m:d.h,image:mode===1}]));else tiles=shuffle(lessonChunk('pairs').map(d=>({d,key:cardRadical(d),text:d.h})));if(!tiles.length){emptyPractice();return}render()}
+function init(){$('.last-match').hidden=true;$('#round-actions').hidden=true;$('#board').hidden=false;$('#prompt').hidden=false;$('#continue-round').hidden=true;$('#show-results').classList.add('primary');dismissQuickPopup();renderHskPanel();variant=mode===0?'memory':'open';round++;pendingFinish=0;pendingMatchPreview=null;roundToken=Date.now()+'-'+round;selected=[];matched=0;tries=0;locked=false;wordIndex=0;hints=lessonState.mode==='challenge'?1:3;roundHits=[];roundHinted=new Set();lastMatch=null;$('#detail').close();hideRoundResults();$('#sound').checked=progress.sound!==false;$('#autodetail').checked=progress.autoDetail===true;$('#matchtype').hidden=mode>1;document.querySelectorAll('[data-match]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.match==='image')===(mode===1))));$('#lesson').textContent=practice?'LUYỆN TẬP · VÒNG '+(stage+1)+' / 03':stage>=0?'MÀN '+String(stage+1).padStart(2,'0')+' / 03':'LUYỆN TỰ DO';$('#title').textContent=stage>=0?stages[stage].name:modes[mode][1];$('#difficulty').textContent=variant==='memory'?'TRÚC XANH':'';$('#instruction').textContent=['Lật hai thẻ để tìm chữ giống nhau.','Ghép chữ với tranh, nghĩa hoặc chỗ trống trong câu.','Ghép hai chữ khác nhau có cùng bộ thủ.','Chọn các chữ theo thứ tự để tạo từ.','Chọn bộ thủ, rồi chạm vào vị trí của bộ trong chữ.'][mode];$('#status').textContent='Chọn ô đầu tiên.';$('#prompt').innerHTML='';$('#quickcard').innerHTML='<div class="empty-quick"><span>字</span><p>Ghép một cặp để xem<br>nghĩa và phát âm tại đây.</p></div>';renderModeControls();renderPractice();renderPath();if(mode===4){initAssembly();return}activeWords=lessonChunk('words');if(mode===3){if(activeWords.length)newWord();else emptyPractice();return}const pool=lessonChunk(progress.faceCategory==='vocabulary'?'characters':'radicals');if(mode<2)tiles=shuffle(pool.flatMap((d,i)=>[{d,key:i,text:d.h},{d,key:i,text:mode===1?d.m:d.h,image:mode===1}]));else tiles=shuffle(lessonChunk('pairs').map(d=>({d,key:cardRadical(d),text:d.h})));if(!tiles.length){emptyPractice();return}if(mode===1&&pool.some(d=>d.componentOnly))$('#instruction').textContent='Ghép bộ thủ với tranh hoặc nghĩa; ghép các hình thành phần giống nhau.';render()}
 function updateHUD(){$('#count').textContent=`${matched} / ${total()}`;$('#hintsleft').textContent=hints;$('#hint').disabled=hints<=0||matched===total();$('#progressfill').style.width=(total()?100*matched/total():0)+'%'}
 // Each row contains answers for which one illustration could reasonably fit either word.
 const visualFamilies = [
@@ -1126,17 +1130,15 @@ function vocabularyTint(card){
  return ['time','people','verb','noun','number','measure','adjective','grammar'].includes(d.category)?' vocab-tint vocab-'+d.category:'';
 }
 function matchVocabularyTint(tile){
- // Open picture/meaning faces carry semantic cues in both learning and review.
- // In review the character face stays neutral; no cues on memory or assembly boards.
- if(mode!==1||variant!=='open'||progress.faceCategory!=='vocabulary')return '';
- const newLesson=!practice&&typeof playSession!=='undefined'&&playSession?.context.type==='lesson'&&
-  !playSession.finished&&!lessonComplete(playSession.context.lesson);
- return tile.image||newLesson?vocabularyTint(tile.d):'';
+ // Keep semantic tint on the meaning face only, even in new lessons.
+ // A matching color on the glyph would allow pairing without reading it.
+ if(mode!==1||variant!=='open'||progress.faceCategory!=='vocabulary'||!tile.image)return '';
+ return vocabularyTint(tile.d);
 }
 function tileAppearance(t,i){
  const hide=mode<2&&variant==='memory'&&!selected.includes(i)&&!t.done;
- return {hide,cls:'tile '+(t.text.length>1&&!t.image?'long-text ':'')+(hide?'hidden ':'')+(t.done?'done ':'')+(selected.includes(i)?'selected':'')+(!hide&&!t.done?matchVocabularyTint(t):''),
-  pressed:String(selected.includes(i)),label:hide?'Ô úp '+(i+1):t.image?quizMeaning(t.d):t.text};
+ return {hide,cls:'tile '+(!hide&&t.text.length>1&&!t.image?'long-text ':'')+(hide?'hidden ':'')+(t.done?'done ':'')+(selected.includes(i)?'selected':'')+(!hide&&!t.done?matchVocabularyTint(t):''),
+  pressed:String(selected.includes(i)),label:hide?'Ô úp '+(i+1):t.d.componentOnly?t.d.h:t.image?quizMeaning(t.d):t.text};
 }
 function render(){
  if(mode===4){paintedBoard=null;renderAssembly();return}
@@ -1197,8 +1199,16 @@ function matchingTiles(first,second){
  const radical=cardRadical(first.d);
  return !!radical && first.d.h!==second.d.h && radical===cardRadical(second.d);
 }
-function pick(i){if(locked||matched>=total()||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();return}selected.push(i);const completesSelection=selected.length>=(mode===3?wordTiles(activeWords[wordIndex]).length:2);if(!completesSelection)gameTone(mode===3?'select':variant==='memory'?'paper':'tap');render();document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===3&&typeof srsCaptureWordFailure==='function')srsCaptureWordFailure(activeWords[wordIndex]);if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent='Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
+function pick(i){if(locked||matched>=total()||!Number.isInteger(i)||!tiles[i]||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();if(mode===3)$('#answer').textContent=selected.map(n=>tiles[n].text).join('');return}selected.push(i);const completesSelection=selected.length>=(mode===3?wordTiles(activeWords[wordIndex]).length:2);if(!completesSelection)gameTone(mode===3?'select':variant==='memory'?'paper':'tap');render();document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===3&&typeof srsCaptureWordFailure==='function')srsCaptureWordFailure(activeWords[wordIndex]);if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent=mode===3?wordCorrection(activeWords[wordIndex],ids.map(n=>tiles[n].text)):'Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
 const d=mode===3?activeWords[wordIndex]:tiles[ids[0]].d,pair=mode===2?ids.map(n=>tiles[n].d):null;const assisted=roundHinted.has(d.h)||ids.some(n=>roundHinted.has(tiles[n].d.h));matched++;const learned=pair||[d];learned.forEach(item=>{record(item,true,assisted || isHiddenMemoryBoard());if(!roundHits.some(x=>cardId(x)===cardId(item)))roundHits.push(item)});lastMatch={d,pair};pendingMatchPreview=lastMatch;updateQuick(d,pair);animateMatch(ids);$('#status').textContent='Ghép đúng · '+matchRewardLabel(learned);updateHUD();queueTransition('match',()=>{if(epoch!==round)return;ids.forEach(n=>tiles[n].done=true);selected=[];locked=false;if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();else render()}else render();showMatchedDetail(d,pair);if(matched===total()){if($('#detail').open)pendingFinish=round;else finish()}},matchMotionMs);soundEffect(true);if(mixerLevels.speech>0)speakCards(pair||[d]);}
+// Distinguish an ordering mistake from selecting a different piece, without
+// revealing the correct answer or changing the existing scoring/hint contract.
+function wordCorrection(card,selected){
+ const expected=wordTiles(card);
+ return selected.length===expected.length&&JSON.stringify([...selected].sort())===JSON.stringify([...expected].sort())
+  ?'Đủ mảnh rồi. Xem lại thứ tự ghép từ.'
+  :'Có mảnh chưa phù hợp. Chọn lại các mảnh.';
+}
 function wordTiles(card){
  const parts=wordPrerequisites(card).map(d=>d.h);
  const tiles=[];
@@ -1222,6 +1232,33 @@ function confusionRank(candidate,targets,kind){
   }
  }
  return score;
+}
+// Structural fallback is weaker than a reviewed confusion, shared sound or real substitution.
+// Use only modern shape data, excluding isolated strokes; never create new eligible pieces.
+const distractorShapeFeatures=new Map();
+function distractorFeatures(h){
+ if(!distractorShapeFeatures.has(h)){
+  const parts=componentMapFor(h).branches.get(h)||[];
+  distractorShapeFeatures.set(h,new Set([h,...parts.map(p=>p.glyph)].filter(g=>/^\p{Script=Han}$/u.test(g)&&radicalInfo[radicalByForm.get(g)||g]?.[1]!==1)));
+ }
+ return distractorShapeFeatures.get(h);
+}
+function structuralDistractorRank(candidate,targets){
+ const chars=[...candidate];
+ let best=0;
+ for(const target of targets){
+  const other=[...target];
+  if(chars.length!==other.length||candidate===target)continue;
+  let score=0;
+  for(let i=0;i<chars.length;i++){
+   if(chars[i]===other[i]){score+=15;continue}
+   const a=distractorFeatures(chars[i]),b=distractorFeatures(other[i]);
+   const shared=[...a].filter(h=>b.has(h)).length;
+   if(shared)score+=Math.min(12,shared*6);
+  }
+  best=Math.max(best,Math.min(30,score));
+ }
+ return best;
 }
 // Shared phonetic keys: preserve ü and tone marks, normalize spelling/spacing.
 function soundReadings(p){
@@ -1255,12 +1292,14 @@ function wordDistractors(card,parts=wordTiles(card)){
  const knownByForm=new Map(known.map(d=>[d.h,d]));
  const lengths=new Set(parts.map(h=>h.length));
  const candidates=shuffle([...knownByForm.keys()].filter(h=>!parts.includes(h)&&h!==card.h&&lengths.has(h.length)));
- const readings=h=>hskCards.filter(d=>d.h===h&&!d.legacyAlias).flatMap(d=>soundCardReadings(d));
+ const readingsByForm=new Map();
+ for(const d of hskCards)if(!d.legacyAlias){const entries=readingsByForm.get(d.h)||[];entries.push(...soundCardReadings(d));readingsByForm.set(d.h,entries)}
+ const readings=h=>readingsByForm.get(h)||[];
  const targets=parts.flatMap(readings);
  const wordCatalog=new Set(hskCards.filter(d=>d.kind==='word'&&!d.support).map(d=>d.h));
  const offsets=parts.map((_,i)=>parts.slice(0,i).join('').length);
  const scores=new Map(candidates.map(h=>{
-  let score=confusionRank(h,parts,'word');
+  let score=Math.max(confusionRank(h,parts,'word'),structuralDistractorRank(h,parts));
   const candidateReadings=readings(h);
   if(candidateReadings.some(p=>targets.includes(p)))score=Math.max(score,85);
   else if(h.length===1&&candidateReadings.some(p=>targets.some(t=>soundNear(p,t))))score=Math.max(score,75);
@@ -1288,8 +1327,8 @@ function showQuickPopup() {
  $('.last-match').classList.add('popup-visible');
  quickPopupTimer = setTimeout(dismissQuickPopup, 5000);
 }
-function updateQuick(d,pair,notify=true){$('.last-match').hidden=false;d=currentCardContext(d);if(pair)pair=pair.map(currentCardContext);if(notify)showQuickPopup();$('#quickcard').innerHTML=`<div class="quick-content" style="background:${d.bg}"><button id="quickdetail" class="quick-card-open" aria-label="Xem cấu tạo ${(pair||[d]).map(x=>x.h).join(' · ')}"><span class="quick-points">${matchRewardLabel(pair||[d])}</span><div class="quick-art ${pair?'pair':''}">${(pair||[d]).map(x=>art(x)).join('')}</div><strong class="quick-hanzi">${(pair||[d]).map(x=>x.h).join(' · ')}</strong><span class="quick-pinyin">${(pair||[d]).map(x=>x.p).join(' · ')}</span><p>${(pair||[d]).map(x=>x.m).join(' · ')}</p><span class="quick-open-label">Xem cấu tạo →</span></button><div class="quick-actions"><button id="quicklisten">Nghe</button></div></div>`;$('#quicklisten').onclick=e=>speakCards(pair||[d],e.currentTarget);$('#quickdetail').onclick=()=>{if(typeof currentView!=='undefined'&&currentView==='play'){if(queuedTransition?.kind==='match')settleTransition();if($('#detail').open)return;if(pendingMatchPreview&&cardId(pendingMatchPreview.d)===cardId(d)){showMatchedDetail(d,pair,true);return}}showDetail(d,pair)}}
-function showDetail(d,pair=null){d=canonical(cardId(d))||d;$('#detail').style.setProperty('--detail-tint',d.bg||'#efe6d2');$('#detailbody').innerHTML=studyHeader(d,pair)+renderLesson(d,pair);$('#listen').onclick=e=>speakCards(pair||[d],e.currentTarget);bindExampleAudio($('#detail'));bindComponentSounds();$('#detail').showModal();$('#detailbody').scrollTop=0;$('#detail').scrollTop=0}
+function updateQuick(d,pair,notify=true){$('.last-match').hidden=false;d=currentCardContext(d);if(pair)pair=pair.map(currentCardContext);if(notify)showQuickPopup();$('#quickcard').innerHTML=`<div class="quick-content" style="background:${d.bg}"><button id="quickdetail" class="quick-card-open" aria-label="Xem cấu tạo ${(pair||[d]).map(x=>x.h).join(' · ')}"><span class="quick-points">${matchRewardLabel(pair||[d])}</span><div class="quick-art ${pair?'pair':''}">${(pair||[d]).map(x=>art(x)).join('')}</div><strong class="quick-hanzi">${(pair||[d]).map(x=>x.h).join(' · ')}</strong><span class="quick-pinyin">${(pair||[d]).map(x=>x.p).join(' · ')}</span><p>${(pair||[d]).map(x=>x.m).join(' · ')}</p><span class="quick-open-label">Xem cấu tạo →</span></button><div class="quick-actions"><button id="quicklisten">Nghe</button></div></div>`;$('#quicklisten').hidden=!!d.componentOnly;$('#quicklisten').onclick=e=>speakCards(pair||[d],e.currentTarget);$('#quickdetail').onclick=()=>{if(typeof currentView!=='undefined'&&currentView==='play'){if(queuedTransition?.kind==='match')settleTransition();if($('#detail').open)return;if(mode===4&&assemblyRevealed&&cardId(assemblyCard(assemblyWords[assemblyIndex]))===cardId(d)){continueAssembly();return}if(pendingMatchPreview&&cardId(pendingMatchPreview.d)===cardId(d)){showMatchedDetail(d,pair,true);return}}showDetail(d,pair)}}
+function showDetail(d,pair=null){if(d.componentOnly){$('#detail').style.setProperty('--detail-tint',d.bg||'#efe6d2');$('#detailbody').innerHTML='<div class="study-top"><span class="study-level">THÀNH PHẦN CHỮ</span></div><div class="study-summary"><div class="summary-copy"><div class="summary-name"><b class="study-hanzi" lang="zh-CN">'+escapeText(d.h)+'</b></div><h2>Nhận diện hình dạng</h2><p>Thành phần này được luyện để ráp chữ, không phải một thẻ từ mới.</p><p>Gặp trong: '+escapeText(assemblyShapeExamples(d.h).join(' · '))+'</p></div></div>';$('#detail').showModal();$('#detailbody').scrollTop=0;$('#detail').scrollTop=0;return}d=canonical(cardId(d))||d;$('#detail').style.setProperty('--detail-tint',d.bg||'#efe6d2');$('#detailbody').innerHTML=studyHeader(d,pair)+renderLesson(d,pair);$('#listen').onclick=e=>speakCards(pair||[d],e.currentTarget);bindExampleAudio($('#detail'));bindComponentSounds();$('#detail').showModal();$('#detailbody').scrollTop=0;$('#detail').scrollTop=0}
 function finish(){if(practice)practiceDone[stage]=true;else if(stage>=0)progress.completed[stage]=true;persist();renderPath();$('#complete-title').textContent=stage>=0?stages[stage].name:'Lượt ôn tập';$('#roundcards').innerHTML=roundHits.map(d=>`<button data-roundcard="${d.h}">${d.h}<small>${d.p}</small></button>`).join('');document.querySelectorAll('[data-roundcard]').forEach(b=>b.onclick=()=>showDetail(roundHits.find(d=>d.h===b.dataset.roundcard)||canonical(b.dataset.roundcard)));$('#nextstage').textContent=stage>=0&&stage<stages.length-1?'Vòng tiếp theo →':practice?'Kết thúc luyện tập':'Ôn thẻ cần luyện';$('#board').hidden=true;$('#prompt').hidden=true;$('#round-actions').hidden=false;$('#status').textContent='Đã hoàn thành lượt.'}
 function updateGarden(){const cards=groupedCollectionCards(acquired()),n=cards.length;$('#saved').textContent=n;$('#garden-count').textContent=n+' / '+groupedCollectionCards(allData).length;$('#garden-caption').textContent=n?'Thêm một thẻ sau mỗi chữ mới ghép đúng.':'Ghép đúng để nhận thẻ đầu tiên.';$('#garden').style.setProperty('--growth',Math.min(n,18));$('#cardpile').innerHTML=n?cards.map((d,i)=>{const col=i%6,row=Math.floor(i/6);return `<span class="pile-card" style="--x:${16+col*34+(row%2)*8}px;--y:${30+row*29}px;--r:${((i*17)%29)-14}deg;--z:${i};--card-color:${d.bg||'#fae4e7'}">${art(d)}<b>${d.h}</b></span>`}).join(''):'<span class="pile-empty">字</span>';['new','learning','known'].forEach(k=>$('#'+k+'-count').textContent=cards.filter(d=>mastery(d)===k).length)}
 const collectionCategories=[
@@ -1506,7 +1545,7 @@ function assemblyDistractors(task){
  const componentGlyphs=new Set(lessonPath(hskLessons.map(l=>l.id)).tasks.flatMap(t=>t.parts));
  const knownChars=new Set(learned.filter(card=>!card.radical && componentGlyphs.has(card.h)).map(card=>card.h));
  const groups=typeof usageGroups==='undefined'?[]:usageGroups.filter(g=>g.kind==='shape');
- const eligible=h=>!excluded.has(family(h))&&radicalInfo[family(h)]?.[1]!==1&&
+ const eligible=h=>!excluded.has(family(h))&&!singleStrokeAssemblyForms.has(h)&&radicalInfo[family(h)]?.[1]!==1&&
   (knownRadicals.has(family(h))||knownChars.has(h));
  // Include the actual variant from a shape group when its base radical is already learned.
  const nearForms=groups.filter(g=>g.words.some(w=>task.parts.some(part=>w.h===part||family(w.h)===family(part))))
@@ -1515,7 +1554,7 @@ function assemblyDistractors(task){
  const scores=new Map(candidates.map(h=>{
   const direct=groups.some(g=>g.words.some(w=>w.h===h)&&task.parts.some(part=>g.words.some(w=>w.h===part)));
   const legacy=similarAssemblyForms.some(group=>group.includes(h)&&task.parts.some(part=>group.includes(part)));
-  return [h,confusionRank(h,task.parts,'assembly')+(direct?10:0)+(legacy?1:0)];
+  return [h,confusionRank(h,task.parts,'assembly')+(direct?10:0)+(legacy?1:0)+structuralDistractorRank(h,task.parts)/100];
  }));
  const result=[];
  for(const h of candidates.sort((a,b)=>scores.get(b)-scores.get(a))){
@@ -1530,6 +1569,7 @@ function newAssembly(){
  const task=assemblyWords[assemblyIndex];
  assemblySlots=task.parts.map(()=>null);
  assemblyPieces=shuffle([...task.parts,...assemblyDistractors(task)].map((h,id)=>({h,id})));
+ $('#status').textContent='Chọn thành phần để ráp chữ.';
  renderAssembly();
 }
 function assemblyCorrection(task,selected){
@@ -1582,7 +1622,18 @@ function renderAssembly(){
  document.querySelectorAll('[data-slot]').forEach(b=>{b.onclick=()=>placeAssembly(+b.dataset.slot);b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();const id=Number(e.dataTransfer.getData('text/plain'));if(assemblyPieces.some(p=>p.id===id)&&!assemblySlots.includes(id)){chosenPiece=id;placeAssembly(+b.dataset.slot)}}});
  $('#checkassembly').onclick=checkAssembly;
 }
-function placeAssembly(i){if(locked)return;if(chosenPiece===null){if(assemblySlots[i]===null)return;assemblySlots[i]=null;gameTone('select')}else{assemblySlots[i]=chosenPiece;chosenPiece=null;gameTone('place')}renderAssembly()}
+function placeAssembly(i){
+ if(locked||!Number.isInteger(i)||i<0||i>=assemblySlots.length)return;
+ if(chosenPiece===null){
+  if(assemblySlots[i]===null)return;
+  assemblySlots[i]=null;gameTone('select');
+ }else{
+  if(!assemblyPieces.some(p=>p.id===chosenPiece)||assemblySlots.includes(chosenPiece))return;
+  assemblySlots[i]=chosenPiece;chosenPiece=null;gameTone('place');
+ }
+ $('#status').textContent=assemblySlots.includes(null)?'Chọn thành phần để ráp chữ.':'Đã đủ mảnh. Chạm Kiểm tra.';
+ renderAssembly();
+}
 function checkAssembly(){if(locked||matched>=total()||assemblySlots.includes(null))return;tries++;const task=assemblyWords[assemblyIndex],d=assemblyCard(task);const ok=assemblySlots.every((id,i)=>assemblyPieces.find(p=>p.id===id).h===task.parts[i]);if(!ok){
  const previousTier=book[cardId(d)]?.tier||0;
 

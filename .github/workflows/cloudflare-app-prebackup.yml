@@ -19,7 +19,7 @@ jobs:
       - name: Require seven successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: d83545d5f6b77c672a322960b87cb31e5e87e49e
+          CANDIDATE: 340e1cd62bf176c90054c2e1afde8c20101570cb
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d83545d5f6b77c672a322960b87cb31e5e87e49e
+          ref: 340e1cd62bf176c90054c2e1afde8c20101570cb
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -171,3 +171,5 @@ jobs:
         run: python3 scripts/cloudflare-live-smoke.py
 
 # Authorized consolidated release; exact seven-job QA and supersession gate retained.
+
+# 2026-12-13: re-request exact QA-passed 1f32af7 after unrelated opt-in room asset superseded prior request; release PR #14 pins that tested snapshot. All existing release guards remain unchanged.
