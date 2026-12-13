@@ -943,3 +943,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 - Prevent color-matching shortcuts on new/review glyph faces and hidden length-class cues; correct word deselection and chunk-aware checkpoint restoration.
 - Rank learned distractors using shared modern components below curated confusions, contextual sound and real-word substitutions; index catalogue readings once per word. Keep eligibility, caps, SRS and checkpoint schema unchanged.
 - Add regression cases and record open non-radical prerequisite/interaction/device acceptance gaps in roadmap. No release.
+
+## 2026-12-13 — PWA startup recovery
+- Report safe bootstrap/sync error codes instead of one generic error, stop loading dependencies after a script execution failure, and retry with a cache-bypassing script URL without clearing account storage.
