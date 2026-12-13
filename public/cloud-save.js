@@ -8,6 +8,8 @@ let localPreview=false;
 let upgradeBlocked=false;
 let scope=store.getItem('hanzi-active-player') || 'guest';
 let onlineOwner=null, timer, running=false, queued=false, appReady=false;
+let syncWriteBlocked='';
+const safeWriteReason=reason=>/^(?:REQUEST-JSON|REQUEST-ENVELOPE|SAVE-PARTITIONS|PORTABLE-[A-Z]+)$/.test(reason||'')?reason:'';
 const device=store.getItem('hanzi-device') || crypto.randomUUID();
 store.setItem('hanzi-device',device);
 const scoped = key => localPreview ? 'hanzi-cloudflare-preview-v1:'+key : 'hanzi-user:'+scope+':'+key;
@@ -20,7 +22,11 @@ if (legacyMusic !== null) {
 }
 }
 const badge = document.querySelector('#save-status');
-function status(message){badge.textContent=message;document.querySelector('#sync-now').hidden=true}
+function status(message){
+  const held=!!syncWriteBlocked&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị|Đang đồng bộ)/.test(message);
+  badge.textContent=held?'Chưa đồng bộ · Đã giữ bản trên máy ('+syncWriteBlocked+')':message;
+  document.querySelector('#sync-now').hidden=!held;
+}
 function syncError(error){
   if(legacyFailure){showLegacyFailure();return;}
   const message=error?.message;
@@ -29,6 +35,7 @@ function syncError(error){
     error?.progressReason==='progress-gated' ? 'Dịch vụ đồng bộ đang tạm khóa · Bản trên máy vẫn được giữ' :
     error?.progressReason==='save-unverified' ? 'Chưa xác minh được bản lưu trên server · Không ghi đè dữ liệu' :
     /^(read|write):(502|503|504)$/.test(message||'') ? 'Dịch vụ đồng bộ tạm thời không phản hồi ('+message.split(':')[1]+') · Bản trên máy vẫn được giữ' :
+    message==='write:400' ? 'Server từ chối bản lưu · Đã giữ bản trên máy ('+(syncWriteBlocked||'WRITE-400')+')' :
     message==='write:413' ? 'Dữ liệu quá lớn để đồng bộ · Bản trên máy vẫn được giữ' :
     message==='write:401' ? 'Phiên đăng nhập hết hạn · Đăng nhập lại để đồng bộ' :
     message?.startsWith('write:') || message?.startsWith('read:') ? 'Chưa đồng bộ được ('+message.split(':')[1]+') · Thử lại' :
@@ -48,12 +55,12 @@ function waitSyncRetry(){return new Promise(resolve=>setTimeout(resolve,750))}
 function canRefresh(){return !location.hash.startsWith('#play/') && !document.querySelector('dialog[open]')}
 
 function schedule(){
-  if(localPreview||signingOut||legacyFailure)return;
+  if(localPreview||signingOut||legacyFailure||syncWriteBlocked)return;
   clearTimeout(timer);
   timer=setTimeout(()=>sync().catch(syncError),550);
 }
 function flushAccountPreferences(){
-  if(!appReady||!onlineOwner||localPreview||resetting||signingOut||legacyFailure)return;
+  if(!appReady||!onlineOwner||localPreview||resetting||signingOut||legacyFailure||syncWriteBlocked)return;
   clearTimeout(timer);sync().catch(syncError);
 }
 let resetting=false,signingOut=false;
@@ -476,6 +483,25 @@ async function sync(start=false){
           if(checked?.owner!==owner||(checked.receipts?.reset||'')!==epoch)throw syncResponseError('write',r);
           cloud=checked;continue;
         }
+        if(standaloneHosting&&r.status===400){
+          const error=syncResponseError('write',r);
+          syncWriteBlocked='WRITE-400'+(safeWriteReason(error.progressReason)?'-'+safeWriteReason(error.progressReason):'');
+          clearTimeout(timer);queued=false;
+          // A rejected write must never acknowledge a receipt or install a
+          // merge as if the server had saved it. Only use an already-present,
+          // validated local snapshot for the verified owner and reset epoch.
+          if(start&&scope!=='guest'&&scope===owner&&onlineOwner===owner&&activeLegacyScope()&&!generationChanged()&&
+             !legacyFailure&&!upgradeBlocked&&sameSave(snapshot(),local)&&
+             saveKeys.every(k=>!Object.hasOwn(cloud.data,k)||Object.hasOwn(local,k))){
+            let safe=false;
+            try{validateTransferData(local);safe=true;}catch{}
+            if(safe){
+              status('Đã lưu trên máy · Chờ đồng bộ');
+              return {owner,synced:false,localRecovery:true};
+            }
+          }
+          throw error;
+        }
         if(!r.ok)throw syncResponseError('write',r);
       }
       // The server has acknowledged this local snapshot. Persist its
@@ -506,6 +532,7 @@ async function sync(start=false){
       }
       if(legacyFailure)return;
       if(!sameSave(latest,local))queued=true;
+      syncWriteBlocked='';
       status(hasIncoming && !start ? 'Đã gửi tiến độ · Dữ liệu mới sẽ cập nhật khi thoát bàn chơi' : standaloneHosting?'Đã đồng bộ với tài khoản Google':'Đã đồng bộ với tài khoản ChatGPT');
       return {owner,synced:true};
     }
@@ -518,54 +545,54 @@ async function sync(start=false){
 const TRANSFER_LIMIT=12_000_000;
 const transferObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const transferInt=v=>Number.isSafeInteger(v)&&v>=0;
-function transferAssert(ok){if(!ok)throw Error('invalid-transfer')}
+function transferAssert(ok,reason='SCHEMA'){if(!ok)throw Error('invalid-transfer:'+reason)}
 function validateTransferData(data){
-  transferAssert(transferObject(data)&&Object.keys(data).length>0&&Object.keys(data).every(k=>saveKeys.includes(k)&&transferObject(data[k])));
+  transferAssert(transferObject(data)&&Object.keys(data).length>0&&Object.keys(data).every(k=>saveKeys.includes(k)&&transferObject(data[k])),'PARTITIONS');
   // Saved cards and snapshots are rendered by the legacy HTML renderer.
   // Reject markup, attribute delimiters, dangerous keys and executable URLs
   // rather than importing arbitrary untrusted HTML or prototype properties.
   function walk(value,depth=0){
-    transferAssert(depth<=64);
+    transferAssert(depth<=64,'VALUE');
     if(typeof value==='string'){
-      transferAssert(!/[<>"\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)&&!/(?:javascript|vbscript|data)\s*:/i.test(value));
-    }else if(typeof value==='number')transferAssert(Number.isFinite(value));
+      transferAssert(!/[<>"\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)&&!/(?:javascript|vbscript|data)\s*:/i.test(value),'VALUE');
+    }else if(typeof value==='number')transferAssert(Number.isFinite(value),'VALUE');
     else if(Array.isArray(value))for(const entry of value)walk(entry,depth+1);
     else if(transferObject(value))for(const [key,entry] of Object.entries(value)){
-      transferAssert(!['__proto__','prototype','constructor'].includes(key));
+      transferAssert(!['__proto__','prototype','constructor'].includes(key),'VALUE');
       walk(key,depth+1);walk(entry,depth+1);
-    }else transferAssert(value===null||typeof value==='boolean');
+    }else transferAssert(value===null||typeof value==='boolean','VALUE');
   }
   walk(data);
   const [cards,progress,lesson,nav]=saveKeys.map(k=>data[k]);
   if(cards)for(const card of Object.values(cards)){
-    transferAssert(transferObject(card)&&typeof card.h==='string'&&typeof card.p==='string'&&typeof card.m==='string');
-    for(const key of ['seen','wrong','cleanRounds','tier'])if(key in card)transferAssert(transferInt(card[key]));
-    if('tier' in card)transferAssert(card.tier<=3);
+    transferAssert(transferObject(card)&&typeof card.h==='string'&&typeof card.p==='string'&&typeof card.m==='string','CARD');
+    for(const key of ['seen','wrong','cleanRounds','tier'])if(key in card)transferAssert(transferInt(card[key]),'CARD');
+    if('tier' in card)transferAssert(card.tier<=3,'CARD');
     if('upgradeTimes' in card)transferAssert(Array.isArray(card.upgradeTimes)&&card.upgradeTimes.every(entry=>
       transferInt(entry)||(transferObject(entry)&&Object.keys(entry).length===2&&
         transferInt(entry.tier)&&entry.tier>=1&&entry.tier<=3&&transferInt(entry.at))
-    ));
-    if('memorySrs' in card)transferAssert(transferObject(card.memorySrs));
+    ),'CARD');
+    if('memorySrs' in card)transferAssert(transferObject(card.memorySrs),'CARD');
   }
   if(progress&&'audioPreferences' in progress){
     const preferences=progress.audioPreferences;
-    transferAssert(transferObject(preferences)&&Object.keys(preferences).every(k=>['musicEnabled','music','effects','speech'].includes(k)));
-    for(const [key,value] of Object.entries(preferences))transferAssert(key==='musicEnabled'?typeof value==='boolean':typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=1);
+    transferAssert(transferObject(preferences)&&Object.keys(preferences).every(k=>['musicEnabled','music','effects','speech'].includes(k)),'PREFERENCES');
+    for(const [key,value] of Object.entries(preferences))transferAssert(key==='musicEnabled'?typeof value==='boolean':typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=1,'PREFERENCES');
   }
-  if(progress&&'completed' in progress)transferAssert(transferObject(progress.completed));
+  if(progress&&'completed' in progress)transferAssert(transferObject(progress.completed),'PREFERENCES');
   if(lesson){
-    if('done' in lesson)transferAssert(transferObject(lesson.done)&&Object.values(lesson.done).every(transferObject));
-    if('selected' in lesson)transferAssert(Array.isArray(lesson.selected)&&lesson.selected.every(transferInt));
+    if('done' in lesson)transferAssert(transferObject(lesson.done)&&Object.values(lesson.done).every(transferObject),'LESSON');
+    if('selected' in lesson)transferAssert(Array.isArray(lesson.selected)&&lesson.selected.every(transferInt),'LESSON');
   }
   if(nav){
-    transferAssert(nav.version===1&&transferObject(nav.coverage)&&transferObject(nav.sessions)&&transferInt(nav.unlocked)&&nav.unlocked>=1);
+    transferAssert(nav.version===1&&transferObject(nav.coverage)&&transferObject(nav.sessions)&&transferInt(nav.unlocked)&&nav.unlocked>=1,'NAV');
     for(const [id,s] of Object.entries(nav.sessions)){
-      transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&s.activities.length>0&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&s.index<s.activities.length&&transferInt(s.page));
-      for(const a of s.activities)transferAssert(transferObject(a)&&['radicals','assembly','characters','words','pairs'].includes(a.key)&&Array.isArray(a.pool));
+      transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&s.activities.length>0&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&s.index<s.activities.length&&transferInt(s.page),'SESSION');
+      for(const a of s.activities)transferAssert(transferObject(a)&&['radicals','assembly','characters','words','pairs'].includes(a.key)&&Array.isArray(a.pool),'ACTIVITY');
       for(const b of Object.values(s.boards)){
-        transferAssert(transferObject(b));
+        transferAssert(transferObject(b),'BOARD');
         if(b.reviewSkipped&&!b.tiles)continue;
-        for(const key of ['tiles','selected','roundHits','roundHinted','activeWords','assemblyWords','assemblyPieces','assemblySlots'])transferAssert(Array.isArray(b[key]));
+        for(const key of ['tiles','selected','roundHits','roundHinted','activeWords','assemblyWords','assemblyPieces','assemblySlots'])transferAssert(Array.isArray(b[key]),'BOARD');
       }
     }
   }
@@ -604,7 +631,7 @@ function transferCurrent(){
 }
 async function importPortableProgress(data){
   validateTransferData(data);
-  if(!transferCurrent()||scope==='guest'||onlineOwner!==scope)throw Error('transfer-signin');
+  if(syncWriteBlocked||!transferCurrent()||scope==='guest'||onlineOwner!==scope)throw Error('transfer-signin');
   const owner=scope,initialEpoch=activeEpoch;
   const current=()=>scope===owner&&onlineOwner===owner&&activeEpoch===initialEpoch&&activeLegacyScope()&&!generationChanged()&&!legacyFailure&&!upgradeBlocked&&legacyViewCurrent()&&!location.hash.startsWith('#play/');
   resetting=true;clearTimeout(timer);
@@ -834,7 +861,7 @@ function setupProgressTransfer(){
 function bootFailureCode(error,stage){
   if(stage==='SYNC'){
     const match=/^(read|write):(\d{3})$/.exec(error?.message||'');
-    if(match)return 'SYNC-'+match[1].toUpperCase()+'-'+match[2];
+    if(match){const reason=safeWriteReason(error?.progressReason);return 'SYNC-'+match[1].toUpperCase()+'-'+match[2]+(reason?'-'+reason:'');}
     if(error?.name==='QuotaExceededError')return 'SYNC-STORAGE';
     if(error?.name==='SyntaxError')return 'SYNC-FORMAT';
     if(error?.name==='AbortError')return 'SYNC-TIMEOUT';
@@ -957,7 +984,10 @@ let bootStage='INIT';
   addEventListener('online',schedule);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
   setInterval(()=>{if(!document.hidden)schedule()},60000);
-  if(legacyFailure)showLegacyFailure();else document.getElementById('app-loading').hidden = true;
+  if(legacyFailure)showLegacyFailure();else {
+    if(syncWriteBlocked)status('Đã lưu trên máy · Chờ đồng bộ');
+    document.getElementById('app-loading').hidden = true;
+  }
 })().catch(error => {
   console.error('Could not start Hẻm Hanzi', error);
   if(legacyFailure)showLegacyFailure();else showAppLoadingError(/^BOOT-(?:LOAD|RUNTIME)-[a-z0-9-]+$/.test(error?.message||'')?error.message:bootFailureCode(error,bootStage));
