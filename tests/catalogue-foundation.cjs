@@ -119,6 +119,35 @@ assert.deepEqual(phase2,{errors:[],checked:13});
 assert.ok(!require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/hsk.js'),'utf8').includes('xuésheng'));
 console.log('Phase 2 contextual content, restored cards and pedagogic pinyin PASS');
 
+const phase23=JSON.parse(run(`JSON.stringify((()=>{
+ const expected=[
+ [7,'呢',null,'Trợ từ ngữ khí','grammar','không luôn chỉ đang diễn ra'],
+ [7,'里',null,'Danh từ phương vị','noun','đọc nhẹ li'],
+ [9,'边',null,'Hậu tố / danh từ','grammar','đọc nhẹ bian'],
+ [7,'上','上午','Hình vị chỉ thời gian','time','phần trước'],
+ [7,'下','下午','Hình vị chỉ thời gian','time','phần sau'],
+ [7,'医','医院','Động từ','verb','chữa bệnh'],
+ [8,'医','医生','Động từ','verb','chữa bệnh'],
+ [8,'生','医生','Danh từ chỉ người','people','người thuộc một nghề'],
+ [8,'见','看见','Động từ','verb','kết quả'],
+ [9,'白','白天','Tính từ','adjective','trắng, sáng']
+ ];
+ const errors=[];
+ for(const [lesson,h,host,pos,category,m] of expected){
+  const matches=hskCards.filter(c=>c.lesson===lesson&&c.h===h&&(host?c.wordComponent&&c.exampleWord===host:!c.support));
+  if(matches.length!==1){errors.push([lesson,h,'count']);continue;}
+  const c=matches[0],r=currentCardContext({...c,m:'old',pos:'old',category:'old',bg:'old'});
+  if(c.pos!==pos||c.category!==category||!c.m.includes(m)||r.m!==c.m||r.pos!==pos||r.category!==category||r.bg!==c.bg||cardId(r)!==cardId(c)||r.p!==c.p||r.image!==c.image||r.componentImage!==c.componentImage)errors.push([lesson,h,'context']);
+ }
+ for(const [h,p] of [['前边','qiánbian'],['外边','wàibian'],['那个','nèige']])if(!compoundStudyNotes[h]?.[0]?.includes(p))errors.push([h,'reading note']);
+ const rows=hskCards.filter(c=>c.lesson>=7&&c.lesson<=9);
+ if(rows.length!==123||new Set(rows.map(lessonCardContextKey)).size!==123||rows.filter(c=>!c.support&&!c.supplemental).length!==75)errors.push('scope');
+ return {errors,checked:expected.length};
+})())`));
+assert.deepEqual(phase23,{errors:[],checked:10});
+console.log('P2.3 contextual readings and component roles PASS');
+
+
 
 (async()=>{
  const {legacyIdentityRegistry}=await import('../public/storage-legacy-registry.mjs');
