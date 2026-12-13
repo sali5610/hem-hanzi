@@ -206,3 +206,14 @@ assert(run("hskCards.some(c=>c.h==='杯' && !c.wordComponent && c.category==='me
 const uncovered = run(`[...new Set(allData.filter(card => !card.radical).flatMap(card => [...card.h]))]
  .filter(h => !learnerReadingNotes[h]?.trim())`);
 assert.equal(uncovered.length, 0, 'Missing learner explanations for ' + uncovered.join(', '));
+
+// P2.7B: source-backed historical analysis, not a change to modern assembly.
+for(const [h,type,parts] of [["明","Hội ý",[["日","meaning"],["月","meaning"]]],["看","Hội ý",[["手","meaning"],["目","meaning"]]],["半","Hội ý kiêm hình thanh",[["八","both"],["牛","meaning"]]],["好","Hội ý",[["女","meaning"],["子","meaning"]]],["先","Hội ý",[["止","meaning"],["人","meaning"]]],["见","Hội ý",[["目","meaning"],["卩","meaning"]]]]){
+ const q=JSON.stringify(h), review=run('characterReview('+q+')');
+ assert.equal(review.type,type); assert.deepEqual(review.parts.map(p=>[p.glyph,p.kind]),parts);
+ assert(review.sources[0].includes('humanum.arts.cuhk.edu.hk'));
+ const html=run('characterStructureHTML('+q+')'); assert(html.includes(type));
+ assert(html.includes('structure-note'));
+}
+assert(run("characterStructureHTML('半')").includes('data-component-sound=\"八\"'));
+assert(run("characterStructureHTML('见')").includes('Cấu tạo của 見'));

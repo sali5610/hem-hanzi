@@ -1709,6 +1709,135 @@
         "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=兩"
       ],
       "form": "兩"
+    },
+    "明": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "日",
+          "pinyin": "rì",
+          "meaning": "mặt trời",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "月",
+          "pinyin": "yuè",
+          "meaning": "mặt trăng",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Trong một dạng giáp cốt văn, 日 và 月 cùng gợi ánh sáng. Có cách hiểu đây là lúc mặt trời vừa lên mà trăng chưa lặn, có cách hiểu là hai nguồn sáng cùng chiếu. Chữ cổ còn có dạng 朙 với hình cửa sổ và trăng. Với 明天, nhớ 明 chỉ ngày kế tiếp, không phải trời sáng.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=明"
+      ]
+    },
+    "看": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "手",
+          "pinyin": "shǒu",
+          "meaning": "bàn tay",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "目",
+          "pinyin": "mù",
+          "meaning": "con mắt",
+          "kind": "meaning"
+        }
+      ],
+      "note": "手 đặt trên 目: Thuyết văn phân tích chữ này là tay ở trên mắt. Một cách giải thích của học giả Quế Phức là đưa tay che mắt để nhìn rõ vật. Thử làm động tác ấy để nhớ 看 (nhìn, xem). Trong 看见, 看 là hành động nhìn còn 见 là kết quả nhìn thấy.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=看"
+      ]
+    },
+    "半": {
+      "type": "Hội ý kiêm hình thanh",
+      "parts": [
+        {
+          "glyph": "八",
+          "pinyin": "bā",
+          "meaning": "hai phần tách ra; cũng là yếu tố gợi âm cổ",
+          "kind": "both"
+        },
+        {
+          "glyph": "牛",
+          "pinyin": "niú",
+          "meaning": "con bò, vật được chia",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Một dạng kim văn thời Xuân Thu ghép 八 với 牛, gợi việc chia con bò làm hai. Theo phân tích chữ cổ, 八 vừa biểu thị sự tách đôi vừa gợi âm. Nghĩa ban đầu là chia ra, từ đó có nghĩa một nửa. Không lấy âm bā hiện nay làm cách đọc 半. Nhớ 三点半 bằng nửa giờ trên mặt đồng hồ.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=半"
+      ],
+      "form": "半 (kim văn)"
+    },
+    "好": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "女",
+          "pinyin": "nǚ",
+          "meaning": "người phụ nữ",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "子",
+          "pinyin": "zǐ",
+          "meaning": "đứa trẻ",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Một cách giải thích giáp cốt văn và kim văn là người mẹ hướng về đứa con, gợi tình thân. Cũng có cách giải thích khác về vẻ đẹp hoặc tình yêu nam nữ; nghĩa mẹ con là cách đọc hình cổ, chưa được xác nhận trực tiếp trong văn cảnh cổ còn lại. Ngày nay 好 thường là tốt, đẹp; trong 好吃, 好 cho biết trải nghiệm ăn dễ chịu.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=好"
+      ]
+    },
+    "先": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "止",
+          "pinyin": "zhǐ",
+          "meaning": "hình bàn chân trong chữ cổ",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "人",
+          "pinyin": "rén",
+          "meaning": "người đi phía sau bàn chân",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Dạng giáp cốt văn có hình bàn chân 止 hoặc 之 ở trên hình người 人, gợi người tiến lên trước trong hàng. Từ đó 先 chỉ thứ tự trước hoặc làm trước. Trong 先生, đây là một phần của cách gọi lịch sự đã cố định; không dịch ghép thành người sinh trước mỗi lần sử dụng.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=先"
+      ],
+      "form": "先 (giáp cốt văn)"
+    },
+    "见": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "目",
+          "pinyin": "mù",
+          "meaning": "mắt được vẽ nổi bật",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "卩",
+          "pinyin": "jié",
+          "meaning": "hình người quỳ trong chữ cổ",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Dạng giáp cốt và kim văn của 見 vẽ con mắt nổi bật trên một người đang quỳ. Hai phần cùng gợi việc nhìn thấy. Dạng giản thể 见 không còn con mắt 目 nguyên vẹn. Hãy nhớ 看见 bằng hai bước: đưa mắt nhìn (看), rồi nhận ra vật (见).",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=見"
+      ],
+      "form": "見 (chữ cổ)"
     }
   },
   "inventory": [
@@ -2009,7 +2138,7 @@
       "character": "见",
       "type": "Hội ý",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
+      "review": "source-checked-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -2207,7 +2336,7 @@
       "character": "先",
       "type": "Hội ý",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
+      "review": "source-checked-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -2458,7 +2587,7 @@
       "character": "看",
       "type": "Hội ý",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
+      "review": "source-checked-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -2504,7 +2633,7 @@
       "character": "好",
       "type": "Hội ý",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
+      "review": "source-checked-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -2891,7 +3020,7 @@
       "character": "明",
       "type": "Hội ý",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
+      "review": "source-checked-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -3484,10 +3613,12 @@
     },
     {
       "character": "半",
-      "type": "Hội ý",
+      "type": "Hội ý kiêm hình thanh",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-13",
+      "phoneticTargets": [
+        "八"
+      ]
     },
     {
       "character": "穿",
@@ -4143,6 +4274,12 @@
     "以": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=以",
     "茶": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=茶",
     "爱": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=愛",
-    "兴": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=興"
+    "兴": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=興",
+    "明": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=明",
+    "看": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=看",
+    "半": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=半",
+    "好": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=好",
+    "先": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=先",
+    "见": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=見"
   }
 }

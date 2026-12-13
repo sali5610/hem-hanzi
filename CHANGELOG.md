@@ -1,3 +1,5 @@
+- P2.7B batch 1: đối chiếu và sửa lục thư/giải thích 明、看、半、好、先、见; ghi nguồn và tách hình cổ khỏi ráp hiện đại. Chưa deploy.
+
 - P2.6B QA: bổ sung dependency Knowledge Graph vào fixture browser kiểm tra gutter; giữ nguyên assertions UI. Chưa chạy lại browser.
 
 - P2.7A: sửa âm Hán Việt theo ngữ cảnh 什/什么 và 觉/睡觉, giữ cách đọc khác; thêm regression và cập nhật cache. Chưa deploy.
