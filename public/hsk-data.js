@@ -199,12 +199,12 @@ hskCards.push(
 {"h": "电影", "p": "diànyǐng", "m": "phim", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "電影", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-7535-5f71", "senseId": "电影-7", "example": "我想去电影院看电影。"},
 {"h": "事", "p": "shì", "m": "việc; chuyện", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "事", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l7-4e8b-painted", "senseId": "事-7", "example": "我下午有事。"},
 {"h": "上课", "p": "shàngkè", "m": "vào học; học trên lớp", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "上課", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-4e0a-8bfe", "senseId": "上课-7", "example": "她在上课呢。"},
-{"h": "呢", "p": "ne", "m": "đấy (cuối câu, nhấn mạnh việc đang diễn ra)", "pos": "Trợ từ ngữ khí", "category": "grammar", "bg": "#dededc", "traditional": "呢", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "口", "image": "context-class-ongoing", "senseId": "呢-7", "example": "她在上课呢。", "exampleWord": "上课呢"},
+{"h": "呢", "p": "ne", "m": "đấy; cơ (cuối câu trần thuật, nhấn mạnh hoặc làm rõ sự việc; không luôn chỉ đang diễn ra)", "pos": "Trợ từ ngữ khí", "category": "grammar", "bg": "#dededc", "traditional": "呢", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "口", "image": "context-class-ongoing", "senseId": "呢-7", "example": "她在上课呢。", "exampleWord": "上课呢"},
 {"h": "半", "p": "bàn", "m": "một nửa; rưỡi", "pos": "Số từ", "category": "number", "bg": "#317455", "traditional": "半", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l7-534a", "senseId": "半-7", "example": "我们十点半下课。"},
 {"h": "下课", "p": "xiàkè", "m": "tan học; hết tiết", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "下課", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-4e0b-8bfe", "senseId": "下课-7", "example": "我们十点半下课。"},
 {"h": "在", "p": "zài", "m": "ở; có mặt tại", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "在", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "context-at-home", "senseId": "在-7", "example": "我在家里。", "exampleWord": "在家里"},
 {"h": "家", "p": "jiā", "m": "nhà; chỗ ở", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "家", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "宀", "image": "l7-5bb6", "senseId": "家-7", "example": "我在家里。"},
-{"h": "里", "p": "li / lǐ", "m": "bên trong", "pos": "Danh từ phương vị", "category": "noun", "bg": "#fae4e7", "traditional": "裡", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l7-91cc", "senseId": "里-7", "example": "我在家里。"},
+{"h": "里", "p": "li / lǐ", "m": "bên trong; thường đọc nhẹ li sau danh từ (家里), đọc lǐ trong 里边", "pos": "Danh từ phương vị", "category": "noun", "bg": "#fae4e7", "traditional": "裡", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l7-91cc", "senseId": "里-7", "example": "我在家里。"},
 {"h": "晚上", "p": "wǎnshang", "m": "buổi tối", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "晚上", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-665a-4e0a", "senseId": "晚上-7", "example": "爸爸晚上在医院上班。"},
 {"h": "医院", "p": "yīyuàn", "m": "bệnh viện", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "醫院", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-533b-9662", "senseId": "医院-7", "example": "爸爸晚上在医院上班。"},
 {"h":"班","p":"bān","m":"lớp học (nhóm học sinh)","pos":"Danh từ","category":"noun","bg":"#fae4e7","traditional":"班","lesson":7,"hsk":true,"kind":"character","proper":false,"family":"","image":"context-class-ongoing","distinctComponentSense":true,"senseId":"班-class-7","example":"我们班有十个学生。"},
@@ -238,7 +238,7 @@ hskCards.push(
 {"h": "工作", "p": "gōngzuò", "m": "làm việc", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "工作", "lesson": 8, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l8-5de5-4f5c", "senseId": "工作-8", "example": "胡医生在医院工作。"},
 {"h": "胡医生", "p": "Hú yīshēng", "m": "bác sĩ Hồ", "pos": "Danh xưng có họ riêng", "category": "people", "bg": "#f4b6c3", "traditional": "胡醫生", "lesson": 8, "hsk": true, "kind": "word", "proper": true, "family": "", "image": "l8-80e1-533b-751f", "senseId": "胡医生-8", "example": "胡医生在医院工作。"},
 {"h": "前边", "p": "qiánbian", "m": "phía trước", "pos": "Danh từ chỉ phương vị", "category": "noun", "bg": "#fae4e7", "traditional": "前邊", "lesson": 9, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l9-524d-8fb9", "senseId": "前边-9", "example": "学校前边有一家饭店。"},
-{"h": "边", "p": "bian / biān", "m": "mép, cạnh; đứng sau danh từ để chỉ vị trí", "pos": "Hậu tố / danh từ", "category": "grammar", "bg": "#dededc", "traditional": "邊", "lesson": 9, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "context-table-edge", "senseId": "边-9", "example": "苹果在桌子边。", "exampleWord": "桌子边"},
+{"h": "边", "p": "bian / biān", "m": "mép, cạnh (danh từ biān); hậu tố chỉ phía, nơi chốn đọc nhẹ bian (前边、外边)", "pos": "Hậu tố / danh từ", "category": "grammar", "bg": "#dededc", "traditional": "邊", "lesson": 9, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "context-table-edge", "senseId": "边-9", "example": "苹果在桌子边。", "exampleWord": "桌子边"},
 {"h": "家", "p": "jiā", "m": "lượng từ đếm cửa hàng, doanh nghiệp hoặc hộ gia đình", "pos": "Lượng từ", "category": "measure", "bg": "#dcebbd", "traditional": "家", "lesson": 9, "hsk": true, "kind": "character", "proper": false, "family": "宀", "image": "l9-5bb6", "senseId": "家-9", "example": "学校前边有一家饭店。"},
 {"h": "那个", "p": "nàge", "m": "cái kia; người kia", "pos": "Đại từ chỉ thị", "category": "people", "bg": "#f4b6c3", "traditional": "那個", "lesson": 9, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l9-90a3-4e2a", "senseId": "那个-9", "example": "那个学生是我的朋友。"},
 {"h": "外边", "p": "wàibian", "m": "bên ngoài", "pos": "Danh từ chỉ phương vị", "category": "noun", "bg": "#fae4e7", "traditional": "外邊", "lesson": 9, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l9-5916-8fb9", "senseId": "外边-9", "example": "小狗在外边玩。"},
@@ -515,16 +515,16 @@ const componentUses={
   院:['cơ sở, nơi chốn','电影院','l7-7535-5f71-9662']
  },
  8:{
-  见:['thấy, nhận ra bằng mắt','看见','context-see-cat'],
+  见:['thấy; đứng sau 看 để chỉ kết quả đã nhìn thấy','看见','context-see-cat'],
   看:['nhìn','看见','context-see-cat'],
   子:['hậu tố danh từ, đọc nhẹ zi','桌子','l8-684c-5b50'],
   漂:['đọc piào khi ghép với 亮 thành “xinh đẹp”','漂亮','l8-6f02-4eae'],
   亮:['sáng; trong 漂亮 đọc nhẹ liang, cả từ nghĩa là “đẹp”','漂亮','l8-6f02-4eae'],
-  生:['医生 chỉ người khám và chữa bệnh: bác sĩ','医生','l8-533b-751f']
+  生:['người thuộc một nghề hoặc nhóm; trong 医生 chỉ người làm nghề chữa bệnh','医生','l8-533b-751f']
  },
  9:{
   子:['hậu tố danh từ, đọc nhẹ zi','椅子','l9-6905-5b50'],
-  白:['chỉ phần ban ngày','白天','l9-767d-5929'],
+  白:['trắng, sáng; trong 白天 gợi phần thời gian có ánh sáng ban ngày','白天','l9-767d-5929'],
   好:['tốt; đứng trước động từ để đánh giá trải nghiệm nghe','好听','l9-597d-542c']
  },
  10:{
@@ -578,6 +578,9 @@ const componentUses={
 // Keep official vocabulary counts intact while making every word playable from its own lesson.
 // The meaning on a component card can have a different class from its host word.
 const componentClassGroups = [
+ ['Hình vị chỉ thời gian','time','上午:上 下午:下'],
+ ['Tính từ','adjective','白天:白'],
+ ['Động từ','verb','医院:医 医生:医'],
  // Bound roles and lexical classes are independent of the host word's class.
  ['Yếu tố xưng hô','grammar','老师:老'],
  ['Hình vị trong cụm cố định','grammar','对不起:对 对不起:起'],
