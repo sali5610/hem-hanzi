@@ -49,3 +49,5 @@ Phase 3 distractor ranking: when no stronger reviewed confusion, near sound or r
 P3.4: chỉ tính bằng chứng nhận diện thành phần đã xác nhận ở cả hai format trong cùng phiên, kể cả phiên chưa kết thúc và checkpoint gốc của bàn ôn được thay thế. Không tính match chưa đóng thẻ, bàn bỏ qua hay cặp chưa hoàn thành. Lưu bàn rời đi trước khi đổi ID/chỉ số phiên, không gán bàn cũ cho phiên mới.
 
 P3.5: Game 3 phân biệt sai thứ tự khi đủ đúng mảnh (kể cả cụm trung gian) với chọn sai mảnh, không tiết lộ đáp án. Game 2 mở thẻ từ quick card sau ráp đúng đi qua cùng xác nhận Mở thẻ, không bỏ bước chấm nhớ hoặc kết lượt. Bỏ thao tác ô/mảnh ngoài phạm vi hoặc mảnh đã đặt; sửa mảnh xóa thông báo lỗi cũ, không đổi chấm điểm.
+
+P3.6: không lấy nét đơn làm mảnh nhiễu ngay cả khi bản lưu cũ chứa nét đó trong bộ sưu tập. Giữ ứng viên đã thu thập hợp lệ và cap 2/3.
