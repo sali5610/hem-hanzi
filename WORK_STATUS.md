@@ -911,3 +911,6 @@ Run 49059256791: study-examples and the original radical reader regression passe
 
 ## 2026-12-13 — Authorized isolated PWA hotfix
 Release branch based on deployed main 20dc733. Only startup diagnostics/retry and regression tests from development, preserving Phase 2 dependency versions, existing flags and data. Scoped QA on development passed (49061950794, 49062169706); isolated exact candidate requires all seven release jobs. Existing release workflow permitted to run full suite on this named branch only, no checks removed. User authorized deploy. Actual iPhone cause still unconfirmed; do not represent diagnostic patch as verified incident resolution. No Phase 3 changes or new preview assets included.
+
+## 2026-12-13 — Isolated SYNC-WRITE-400 hotfix candidate
+User requested continued fix and deploy. Base main 18d5bb13182e46f7ba886e7738643485c9ecd448. Applied only seven scoped patches 0d387a0/f25e74b/cb9ebfc/b84ab22/cfac761/7e4e781/04f6b88; exact patch contexts matched main. Development scoped CI 49064834947 quick-check, button-browser and standalone-qa SUCCESS on ee09b2b; other jobs skipped. Freeze isolated candidate for seven-job full gate; production cause remains unconfirmed at field level and physical iPhone acceptance pending. No Phase 3, hosting, binding, database, feature gate or data changes.
