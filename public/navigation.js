@@ -293,7 +293,41 @@ function paperwoodPilotScene(group){
  return '<section class="pw-pilot" aria-label="Bản thử cảnh Bài 1 đến 3"><div class="pw-scene">'+art+signs+'</div></section><p class="pw-boundary">Bản thử Bài 1–3 · Bài 4–15 giữ giao diện hiện tại</p>';
 }
 
+// Living World is an opt-in navigation pilot, never a second learning engine.
+let livingWorldBypassed=false,livingWorldViewState=null;
+function livingWorldPilotEnabled(){return !livingWorldBypassed&&new URLSearchParams(location.search).get('livingWorld')==='1'}
+function renderLivingWorldPilot(){
+ const page=$('#learnpage');
+ page.innerHTML='<section class="living-world-pilot" aria-label="Dạo hẻm"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0"><strong>Dạo hẻm · HSK 1</strong><button type="button" id="living-world-fallback" style="min-height:44px">Bản đồ cũ</button></div><p id="living-world-status" role="status">Đang mở bản đồ…</p><iframe id="living-world-frame" title="Bản đồ Living World HSK 1" referrerpolicy="no-referrer" style="display:block;width:100%;height:calc(100dvh - 156px);min-height:300px;border:0;border-radius:14px;background:#a4cddb"></iframe></section>';
+ const frame=page.querySelector('#living-world-frame'),status=page.querySelector('#living-world-status');
+ page.querySelector('#living-world-fallback').onclick=()=>{livingWorldBypassed=true;renderLearn()};
+ frame.src='/assets/living-world/scene.html';
+ // A network-only pilot may fail offline; the existing map remains one tap away.
+ frame.addEventListener('error',()=>{status.textContent='Không tải được Living World. Dùng Bản đồ cũ để tiếp tục học.'});
+}
+window.addEventListener('message',e=>{
+ if(!livingWorldPilotEnabled()||currentView!=='learn'||gameStorage.fenced||e.origin!==location.origin)return;
+ const frame=document.getElementById('living-world-frame');if(!frame||e.source!==frame.contentWindow)return;
+ const d=e.data;if(!d||typeof d!=='object')return;
+ const status=document.getElementById('living-world-status');
+ if(d.type==='paperwood:ready'){
+  if(!d.ok){status.textContent='Không tải đủ tranh. Dùng Bản đồ cũ để tiếp tục học.';return}
+  status.hidden=true;
+  const gates={},names={},progress={};for(const l of hskLessons){names['h'+l.id]=l.name;progress['h'+l.id]={complete:lessonComplete(l.id)}}
+  for(let i=0;i<5;i++)gates['g'+(i+1)]=[i*3+1,i*3+2,i*3+3].every(lessonComplete);
+  frame.contentWindow.postMessage({type:'paperwood:init',gates,names,progress,state:livingWorldViewState},location.origin);return
+ }
+ if(d.type!=='paperwood:enter'||!['quick','walk'].includes(d.source)||typeof d.id!=='string')return;
+ const lesson=/^h([1-9]|1[0-5])$/.exec(d.id),gate=/^g([1-5])$/.exec(d.id);
+ if(!lesson&&!gate)return;
+ const n=Number((lesson||gate)[1]),ids=gate?[n*3-2,n*3-1,n*3]:null;
+ if(gate&&!ids.every(lessonComplete))return;
+ const p=d.state;if(p&&Array.isArray(p.pos)&&p.pos.length===2&&p.pos.every(Number.isFinite)&&Array.isArray(p.scroll)&&p.scroll.length===2&&p.scroll.every(Number.isFinite)&&Number.isFinite(p.zoom))livingWorldViewState={pos:p.pos.slice(),scroll:p.scroll.slice(),zoom:p.zoom,follow:p.follow===true,facing:p.facing===-1?-1:1};
+ if(lesson&&hskLessons.some(l=>l.id===n))go('#lesson/'+n);
+ else if(gate)startContext({type:'challenge',ids,origin:'#learn',returnToStreet:true});
+});
 function renderLearn(){
+ if(livingWorldPilotEnabled()){renderLivingWorldPilot();return}
  const last=getSession(navigationData.lastSession);
  const recent=last?.context.type==='lesson'&&!last.finished&&!lessonComplete(last.context.lesson)?last:null;
  const scenes=[];
