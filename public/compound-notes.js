@@ -520,7 +520,7 @@ const compoundStudyNotes = {
   "一点儿水 là chút nước, 喝一点儿 là uống chút. 有点儿冷 mới là hơi lạnh."
  ],
  "可以": [
-  "可 mang nghĩa có thể, được chấp nhận; 以 từng có nghĩa dùng, nhờ vào. Trong tiếng hiện đại, 可以 là một động từ năng nguyện cố định đứng trước hành động, chỉ khả năng hoặc sự cho phép.",
+  "可 mang nghĩa có thể, được chấp nhận; 以 có nghĩa riêng là dùng, bằng. Trong tiếng hiện đại, 可以 là một động từ năng nguyện cố định đứng trước hành động, chỉ khả năng hoặc sự cho phép; không gán nghĩa riêng của cả từ cho 以.",
   "Nhớ 可以 + động từ: 可以去. Hỏi 我可以进去吗？, câu đáp 可以. Không dịch từng chữ thành “có thể dùng”."
  ],
  "问题": [
@@ -560,7 +560,7 @@ const compoundStudyNotes = {
   "Cùng mẫu 牛奶: động vật đứng trước sản phẩm. 鸡＋蛋, 牛＋奶."
  ],
  "先生": [
-  "先 là trước, 生 liên quan đến sinh ra/người. Trong văn hóa xưng hô, 先生 từng là cách gọi người đáng kính, thầy; nay thường là ông/ngài hoặc chồng tùy câu. Không dịch thành “sinh trước” khi gọi một người.",
+  "先 là trước, 生 liên quan đến sinh ra/người. Trong văn hóa xưng hô, 先生 từng là cách gọi người đáng kính, thầy; nay thường là ông/ngài hoặc chồng tùy câu. Đọc xiānsheng với âm nhẹ; không dịch thành “sinh trước” hoặc gán nghĩa ông/ngài riêng cho 生.",
   "Liên tưởng người đi trước đáng kính để nhớ thứ tự 先＋生. Họ đứng trước danh xưng: 王先生."
  ],
  "一半": [
@@ -688,7 +688,7 @@ const compoundStudyNotes = {
   "飞＋机 là máy bay, 机＋场 là nơi máy bay hoạt động. Dùng 机 làm điểm nối để nhớ."
  ],
  "大兴机场": [
-  "大兴 là địa danh Đại Hưng, 机场 là sân bay. Cụm tên riêng đứng trước loại địa điểm; phải giữ cả hai khối theo thứ tự.",
+  "大兴 (Dàxīng) là địa danh Đại Hưng, 机场 là sân bay. 兴 đọc xīng trong tên này, khác xìng trong 高兴. Cụm tên riêng đứng trước loại địa điểm; phải giữ cả hai khối theo thứ tự.",
   "Đọc bảng biển 大兴｜机场. 机场 là nơi máy bay hoạt động; 大兴 nhận diện sân bay nào."
  ],
  "王老师": [
