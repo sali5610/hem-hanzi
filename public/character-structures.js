@@ -1817,7 +1817,8 @@ function structureCreditHTML(){
  return '<p class="structure-credit"><a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Dữ liệu cấu tạo · Make Me a Hanzi</a> · <a href="/licenses/makemeahanzi-LGPL.txt" target="_blank" rel="noopener">LGPL-3.0+</a> · <a href="/character-structure-data.js" target="_blank" rel="noopener">Dữ liệu dùng trong app</a></p>';
 }
 function characterStructureHTML(h,context=null){
- const review=characterReview(h,context),entry=characterStructures[h],type=characterLiushu(h,context);
+ const analysis=knowledgeOriginAnalysis(h,context);
+ const review=analysis?.review||characterReview(h,context),entry=characterStructures[h],type=analysis?.type??characterLiushu(h,context);
  const whole=['Tượng hình','Chỉ sự','Giả tá','Chuyển chú'].includes(type);
  const tree=parseCharacterStructure(entry?.decomposition||'？');
  const nodes=review?.parts || (h==='是'?[{glyph:'日'},{glyph:'正'}]:
@@ -1856,7 +1857,8 @@ function assemblySlotLayout(task,slots){
  return render(task.slotTree);
 }
 function assemblyResultHTML(task,card){
- const review=characterReview(task.h,card),type=characterLiushu(task.h,card);
+ const analysis=knowledgeOriginAnalysis(task.h,card);
+ const review=analysis?.review||characterReview(task.h,card),type=analysis?.type??characterLiushu(task.h,card);
  const labels=task.slotLabels||(task.layout==='vertical'?['Trên','Dưới']:['Trái','Phải']);
  const parts=task.parts.map((glyph,i)=>{
   const selected=review?.parts.find(part=>part.glyph===glyph);
