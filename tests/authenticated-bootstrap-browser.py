@@ -81,12 +81,16 @@ def check(engine):
         assert not errors,errors
         # Real shape-only match in an isolated review fixture: native click,
         # checkpoint sync, reload with pending detail, no SRS/recall mutation.
-        pair=page.evaluate("""()=>{go('#review');const d=cardFor('你'),s=makeSession({type:'review',selection:true,ids:[1],reviewIds:[cardId(d)],origin:'#review'}),g=groupsForSession(s);
+        page.evaluate("()=>go('#review')")
+        page.wait_for_function("currentView==='review' && activePageRoute==='#review'")
+        target=page.evaluate("""()=>{const d=cardFor('你'),s=makeSession({type:'review',selection:true,ids:[1],reviewIds:[cardId(d)],origin:'#review'}),g=groupsForSession(s);
           s.index=s.activities.findIndex(a=>a.key==='radicals');s.page=2*g.radicals.findIndex(b=>b.some(x=>x.componentOnly))+1;
-          navigationData.sessions[s.id]=s;navPersist();go(sessionLink(s));
-          const first=tiles.findIndex(t=>t.d.componentOnly),second=tiles.findIndex((t,j)=>j!==first&&matchingTiles(tiles[first],t));
-          if(first<0||second<0)throw Error('No shape pair');return [first,second,JSON.stringify(book)]}""")
+          navigationData.sessions[s.id]=s;navPersist();go(sessionLink(s));return {id:s.id,index:s.index,page:s.page}}""")
+        page.wait_for_function("(s)=>currentView==='play'&&playSession?.id===s.id&&playSession.index===s.index&&playSession.page===s.page&&activePageRoute===location.hash&&mode===1&&tiles.some(t=>t.d.componentOnly)",arg=target)
+        pair=page.evaluate("""()=>{const first=tiles.findIndex(t=>t.d.componentOnly),second=tiles.findIndex((t,j)=>j!==first&&matchingTiles(tiles[first],t));
+          if(first<0||second<0)throw Error('No shape pair');return [first,second,JSON.stringify(book),roundToken]}""")
         page.locator('#board [data-i="'+str(pair[0])+'"]').click()
+        assert page.evaluate("({selected,token:roundToken,fenced:gameStorage.fenced})")=={'selected':[pair[0]],'token':pair[3],'fenced':False}, (errors,page.locator('#app-loading-status').text_content())
         page.locator('#board [data-i="'+str(pair[1])+'"]').click()
         page.wait_for_function("document.querySelector('#detail').open")
         assert page.locator('#review-grade').is_hidden()
