@@ -166,3 +166,30 @@ console.log('Balanced singleton tail and saved prefix migration checked.');
  if(JSON.stringify(old.boards[key])!==snap||selected.length!==1)throw Error('Same-board resume');
  old.finished=true;startLesson(1);if(playSession===old||navigationData.sessions[old.id]===old||selected.length)throw Error('Outgoing board overwrote new session');})()`);
 }
+
+// P3.6: complete manual and related-due turns using the actual answer,
+// acknowledgment, grade and next-board handlers rather than marking boards done.
+for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'#review'},
+ {type:'review',dueBatch:true,relatedDue:2,started:true,ids:[],reviewIds:['你好'],origin:'#review/due'}]){
+ const {run}=makeApp();
+ const result=run(`(()=>{
+  const ctx=${JSON.stringify(context)},s=makeSession(ctx);if(ctx.dueBatch)s.id='due-turn-fixture';
+  setPackedStart(s);navigationData.sessions[s.id]=s;navPersist();go(sessionLink(s));let boards=0,answers=0;
+  while(!s.finished){
+   if(++boards>40||total()<=0||total()>12)throw Error('Invalid board');let guard=0;
+   while(matched<total()||$('#detail').open||(mode===4&&assemblyRevealed)){
+    if(++guard>100)throw Error('Board stalled');
+    if($('#detail').open){$(s.pendingGrade?'#grade-yes':'#continue').click();continue}
+    if(mode===4&&assemblyRevealed){continueAssembly();continue}
+    if(mode===4){const t=assemblyWords[assemblyIndex],used=new Set();for(const [i,h] of t.parts.entries()){const p=assemblyPieces.find(p=>p.h===h&&!used.has(p.id));used.add(p.id);chosenPiece=p.id;placeAssembly(i)}checkAssembly()}
+    else if(mode===3){for(const h of wordTiles(activeWords[wordIndex]))pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)));settleTransition()}
+    else{const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,j)=>j!==i&&!t.done&&matchingTiles(tiles[i],t));pick(i);pick(j);settleTransition()}
+    answers++;
+   }
+   if(!captureBoard().complete||pendingMatchPreview||s.pendingGrade)throw Error('Checkpoint not acknowledged');
+   if(!s.finished)$('#nextstage').onclick();
+  }
+  return {boards,answers};
+ })()`);
+ assert(result.boards>=4&&result.answers>=4);
+}
