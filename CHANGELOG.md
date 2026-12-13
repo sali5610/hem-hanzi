@@ -937,3 +937,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-13 — Historical role test repair
 - Normalize arrays returned from the test VM before strict deep comparison; preserve all original expected values and runtime behavior.
+
+## 2026-12-13 — PWA startup hotfix
+- Add safe startup error codes, stop on script execution failure, and retry dependency loads without clearing learner storage. No Phase 3 changes.
