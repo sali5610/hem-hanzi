@@ -984,3 +984,7 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ### 14/12/2026 · Phase 2 — 16 chữ và dạng 係
 Cập nhật cấu tạo và lời giải dùng chung, phân biệt 系 với 係 trong 没关系. Đối chiếu 298 mục, không còn nhãn hình thanh thiếu thành phần gợi âm trong giao diện mặc định. 33 lượt đối chiếu chữ trong từ ghép PASS. Node 24 character-structures PASS với legacyStorage trong bản chạy tạm vì thiếu ts-fsrs. Chưa xác minh cấu hình mặc định, phát âm thực tế hay thiết bị thật. Không đổi mảnh ghép, tiến trình hoặc release.
+
+### Phase 2 · 14/12/2026 · Âm thành phần và tranh dùng chung
+Bổ sung cách đọc dự phòng cho 10 âm đơn khi máy phải dùng TTS. Giữ ưu tiên bản thu, giữ nguyên cụm từ. Trên bàn khôi phục có hai gợi ý tiếng Việt trùng nhau và xung đột hình, phân biệt bằng pinyin khi lật, đồng bộ nhãn trợ năng. Không đổi bàn hoặc tiến trình đã lưu.
+Local Node 24 game-audio PASS với legacyStorage (thiếu ts-fsrs). 867 thẻ có ánh xạ ảnh và mã âm, 12 cặp khác chữ dùng chung tranh được tách khi chia bàn, 4 cặp cần phân biệt gợi ý khi khôi phục. Kiểm tra trực quan 6 ảnh mẫu. 138 nút nghe thành phần mặc định, 28 lượt dựa vào TTS. Chưa xác nhận phát âm thực tế trên thiết bị hoặc chất lượng mọi ảnh. QA âm thanh mặc định cần xem trên đúng SHA.

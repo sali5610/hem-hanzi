@@ -469,11 +469,21 @@ function art(card, cls = '', study = false) {
 function artClue(card,quiz=false){
  return `<span class="radical-clue">${escapeText(quiz?quizMeaning(card):currentCardContext(card).m)}</span>`;
 }
-function boardArt(tile){
+// A restored board can contain two identical Vietnamese clues. Only the
+// ambiguous pair needs its reading, and only after the face is revealed.
+function boardClue(tile){
+ const meaning=quizMeaning(tile.d);
+ const normalize=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ const same=tiles.some(other=>other.image && other.key!==tile.key &&
+  normalize(quizMeaning(other.d))===normalize(meaning) && visualConflict(tile.d,other.d));
+ const reading=same?String(currentCardContext(tile.d).p||'').trim():'';
+ return reading&&!/\p{Script=Han}/u.test(reading)?meaning+' · '+reading:meaning;
+}
+function boardArt(tile,label=undefined){
  if(tile.d.componentOnly)return '<span class="tile-hanzi">'+escapeText(tile.d.h)+'</span>';
  // Older saved boards can contain distractors the current planner separates.
  const shared=tiles.some(other=>other.image && other.key!==tile.key && visualConflict(tile.d,other.d));
- return shared ? artClue(tile.d,true) : art(tile.d,'tile-art');
+ return shared ? '<span class="radical-clue">'+escapeText(label??boardClue(tile))+'</span>' : art(tile.d,'tile-art');
 }
 
 const modes=[['木','Nhớ mặt chữ','Ghép chữ giống nhau'],['画','Chữ & hình','Ghép chữ với tranh'],['氵','Cùng một bộ','Ghép chữ chung bộ thủ'],['拼','Ghép thành từ','Ráp 2–3 chữ']];
@@ -844,6 +854,10 @@ function stopSpeech(reason='interrupted') {
 // Guide the browser for standalone forms whose default reading can differ
 // from the card. Keep whole words and sentences intact for contextual reading.
 const standaloneSpeech = {
+ // Only guide isolated syllables when no recording is available. Keep phrases intact.
+ '冄': {rǎn:'染'}, '占': {zhān:'沾'}, '睘': {qióng:'穷'}, '雔': {chóu:'愁'},
+ '攸': {yōu:'优'}, '亥': {hài:'害'}, '令': {lìng:'另'}, '丁': {dīng:'叮'},
+ '采': {cǎi:'彩'}, '丙': {bǐng:'饼'},
  '句': {gōu:'勾'}, '丂': {kǎo:'考'}, '豭': {jiā:'家'}, '殹': {yī:'衣'},
  '矦': {hóu:'猴'}, '埶': {yì:'艺'}, '羕': {yàng:'样'}, '戠': {zhí:'直'}, '帀': {zā:'匝'}, '樂': {yuè:'月'},
  '宀': {mián:'棉'}, '囗': {wéi:'围'}, '什': {shén:'神'},
@@ -1135,10 +1149,10 @@ function matchVocabularyTint(tile){
  if(mode!==1||variant!=='open'||progress.faceCategory!=='vocabulary'||!tile.image)return '';
  return vocabularyTint(tile.d);
 }
-function tileAppearance(t,i){
+function tileAppearance(t,i,imageLabel){
  const hide=mode<2&&variant==='memory'&&!selected.includes(i)&&!t.done;
  return {hide,cls:'tile '+(!hide&&t.text.length>1&&!t.image?'long-text ':'')+(hide?'hidden ':'')+(t.done?'done ':'')+(selected.includes(i)?'selected':'')+(!hide&&!t.done?matchVocabularyTint(t):''),
-  pressed:String(selected.includes(i)),label:hide?'Ô úp '+(i+1):t.d.componentOnly?t.d.h:t.image?quizMeaning(t.d):t.text};
+  pressed:String(selected.includes(i)),label:hide?'Ô úp '+(i+1):t.d.componentOnly?t.d.h:t.image?(imageLabel??boardClue(t)):t.text};
 }
 function render(){
  if(mode===4){paintedBoard=null;renderAssembly();return}
@@ -1149,18 +1163,19 @@ function render(){
  const reuse=paintedBoard?.tiles===tiles&&paintedBoard.mode===mode&&paintedBoard.variant===variant&&nodes.length===tiles.length&&nodes.every(node=>node.parentElement===board);
  if(!reuse){
   if(mode===3)prepareRecording(activeWords[wordIndex]);else tiles.forEach(tile=>prepareRecording(tile.d));
-  const faces=tiles.map(t=>t.image?boardArt(t):'<span class="tile-hanzi">'+escapeText(t.text)+'</span>');
-  const states=tiles.map(tileAppearance);
+  const labels=tiles.map(t=>t.image?boardClue(t):'');
+  const faces=tiles.map((t,i)=>t.image?boardArt(t,labels[i]):'<span class="tile-hanzi">'+escapeText(t.text)+'</span>');
+  const states=tiles.map((t,i)=>tileAppearance(t,i,labels[i]));
   board.innerHTML=tiles.map((t,i)=>{
    const s=states[i];return `<button class="${s.cls}" data-i="${i}" ${t.done?'disabled':''} aria-label="${escapeText(s.label)}" aria-pressed="${s.pressed}"><span class="tile-face">${s.hide?'<span class="tile-back">漢</span>':faces[i]}</span></button>`;
   }).join('');
   const buttons=[...board.querySelectorAll('[data-i]')];
-  paintedBoard={tiles,mode,variant,nodes:buttons,faces,states};
+  paintedBoard={tiles,mode,variant,nodes:buttons,faces,states,labels};
   buttons.forEach(b=>b.onclick=()=>pick(+b.dataset.i));
   return;
  }
  tiles.forEach((t,i)=>{
-  const b=nodes[i],old=paintedBoard.states[i],s=tileAppearance(t,i);
+  const b=nodes[i],old=paintedBoard.states[i],s=tileAppearance(t,i,paintedBoard.labels?.[i]);
   const hinted=b.classList.contains('hinted');
   if(b.className!==s.cls)b.className=s.cls;
   if(b.disabled!==!!t.done)b.disabled=!!t.done;
