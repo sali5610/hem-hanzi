@@ -133,3 +133,12 @@ console.log('Solved assembly frames show roles/meanings, survive reload and adva
  $('#grade-yes').click();if(pendingMatchPreview||$('#round-actions').hidden)throw Error('Last card not completed');
  })()`);
 }
+
+// P3.6: imported/legacy acquired shape records cannot reintroduce isolated
+// strokes as distractors in a modern assembly board.
+{
+ const {run}=makeApp();
+ run(`(()=>{for(const h of ['乛','𠃌'])book[h]={h,p:'',m:'',seen:1};
+ const task=characterPath([cardFor('好')]).tasks[0];
+ for(let i=0;i<10;i++)if(assemblyDistractors(task).some(h=>singleStrokeAssemblyForms.has(h)))throw Error('Stroke distractor');})()`);
+}
