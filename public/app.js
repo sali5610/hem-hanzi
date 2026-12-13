@@ -1545,7 +1545,7 @@ function assemblyDistractors(task){
  const componentGlyphs=new Set(lessonPath(hskLessons.map(l=>l.id)).tasks.flatMap(t=>t.parts));
  const knownChars=new Set(learned.filter(card=>!card.radical && componentGlyphs.has(card.h)).map(card=>card.h));
  const groups=typeof usageGroups==='undefined'?[]:usageGroups.filter(g=>g.kind==='shape');
- const eligible=h=>!excluded.has(family(h))&&radicalInfo[family(h)]?.[1]!==1&&
+ const eligible=h=>!excluded.has(family(h))&&!singleStrokeAssemblyForms.has(h)&&radicalInfo[family(h)]?.[1]!==1&&
   (knownRadicals.has(family(h))||knownChars.has(h));
  // Include the actual variant from a shape group when its base radical is already learned.
  const nearForms=groups.filter(g=>g.words.some(w=>task.parts.some(part=>w.h===part||family(w.h)===family(part))))
