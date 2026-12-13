@@ -576,11 +576,11 @@ const compoundStudyNotes = {
   "上午｜中午｜下午: 午 không đổi; 上/中/下 xác định trước, giữa, sau trưa."
  ],
  "有些": [
-  "有 gợi sự tồn tại, 些 biểu thị số lượng không xác định. 有些 có thể đứng trước danh từ để nói một số đối tượng, hoặc trước tính từ để nói có phần, hơi.",
+  "有 gợi sự tồn tại, 些 biểu thị số lượng không xác định. Trong bài 14, 有些 là đại từ chỉ một phần không xác định của tập hợp, có thể bổ nghĩa cho danh từ hoặc đứng độc lập. Khi đứng trước tính từ với nghĩa “hơi”, đó là cách dùng phó từ khác.",
   "有些人 = một số người; 有些累 = hơi mệt. So 一些人 (một số người), không dùng 一些累."
  ],
  "有的": [
-  "有 chỉ có; 的 giúp lược bỏ danh từ đã hiểu từ ngữ cảnh. 有的 thay cho một số thành viên trong tập hợp, thường tạo cặp 有的…有的… để chia nhóm.",
+  "有 chỉ có; 的 là trợ từ tạo cụm danh từ có thể lược bỏ danh từ đã rõ. Cả cụm 有的 chỉ một phần không xác định của tập hợp, thường lặp 有的…有的… để chia nhóm; không phải đại từ chỉ định như 这、那.",
   "Hình dung hai nhóm cùng một lớp: 有的喝茶，有的喝水. Sau 有的 không nhất thiết lặp lại 人."
  ],
  "听见": [
