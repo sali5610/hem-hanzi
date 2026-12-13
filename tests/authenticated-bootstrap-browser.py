@@ -65,7 +65,7 @@ def check(engine):
         # A script failure must block startup with a code, not proceed with
         # half-loaded definitions. Retry without clearing learner data.
         faults['script']=True
-        page.goto(ORIGIN+'/#learn')
+        page.goto(ORIGIN+'/?bootFault=1#learn')
         page.wait_for_function("!document.getElementById('app-loading-retry').hidden",timeout=60000)
         assert 'BOOT-RUNTIME-hsk' in page.locator('#app-loading-status').text_content()
         assert page.evaluate("!appReady")
