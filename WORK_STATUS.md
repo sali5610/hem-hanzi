@@ -931,3 +931,7 @@ User screenshot shows legacy generic `Chưa mở được Hẻm Hanzi.` overlay 
 
 ### PWA incident — authenticated browser regression
 Scoped quick-check run 49061950794 SUCCESS at 8dcb665, including cloud-save native regression; other jobs skipped. Add actual unmodified legacy app bootstrap in Chromium/WebKit with synthetic authenticated account, native localStorage/IndexedDB, existing card, persisted active board, injected script runtime failure, retry and 503 recovery. No V2 or service worker flags enabled, no production requests. Browser verification pending; this is not the user's iPhone or actual account. Container cannot resolve github.com; native browser execution delegated to existing CI. Production cause remains open, no deployment of diagnostic patch or unrelated Phase 3 work. Do not claim cache is confirmed as root cause.
+
+
+### PWA incident — browser checkpoint passed
+Exact 87cfa0ad20e7998301aa6b80a8f6a2877a07e890, run 49062169706 button-browser SUCCESS. Log explicitly confirms Chromium and WebKit authenticated existing account, board reopen, script retry and sync failure recovery. Other release jobs skipped. This validates the synthetic scenarios and diagnostic repair, not the actual iPhone root cause. Do not repeat scoped QA without runtime changes. Production remains 1f32af7; full release gate and explicit deployment authorization still required. Development includes Phase 3 and preview changes, so do not silently include them in a production incident hotfix. No production, account or storage changes in this checkpoint.
