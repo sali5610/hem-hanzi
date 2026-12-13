@@ -545,6 +545,47 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}
   return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:15}},receipts:{}})};
  };
  await t.run('signOutAccount()');assert.equal(t.memory.get('hanzi-active-player'),'other');assert.equal(t.xp(),15);
+ // Bootstrap must reject a runtime error even if the script load event fires.
+ for(const [mode,expected] of [['load','BOOT-LOAD-hsk'],['runtime','BOOT-RUNTIME-hsk'],['other',null],['success',null]]){
+  t=setup();const handlers=new Set();let script;
+  t.ctx.window={addEventListener:(kind,handler)=>handlers.add(handler),removeEventListener:(kind,handler)=>handlers.delete(handler)};
+  t.ctx.document.createElement=()=>({});
+  t.ctx.document.body={append(el){
+   script=el;const onload=el.onload;
+   if(mode==='load')el.onerror();
+   else {
+    if(mode==='runtime'||mode==='other')for(const handler of [...handlers])handler({filename:'https://example.test/'+(mode==='runtime'?'hsk':'feedback')+'.js?v=1'});
+    onload();
+   }
+  }};
+  const before=JSON.stringify([...t.memory]);
+  const loaded=t.run("loadBootScript('hsk','v1','xyz')");
+  if(expected)await assert.rejects(loaded,new RegExp(expected));else await loaded;
+  assert.equal(handlers.size,0);
+  assert.equal(script.src,'hsk.js?v=v1&retry=xyz');
+  assert.equal(JSON.stringify([...t.memory]),before);
+  assert.equal(t.writes(),0);
+ }
+ t=setup();
+ assert.equal(t.run("bootFailureCode(Error('read:503'),'SYNC')"),'SYNC-READ-503');
+ assert.equal(t.run("bootFailureCode(Error('sensitive diagnostic detail'),'SYNC')"),'SYNC-FAILED');
+ assert.equal(t.run("bootFailureCode({name:'AbortError'},'SYNC')"),'SYNC-TIMEOUT');
+ assert.equal(t.run("bootFailureCode({name:'QuotaExceededError'},'SYNC')"),'SYNC-STORAGE');
+ // The retry URL preserves the existing route and never clears storage.
+ {
+  const html=fs.readFileSync('public/index.html','utf8');
+  const snippet=html.match(/<script>\s*(function showAppLoadingError[\s\S]*?)<\/script>/)[1];
+  const ui={};let url;
+  const ctx={URL,location:{href:'https://example.test/?a=1#play/lesson-3',replace:v=>url=v},
+   window:{addEventListener(){}},document:{getElementById:id=>ui[id]??={}}};
+  vm.runInNewContext(snippet+"\nshowAppLoadingError('SYNC-READ-503');",ctx);
+  assert.match(ui['app-loading-status'].textContent,/SYNC-READ-503/);
+  ui['app-loading-retry'].onclick();
+  const retryUrl=new URL(url);
+  assert.equal(retryUrl.hash,'#play/lesson-3');
+  assert.equal(retryUrl.searchParams.get('a'),'1');
+  assert.match(retryUrl.searchParams.get('hhRetry'),/^[a-z0-9]{1,20}$/);
+ }
  console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
