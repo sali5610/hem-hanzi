@@ -545,6 +545,51 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}
   return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:15}},receipts:{}})};
  };
  await t.run('signOutAccount()');assert.equal(t.memory.get('hanzi-active-player'),'other');assert.equal(t.xp(),15);
+ // A verified account with a valid local snapshot can open after a rejected
+ // startup write. Never acknowledge a rejected mutation or install its merge.
+ for(const scenario of ['valid','invalid-local','missing-partition','read-failure','account-change','epoch-change']){
+  t=setup({local:15,remote:10,base:10});let attempts=0,allow=false;
+  const rawKey='hanzi-user:player:'+key;
+  if(scenario==='invalid-local')t.memory.set(rawKey,JSON.stringify({xp:15,unsafe:'<img>'}));
+  const before=t.memory.get(rawKey);
+  t.ctx.fetch=async(url,options)=>{
+   const headers={get:k=>k==='X-HH-Hosting'?'standalone':k==='X-HH-Progress-Error'?'PORTABLE-BOARD':null};
+   if(options.method==='POST'){
+    attempts++;
+    if(scenario==='account-change')t.memory.set('hanzi-active-player','other');
+    if(scenario==='epoch-change')t.memory.set('hanzi-user:player:reset-epoch','external-reset');
+    return {ok:allow,status:allow?200:400,headers};
+   }
+   if(scenario==='read-failure')return {ok:false,status:401,headers};
+   return {ok:true,status:200,headers,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10},...(scenario==='missing-partition'?{'hanzi-garden-v1':{}}:{})},receipts:{}})};
+  };
+  if(scenario==='valid'){
+   const result=await t.run('sync(true)');
+   assert.equal(result.localRecovery,true);assert.equal(result.synced,false);
+   assert.match(t.ui['#save-status'].textContent,/WRITE-400-PORTABLE-BOARD/);
+   assert.equal(t.ui['#sync-now'].hidden,false);
+   assert.equal(t.memory.get(rawKey),before);
+   assert.equal(t.run('syncWriteBlocked'),'WRITE-400-PORTABLE-BOARD');
+   assert.equal((await t.run("readMetadata('baseline',{})"))[key].xp,10);
+   assert.ok(await t.run("readMetadata('pending',null)"));
+   t.run('schedule();flushAccountPreferences()');assert.equal(attempts,1);
+   allow=true;
+   const retry=await t.run('sync()');
+   assert.equal(retry.synced,true);assert.equal(t.xp(),15);
+   assert.equal(t.run('syncWriteBlocked'),'');
+   assert.equal(await t.run("readMetadata('pending',null)"),null);
+  }else if(scenario==='account-change'||scenario==='epoch-change'){
+   assert.equal(await t.run('sync(true)'),undefined);
+   assert.equal(t.reloads(),1);assert.equal(t.memory.get(rawKey),before);
+  }else{
+   await assert.rejects(t.run('sync(true)'),scenario==='read-failure'?/read:401/:/write:400/);
+   assert.equal(t.memory.get(rawKey),before);
+   assert.equal(t.reloads(),0);
+  }
+ }
+ t=setup();
+ assert.equal(t.run("bootFailureCode({message:'write:400',progressReason:'PORTABLE-BOARD'},'SYNC')"),'SYNC-WRITE-400-PORTABLE-BOARD');
+ assert.equal(t.run("bootFailureCode({message:'write:400',progressReason:'private text'},'SYNC')"),'SYNC-WRITE-400');
  // Bootstrap must reject a runtime error even if the script load event fires.
  for(const [mode,expected] of [['load','BOOT-LOAD-hsk'],['runtime','BOOT-RUNTIME-hsk'],['other',null],['success',null]]){
   t=setup();const handlers=new Set();let script;
