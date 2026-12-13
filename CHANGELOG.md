@@ -934,3 +934,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-13 — Release regression correction
 - Prevent the shared radical knowledge disclosure from repeating the radical itself or glyphs already rendered in the example list. Preserve graph identities and existing assertions.
+
+## 2026-12-13 — Historical role test repair
+- Normalize arrays returned from the test VM before strict deep comparison; preserve all original expected values and runtime behavior.
