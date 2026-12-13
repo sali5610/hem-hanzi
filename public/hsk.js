@@ -689,6 +689,7 @@ renderLesson=function(d,pair){
   if(!examples.length)examples=hskSentences.filter(s=>hskCards.some(c=>cardRadical(c)===cardRadical(x)&&s[0].includes(c.h))&&s[4]<=limit);
  }else examples=cardSentenceRows(x);
  if(examples.length)html+=isRadical?sentencesHTML(uniqueStudyExamples(examples).slice(0,2)):sentencesHTML(examples,{expandable:true});
+ if(!pair)html+=knowledgeRelationsHTML(x);
  }
  return `<div class="lesson-notes visual-lesson compact-lesson">${html}${ds.some(x=>[...x.h].length>1||x.radical||x.kind==='radical')?'':`<details class="lesson-sources"><summary>Nguồn & ghi chú</summary><p>新HSK教程1 · ${[...new Set(ds.map(x=>x.lesson).filter(n=>hskLessons[n-1]))].map(n=>'Bài '+n+' · trang '+hskLessons[n-1].pages).join('; ')}. Hình trên thẻ từ vựng được vẽ riêng theo ngữ cảnh. Câu ví dụ có điều chỉnh ngắn theo từ đang học.</p>${ds.map(x=>`<a href="https://www.zdic.net/hans/${encodeURIComponent(x.h)}" target="_blank" rel="noopener">Tra ${x.h} · Hán Điển</a>`).join(' · ')}<p>Cấu tạo chỉ ghi lục thư khi đã đối chiếu; các ô Trái/Phải/Trên/Dưới mô tả vị trí hiện nay.</p></details>`}</div>`;
 };
@@ -961,4 +962,180 @@ function cardSentenceRows(card){
   if(seen.has(key))return false;
   seen.add(key);return true;
  }).map(record=>record.row);
+}
+
+
+// Phase 2: a read-only projection of the existing curriculum. These keys are
+// knowledge keys, never acquisition IDs or persistence keys.
+const knowledgeNamespace='hsk:fltrp-2026:1:';
+let cachedKnowledgeCatalogue;
+function knowledgeContextKey(card){
+ return knowledgeNamespace+'context:'+lessonCardContextKey(card);
+}
+function knowledgeGlyphKey(h){return knowledgeNamespace+'glyph:'+h;}
+function knowledgeRadicalKey(h){return knowledgeNamespace+'radical:'+h;}
+function knowledgeWordKey(h){return knowledgeNamespace+'word:'+h;}
+function buildKnowledgeCatalogue(){
+ const nodes=new Map(),edges=[],adj=new Map(),seen=new Set(),targetIndex=new Map(),byGlyph=new Map(),issues=[];
+ function node(id,value){
+  if(!nodes.has(id)){nodes.set(id,Object.freeze({id,...value}));adj.set(id,[]);}
+  return id;
+ }
+ function link(from,to,type,meta={}){
+  if(!nodes.has(from)||!nodes.has(to)){issues.push(['missing endpoint',from,to,type]);return;}
+  if(from===to){issues.push(['self link',from,type]);return;}
+  const key=JSON.stringify([from,to,type,meta]);
+  if(seen.has(key))return;seen.add(key);
+  const edge=Object.freeze({from,to,type,...meta});edges.push(edge);adj.get(from).push(edge);adj.get(to).push(edge);
+ }
+ function glyph(h){return node(knowledgeGlyphKey(h),{kind:'glyph',h});}
+ function word(h){return node(knowledgeWordKey(h),{kind:'word-form',h});}
+ function lesson(n){
+  const l=hskLessons.find(x=>x.id===n);
+  return node(knowledgeNamespace+'lesson:'+n,{kind:'lesson',lesson:n,h:l?.name||String(n),pages:l?.pages||''});
+ }
+ function context(card,intermediate=false){
+  const key=knowledgeContextKey(card);
+  const existed=nodes.has(key);
+  const value={kind:intermediate?'intermediate':'context',h:card.h,lesson:card.lesson,acquisitionId:cardId(card),card:Object.freeze({...card})};
+  node(key,value);
+  if(existed)return key;
+  const form=card.kind==='word'?word(card.h):glyph(card.h);
+  link(key,form,'form');link(key,lesson(card.lesson),'in-lesson');
+  if(!byGlyph.has(card.h))byGlyph.set(card.h,[]);
+  byGlyph.get(card.h).push(key);
+  const target=cardSentenceTarget(card);
+  if(target){if(!targetIndex.has(target))targetIndex.set(target,[]);targetIndex.get(target).push(key);}
+  if(card.traditional&&card.traditional!==card.h){
+   const traditional=card.kind==='word'?word(card.traditional):glyph(card.traditional);
+   link(form,traditional,'traditional-form',{context:key});
+  }
+  return key;
+ }
+ for(const l of hskLessons)lesson(l.id);
+ for(const c of hskCards)context(c);
+ for(const [h,c] of lessonRadicalCards){
+  const key=node(knowledgeRadicalKey(h),{kind:'radical',h,card:Object.freeze({...c})});
+  link(glyph(h),key,'radical-form');
+ }
+ for(const [form,base] of radicalByForm){
+  if(form===base||!lessonRadicalCards.has(base))continue;
+  link(glyph(form),knowledgeRadicalKey(base),'radical-variant');
+ }
+ // The same printed 阝 has two different positional radical identities.
+ for(const [base,position] of [['阜','Trái'],['邑','Phải']]){
+  if(lessonRadicalCards.has(base))link(glyph('阝'),knowledgeRadicalKey(base),'radical-variant',{position});
+ }
+ const lexicalGlyphs=new Set(hskCards.flatMap(c=>[...c.h]));
+ for(const h of lexicalGlyphs){
+  const root=glyph(h),map=componentMapFor(h);
+  for(const r of map.radicals)if(lessonRadicalCards.has(r))link(root,knowledgeRadicalKey(r),'contains-radical');
+  for(const [parent] of map.branches){
+   const tree=parseCharacterStructure(characterStructures[parent]?.decomposition||'');
+   function visit(part,path=[],container=null,index=0){
+    if(!part)return;
+    if(part.children){part.children.forEach((child,i)=>visit(child,[...path,idsLayouts[part.layout]?.[i]||String(i)],part,i));return;}
+    const g=part.glyph;
+    if(!g||g==='？'||g===parent)return;
+    let r=radicalByForm.get(g);
+    if(g==='阝'&&container?.layout==='⿰')r=index===0?'阜':'邑';
+    // A modern graphic part is not automatically an etymological component.
+    link(glyph(parent),glyph(g),'contains-component',{position:path.join(' · '),radical:r||''});
+   }
+   visit(tree);
+  }
+ }
+ for(const c of hskCards){
+  const key=knowledgeContextKey(c);
+  if(c.wordComponent){
+   const host=lessonExampleWord(c);
+   if(host)link(key,knowledgeContextKey(host),'example-host');
+   else issues.push(['missing host',key]);
+  }
+  if(c.kind!=='word')continue;
+  [...c.h].forEach((h,index)=>{
+   link(key,glyph(h),'contains-character',{index});
+   const local=(byGlyph.get(h)||[]).map(id=>nodes.get(id)).filter(n=>n.kind==='context'&&n.card.kind==='character'&&n.lesson===c.lesson);
+   const exact=local.filter(n=>n.card.exampleWord===c.h);
+   const candidates=exact.length?exact:local.filter(n=>!n.card.wordComponent);
+   // A glyph link is safe even if multiple contextual senses are possible.
+   if(candidates.length===1)link(key,candidates[0].id,'contains-context',{index});
+  });
+  for(const p of wordPrerequisites(c)){
+   const target=knowledgeContextKey(p);
+   if(!nodes.has(target))context(p,true);
+   link(key,target,'requires-word');
+  }
+ }
+ // Explicit authored sentence links, including generated intermediate words
+ // and legacy component aliases, use the same resolver as the card reader.
+ for(const [target,records] of cardSentenceIndex){
+  const contexts=targetIndex.get(target)||[];
+  if(!contexts.length)issues.push(['unresolved sentence target',target]);
+  for(const record of records){
+   const id=node(knowledgeNamespace+'sentence:'+record.lesson+'|'+sentenceContentKey(record.row[0]),{
+    kind:'sentence',lesson:record.lesson,h:record.row[0],row:Object.freeze([...record.row])
+   });
+   link(id,lesson(record.lesson),'in-lesson');
+   for(const key of contexts)link(key,id,'sense-example',{target});
+  }
+ }
+ const frozenNodes=Object.freeze([...nodes.values()]),frozenEdges=Object.freeze(edges);
+ return Object.freeze({
+  nodes:frozenNodes,edges:frozenEdges,issues:Object.freeze(issues.map(Object.freeze)),
+  get:id=>nodes.get(id),
+  neighbours:(id,type)=>Object.freeze((adj.get(id)||[]).filter(e=>!type||e.type===type).map(e=>Object.freeze({edge:e,node:nodes.get(e.from===id?e.to:e.from),outgoing:e.from===id}))),
+  contexts:h=>Object.freeze((byGlyph.get(h)||[]).map(id=>nodes.get(id))),
+  sentenceTargets:id=>Object.freeze((targetIndex.get(id)||[]).map(key=>nodes.get(key)))
+ });
+}
+function knowledgeCatalogue(){return cachedKnowledgeCatalogue||=(buildKnowledgeCatalogue());}
+function knowledgeCardNode(card){
+ if(!card)return null;
+ const g=knowledgeCatalogue();
+ if(card.radical||card.kind==='radical'||card.pos==='Bộ thủ')return g.get(knowledgeRadicalKey(radicalByForm.get(card.h)||card.h))||null;
+ return g.get(knowledgeContextKey(currentCardContext(card)))||g.get(knowledgeContextKey(sentenceCardContext(card)))||null;
+}
+// This is a local, read-only disclosure in the existing detail reader, not
+// an answer hint, new route, game, or acquisition action.
+function knowledgeRelationsHTML(card){
+ const g=knowledgeCatalogue(),center=knowledgeCardNode(card);
+ if(!center)return '';
+ const limit=Math.max(card.lesson||0,typeof lessonState==='undefined'?0:lessonState.current||0);
+ const groups=[];
+ const describe=n=>n.card?[n.h,n.card.p,n.card.m]:[n.h,'',''];
+ function add(title,list){
+  const seen=new Set(),rows=[];
+  for(const n of list){
+   if(!n||n.id===center.id||seen.has(n.id))continue;
+   seen.add(n.id);rows.push(describe(n));
+  }
+  if(rows.length)groups.push('<section class="study-examples"><h3>'+structureText(title)+'</h3><div class="example-chips">'+rows.map(([h,p,m])=>'<details class="example-chip"><summary><b lang="zh-CN">'+structureText(h)+'</b>'+(p?'<span>'+structureText(p)+'</span>':'')+'</summary><p>'+structureText(m||h)+'</p></details>').join('')+'</div></section>');
+ }
+ const related=(id,type,direction)=>g.neighbours(id,type).filter(x=>direction===undefined||x.outgoing===direction).map(x=>x.node);
+ if(center.kind==='radical'){
+  add('Dạng chữ của bộ',related(center.id,'radical-variant',false));
+  add('Chữ chứa bộ',related(center.id,'contains-radical',false).flatMap(n=>g.contexts(n.h).filter(c=>c.lesson<=limit&&c.card.kind==='character')));
+ }else{
+  if(card.kind==='word'){
+   add('Từ cần biết trước',related(center.id,'requires-word',true));
+   add('Chữ trong từ',related(center.id,'contains-context',true));
+  }else{
+   const form=knowledgeGlyphKey(card.h);
+   add('Bộ thủ liên quan',related(form,'contains-radical',true));
+   add('Thành phần chữ',related(form,'contains-component',true));
+   add('Từ có chữ này',related(form,'contains-character',false).filter(n=>n.lesson<=limit));
+   add('Từ chủ của thẻ',related(center.id,'example-host',true));
+  }
+  add('Từ ghép dùng từ này',related(center.id,'requires-word',false).filter(n=>n.lesson<=limit));
+ }
+ return groups.length?'<details class="nested-components knowledge-relations"><summary>Liên kết kiến thức</summary>'+groups.join('')+'</details>':'';
+}
+// Shared comparison relation adapter: keeps the authored practice predicates
+// and distinct shape/usage/sound semantics intact.
+function knowledgeComparisonGroups(cards,groups){
+ return groups.filter(group=>cards.some(entry=>group.kind==='sound'
+  ?group.words.some(word=>soundCardMatch(word,entry))
+  :(group.kind==='shape'||!entry.radical)&&group.words.some(word=>word.h===entry.h||
+    (group.kind==='shape'&&entry.radical&&word.radical===(radicalByForm.get(entry.h)||entry.h)))));
 }
