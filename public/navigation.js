@@ -67,16 +67,22 @@ function assemblyShapeCard(h){
 function knownAssemblyShapes(){
  const known=new Set(acquired().filter(d=>!d.radical&&!d.componentOnly&&/^\p{Script=Han}$/u.test(d.h)).map(d=>d.h));
  for(const s of Object.values(navigationData.sessions)){
-  if(!s.finished||!s.componentPlanVersion)continue;
+  if(!s.componentPlanVersion)continue;
   const i=s.activities.findIndex(a=>a.key==='radicals');
   if(i<0)continue;
   const seen=new Map();
-  for(const [key,b] of Object.entries(s.boards)){
-   if(!key.startsWith(i+':')||!b.complete||b.reviewSkipped)continue;
-   for(const d of b.roundHits||[])if(d.componentOnly){
+  // Acknowledged matches remain evidence even if due reconciliation
+  // replaces the unfinished part of their original board.
+  const collect=(key,b)=>{
+   if(!key.startsWith(i+':')||!b||b.reviewSkipped||!['text','image'].includes(b.format))return;
+   const pending=b.pendingMatchPreview?.d||(b.pending==='match'?b.lastMatch?.d:null);
+   for(const d of b.roundHits||[])if(d.componentOnly&&cardId(d)!==(pending&&cardId(pending))&&
+    (b.complete||(b.tiles||[]).filter(t=>t.done&&t.d&&cardId(t.d)===cardId(d)).length>=2)){
     const modes=seen.get(d.h)||new Set();modes.add(b.format);seen.set(d.h,modes);
    }
-  }
+  };
+  for(const [key,b] of Object.entries(s.boards))collect(key,b);
+  for(const [key,history] of Object.entries(s.reviewReplacedBoards||{}))for(const b of history)collect(key,b);
   for(const [h,modes] of seen)if(modes.has('text')&&modes.has('image'))known.add(h);
  }
  return known;
@@ -1240,6 +1246,9 @@ function makeSession(ctx,only='all',legacyComponents=false){
  if(!activities.length)return null;
  return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:1}:{}),groupPlanVersion:2,orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
 }
+// Flush the old board before replacing its session or changing its page key.
+// Detach it so route departure cannot write the old snapshot into the new plan.
+function detachActivePlay(){if(currentView==='play'&&playSession){suspendPlay();playSession=null;}}
 function startLesson(n,key=null,page=null){
  if(!unlockedLesson(n))return;
  const id='lesson-'+n, saved=getSession(id);
@@ -1260,13 +1269,14 @@ function startLesson(n,key=null,page=null){
    page=0;
    while(session.boards[index+':'+page]?.complete&&page+1<activityPages(activity,session))page++;
   }
+  detachActivePlay();
   if(session.boards[index+':'+page]?.complete){
    const position=index+':'+page;
    (session.replayedGroups||={})[position]=true;
    delete session.boards[position];
   }
   session.finished=false;session.index=index;session.page=page;
- }
+ }else detachActivePlay();
  navigationData.sessions[id]=session;navigationData.lastSession=id;
  navPersist();go(sessionLink(session));
 }
@@ -1290,7 +1300,7 @@ function startContext(ctx,only='all'){
  const savedId=ctx.type==='review'&&!ctx.selection?(ctx.drawer==='mistakes'?'review-mistakes':'review-practice'):null;
  const saved=savedId&&getSession(savedId);
  if(saved&&!saved.finished){go(sessionLink(saved));return}
- const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;if(s===fresh)setPackedStart(s);navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
+ const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;if(s===fresh)setPackedStart(s);detachActivePlay();navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
 // Freeze pools within a session so a successful answer cannot remove the next review card.
 lessonPool=function(kind){return playSession?.activities.find(a=>a.key===kind)?.pool||[]};
 function recognition(key) { return key === 'radicals' || key === 'characters'; }
