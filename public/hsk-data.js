@@ -1,10 +1,10 @@
-const hskLessons=[{"id": 1, "title": "AI小语，你好！", "pinyin": "AI Xiǎoyǔ, nǐ hǎo!", "name": "Chào hỏi", "pages": "1–4", "pdfPages": "15–18", "radicals": ["人", "女", "子", "心"], "assembly": ["好", "们", "您"], "pairs": [["你", "们"]], "sentence": ["老师，您好！", "Lǎoshī, nín hǎo!", "Em chào thầy/cô!", "老師，您好！"]}, {"id": 2, "title": "我叫李文", "pinyin": "Wǒ jiào Lǐ Wén", "name": "Giới thiệu tên", "pages": "5–9", "pdfPages": "19–23", "radicals": ["口", "宀", "水"], "assembly": ["你", "叫", "名", "字"], "pairs": [["你", "什"], ["叫", "名"]], "sentence": ["请问，你叫什么名字？", "Qǐngwèn, nǐ jiào shénme míngzi?", "Xin hỏi, bạn tên là gì?", "請問，你叫什麼名字？"]}, {"id": 3, "title": "我是中国人", "pinyin": "Wǒ shì Zhōngguó rén", "name": "Quốc tịch & người thân", "pages": "10–16", "pdfPages": "24–30", "radicals": ["言", "囗", "木"], "assembly": ["忙", "想", "她", "吗"], "pairs": [["忙", "想"], ["吗", "哪"]], "sentence": ["我很想你们。", "Wǒ hěn xiǎng nǐmen.", "Tôi rất nhớ các bạn.", "我很想你們。"]}];
+const hskLessons=[{"id": 1, "title": "AI小语，你好！", "pinyin": "AI Xiǎoyǔ, nǐ hǎo!", "name": "Chào hỏi", "pages": "1–4", "pdfPages": "15–18", "radicals": ["人", "女", "子", "心"], "assembly": ["好", "们", "您"], "pairs": [["你", "们"]], "sentence": ["老师，您好！", "Lǎoshī, nín hǎo!", "Em chào thầy/cô!", "老師，您好！"]}, {"id": 2, "title": "我叫李文", "pinyin": "Wǒ jiào Lǐ Wén", "name": "Giới thiệu tên", "pages": "5–9", "pdfPages": "19–23", "radicals": ["口", "宀", "水"], "assembly": ["你", "叫", "名", "字"], "pairs": [["你", "什"], ["叫", "名"]], "sentence": ["请问，你叫什么名字？", "Qǐngwèn, nǐ jiào shénme míngzi?", "Xin hỏi, bạn tên là gì?", "請問，你叫什麼名字？"]}, {"id": 3, "title": "我是中国人", "pinyin": "Wǒ shì Zhōngguó rén", "name": "Quốc tịch & người thân", "pages": "10–17", "pdfPages": "24–31", "radicals": ["言", "囗", "木"], "assembly": ["忙", "想", "她", "吗"], "pairs": [["忙", "想"], ["吗", "哪"]], "sentence": ["我很想你们。", "Wǒ hěn xiǎng nǐmen.", "Tôi rất nhớ các bạn.", "我很想你們。"]}];
 const hskCards=[{"h": "你好", "p": "nǐ hǎo", "m": "xin chào", "pos": "Cụm giao tiếp", "category": "grammar", "bg": "#dededc", "traditional": "你好", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "大家", "p": "dàjiā", "m": "mọi người", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "大家", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "好", "p": "hǎo", "m": "tốt; khỏe", "pos": "Tính từ", "category": "adjective", "bg": "#ddd0f0", "traditional": "好", "lesson": 1, "hsk": true, "kind": "character", "proper": false, "family": "女"}, {"h": "学生", "p": "xuéshēng", "m": "học sinh", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "學生", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "们", "p": "men", "m": "hậu tố số nhiều", "pos": "Hậu tố", "category": "grammar", "bg": "#dededc", "traditional": "們", "lesson": 1, "hsk": true, "kind": "character", "proper": false, "family": "人"}, {"h": "老师", "p": "lǎoshī", "m": "thầy; cô giáo", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "老師", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "您", "p": "nín", "m": "ngài; ông; bà; thầy/cô (kính ngữ)", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "您", "lesson": 1, "hsk": true, "kind": "character", "proper": false, "family": "心"}, {"h": "你们", "p": "nǐmen", "m": "các bạn", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "你們", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "谢谢", "p": "xièxie", "m": "cảm ơn", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "謝謝", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "不客气", "p": "bú kèqi", "m": "không có gì", "pos": "Cụm giao tiếp", "category": "grammar", "bg": "#dededc", "traditional": "不客氣", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "同学", "p": "tóngxué", "m": "bạn học", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "同學", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "再见", "p": "zàijiàn", "m": "tạm biệt", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "再見", "lesson": 1, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "请问", "p": "qǐngwèn", "m": "xin hỏi", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "請問", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "你", "p": "nǐ", "m": "bạn", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "你", "lesson": 2, "hsk": true, "kind": "character", "proper": false, "family": "人"}, {"h": "叫", "p": "jiào", "m": "gọi; tên là", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "叫", "lesson": 2, "hsk": true, "kind": "character", "proper": false, "family": "口"}, {"h": "什么", "p": "shénme", "m": "gì; cái gì", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "什麼", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "名字", "p": "míngzi", "m": "tên", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "名字", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "我", "p": "wǒ", "m": "tôi", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "我", "lesson": 2, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "不", "p": "bù", "m": "không", "pos": "Phó từ", "category": "grammar", "bg": "#dededc", "traditional": "不", "lesson": 2, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "是", "p": "shì", "m": "là", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "是", "lesson": 2, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "对不起", "p": "duìbuqǐ", "m": "xin lỗi", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "對不起", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "没关系", "p": "méi guānxi", "m": "không sao", "pos": "Cụm giao tiếp", "category": "grammar", "bg": "#dededc", "traditional": "沒關係", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "没事", "p": "méishì", "m": "không sao; không có việc gì", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "沒事", "lesson": 2, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "人", "p": "rén", "m": "người", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "人", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "人"}, {"h": "的", "p": "de", "m": "trợ từ chỉ quan hệ sở hữu/bổ nghĩa", "pos": "Trợ từ", "category": "grammar", "bg": "#dededc", "traditional": "的", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "这", "p": "zhè", "m": "đây; này", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "這", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "谁", "p": "shéi / shuí", "m": "ai", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "誰", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "言"}, {"h": "女朋友", "p": "nǚpéngyou", "m": "bạn gái", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "女朋友", "lesson": 3, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "哪", "p": "nǎ", "m": "nào", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "哪", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "口"}, {"h": "国", "p": "guó", "m": "nước; quốc gia", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "國", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "囗"}, {"h": "她", "p": "tā", "m": "cô ấy", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "她", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "女"}, {"h": "喂", "p": "wèi", "m": "a lô; này", "pos": "Thán từ", "category": "grammar", "bg": "#dededc", "traditional": "喂", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "口"}, {"h": "姐姐", "p": "jiějie", "m": "chị gái", "pos": "Danh từ", "category": "people", "bg": "#f4b6c3", "traditional": "姐姐", "lesson": 3, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "工作", "p": "gōngzuò", "m": "công việc", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "工作", "lesson": 3, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "还", "image": "u8fd8-arrow", "p": "hái", "m": "vẫn; còn", "pos": "Phó từ", "category": "grammar", "bg": "#dededc", "traditional": "還", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "忙", "p": "máng", "m": "bận", "pos": "Tính từ", "category": "adjective", "bg": "#ddd0f0", "traditional": "忙", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "心"}, {"h": "吗", "p": "ma", "m": "trợ từ nghi vấn", "pos": "Trợ từ", "category": "grammar", "bg": "#dededc", "traditional": "嗎", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "口"}, {"h": "对", "p": "duì", "m": "đúng", "pos": "Tính từ", "category": "adjective", "bg": "#ddd0f0", "traditional": "對", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "太", "p": "tài", "m": "quá", "pos": "Phó từ", "category": "grammar", "bg": "#dededc", "traditional": "太", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": ""}, {"h": "我们", "p": "wǒmen", "m": "chúng tôi; chúng ta", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "我們", "lesson": 3, "hsk": true, "kind": "word", "proper": false, "family": ""}, {"h": "想", "p": "xiǎng", "m": "nhớ", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "想", "lesson": 3, "hsk": true, "kind": "character", "proper": false, "family": "心"}, {"h": "中国", "p": "Zhōngguó", "m": "Trung Quốc", "pos": "Danh từ riêng", "category": "noun", "bg": "#fae4e7", "traditional": "中國", "lesson": 3, "hsk": true, "kind": "word", "proper": true, "family": ""}, {"h": "法国", "p": "Fǎguó", "m": "Pháp", "pos": "Danh từ riêng", "category": "noun", "bg": "#fae4e7", "traditional": "法國", "lesson": 3, "hsk": true, "kind": "word", "proper": true, "family": ""}, {"h": "中文", "p": "Zhōngwén", "m": "tiếng Trung", "pos": "Danh từ riêng", "category": "noun", "bg": "#fae4e7", "traditional": "中文", "lesson": 3, "hsk": true, "kind": "word", "proper": true, "family": ""}, {"h": "泰国", "p": "Tàiguó", "m": "Thái Lan", "pos": "Danh từ riêng", "category": "noun", "bg": "#fae4e7", "traditional": "泰國", "lesson": 3, "hsk": true, "kind": "word", "proper": true, "family": ""}, {"h": "女", "p": "nǚ", "m": "nữ", "lesson": 1, "traditional": "女", "family": "女", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "子", "p": "zǐ", "m": "con; trẻ", "lesson": 1, "traditional": "子", "family": "子", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "心", "p": "xīn", "m": "tim; lòng", "lesson": 1, "traditional": "心", "family": "心", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "什", "p": "shén", "m": "thành phần trong 什么 (gì)", "lesson": 2, "traditional": "什", "family": "人", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "名", "p": "míng", "m": "tên", "lesson": 2, "traditional": "名", "family": "口", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "字", "p": "zì", "m": "chữ", "lesson": 2, "traditional": "字", "family": "子", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "宀", "p": "mián", "m": "mái nhà", "lesson": 2, "traditional": "宀", "family": "宀", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "口", "p": "kǒu", "m": "miệng", "lesson": 2, "traditional": "口", "family": "口", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "水", "p": "shuǐ", "m": "nước", "lesson": 2, "traditional": "水", "family": "水", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "言", "p": "yán", "m": "lời nói", "lesson": 3, "traditional": "言", "family": "言", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "囗", "p": "wéi", "m": "vây quanh", "lesson": 3, "traditional": "囗", "family": "囗", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "木", "p": "mù", "m": "cây; gỗ", "lesson": 3, "traditional": "木", "family": "木", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "学", "p": "xué", "m": "học", "lesson": 1, "family": "子", "traditional": "學", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "家", "p": "jiā", "m": "nhà", "lesson": 1, "family": "宀", "traditional": "家", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "没", "p": "méi", "m": "không", "lesson": 2, "family": "水", "traditional": "沒", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}, {"h": "相", "p": "xiàng", "m": "nhìn; quan sát", "lesson": 3, "family": "木", "traditional": "相", "hsk": true, "support": true, "pos": "Thành phần chữ", "category": "grammar", "bg": "#dededc", "kind": "character"}];
 
 hskLessons.push(
 {"id":4,"title":"我有两个孩子","pinyin":"Wǒ yǒu liǎng ge háizi","name":"Gia đình và tuổi","pages":"18–26","pdfPages":"32–40","radicals":["人","口","女"],"assembly":["他","妈","妹"],"pairs":[["妈","妹"]],"sentence":["我家有四口人。","Wǒ jiā yǒu sì kǒu rén.","Nhà tôi có bốn người.","我家有四口人。"]},
 {"id":5,"title":"今天我休息","pinyin":"Jīntiān wǒ xiūxi","name":"Ngày tháng và sinh hoạt","pages":"27–34","pdfPages":"41–48","radicals":["人","日","木"],"assembly":["休","做"],"pairs":[["休","做"]],"sentence":["我会做饭。","Wǒ huì zuò fàn.","Tôi biết nấu ăn.","我會做飯。"]},
-{"id":6,"title":"你的手机号是多少？","pinyin":"Nǐ de shǒujīhào shì duōshao?","name":"Số điện thoại, mua sắm và đi lại","pages":"35–43","pdfPages":"49–57","radicals":["口","女","子"],"assembly":["吃","奶"],"pairs":[["吃","哪"]],"sentence":["我想去超市买牛奶。","Wǒ xiǎng qù chāoshì mǎi niúnǎi.","Tôi muốn đi siêu thị mua sữa.","我想去超市買牛奶。"]}
+{"id":6,"title":"你的手机号是多少？","pinyin":"Nǐ de shǒujīhào shì duōshao?","name":"Số điện thoại, mua sắm và đi lại","pages":"35–44","pdfPages":"49–58","radicals":["口","女","子"],"assembly":["吃","奶"],"pairs":[["吃","哪"]],"sentence":["我想去超市买牛奶。","Wǒ xiǎng qù chāoshì mǎi niúnǎi.","Tôi muốn đi siêu thị mua sữa.","我想去超市買牛奶。"]}
 );
 hskCards.push(
 {"h": "有", "p": "yǒu", "m": "có", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "有", "lesson": 4, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l4-6709"},
@@ -29,9 +29,9 @@ hskCards.push(
 {"h": "多", "p": "duō", "m": "bao nhiêu; đến mức nào (多大)", "pos": "Đại từ", "category": "people", "bg": "#f4b6c3", "traditional": "多", "lesson": 4, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l4-591a"},
 {"h": "大", "p": "dà", "m": "lớn; nhiều tuổi", "pos": "Tính từ", "category": "adjective", "bg": "#ddd0f0", "traditional": "大", "lesson": 4, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l4-5927"},
 {"h": "今天", "p": "jīntiān", "m": "hôm nay", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "今天", "lesson": 5, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "approved-today"},
-{"h": "号", "p": "hào", "m": "ngày (trong tháng)", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "號", "lesson": 5, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l5-53f7"},
+{"h": "号", "p": "hào", "m": "ngày (trong tháng)", "pos": "Lượng từ chỉ ngày tháng", "category": "time", "bg": "#dceef8", "traditional": "號", "lesson": 5, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l5-53f7"},
 {"h": "月", "p": "yuè", "m": "tháng", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "月", "lesson": 5, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l5-6708"},
-{"h": "日", "p": "rì", "m": "ngày (trong cách ghi ngày tháng)", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "日", "lesson": 5, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l5-65e5", "senseId": "日-5"},
+{"h": "日", "p": "rì", "m": "ngày (trong cách ghi ngày tháng)", "pos": "Lượng từ chỉ ngày tháng", "category": "time", "bg": "#dceef8", "traditional": "日", "lesson": 5, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l5-65e5", "senseId": "日-5"},
 {"h": "星期", "p": "xīngqī", "m": "tuần", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "星期", "lesson": 5, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l5-661f-671f"},
 {"h": "星期日", "p": "xīngqīrì", "m": "Chủ nhật", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "星期日", "lesson": 5, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l5-661f-671f-65e5"},
 {"h": "星期天", "p": "xīngqītiān", "m": "Chủ nhật (cũng gọi là 星期日)", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "星期天", "lesson": 5, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l5-661f-671f-5929"},
@@ -199,12 +199,12 @@ hskCards.push(
 {"h": "电影", "p": "diànyǐng", "m": "phim", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "電影", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-7535-5f71", "senseId": "电影-7", "example": "我想去电影院看电影。"},
 {"h": "事", "p": "shì", "m": "việc; chuyện", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "事", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l7-4e8b-painted", "senseId": "事-7", "example": "我下午有事。"},
 {"h": "上课", "p": "shàngkè", "m": "vào học; học trên lớp", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "上課", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-4e0a-8bfe", "senseId": "上课-7", "example": "她在上课呢。"},
-{"h": "呢", "p": "ne", "m": "đấy (cuối câu, nhấn mạnh việc đang diễn ra)", "pos": "Trợ từ ngữ khí", "category": "grammar", "bg": "#dededc", "traditional": "呢", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "口", "image": "context-class-ongoing", "senseId": "呢-7", "example": "她在上课呢。", "exampleWord": "上课呢"},
+{"h": "呢", "p": "ne", "m": "đấy; cơ (cuối câu trần thuật, nhấn mạnh hoặc làm rõ sự việc; không luôn chỉ đang diễn ra)", "pos": "Trợ từ ngữ khí", "category": "grammar", "bg": "#dededc", "traditional": "呢", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "口", "image": "context-class-ongoing", "senseId": "呢-7", "example": "她在上课呢。", "exampleWord": "上课呢"},
 {"h": "半", "p": "bàn", "m": "một nửa; rưỡi", "pos": "Số từ", "category": "number", "bg": "#317455", "traditional": "半", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l7-534a", "senseId": "半-7", "example": "我们十点半下课。"},
 {"h": "下课", "p": "xiàkè", "m": "tan học; hết tiết", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "下課", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-4e0b-8bfe", "senseId": "下课-7", "example": "我们十点半下课。"},
 {"h": "在", "p": "zài", "m": "ở; có mặt tại", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "在", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "context-at-home", "senseId": "在-7", "example": "我在家里。", "exampleWord": "在家里"},
 {"h": "家", "p": "jiā", "m": "nhà; chỗ ở", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "家", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "宀", "image": "l7-5bb6", "senseId": "家-7", "example": "我在家里。"},
-{"h": "里", "p": "li / lǐ", "m": "bên trong", "pos": "Danh từ phương vị", "category": "noun", "bg": "#fae4e7", "traditional": "裡", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l7-91cc", "senseId": "里-7", "example": "我在家里。"},
+{"h": "里", "p": "li / lǐ", "m": "bên trong; thường đọc nhẹ li sau danh từ (家里), đọc lǐ trong 里边", "pos": "Danh từ phương vị", "category": "noun", "bg": "#fae4e7", "traditional": "裡", "lesson": 7, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l7-91cc", "senseId": "里-7", "example": "我在家里。"},
 {"h": "晚上", "p": "wǎnshang", "m": "buổi tối", "pos": "Danh từ thời gian", "category": "time", "bg": "#dceef8", "traditional": "晚上", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-665a-4e0a", "senseId": "晚上-7", "example": "爸爸晚上在医院上班。"},
 {"h": "医院", "p": "yīyuàn", "m": "bệnh viện", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "醫院", "lesson": 7, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l7-533b-9662", "senseId": "医院-7", "example": "爸爸晚上在医院上班。"},
 {"h":"班","p":"bān","m":"lớp học (nhóm học sinh)","pos":"Danh từ","category":"noun","bg":"#fae4e7","traditional":"班","lesson":7,"hsk":true,"kind":"character","proper":false,"family":"","image":"context-class-ongoing","distinctComponentSense":true,"senseId":"班-class-7","example":"我们班有十个学生。"},
@@ -238,7 +238,7 @@ hskCards.push(
 {"h": "工作", "p": "gōngzuò", "m": "làm việc", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "工作", "lesson": 8, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l8-5de5-4f5c", "senseId": "工作-8", "example": "胡医生在医院工作。"},
 {"h": "胡医生", "p": "Hú yīshēng", "m": "bác sĩ Hồ", "pos": "Danh xưng có họ riêng", "category": "people", "bg": "#f4b6c3", "traditional": "胡醫生", "lesson": 8, "hsk": true, "kind": "word", "proper": true, "family": "", "image": "l8-80e1-533b-751f", "senseId": "胡医生-8", "example": "胡医生在医院工作。"},
 {"h": "前边", "p": "qiánbian", "m": "phía trước", "pos": "Danh từ chỉ phương vị", "category": "noun", "bg": "#fae4e7", "traditional": "前邊", "lesson": 9, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l9-524d-8fb9", "senseId": "前边-9", "example": "学校前边有一家饭店。"},
-{"h": "边", "p": "bian / biān", "m": "mép, cạnh; đứng sau danh từ để chỉ vị trí", "pos": "Hậu tố / danh từ", "category": "grammar", "bg": "#dededc", "traditional": "邊", "lesson": 9, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "context-table-edge", "senseId": "边-9", "example": "苹果在桌子边。", "exampleWord": "桌子边"},
+{"h": "边", "p": "bian / biān", "m": "mép, cạnh (danh từ biān); hậu tố chỉ phía, nơi chốn đọc nhẹ bian (前边、外边)", "pos": "Hậu tố / danh từ", "category": "grammar", "bg": "#dededc", "traditional": "邊", "lesson": 9, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "context-table-edge", "senseId": "边-9", "example": "苹果在桌子边。", "exampleWord": "桌子边"},
 {"h": "家", "p": "jiā", "m": "lượng từ đếm cửa hàng, doanh nghiệp hoặc hộ gia đình", "pos": "Lượng từ", "category": "measure", "bg": "#dcebbd", "traditional": "家", "lesson": 9, "hsk": true, "kind": "character", "proper": false, "family": "宀", "image": "l9-5bb6", "senseId": "家-9", "example": "学校前边有一家饭店。"},
 {"h": "那个", "p": "nàge", "m": "cái kia; người kia", "pos": "Đại từ chỉ thị", "category": "people", "bg": "#f4b6c3", "traditional": "那個", "lesson": 9, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l9-90a3-4e2a", "senseId": "那个-9", "example": "那个学生是我的朋友。"},
 {"h": "外边", "p": "wàibian", "m": "bên ngoài", "pos": "Danh từ chỉ phương vị", "category": "noun", "bg": "#fae4e7", "traditional": "外邊", "lesson": 9, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l9-5916-8fb9", "senseId": "外边-9", "example": "小狗在外边玩。"},
@@ -377,7 +377,7 @@ hskCards.push(
 {"h": "请", "p": "qǐng", "m": "mời; xin mời (lịch sự)", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "請", "lesson": 13, "hsk": true, "kind": "character", "proper": false, "family": "言", "image": "l13-8bf7", "senseId": "请-13", "example": "请进。"},
 {"h": "坐", "p": "zuò", "m": "ngồi", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "坐", "lesson": 13, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l13-5750", "senseId": "坐-13", "example": "请坐这儿。"},
 {"h": "给", "p": "gěi", "m": "đưa; cho", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "給", "lesson": 13, "hsk": true, "kind": "character", "proper": false, "family": "糸", "image": "l13-7ed9", "senseId": "给-13", "example": "妈妈给我一个苹果。"},
-{"h": "杯", "p": "bēi", "m": "cốc; ly (đếm đồ uống theo cốc)", "pos": "Lượng từ khi đếm theo cốc; danh từ khi chỉ cái cốc", "category": "measure", "bg": "#dcebbd", "traditional": "杯", "lesson": 13, "hsk": true, "kind": "character", "proper": false, "family": "木", "image": "l13-676f", "senseId": "杯-13", "example": "我喝了一杯牛奶。"},
+{"h": "杯", "p": "bēi", "m": "cốc, ly; trong 一杯 dùng làm lượng từ đếm đồ uống theo cốc", "pos": "Danh từ (giáo trình); lượng từ trong 一杯", "category": "measure", "bg": "#dcebbd", "traditional": "杯", "lesson": 13, "hsk": true, "kind": "character", "proper": false, "family": "木", "image": "l13-676f", "senseId": "杯-13", "example": "我喝了一杯牛奶。"},
 {"h": "要", "p": "yào", "m": "muốn lấy; gọi (món)", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "要", "lesson": 13, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l13-8981", "senseId": "要-13", "example": "我要这个。"},
 {"h": "早饭", "p": "zǎofàn", "m": "bữa sáng", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "早飯", "lesson": 13, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l13-65e9-996d", "senseId": "早饭-13", "example": "你几点吃早饭？"},
 {"h": "这个", "p": "zhège", "m": "cái này", "pos": "Đại từ chỉ định", "category": "people", "bg": "#f4b6c3", "traditional": "這個", "lesson": 13, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l13-8fd9-4e2a", "senseId": "这个-13", "example": "这个多少钱？"},
@@ -390,9 +390,9 @@ hskCards.push(
 {"h": "火车", "p": "huǒchē", "m": "tàu hỏa", "pos": "Danh từ", "category": "noun", "bg": "#fae4e7", "traditional": "火車", "lesson": 14, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l14-706b-8f66", "senseId": "火车-14", "example": "我上了火车。"},
 {"h": "中午", "p": "zhōngwǔ", "m": "buổi trưa", "pos": "Danh từ chỉ thời gian", "category": "time", "bg": "#dceef8", "traditional": "中午", "lesson": 14, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l14-4e2d-5348", "senseId": "中午-14", "example": "火车中午十二点开。"},
 {"h": "开", "p": "kāi", "m": "khởi hành, chạy (tàu, xe)", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "開", "lesson": 14, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l14-5f00", "senseId": "开-14", "example": "火车中午十二点开。"},
-{"h": "有些", "p": "yǒuxiē", "m": "một số (người hoặc vật)", "pos": "Đại từ chỉ định", "category": "people", "bg": "#f4b6c3", "traditional": "有些", "lesson": 14, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l14-6709-4e9b", "senseId": "有些-14", "example": "有些同学在看书，有的在写字。"},
-{"h": "有的", "p": "yǒude", "m": "có người, có cái (trong một nhóm)", "pos": "Đại từ chỉ định", "category": "people", "bg": "#f4b6c3", "traditional": "有的", "lesson": 14, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l14-6709-7684", "senseId": "有的-14", "example": "有些同学在看书，有的在写字。"},
-{"h": "了", "p": "le", "m": "đánh dấu hành động đã hoàn tất", "pos": "Trợ từ động thái", "category": "grammar", "bg": "#dededc", "traditional": "了", "lesson": 14, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l14-4e86-arrow", "senseId": "了-14", "example": "我洗了碗。", "exampleWord": "洗了碗"},
+{"h": "有些", "p": "yǒuxiē", "m": "một số (người hoặc vật)", "pos": "Đại từ chỉ một phần không xác định", "category": "people", "bg": "#f4b6c3", "traditional": "有些", "lesson": 14, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l14-6709-4e9b", "senseId": "有些-14", "example": "有些同学在看书，有的在写字。"},
+{"h": "有的", "p": "yǒude", "m": "có người, có cái (trong một nhóm)", "pos": "Đại từ chỉ một phần không xác định", "category": "people", "bg": "#f4b6c3", "traditional": "有的", "lesson": 14, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l14-6709-7684", "senseId": "有的-14", "example": "有些同学在看书，有的在写字。"},
+{"h": "了", "p": "le", "m": "đánh dấu hành động đã xảy ra hoặc được hoàn tất; không tự xác định thì quá khứ", "pos": "Trợ từ động thái", "category": "grammar", "bg": "#dededc", "traditional": "了", "lesson": 14, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l14-4e86-arrow", "senseId": "了-14", "example": "我洗了碗。", "exampleWord": "洗了碗"},
 {"h": "写", "p": "xiě", "m": "viết", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "寫", "lesson": 14, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l14-5199", "senseId": "写-14", "example": "今天我写了三个汉字。"},
 {"h": "都", "p": "dōu", "m": "đều, tất cả đều", "pos": "Phó từ", "category": "grammar", "bg": "#dededc", "traditional": "都", "lesson": 14, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l14-90fd", "senseId": "都-14", "example": "我和姐姐都会写汉字。"},
 {"h": "听见", "p": "tīngjiàn", "m": "nghe thấy", "pos": "Động từ", "category": "verb", "bg": "#f8e7ad", "traditional": "聽見", "lesson": 14, "hsk": true, "kind": "word", "proper": false, "family": "", "image": "l14-542c-89c1", "senseId": "听见-14", "example": "你听见老师说话了吗？"},
@@ -435,7 +435,7 @@ hskCards.push(
 {"h": "那", "p": "nà", "m": "vậy thì; thế thì (dẫn vào kết luận hoặc đề nghị)", "pos": "Liên từ", "category": "grammar", "bg": "#dededc", "traditional": "那", "lesson": 15, "hsk": true, "kind": "character", "proper": false, "family": "", "image": "l15-90a3", "senseId": "那-15", "example": "你上午有课？那我们下午见吧。"},
 {"h": "大兴机场", "p": "Dàxīng Jīchǎng", "m": "sân bay Đại Hưng (ở Bắc Kinh)", "pos": "Danh từ riêng", "category": "noun", "bg": "#fae4e7", "traditional": "大興機場", "lesson": 15, "hsk": true, "kind": "word", "proper": true, "family": "", "image": "l15-5927-5174-673a-573a", "senseId": "大兴机场-15", "example": "我们在大兴机场见吧。"}
 );
-Object.assign(lessonReadings, {"13": {"可": ["kě", "có thể; được"], "以": ["yǐ", "dùng; nhờ vào; trong 可以 cả từ có nghĩa “có thể”"], "问": ["wèn", "hỏi", "問"], "题": ["tí", "đề; câu hỏi", "題"], "打": ["dǎ", "thực hiện cuộc gọi trong 打电话"], "电": ["diàn", "điện", "電"], "话": ["huà", "lời nói", "話"], "一": ["yī", "một"], "下": ["xià", "lần, lượt (trong 一下)", "下", "part-4e0b-once"], "服": ["fú", "phục vụ (trong 服务)", "服", "part-670d-serve"], "务": ["wù", "việc; nhiệm vụ", "務"], "员": ["yuán", "nhân viên; thành viên", "員"], "女": ["nǚ", "nữ"], "士": ["shì", "người; dùng trong danh xưng lịch sự như 女士"], "早": ["zǎo", "sớm; buổi sáng"], "饭": ["fàn", "cơm; bữa ăn", "飯"], "这": ["zhè", "này", "這"], "个": ["gè", "lượng từ chung; đọc nhẹ ge trong 这个", "個"], "面": ["miàn", "bột mì", "麵", "part-9762-flour"], "包": ["bāo", "gói; thành phần trong 面包 (bánh mì)"], "鸡": ["jī", "gà", "雞"], "蛋": ["dàn", "trứng"], "先": ["xiān", "trước; đầu tiên"], "生": ["shēng", "sinh; đọc nhẹ sheng trong danh xưng 先生"], "半": ["bàn", "nửa"]}, "14": {"火": ["huǒ", "lửa"], "车": ["chē", "xe", "車"], "中": ["zhōng", "giữa; trung"], "午": ["wǔ", "buổi trưa"], "有": ["yǒu", "có"], "些": ["xiē", "một số, một ít"], "的": ["de", "thay cho người hoặc vật vừa nhắc trong 有的"], "听": ["tīng", "nghe", "聽"], "见": ["jiàn", "gặp, thấy; nghe được trong 听见", "見", "part-89c1-hear"], "不": ["bù", "không"], "要": ["yào", "muốn; trong 不要 dùng để bảo đừng làm"], "说": ["shuō", "nói", "說"], "话": ["huà", "lời nói", "話"], "哪": ["nǎ", "nào"], "汉": ["hàn", "Hán, thuộc về người Hán", "漢"], "语": ["yǔ", "ngôn ngữ", "語"], "字": ["zì", "chữ"], "明": ["míng", "kế tiếp trong 明年", "明", "part-660e-next"], "年": ["nián", "năm"], "学": ["xué", "học", "學"], "小": ["xiǎo", "nhỏ; tiểu"], "生": ["shēng", "người học trong 学生", "生", "part-751f-student"], "上": ["shàng", "lên; đi học trong 上学"], "他": ["tā", "anh ấy, ông ấy"], "她": ["tā", "cô ấy, bà ấy"], "它": ["tā", "nó (vật hoặc con vật)"], "们": ["men", "hậu tố chỉ số nhiều", "們"]}, "15": {"哪": ["nǎ", "nào"], "个": ["gè", "lượng từ chung", "個"], "去": ["qù", "đi; đã qua trong 去年", "去", "part-53bb-past"], "年": ["nián", "năm"], "男": ["nán", "nam; đàn ông"], "朋": ["péng", "bạn"], "友": ["yǒu", "bạn"], "好": ["hǎo", "tốt; hay"], "玩": ["wán", "chơi"], "儿": ["ér", "con; âm đuôi -r trong 好玩儿", "兒"], "西": ["xī", "phía tây"], "安": ["ān", "bình yên"], "北": ["běi", "phía bắc"], "京": ["jīng", "kinh đô"], "飞": ["fēi", "bay", "飛"], "机": ["jī", "máy", "機"], "小": ["xiǎo", "nhỏ"], "时": ["shí", "thời gian", "時"], "家": ["jiā", "nhà; gia đình"], "人": ["rén", "người"], "间": ["jiān", "khoảng; khoảng cách", "間", "part-95f4-interval"], "场": ["chǎng", "nơi; bãi", "場"], "大": ["dà", "lớn"], "兴": ["xīng", "hưng thịnh; phát triển", "興"]}});
+Object.assign(lessonReadings, {"13": {"可": ["kě", "có thể; được"], "以": ["yǐ", "dùng; nhờ vào; trong 可以 cả từ có nghĩa “có thể”"], "问": ["wèn", "hỏi", "問"], "题": ["tí", "đề; câu hỏi", "題"], "打": ["dǎ", "thực hiện cuộc gọi trong 打电话"], "电": ["diàn", "điện", "電"], "话": ["huà", "lời nói", "話"], "一": ["yī", "một"], "下": ["xià", "lần, lượt (trong 一下)", "下", "part-4e0b-once"], "服": ["fú", "phục vụ (trong 服务)", "服", "part-670d-serve"], "务": ["wù", "việc; nhiệm vụ", "務"], "员": ["yuán", "nhân viên; thành viên", "員"], "女": ["nǚ", "nữ"], "士": ["shì", "người; dùng trong danh xưng lịch sự như 女士"], "早": ["zǎo", "sớm; buổi sáng"], "饭": ["fàn", "cơm; bữa ăn", "飯"], "这": ["zhè", "này", "這"], "个": ["gè", "lượng từ chung; đọc nhẹ ge trong 这个", "個"], "面": ["miàn", "bột mì", "麵", "part-9762-flour"], "包": ["bāo", "gói; thành phần trong 面包 (bánh mì)"], "鸡": ["jī", "gà", "雞"], "蛋": ["dàn", "trứng"], "先": ["xiān", "trước; đầu tiên"], "生": ["shēng", "sinh; đọc nhẹ sheng trong danh xưng 先生"], "半": ["bàn", "nửa"]}, "14": {"火": ["huǒ", "lửa"], "车": ["chē", "xe", "車"], "中": ["zhōng", "giữa; trung"], "午": ["wǔ", "buổi trưa"], "有": ["yǒu", "có"], "些": ["xiē", "một số, một ít"], "的": ["de", "trợ từ tạo cụm danh từ lược bỏ danh từ đã hiểu; cả 有的 mới chỉ một phần trong nhóm"], "听": ["tīng", "nghe", "聽"], "见": ["jiàn", "gặp, thấy; nghe được trong 听见", "見", "part-89c1-hear"], "不": ["bù", "không"], "要": ["yào", "muốn; trong 不要 dùng để bảo đừng làm"], "说": ["shuō", "nói", "說"], "话": ["huà", "lời nói", "話"], "哪": ["nǎ", "nào"], "汉": ["hàn", "Hán, thuộc về người Hán", "漢"], "语": ["yǔ", "ngôn ngữ", "語"], "字": ["zì", "chữ"], "明": ["míng", "kế tiếp trong 明年", "明", "part-660e-next"], "年": ["nián", "năm"], "学": ["xué", "học", "學"], "小": ["xiǎo", "nhỏ; tiểu"], "生": ["shēng", "người học trong 学生", "生", "part-751f-student"], "上": ["shàng", "lên; đi học trong 上学"], "他": ["tā", "anh ấy, ông ấy"], "她": ["tā", "cô ấy, bà ấy"], "它": ["tā", "nó (vật hoặc con vật)"], "们": ["men", "hậu tố chỉ số nhiều", "們"]}, "15": {"哪": ["nǎ", "nào"], "个": ["gè", "lượng từ chung", "個"], "去": ["qù", "đi; đã qua trong 去年", "去", "part-53bb-past"], "年": ["nián", "năm"], "男": ["nán", "nam; đàn ông"], "朋": ["péng", "bạn"], "友": ["yǒu", "bạn"], "好": ["hǎo", "tốt; hay"], "玩": ["wán", "chơi"], "儿": ["ér", "con; âm đuôi -r trong 好玩儿", "兒"], "西": ["xī", "phía tây"], "安": ["ān", "bình yên"], "北": ["běi", "phía bắc"], "京": ["jīng", "kinh đô"], "飞": ["fēi", "bay", "飛"], "机": ["jī", "máy", "機"], "小": ["xiǎo", "nhỏ"], "时": ["shí", "thời gian", "時"], "家": ["jiā", "nhà; gia đình"], "人": ["rén", "người"], "间": ["jiān", "khoảng; khoảng cách", "間", "part-95f4-interval"], "场": ["chǎng", "nơi; bãi", "場"], "大": ["dà", "lớn"], "兴": ["xīng", "hưng thịnh; phát triển", "興"]}});
 Object.assign(componentFamilies, {"请": "言", "话": "言", "杯": "木", "听": "口", "哪": "口", "说": "言", "晚": "日", "字": "子", "学": "子", "她": "女", "他": "人", "们": "人", "它": "宀", "明": "日", "语": "言", "汉": "水", "时": "日", "机": "木"});
 hskCards.push(
 {"h": "王老师", "p": "Wáng lǎoshī", "m": "thầy/cô Vương", "lesson": 1, "category": "people", "pos": "Danh từ riêng", "traditional": "王老師", "hsk": true, "kind": "word", "proper": true, "family": "", "example": "王老师，您好！", "bg": "#f4b6c3"},
@@ -463,18 +463,18 @@ Object.assign(componentReadings,{王:["wáng","họ Vương"],认:["rèn","nhậ
 // different sense. A missing image keeps the character's own illustration.
 const componentUses={
  1:{
-  大:['to, lớn','大家','u5927-5bb6'],
-  家:['nhà, gia đình','大家','u5927-5bb6'],
+  大:['to, lớn; trong từ chỉ mọi người, gợi phạm vi cả nhóm','大家','u5927-5bb6'],
+  家:['nhà, gia đình; trong từ chỉ mọi người, không chỉ nhà riêng','大家','u5927-5bb6'],
   生:['người học','学生','u5b66-751f'],
-  老:['tiếng gọi kính trọng','老师','u8001-5e08'],
+  老:['yếu tố kính trọng trong danh xưng thầy, cô; không chỉ tuổi tác','老师','u8001-5e08'],
   气:['khí; trong 客气 gợi thái độ, cách cư xử','不客气','u4e0d-5ba2-6c14'],
   再:['lại, lần sau','再见','u518d-89c1']
  },
  2:{
   什:['học cùng 么: 什么 nghĩa là “cái gì?”','什么','u4ec0-4e48'],
   么:['ghép với 什 để hỏi “cái gì?”','什么','u4ec0-4e48'],
-  对:['đối diện, hướng về phía nhau','对不起','u5bf9-4e0d-8d77'],
-  起:['đứng dậy, trỗi lên','对不起','u5bf9-4e0d-8d77'],
+  对:['hướng tới người chịu ảnh hưởng; thành phần của lời xin lỗi cố định','对不起','u5bf9-4e0d-8d77'],
+  起:['nghĩa riêng: đứng dậy; trong lời xin lỗi là thành phần cố định, không dịch là đứng dậy','对不起','u5bf9-4e0d-8d77'],
   关:['liên quan, có quan hệ','没关系','part-7cfb'],
   兴:['niềm vui, hứng khởi','高兴','u9ad8-5174']
  },
@@ -491,19 +491,21 @@ const componentUses={
   子:['hậu tố danh từ, đọc nhẹ zi','饺子','l5-997a-5b50'],
   下:['kết thúc ca làm','下班','l5-4e0b-73ed'],
   条:['sợi, dải dài','面条儿','l5-9762-6761-513f'],
-  好:['dễ chịu khi nhìn, đẹp','好看','l5-597d-770b'],
+  好:['tốt; đứng trước động từ để đánh giá trải nghiệm nhìn','好看','l5-597d-770b'],
   看:['nhìn','好看','l5-597d-770b']
  },
  6:{
   儿:['đuôi uốn lưỡi -r','哪儿','l6-54ea-513f'],
-  东:['ghép với 西 (xi đọc nhẹ): đồ đạc, vật dụng','东西','l6-4e1c-897f'],
-  西:['đọc nhẹ xi khi 东西 có nghĩa “đồ đạc”','东西','l6-4e1c-897f'],
+  东:['đông khi đứng riêng; trong 东西 học nguyên từ chỉ đồ vật, không gán nghĩa đồ vật cho 东','东西','l6-4e1c-897f'],
+  西:['tây khi đứng riêng; đọc nhẹ xi trong 东西 chỉ đồ vật, không dịch riêng','东西','l6-4e1c-897f'],
   超:['siêu, vượt mức thường; rút từ 超级 trong 超市','超市'],
   机:['máy, thiết bị','手机','l6-624b-673a'],
   子:['hậu tố danh từ, đọc nhẹ zi','包子','l6-5305-5b50'],
-  好:['ngon, dễ ăn','好吃','l6-597d-5403'],
+  好:['tốt; đứng trước động từ để đánh giá trải nghiệm ăn','好吃','l6-597d-5403'],
   么:['ghép với 怎 để hỏi cách làm: “làm thế nào?”','怎么','l6-600e-4e48'],
-  安:['yên ổn, bình an; 西安 là tên thành phố Tây An','西安饭店','l6-897f-5b89-996d-5e97']
+  包:['gói, bọc; gợi cách làm món bánh gói nhân','包子'],
+  明:['sáng khi đứng riêng; chỉ thời điểm kế tiếp trong từ ngày mai','明天'],
+  安:['bình an khi đứng riêng; trong tên thành phố Tây An là yếu tố tên riêng','西安饭店','l6-897f-5b89-996d-5e97']
  },
  7:{
   现:['hiện tại, ngay lúc này','现在','l7-73b0-5728'],
@@ -513,69 +515,94 @@ const componentUses={
   院:['cơ sở, nơi chốn','电影院','l7-7535-5f71-9662']
  },
  8:{
-  见:['thấy, nhận ra bằng mắt','看见','context-see-cat'],
+  见:['thấy; đứng sau 看 để chỉ kết quả đã nhìn thấy','看见','context-see-cat'],
   看:['nhìn','看见','context-see-cat'],
   子:['hậu tố danh từ, đọc nhẹ zi','桌子','l8-684c-5b50'],
   漂:['đọc piào khi ghép với 亮 thành “xinh đẹp”','漂亮','l8-6f02-4eae'],
   亮:['sáng; trong 漂亮 đọc nhẹ liang, cả từ nghĩa là “đẹp”','漂亮','l8-6f02-4eae'],
-  生:['医生 chỉ người khám và chữa bệnh: bác sĩ','医生','l8-533b-751f']
+  生:['người thuộc một nghề hoặc nhóm; trong 医生 chỉ người làm nghề chữa bệnh','医生','l8-533b-751f']
  },
  9:{
   子:['hậu tố danh từ, đọc nhẹ zi','椅子','l9-6905-5b50'],
-  白:['chỉ phần ban ngày','白天','l9-767d-5929'],
-  好:['hay, dễ nghe','好听','l9-597d-542c']
+  白:['trắng, sáng; trong 白天 gợi phần thời gian có ánh sáng ban ngày','白天','l9-767d-5929'],
+  好:['tốt; đứng trước động từ để đánh giá trải nghiệm nghe','好听','l9-597d-542c']
  },
  10:{
-  苹:['ghép với 果 thành 苹果: quả táo','苹果','l10-82f9-679c'],
+  商:['thương mại, việc buôn bán; trong 商店 chỉ hoạt động kinh doanh','商店'],
+  边:['phía, bên; đọc theo từ chủ 这边 (zhèbiān)','这边'],
+  苹:['thành phần nhận diện tên quả táo; không dùng riêng với nghĩa quả táo','苹果','l10-82f9-679c'],
   子:['hậu tố danh từ, đọc nhẹ zi','杯子','l10-676f-5b50'],
   儿:['đuôi uốn lưỡi -r','这儿','l10-8fd9-513f'],
-  便:['đọc pián trong 便宜: giá rẻ, ít tốn tiền','便宜','l10-4fbf-5b9c'],
+  便:['đọc pián trong từ cố định 便宜 (rẻ), khác biàn trong 方便','便宜','l10-4fbf-5b9c'],
   宜:['thích hợp, vừa vặn; trong 便宜 đọc nhẹ yi, cả từ nghĩa là “rẻ”','便宜','l10-4fbf-5b9c'],
   么:['怎么样 dùng để hỏi ý kiến: “thấy thế nào?”','怎么样','l10-600e-4e48-6837']
  },
  11:{
-  生:['người học','大学生','l11-5927-5b66-751f'],
-  道:['đường, lối đi; 知道 nghĩa là “biết”','知道','l11-77e5-9053'],
+  候:['mốc hoặc khoảng thời gian trong 时候 (shíhou); nghĩa riêng chờ đợi đọc hòu','时候'],
+  大:['lớn; trong 大学 chỉ bậc học, không phải diện tích trường','大学'],
+  生:['chỉ người theo học trong danh xưng; không phải nghĩa sinh ra','大学生','l11-5927-5b66-751f'],
+  道:['nghĩa riêng: đường, lẽ; trong 知道 là thành phần của động từ cố định chỉ biết thông tin','知道','l11-77e5-9053'],
   正:['đúng lúc, ngay lúc việc diễn ra','正在','zhengzai-braiding'],
   开:['lái, điều khiển xe','开车','l11-5f00-8f66'],
-  里:['chữ chỉ nơi chốn','那里','l11-90a3-91cc']
+  里:['chỉ nơi chốn, đọc lǐ trong 那里; không nhất thiết ở bên trong vật','那里','l11-90a3-91cc']
  },
  12:{
-  里:['chữ chỉ nơi chốn','这里','l12-8fd9-91cc'],
+  里:['chỉ nơi chốn, đọc lǐ trong 这里; không nhất thiết ở bên trong vật','这里','l12-8fd9-91cc'],
   点:['một chút, mức độ nhẹ','有点儿','l12-6709-70b9-513f'],
   儿:['đuôi uốn lưỡi -r','有点儿','l12-6709-70b9-513f'],
-  得:['đọc nhẹ de trong 觉得: cảm thấy, cho rằng','觉得','l12-89c9-5f97'],
+  得:['nghĩa riêng: đạt được (dé); trong 觉得 đọc nhẹ de, không dịch riêng là đạt được','觉得','l12-89c9-5f97'],
   生:['phát sinh, bắt đầu mắc bệnh','生病','l12-751f-75c5']
  },
  13:{
-  以:['ghép với 可 thành 可以: có thể, được phép','可以','l13-53ef-4ee5'],
-  包:['gói, bọc; 面包 nghĩa là “bánh mì”','面包','l13-9762-5305'],
-  先:['trước, trước tiên; 先生 là cách gọi “ông, ngài”','先生','l13-5148-751f'],
-  生:['先生 dùng để gọi một người đàn ông một cách lịch sự','先生','l13-5148-751f'],
+  以:['nghĩa riêng: dùng, bằng; trong 可以 là thành phần của động từ năng nguyện cố định','可以','l13-53ef-4ee5'],
+  包:['gói, bọc; trong 面包 gợi vật có dạng khối, học nguyên từ bánh mì','面包','l13-9762-5305'],
+  先:['trước, trước tiên; trong 先生 là thành phần danh xưng cố định, không dịch từng chữ','先生','l13-5148-751f'],
+  生:['nghĩa riêng: sinh ra, người; trong 先生 là thành phần danh xưng lịch sự, không chỉ riêng ông/ngài','先生','l13-5148-751f'],
   鸡:['gà, chỉ loại trứng','鸡蛋','l13-9e21-86cb']
  },
  14:{
+  明:['sáng khi đứng riêng; chỉ kỳ kế tiếp trong 明年','明年','part-660e-next'],
+  小:['nhỏ; trong 小学 chỉ bậc học đầu tiên, không phải kích thước trường','小学'],
   火:['lửa, gợi đầu máy hơi nước','火车','l14-706b-8f66'],
   车:['xe, phương tiện','火车','l14-706b-8f66'],
-  中:['giữa ngày','中午','l14-4e2d-5348'],
-  见:['nhận ra bằng tai','听见','part-89c1-hear']
+  中:['giữa; trong 中午 chỉ khoảng giữa ngày','中午','l14-4e2d-5348'],
+  见:['thấy; đứng sau 听 làm bổ ngữ kết quả, chỉ đã nghe thấy','听见','part-89c1-hear']
  },
  15:{
-  好:['hay, thú vị khi chơi','好玩儿','l15-597d-73a9-513f'],
+  去:['đi khi đứng riêng; trong 去年 chỉ năm đã qua','去年','part-53bb-past'],
+  好:['tốt; đứng trước 玩 để đánh giá trải nghiệm chơi','好玩儿','l15-597d-73a9-513f'],
   儿:['đuôi uốn lưỡi -r','好玩儿','l15-597d-73a9-513f'],
-  西:['phía tây; 西安 là tên thành phố Tây An','西安','l15-897f-5b89'],
-  安:['bình an; 西安 là tên thành phố Tây An','西安','l15-897f-5b89'],
+  西:['phía tây khi đứng riêng; trong 西安 là yếu tố tên riêng Tây An','西安','l15-897f-5b89'],
+  安:['bình an khi đứng riêng; trong 西安 là yếu tố tên riêng Tây An','西安','l15-897f-5b89'],
   飞:['bay','飞机','l15-98de-673a'],
   机:['máy, thiết bị','飞机','l15-98de-673a'],
-  小:['nhỏ, bé; 小时 là đơn vị giờ','小时','l15-5c0f-65f6'],
+  小:['nhỏ khi đứng riêng; 小时 là đơn vị giờ cố định, không phải khoảng thời gian ngắn tùy ý','小时','l15-5c0f-65f6'],
   家:['nhà, gia đình','家人','family-household'],
-  大:['to, lớn; 大兴 là địa danh Đại Hưng','大兴机场','l15-5927-5174-673a-573a'],
-  兴:['hưng thịnh, phát triển; 大兴 đọc là Dàxīng','大兴机场','l15-5927-5174-673a-573a']
+  大:['to, lớn khi đứng riêng; trong 大兴机场 là thành phần địa danh 大兴','大兴机场','l15-5927-5174-673a-573a'],
+  兴:['hưng thịnh, phát triển khi đọc xīng; trong 大兴 là thành phần tên riêng, khác xìng trong 高兴','大兴机场','l15-5927-5174-673a-573a']
  }
 };
 // Keep official vocabulary counts intact while making every word playable from its own lesson.
 // The meaning on a component card can have a different class from its host word.
 const componentClassGroups = [
+ ['Hình vị trong từ cố định','grammar','可以:以 先生:生'],
+ ['Hình vị chỉ thời gian','time','明年:明 去年:去 中午:中'],
+ ['Thành phần tên riêng','noun','西安:西 西安:安 大兴机场:大 大兴机场:兴'],
+ ['Tính từ','adjective','小学:小 小时:小'],
+ ['Hình vị trong từ cố định','grammar','觉得:得'],
+ ['Hình vị chỉ thời gian','time','时候:候'],
+ ['Danh từ','noun','苹果:苹 商店:商'],
+ ['Tính từ','adjective','大学:大'],
+ ['Danh từ phương vị','noun','那里:里 这里:里'],
+ ['Hình vị chỉ thời gian','time','上午:上 下午:下'],
+ ['Tính từ','adjective','白天:白'],
+ ['Động từ','verb','医院:医 医生:医'],
+ // Bound roles and lexical classes are independent of the host word's class.
+ ['Yếu tố xưng hô','grammar','老师:老'],
+ ['Hình vị trong cụm cố định','grammar','对不起:对 对不起:起'],
+ ['Động từ','verb','包子:包'],
+ ['Hình vị chỉ thời gian','time','明天:明'],
+ ['Thành phần tên riêng','noun','西安饭店:安'],
  ['Hậu tố','grammar','饺子:子 包子:子 桌子:子 椅子:子 杯子:子'],
  ['Hậu tố uốn lưỡi','grammar','面条儿:儿 哪儿:儿 这儿:儿 有点儿:儿 好玩儿:儿'],
  ['Danh từ','noun','高兴:兴 不客气:客 工作:工 中文:文 星期:星 病人:病 分钟:钟 售货员:货 起床:床 睡觉:觉 打电话:电 打电话:话 说话:话 服务员:务 怎么样:样 汉语:语 北京:京'],
@@ -650,6 +677,9 @@ const approvedPartScenes = {
  "6:东:东西": "approved-scene-belongings",
  "6:西:东西": "approved-scene-shelf",
  "6:子:包子": "suffix",
+ "6:包:包子": "approved-scene-wrap",
+ "11:大:大学": "basket-big",
+ "14:小:小学": "approved-scene-small",
  "6:好:好吃": "tastes-good",
  "6:怎:怎么": "how",
  "6:么:怎么": "approved-scene-laces",
@@ -751,6 +781,7 @@ for (const card of hskCards) {
   ? approvedPartScenes[[card.lesson, card.h, card.exampleWord].join(':')]
   : approvedVocabularyScenes[cardId(card)];
  if (card.h === '学' && !card.radical) card[card.support ? 'componentImage' : 'image'] = 'modern-classroom-learning';
+ else if (card.wordComponent && card.lesson===11 && card.h==='生' && card.exampleWord==='大学生') card.componentImage = 'part-751f-student';
  else if (scene) card[card.wordComponent ? 'componentImage' : 'image'] = 'modern-' + scene;
 }
 
@@ -1558,7 +1589,7 @@ const lessonPatternGroups = [
    "examples": [
     [
      "他是学生。",
-     "Tā shì xuésheng.",
+     "Tā shì xuéshēng.",
      "Anh ấy là học sinh/sinh viên."
     ],
     [
@@ -1817,12 +1848,12 @@ const lessonPatternGroups = [
    "examples": [
     [
      "你有多少个学生？",
-     "Nǐ yǒu duōshao ge xuésheng?",
+     "Nǐ yǒu duōshao ge xuéshēng?",
      "Bạn có bao nhiêu học sinh?"
     ],
     [
      "我有三十个学生。",
-     "Wǒ yǒu sānshí ge xuésheng.",
+     "Wǒ yǒu sānshí ge xuéshēng.",
      "Tôi có ba mươi học sinh."
     ]
    ],
@@ -2180,11 +2211,11 @@ const lessonPatternGroups = [
   {
    "title": "Cách nói số · 二 và 两",
    "pages": "20–21",
-   "note": "Dùng 二 khi đọc số thứ tự thông thường như 二十, 十二; 两 thường trước lượng từ và có thể đứng trước 百、千. Dùng 零 cho vị trí số bị khuyết khi cần.",
+   "note": "Dùng 二 khi đọc số đếm thông thường như 二十, 十二 (số thứ tự dùng 第 trước số); 两 thường trước lượng từ và có thể đứng trước 百、千. Dùng 零 cho vị trí số bị khuyết khi cần.",
    "examples": [
     [
      "我有二十个学生。",
-     "Wǒ yǒu èrshí ge xuésheng.",
+     "Wǒ yǒu èrshí ge xuéshēng.",
      "Tôi có hai mươi học sinh."
     ],
     [
@@ -2251,7 +2282,7 @@ const lessonPatternGroups = [
      "phraseExamples": [
       [
        "二十个学生",
-       "èrshí ge xuésheng",
+       "èrshí ge xuéshēng",
        "hai mươi học sinh"
       ],
       [
@@ -2336,7 +2367,7 @@ const lessonPatternGroups = [
     ],
     [
      "我是学生，她呢？",
-     "Wǒ shì xuésheng, tā ne?",
+     "Wǒ shì xuéshēng, tā ne?",
      "Tôi là sinh viên, còn cô ấy thì sao?"
     ]
    ],
@@ -2388,7 +2419,7 @@ const lessonPatternGroups = [
     ],
     [
      "你有几个学生？我有十个。",
-     "Nǐ yǒu jǐ ge xuésheng? Wǒ yǒu shí ge.",
+     "Nǐ yǒu jǐ ge xuéshēng? Wǒ yǒu shí ge.",
      "Bạn có mấy học sinh? Tôi có mười."
     ]
    ],
@@ -2457,7 +2488,7 @@ const lessonPatternGroups = [
       ],
       [
        "几个学生",
-       "jǐ ge xuésheng",
+       "jǐ ge xuéshēng",
        "mấy học sinh"
       ],
       [
@@ -5464,7 +5495,7 @@ const lessonPatternGroups = [
     ],
     [
      "她是第二个学生。",
-     "Tā shì dì èr ge xuésheng.",
+     "Tā shì dì èr ge xuéshēng.",
      "Cô ấy là học sinh thứ hai."
     ],
     [
@@ -5552,7 +5583,7 @@ const lessonPatternGroups = [
       ],
       [
        "第二个学生",
-       "dì èr ge xuésheng",
+       "dì èr ge xuéshēng",
        "học sinh thứ hai"
       ],
       [
@@ -6528,7 +6559,7 @@ const lessonPatternGroups = [
    "examples": [
     [
      "你是不是学生？",
-     "Nǐ shì bu shì xuésheng?",
+     "Nǐ shì bu shì xuéshēng?",
      "Bạn có phải sinh viên không?"
     ],
     [
@@ -8705,7 +8736,7 @@ const lessonPatternGroups = [
     ],
     [
      "他们不都是学生。",
-     "Tāmen bù dōu shì xuésheng.",
+     "Tāmen bù dōu shì xuéshēng.",
      "Không phải tất cả họ đều là sinh viên."
     ]
    ],
@@ -12762,7 +12793,7 @@ const cardExtraSentenceRows = [
   ],
   "row": [
    "对，我是学生。",
-   "Duì, wǒ shì xuésheng.",
+   "Duì, wǒ shì xuéshēng.",
    "Đúng, tôi là sinh viên.",
    "對，我是學生。"
   ]
@@ -12884,7 +12915,7 @@ const cardExtraSentenceRows = [
   ],
   "row": [
    "我们班的学生都很好。",
-   "Wǒmen bān de xuésheng dōu hěn hǎo.",
+   "Wǒmen bān de xuéshēng dōu hěn hǎo.",
    "Học sinh lớp chúng tôi đều rất tốt.",
    "我們班的學生都很好。"
   ]

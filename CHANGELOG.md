@@ -1,3 +1,29 @@
+- P2.7F: đồng bộ 17 phân loại trong hồ sơ với runtime, kiểm tra tiền đề và giới hạn bàn học trên 20 nhóm/45 cấu hình; không đổi gameplay.
+
+- P2.7E: sửa phân tích lịch sử 是/班/早, thống nhất resolver lục thư cũ và mới; xác minh phạm vi nguồn thực tế. Chưa deploy.
+
+- Phase 2: ghi nhận QA quick/UI/audio PASS trên 3685d67, đối chiếu lại nguồn có bằng chứng và xem trực tiếp 16 tranh; giữ các điều kiện nghiệm thu còn mở.
+
+- P2.7D: 653/653 ngữ cảnh có tranh, 697/697 file âm tồn tại; regression Hán Việt và media cô lập PASS. Gom QA quick/UI/audio trên development.
+
+- P2.7D: khôi phục tranh thành phần đã duyệt cho 包/包子, 大/大学, 生/大学生, 小/小学; thêm regression thẻ cũ và tách tranh chữ khỏi từ ghép. Chưa deploy.
+
+- P2.7C: sửa Hán Việt theo ngữ cảnh 面/麵 và 兴/興; bổ sung regression, kiểm tra đường dẫn hình/âm toàn danh mục. Chưa deploy.
+
+- P2.7B: đối chiếu 48 mục còn thiếu nguồn, cập nhật lời giải và phân tích 话/容/今/多; không dùng âm 舌 thay thanh phù cổ. Chưa deploy.
+
+- P2.7B: gom rà nguồn 39 chữ, cập nhật 25 giải thích; đưa nguồn ghi chú vào Knowledge Graph, phân biệt mức đối chiếu và lưu danh sách thiếu nguồn. Chưa deploy.
+
+- P2.7B batch 1: đối chiếu và sửa lục thư/giải thích 明、看、半、好、先、见; ghi nguồn và tách hình cổ khỏi ráp hiện đại. Chưa deploy.
+
+- P2.6B QA: bổ sung dependency Knowledge Graph vào fixture browser kiểm tra gutter; giữ nguyên assertions UI. Chưa chạy lại browser.
+
+- P2.7A: sửa âm Hán Việt theo ngữ cảnh 什/什么 và 觉/睡觉, giữ cách đọc khác; thêm regression và cập nhật cache. Chưa deploy.
+
+- QA màu viền: cập nhật bốn giá trị RGB kỳ vọng trong browser regression Chromium/WebKit, giữ nguyên assertions về layout, độ dày viền và màu nền.
+
+- Mẫu câu: đổi palette viền cú pháp thành tân ngữ cam, trạng ngữ xanh biển, định ngữ hồng đậm, bổ ngữ xanh lá; dùng CSS chung cho công thức, Help, ví dụ và thẻ từ. Giữ nguyên 8 màu nền, vạch chủ–vị, stroke 3px và annotation; cập nhật cache CSS và regression palette. Chưa deploy.
+
 - Foundation closure / Phase 2 preparation: xác nhận Quick QA cuối PASS, đối chiếu 653 ngữ cảnh, 641 ID legacy, 513 ID quy chiếu; đề xuất tách lớp chữ/nghĩa/ngữ cảnh/quan hệ khỏi lịch sử học. Chỉ tài liệu, không đổi ID, schema, runtime, SRS hoặc cờ tính năng.
 
 - Foundation content checkpoint: sửa 12 nhãn từ loại/màu chữ thành phần theo ngữ cảnh, làm rõ 气 và 超, giữ nguyên 641 ID, đọc, hình, từ ghép và SRS. Bổ sung kiểm tra toàn danh mục và thẻ khôi phục, chốt phạm vi ba nhóm Foundation; baseline học thật chưa thu thập. Không deploy.
@@ -878,3 +904,36 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 - Mẫu câu: neo vạch chủ–vị khi xuống dòng, giữ vạch với ô công thức kế tiếp và hạn chế tràn viền lồng nhau; bổ sung browser regression cho cả bài học và chi tiết thẻ.
 
 - QA: cô lập đồng hồ mô phỏng theo từng game harness, ngăn test ngày hôm sau ảnh hưởng các test khác; không đổi lịch ôn production.
+
+## 2026-12-13 — Phase 2 coverage audit (documentation only)
+- Record all-15-lesson textbook lexical coverage, contextual identity and etymology provenance gaps in docs/phase2-knowledge-audit.md. 344/344 expected occurrences found; seven issue groups pending. No runtime, art, acquisition, database or deployment changes; implementation remains gated by Foundation exit.
+
+- P2.1 documentation-only: audit lessons 1–3, record six contextual/written discrepancies and four validation issues; verify host, annotation reconstruction and direct sense references. No runtime change.
+
+- P2.2 documentation-only: review lessons 4–6, confirm date 号/日 source POS, 学生 example pinyin consistency and 二/两 grammar-note discrepancy, contextual support and intermediate-link queue; no runtime change.
+
+- Roadmap decision: user clears Phase 1 dependency for Phase 2 implementation; preserve unresolved verification evidence and independent storage/release gates. Documentation only.
+
+- Phase 2: correct 13 contextual card labels/glosses, date measure-word POS independent of time highlight, 学生 written pinyin and 二/两 explanation. Shared data and restored snapshots; approved illustrations and stable IDs unchanged.
+
+- P2.3: clarify 10 contextual cards and three compound notes in lessons 7–9; temporal component category, position readings, result complement, particle and occupational components; preserve IDs and approved media.
+
+- P2.4: clarify 11 contextual support cards, three compound notes and lesson 3/6 textbook recap page ranges. Preserve base readings, stable identities, sentence corpus and approved artwork.
+
+- P2.5: clarify 17 contextual cards and three compound notes in lessons 13–15, distinguish source noun/context measure 杯, aspect 了, time/name elements and fixed compounds. Initial all-course lexical/context audit complete; preserve existing identity and media.
+
+- P2.6A: add read-only contextual knowledge catalogue with typed bidirectional relationships and existing intermediate-word resolver; shared detail disclosure, word-unit reading/meaning resolution and comparison predicate adapter. Preserve curriculum, acquisition and learner state.
+
+- P2.6B: materialize contextual origin and Bắt mạch relationships; reuse shared graph for detail, solved assembly, prerequisites, sentence rows, lesson comparison groups and radical path lookups, preserve identity and reviewed host readings.
+
+## 2026-12-13 — Knowledge QA contextual corrections
+- Correct partitive pronoun labels 有些/有的 and clarify 的, 东/西 in their host words; update shared explanations, cache and regressions. Preserve IDs and gameplay.
+
+## 2026-12-13 — Contextual Hán Việt
+- Use phiếu/phiếu lượng in the piào/漂亮 context per Trần Văn Chánh; preserve phiêu in piāo and existing acquisition identities.
+
+## 2026-12-13 — Release regression correction
+- Prevent the shared radical knowledge disclosure from repeating the radical itself or glyphs already rendered in the example list. Preserve graph identities and existing assertions.
+
+## 2026-12-13 — Historical role test repair
+- Normalize arrays returned from the test VM before strict deep comparison; preserve all original expected values and runtime behavior.

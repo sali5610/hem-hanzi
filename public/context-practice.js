@@ -174,6 +174,7 @@ const renderUsagePage = (function () {
  const path = '#review/usage';
  const soundGroups = buildSoundGroups(hskCards);
  const allGroups = [...usageGroups,...soundGroups];
+ registerKnowledgeComparisonGroups(allGroups);
  // Comparison is a learning reference, independent of collection/SRS ownership.
  // Use the full reviewed catalog for both availability and the actual questions.
  const comparisonQuestions = group => group.kind==='sound'?soundQuestions(group,hskCards):group.questions;
@@ -203,11 +204,7 @@ const renderUsagePage = (function () {
  let returnFocus, returnReaderScroll;
 
  function eligible(lesson) {
-  if (!lesson) return allGroups;
-  const radicals = hskLessons.find(entry => entry.id === lesson)?.radicals || [];
-  return allGroups.filter(group => group.words.some(word => (group.kind === 'shape' && radicals.includes(word.radical || word.h)) || hskCards.some(card =>
-   card.lesson === lesson && (group.kind==='sound'?soundCardMatch(word,card):card.h===word.h)
-  )));
+  return knowledgeLessonComparisonGroups(lesson,allGroups);
  }
 
  // Resolve comparison terms by their meaning, not just the first matching glyph.
@@ -504,7 +501,7 @@ const renderUsagePage = (function () {
  renderLesson = function (card, pair) {
   const html = oldNotes.apply(this, arguments);
   const cards = pair || [card];
-  const related = allGroups.filter(group => cards.some(entry => group.kind==='sound'?group.words.some(word=>soundCardMatch(word,entry)):(group.kind === 'shape' || !entry.radical) && group.words.some(word => word.h === entry.h || (group.kind === 'shape' && entry.radical && word.radical === (radicalByForm.get(entry.h) || entry.h)))));
+  const related = knowledgeComparisonGroups(cards,allGroups);
   const sections = new Map();
   for(const group of related){
    const kind=group.kind||'usage';

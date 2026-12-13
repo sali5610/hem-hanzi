@@ -50,7 +50,7 @@ for(const card of cards){
 assert.equal(run("componentRole('的','白').label"),'Gợi nghĩa');
 console.log('Character structures passed for every card, repeated characters, IDS and etymology availability.');
 
-for(const [h,labels] of [['你',['Gợi nghĩa','Gợi âm']],['什',['Gợi nghĩa','Gợi nghĩa & âm']],['是',['Gợi nghĩa','Gợi nghĩa']]]){
+for(const [h,labels] of [['你',['Gợi nghĩa','Gợi âm']],['什',['Gợi nghĩa','Gợi nghĩa & âm']],['是',['Hình thể hiện nay','Gợi âm']]]){
  const html=run('characterStructureHTML('+JSON.stringify(h)+')');
  assert.deepEqual(Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1]),labels);
  assert.equal((html.match(/class="liushu-badge /g)||[]).length,1);
@@ -72,7 +72,7 @@ run("var playedComponent=null;speakCards=(cards,button)=>playedComponent={cards,
 assert.equal(run('playedComponent.cards[0].h'),'尔');
 assert.equal(run('playedComponent.cards[0].p'),'ěr');
 
-for(const h of ['您','他','住','话','机','租','现']){
+for(const h of ['您','他','住','机','租','现']){
  const html=run('characterStructureHTML('+JSON.stringify(h)+')');
  const roles=Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1]);
  assert(roles.includes('Gợi nghĩa'),h);
@@ -206,3 +206,54 @@ assert(run("hskCards.some(c=>c.h==='杯' && !c.wordComponent && c.category==='me
 const uncovered = run(`[...new Set(allData.filter(card => !card.radical).flatMap(card => [...card.h]))]
  .filter(h => !learnerReadingNotes[h]?.trim())`);
 assert.equal(uncovered.length, 0, 'Missing learner explanations for ' + uncovered.join(', '));
+
+// P2.7B: source-backed historical analysis, not a change to modern assembly.
+for(const [h,type,parts] of [["明","Hội ý",[["日","meaning"],["月","meaning"]]],["看","Hội ý",[["手","meaning"],["目","meaning"]]],["半","Hội ý kiêm hình thanh",[["八","both"],["牛","meaning"]]],["好","Hội ý",[["女","meaning"],["子","meaning"]]],["先","Hội ý",[["止","meaning"],["人","meaning"]]],["见","Hội ý",[["目","meaning"],["卩","meaning"]]]]){
+ const q=JSON.stringify(h), review=run('characterReview('+q+')');
+ assert.equal(review.type,type); assert.deepEqual(JSON.parse(JSON.stringify(review.parts.map(p=>[p.glyph,p.kind]))),parts); // normalize VM-realm arrays before strict comparison
+ assert(review.sources[0].includes('humanum.arts.cuhk.edu.hk'));
+ const html=run('characterStructureHTML('+q+')'); assert(html.includes(type));
+ assert(html.includes('structure-note'));
+}
+assert(run("characterStructureHTML('半')").includes('data-component-sound=\"八\"'));
+assert(run("characterStructureHTML('见')").includes('Cấu tạo của 見'));
+
+// P2.7B: note source evidence is distinct from a selected historical analysis.
+const noteEvidenceDoc=require('../docs/etymology-review.json').phase27SourceChecks;
+assert.deepEqual(JSON.parse(run('JSON.stringify(learnerOriginEvidence)')),noteEvidenceDoc);
+for(const [h,evidence] of Object.entries(noteEvidenceDoc)){
+ assert(['entry','excerpt'].includes(evidence.depth));
+ assert(run('learnerReadingNotes['+JSON.stringify(h)+']')?.trim(),h);
+ const html=run('characterStructureHTML('+JSON.stringify(h)+')');
+ assert(html.includes('structure-note'),h);
+ assert(!html.includes('source-checked')&&!html.includes('humanum.arts.cuhk.edu.hk'),h);
+}
+assert(run("characterStructureHTML('多')").includes('không có nghĩa là hai buổi tối'));
+assert(run("characterStructureHTML('早')").includes('棗'));
+assert(run("characterStructureHTML('是')").includes('chưa xác định'));
+
+// Modern 舌 in 话 must not play its independent shé as the ancient phonetic.
+assert(run("characterStructureHTML('话')").includes('𠯑'));
+assert(!run("characterStructureHTML('话')").includes('data-component-sound='));
+assert.equal(run("characterLiushu('今')"),'Giả tá');
+assert(run("characterStructureHTML('容')").includes('data-component-sound=\"公\"'));
+assert(run("characterStructureHTML('多')").includes('miếng thịt'));
+assert.deepEqual(require('../docs/etymology-review.json').phase27RemainingInventoryReferenceGaps,[]);
+
+// Historical roles are separate from modern playable parts, including legacy origin renderer.
+for(const [h,type,sound] of [['是','Hình thanh','止'],['班','Hội ý',null],['早','Hội ý',null]]){
+ assert.equal(run('characterLiushu('+JSON.stringify(h)+')'),type);
+ const html=run('characterStructureHTML('+JSON.stringify(h)+')');
+ assert(html.includes(type),h);
+ assert(run('characterOriginHTML('+JSON.stringify(h)+')').includes(type),h);
+ if(sound)assert(html.includes('data-component-sound="'+sound+'"'),h);else assert(!html.includes('data-component-sound='),h);
+}
+assert(run("characterStructureHTML('班')").includes('珏'));
+assert(run("characterStructureHTML('早')").includes('甲'));
+assert(!run("characterStructureHTML('是')").includes('data-component-sound=\"正\"'));
+
+// The internal inventory must not contradict the selected shared runtime class.
+for(const row of require('../docs/etymology-review.json').inventory){
+ assert.equal(run('characterLiushu('+JSON.stringify(row.character)+')'),row.type,row.character+' selected class vs inventory');
+}
+assert.equal(run("characterLiushu('做')"),'','Do not assign a historical class without evidence');

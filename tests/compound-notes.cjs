@@ -26,3 +26,11 @@ const hskSource=fs.readFileSync('public/hsk.js','utf8');
 const contextParts=JSON.parse(hskSource.split('Object.assign(wordParts,{\n "学生":')[1]?'{"学生":'+hskSource.split('Object.assign(wordParts,{\n "学生":')[1].split('\n});\nObject.assign(radicalInfo')[0]+'\n}':'{}');
 for(const [word,reading] of [['孩子','zi'],['睡觉','jiào'],['觉得','de'],['便宜','yi'],['女儿','ér'],['生病','bìng']]) assert.equal(contextParts[word]?.[1]?.[1],reading,word);
 assert.equal(contextParts['漂亮'][0][1],'piào');
+
+
+assert.equal(vm.runInContext("hskCards.filter(c=>c.lesson===14&&['有些','有的'].includes(c.h)).every(c=>c.pos==='Đại từ chỉ một phần không xác định'&&c.category==='people')",ctx),true);
+assert.match(vm.runInContext("hskCards.find(c=>c.exampleWord==='有的'&&c.h==='的').m",ctx),/trợ từ tạo cụm danh từ/);
+assert.match(vm.runInContext("hskCards.find(c=>c.exampleWord==='东西'&&c.h==='东').m",ctx),/không gán nghĩa đồ vật/);
+assert.match(vm.runInContext("hskCards.find(c=>c.exampleWord==='东西'&&c.h==='西').m",ctx),/không dịch riêng/);
+assert.match(vm.runInContext("compoundNotesHTML('有些')",ctx),/phó từ khác/);
+assert.match(vm.runInContext("compoundNotesHTML('有的')",ctx),/không phải đại từ chỉ định/);

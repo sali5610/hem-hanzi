@@ -79,3 +79,56 @@ with sync_playwright() as p:
     browser=p.chromium.launch()
     for args in [(390,844,3),(1440,900,1)]:check(browser,*args)
     browser.close()
+
+# Read-only room pilot: original app runtime and isolated empty data.
+def check_room(browser, width, height, dpr):
+    import json, base64, re
+    context=browser.new_context(viewport={'width':width,'height':height},device_scale_factor=dpr,reduced_motion='reduce')
+    context.route('**/*',lambda route:serve(route) if route.request.url.startswith(origin+'/') else route.abort())
+    page=context.new_page()
+    errors=[]
+    page.on('pageerror',lambda error:errors.append(str(error)))
+    boot(page,'/index.html?livingWorld=1#learn')
+    page.evaluate("""()=>{navigationData.unlocked=15;go('#lesson/10')}""")
+    page.wait_for_function("location.hash==='#lesson/10' && document.querySelectorAll('.lesson-room-hotspot').length===2")
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    # Read-only card browsing must not alter any learning checkpoint or coverage.
+    before=page.evaluate("JSON.stringify({navigationData,book})")
+    cards={}
+    for glyph in ['苹果','杯子']:
+        button=page.locator('.lesson-room-hotspot[aria-label^="Mở thẻ '+glyph+'"]')
+        assert button.count()==1
+        button.click()
+        page.wait_for_function("document.querySelector('#detail').open")
+        assert glyph in page.locator('#detailbody').inner_text()
+        cards[glyph]=page.locator('#detailbody').inner_html()
+        page.locator('#continue').click()
+        assert page.evaluate("JSON.stringify({navigationData,book})")==before
+    page.screenshot(path=f'paperwood-pilot-room-{width}.png')
+    if width==390:
+        # Snapshot actual user-facing DOM from a test account, without engine or any private data.
+        fixture=page.evaluate("""()=>{
+          const node=document.querySelector('#lessonpage').cloneNode(true);
+          const scene=node.querySelector('.lesson-room-scene');scene.replaceChildren();scene.id='room-mount';
+          node.querySelector('.town-lesson-heading').style.removeProperty('--shop-art');
+          const nav=document.querySelector('#mainnav').cloneNode(true);
+          return {lesson:node.outerHTML,nav:nav.outerHTML,bodyClass:document.body.className};
+        }""")
+        fixture['cards']=cards
+        fixture['source']='Actual Hẻm Hanzi isolated browser render, Bài 10, empty test progress.'
+        raw=json.dumps(fixture,ensure_ascii=False,separators=(',',':')).encode()
+        # Log only public-facing fixture markup, no storage or account data.
+        encoded=base64.b64encode(raw).decode()
+        for i in range(0,len(encoded),3000): print('ROOM_FIXTURE_'+str(i//3000).zfill(4)+':'+encoded[i:i+3000],flush=True)
+        print('ROOM_FIXTURE_END:'+str(len(encoded)),flush=True)
+        Path('paperwood-pilot-room-fixture.json').write_bytes(raw)
+    # Default route remains unchanged when pilot flag is absent.
+    boot(page,'/index.html#lesson/1')
+    assert page.locator('.lesson-room-scene').count()==0
+    assert not errors,errors
+    context.close()
+
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    for args in [(390,844,1),(1280,800,1)]:check_room(browser,*args)
+    browser.close()

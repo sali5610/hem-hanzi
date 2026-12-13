@@ -336,15 +336,15 @@ const compoundStudyNotes = {
   "Tách 胡｜医生 giống 王｜老师. Đổi họ, giữ danh xưng."
  ],
  "前边": [
-  "前 chỉ trước, 边 chỉ phía/cạnh. Tổ hợp định vị theo vật làm mốc, không đơn thuần là thời gian trước.",
+  "前 chỉ trước, 边 là hậu tố chỉ phía, đọc nhẹ bian trong qiánbian; khi là danh từ chỉ mép/cạnh, đọc biān. Tổ hợp định vị theo vật làm mốc, không đơn thuần là thời gian trước.",
   "Đặt 边 như chữ chỉ phía; 前边 là phía trước, 外边 là phía ngoài. Đổi chữ đầu để đổi vị trí."
  ],
  "那个": [
-  "那 chỉ xa, 个 là lượng từ chung. Cả khối có thể đứng trước danh từ hoặc thay cho danh từ đã biết để chỉ cái/người kia.",
+  "那 chỉ xa, 个 là lượng từ chung. Cả khối có thể đứng trước danh từ hoặc thay cho danh từ đã biết để chỉ cái/người kia. Giáo trình ghi nàge; khẩu ngữ còn có nèige (tr. 62).",
   "这个/那个/哪个 dùng chung 个; thay 这/那/哪 để chỉ gần, xa hoặc hỏi chọn."
  ],
  "外边": [
-  "外 chỉ ngoài, 边 chỉ phía/cạnh. Tổ hợp xác định phía ngoài một nơi/vật làm mốc.",
+  "外 chỉ ngoài, 边 là hậu tố chỉ phía, đọc nhẹ bian trong wàibian. Tổ hợp xác định phía ngoài một nơi/vật làm mốc.",
   "Giữ 边 và thay 外 bằng 前 hoặc 那 để thay hướng/phạm vi."
  ],
  "椅子": [
@@ -384,7 +384,7 @@ const compoundStudyNotes = {
   "Ráp 售货 trước rồi thêm 员. Cùng mẫu 服务员: phần đầu là việc, 员 là người."
  ],
  "这边": [
-  "这 chỉ gần, 边 chỉ phía/cạnh. Cả từ chỉ khu vực hoặc hướng phía này, không nhất thiết một điểm chính xác.",
+  "这 chỉ gần, 边 chỉ phía/cạnh. Giáo trình ghi zhèbiān cho 这边; 前边、外边 có bian nhẹ. Cả từ chỉ khu vực hoặc hướng phía này, không nhất thiết một điểm chính xác.",
   "So 这边/那边, giữ 边 và đổi chữ chỉ gần xa."
  ],
  "这些": [
@@ -436,7 +436,7 @@ const compoundStudyNotes = {
   "Nhìn hành động đi kèm: ăn ở nhà hàng hay ở tại khách sạn?"
  ],
  "知道": [
-  "知 là biết; 道 có nghĩa đường, lẽ, cách thức. 知道 đã trở thành động từ biết thông tin, không bắt buộc liên quan đến đường đi hay đạo lý.",
+  "知 là biết; 道 có nghĩa riêng là đường, lẽ, cách thức. Trong 知道, không dịch 道 như một danh từ độc lập: cả từ đã cố định với nghĩa biết thông tin, không bắt buộc liên quan đến đường đi hay đạo lý.",
   "Liên tưởng “biết đường” như một mẹo nhớ mặt chữ; 知道 địa chỉ là biết thông tin, còn 认识 một người là quen/nhận ra người ấy."
  ],
  "正在": [
@@ -500,7 +500,7 @@ const compoundStudyNotes = {
   "有点儿冷 là hơi lạnh; 一点儿水 là một ít nước. Nhớ 有点儿 + tính từ, 一点儿 + danh từ hoặc đứng sau động từ."
  ],
  "觉得": [
-  "觉 gắn với nhận biết bằng cảm giác; 得 trong từ này đọc nhẹ de, không phải “đạt được”. Hai chữ tạo động từ diễn đạt cảm nhận hay ý kiến của người nói.",
+  "觉 đọc jué, gắn với nhận biết bằng cảm giác; khác jiào trong 睡觉. 得 trong 觉得 đọc nhẹ de, không phải “đạt được” (dé). Học nguyên cụm juéde để diễn đạt cảm nhận hay ý kiến.",
   "Nhớ 我觉得… là mở đầu nhận xét; 我知道… là biết thông tin. Hình dung bàn tay đặt lên ngực rồi nói cảm nhận."
  ],
  "公司": [
@@ -520,7 +520,7 @@ const compoundStudyNotes = {
   "一点儿水 là chút nước, 喝一点儿 là uống chút. 有点儿冷 mới là hơi lạnh."
  ],
  "可以": [
-  "可 mang nghĩa có thể, được chấp nhận; 以 từng có nghĩa dùng, nhờ vào. Trong tiếng hiện đại, 可以 là một động từ năng nguyện cố định đứng trước hành động, chỉ khả năng hoặc sự cho phép.",
+  "可 mang nghĩa có thể, được chấp nhận; 以 có nghĩa riêng là dùng, bằng. Trong tiếng hiện đại, 可以 là một động từ năng nguyện cố định đứng trước hành động, chỉ khả năng hoặc sự cho phép; không gán nghĩa riêng của cả từ cho 以.",
   "Nhớ 可以 + động từ: 可以去. Hỏi 我可以进去吗？, câu đáp 可以. Không dịch từng chữ thành “có thể dùng”."
  ],
  "问题": [
@@ -560,7 +560,7 @@ const compoundStudyNotes = {
   "Cùng mẫu 牛奶: động vật đứng trước sản phẩm. 鸡＋蛋, 牛＋奶."
  ],
  "先生": [
-  "先 là trước, 生 liên quan đến sinh ra/người. Trong văn hóa xưng hô, 先生 từng là cách gọi người đáng kính, thầy; nay thường là ông/ngài hoặc chồng tùy câu. Không dịch thành “sinh trước” khi gọi một người.",
+  "先 là trước, 生 liên quan đến sinh ra/người. Trong văn hóa xưng hô, 先生 từng là cách gọi người đáng kính, thầy; nay thường là ông/ngài hoặc chồng tùy câu. Đọc xiānsheng với âm nhẹ; không dịch thành “sinh trước” hoặc gán nghĩa ông/ngài riêng cho 生.",
   "Liên tưởng người đi trước đáng kính để nhớ thứ tự 先＋生. Họ đứng trước danh xưng: 王先生."
  ],
  "一半": [
@@ -576,11 +576,11 @@ const compoundStudyNotes = {
   "上午｜中午｜下午: 午 không đổi; 上/中/下 xác định trước, giữa, sau trưa."
  ],
  "有些": [
-  "有 gợi sự tồn tại, 些 biểu thị số lượng không xác định. 有些 có thể đứng trước danh từ để nói một số đối tượng, hoặc trước tính từ để nói có phần, hơi.",
+  "有 gợi sự tồn tại, 些 biểu thị số lượng không xác định. Trong bài 14, 有些 là đại từ chỉ một phần không xác định của tập hợp, có thể bổ nghĩa cho danh từ hoặc đứng độc lập. Khi đứng trước tính từ với nghĩa “hơi”, đó là cách dùng phó từ khác.",
   "有些人 = một số người; 有些累 = hơi mệt. So 一些人 (một số người), không dùng 一些累."
  ],
  "有的": [
-  "有 chỉ có; 的 giúp lược bỏ danh từ đã hiểu từ ngữ cảnh. 有的 thay cho một số thành viên trong tập hợp, thường tạo cặp 有的…有的… để chia nhóm.",
+  "有 chỉ có; 的 là trợ từ tạo cụm danh từ có thể lược bỏ danh từ đã rõ. Cả cụm 有的 chỉ một phần không xác định của tập hợp, thường lặp 有的…有的… để chia nhóm; không phải đại từ chỉ định như 这、那.",
   "Hình dung hai nhóm cùng một lớp: 有的喝茶，有的喝水. Sau 有的 không nhất thiết lặp lại 人."
  ],
  "听见": [
@@ -688,7 +688,7 @@ const compoundStudyNotes = {
   "飞＋机 là máy bay, 机＋场 là nơi máy bay hoạt động. Dùng 机 làm điểm nối để nhớ."
  ],
  "大兴机场": [
-  "大兴 là địa danh Đại Hưng, 机场 là sân bay. Cụm tên riêng đứng trước loại địa điểm; phải giữ cả hai khối theo thứ tự.",
+  "大兴 (Dàxīng) là địa danh Đại Hưng, 机场 là sân bay. 兴 đọc xīng trong tên này, khác xìng trong 高兴. Cụm tên riêng đứng trước loại địa điểm; phải giữ cả hai khối theo thứ tự.",
   "Đọc bảng biển 大兴｜机场. 机场 là nơi máy bay hoạt động; 大兴 nhận diện sân bay nào."
  ],
  "王老师": [
