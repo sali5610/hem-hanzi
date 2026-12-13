@@ -1454,9 +1454,10 @@ for(const session of Object.values(navigationData.sessions)){
   session.index=Math.min(session.index,session.activities.length-1);
  }
 }
-// Lesson boards always follow the current curriculum, including restored sessions.
+// Legacy lesson boards follow the current curriculum. Versioned component plans
+// freeze their pools, so saved page indices and component prerequisites survive reload.
 for(const session of Object.values(navigationData.sessions)){
- if(session.context.type!=='lesson')continue;
+ if(session.context.type!=='lesson'||session.componentPlanVersion)continue;
  for(const definition of ACTIVITY_DEFS){
   const pool=poolFor(definition.key,session.context);
   if(definition.key==='words')pool.sort((a,b)=>a.h.length-b.h.length);
