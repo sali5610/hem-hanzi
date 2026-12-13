@@ -1086,7 +1086,8 @@ function buildKnowledgeCatalogue(){
     const p=prerequisites.find(p=>rest.startsWith(p.h));
     if(p){result.push([p.h,p.p,p.m,p.traditional]);i+=[...p.h].length;continue;}
     const h=chars[i++],local=contextFor(h)?.card,v=charsInWords[h];
-    result.push([h,local?.p||v?.[0]||'',local?.m||v?.[1]||'',local?.traditional||v?.[2]||h]);
+    const reading=h==='儿'&&local?.pos==='Hậu tố uốn lưỡi'?'r':h==='子'&&local?.pos==='Hậu tố'?'zi':local?.p||v?.[0]||'';
+    result.push([h,reading,local?.m||v?.[1]||'',local?.traditional||v?.[2]||h]);
    }
    return result;
   })();
