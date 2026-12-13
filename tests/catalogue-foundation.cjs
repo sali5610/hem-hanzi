@@ -267,6 +267,65 @@ const graphCheck=JSON.parse(run(`JSON.stringify((()=>{
 assert.deepEqual(graphCheck.errors,[]);
 console.log('P2.6 knowledge catalogue, word units, prerequisites and reverse edges PASS',graphCheck.nodes,graphCheck.edges);
 
+
+ // Load the actual Bắt mạch data and pure sound group functions into the
+ // harness, without mounting a second browser UI.
+const graphFs=require('node:fs'),graphPath=require('node:path');
+run(graphFs.readFileSync(graphPath.join(__dirname,'../public/context-data.js'),'utf8'));
+const graphPracticeSource=graphFs.readFileSync(graphPath.join(__dirname,'../public/context-practice.js'),'utf8');
+const graphPracticeEnd=graphPracticeSource.indexOf('// Match acquisition by the actual sense ID');
+assert.ok(graphPracticeEnd>0);
+run(graphPracticeSource.slice(0,graphPracticeEnd));
+const graphIntegrated=JSON.parse(run(`JSON.stringify((()=>{
+ registerKnowledgeComparisonGroups([]);
+ const cards=[...hskCards,...lessonRadicalCards.values()];
+ const groups=[...usageGroups,...buildSoundGroups(hskCards)];
+ const before=JSON.stringify(hskCards);
+ const oldRows=hskCards.map(c=>JSON.stringify(cardSentenceRows(c)));
+ const oldDeps=hskCards.map(c=>JSON.stringify(sourceWordPrerequisites(c)));
+ const oldPools=hskLessons.map(l=>JSON.stringify(['radicals','assembly','characters','words','pairs'].map(k=>poolFor(k,lessonContext(l.id)))));
+ const errors=[];let count=0;
+ const check=(ok,label)=>{count++;if(!ok)errors.push(label)};
+ registerKnowledgeComparisonGroups(groups);
+ const graph=knowledgeCatalogue();
+ for(const e of graph.edges){
+  check(!!graph.get(e.from)&&!!graph.get(e.to),'endpoint');
+  check(graph.neighbours(e.from,e.type).some(x=>x.edge===e&&x.outgoing),'forward');
+  check(graph.neighbours(e.to,e.type).some(x=>x.edge===e&&!x.outgoing),'reverse');
+ }
+ for(const [i,c] of hskCards.entries()){
+  check(JSON.stringify(cardSentenceRows(c))===oldRows[i],'sentence '+c.lesson+' '+c.h);
+  check(JSON.stringify(wordPrerequisites(c))===oldDeps[i],'prerequisite '+c.lesson+' '+c.h);
+  for(const h of c.h){
+   const n=knowledgeOriginAnalysis(h,c),review=characterReview(h,c);
+   check(n?.type===characterLiushu(h,c),'origin '+c.h);
+   check(JSON.stringify(n?.review)===JSON.stringify(review?{...review,parts:review.parts||[],sources:review.sources||[]}:null),'review '+c.h);
+  }
+ }
+ for(const card of cards){
+  const expected=groups.filter(g=>knowledgeComparisonMatches(card,g)).map(g=>g.id);
+  check(JSON.stringify(knowledgeComparisonGroups([card],groups).map(g=>g.id))===JSON.stringify(expected),'comparison '+card.h);
+ }
+ for(const h of new Set(hskCards.flatMap(c=>[...c.h]))){
+  const a=componentMapFor(h),b=knowledgeComponentMap(h);
+  check(JSON.stringify([...a.radicals])===JSON.stringify([...b.radicals])&&a.branches===b.branches,'component '+h);
+ }
+ for(const [i,l] of hskLessons.entries()){
+  const expected=groups.filter(group=>group.words.some(word=>(group.kind==='shape'&&l.radicals.includes(word.radical||word.h))||hskCards.some(card=>card.lesson===l.id&&(group.kind==='sound'?soundCardMatch(word,card):card.h===word.h))));
+  check(JSON.stringify(knowledgeLessonComparisonGroups(l.id,groups).map(g=>g.id))===JSON.stringify(expected.map(g=>g.id)),'lesson groups '+l.id);
+  pathsByLesson.clear();
+  check(JSON.stringify(['radicals','assembly','characters','words','pairs'].map(k=>poolFor(k,lessonContext(l.id))))===oldPools[i],'game pool '+l.id);
+ }
+ check(graph.issues.length===0,'graph issues');
+ check(graph.nodes.filter(n=>n.kind==='context').length===653,'context count');
+ check(graph.nodes.filter(n=>n.kind==='comparison').length===groups.length,'group count');
+ check(graph.nodes.filter(n=>n.kind==='origin-analysis').every(n=>n.sources.length?n.sourceStatus==='recorded-reference':n.sourceStatus==='not-independently-verified'),'source status');
+ check(JSON.stringify(hskCards)===before,'source mutation');
+ return {errors,count,nodes:graph.nodes.length,edges:graph.edges.length,groups:groups.length};
+})())`));
+assert.deepEqual(graphIntegrated.errors,[]);
+console.log('P2.6B comparison, origin and game pool parity PASS',graphIntegrated.count,graphIntegrated.nodes,graphIntegrated.edges,graphIntegrated.groups);
+
 (async()=>{
  const {legacyIdentityRegistry}=await import('../public/storage-legacy-registry.mjs');
  const {buildIdentityRegistry,seedIdentity,lessonIdentity,legacyToRecords,recordsToLegacy}=await import('../public/storage-model-v2.mjs');
