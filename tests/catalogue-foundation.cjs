@@ -147,6 +147,37 @@ const phase23=JSON.parse(run(`JSON.stringify((()=>{
 assert.deepEqual(phase23,{errors:[],checked:10});
 console.log('P2.3 contextual readings and component roles PASS');
 
+const phase24=JSON.parse(run(`JSON.stringify((()=>{
+ const expected=[
+ [10,'边','这边','Hậu tố / danh từ','grammar','zhèbiān'],
+ [10,'苹','苹果','Danh từ','noun','không dùng riêng'],
+ [10,'便','便宜','Tính từ','adjective','biàn'],
+ [10,'商','商店','Danh từ','noun','thương mại'],
+ [11,'候','时候','Hình vị chỉ thời gian','time','shíhou'],
+ [11,'道','知道','Danh từ','noun','động từ cố định'],
+ [11,'大','大学','Tính từ','adjective','bậc học'],
+ [11,'生','大学生','Danh từ chỉ người','people','không phải nghĩa sinh ra'],
+ [11,'里','那里','Danh từ phương vị','noun','đọc lǐ'],
+ [12,'里','这里','Danh từ phương vị','noun','đọc lǐ'],
+ [12,'得','觉得','Hình vị trong từ cố định','grammar','đọc nhẹ de']
+ ];
+ const errors=[];
+ for(const [lesson,h,host,pos,category,m] of expected){
+  const matches=hskCards.filter(c=>c.lesson===lesson&&c.h===h&&c.wordComponent&&c.exampleWord===host);
+  if(matches.length!==1){errors.push([lesson,h,'count']);continue;}
+  const c=matches[0],r=currentCardContext({...c,m:'old',pos:'old',category:'old',bg:'old'});
+  if(c.pos!==pos||c.category!==category||!c.m.includes(m)||r.m!==c.m||r.pos!==pos||r.category!==category||r.bg!==c.bg||cardId(r)!==cardId(c)||r.p!==c.p||r.image!==c.image||r.componentImage!==c.componentImage)errors.push([lesson,h,'context']);
+ }
+ for(const [h,p] of [['这边','zhèbiān'],['觉得','jiào'],['知道','không dịch 道']])if(!compoundStudyNotes[h]?.[0]?.includes(p))errors.push([h,'note']);
+ for(const [lesson,pages,pdfPages] of [[3,'10–17','24–31'],[6,'35–44','49–58']])if(hskLessons[lesson-1].pages!==pages||hskLessons[lesson-1].pdfPages!==pdfPages)errors.push([lesson,'source pages']);
+ const rows=hskCards.filter(c=>c.lesson>=10&&c.lesson<=12);
+ if(rows.length!==129||new Set(rows.map(lessonCardContextKey)).size!==129||rows.filter(c=>!c.support&&!c.supplemental).length!==72)errors.push('scope');
+ return {errors,checked:expected.length};
+})())`));
+assert.deepEqual(phase24,{errors:[],checked:11});
+console.log('P2.4 contextual readings, components and source pages PASS');
+
+
 
 
 (async()=>{
