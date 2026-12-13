@@ -67,15 +67,27 @@ body:has(#app-loading:not([hidden])) :is(#mainnav, #open-settings) { visibility:
   </fieldset>
   <button id="settings-close" type="button" class="primary">Đóng</button>
 </dialog><div id="appnotice" role="status" aria-live="polite"></div><script>
-function showAppLoadingError() {
-  document.getElementById('app-loading-status').textContent = 'Chưa mở được Hẻm Hanzi.';
+function showAppLoadingError(code='BOOT-ENTRY') {
+  const safeCode=/^(?:SYNC-[A-Z0-9-]+|BOOT-[a-zA-Z0-9-]+|INIT|FINALIZE)$/.test(code)?code:'BOOT-ENTRY';
+  document.getElementById('app-loading').hidden=false;
+  document.getElementById('app-loading-status').textContent = 'Chưa mở được Hẻm Hanzi. ('+safeCode+')';
   const retry = document.getElementById('app-loading-retry');
   retry.hidden = false;
-  retry.onclick = () => location.reload();
+  retry.onclick = () => {
+    // Bypass cached scripts for this retry; never clear account storage.
+    const url=new URL(location.href);
+    url.searchParams.set('hhRetry',Date.now().toString(36));
+    location.replace(url.href);
+  };
 }
+window.addEventListener('error',event=>{
+  if(document.getElementById('app-loading').hidden||!event.filename)return;
+  const file=event.filename.split('?')[0].split('/').pop();
+  if(file==='cloud-save.js'||file==='save-merge.js')showAppLoadingError('BOOT-ENTRY-'+file.replace('.js',''));
+},true);
 </script><script>
 const PWA_SHELL_ENABLED=false;
 if(PWA_SHELL_ENABLED && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'}).catch(error=>console.warn('Offline shell unavailable',error));
 }
-</script><script src="save-merge.js?v=fsrs-memory-ui-1"></script><script src="cloud-save.js?v=core-gameplay-3-2" onerror="showAppLoadingError()"></script></body></html>
+</script><script src="save-merge.js?v=fsrs-memory-ui-1" onerror="showAppLoadingError('BOOT-LOAD-save-merge')"></script><script src="cloud-save.js?v=bootstrap-recovery-1" onerror="showAppLoadingError('BOOT-LOAD-cloud-save')"></script></body></html>
