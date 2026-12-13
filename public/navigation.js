@@ -1228,7 +1228,7 @@ function makeSession(ctx,only='all',legacyComponents=false){
    }):path.pieces;
    pool=uniqueCards([...targets,...prerequisites]);
   }
-  if(def.key==='assembly'&&shapePlan)pool=pool.filter(playableAssemblyTask);
+  if(def.key==='assembly'&&!legacyComponents&&!ctx.adaptiveSrs&&(!ctx.dueBatch||ctx.relatedDue))pool=pool.filter(playableAssemblyTask);
   if(def.key==='radicals'&&shapePlan){
    const tasks=(reviewing?path.tasks:lessonPath(ctx.ids).tasks).filter(playableAssemblyTask);
    pool=uniqueCards([...pool,...assemblyShapePrerequisites(tasks)]);
@@ -1285,9 +1285,13 @@ function startContext(ctx,only='all'){
   const ids=[...new Set(ctx.ids.filter(studiedLesson))].sort((a,b)=>a-b);
   const saved=getSession(mixReviewId(ids));
   if(saved&&!saved.finished){
+   // Persist the outgoing board under its original position before resume
+   // advances the saved mix pointer, including when already inside this mix.
+   detachActivePlay();
    if(saved.groupPlanVersion>=1&&!saved.legacyGroupLayout){
     if(saved.boards[saved.index+':'+saved.page]?.complete)setPackedStart(saved);
    }else saved.page=mixResumePage(saved);
+   navPersist();
    go(sessionLink(saved));
    return;
   }
