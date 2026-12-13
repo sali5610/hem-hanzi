@@ -1837,9 +1837,9 @@ function wordCharacterStructuresHTML(word,context=null){
   [...new Set([...word])].map(h=>{
    const lessonCard=hskCards.find(c=>c.h===h && c.lesson===context?.lesson && c.exampleWord===word);
    const card=lessonCard || cardFor(h);
-   const wordPart=(typeof wordParts!=='undefined'?wordParts[word]:null)?.find(p=>p[0]===h);
+   const wordPart=(context?.h===word&&typeof knowledgeWordRows==='function'?knowledgeWordRows(context):null)?.find(p=>p[0]===h)||(typeof wordParts!=='undefined'?wordParts[word]:null)?.find(p=>p[0]===h);
    const meaning=lessonCard?.m||wordPart?.[2]||card?.m||notionHanzi[h]?.meaning||'';
-   return '<details class="word-character"><summary><b lang="zh-CN">'+h+'</b><span>'+structureText(lessonCard?.p||wordPart?.[1]||card?.p||'')+'</span><span class="word-character-meaning">'+structureText(meaning)+'</span></summary>'+characterStructureHTML(h,context||{h:word})+'</details>';
+   return '<details class="word-character"><summary><b lang="zh-CN">'+h+'</b><span>'+structureText(wordPart?.[1]||lessonCard?.p||card?.p||'')+'</span><span class="word-character-meaning">'+structureText(meaning)+'</span></summary>'+characterStructureHTML(h,context||{h:word})+'</details>';
   }).join('')+'</section>';
 }
 
