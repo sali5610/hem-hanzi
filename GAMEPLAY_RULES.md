@@ -39,3 +39,9 @@ Bắt mạch (so nét, cách dùng, so âm/biến thanh) là luyện bổ trợ 
 Phase 3: mặt thẻ đang úp không được mang class phân biệt độ dài trước khi lật. Game 3 cập nhật ô trả lời cả khi bỏ chọn mảnh; khi restore dùng số mảnh thực tế (wordTiles), không dùng số chữ Hán, vì cụm trung gian là một mảnh. Giữ thứ tự, số lượt, SRS và checkpoint cũ.
 
 Phase 3 distractor ranking: when no stronger reviewed confusion, near sound or real-word substitution applies, rank already eligible pieces by shared modern multi-stroke component or matching character within a same-length chunk. Do not introduce new eligible glyphs or confuse a structural heuristic with a validated learning difficulty. Keep existing learned fallback and maximum 2/3 distractions.
+
+
+## Phase 3.3 — Tiền đề thành phần trong phiên mới
+- Game 1 của kế hoạch đầy đủ mới (bài học, Tổng ôn, ôn trộn, ôn thủ công, relatedDue) nhận thêm thành phần hình dạng ngoài danh mục bộ thủ nếu chữ cần ráp thực sự chứa thành phần đó và người học chưa có bằng chứng nhận mặt. Thành phần được ghép hình dạng, mở thẻ giải thích ngữ cảnh chứa chữ; không giả nghĩa, không tự phát âm, không thêm thẻ bộ sưu tập, SRS, điểm thành thạo hay coverage bộ thủ. Biến thể bộ có định danh bộ chuẩn, 阝 phân theo vị trí trong cấu tạo.
+- Hai lượt nhận mặt của tiền đề phải hoàn thành trước bàn ráp phụ thuộc. Mỗi nhóm tối đa 12 mục, relatedDue giữ trần 36 lượt thực hành (ngoại lệ mục đơn hiện có). Các hình một nét như 乛/𠃌 không được thêm vào bàn; với phân tích chỉ có thể ráp bằng nét đơn, phiên mới giữ học nhận mặt nguyên chữ thay vì bắt ráp nét rời.
+- Phiên đã có componentPlanVersion giữ nguyên pool và chỉ số checkpoint khi mở lại; các phiên cũ không bị tự động chuyển sang kế hoạch mới. Không sửa lịch ôn, không thay hosting, D1, dữ liệu cá nhân hoặc cờ kích hoạt.
