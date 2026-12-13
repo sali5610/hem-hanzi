@@ -37,3 +37,5 @@ Bắt mạch (so nét, cách dùng, so âm/biến thanh) là luyện bổ trợ 
 
 
 Phase 3: mặt thẻ đang úp không được mang class phân biệt độ dài trước khi lật. Game 3 cập nhật ô trả lời cả khi bỏ chọn mảnh; khi restore dùng số mảnh thực tế (wordTiles), không dùng số chữ Hán, vì cụm trung gian là một mảnh. Giữ thứ tự, số lượt, SRS và checkpoint cũ.
+
+Phase 3 distractor ranking: when no stronger reviewed confusion, near sound or real-word substitution applies, rank already eligible pieces by shared modern multi-stroke component or matching character within a same-length chunk. Do not introduce new eligible glyphs or confuse a structural heuristic with a validated learning difficulty. Keep existing learned fallback and maximum 2/3 distractions.
