@@ -117,7 +117,12 @@ for(const [bad,reason] of [
  assert.deepEqual(await res.json(),{});
  assert.equal((await (await call('GET',null,{env:portable})).json()).revision,1);
 }
+const event=[123,'round-1',3,'assembly'];
+update.data["hanzi-garden-v1"]["好"].memorySrs={assembly:{base:null,events:[],observations:{[JSON.stringify(event)]:event}}};
+const invalid=structuredClone(update);invalid.data["hanzi-garden-v1"]["好"].memorySrs.assembly.observations[JSON.stringify([123,'forged-round',3,'assembly'])]=event;
+const rejection=await call("POST",invalid,{env:portable});assert.equal(rejection.status,400);assert.equal(rejection.headers.get('X-HH-Progress-Error'),'PORTABLE-VALUE');
 assert.equal((await call("POST",update,{env:portable})).status,200);
+assert.deepEqual((await (await call("GET",null,{env:portable})).json()).data["hanzi-garden-v1"]["好"].memorySrs.assembly.observations,{[JSON.stringify(event)]:event});
 assert.equal((await call("POST",update,{env:portable})).status,409);
 assert.equal((await (await call("GET",null,{env:portable})).json()).data["hanzi-garden-v1"]["好"].seen,5);
 assert.deepEqual(await (await call()).json(),saved);
