@@ -991,3 +991,6 @@ Local Node 24 game-audio PASS với legacyStorage (thiếu ts-fsrs). 867 thẻ c
 
 ### 2026-12-14 — Phase 4 design review
 - Documented source audit, prior approved Smart Review scoring and proposed recall modalities, evidence, neutral prompts, font coverage and cumulative integration in docs/phase4-active-recall-design.md. Design only; runtime approval and Phase 3 exit evidence outstanding. No gameplay, SRS, storage, hosting or production change; no tests run.
+
+### 2026-12-14 — Phase 4.2 isolated Recall Engine
+- Added standalone question generation, neutral prompt projection, first-attempt state transitions, 2:1 scoring, hint/repair exemption guard, ordered repeated/long compound responses and initial reviewed-sense seed bank (29 records). Added regression suite; 465 isolated JS checks on source/test SHA 8da703d. Not loaded by app; full coverage, native runtime/device QA and integration still pending. No SRS, data or production changes.
