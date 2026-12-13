@@ -925,3 +925,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 - P2.6A: add read-only contextual knowledge catalogue with typed bidirectional relationships and existing intermediate-word resolver; shared detail disclosure, word-unit reading/meaning resolution and comparison predicate adapter. Preserve curriculum, acquisition and learner state.
 
 - P2.6B: materialize contextual origin and Bắt mạch relationships; reuse shared graph for detail, solved assembly, prerequisites, sentence rows, lesson comparison groups and radical path lookups, preserve identity and reviewed host readings.
+
+## 2026-12-13 — Knowledge QA contextual corrections
+- Correct partitive pronoun labels 有些/有的 and clarify 的, 东/西 in their host words; update shared explanations, cache and regressions. Preserve IDs and gameplay.
