@@ -189,3 +189,15 @@ for(const [id, illustration] of Object.entries({"去年-15":"last-year","明年-
  assert.equal(learn('cardImage('+JSON.stringify(saved)+')'),'hsk/modern-approved-'+illustration,id);
 }
 assert.notEqual(learn("cardImage(cardFor('号-6'))"),learn("cardImage(cardFor('号'))"));
+
+// P2.7D: clarified meanings must retain the approved single-character artwork.
+for(const [lesson,h,host,expected] of [[6,'包','包子','hsk/modern-approved-scene-wrap'],[11,'大','大学','hsk/modern-basket-big'],[11,'生','大学生','hsk/part-751f-student'],[14,'小','小学','hsk/modern-approved-scene-small']]){
+ const card=learn(`hskCards.find(c=>c.lesson===${lesson} && c.h===${JSON.stringify(h)} && c.exampleWord===${JSON.stringify(host)})`);
+ assert(card,host);
+ for(const value of [card,{...card,componentImage:'old-host-image',m:'old meaning'}]){
+  assert.equal(learn('cardImage('+JSON.stringify(value)+')'),expected,host);
+  assert(learn('art('+JSON.stringify(value)+',"",true)').includes(expected+'.webp'),host);
+ }
+ assert.notEqual(learn('cardImage(lessonExampleWord('+JSON.stringify(card)+'))'),expected,host);
+}
+assert.equal(learn('hskCards.filter(c=>!cardImage(c)).length'),0);

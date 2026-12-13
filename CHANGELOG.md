@@ -1,3 +1,5 @@
+- P2.7D: khôi phục tranh thành phần đã duyệt cho 包/包子, 大/大学, 生/大学生, 小/小学; thêm regression thẻ cũ và tách tranh chữ khỏi từ ghép. Chưa deploy.
+
 - P2.7C: sửa Hán Việt theo ngữ cảnh 面/麵 và 兴/興; bổ sung regression, kiểm tra đường dẫn hình/âm toàn danh mục. Chưa deploy.
 
 - P2.7B: đối chiếu 48 mục còn thiếu nguồn, cập nhật lời giải và phân tích 话/容/今/多; không dùng âm 舌 thay thanh phù cổ. Chưa deploy.

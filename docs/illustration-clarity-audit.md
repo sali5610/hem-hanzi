@@ -190,3 +190,7 @@ Bài | Chữ | Từ ví dụ | Nghĩa
 - Đã tích hợp 6 ô từ bản cuối được duyệt: 去年, 明年, 号 (ngày trong tháng), 月, 白 trong 白天, 鸡 trong 鸡蛋. Kiểm tra gallery, nhóm học và ngữ cảnh khi mở thẻ đã lưu.
 
 - Rà lỗi 学: tranh lớp học đã duyệt trước đây chỉ được áp theo key 1:学:学生, các bài khác có thể dùng part-5b66. Chuẩn hóa tất cả thẻ 学, resolver và alias asset chữ đơn về modern-classroom-learning; không thay ảnh của 学校/学习/会 hay tranh từ ghép.
+
+
+## 2026-12-13 — P2.7D restore four contextual component images
+Base 12c665d6df168a6e9f3302cb8a557563ea419bad. Structural runtime inventory exposed four missing images after Phase 2 contextual meaning changes: 包 in 包子, 大 in 大学, 生 in 大学生, 小 in 小学. Existing resolver rejects host artwork and only falls back to reviewed matching meanings. Add explicit lesson/glyph/host bindings to already approved component assets modern-approved-scene-wrap, modern-basket-big, part-751f-student, modern-approved-scene-small. Large/small art illustrates the lexical components; the existing contextual explanation distinguishes school stage from physical size. No new illustration, host artwork reuse, change to approved semantics, IDs or gameplay. Add gallery regression including legacy snapshots and host separation, preserve all existing assertions. Syntax PASS; full updated runtime checks pending. Visual/audio inspection of binary assets and browser/device acceptance still not established. No merge/deploy or storage changes.

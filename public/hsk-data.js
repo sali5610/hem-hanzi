@@ -677,6 +677,9 @@ const approvedPartScenes = {
  "6:东:东西": "approved-scene-belongings",
  "6:西:东西": "approved-scene-shelf",
  "6:子:包子": "suffix",
+ "6:包:包子": "approved-scene-wrap",
+ "11:大:大学": "basket-big",
+ "14:小:小学": "approved-scene-small",
  "6:好:好吃": "tastes-good",
  "6:怎:怎么": "how",
  "6:么:怎么": "approved-scene-laces",
@@ -778,6 +781,7 @@ for (const card of hskCards) {
   ? approvedPartScenes[[card.lesson, card.h, card.exampleWord].join(':')]
   : approvedVocabularyScenes[cardId(card)];
  if (card.h === '学' && !card.radical) card[card.support ? 'componentImage' : 'image'] = 'modern-classroom-learning';
+ else if (card.wordComponent && card.lesson===11 && card.h==='生' && card.exampleWord==='大学生') card.componentImage = 'part-751f-student';
  else if (scene) card[card.wordComponent ? 'componentImage' : 'image'] = 'modern-' + scene;
 }
 
