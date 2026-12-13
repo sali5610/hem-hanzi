@@ -901,3 +901,5 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 - P2.5: clarify 17 contextual cards and three compound notes in lessons 13–15, distinguish source noun/context measure 杯, aspect 了, time/name elements and fixed compounds. Initial all-course lexical/context audit complete; preserve existing identity and media.
 
 - P2.6A: add read-only contextual knowledge catalogue with typed bidirectional relationships and existing intermediate-word resolver; shared detail disclosure, word-unit reading/meaning resolution and comparison predicate adapter. Preserve curriculum, acquisition and learner state.
+
+- P2.6B: materialize contextual origin and Bắt mạch relationships; reuse shared graph for detail, solved assembly, prerequisites, sentence rows, lesson comparison groups and radical path lookups, preserve identity and reviewed host readings.
