@@ -428,6 +428,8 @@ def check_card_comparison_gutter(browser, width, height, touch):
     # Extract the renderer dependencies from source rather than relying on a missing closure.
     escape_helper = script.split(" const esc = ",1)[1].split("\n",1)[0]
     label_helper = " function label(group)" + script.split(" function label(group)",1)[1].split(" function comparison(group)",1)[0]
+    graph_source = (root / 'hsk.js').read_text()
+    graph_selector = 'function knowledgeComparisonMatches'+graph_source.split('function knowledgeComparisonMatches',1)[1].split('function knowledgeComponentMap',1)[0]
     page.add_script_tag(content="const esc = "+escape_helper+"\n"+label_helper+"\n"+"""
         let playing=false;
         const usageGroups=[
@@ -438,13 +440,25 @@ def check_card_comparison_gutter(browser, width, height, touch):
         ];
         const allGroups=usageGroups;
         const soundCardMatch=(word,card)=>word.h===card.h;
+        const radicalByForm=new Map();
+        const knowledgeGroups=allGroups;
+        const fixtureCard={h:'生'};
+        let projected=false;
+        const knowledgeCardNode=card=>projected&&card.h==='生'?{id:'fixture:生',card:fixtureCard}:null;
+        const knowledgeCatalogue=()=>({neighbours:(id,kind)=>{
+            if(id!=='fixture:生'||kind!=='confusable-with')throw Error('unexpected graph lookup');
+            return allGroups.map(g=>({node:{groupId:g.id}}));
+        }});
         const comparisonTerm=word=>esc(word.h);
         let renderLesson=()=> {
             const notes='<div class="lesson-notes visual-lesson compact-lesson"><h3>Câu ví dụ</h3><div class="sentence-example">例句</div></div>';
             return playing ? '<details class="play-card-notes" open><summary>Chi tiết thẻ</summary>'+notes+'</details>' : notes;
         };
         const oldNotes=renderLesson;
-    """+renderer)
+    """+graph_selector+renderer)
+    assert page.evaluate("()=>knowledgeComparisonGroups([fixtureCard],allGroups).map(g=>g.id)") == ["usage","shape","shape2","sound"]
+    page.evaluate("projected=true")
+    assert page.evaluate("()=>knowledgeComparisonGroups([fixtureCard],allGroups).map(g=>g.id)") == ["usage","shape","shape2","sound"]
     page.evaluate("document.querySelector('#detail').showModal()")
     for review in (False,True):
         page.locator('body').evaluate('(e,v)=>e.classList.toggle("review-theme",v)',review)

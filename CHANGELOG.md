@@ -1,3 +1,5 @@
+- P2.6B QA: bổ sung dependency Knowledge Graph vào fixture browser kiểm tra gutter; giữ nguyên assertions UI. Chưa chạy lại browser.
+
 - P2.7A: sửa âm Hán Việt theo ngữ cảnh 什/什么 và 觉/睡觉, giữ cách đọc khác; thêm regression và cập nhật cache. Chưa deploy.
 
 - QA màu viền: cập nhật bốn giá trị RGB kỳ vọng trong browser regression Chromium/WebKit, giữ nguyên assertions về layout, độ dày viền và màu nền.
