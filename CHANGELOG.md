@@ -946,3 +946,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-13 — PWA startup recovery
 - Report safe bootstrap/sync error codes instead of one generic error, stop loading dependencies after a script execution failure, and retry with a cache-bypassing script URL without clearing account storage.
+
+## 2026-12-13 — Rejected-sync startup recovery
+- Distinguish safe server validation failure categories without loosening validation. After an authenticated same-owner/same-epoch write rejection, allow startup from an already-present valid local snapshot only; retain pending receipts and baseline, pause automatic retries, permit explicit sync and show unsynced status. Unsafe or incomplete snapshots remain fenced.
