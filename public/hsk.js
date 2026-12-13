@@ -1120,9 +1120,12 @@ function buildKnowledgeCatalogue(){
    // for non-repeated glyphs.
    const exact=local?.exampleWord===c.h&&[...c.h].filter(ch=>ch===h).length===1;
    const meaning=exact?local.m:m;
+   const host=typeof soundHostReadings!=='undefined'?soundHostReadings[c.h]:null;
+   const hostReading=host&&Object.prototype.hasOwnProperty.call(host,h);
+   const reading=hostReading?(host[h]===null?'r':host[h]):p;
    link(key,[...h].length===1?glyph(h):word(h),'word-unit',{
-    index,reading:p||'',meaning:meaning||'',traditional:t||local?.traditional||h,
-    readingBasis:explicit?'authored-unit':'existing-card-or-prerequisite'
+    index,reading:reading||'',meaning:meaning||'',traditional:t||local?.traditional||h,
+    readingBasis:hostReading?'reviewed-host-reading':explicit?'authored-unit':'existing-card-or-prerequisite'
    });
   });
  }
