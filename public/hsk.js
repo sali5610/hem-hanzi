@@ -653,7 +653,7 @@ renderLesson=function(d,pair){
  if(['男朋友','女朋友'].includes(x.h))html+='<p>男朋友 · nánpéngyou · bạn trai<br>女朋友 · nǚpéngyou · bạn gái</p>';
  if(pair)html+=`<h3>${x.h} · ${x.p}</h3>`;
  if(x.wordComponent){
- const words=hskCards.filter(c=>c.lesson===x.lesson && c.kind==='word' && c.h.includes(x.h));
+ const words=knowledgeWordHosts(x);
  words.sort((a,b)=>Number(b.h===x.exampleWord)-Number(a.h===x.exampleWord));
  if(words.length)html+=studyExamples(words.map(c=>[c.h,c.p,c.m,c.traditional]),'Đọc trong từ');
  }
@@ -675,7 +675,7 @@ renderLesson=function(d,pair){
  });
  html+='<div class="radical-examples">'+studyExamples(rows,'Chữ chứa bộ này',true)+'</div>' ;}
  else if(x.h.length===1){html+=characterStructureHTML(x.h,x);const examples=hskCards.filter(c=>c.h.length>1&&c.h.includes(x.h)&&c.lesson<=Math.max(x.lesson||0,lessonState.current));if(examples.length&&!x.wordComponent)html+=studyExamples(examples.map(c=>[c.h,c.p,c.m,c.traditional]),'Từ / cụm từ');}
- else{const parts=wordParts[x.h]||[...x.h].map(h=>{const c=hskCards.find(entry=>entry.lesson===x.lesson && entry.h===h && entry.kind==='character') || cardFor(h),v=charsInWords[h];return [h,c?.p||v?.[0]||'',c?.m||v?.[1]||'Thành phần chữ',c?.traditional||v?.[2]]});html+=`<h3>Thành phần của từ</h3><div class="structure-card word-component-boxes"><div class="structure-branches">${parts.map(([h,p,m,t])=>`<div class="structure-part word-component"><div class="part-identity"><b>${h}</b><span>${p}</span></div><p>${m}</p>${t&&t!==h?compactTraditional(h,t):''}</div>`).join('')}</div></div>`;html+=compoundNotesHTML(x.h)+wordCharacterStructuresHTML(x.h,x); }
+ else{const parts=knowledgeWordRows(x)||wordParts[x.h]||[...x.h].map(h=>{const c=hskCards.find(entry=>entry.lesson===x.lesson && entry.h===h && entry.kind==='character') || cardFor(h),v=charsInWords[h];return [h,c?.p||v?.[0]||'',c?.m||v?.[1]||'Thành phần chữ',c?.traditional||v?.[2]]});html+=`<h3>Thành phần của từ</h3><div class="structure-card word-component-boxes"><div class="structure-branches">${parts.map(([h,p,m,t])=>`<div class="structure-part word-component"><div class="part-identity"><b>${h}</b><span>${p}</span></div><p>${m}</p>${t&&t!==h?compactTraditional(h,t):''}</div>`).join('')}</div></div>`;html+=compoundNotesHTML(x.h)+wordCharacterStructuresHTML(x.h,x); }
  const isRadical=x.radical||x.kind==='radical';
  let examples;
  if(x.h==='心' && (isRadical || x.support)){
@@ -997,7 +997,7 @@ function buildKnowledgeCatalogue(){
  function context(card,intermediate=false){
   const key=knowledgeContextKey(card);
   const existed=nodes.has(key);
-  const value={kind:intermediate?'intermediate':'context',h:card.h,lesson:card.lesson,acquisitionId:cardId(card),card:Object.freeze({...card})};
+  const value={kind:intermediate?'intermediate':'context',h:card.h,lesson:card.lesson,acquisitionId:cardId(card),card:Object.freeze({...card,...(card.alsoPractisedIn?{alsoPractisedIn:Object.freeze([...card.alsoPractisedIn])}:{})})};
   node(key,value);
   if(existed)return key;
   const form=card.kind==='word'?word(card.h):glyph(card.h);
@@ -1029,6 +1029,8 @@ function buildKnowledgeCatalogue(){
  const lexicalGlyphs=new Set(hskCards.flatMap(c=>[...c.h]));
  for(const h of lexicalGlyphs){
   const root=glyph(h),map=componentMapFor(h);
+  const indexed=radicalByForm.get(characterStructures[h]?.radical);
+  if(indexed&&lessonRadicalCards.has(indexed))link(root,knowledgeRadicalKey(indexed),'dictionary-radical');
   for(const r of map.radicals)if(lessonRadicalCards.has(r))link(root,knowledgeRadicalKey(r),'contains-radical');
   for(const [parent] of map.branches){
    const tree=parseCharacterStructure(characterStructures[parent]?.decomposition||'');
@@ -1045,6 +1047,7 @@ function buildKnowledgeCatalogue(){
    visit(tree);
   }
  }
+ // Register existing runtime prerequisite words first; these are not new cards.
  for(const c of hskCards){
   const key=knowledgeContextKey(c);
   if(c.wordComponent){
@@ -1053,19 +1056,53 @@ function buildKnowledgeCatalogue(){
    else issues.push(['missing host',key]);
   }
   if(c.kind!=='word')continue;
-  [...c.h].forEach((h,index)=>{
-   link(key,glyph(h),'contains-character',{index});
-   const local=(byGlyph.get(h)||[]).map(id=>nodes.get(id)).filter(n=>n.kind==='context'&&n.card.kind==='character'&&n.lesson===c.lesson);
-   const exact=local.filter(n=>n.card.exampleWord===c.h);
-   const candidates=exact.length?exact:local.filter(n=>!n.card.wordComponent);
-   // A glyph link is safe even if multiple contextual senses are possible.
-   if(candidates.length===1)link(key,candidates[0].id,'contains-context',{index});
-  });
   for(const p of wordPrerequisites(c)){
    const target=knowledgeContextKey(p);
    if(!nodes.has(target))context(p,true);
    link(key,target,'requires-word');
   }
+ }
+ for(const n of [...nodes.values()].filter(n=>n.card?.kind==='word')){
+  const c=n.card,key=n.id;
+  function contextFor(h){
+   const local=(byGlyph.get(h)||[]).map(id=>nodes.get(id)).filter(n=>n.kind==='context'&&n.card.kind==='character'&&practisedIn(n.card,[c.lesson]));
+   const exact=local.filter(n=>n.lesson===c.lesson&&n.card.exampleWord===c.h);
+   const candidates=exact.length?exact:local.filter(n=>!n.card.wordComponent);
+   return candidates.length===1?candidates[0]:null;
+  }
+  [...c.h].forEach((h,index)=>{
+   link(key,glyph(h),'contains-character',{index});
+   const candidate=contextFor(h);
+   if(candidate)link(key,candidate.id,'contains-context',{index});
+  });
+  // Use authored segmentation first; fallback to the existing glyph/prerequisite
+  // data. Do not manufacture a reading for a compound from its individual glyphs.
+  const explicit=wordParts[c.h];
+  const prerequisites=wordPrerequisites(c);
+  const units=explicit||(()=>{
+   const result=[],chars=[...c.h];
+   for(let i=0;i<chars.length;){
+    const rest=chars.slice(i).join('');
+    const p=prerequisites.find(p=>rest.startsWith(p.h));
+    if(p){result.push([p.h,p.p,p.m,p.traditional]);i+=[...p.h].length;continue;}
+    const h=chars[i++],local=contextFor(h)?.card,v=charsInWords[h];
+    result.push([h,local?.p||v?.[0]||'',local?.m||v?.[1]||'',local?.traditional||v?.[2]||h]);
+   }
+   return result;
+  })();
+  if(units.map(r=>r[0]).join('')!==c.h){issues.push(['word unit reconstruction',key]);continue;}
+  units.forEach(([h,p,m,t],index)=>{
+   const local=[...h].length===1?contextFor(h)?.card:null;
+   // Authored occurrence readings take priority (e.g. zi, r). Preserve
+   // repeated occurrence explanations, but use the revised exact host gloss
+   // for non-repeated glyphs.
+   const exact=local?.exampleWord===c.h&&[...c.h].filter(ch=>ch===h).length===1;
+   const meaning=exact?local.m:m;
+   link(key,[...h].length===1?glyph(h):word(h),'word-unit',{
+    index,reading:p||'',meaning:meaning||'',traditional:t||local?.traditional||h,
+    readingBasis:explicit?'authored-unit':'existing-card-or-prerequisite'
+   });
+  });
  }
  // Explicit authored sentence links, including generated intermediate words
  // and legacy component aliases, use the same resolver as the card reader.
@@ -1090,6 +1127,17 @@ function buildKnowledgeCatalogue(){
  });
 }
 function knowledgeCatalogue(){return cachedKnowledgeCatalogue||=(buildKnowledgeCatalogue());}
+function knowledgeWordHosts(card){
+ const g=knowledgeCatalogue();
+ const host=g.neighbours(knowledgeContextKey(card),'example-host').filter(x=>x.outgoing).map(x=>x.node.card);
+ const others=g.neighbours(knowledgeGlyphKey(card.h),'contains-character').filter(x=>!x.outgoing&&x.node.lesson===card.lesson&&x.node.kind==='context').map(x=>x.node.card);
+ return [...new Map([...host,...others].map(c=>[knowledgeContextKey(c),c])).values()];
+}
+function knowledgeWordRows(card){
+ const g=knowledgeCatalogue(),n=knowledgeCardNode(card);
+ if(!n||n.card?.kind!=='word')return null;
+ return g.neighbours(n.id,'word-unit').filter(x=>x.outgoing).sort((a,b)=>a.edge.index-b.edge.index).map(({node,edge})=>[node.h,edge.reading,edge.meaning,edge.traditional]);
+}
 function knowledgeCardNode(card){
  if(!card)return null;
  const g=knowledgeCatalogue();
