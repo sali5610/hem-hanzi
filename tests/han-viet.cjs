@@ -6,7 +6,7 @@ for(const d of run('[...hskCards,...allData]')){
 }
 assert.equal(run("hanVietReading({h:'学生'})"),'học sinh');
 assert.equal(run("hanVietReading({h:'休息'})"),'hưu tức');
-assert.equal(run("hanVietReading({h:'睡觉'})"),'thụy giảo');
+assert.equal(run("hanVietReading({h:'睡觉'})"),'thụy giáo');
 assert.equal(run("(studyHeader(hskCards[0],[hskCards[0],hskCards[1]]).match(/Hán Việt:/g)||[]).length"),2);
 console.log('Hán–Việt coverage and rendering passed for every catalog card and paired headers.');
 
@@ -15,3 +15,5 @@ assert(run('[...lessonRadicalCards.values()].every(d=>hanVietReading(d)!=="chưa
 for(const [h,expected] of Object.entries({丨:'cổn',丿:'phiệt',氵:'thủy',亻:'nhân',疒:'nạch'})){
  assert.equal(run(`hanVietReading({h:'${h}',radical:true,m:'nghĩa khác'})`),expected);
 }
+
+for(const [card,expected] of [[{h:'觉',p:'jiào'},'giáo'],[{h:'觉',p:'jué'},'giác'],[{h:'觉得',p:'juéde'},'giác đắc'],[{h:'什',p:'shén'},'thậm'],[{h:'什',p:'shí'},'thập'],[{h:'什么',p:'shénme'},'thậm ma'],[{h:'什麼',p:'shénme'},'thậm ma'],[{h:'睡覺',p:'shuìjiào'},'thụy giáo']]) assert.equal(run(`hanVietReading(${JSON.stringify(card)})`),expected);
