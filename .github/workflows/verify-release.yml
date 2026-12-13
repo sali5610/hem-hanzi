@@ -1,7 +1,7 @@
 name: Verify release candidate
 on:
   push:
-    branches: [development]
+    branches: [development, release/pwa-bootstrap-hotfix]
     paths:
       - 'public/**'
       - 'app/**'
@@ -40,7 +40,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   quick-check:
-    if: ${{ github.ref == 'refs/heads/development' && (!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'quick') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa quick]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'curriculum') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa curriculum]'))))) }}
+    if: ${{ (github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'quick') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa quick]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'curriculum') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa curriculum]'))))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -75,7 +75,7 @@ jobs:
           node tests/audio-recovery.cjs
 
   paperwood-pilot:
-    if: ${{ github.ref == 'refs/heads/development' && (!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'paperwood') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[paperwood pilot]')))) }}
+    if: ${{ (github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'paperwood') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[paperwood pilot]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -101,7 +101,7 @@ jobs:
           if-no-files-found: ignore
 
   build:
-    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]')))) }}
+    if: ${{ (github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]')))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -122,7 +122,7 @@ jobs:
           retention-days: 30
 
   button-browser:
-    if: ${{ (github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'ui') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa ui]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))))) || (github.ref == 'refs/heads/development' && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]')))) }}
+    if: ${{ ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'ui') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa ui]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))))) || ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -154,7 +154,7 @@ jobs:
         run: python tests/progress-transfer-browser.py
 
   pwa-shell:
-    if: ${{ (github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))))) || (github.ref == 'refs/heads/development' && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]')))) }}
+    if: ${{ ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))))) || ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -173,7 +173,7 @@ jobs:
       - run: python tests/pwa-shell-browser.py
 
   migration-rehearsal:
-    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]')))) }}
+    if: ${{ (github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -193,7 +193,7 @@ jobs:
       - run: python tests/storage-migration-e2e-browser.py
 
   extended-regression:
-    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]')))) }}
+    if: ${{ (github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]')))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -230,7 +230,7 @@ jobs:
           if-no-files-found: error
 
   standalone-qa:
-    if: ${{ (github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'auth') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa auth]'))))) || (github.ref == 'refs/heads/development' && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]')))) }}
+    if: ${{ ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'auth') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa auth]'))))) || ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]')))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -261,7 +261,7 @@ jobs:
         run: node tests/standalone-built-entry.mjs
 
   storage-scale:
-    if: ${{ github.ref == 'refs/heads/development' && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'curriculum') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa curriculum]')))) }}
+    if: ${{ (github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'curriculum') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa curriculum]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -293,7 +293,7 @@ jobs:
           fi
 
   audio-focused:
-    if: ${{ (github.ref == 'refs/heads/development' && !((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'audio') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa audio]')))) || (github.ref == 'refs/heads/development' && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]')))) }}
+    if: ${{ ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && !((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'audio') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa audio]')))) || ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]')))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -1,3 +1,5 @@
+- Phase 3 release preflight: reconcile isolated production hotfix ancestry with development, preserve runtime and full QA workflow; no deployment.
+
 - Phase 3: xác minh CI curriculum-lifecycle trên 2c618f1 PASS cả Chromium/WebKit; kết quả không thay thế full QA trên HEAD mới. Chỉ cập nhật tài liệu, không deploy.
 
 - Phase 3 acceptance: áp dụng lọc nét lẻ cho phiên ráp riêng mới, bảo toàn checkpoint ôn trộn khi resume; 36 runtime checks PASS. Quick-check 3.6 PASS, curriculum CI chưa kết thúc. Không deploy.
@@ -965,3 +967,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-13 — Rejected-sync startup recovery
 - Distinguish safe server validation failure categories without loosening validation. After an authenticated same-owner/same-epoch write rejection, allow startup from an already-present valid local snapshot only; retain pending receipts and baseline, pause automatic retries, permit explicit sync and show unsynced status. Unsafe or incomplete snapshots remain fenced.
+
+## 2026-12-13 — PWA startup hotfix
+- Add safe startup error codes, stop on script execution failure, and retry dependency loads without clearing learner storage. No Phase 3 changes.
