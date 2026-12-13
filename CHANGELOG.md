@@ -928,3 +928,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-13 — Knowledge QA contextual corrections
 - Correct partitive pronoun labels 有些/有的 and clarify 的, 东/西 in their host words; update shared explanations, cache and regressions. Preserve IDs and gameplay.
+
+## 2026-12-13 — Contextual Hán Việt
+- Use phiếu/phiếu lượng in the piào/漂亮 context per Trần Văn Chánh; preserve phiêu in piāo and existing acquisition identities.
