@@ -25,7 +25,7 @@ Hai nhóm Âm nhẹ và Biến thanh 一／不 dùng chung bộ luyện So âm c
 
 Câu nghe So âm chữ: khóa nút Nghe khi đang tải/phát; replay khóa đáp án đến khi nghe lại xong. Lỗi tải, tắt âm hoặc gián đoạn báo ngay tại câu và cho nghe lại; không chấm sai hay tự mở đáp án. Thoát màn/dialog dừng audio của lượt đó; callback cũ không mở câu mới.
 
-Màu từ loại trợ giúp nhận nghĩa ở bàn chữ–hình/nghĩa: học mới tô cả tile chữ và tile hình; khi ôn lại bài đã hoàn thành, Tổng ôn, ôn đến hẹn, ôn trộn hoặc ôn thủ công chỉ tô tile hình/nghĩa, giữ tile chữ trung tính. Không áp dụng ghép mặt chữ giống nhau, ráp bộ/chữ/từ, bộ thủ hoặc câu hỏi Bắt mạch. Khôi phục bàn áp dụng đúng điều kiện hiện hành, không lưu màu vào checkpoint.
+Màu từ loại trợ giúp nhận nghĩa ở bàn chữ–hình/nghĩa: mọi luồng, kể cả học mới, chỉ tô tile hình/nghĩa, giữ tile chữ trung tính để không ghép bằng màu thay vì nhận mặt chữ. Không áp dụng ghép mặt chữ giống nhau, ráp bộ/chữ/từ, bộ thủ hoặc câu hỏi Bắt mạch. Khôi phục bàn áp dụng đúng điều kiện hiện hành, không lưu màu vào checkpoint.
 
 Bắt mạch (so nét, cách dùng, so âm/biến thanh) là luyện bổ trợ tự do: không khóa vì chưa học từ hoặc chưa mở bài khác. Không tự thu thập thẻ, mở khóa bài, chấm SRS hay thay đổi tập nhiễu của game chính. Vẫn giữ yêu cầu nghe xong, nghĩa đúng ngữ cảnh và lưu lỗi Bắt mạch riêng.
 
@@ -34,3 +34,6 @@ Bắt mạch (so nét, cách dùng, so âm/biến thanh) là luyện bổ trợ 
 
 
 Ôn đến hẹn (relatedDue v2): ngoài 12 mục tiêu/12 thẻ mỗi bàn, mỗi nhóm tối đa 36 mục luyện (hai kiểu nhận mặt mỗi bộ/chữ tính hai, mỗi lượt ráp chữ/từ tính một). Tính từ pool thật của phiên bao gồm tiền đề, không ước lượng số phút. Nếu riêng một mục tiêu vượt giới hạn, giữ trọn cấu tạo trong nhóm riêng. Cân bằng nhóm liên quan và xen kẽ cụm khác trong dải điểm ưu tiên 10 điểm, ưu tiên phân tán mặt chữ dễ nhầm khi có lựa chọn hợp lệ, không phá chuỗi phụ thuộc, thứ tự từ ngắn/dài hoặc luật tách bàn hình. Điểm nhóm = 70% điểm cao nhất + 30% trung bình, nhóm có lỗi chưa khắc phục luôn trước nhóm thường. Không đổi lịch chấm SRS, dữ liệu, FSRS hoặc phiên đã tạo theo v1/legacy. Tính lại danh sách chờ từ SRS và xác nhận mục tiêu còn đến hạn khi chọn nhóm.
+
+
+Phase 3: mặt thẻ đang úp không được mang class phân biệt độ dài trước khi lật. Game 3 cập nhật ô trả lời cả khi bỏ chọn mảnh; khi restore dùng số mảnh thực tế (wordTiles), không dùng số chữ Hán, vì cụm trung gian là một mảnh. Giữ thứ tự, số lượt, SRS và checkpoint cũ.
