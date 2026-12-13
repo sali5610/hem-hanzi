@@ -1,3 +1,5 @@
+- P3.3: thêm tiền đề nhận mặt thành phần ngoài 214 bộ vào Game 1 của kế hoạch đầy đủ mới; không tạo SRS/thẻ bộ sưu tập, giữ giới hạn bàn và khóa ráp đúng dependency. Bỏ ráp nét đơn trong phiên mới, giữ nhận mặt nguyên chữ; đóng băng pool phiên mới khi mở lại, giữ phiên cũ. Audit runtime cô lập 3.837 checks PASS, native/browser QA còn chờ. Không deploy.
+
 - PWA SYNC-WRITE-400-PORTABLE-VALUE: chấp nhận khóa JSON định danh quan sát FSRS hợp lệ trong memorySrs, cùng khóa kết quả kỹ năng đúng cấu trúc; tiếp tục từ chối markup, URL thực thi, khóa giả mạo và prototype. Không đổi tiến trình hay lịch ôn. Regression cô lập tái hiện lỗi bằng srsObserve thực tế, 10 checks PASS và client/Worker parity; browser/API QA mới cần chạy.
 
 - PWA: xử lý SYNC-WRITE-400 khi khởi động, chỉ mở bản lưu cục bộ đã xác minh đúng tài khoản/epoch; tạm dừng đồng bộ và giữ receipt, bổ sung mã từ chối an toàn. Không xóa tiến trình. QA quick/UI/auth trên ee09b2b PASS; chưa xác minh trên iPhone thật.
