@@ -1989,6 +1989,49 @@
       "sources": [
         "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A9"
       ]
+    },
+    "作": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "亻",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "乍",
+          "kind": "sound"
+        }
+      ],
+      "note": "亻 chỉ người thực hiện hành động, 乍 gợi âm cổ. Trong 工作, 作 mang nghĩa làm việc.",
+      "sources": [
+        "https://dict.variants.moe.edu.tw/dictView.jsp?ID=1109"
+      ]
+    },
+    "生": {
+      "type": "Tượng hình",
+      "parts": [
+        {
+          "glyph": "生",
+          "kind": "picture"
+        }
+      ],
+      "note": "Hình cổ vẽ một mầm cây nhú khỏi mặt đất, gợi nghĩa mọc lên, sinh trưởng.",
+      "sources": [
+        "https://www.zdic.net/hans/生"
+      ]
+    },
+    "做": {
+      "type": "",
+      "parts": [
+        {
+          "glyph": "亻",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "故",
+          "kind": "component"
+        }
+      ]
     }
   },
   "inventory": [
@@ -2003,9 +2046,9 @@
     },
     {
       "character": "年",
-      "type": "Hội ý kiêm hình thanh",
+      "type": "Hội ý",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -2039,9 +2082,9 @@
     },
     {
       "character": "七",
-      "type": "Hội ý",
+      "type": "Giả tá",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -2055,10 +2098,12 @@
     },
     {
       "character": "作",
-      "type": "Hội ý",
+      "type": "Hình thanh",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
-      "phoneticTargets": [],
+      "review": "runtime-aligned-2026-12-13",
+      "phoneticTargets": [
+        "乍"
+      ],
       "noteSourceCheck": "excerpt",
       "noteSourceCheckDate": "2026-12-13"
     },
@@ -2234,9 +2279,9 @@
     },
     {
       "character": "五",
-      "type": "",
+      "type": "Giả tá",
       "notionType": null,
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -2342,9 +2387,9 @@
     },
     {
       "character": "四",
-      "type": "Chỉ sự",
+      "type": "Giả tá",
       "notionType": "Chỉ sự",
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -2358,9 +2403,9 @@
     },
     {
       "character": "做",
-      "type": "Hội ý",
+      "type": "",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
+      "review": "classification-unresolved",
       "phoneticTargets": [],
       "noteSourceCheck": "excerpt",
       "noteSourceCheckDate": "2026-12-13"
@@ -2397,9 +2442,9 @@
     },
     {
       "character": "听",
-      "type": "Hình thanh",
+      "type": "Hội ý",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -2502,9 +2547,9 @@
     },
     {
       "character": "九",
-      "type": "Tượng hình",
+      "type": "Giả tá",
       "notionType": "Tượng hình",
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -3168,9 +3213,9 @@
     },
     {
       "character": "友",
-      "type": "Hội ý kiêm hình thanh",
+      "type": "Hội ý",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -3248,9 +3293,9 @@
     },
     {
       "character": "六",
-      "type": "",
+      "type": "Giả tá",
       "notionType": null,
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -3294,9 +3339,9 @@
     },
     {
       "character": "生",
-      "type": "Hội ý",
+      "type": "Tượng hình",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": [],
       "noteSourceCheck": "entry",
       "noteSourceCheckDate": "2026-12-13"
@@ -3423,12 +3468,10 @@
     },
     {
       "character": "号",
-      "type": "Hình thanh",
+      "type": "Hội ý",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": [
-        "丂"
-      ]
+      "review": "runtime-aligned-2026-12-13",
+      "phoneticTargets": []
     },
     {
       "character": "容",
@@ -4227,9 +4270,9 @@
     },
     {
       "character": "也",
-      "type": "Chỉ sự",
+      "type": "Tượng hình",
       "notionType": "Chỉ sự",
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     },
     {
@@ -4440,30 +4483,34 @@
     },
     {
       "character": "百",
-      "type": "",
+      "type": "Hình thanh",
       "notionType": null,
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "runtime-aligned-2026-12-13",
+      "phoneticTargets": [
+        "白"
+      ]
     },
     {
       "character": "千",
-      "type": "",
+      "type": "Hình thanh",
       "notionType": null,
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "runtime-aligned-2026-12-13",
+      "phoneticTargets": [
+        "人"
+      ]
     },
     {
       "character": "文",
-      "type": "",
+      "type": "Tượng hình",
       "notionType": null,
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     },
     {
       "character": "两",
-      "type": "",
+      "type": "Giả tá",
       "notionType": null,
-      "review": "consistency-checked",
+      "review": "runtime-aligned-2026-12-13",
       "phoneticTargets": []
     }
   ],
@@ -5443,5 +5490,185 @@
         "scope": "lines 87–113, 129–159, hưng/hứng and 高興"
       }
     }
+  },
+  "runtimeConsistencyAudit": {
+    "base": "398c8c3223f0e5daf43e4d4dfcbf86ca3c0ce023",
+    "date": "2026-12-13",
+    "inventoryRows": 298,
+    "changes": [
+      {
+        "h": "年",
+        "from": "Hội ý kiêm hình thanh",
+        "to": "Hội ý"
+      },
+      {
+        "h": "七",
+        "from": "Hội ý",
+        "to": "Giả tá"
+      },
+      {
+        "h": "作",
+        "from": "Hội ý",
+        "to": "Hình thanh"
+      },
+      {
+        "h": "五",
+        "from": "",
+        "to": "Giả tá"
+      },
+      {
+        "h": "四",
+        "from": "Chỉ sự",
+        "to": "Giả tá"
+      },
+      {
+        "h": "做",
+        "from": "Hội ý",
+        "to": ""
+      },
+      {
+        "h": "听",
+        "from": "Hình thanh",
+        "to": "Hội ý"
+      },
+      {
+        "h": "九",
+        "from": "Tượng hình",
+        "to": "Giả tá"
+      },
+      {
+        "h": "友",
+        "from": "Hội ý kiêm hình thanh",
+        "to": "Hội ý"
+      },
+      {
+        "h": "六",
+        "from": "",
+        "to": "Giả tá"
+      },
+      {
+        "h": "生",
+        "from": "Hội ý",
+        "to": "Tượng hình"
+      },
+      {
+        "h": "号",
+        "from": "Hình thanh",
+        "to": "Hội ý"
+      },
+      {
+        "h": "也",
+        "from": "Chỉ sự",
+        "to": "Tượng hình"
+      },
+      {
+        "h": "百",
+        "from": "",
+        "to": "Hình thanh"
+      },
+      {
+        "h": "千",
+        "from": "",
+        "to": "Hình thanh"
+      },
+      {
+        "h": "文",
+        "from": "",
+        "to": "Tượng hình"
+      },
+      {
+        "h": "两",
+        "from": "",
+        "to": "Giả tá"
+      }
+    ],
+    "policy": "Selected runtime type is the inventory's type; notionType preserves imported historical classification. Alignment is not independent paleographic verification. An empty selected type must remain unresolved rather than inferred.",
+    "sourcePassagesThisTurn": {
+      "是": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%98%AF",
+        "lines": "172–178",
+        "scope": "Early bronze 早 and phonetic 止, uncertain original meaning; later 日/正 and early grammatical borrowing.",
+        "depth": "entry"
+      },
+      "班": {
+        "url": "https://chardb.iis.sinica.edu.tw/char/U%2B73ED",
+        "lines": "46–47",
+        "additionalReference": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8F%AD",
+        "scope": "Jade divided as tokens; group/shift senses. CUHK indexed excerpt supports 刀 and 珏.",
+        "depth": "entry+indexed-excerpt"
+      },
+      "早": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A9",
+        "scope": "Indexed explanation supports early 日+甲 and later 棗 phonetic; full entry inaccessible.",
+        "depth": "indexed-excerpt"
+      },
+      "什": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%80",
+        "lines": "157,168–172",
+        "scope": "Ten-unit and later interrogative senses; not an explicit assertion of phonetic role.",
+        "depth": "entry"
+      },
+      "作": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BD%9C",
+        "lines": "157,172",
+        "additionalReference": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B9%8D",
+        "scope": "Early spelling 乍; 乍 entry describes added 人 semantic component. MOE indexed variant note explicitly discusses 乍 as phonetic (段注).",
+        "depth": "entry+indexed-excerpt"
+      },
+      "乍": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B9%8D",
+        "lines": "173–179",
+        "scope": "Early vegetation-clearing interpretation and extension to work; later 亻 added to distinguish 作.",
+        "depth": "entry"
+      },
+      "生": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%94%9F",
+        "lines": "162,175–178",
+        "scope": "Sprout emerges from earth; source describes 屮 and ground stroke, later 土. Existing pictographic reading of the whole scene retained; source does not impose an exclusive modern classification label.",
+        "depth": "entry"
+      },
+      "话": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%A9%B1",
+        "lines": "157,168–170",
+        "scope": "言 semantic, 𠯑 phonetic; speech.",
+        "depth": "entry"
+      },
+      "容": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%AE%B9",
+        "lines": "171–175",
+        "scope": "Early 宀 semantic and 公 phonetic, later 谷 form.",
+        "depth": "entry"
+      },
+      "今": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%8A",
+        "lines": "173–176",
+        "scope": "Competing original interpretations, early borrowing for present time.",
+        "depth": "entry"
+      },
+      "多": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A4%9A",
+        "lines": "173–180",
+        "scope": "Early double 肉, later conflation with 夕, uncertain original motivation.",
+        "depth": "entry"
+      },
+      "做": {
+        "url": "https://dict.variants.moe.edu.tw/dictView.jsp?ID=1726",
+        "scope": "Indexed entry identifies later vulgar form of 作, and right-side 故; does not establish a unique six-category analysis. Keep current classification explicitly unresolved.",
+        "depth": "indexed-excerpt"
+      }
+    },
+    "hanViet": {
+      "麵": {
+        "url": "https://hvdic.thivien.net/whv/%E9%BA%B5",
+        "lines": "34–42",
+        "scope": "miến"
+      },
+      "興": {
+        "url": "https://hvdic.thivien.net/whv/%E8%88%88",
+        "lines": "34–41",
+        "scope": "hưng, hứng"
+      }
+    },
+    "unverified": "Previously recorded source-check fields and historical inspection claims are not independently reproducible from the metadata alone; treat entries outside the bounded directly retrieved evidence as references pending verification."
   }
 }

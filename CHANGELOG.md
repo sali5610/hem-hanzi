@@ -1,3 +1,5 @@
+- P2.7F: đồng bộ 17 phân loại trong hồ sơ với runtime, kiểm tra tiền đề và giới hạn bàn học trên 20 nhóm/45 cấu hình; không đổi gameplay.
+
 - P2.7E: sửa phân tích lịch sử 是/班/早, thống nhất resolver lục thư cũ và mới; xác minh phạm vi nguồn thực tế. Chưa deploy.
 
 - Phase 2: ghi nhận QA quick/UI/audio PASS trên 3685d67, đối chiếu lại nguồn có bằng chứng và xem trực tiếp 16 tranh; giữ các điều kiện nghiệm thu còn mở.

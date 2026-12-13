@@ -251,3 +251,9 @@ for(const [h,type,sound] of [['是','Hình thanh','止'],['班','Hội ý',null]
 assert(run("characterStructureHTML('班')").includes('珏'));
 assert(run("characterStructureHTML('早')").includes('甲'));
 assert(!run("characterStructureHTML('是')").includes('data-component-sound=\"正\"'));
+
+// The internal inventory must not contradict the selected shared runtime class.
+for(const row of require('../docs/etymology-review.json').inventory){
+ assert.equal(run('characterLiushu('+JSON.stringify(row.character)+')'),row.type,row.character+' selected class vs inventory');
+}
+assert.equal(run("characterLiushu('做')"),'','Do not assign a historical class without evidence');
