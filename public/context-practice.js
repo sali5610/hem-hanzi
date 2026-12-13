@@ -504,7 +504,7 @@ const renderUsagePage = (function () {
  renderLesson = function (card, pair) {
   const html = oldNotes.apply(this, arguments);
   const cards = pair || [card];
-  const related = allGroups.filter(group => cards.some(entry => group.kind==='sound'?group.words.some(word=>soundCardMatch(word,entry)):(group.kind === 'shape' || !entry.radical) && group.words.some(word => word.h === entry.h || (group.kind === 'shape' && entry.radical && word.radical === (radicalByForm.get(entry.h) || entry.h)))));
+  const related = knowledgeComparisonGroups(cards,allGroups);
   const sections = new Map();
   for(const group of related){
    const kind=group.kind||'usage';
