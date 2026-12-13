@@ -551,11 +551,50 @@ function bindPatternHelp(button){
  };
  details.addEventListener('toggle',()=>{if(!details.open)setOpen(false)});
 }
+
+function lessonRoomEnabled(n){return n===10&&new URLSearchParams(location.search).get('livingWorld')==='1'}
+let lessonRoomManifestPromise=null;
+function lessonRoomManifest(){
+ if(!lessonRoomManifestPromise)lessonRoomManifestPromise=fetch('/assets/living-world/lesson-room-10.json').then(r=>{if(!r.ok)throw Error('Room asset '+r.status);return r.json()}).catch(e=>{lessonRoomManifestPromise=null;throw e});
+ return lessonRoomManifestPromise;
+}
+async function mountLessonRoom(n,entries){
+ if(!lessonRoomEnabled(n))return;
+ const heading=$('#lessonpage .town-lesson-heading');
+ if(!heading)return;
+ try{
+  const data=await lessonRoomManifest();
+  if(!heading.isConnected||location.hash!=='#lesson/'+n||!lessonRoomEnabled(n))return;
+  if(data.lesson!==n||data.width!==1000||data.height!==820)throw Error('Room registration mismatch');
+  const scene=document.createElement('div');scene.className='lesson-room-scene';scene.setAttribute('aria-label','Gian hàng · chạm vào đồ vật để mở thẻ từ');
+  scene.style.aspectRatio=data.width+'/'+data.height;
+  const images=[];
+  for(const layer of data.layers){
+   if(!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(layer.src)||![layer.x,layer.y,layer.w,layer.h].every(Number.isFinite))throw Error('Invalid room raster');
+   const card=layer.word?entries.find(c=>c.h===layer.word&&c.lesson===n&&!c.support):null;
+   if(layer.word&&!card)throw Error('Missing lesson word '+layer.word);
+   const img=new Image();img.src=layer.src;img.alt='';img.draggable=false;images.push(img);
+   const el=card?document.createElement('button'):document.createElement('div');
+   el.className='lesson-room-layer'+(card?' lesson-room-hotspot':'');
+   el.dataset.roomLayer=layer.id;
+   Object.assign(el.style,{left:100*layer.x/data.width+'%',top:100*layer.y/data.height+'%',width:100*layer.w/data.width+'%',height:100*layer.h/data.height+'%'});
+   el.append(img);
+   if(card){el.type='button';el.dataset.syllabus=cardId(card);el.setAttribute('aria-label','Mở thẻ '+card.h+' · '+card.m);el.onclick=()=>{if(!gameStorage.fenced&&heading.isConnected&&location.hash==='#lesson/'+n)showDetail(card)}}
+   else el.setAttribute('aria-hidden','true');
+   scene.append(el);
+  }
+  await Promise.all(images.map(i=>i.decode()));
+  if(!heading.isConnected||location.hash!=='#lesson/'+n)return;
+  const copy=document.createElement('div');copy.className='lesson-room-heading-copy';copy.append(...heading.childNodes);
+  heading.classList.add('has-lesson-room');heading.replaceChildren(scene,copy);
+ }catch(e){/* Original heading stays intact on a missing/unavailable room. */console.warn('Lesson room preview unavailable',e)}
+}
+
 function renderLessonPage(n){
  if(!unlockedLesson(n)){go('#learn',true);return}const l=hskLessons[n-1],existing=getSession('lesson-'+n),entries=hskCards.filter(d=>!d.support&&practisedIn(d,[n]));
  const menuSession=existing||makeSession(lessonContext(n));
  $('#lessonpage').innerHTML=`<a class="back-link" href="#learn">← Hẻm Hanzi</a><div class="hub-heading town-lesson-heading" style="--shop-art:url(assets/pho/shop-${n}.webp)"><span class="eyebrow">BÀI ${String(n).padStart(2,'0')} · ${completionText(n)}</span><h1>${l.name}</h1><p lang="zh">${l.title} <span>· ${l.pinyin}</span></p></div><div class="lesson-start"><button id="startlesson" class="primary">${existing&&!existing.finished?'Tiếp tục lượt đang dở':lessonComplete(n)?'Ôn lại bài này':lessonCount(n)?'Tiếp tục bài học':'Bắt đầu bài học'} →</button></div><section class="lesson-section lesson-progress" aria-label="Bộ thẻ bài ${n}">${lessonSetSummary(n)}</section><section class="activity-plan lesson-section lesson-activities" aria-labelledby="lesson-activities-heading"><h2 id="lesson-activities-heading">Hoạt động trong bài</h2>${[0,1,2].map(g=>`<div class="activity-group"><h3>${stages[g].name}</h3>${ACTIVITY_DEFS.filter(a=>a.group===g).map(a=>{if(menuSession?.groupedCurriculum)return groupPicker(menuSession,a);const count=targetsFor(n,a.key).length,done=activityComplete(n,a.key),prior=pendingLessonPrerequisite(n,a.key);return `<button class="activity-row" data-complete="${!!(done&&count)}" data-activity="${a.key}" ${count&&!prior?'':'disabled'}><span class="activity-marker ${done&&count?'done':''}">${done&&count?'✓':String(ACTIVITY_DEFS.indexOf(a)+1).padStart(2,'0')}</span><span class="activity-copy"><span class="activity-heading"><b>${a.name}</b><span class="activity-meta">${count?done?'Đã học':(a.key==='pairs'?count/2+' cặp':count+' mục'):'Bỏ qua'}</span></span><small>${count?(prior?'Mở sau khi hoàn thành '+prior.name:a.desc):'Bài này chưa có nội dung phù hợp'}</small></span></button>`}).join('')}</div>`).join('')}</section><section id="lesson-resources" class="lesson-section lesson-resources" aria-labelledby="lesson-resources-heading"><h2 id="lesson-resources-heading">Tài liệu học</h2>${renderLessonPatterns(l)}<details class="lesson-vocabulary"><summary>Nội dung bài · ${entries.length} mục từ</summary><div class="syllabus-words">${entries.map(d=>`<button class="${vocabularyTint(d).trim()}" data-syllabus="${cardId(d)}">${d.h}<small>${d.p}${(d.coverageId||d.supplemental||d.lesson!==n) ? ' · '+d.m : ''}</small></button>`).join('')}</div><p>Nguồn: 新HSK教程1 · trang ${l.pages} (PDF ${l.pdfPages}). Bộ thủ và chữ thành phần là bài luyện bổ trợ.</p></details></section>${n>1?`<a class="secondary-link" href="#review?mix=${n-1},${n}">Ôn trộn bài ${n-1} và ${n} →</a>`:''}`;
- $('#startlesson').onclick=()=>startLesson(n);document.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>startLesson(n,b.dataset.activity,Number(b.dataset.page)||0));bindSyllabus();document.querySelectorAll('[data-pattern-help]').forEach(bindPatternHelp);document.querySelectorAll('[data-pattern]').forEach(b=>b.onclick=()=>speak(b.dataset.pattern,b));
+ $('#startlesson').onclick=()=>startLesson(n);document.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>startLesson(n,b.dataset.activity,Number(b.dataset.page)||0));bindSyllabus();mountLessonRoom(n,entries);document.querySelectorAll('[data-pattern-help]').forEach(bindPatternHelp);document.querySelectorAll('[data-pattern]').forEach(b=>b.onclick=()=>speak(b.dataset.pattern,b));
 }
 function bindSyllabus(){document.querySelectorAll('[data-syllabus]').forEach(b=>b.onclick=()=>{
  const id=b.dataset.syllabus;
