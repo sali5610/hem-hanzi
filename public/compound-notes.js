@@ -384,7 +384,7 @@ const compoundStudyNotes = {
   "Ráp 售货 trước rồi thêm 员. Cùng mẫu 服务员: phần đầu là việc, 员 là người."
  ],
  "这边": [
-  "这 chỉ gần, 边 chỉ phía/cạnh. Cả từ chỉ khu vực hoặc hướng phía này, không nhất thiết một điểm chính xác.",
+  "这 chỉ gần, 边 chỉ phía/cạnh. Giáo trình ghi zhèbiān cho 这边; 前边、外边 có bian nhẹ. Cả từ chỉ khu vực hoặc hướng phía này, không nhất thiết một điểm chính xác.",
   "So 这边/那边, giữ 边 và đổi chữ chỉ gần xa."
  ],
  "这些": [
@@ -436,7 +436,7 @@ const compoundStudyNotes = {
   "Nhìn hành động đi kèm: ăn ở nhà hàng hay ở tại khách sạn?"
  ],
  "知道": [
-  "知 là biết; 道 có nghĩa đường, lẽ, cách thức. 知道 đã trở thành động từ biết thông tin, không bắt buộc liên quan đến đường đi hay đạo lý.",
+  "知 là biết; 道 có nghĩa riêng là đường, lẽ, cách thức. Trong 知道, không dịch 道 như một danh từ độc lập: cả từ đã cố định với nghĩa biết thông tin, không bắt buộc liên quan đến đường đi hay đạo lý.",
   "Liên tưởng “biết đường” như một mẹo nhớ mặt chữ; 知道 địa chỉ là biết thông tin, còn 认识 một người là quen/nhận ra người ấy."
  ],
  "正在": [
@@ -500,7 +500,7 @@ const compoundStudyNotes = {
   "有点儿冷 là hơi lạnh; 一点儿水 là một ít nước. Nhớ 有点儿 + tính từ, 一点儿 + danh từ hoặc đứng sau động từ."
  ],
  "觉得": [
-  "觉 gắn với nhận biết bằng cảm giác; 得 trong từ này đọc nhẹ de, không phải “đạt được”. Hai chữ tạo động từ diễn đạt cảm nhận hay ý kiến của người nói.",
+  "觉 đọc jué, gắn với nhận biết bằng cảm giác; khác jiào trong 睡觉. 得 trong 觉得 đọc nhẹ de, không phải “đạt được” (dé). Học nguyên cụm juéde để diễn đạt cảm nhận hay ý kiến.",
   "Nhớ 我觉得… là mở đầu nhận xét; 我知道… là biết thông tin. Hình dung bàn tay đặt lên ngực rồi nói cảm nhận."
  ],
  "公司": [
