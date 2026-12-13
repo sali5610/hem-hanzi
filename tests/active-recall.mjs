@@ -1,0 +1,54 @@
+import { recallBank, recallEngine } from '../public/active-recall.js';
+function regression(engine,rows){
+ let n=0;const check=(condition,message)=>{if(!condition)throw Error(message);n++};
+ const mk=(row,extra={})=>({senseId:row[0],h:row[1],p:row[2],m:row[3],...extra});
+ const fixed=()=>0.37;const args={sessionId:'due-A',questionId:'q-1',rng:fixed};
+ const sample=rows[0],card=mk(sample),q=engine.makeQuestion(card,args);
+ const start=engine.start(q);
+ check(q&&q.options.length===9,'nine glyphs');check(!JSON.stringify(engine.view(q,start)).includes('休'),'prompt no answer');check(!('options' in engine.view(q,start)),'choices hidden');
+ check(engine.transition(q,start,{type:'rate',remembered:true})===start,'no premature rating');
+ check(engine.transition(q,start,{type:'submit',ids:[q.options[0].id]})===start,'no premature submit');
+ const choices=engine.transition(q,start,{type:'show-options'});const good=q.options.find(o=>o.label==='休').id,bad=q.options.find(o=>o.label!=='休').id;
+ check(!('answer' in engine.view(q,choices))&&!('cardId' in engine.view(q,choices)),'no solution metadata');
+ for(const correct of [false,true])for(const remembered of [false,true]){
+  const a=engine.transition(q,choices,{type:'submit',ids:[correct?good:bad]});
+  check(engine.transition(q,a,{type:'submit',ids:[good]})===a,'first attempt immutable');
+  const done=engine.transition(q,a,{type:'rate',remembered});const r=engine.result(q,done);
+  check(r.points===(correct?2:0)+(remembered?1:0),'score matrix');check(r.qualified===(correct&&remembered),'pass matrix');
+  check(r.objectiveUnaidedRecall===null,'no false unaided evidence');check(engine.transition(q,done,{type:'rate',remembered:!remembered})===done,'rating immutable');
+ }
+ const hinted=engine.transition(q,choices,{type:'hint'});
+ const hintDone=engine.transition(q,engine.transition(q,hinted,{type:'submit',ids:[good]}),{type:'rate',remembered:true});
+ check(engine.result(q,hintDone).points===3&&!engine.result(q,hintDone).qualified&&engine.result(q,hintDone).support==='hint','hint fence');
+ const skipped=engine.transition(q,engine.transition(q,start,{type:'skip'}),{type:'rate',remembered:true});
+ check(engine.result(q,skipped).outcome==='skipped'&&!engine.result(q,skipped).qualified,'skip fence');
+ const repair=engine.makeQuestion(card,{...args,repairRequired:true});
+ const rd=engine.transition(repair,engine.transition(repair,engine.transition(repair,engine.start(repair),{type:'show-options'}),{type:'submit',ids:[repair.options.find(o=>o.label==='休').id]}),{type:'rate',remembered:true});
+ check(!engine.result(repair,rd).qualified,'unresolved repair fence');
+ check(!engine.makeQuestion(mk(sample,{m:'một nghĩa khác'}),args),'sense mismatch fails closed');
+ check(!engine.makeQuestion(mk(sample,{radical:true}),args),'unsupported radical fails closed');
+ check(!engine.makeQuestion({h:'外',p:'wài',m:'ngoài'},args),'unreviewed fails closed');
+ check(!engine.makeQuestion(card,{...args,modality:'structure'}),'structure requires real parts');
+ check(!engine.makeQuestion(card,{...args,modality:'structure',parts:['亻','本']}),'incorrect parts fail closed');
+ let count=0;
+ for(const row of rows){
+  const c=mk(row),parts=row[7]?.[0].split(' + ');
+  for(const modality of engine.available(c,parts)){
+   const quest=engine.makeQuestion(c,{...args,modality,parts});
+   check(!!quest,'valid '+row[0]+':'+modality);count++;
+   check(new Set(quest.options.map(o=>o.id)).size===quest.options.length,'unique ids');
+   const first=engine.start(quest),shown=engine.transition(quest,first,{type:'show-options'});
+   const optionIds=quest.answer.map((a,i)=>quest.options.find(o=>{const label=o.label.normalize('NFC').trim();return (quest.normalize==='pinyin'?label.toLowerCase().replace(/\s+/g,''):quest.normalize==='glyph'?label:label.toLocaleLowerCase('vi').replace(/\s+/g,' '))===a&&!quest.answer.slice(0,i).some(x=>x===a)})?.id);
+   check(optionIds.every(Boolean),'answer available');
+   const reveal=engine.transition(quest,shown,{type:'submit',ids:optionIds});
+   check(reveal.outcome==='correct','correct option accepted');
+   check(!('options' in engine.view(quest,first)),'no pre-choice options');
+   if(quest.ordered){
+    check(engine.transition(quest,shown,{type:'submit',ids:[optionIds[0]]})===shown,'no partial compound');
+    check(engine.transition(quest,shown,{type:'submit',ids:[...optionIds].reverse()}).outcome==='incorrect','word order enforced');
+   }
+  }
+ }
+ return {assertions:n,questions:count,bank:rows.length};
+}
+console.log('Phase 4 isolated engine', regression(recallEngine,recallBank));
