@@ -109,3 +109,5 @@ Mẫu câu: chủ–vị tách bằng vạch đứng trung tính #88715a rộng 
 Ôn đến hẹn: hàng nhóm chờ hiện số thẻ đến hạn và tổng mục luyện thực tế bao gồm tiền đề; hàng đang ôn/đã ôn giữ tiến độ bàn và thêm số mục luyện của kế hoạch. Chú giải thu gọn nêu công thức 70/30, cách đếm và giới hạn; không gọi đây là xác suất nhớ hay số thao tác chạm/ước lượng thời gian. Giữ layout và màu đã duyệt.
 
 Mẫu câu: khi wrap, vạch chủ–vị neo vào dòng đầu của vị ngữ, không là flex item riêng có thể rơi xuống dòng. Công thức giữ vạch và ô kế tiếp trong cùng cụm. Giới hạn chiều ngang gồm cả viền/padding; giữ nguyên palette, stroke 3px, cỡ chữ và nội dung.
+
+P3.5: phản hồi Game 3 dùng status hiện có, không thêm panel đáp án hoặc lặp lời giải. Game 2 giữ reveal, nút Mở thẻ và quick card; cả hai hành động mở cùng kết quả đã ráp, giữ grade và checkpoint. Khi đổi mảnh/chữ tiếp theo, status phản ánh trạng thái hiện tại.
