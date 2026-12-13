@@ -41,11 +41,11 @@ const qa=run(`(()=>{
 })()`);
 assert.equal(qa.length,20);
 // Real Lesson 1: three coherent learning groups instead of fragmented rank buckets.
-assert.equal(run(`(()=>{const g=groupsForSession({...makeSession(lessonContext(1)),groupPlanVersion:1});
+assert.equal(run(`(()=>{const g=groupsForSession({...makeSession(lessonContext(1),'all',true),groupPlanVersion:1});
  return JSON.stringify([...new Set(g.batchNumbers.words)].map(n=>g.words.reduce((sum,b,i)=>sum+(g.batchNumbers.words[i]===n?b.length:0),0)))})()`),'[4,5,2]');
 assert.equal(run("groupAvailable(makeSession(lessonContext(1)),'words',0)"),false);
 const previous=makeApp();
-previous.run(`{const s=makeSession(lessonContext(1));delete s.groupPlanVersion;
+previous.run(`{const s=makeSession(lessonContext(1),'all',true);delete s.groupPlanVersion;
  s.boards['0:0']={complete:true};navigationData.sessions[s.id]=s;navPersist()}`);
 const restored=makeApp(previous.storage);
 assert.equal(restored.run("getSession('lesson-1').groupPlanVersion"),undefined);
@@ -55,7 +55,7 @@ console.log('Dependency batches: all lessons and challenge sets, cap, coverage, 
 const summary=run(`(()=>{
  const result=[];
  for(const version of [1,2]){
-  const g=groupsForSession({...makeSession(lessonContext(2)),groupPlanVersion:version});
+  const g=groupsForSession({...makeSession(lessonContext(2),'all',true),groupPlanVersion:version});
   const counts=new Map();
   g.radicals.forEach((b,i)=>{const n=g.batchNumbers.radicals[i];counts.set(n,(counts.get(n)||0)+b.length)});
   result.push([...counts.values()]);
@@ -80,7 +80,7 @@ run(`{
 }`);
 const saved=makeApp();
 saved.run(`{
- const s=makeSession(lessonContext(2));s.groupPlanVersion=1;
+ const s=makeSession(lessonContext(2),'all',true);s.groupPlanVersion=1;
  const g=groupsForSession(s),i=s.activities.findIndex(a=>a.key==='radicals');
  for(let p=0;p<g.batchNumbers.radicals.filter(n=>n===1).length*2;p++)s.boards[i+':'+p]={complete:true};
  navigationData.sessions[s.id]=s;navPersist();
@@ -92,3 +92,40 @@ assert.equal(migrated.run("getSession('lesson-2').groupPlanVersion"),2);
 assert.equal(migrated.run("JSON.stringify(getSession('lesson-2').boards)"),savedBefore);
 assert.equal(migrated.run("JSON.stringify(groupsForSession(getSession('lesson-2')).radicals[0].map(cardId))"),oldFirst);
 console.log('Balanced singleton tail and saved prefix migration checked.');
+
+// P3.3: all fresh assembly pieces are taught or already acquired, without stroke cards or SRS changes.
+{
+ const app=makeApp(),run=app.run;
+ const count=run(`(()=>{
+  let count=0;
+  for(const ctx of [...hskLessons.map(l=>lessonContext(l.id)),...[1,4,7,10,13].map(i=>({type:'challenge',ids:[i,i+1,i+2],origin:'#learn'}))]){
+   const s=makeSession(ctx),g=groupsForSession(s),known=knownAssemblyShapes();
+   for(const group of g.nodes.assembly)for(const node of group){
+    if(!playableAssemblyTask(node.card))throw Error('Stroke in assembly '+node.card.h);
+    for(const [i,h] of node.card.parts.entries())if(!assemblyPartRadical(node.card,i)&&!known.has(h)){
+     const dep=node.deps.find(d=>d.card.componentOnly&&d.card.h===h);
+     if(!dep||g.locations.get(dep).batch>g.locations.get(node).batch)throw Error('Missing component '+node.card.h+' '+h);
+     count++;
+    }
+   }
+  }
+  return count;
+ })()`);
+ assert(count>0);
+ run(`{
+  const s=makeSession(lessonContext(1)),i=s.activities.findIndex(a=>a.key==='radicals'),g=groupsForSession(s);
+  const page=2*g.radicals.findIndex(b=>b.some(d=>d.componentOnly));
+  const shape=g.radicals[page/2].find(d=>d.componentOnly);
+  const before=JSON.stringify(book);record(shape,false);record(shape,true);
+  if(JSON.stringify(book)!==before)throw Error('Component SRS changed');
+  recordLessonCoverage(1,'radicals',[shape]);
+  if(lessonCoverageSet(1,'radicals').has(shape.h))throw Error('Fake coverage');
+  s.index=i;s.page=page;s.boards[i+':'+page]={complete:true,format:'text',roundHits:[shape]};
+  navigationData.sessions[s.id]=s;navPersist();
+ }`);
+ const saved=run("JSON.stringify(getSession('lesson-1'))");
+ const restored=makeApp(app.storage);
+ assert.equal(restored.run("JSON.stringify(getSession('lesson-1'))"),saved,'Versioned component checkpoint changed on reload');
+ assert.equal(restored.run("assemblyShapeCard('乛')===null&&assemblyShapeCard('𠃌')===null&&assemblyShapeCard('亻')===null"),true);
+ console.log('P3.3: '+count+' explicit shape dependencies; saved plan and SRS isolation passed');
+}
