@@ -640,7 +640,7 @@ console.log('PASS: externally reviewed targets pruned from suspended due turns; 
  assert.equal(run("$('#answer').textContent"),'');
  assert.equal(run('selected.length'),0);
  run("pick(tiles.findIndex(t=>t.text==='大学'))");
- run("playSession={format:'text'};restoreBoard(JSON.parse(JSON.stringify(captureBoard())))");
+ run("playSession=makeSession(lessonContext(11));playSession.index=playSession.activities.findIndex(a=>a.key==='words');restoreBoard(JSON.parse(JSON.stringify(captureBoard())))");
  assert.equal(run('selected.length'),1);
  assert.equal(run("$('#answer').textContent"),'大学');
  run("restoreBoard({...captureBoard(),selected:[tiles.findIndex(t=>t.text==='大学'),tiles.findIndex(t=>t.text==='生')],pending:null})");
