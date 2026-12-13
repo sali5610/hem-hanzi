@@ -257,3 +257,15 @@ for(const row of require('../docs/etymology-review.json').inventory){
  assert.equal(run('characterLiushu('+JSON.stringify(row.character)+')'),row.type,row.character+' selected class vs inventory');
 }
 assert.equal(run("characterLiushu('做')"),'','Do not assign a historical class without evidence');
+
+for(const [h,[word,target,reading]] of Object.entries({"电":["电脑","申","shēn"],"爱":["爱好","兂",""],"关":["关系","卝",""],"桌":["桌子","卓","zhuó"],"亮":["漂亮","京","jīng"],"馆":["饭馆","官","guān"],"新":["新年","辛","xīn"],"售":["售货员","雔","chóu"],"第":["第一","弟","dì"],"找":["找人","戈","gē"]})){
+ const review=run('characterReview('+JSON.stringify(h)+')');
+ assert.equal(review.parts.find(p=>['sound','both'].includes(p.kind)).glyph,target,h);
+ const assembly=run('assemblyResultHTML({h:"'+h+'",parts:["'+h+'"],layout:"horizontal"},{h:"'+h+'"})');
+ assert(assembly.includes(review.note),word);
+ for(const html of [run('characterStructureHTML("'+h+'")'),run('wordCharacterStructuresHTML("'+word+'")')]){
+  assert(html.includes(review.note),word);
+  if(reading)assert(html.includes('data-component-sound="'+target+'" data-component-pinyin="'+reading+'"'),word);
+  else assert(!html.includes('data-component-sound="'+target+'"'),word);
+ }
+}

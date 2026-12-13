@@ -991,3 +991,6 @@ The previous [full qa] commit ac396c9 only changed CHANGELOG.md, which is not in
 
 ### 2026-12-14 · Phase 2 — kiểm chứng cấu tạo chữ
 Đối chiếu 32 chữ với CUHK, xem [bảng dẫn nguồn](docs/phase2-cuhk-20261214.md). Kiểm tra mỗi chữ khớp đúng một dòng trong 298 mục, không trùng chữ. Cần giữ giới hạn diễn giải 小, 中, 米. Chưa chứng nhận toàn bộ ngữ liệu, media hay thiết bị thật. Chỉ sửa tài liệu, QA Phase 3 vẫn gắn với ac396c9221ecc66cdbd9bdadebfe8ad0f634a7e3.
+
+### 14/12/2026 · Phase 2 — rà soát 298 chữ
+[Danh mục và giới hạn](docs/phase2-inventory-20261214.md). 32 mục cũ và 266 mục bổ sung. Bổ sung phân tích dùng chung cho 电 爱 关 桌 亮 馆 新 售 第 找. Còn 16 chữ hình thanh hoặc hội ý kiêm hình thanh cần đối chiếu vai trò. Không thay mảnh chơi hay dữ liệu người học. Node 24 syntax PASS, tests/character-structures.cjs PASS với makeApp([], '#learn', null, {legacyStorage:true}) trong bản chạy tạm vì thiếu ts-fsrs. Chưa chạy cấu hình mặc định, chưa nghe trên thiết bị thật. Chưa deploy.
