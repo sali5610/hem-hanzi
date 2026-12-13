@@ -171,3 +171,5 @@ jobs:
         run: python3 scripts/cloudflare-live-smoke.py
 
 # Authorized consolidated release; exact seven-job QA and supersession gate retained.
+
+# 2026-12-13: re-request exact QA-passed 1f32af7 after unrelated opt-in room asset superseded prior request; release PR #14 pins that tested snapshot. All existing release guards remain unchanged.
