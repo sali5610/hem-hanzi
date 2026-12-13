@@ -336,15 +336,15 @@ const compoundStudyNotes = {
   "Tách 胡｜医生 giống 王｜老师. Đổi họ, giữ danh xưng."
  ],
  "前边": [
-  "前 chỉ trước, 边 chỉ phía/cạnh. Tổ hợp định vị theo vật làm mốc, không đơn thuần là thời gian trước.",
+  "前 chỉ trước, 边 là hậu tố chỉ phía, đọc nhẹ bian trong qiánbian; khi là danh từ chỉ mép/cạnh, đọc biān. Tổ hợp định vị theo vật làm mốc, không đơn thuần là thời gian trước.",
   "Đặt 边 như chữ chỉ phía; 前边 là phía trước, 外边 là phía ngoài. Đổi chữ đầu để đổi vị trí."
  ],
  "那个": [
-  "那 chỉ xa, 个 là lượng từ chung. Cả khối có thể đứng trước danh từ hoặc thay cho danh từ đã biết để chỉ cái/người kia.",
+  "那 chỉ xa, 个 là lượng từ chung. Cả khối có thể đứng trước danh từ hoặc thay cho danh từ đã biết để chỉ cái/người kia. Giáo trình ghi nàge; khẩu ngữ còn có nèige (tr. 62).",
   "这个/那个/哪个 dùng chung 个; thay 这/那/哪 để chỉ gần, xa hoặc hỏi chọn."
  ],
  "外边": [
-  "外 chỉ ngoài, 边 chỉ phía/cạnh. Tổ hợp xác định phía ngoài một nơi/vật làm mốc.",
+  "外 chỉ ngoài, 边 là hậu tố chỉ phía, đọc nhẹ bian trong wàibian. Tổ hợp xác định phía ngoài một nơi/vật làm mốc.",
   "Giữ 边 và thay 外 bằng 前 hoặc 那 để thay hướng/phạm vi."
  ],
  "椅子": [
