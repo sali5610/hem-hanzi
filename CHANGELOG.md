@@ -1,3 +1,5 @@
+- Phase 3 acceptance: áp dụng lọc nét lẻ cho phiên ráp riêng mới, bảo toàn checkpoint ôn trộn khi resume; 36 runtime checks PASS. Quick-check 3.6 PASS, curriculum CI chưa kết thúc. Không deploy.
+
 - P3.6: audit tích hợp sáu luồng, lọc nét đơn còn lọt từ bản lưu cũ vào mảnh nhiễu, bổ sung regression thực tế. Browser CI 3.5 PASS; quick-check lỗi whitespace tài liệu đã sửa, QA tiếp theo chưa xác nhận. Không deploy.
 
 - P3.5: phân biệt sai thứ tự/sai mảnh, bảo toàn xác nhận ráp đúng khi mở thẻ nhanh, chặn chọn/đặt ngoài phạm vi và làm mới feedback; sửa fixture browser 3.4. Audit renderer 188 chữ/187 từ, 16 kiểm tra runtime cô lập PASS; native/browser QA còn chờ. Không deploy.
