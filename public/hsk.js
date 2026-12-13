@@ -631,7 +631,7 @@ const prerequisiteGlosses={
  西安:['Xī’ān','Tây An','西安','noun'],
  饭店:['fàndiàn','nhà hàng; khách sạn','飯店','noun']
 };
-function wordPrerequisites(card){
+function sourceWordPrerequisites(card){
  return (wordPrerequisiteText[card.h]||'').split(' ').filter(Boolean).map(h=>{
   const existing=hskCards.find(d=>d.h===h&&d.kind==='word'&&!d.support);
   if(existing)return existing;
@@ -641,6 +641,12 @@ function wordPrerequisites(card){
   const bg={noun:'#f4ddd7',verb:'#f8e7ad',adjective:'#ddd0f0',grammar:'#dededc'}[category];
   return {h,p,m,traditional:traditional||h,category,pos,bg,kind:'word',hsk:true,lesson:card.lesson,support:true};
  });
+}
+function wordPrerequisites(card){
+ // Preserve the original resolver for startup, legacy and restored cards.
+ const graph=cachedKnowledgeCatalogue, node=graph?.get(knowledgeContextKey(card));
+ if(!node||node.card?.kind!=='word')return sourceWordPrerequisites(card);
+ return graph.neighbours(node.id,'requires-word').filter(x=>x.outgoing).map(x=>({...x.node.card}));
 }
 function wordsWithPrerequisites(cards){
  const required=new Set(cards.map(cardId));
@@ -957,7 +963,9 @@ function cardSentenceTarget(card){
 }
 function cardSentenceRows(card){
  const x=sentenceCardContext(card),id=cardSentenceTarget(x);
- const records=[...(cardSentenceIndex.get(id)||[])];
+ const graph=cachedKnowledgeCatalogue,node=graph?.get(knowledgeContextKey(x));
+ const projected=node?graph.neighbours(node.id,'sense-example').filter(v=>v.outgoing).map(v=>v.node.record):null;
+ const records=[...(projected||cardSentenceIndex.get(id)||[])];
  // The original context and its explicit example come first; further
  // reviewed uses from other lessons are accessible without a hard cap.
  const anchor=x.example?sentenceContentKey(x.example):null;
@@ -977,6 +985,11 @@ function cardSentenceRows(card){
 // knowledge keys, never acquisition IDs or persistence keys.
 const knowledgeNamespace='hsk:fltrp-2026:1:';
 let cachedKnowledgeCatalogue;
+let knowledgeGroups=[];
+function registerKnowledgeComparisonGroups(groups){
+ knowledgeGroups=groups.slice();cachedKnowledgeCatalogue=undefined;
+}
+
 function knowledgeContextKey(card){
  return knowledgeNamespace+'context:'+lessonCardContextKey(card);
 }
@@ -1064,7 +1077,7 @@ function buildKnowledgeCatalogue(){
    else issues.push(['missing host',key]);
   }
   if(c.kind!=='word')continue;
-  for(const p of wordPrerequisites(c)){
+  for(const p of sourceWordPrerequisites(c)){
    const target=knowledgeContextKey(p);
    if(!nodes.has(target))context(p,true);
    link(key,target,'requires-word');
@@ -1086,7 +1099,7 @@ function buildKnowledgeCatalogue(){
   // Use authored segmentation first; fallback to the existing glyph/prerequisite
   // data. Do not manufacture a reading for a compound from its individual glyphs.
   const explicit=wordParts[c.h];
-  const prerequisites=wordPrerequisites(c);
+  const prerequisites=sourceWordPrerequisites(c);
   const units=explicit||(()=>{
    const result=[],chars=[...c.h];
    for(let i=0;i<chars.length;){
@@ -1120,10 +1133,39 @@ function buildKnowledgeCatalogue(){
   if(!contexts.length)issues.push(['unresolved sentence target',target]);
   for(const record of records){
    const id=node(knowledgeNamespace+'sentence:'+record.lesson+'|'+sentenceContentKey(record.row[0]),{
-    kind:'sentence',lesson:record.lesson,h:record.row[0],row:Object.freeze([...record.row])
+    kind:'sentence',lesson:record.lesson,h:record.row[0],row:Object.freeze([...record.row]),record:Object.freeze({lesson:record.lesson,row:Object.freeze([...record.row]),priority:record.priority})
    });
    link(id,lesson(record.lesson),'in-lesson');
    for(const key of contexts)link(key,id,'sense-example',{target});
+  }
+ }
+ // Historical analyses are context-specific, separate from modern IDS.
+ // Existing source references are recorded, not independently verified here.
+ if(typeof characterReview==='function'){
+  for(const n of [...nodes.values()].filter(n=>n.card&&!n.card.radical)){
+   const c=n.card;
+   for(const [index,h] of [...c.h].entries()){
+    const review=characterReview(h,c);
+    const sources=Object.freeze([...(review?.sources||[])]);
+    const type=characterLiushu(h,c);
+    const parts=Object.freeze((review?.parts||[]).map(p=>Object.freeze({...p,...(p.sound?{sound:Object.freeze({...p.sound})}:{})})));
+    const id=node(n.id+':analysis:'+index,{kind:'origin-analysis',h,index,type,form:review?.form||h,review:review?Object.freeze({...review,parts,sources}):null,
+     sources,sourceStatus:sources.length?'recorded-reference':'not-independently-verified',
+     learningNote:typeof learnerReadingNotes!=='undefined'?(learnerReadingNotes[review?.form]||learnerReadingNotes[h]||''):''
+    });
+    link(n.id,id,'origin-analysis',{index});
+    for(const [partIndex,p] of parts.entries()){
+     if(p.glyph&&p.glyph!=='？')link(id,glyph(p.glyph),'analysis-part',{index:partIndex,role:p.kind||'component'});
+    }
+   }
+  }
+ }
+ // Comparison groups are hyperedges: preserve authored group IDs, kind and
+ // exact matching predicates instead of conflating glyphs or making new senses.
+ for(const group of knowledgeGroups){
+  const key=node(knowledgeNamespace+'comparison:'+group.id,{kind:'comparison',h:group.title||group.id,groupId:group.id,comparisonKind:group.kind||'usage',soundMode:group.soundMode||''});
+  for(const n of [...nodes.values()].filter(n=>n.kind==='context'||n.kind==='radical')){
+   if(knowledgeComparisonMatches(n.card,group))link(n.id,key,'confusable-with',{kind:group.kind||'usage'});
   }
  }
  const frozenNodes=Object.freeze([...nodes.values()]),frozenEdges=Object.freeze(edges);
@@ -1190,9 +1232,29 @@ function knowledgeRelationsHTML(card){
 }
 // Shared comparison relation adapter: keeps the authored practice predicates
 // and distinct shape/usage/sound semantics intact.
-function knowledgeComparisonGroups(cards,groups){
- return groups.filter(group=>cards.some(entry=>group.kind==='sound'
+function knowledgeComparisonMatches(entry,group){
+ return group.kind==='sound'
   ?group.words.some(word=>soundCardMatch(word,entry))
   :(group.kind==='shape'||!entry.radical)&&group.words.some(word=>word.h===entry.h||
-    (group.kind==='shape'&&entry.radical&&word.radical===(radicalByForm.get(entry.h)||entry.h)))));
+    (group.kind==='shape'&&entry.radical&&word.radical===(radicalByForm.get(entry.h)||entry.h)));
+}
+function knowledgeComparisonGroups(cards,groups){
+ const graph=knowledgeCatalogue(),ids=new Set(),unresolved=[];
+ for(const card of cards){
+  const n=knowledgeCardNode(card);
+  // Legacy cards or projected snapshots with different readings retain
+  // their original predicate; a glyph match must not change their sense.
+  if(!n||n.card?.p!==card.p||n.card?.exampleWord!==card.exampleWord){unresolved.push(card);continue;}
+  for(const x of graph.neighbours(n.id,'confusable-with'))ids.add(x.node.groupId);
+ }
+ const registered=new Set(knowledgeGroups.map(g=>g.id));
+ return groups.filter(group=>registered.has(group.id)
+  ?ids.has(group.id)||unresolved.some(c=>knowledgeComparisonMatches(c,group))
+  :cards.some(c=>knowledgeComparisonMatches(c,group)));
+}
+function knowledgeOriginAnalysis(h,card){
+ if(!card)return null;
+ const node=knowledgeCardNode(card);
+ if(!node)return null;
+ return knowledgeCatalogue().neighbours(node.id,'origin-analysis').find(x=>x.node.h===h)?.node||null;
 }
