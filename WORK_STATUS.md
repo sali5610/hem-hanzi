@@ -935,3 +935,7 @@ Scoped quick-check run 49061950794 SUCCESS at 8dcb665, including cloud-save nati
 
 ### PWA incident — browser checkpoint passed
 Exact 87cfa0ad20e7998301aa6b80a8f6a2877a07e890, run 49062169706 button-browser SUCCESS. Log explicitly confirms Chromium and WebKit authenticated existing account, board reopen, script retry and sync failure recovery. Other release jobs skipped. This validates the synthetic scenarios and diagnostic repair, not the actual iPhone root cause. Do not repeat scoped QA without runtime changes. Production remains 1f32af7; full release gate and explicit deployment authorization still required. Development includes Phase 3 and preview changes, so do not silently include them in a production incident hotfix. No production, account or storage changes in this checkpoint.
+
+
+### PWA hotfix published
+User authorized isolated hotfix. Candidate c49a20ac774fd616670d9bd29e9848fe22676350 passed all 7 required jobs, run 49063151018. Guarded publication 49063159473 SUCCESS, retained Worker/D1/OAuth gates and live Google start smoke. Cloudflare version 91ff668b-4f48-4e6d-8ef9-62d772f77cf7. PR #16 merged main at 18d5bb13182e46f7ba886e7738643485c9ecd448, tree matches exact candidate. No Phase 3 or new preview work shipped. Development contains equivalent runtime repair with its own Phase 3 versions; main ancestry merge may require conflict resolution in loader and docs. Do not overwrite development or claim real iPhone root cause resolved. Await installed-device verification from user; no change to data or config.
