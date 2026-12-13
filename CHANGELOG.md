@@ -931,3 +931,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ## 2026-12-13 — Contextual Hán Việt
 - Use phiếu/phiếu lượng in the piào/漂亮 context per Trần Văn Chánh; preserve phiêu in piāo and existing acquisition identities.
+
+## 2026-12-13 — Release regression correction
+- Prevent the shared radical knowledge disclosure from repeating the radical itself or glyphs already rendered in the example list. Preserve graph identities and existing assertions.
