@@ -988,3 +988,6 @@ Cập nhật cấu tạo và lời giải dùng chung, phân biệt 系 với �
 ### Phase 2 · 14/12/2026 · Âm thành phần và tranh dùng chung
 Bổ sung cách đọc dự phòng cho 10 âm đơn khi máy phải dùng TTS. Giữ ưu tiên bản thu, giữ nguyên cụm từ. Trên bàn khôi phục có hai gợi ý tiếng Việt trùng nhau và xung đột hình, phân biệt bằng pinyin khi lật, đồng bộ nhãn trợ năng. Không đổi bàn hoặc tiến trình đã lưu.
 Local Node 24 game-audio PASS với legacyStorage (thiếu ts-fsrs). 867 thẻ có ánh xạ ảnh và mã âm, 12 cặp khác chữ dùng chung tranh được tách khi chia bàn, 4 cặp cần phân biệt gợi ý khi khôi phục. Kiểm tra trực quan 6 ảnh mẫu. 138 nút nghe thành phần mặc định, 28 lượt dựa vào TTS. Chưa xác nhận phát âm thực tế trên thiết bị hoặc chất lượng mọi ảnh. QA âm thanh mặc định cần xem trên đúng SHA.
+
+### 2026-12-14 — Phase 4 design review
+- Documented source audit, prior approved Smart Review scoring and proposed recall modalities, evidence, neutral prompts, font coverage and cumulative integration in docs/phase4-active-recall-design.md. Design only; runtime approval and Phase 3 exit evidence outstanding. No gameplay, SRS, storage, hosting or production change; no tests run.
