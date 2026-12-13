@@ -1149,11 +1149,14 @@ function buildKnowledgeCatalogue(){
    const c=n.card;
    for(const [index,h] of [...c.h].entries()){
     const review=characterReview(h,c);
-    const sources=Object.freeze([...(review?.sources||[])]);
+    const reviewSources=Object.freeze([...(review?.sources||[])]);
+    const evidence=typeof learnerOriginEvidence!=='undefined'?learnerOriginEvidence[review?.form]||learnerOriginEvidence[h]:null;
+    const noteEvidence=evidence?Object.freeze({...evidence}):null;
+    const sources=Object.freeze([...new Set([...reviewSources,...(noteEvidence?[noteEvidence.url]:[])])]);
     const type=characterLiushu(h,c);
     const parts=Object.freeze((review?.parts||[]).map(p=>Object.freeze({...p,...(p.sound?{sound:Object.freeze({...p.sound})}:{})})));
-    const id=node(n.id+':analysis:'+index,{kind:'origin-analysis',h,index,type,form:review?.form||h,review:review?Object.freeze({...review,parts,sources}):null,
-     sources,sourceStatus:sources.length?'recorded-reference':'not-independently-verified',
+    const id=node(n.id+':analysis:'+index,{kind:'origin-analysis',h,index,type,form:review?.form||h,review:review?Object.freeze({...review,parts,sources:reviewSources}):null,
+     sources,noteEvidence,sourceStatus:sources.length?'recorded-reference':'not-independently-verified',
      learningNote:typeof learnerReadingNotes!=='undefined'?(learnerReadingNotes[review?.form]||learnerReadingNotes[h]||''):''
     });
     link(n.id,id,'origin-analysis',{index});

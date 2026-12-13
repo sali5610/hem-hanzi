@@ -1864,7 +1864,9 @@
       "review": "consistency-checked",
       "phoneticTargets": [
         "见"
-      ]
+      ],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "睡",
@@ -1880,7 +1882,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "七",
@@ -1894,14 +1898,18 @@
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "作",
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "那",
@@ -2042,7 +2050,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "里",
@@ -2171,7 +2181,9 @@
       "type": "Chỉ sự",
       "notionType": "Chỉ sự",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "四",
@@ -2194,7 +2206,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "飞",
@@ -2238,7 +2252,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "视",
@@ -2316,7 +2332,9 @@
       "type": "Chỉ sự",
       "notionType": "Chỉ sự",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "朋",
@@ -2388,7 +2406,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "八",
@@ -2443,7 +2463,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "爸",
@@ -2581,7 +2603,9 @@
       "review": "consistency-checked",
       "phoneticTargets": [
         "曷"
-      ]
+      ],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "看",
@@ -2595,7 +2619,9 @@
       "type": "Chỉ sự",
       "notionType": "Chỉ sự",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "月",
@@ -2643,7 +2669,9 @@
       "review": "consistency-checked",
       "phoneticTargets": [
         "十"
-      ]
+      ],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "租",
@@ -2652,7 +2680,9 @@
       "review": "consistency-checked",
       "phoneticTargets": [
         "且"
-      ]
+      ],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "书",
@@ -2677,7 +2707,9 @@
       "type": "Chỉ sự",
       "notionType": "Chỉ sự",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "师",
@@ -2771,7 +2803,9 @@
       "review": "consistency-checked",
       "phoneticTargets": [
         "主"
-      ]
+      ],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "前",
@@ -2881,7 +2915,9 @@
       "type": "Chỉ sự",
       "notionType": "Chỉ sự",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "高",
@@ -2904,7 +2940,9 @@
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "识",
@@ -2950,7 +2988,9 @@
       "review": "consistency-checked",
       "phoneticTargets": [
         "乞"
-      ]
+      ],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "姐",
@@ -2993,7 +3033,9 @@
       "review": "consistency-checked",
       "phoneticTargets": [
         "几"
-      ]
+      ],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "衣",
@@ -3007,7 +3049,9 @@
       "type": "Chỉ sự",
       "notionType": "Chỉ sự",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "时",
@@ -3084,21 +3128,27 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "我",
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "果",
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "少",
@@ -3183,7 +3233,9 @@
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "热",
@@ -3224,7 +3276,9 @@
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "馆",
@@ -3245,7 +3299,9 @@
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "站",
@@ -3284,7 +3340,9 @@
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "道",
@@ -3341,7 +3399,9 @@
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "以",
@@ -3429,14 +3489,18 @@
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "口",
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "新",
@@ -3533,7 +3597,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "木",
@@ -3595,7 +3661,9 @@
       "type": "Tượng hình",
       "notionType": "Tượng hình",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "晚",
@@ -3692,7 +3760,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "题",
@@ -3715,7 +3785,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "隹",
@@ -3766,7 +3838,9 @@
       "review": "consistency-checked",
       "phoneticTargets": [
         "你"
-      ]
+      ],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "正",
@@ -3884,7 +3958,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "entry",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "弟",
@@ -3935,7 +4011,9 @@
       "type": "Hội ý",
       "notionType": "Hội ý",
       "review": "consistency-checked",
-      "phoneticTargets": []
+      "phoneticTargets": [],
+      "noteSourceCheck": "excerpt",
+      "noteSourceCheckDate": "2026-12-13"
     },
     {
       "character": "可",
@@ -4280,6 +4358,370 @@
     "半": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=半",
     "好": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=好",
     "先": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=先",
-    "见": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=見"
-  }
+    "见": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=見",
+    "现": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8F%BE",
+    "多": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A4%9A",
+    "什": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%80",
+    "是": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%98%AF",
+    "生": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%94%9F",
+    "间": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%96%93",
+    "人": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BA%BA",
+    "下": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%8B",
+    "水": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%B0%B4",
+    "火": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%81%AB",
+    "男": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%94%B7",
+    "车": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%BB%8A",
+    "一": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%80",
+    "二": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BA%8C",
+    "三": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%89",
+    "十": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8D%81",
+    "早": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A9",
+    "班": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8F%AD",
+    "坐": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%9D%90",
+    "作": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B9%8D",
+    "名": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%90%8D",
+    "租": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%A7%9F",
+    "住": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BD%8F",
+    "休": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BC%91",
+    "果": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%9E%9C",
+    "上": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/searchExplain.php?andor=and&explain=%E4%B8%AD&h=&page=184",
+    "机": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%A9%9F",
+    "日": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A5",
+    "目": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9B%AE",
+    "马": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A6%AC",
+    "田": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%94%B0",
+    "门": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%96%80",
+    "口": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E5%8F%A3&sub=1",
+    "我": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E6%88%91",
+    "今": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%8A",
+    "您": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%82%A8",
+    "喝": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%96%9D",
+    "吃": "https://dict.variants.moe.edu.tw/dictView.jsp?ID=5529&la=1",
+    "做": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%81%9A"
+  },
+  "phase27SourceChecks": {
+    "现": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8F%BE",
+      "form": "現",
+      "depth": "entry",
+      "scope": "王 + 見 phonetic; original sense visible",
+      "date": "2026-12-13"
+    },
+    "多": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A4%9A",
+      "form": "多",
+      "depth": "entry",
+      "scope": "Two flesh shapes; later resemble 夕; original motivation disputed",
+      "date": "2026-12-13"
+    },
+    "什": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%80",
+      "form": "什",
+      "depth": "entry",
+      "scope": "Old unit of ten; later interrogative use",
+      "date": "2026-12-13"
+    },
+    "是": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%98%AF",
+      "form": "是",
+      "depth": "entry",
+      "scope": "Earlier 止 phonetic account; later 日/正; original motivation unknown",
+      "date": "2026-12-13"
+    },
+    "生": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%94%9F",
+      "form": "生",
+      "depth": "entry",
+      "scope": "Sprout above ground line; later 土",
+      "date": "2026-12-13"
+    },
+    "间": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%96%93",
+      "form": "間",
+      "depth": "entry",
+      "scope": "Bronze 門 with 日; variant 閒; gap to space/time",
+      "date": "2026-12-13"
+    },
+    "人": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BA%BA",
+      "form": "人",
+      "depth": "entry",
+      "scope": "Side view of standing person",
+      "date": "2026-12-13"
+    },
+    "下": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%8B",
+      "form": "下",
+      "depth": "entry",
+      "scope": "Short mark below reference line; later extra stroke",
+      "date": "2026-12-13"
+    },
+    "水": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%B0%B4",
+      "form": "水",
+      "depth": "entry",
+      "scope": "Central stream and side droplets",
+      "date": "2026-12-13"
+    },
+    "火": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%81%AB",
+      "form": "火",
+      "depth": "entry",
+      "scope": "Rising flames",
+      "date": "2026-12-13"
+    },
+    "男": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%94%B7",
+      "form": "男",
+      "depth": "entry",
+      "scope": "田 + 力 plough interpretation; traditional strength account",
+      "date": "2026-12-13"
+    },
+    "车": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%BB%8A",
+      "form": "車",
+      "depth": "entry",
+      "scope": "Many cart forms including wheels and axle",
+      "date": "2026-12-13"
+    },
+    "一": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%80",
+      "form": "一",
+      "depth": "entry",
+      "scope": "One stroke represents one",
+      "date": "2026-12-13"
+    },
+    "二": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BA%8C",
+      "form": "二",
+      "depth": "entry",
+      "scope": "Two strokes represent two",
+      "date": "2026-12-13"
+    },
+    "三": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%89",
+      "form": "三",
+      "depth": "entry",
+      "scope": "Three strokes represent three",
+      "date": "2026-12-13"
+    },
+    "十": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8D%81",
+      "form": "十",
+      "depth": "entry",
+      "scope": "Early vertical stroke; later dot/cross; competing accounts",
+      "date": "2026-12-13"
+    },
+    "早": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A9",
+      "form": "早",
+      "depth": "excerpt",
+      "scope": "Early bronze 日/甲 account; later 日/棗 phonetic",
+      "date": "2026-12-13"
+    },
+    "班": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8F%AD",
+      "form": "班",
+      "depth": "excerpt",
+      "scope": "Shuowen division of ceremonial jade",
+      "date": "2026-12-13"
+    },
+    "坐": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%9D%90",
+      "form": "坐",
+      "depth": "excerpt",
+      "scope": "Warring States kneeling figure on ground",
+      "date": "2026-12-13"
+    },
+    "作": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B9%8D",
+      "form": "作",
+      "depth": "excerpt",
+      "scope": "Earlier 乍; human radical added",
+      "date": "2026-12-13"
+    },
+    "名": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%90%8D",
+      "form": "名",
+      "depth": "excerpt",
+      "scope": "Shuowen name in darkness with mouth",
+      "date": "2026-12-13"
+    },
+    "租": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%A7%9F",
+      "form": "租",
+      "depth": "excerpt",
+      "scope": "Shuowen 禾 + 且 phonetic",
+      "date": "2026-12-13"
+    },
+    "住": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BD%8F",
+      "form": "住",
+      "depth": "excerpt",
+      "scope": "人 + 主 phonetic; old sense stop",
+      "date": "2026-12-13"
+    },
+    "休": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BC%91",
+      "form": "休",
+      "depth": "excerpt",
+      "scope": "Person rests by tree",
+      "date": "2026-12-13"
+    },
+    "果": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%9E%9C",
+      "form": "果",
+      "depth": "excerpt",
+      "scope": "Tree with fruit circles",
+      "date": "2026-12-13"
+    },
+    "上": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/searchExplain.php?andor=and&explain=%E4%B8%AD&h=&page=184",
+      "form": "上",
+      "depth": "excerpt",
+      "scope": "Short marker above reference line",
+      "date": "2026-12-13"
+    },
+    "机": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%A9%9F",
+      "form": "機",
+      "depth": "excerpt",
+      "scope": "Shuowen 木 + 幾 phonetic",
+      "date": "2026-12-13"
+    },
+    "日": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A5",
+      "form": "日",
+      "depth": "excerpt",
+      "scope": "Sun originally round, later squared",
+      "date": "2026-12-13"
+    },
+    "目": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9B%AE",
+      "form": "目",
+      "depth": "excerpt",
+      "scope": "Eye; some bronze forms rotated",
+      "date": "2026-12-13"
+    },
+    "马": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A6%AC",
+      "form": "馬",
+      "depth": "excerpt",
+      "scope": "Horse pictograph",
+      "date": "2026-12-13"
+    },
+    "田": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%94%B0",
+      "form": "田",
+      "depth": "excerpt",
+      "scope": "Fields pictograph",
+      "date": "2026-12-13"
+    },
+    "门": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%96%80",
+      "form": "門",
+      "depth": "excerpt",
+      "scope": "Two door leaves",
+      "date": "2026-12-13"
+    },
+    "口": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E5%8F%A3&sub=1",
+      "form": "口",
+      "depth": "excerpt",
+      "scope": "Open mouth",
+      "date": "2026-12-13"
+    },
+    "我": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E6%88%91",
+      "form": "我",
+      "depth": "excerpt",
+      "scope": "Ancient weapon interpretation",
+      "date": "2026-12-13"
+    },
+    "今": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%8A",
+      "form": "今",
+      "depth": "excerpt",
+      "scope": "Inverted mouth and line; borrowed for present",
+      "date": "2026-12-13"
+    },
+    "您": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%82%A8",
+      "form": "您",
+      "depth": "excerpt",
+      "scope": "心 + 你 phonetic; respectful pronoun",
+      "date": "2026-12-13"
+    },
+    "喝": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%96%9D",
+      "form": "喝",
+      "depth": "excerpt",
+      "scope": "口 + 曷 phonetic; CUHK old thirst sense",
+      "date": "2026-12-13"
+    },
+    "吃": {
+      "url": "https://dict.variants.moe.edu.tw/dictView.jsp?ID=5529&la=1",
+      "form": "吃",
+      "depth": "excerpt",
+      "scope": "MOE cites Shuowen 口 + 气; modern right 乞; readings jí/chī",
+      "date": "2026-12-13"
+    },
+    "做": {
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%81%9A",
+      "form": "做",
+      "depth": "excerpt",
+      "scope": "Kangxi notes connection to 作; no proof of 故 role",
+      "date": "2026-12-13"
+    }
+  },
+  "phase27RemainingInventoryReferenceGaps": [
+    "他",
+    "同",
+    "会",
+    "八",
+    "话",
+    "高",
+    "出",
+    "很",
+    "你",
+    "喜",
+    "开",
+    "容",
+    "馆",
+    "站",
+    "交",
+    "且",
+    "疋",
+    "巾",
+    "公",
+    "金",
+    "贝",
+    "木",
+    "走",
+    "哥",
+    "食",
+    "肉",
+    "戈",
+    "王",
+    "隹",
+    "巴",
+    "力",
+    "禾",
+    "乍",
+    "夕",
+    "占",
+    "件",
+    "丁",
+    "司",
+    "矢",
+    "卜",
+    "土",
+    "未",
+    "宜",
+    "犬",
+    "刀",
+    "寸",
+    "匕",
+    "欠"
+  ]
 }

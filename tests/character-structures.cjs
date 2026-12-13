@@ -217,3 +217,17 @@ for(const [h,type,parts] of [["明","Hội ý",[["日","meaning"],["月","meanin
 }
 assert(run("characterStructureHTML('半')").includes('data-component-sound=\"八\"'));
 assert(run("characterStructureHTML('见')").includes('Cấu tạo của 見'));
+
+// P2.7B: note source evidence is distinct from a selected historical analysis.
+const noteEvidenceDoc=require('../docs/etymology-review.json').phase27SourceChecks;
+assert.deepEqual(JSON.parse(run('JSON.stringify(learnerOriginEvidence)')),noteEvidenceDoc);
+for(const [h,evidence] of Object.entries(noteEvidenceDoc)){
+ assert(['entry','excerpt'].includes(evidence.depth));
+ assert(run('learnerReadingNotes['+JSON.stringify(h)+']')?.trim(),h);
+ const html=run('characterStructureHTML('+JSON.stringify(h)+')');
+ assert(html.includes('structure-note'),h);
+ assert(!html.includes('source-checked')&&!html.includes('humanum.arts.cuhk.edu.hk'),h);
+}
+assert(run("characterStructureHTML('多')").includes('không có nghĩa là hai buổi tối'));
+assert(run("characterStructureHTML('早')").includes('棗'));
+assert(run("characterStructureHTML('是')").includes('chưa xác định'));

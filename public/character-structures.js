@@ -1363,6 +1363,282 @@ const structureExplanations={
  二:'Hai nét ngang biểu thị số hai.',
  三:'Ba nét ngang biểu thị số ba.'
 };
+// Source checks record only the scope actually inspected; an excerpt is not a complete origin review.
+const learnerOriginEvidence = Object.freeze({
+  "现": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8F%BE",
+    "form": "現",
+    "depth": "entry",
+    "scope": "王 + 見 phonetic; original sense visible",
+    "date": "2026-12-13"
+  },
+  "多": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A4%9A",
+    "form": "多",
+    "depth": "entry",
+    "scope": "Two flesh shapes; later resemble 夕; original motivation disputed",
+    "date": "2026-12-13"
+  },
+  "什": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%80",
+    "form": "什",
+    "depth": "entry",
+    "scope": "Old unit of ten; later interrogative use",
+    "date": "2026-12-13"
+  },
+  "是": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%98%AF",
+    "form": "是",
+    "depth": "entry",
+    "scope": "Earlier 止 phonetic account; later 日/正; original motivation unknown",
+    "date": "2026-12-13"
+  },
+  "生": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%94%9F",
+    "form": "生",
+    "depth": "entry",
+    "scope": "Sprout above ground line; later 土",
+    "date": "2026-12-13"
+  },
+  "间": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%96%93",
+    "form": "間",
+    "depth": "entry",
+    "scope": "Bronze 門 with 日; variant 閒; gap to space/time",
+    "date": "2026-12-13"
+  },
+  "人": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BA%BA",
+    "form": "人",
+    "depth": "entry",
+    "scope": "Side view of standing person",
+    "date": "2026-12-13"
+  },
+  "下": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%8B",
+    "form": "下",
+    "depth": "entry",
+    "scope": "Short mark below reference line; later extra stroke",
+    "date": "2026-12-13"
+  },
+  "水": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%B0%B4",
+    "form": "水",
+    "depth": "entry",
+    "scope": "Central stream and side droplets",
+    "date": "2026-12-13"
+  },
+  "火": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%81%AB",
+    "form": "火",
+    "depth": "entry",
+    "scope": "Rising flames",
+    "date": "2026-12-13"
+  },
+  "男": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%94%B7",
+    "form": "男",
+    "depth": "entry",
+    "scope": "田 + 力 plough interpretation; traditional strength account",
+    "date": "2026-12-13"
+  },
+  "车": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%BB%8A",
+    "form": "車",
+    "depth": "entry",
+    "scope": "Many cart forms including wheels and axle",
+    "date": "2026-12-13"
+  },
+  "一": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%80",
+    "form": "一",
+    "depth": "entry",
+    "scope": "One stroke represents one",
+    "date": "2026-12-13"
+  },
+  "二": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BA%8C",
+    "form": "二",
+    "depth": "entry",
+    "scope": "Two strokes represent two",
+    "date": "2026-12-13"
+  },
+  "三": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B8%89",
+    "form": "三",
+    "depth": "entry",
+    "scope": "Three strokes represent three",
+    "date": "2026-12-13"
+  },
+  "十": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8D%81",
+    "form": "十",
+    "depth": "entry",
+    "scope": "Early vertical stroke; later dot/cross; competing accounts",
+    "date": "2026-12-13"
+  },
+  "早": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A9",
+    "form": "早",
+    "depth": "excerpt",
+    "scope": "Early bronze 日/甲 account; later 日/棗 phonetic",
+    "date": "2026-12-13"
+  },
+  "班": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8F%AD",
+    "form": "班",
+    "depth": "excerpt",
+    "scope": "Shuowen division of ceremonial jade",
+    "date": "2026-12-13"
+  },
+  "坐": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%9D%90",
+    "form": "坐",
+    "depth": "excerpt",
+    "scope": "Warring States kneeling figure on ground",
+    "date": "2026-12-13"
+  },
+  "作": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%B9%8D",
+    "form": "作",
+    "depth": "excerpt",
+    "scope": "Earlier 乍; human radical added",
+    "date": "2026-12-13"
+  },
+  "名": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%90%8D",
+    "form": "名",
+    "depth": "excerpt",
+    "scope": "Shuowen name in darkness with mouth",
+    "date": "2026-12-13"
+  },
+  "租": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%A7%9F",
+    "form": "租",
+    "depth": "excerpt",
+    "scope": "Shuowen 禾 + 且 phonetic",
+    "date": "2026-12-13"
+  },
+  "住": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BD%8F",
+    "form": "住",
+    "depth": "excerpt",
+    "scope": "人 + 主 phonetic; old sense stop",
+    "date": "2026-12-13"
+  },
+  "休": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BC%91",
+    "form": "休",
+    "depth": "excerpt",
+    "scope": "Person rests by tree",
+    "date": "2026-12-13"
+  },
+  "果": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%9E%9C",
+    "form": "果",
+    "depth": "excerpt",
+    "scope": "Tree with fruit circles",
+    "date": "2026-12-13"
+  },
+  "上": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/searchExplain.php?andor=and&explain=%E4%B8%AD&h=&page=184",
+    "form": "上",
+    "depth": "excerpt",
+    "scope": "Short marker above reference line",
+    "date": "2026-12-13"
+  },
+  "机": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%A9%9F",
+    "form": "機",
+    "depth": "excerpt",
+    "scope": "Shuowen 木 + 幾 phonetic",
+    "date": "2026-12-13"
+  },
+  "日": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A5",
+    "form": "日",
+    "depth": "excerpt",
+    "scope": "Sun originally round, later squared",
+    "date": "2026-12-13"
+  },
+  "目": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9B%AE",
+    "form": "目",
+    "depth": "excerpt",
+    "scope": "Eye; some bronze forms rotated",
+    "date": "2026-12-13"
+  },
+  "马": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A6%AC",
+    "form": "馬",
+    "depth": "excerpt",
+    "scope": "Horse pictograph",
+    "date": "2026-12-13"
+  },
+  "田": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%94%B0",
+    "form": "田",
+    "depth": "excerpt",
+    "scope": "Fields pictograph",
+    "date": "2026-12-13"
+  },
+  "门": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%96%80",
+    "form": "門",
+    "depth": "excerpt",
+    "scope": "Two door leaves",
+    "date": "2026-12-13"
+  },
+  "口": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E5%8F%A3&sub=1",
+    "form": "口",
+    "depth": "excerpt",
+    "scope": "Open mouth",
+    "date": "2026-12-13"
+  },
+  "我": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E6%88%91",
+    "form": "我",
+    "depth": "excerpt",
+    "scope": "Ancient weapon interpretation",
+    "date": "2026-12-13"
+  },
+  "今": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%8A",
+    "form": "今",
+    "depth": "excerpt",
+    "scope": "Inverted mouth and line; borrowed for present",
+    "date": "2026-12-13"
+  },
+  "您": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%82%A8",
+    "form": "您",
+    "depth": "excerpt",
+    "scope": "心 + 你 phonetic; respectful pronoun",
+    "date": "2026-12-13"
+  },
+  "喝": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%96%9D",
+    "form": "喝",
+    "depth": "excerpt",
+    "scope": "口 + 曷 phonetic; CUHK old thirst sense",
+    "date": "2026-12-13"
+  },
+  "吃": {
+    "url": "https://dict.variants.moe.edu.tw/dictView.jsp?ID=5529&la=1",
+    "form": "吃",
+    "depth": "excerpt",
+    "scope": "MOE cites Shuowen 口 + 气; modern right 乞; readings jí/chī",
+    "date": "2026-12-13"
+  },
+  "做": {
+    "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%81%9A",
+    "form": "做",
+    "depth": "excerpt",
+    "scope": "Kangxi notes connection to 作; no proof of 故 role",
+    "date": "2026-12-13"
+  }
+});
 const learnerReadingNotes = {
   "师": "Chữ 師 từng dùng để gọi một đạo quân. Khi viết gọn thành 师, phần bên trái đổi hình. Gặp 老师, hãy nhớ một người đang đứng lớp và đọc cả từ là “thầy, cô giáo”.",
   "再": "Lúc chia tay, người ta nói 再见 với mong muốn còn gặp nhau. 见 là gặp, 再 là thêm một lần. Ý nghĩa ban đầu của từng nét trong 再 còn chưa rõ. Để nhận mặt chữ, tìm nét ngang dài xuyên qua khung.",
@@ -1383,7 +1659,7 @@ const learnerReadingNotes = {
   "非": "Một cách đọc hình chữ cổ là hai cánh xòe về hai phía. Hai phía ngược nhau giúp nhớ ý phủ định của 非. Riêng 非常好 diễn tả mức độ vượt thường lệ, nghĩa là “rất tốt”.",
   "租": "Ngày xưa người ta có thể nộp thuế bằng nông sản. Vì thế chữ 租 từng chỉ thuế và có 禾 (cây lúa) gợi nghĩa. 且 từng gợi âm. Gặp 租房, hãy hình dung trả tiền để được ở trong một căn nhà thuê.",
   "安": "Dưới mái nhà 宀 có hình một người nữ 女 đang ngồi. Cảnh ngồi yên dưới mái che giúp nhớ nghĩa “yên ổn” của 安. Khi đọc tên 西安 (Tây An), thử tìm mái nhà ấy trong chữ thứ hai.",
-  "现": "Trong 現, phần bên trái là 玉 (ngọc) viết sát lại, còn 見 gợi âm. Viết gọn thành 现 thì 見 thành 见. Muốn nhớ 出现, tưởng tượng một người vừa bước ra khiến mình nhìn thấy họ. Cả từ nghĩa là “xuất hiện”.",
+  "现": "Trong 現, 王 là dạng của 玉, còn 見 gợi âm. Nghĩa cổ được ghi nhận là hiện ra, thấy rõ. Viết giản thể thành 现 thì 見 đổi thành 见. Trong 现在, 现 chỉ thời hiện tại; nhớ 出现 bằng hình ảnh một người vừa bước ra trước mắt.",
   "里": "田 là thửa ruộng, 土 là đất. Hai phần ghép trong 里 gợi nơi dân cư sinh sống và canh tác. Khi chỉ phía trong, chữ 裡 hay 裏 cũng viết gọn thành 里. Trong 家里, hãy hình dung mình ở trong nhà.",
   "后": "Trong 后面 (phía sau), 后 viết gọn cho 後. Một cách đọc hình cổ của 後 là bàn chân bị sợi dây níu lại. Muốn nhớ vị trí, tưởng tượng mình bước chậm rồi tụt lại phía sau người đi cùng.",
   "外": "Bên phải 外 có 卜, dấu bói còn thấy ở chữ cổ. Các cách đọc phần bên trái và giải thích nghĩa “ngoài” vẫn khác nhau. Muốn nhớ 外面, thử bước qua ngưỡng cửa rồi quay lại nhìn căn nhà. Mình đang ở bên ngoài.",
@@ -1425,7 +1701,7 @@ const learnerReadingNotes = {
   "站": "立 là người đứng, 占 gợi âm cho 站 (zhàn). Hãy hình dung mình đứng đợi xe. Trong 站起来, 站 là đứng. Trong 车站, cả từ chỉ bến hay nhà ga nơi mình đợi xe.",
   "图": "Dạng cũ 圖 có khung 囗 bao quanh. Một cách giải thích phần bên trong liên hệ nó với thành ấp và vùng đất quanh thành. Để nhớ 地图 (bản đồ), tưởng tượng trải tờ giấy ra và tìm đường giữa hai thành phố.",
   "馆": "Bên trái 館 là 食, thức ăn, còn 官 gợi âm. Chữ từng chỉ nơi lo chỗ ăn ở cho khách. Viết gọn thành 馆, 食 thành 饣. Gặp 饭馆, hãy hình dung bước vào một quán ăn.",
-  "我": "Hình 我 trên xương khắc thời Thương giống một vật cán dài có răng cưa. Chữ ấy đã được mượn để người nói tự xưng. Có cả lời bói về mùa màng dùng 我 theo nghĩa “chúng ta”. Ngày nay, thử chỉ vào mình khi nói 我 (wǒ), rồi chỉ thêm những người cùng nhóm khi nói 我们.",
+  "我": "Theo một cách đọc chữ cổ, 我 vẽ một loại binh khí có răng. Chữ được mượn để ghi đại từ tự xưng; tên chính xác của loại binh khí còn có cách giải thích khác nhau. Ngày nay chỉ vào mình khi nói 我, không ghép nghĩa các nét thành đại từ.",
   "您": "Trong 您, phía trên có nguyên chữ 你 (nǐ), gợi âm cho nín. Phía dưới là 心, trái tim. Để nhớ cách xưng hô, hãy hình dung mình đặt tay lên ngực rồi chào thầy cô 您好. Cùng là người đối diện, 您 bày tỏ sự kính trọng.",
   "不": "Từ thời khắc chữ trên xương, 不 đã được dùng để phủ định. Hình vẽ ban đầu còn có nhiều cách đọc, trong đó có cách nhìn thấy rễ dưới mặt đất. Muốn nhớ cách dùng, thử đặt 不 trước 好: 好 là tốt, 不好 là không tốt.",
   "的": "Bên trái 的 là 白, gắn với nghĩa xưa về sự sáng rõ, bên phải là 勺, phần từng gợi âm. Khi làm trợ từ, 的 đọc nhẹ là de. Trong 我的书, thử chỉ vào mình rồi vào quyển sách: 的 nối người sở hữu với món đồ, thành “sách của tôi”.",
@@ -1468,7 +1744,7 @@ const learnerReadingNotes = {
   "言": "Trong một cách giải hình cổ, người viết dùng hình lưỡi rồi thêm dấu để ghi việc cất lời. Ở dạng 言 ngày nay vẫn dễ nhận ra 口 (miệng) phía dưới. Đứng bên trái chữ giản thể như 说 (nói), 言 thu lại thành 讠.",
   "口": "Chữ 口 bắt đầu từ hình cái miệng mở. Qua thời gian, đường bao của miệng trở thành ô vuông nhỏ. Thử tìm ô ấy ở bên trái 喝 (uống), đúng chỗ mình đưa cốc đến khi uống nước.",
   "木": "Mắt nhìn ngang giữa chữ 木 sẽ gặp thân cây. Ở hình cổ, phía trên thân có cành xòe ra, bên dưới có rễ. Nhớ cả cây khi đọc nghĩa “cây”, rồi nghĩ đến vật liệu lấy từ thân cây khi gặp 木 trong chữ chỉ đồ bằng gỗ như 桌 (bàn).",
-  "火": "Hình cổ của 火 vẽ ngọn lửa bốc lên ở giữa và những tia lửa nhỏ hai bên. Trong 火车 (tàu hỏa), hãy hình dung lò đốt nhiên liệu trên đầu máy hơi nước. 火 là lửa, 车 là xe: cảnh đầu máy xưa giúp nhớ tên đoàn tàu ngày nay.",
+  "火": "Hình cổ vẽ ngọn lửa bốc lên; một số dạng có thêm chấm hai bên. Trong 火车 (tàu hỏa), hãy liên tưởng đến lò đốt của đầu máy hơi nước để nhớ tên đoàn tàu ngày nay.",
   "雪": "Nhìn lên đầu 雪 sẽ thấy 雨, dấu hiệu của thứ từ trời rơi xuống. Ở một dạng cổ, 彗 bên dưới từng gợi âm. Viết lâu ngày, phần ấy thu lại còn 彐. Nhớ cùng một bầu trời: 下雨 là mưa rơi, còn 下雪 là tuyết rơi.",
   "雨": "Trên chữ khắc cổ, những giọt nước rơi xuống dưới một đường ngang gợi trời hoặc mây. Viết 雨 ngày nay, vẫn còn bốn chấm như bốn giọt mưa. Khi đọc 下雨 (trời mưa), thử vạch ngón tay từ trên xuống theo hướng giọt rơi.",
   "药": "Thuyết Văn giải 藥 là cây dùng làm thuốc. Vì vậy trên đầu có 艹 (cỏ, cây), còn 樂 bên dưới từng gợi âm. Sang dạng giản thể 药, nửa dưới viết thành 约. Hãy nhìn từ ngọn lá 艹 xuống để nhớ 药 trong 吃药 (uống thuốc).",
@@ -1519,7 +1795,7 @@ const learnerReadingNotes = {
   "书": "Trong chữ 書 có 聿, hình bàn tay cầm bút. Đó là đầu mối để nhớ việc viết. Theo cách phân tích của Thuyết Văn, phần lược từ 者 gợi âm. Chữ 书 ngày nay đã gọn tới mức khó nhận ra cây bút. Trong 书店 (hiệu sách), thứ bày trên kệ chính là 书.",
   "校": "木 cho biết một nghĩa xưa của 校 có liên quan đến đồ dùng bằng gỗ. 交 (jiāo) bên phải gợi âm. Khi đi cùng 学 thành 学校, 校 đọc xiào. Thử nhớ hai tiếng có cùng vần iao, rồi hình dung ngôi trường mỗi khi đọc cả từ.",
   "课": "Trong dạng 課, 言 gợi hoạt động dùng lời, còn 果 gợi âm. Viết 课 thì 言 thu lại thành 讠. Thử hình dung thầy vừa bắt đầu giảng khi nghe 上课 (vào tiết học). Quả trong 果 chỉ giúp nhận mặt phần gợi âm, còn cả chữ đọc là kè.",
-  "作": "Bên trái 作 là 亻, dáng người. Bên phải là 乍, phần từng gợi âm. Gặp 工作 (làm việc), hãy nhìn hai chữ thành một cảnh: 工 gợi dụng cụ, còn dáng người 亻 trong 作 nhắc có người đang dùng nó để làm việc.",
+  "作": "Chữ cổ thường dùng 乍 để ghi nghĩa làm. Khi 乍 có thêm những nghĩa như đột nhiên, chữ 作 được tạo với 亻 chỉ người thực hiện và 乍 gợi âm. Trong 工作, 作 mang nghĩa làm việc.",
   "工": "Người xưa vẽ một dụng cụ khi viết 工. Có hình khắc với đầu dưới dày như một lưỡi dụng cụ, nhưng chưa rõ chính xác là dụng cụ gì. Gặp 工作 (làm việc), hãy hình dung người thợ cầm dụng cụ bắt tay vào việc.",
   "脑": "Nhìn bên trái 脑 dễ tưởng là mặt trăng 月. Ở đây, phần ấy vốn là 肉 (thịt), dấu hiệu cho biết đang nói đến một bộ phận cơ thể. Dạng cũ 腦 có phần bên phải gợi âm, về sau viết gọn. Gặp 电脑 (máy tính), thử dịch từng chữ thành “bộ não điện” để nhớ cả từ.",
   "电": "Trước cả khi có đèn điện, người ta đã thấy tia chớp lóe trên trời. Hình cổ của 申 vẽ vệt sáng ngoằn ngoèo ấy. Khi viết 電 trên đồ đồng, người ta thêm 雨 (mưa) ở trên, còn 申 vừa gợi tia chớp vừa gợi âm. Dạng 电 ngày nay đã lược phần mưa.",
@@ -1534,7 +1810,7 @@ const learnerReadingNotes = {
   "谢": "Trong dạng 謝, 言 bên trái cho biết đây là việc làm bằng lời. 射 bên phải từng gợi âm, ngày nay đứng riêng đọc shè. Tưởng tượng người khác đưa giúp mình món đồ vừa đánh rơi. Lời mình nói là 谢谢 (cảm ơn): tiếng đầu xiè rõ, tiếng sau nhẹ hơn.",
   "么": "Trong các từ hỏi ở bài này, 么 là cách viết gọn của 麼. Chữ nằm ở cuối 什么 và 怎么, đều đọc me thật nhẹ. Thử đổi tiếng đầu: shénme hỏi “cái gì”, zěnme hỏi “thế nào”. Đọc từng cặp sẽ dễ nhớ hơn gán một nghĩa riêng cho me.",
   "怎": "Nhìn từ dưới lên, trong 怎 có 心 (lòng, tâm trí) và 乍, phần từng gợi âm. Ngày nay 怎 đọc zěn. Hãy hình dung mình đang phân vân giữa hai cách làm rồi hỏi 怎么做？ (Làm thế nào?). Câu hỏi cần một cách làm để trả lời.",
-  "什": "亻 là người, 十 là mười. Ngày xưa, một nhóm mười người gọi là một 什, đọc shí. 十 vừa cho biết số người vừa gợi âm shí. Sang 什么 (cái gì), chữ đầu đổi cách đọc thành shén. Hãy đọc liền shénme để nhớ tiếng dùng khi hỏi.",
+  "什": "亻 là người, 十 là mười. Thuyết Văn giải 什 là đơn vị gồm mười người; 十 cũng cùng âm shí trong cách đọc đó. Từ thời Đường–Tống về sau, 什 còn dùng trong câu hỏi. Trong 什么, chữ đọc shén; nhớ cả cụm shénme, không ghép nghĩa mười người thành cái gì.",
   "谁": "Dạng 誰 viết đủ 言 (lời nói) ở bên trái. Bên phải là 隹, phần gợi âm từ khi chữ hình thành. Ngày nay 谁 thường đọc shéi, cũng có cách đọc shuí. Tưởng tượng nghe tiếng gõ cửa rồi hỏi 谁呀？ (Ai đó?): lời mình chờ nghe là tên một người.",
   "哪": "Trong 哪 có nguyên chữ 那 ở bên phải để gợi âm, còn 口 ở bên trái gợi lời nói. Để nhớ, hình dung mình mở miệng hỏi trước hai món đồ: 哪个？ (Cái nào?). Đến khi chỉ được món cần tìm, nói 那个 (cái đó). Đọc nǎ khi hỏi và nà khi chỉ.",
   "吧": "Nhìn hai chữ 爸 và 吧, cả hai đều có 巴 (bā) gợi âm. Với 吧, bên trái là 口 vì đây là tiếng thêm vào lời nói. Hình dung bạn mình còn đứng đợi ở cửa: nói 走吧 (đi thôi) là rủ người ấy đi cùng. Tiếng ba cuối câu đọc nhẹ.",
@@ -1545,9 +1821,9 @@ const learnerReadingNotes = {
   "到": "Trong 到, 至 bên trái đã mang nghĩa đến nơi. Phần 刂 bên phải là dạng viết bên cạnh của 刀 (dāo), từng gợi âm. Đọc dāo rồi hạ giọng thành dào. Hãy hình dung mình vừa đặt chân tới điểm hẹn khi đọc 到了 (đến rồi).",
   "回": "Chữ cổ dùng một đường uốn vòng để ghi ý xoay trở. Qua nhiều cách viết, đường vòng thành hai khung vuông lồng nhau như 回 ngày nay. Khi đọc 回家 (về nhà), thử vẽ một vòng bằng ngón tay rồi đưa tay về đúng chỗ xuất phát.",
   "来": "Nếu nhìn 來 trên chữ khắc cổ, có thể nhận ra bông lúa mì ở giữa và lá rủ sang hai bên. Người xưa mượn chữ ấy theo âm để ghi động từ “đến”. Thử hình dung người mang bó lúa đi về phía mình để nhớ 来 trong 回来 (quay về).",
-  "车": "Một số dạng cổ của 車 vẽ cả bánh lẫn trục xe. Người xưa thu một cỗ xe vào một hình nhỏ như vậy để ghi tên nó. Khi viết gọn thành 车, hình bánh khó nhận ra hơn. Hãy nhớ trục nối hai bánh khi ráp lại mặt chữ.",
+  "车": "Các dạng cổ của 車 vẽ xe theo nhiều cách, có dạng thể hiện bánh, trục và thùng xe. Hình chữ dần đơn giản hóa thành 車 rồi 车. Hãy hình dung trục xe nối hai bánh khi nhận mặt 车 trong 出租车.",
   "中": "Nét dọc của 中 xuyên qua đúng giữa khung. Có dạng chữ cổ cũng đánh dấu điểm giữa một đường thẳng. Khi đọc 中间 (ở giữa), thử lấy ngón tay lần theo nét dọc rồi dừng ở giữa ô.",
-  "下": "Trong dạng cổ, vạch dài làm mốc và một dấu ngắn nằm bên dưới. Thử đưa ngón tay xuống dưới mép bàn để nhớ 下. Cùng một hình chữ có thể chỉ vị trí, hướng chuyển động hoặc mang nghĩa riêng khi đi với một động từ.",
+  "下": "Trong chữ cổ, một dấu ngắn nằm dưới đường dài làm mốc. Về sau thêm nét để dễ phân biệt với 上 và 二. Thử đưa ngón tay xuống dưới mép bàn để nhớ 下; trong 下雨, nghĩa vị trí phát triển thành động tác rơi xuống.",
   "上": "Tưởng tượng một vạch ngang dài làm mặt bàn. Người viết đặt dấu ngắn ở phía trên vạch để chỉ “ở trên”. Đó là cách đọc chữ chỉ sự 上. Đặt cạnh 下, vẫn một vạch làm mốc, chỉ cần nhìn dấu ngắn nằm phía nào.",
   "北": "Chữ khắc trên xương và đồ đồng vẽ hai người quay lưng vào nhau. Trên xương bói, người ta cũng đã dùng 北 khi hỏi mưa sẽ đến từ hướng nào. Hai người quay lưng giúp nhớ mặt chữ. Còn trong 北京 (Bắc Kinh), 北 chỉ phương bắc.",
   "西": "Một cách giải thích hình cổ của 西 là chiếc tổ. Vì sao chữ ấy được dùng để ghi hướng tây vẫn còn nhiều cách hiểu. Khi đọc, hãy để ý tiếng đứng cạnh 西 và thanh điệu của chính nó.",
@@ -1559,22 +1835,22 @@ const learnerReadingNotes = {
   "果": "Ở dạng cổ của 果, trên cành cây có quả. Phần dưới ngày nay vẫn nhận ra là 木 (cây). Phần trên vuông giống 田 là chỗ người xưa vẽ quả. Để nhớ 水果 (trái cây), hãy tưởng tượng với tay hái phần ở trên cây.",
   "牛": "Trên chữ khắc cổ, con bò quay mặt về phía người nhìn nên đôi sừng hiện rõ ở hai bên đầu. Khi viết thành 牛, đường nét đầu và sừng đã gọn đi. Trong 牛奶, nhìn chữ 牛 trước để nhớ sữa này lấy từ con vật nào.",
   "饺": "Dạng 餃 có 食 ở bên trái, nay thu lại thành 饣. Gặp phần này, hãy nghĩ đến một món có thể ăn được. Phần 交 ở bên phải đọc jiāo, chỉ cần đổi sang thanh ba là gần như đã đọc được 饺 (jiǎo). Cả từ 饺子 là bánh chẻo.",
-  "吃": "Chữ 吃 có 口 (miệng) bên trái. Xưa 吃 từng ghi tật nói lắp, còn nghĩa “ăn” thường viết là 喫. Ngày nay người ta viết 吃饭 (ăn cơm). Nửa phải của 吃 trông như 乞. Phần gợi âm xưa liên hệ với 气. Muốn nhớ nghĩa trong bài, hãy hình dung chiếc đũa đưa cơm tới 口.",
+  "吃": "口 gợi miệng, phần bên phải hiện nay là 乞. Thuyết Văn ghi cách phân tích phần thanh là 气, nghĩa cổ liên quan nói lắp. Nghĩa ăn trong tiếng Quan thoại hiện đại dùng chữ 吃, đọc chī; không lấy âm qǐ hiện nay làm cách đọc cả chữ. Mẹo nhớ: nhìn miệng ở bên trái khi học 吃饭.",
   "菜": "Trên đầu 菜 là 艹, gợi những cây có thể dùng làm rau. Bên dưới là 采 (cǎi), phần gợi âm. Thử đọc cǎi rồi cài: miệng giữ nguyên vần, giọng đổi từ thanh ba sang thanh bốn.",
   "茶": "Nhìn lên đầu 茶 sẽ thấy 艹, dấu hiệu cây cỏ. Lá để pha trà mọc trên cây nên phần này giúp nhận nghĩa. Tên trà từng được ghi bằng 荼, trong đó 余 là phần gợi âm. Về sau cách viết 茶 bớt một nét. Hãy nhớ lá trà trong chén khi đọc 喝茶 (uống trà).",
-  "水": "Dạng cổ của 水 vẽ dòng nước uốn khúc, hai bên có những nét ngắn như các nhánh nước chảy. Thử lần ngón tay dọc nét giữa như men theo dòng suối.",
+  "水": "Giáp cốt văn vẽ dòng nước ở giữa với những giọt nước hai bên. Số giọt có thể thay đổi giữa các hình cổ. Hãy lần theo dòng giữa như men theo con suối để nhớ 水 trong 喝水 (uống nước).",
   "米": "Chữ 米 thời xưa vẽ những hạt gạo rời nhau. Nhìn mấy nét nhỏ tỏa ra ở hai bên, thử hình dung một nhúm gạo vừa rơi xuống nia. Trong 米饭, 米 là hạt gạo trước khi nấu, còn cả từ là cơm đã nấu chín.",
   "麵": "Hãy hình dung hạt lúa mì được xay thành bột. Bên trái chữ 麵 là 麥 (lúa mì), cho biết nguyên liệu. Bên phải là 面 (miàn), cho biết âm đọc. Khi viết giản thể, phần lúa mì biến mất, chỉ còn 面. Vì vậy phải nhìn cả từ mới biết miàn ở đây nói đến món gì.",
   "们": "Trong dạng 們, bên trái là người 亻, bên phải là cửa 門 gợi âm. Viết giản thể thì 門 thành 门 (mén). Đặt 们 sau 我 (tôi) sẽ thành 我们 (chúng tôi). Thử hình dung nhiều người cùng bước qua một cửa để nhớ cả mặt chữ và ý số nhiều. Trong 我们, men đọc nhẹ.",
   "你": "Trong 你, 亻 ở bên trái gợi người, 尔 ở bên phải từng gợi âm. Đọc riêng 尔 ngày nay là ěr, còn 你 đọc nǐ. Khi chào 你好, hãy nhìn người đối diện rồi tìm 亻: đó chính là người mình gọi là “bạn”.",
-  "人": "Trong chữ khắc cổ, 人 vẽ dáng người nhìn nghiêng, thấy thân, tay và chân. Khi viết gọn, những nét ấy thành hình 人. Đứng bên trái chữ khác, 人 thường thu lại thành 亻. Thử tìm dáng người thu hẹp ấy ở bên trái 你 (bạn).",
+  "人": "Hình cổ vẽ dáng người đứng nhìn nghiêng, tay buông xuống. Khi đứng bên trái chữ khác, 人 thường thu lại thành 亻. Tìm dáng người ấy ở bên trái 你 (bạn).",
   "客": "各 trong cách giải chữ cổ gợi một người từ ngoài bước đến, còn 宀 là mái nhà. Thêm mái lên trên thì thấy ngay người vừa đến nhà mình là khách. 各 cũng từng gợi âm cho 客. Khi gặp 客人 (khách), thử tưởng tượng mình mở cửa đón người ấy.",
   "老": "Chữ cổ vẽ người lưng còng, tóc dài, tay chống gậy. Nhìn dáng đi ấy sẽ nhớ nghĩa “già”, như 老人 (người già). Trong 老师 (thầy, cô), 老 lại thể hiện sự kính trọng. Một cô giáo còn trẻ vẫn được gọi là 老师.",
   "弟": "Một cách đọc hình cổ thấy sợi dây quấn nhiều vòng quanh một cái cán. Muốn quấn gọn phải đi lần lượt, vòng trước rồi vòng sau. Hình ấy gợi thứ tự. Trong gia đình, người con trai sinh sau là em trai, 弟弟. Hãy nhớ chữ bằng vòng dây tiếp theo.",
   "奶": "Trong 奶, 女 gợi mối liên hệ với người mẹ cho con bú, còn 乃 gợi âm. Đọc riêng 乃 cũng là nǎi, nên chỉ nhìn nửa phải đã có thể đọc được cả chữ. Trong 牛奶, 牛 là bò và 奶 là sữa.",
   "爸": "Nhìn từ trên xuống khi đọc 爸爸 (ba). Phần trên 父 cho biết đây là tiếng gọi cha. Phần dưới 巴 (bā) cho biết âm. Thử gọi dài bā rồi hạ giọng thành bà như tiếng đầu của 爸爸.",
   "女": "Hình 女 trên chữ khắc cổ là một người nữ đang quỳ. Khi các đường cong của thân và tay được viết thành nét thẳng, hình người dần thành chữ 女. Gặp 女儿 (con gái), nhìn chữ đầu để nhận ra người con đang được nhắc tới.",
-  "生": "Chữ cổ vẽ một mầm cây nhú khỏi mặt đất. Hãy tưởng tượng chồi xanh vừa xuyên qua lớp đất, từ đó nhớ nghĩa “sinh ra, lớn lên” của 生.",
+  "生": "Hình cổ vẽ mầm cây 屮 nhú lên từ một vạch tượng trưng mặt đất; trong kim văn, phần đất dần có dạng 土. Hình ảnh cả mầm cây mọc lên gợi nghĩa sinh ra, sinh trưởng. Thử hình dung chồi xanh xuyên qua lớp đất để nhớ 生.",
   "儿": "Trong dạng cổ của 兒, người viết làm nổi bật phần đầu của một đứa trẻ. Một cách giải thích cho rằng chỗ hở trên đầu gợi thóp của em bé. Chữ giản thể 儿 giữ lại phần dưới nên hình em bé khó nhận ra hơn.",
   "子": "Chữ cổ vẽ em bé có đầu to và hai tay dang rộng. Nhìn nét ngang ở giữa 子, thử dang hai tay như em bé ấy để nhớ nghĩa gốc “con, trẻ nhỏ”.",
   "家": "Trên chữ khắc cổ, dưới mái nhà 宀 có hình con lợn 豕. Hãy hình dung một nhà nuôi lợn ngay trong khuôn viên mình ở. Có dạng còn vẽ rõ con lợn đực, gọi là 豭 (jiā), cũng gợi âm jiā cho 家.",
@@ -1588,7 +1864,7 @@ const learnerReadingNotes = {
   "月": "Đường cong trong chữ cổ vẽ một vầng trăng khuyết. Người xưa có thể theo dõi thời gian bằng cách nhìn trăng khuyết dần, tròn lên rồi lại khuyết. Bởi vậy 月 vừa gọi mặt trăng vừa chỉ tháng. Trong 一月, hãy hình dung một ô trên lịch mang tên “tháng Một”.",
   "日": "Trên chữ khắc cổ, 日 giống một đĩa mặt trời có dấu ở giữa. Khi nét chữ trở nên vuông vắn, đường bao thành khung và dấu giữa thành nét ngang. Hãy hình dung một lần mặt trời mọc rồi lặn để nhớ vì sao 日 cũng có nghĩa “ngày”, như trong 生日 (ngày sinh).",
   "零": "Tại sao số 0 lại có 雨 (mưa) ở trên? Thuyết Văn ghi một nghĩa xưa của 零 là mưa rơi nhẹ. 雨 gợi cảnh mưa, còn 令 gợi âm. Số không là cách dùng về sau. Khi đọc số điện thoại, nhớ tiếng líng cho số 0, còn hình mưa giúp tìm lại mặt chữ.",
-  "十": "Nếu gặp 十 trên xương khắc xưa, có khi chỉ thấy một vạch dọc. Trên một số đồ đồng về sau, giữa vạch có thêm một chấm. Chấm ấy dần kéo ngang thành chỗ giao hai nét của 十 ngày nay. Khi đọc số, thử lấy 十 làm mốc: 十二 là mười thêm hai, 二十 là hai lần mười.",
+  "十": "Trong giáp cốt văn và kim văn sớm, 十 thường là một vạch dọc. Về sau thêm chấm giữa, rồi kéo thành nét ngang. Có nhiều giả thuyết về hình vạch ban đầu (dấu ghi số, hình kim hoặc cách ghi đếm), chưa có kết luận duy nhất. Nhớ 十 làm mốc: 十二 là mười thêm hai, 二十 là hai lần mười.",
   "九": "Một cách đọc hình cổ nhận ra cánh tay gập ở khuỷu. Chữ ấy được mượn theo âm để ghi số chín. Khi viết 九, thử co khuỷu tay theo chỗ nét uốn. Động tác giúp nhớ hình chữ, còn trong 九月 thì 九 chỉ tháng thứ chín.",
   "七": "Một cách đọc chữ cổ thấy một đường bị nét khác cắt ngang. Người ta mượn chữ ấy theo âm để ghi số bảy. Về sau, nghĩa “cắt” có cách viết 切, mang thêm 刀 (dao). Nhớ cặp 七 và 切 sẽ dễ hiểu vì sao nhìn chữ 七 trong 七月 (tháng Bảy) lại chẳng đếm ra bảy nét.",
   "三": "Thêm một vạch vào 二 thì thành 三. Chữ cổ cũng dùng ba vạch để người đọc đếm ngay trên mặt chữ. Khi gặp 三月 (tháng Ba), nhìn lần lượt từ trên xuống là đếm đủ ba.",
@@ -1601,7 +1877,7 @@ const learnerReadingNotes = {
   "姐": "Muốn phân biệt 姐姐 (chị gái) với 妹妹 (em gái), nhìn phía trái sẽ thấy cả hai đều có 女, chỉ người nữ trong gia đình. Chuyển mắt sang phải: 姐 có 且 (qiě) gợi âm jiě. Thử đọc qiě rồi jiě, giữ nguyên vần và thanh ba. Đó là manh mối để nhớ tiếng gọi chị.",
   "说": "Dạng 說 đặt 言 (lời nói) cạnh 兌, phần gợi âm khi chữ hình thành. Trong 说 ngày nay, hai phần ấy viết gọn thành 讠 và 兑. Gặp 说话 (nói chuyện), thử tìm 讠 ở cả hai chữ: hai lần nhìn thấy dấu hiệu của lời nói, như hai người đang trò chuyện.",
   "语": "Trong dạng 語, bên trái là 言 (lời nói), bên phải là 吾, phần từng gợi âm. Viết giản thể thành 语 thì 言 thu lại còn 讠. Khi gặp 汉语 (tiếng Trung), tìm nét 讠 để nhớ đang nói đến ngôn ngữ. 吾 nay đọc wú, còn 语 ở đây đọc yǔ.",
-  "喝": "口 ở bên trái 喝 là cái miệng, còn 曷 (hé) bên phải gợi âm. Trong 喝水 (uống nước), 喝 đọc hē. Thử làm động tác đưa cốc lên miệng mỗi khi đọc hē: bàn tay đưa cốc đến đâu thì mắt tìm 口 ở đó.",
+  "喝": "口 gợi miệng, 曷 là phần gợi âm cổ. Cơ sở dữ liệu CUHK giải nghĩa gốc là khát; về sau chữ dùng cho việc uống. Trong 喝水, hãy nhớ động tác đưa nước vào miệng, không đọc 曷 thành hē.",
   "饭": "Nhìn 飯 sẽ thấy bên trái là 食, nghĩa là ăn. Chữ giản thể thu phần này lại thành 饣. Bên phải là 反 (fǎn), gợi âm cho 饭 (fàn). Hình dung ai đó bưng bát cơm lên rồi gọi 吃饭 (ăn cơm): cái bát nhắc chuyện ăn, còn tiếng fǎn giúp gọi lại âm fàn.",
   "请": "Khi mời ai ngồi, mình cất lời “请坐”. Chính lời mời ấy giúp nhớ 讠 bên trái 请. Trong dạng 請, phần lời nói còn viết đủ là 言. Bên phải, 青 (qīng) gợi âm. Thử đọc qīng rồi hạ giọng xuống thanh ba qǐng để nhớ tiếng “mời”.",
   "妈": "Đặt 妈妈 (mẹ) cạnh 吗 ở cuối câu hỏi. Cả hai đều có 马 bên phải nên âm đọc nghe quen tai. Dạng phồn thể 媽 còn viết rõ 女 và 馬. 女 gợi người nữ trong gia đình, 馬 (mǎ) cho manh mối về âm mā. Nhìn sang trái là biết mình đang đọc chữ gọi mẹ.",
@@ -1617,23 +1893,23 @@ const learnerReadingNotes = {
   "学": "Thử tưởng tượng học đếm bằng một nắm que. Một cách đọc chữ khắc trên xương thấy hai bàn tay đang xếp que để đếm. Có dạng cổ dùng 爻 để gợi âm. Đến chữ khắc trên đồ đồng, người viết thêm 子 (trẻ nhỏ), khiến cảnh dạy học càng rõ. Gặp 学 trong 学生 (học sinh), nhìn xuống dưới vẫn thấy đứa trẻ ấy.",
   "见": "Dạng giáp cốt và kim văn của 見 vẽ con mắt nổi bật trên một người đang quỳ. Hai phần cùng gợi việc nhìn thấy. Dạng giản thể 见 không còn con mắt 目 nguyên vẹn. Hãy nhớ 看见 bằng hai bước: đưa mắt nhìn (看), rồi nhận ra vật (见).",
   "名": "Trời đã tối, nghe tiếng gọi ngoài cửa mà chẳng nhìn rõ mặt. Làm sao biết ai đến? Người ấy phải xưng tên. Thuyết Văn dùng đúng tình huống đó để giải chữ 名. 夕 là chiều tối, 口 là miệng cất lời. Gặp 名字 (tên), hãy nhớ tiếng người tự giới thiệu trong bóng tối.",
-  "多": "Hai phần của 多 trông giống hai chữ 夕, nhưng một cách đọc chữ cổ nhận ra hai miếng thịt xếp lên nhau. Tưởng tượng trên đĩa đã có một miếng, giờ lại thêm một miếng nữa. Lượng thức ăn nhiều lên. Nhớ động tác thêm ấy khi đọc 很多 (rất nhiều).",
-  "班": "Chữ cổ gợi cảnh một lưỡi dao chia miếng ngọc thành từng phần. Nhìn 班 ngày nay, hai bên trông như 王 nhưng ở đây đều chỉ ngọc 玉. Hãy nhớ động tác “chia”. Học sinh có thể chia thành lớp, giờ làm có thể chia thành ca. Vì vậy gặp 班 trong 上班 thì nghĩ đến ca làm, còn 班 trong 班级 là lớp học.",
+  "多": "Giáp cốt văn của 多 có hai hình giống miếng thịt 肉; về sau hình ấy viết giống 夕. Có học giả giải thích hai miếng thịt biểu thị sự nhiều, nhưng động cơ tạo chữ chưa xác định chắc chắn. Hai 夕 hiện nay không có nghĩa là hai buổi tối. Mẹo nhớ 很多: tưởng tượng thêm một miếng thức ăn lên đĩa.",
+  "班": "Thuyết Văn giải 班 là chia ngọc dùng trong nghi lễ. Hai bên hình chữ hiện nay giống 王, ở đây liên hệ với ngọc 玉. Mẹo nhớ: hình dung chia một khối thành nhiều phần, rồi liên tưởng lớp học hoặc ca làm. Trong 上班, 班 gợi ca làm; không phải lúc nào chữ cũng mang nghĩa ngọc.",
   "看": "手 đặt trên 目: Thuyết văn phân tích chữ này là tay ở trên mắt. Một cách giải thích của học giả Quế Phức là đưa tay che mắt để nhìn rõ vật. Thử làm động tác ấy để nhớ 看 (nhìn, xem). Trong 看见, 看 là hành động nhìn còn 见 là kết quả nhìn thấy.",
   "喜": "Hãy hình dung một người đánh trống, người bên cạnh cất tiếng hát. Trên chữ khắc cổ, phần trên của 喜 là 壴, hình chiếc trống đặt trên giá. Phần dưới là 口, cái miệng. Tiếng trống hòa tiếng người thành cảnh vui mừng. Khi gặp 喜 trong 喜欢 (yêu thích), tìm cái miệng đang hát ở hàng dưới cùng.",
   "明": "Trong một dạng giáp cốt văn, 日 và 月 cùng gợi ánh sáng. Có cách hiểu đây là lúc mặt trời vừa lên mà trăng chưa lặn, có cách hiểu là hai nguồn sáng cùng chiếu. Chữ cổ còn có dạng 朙 với hình cửa sổ và trăng. Với 明天, nhớ 明 chỉ ngày kế tiếp, không phải trời sáng.",
-  "坐": "Chữ cổ vẽ người hạ mình ngồi trên mặt đất. Trong 坐 ngày nay, hai hình 人 nằm ngay trên 土 (đất). Muốn nhớ 坐 trong 请坐 (mời ngồi), cứ nhìn xuống dưới tìm chỗ ngồi trước, rồi nhìn lên tìm người.",
+  "坐": "Chữ thời Chiến Quốc có hình người quỳ trên 土 (đất), gợi tư thế ngồi sát đất. Dạng hiện nay có hai 人 trên 土; đây là cách nhận mặt chữ, không phải bằng chứng rằng phải có hai người mới tạo ra nghĩa ngồi. Nhớ 请坐 bằng cách hình dung mình hạ người xuống ngồi.",
   "出": "Một cách đọc hình cổ thấy bàn chân bước qua một miệng hang, từ trong ra ngoài. Nhớ bước chân vừa vượt ngưỡng để nhận ra nghĩa “ra” của 出. Trong 出租车, nên đọc theo cụm 出租 (cho thuê) và 车 (xe): cả từ là taxi.",
-  "早": "Một cách đọc kim văn nhận ra 日 (mặt trời) và 甲 (can đứng đầu trong mười thiên can). Ý “đầu tiên” đặt cạnh mặt trời gợi lúc mặt trời vừa mọc, tức sáng sớm.",
+  "早": "Một cách giải kim văn sớm nhận ra 日 (mặt trời) và 甲 (đứng đầu thiên can), gợi lúc mặt trời mới mọc. Kim văn muộn còn có dạng lấy 棗 gợi âm. Hình 十 trong 早 hiện nay không có nghĩa số mười. Nhớ 早上 là buổi sáng; đừng coi mọi dạng cổ đều có chung cấu tạo.",
   "半": "Một dạng kim văn thời Xuân Thu ghép 八 với 牛, gợi việc chia con bò làm hai. Theo phân tích chữ cổ, 八 vừa biểu thị sự tách đôi vừa gợi âm. Nghĩa ban đầu là chia ra, từ đó có nghĩa một nửa. Không lấy âm bā hiện nay làm cách đọc 半. Nhớ 三点半 bằng nửa giờ trên mặt đồng hồ.",
-  "间": "Tưởng tượng hai cánh cửa gỗ đã khép mà trên sàn vẫn còn một vệt trăng. Ánh sáng lọt vào được vì giữa hai cánh có một khe hở. Các nhà chú giải xưa dùng cảnh ấy để giải chữ 閒. Trong 門 (cửa) có 月 (trăng). Viết 间 ngày nay thì bên trong là 日. Hãy nhớ cái khe khi gặp 中间 (ở giữa).",
+  "间": "Kim văn 間 có 門 (cửa) và 日 (mặt trời): ánh sáng lọt qua khe cửa, gợi một khoảng hở. Dạng 閒 dùng 月 (trăng) cũng từng biểu thị khoảng hở. Dạng giản thể 间 giữ 日. Từ khe hở mở rộng ra khoảng cách và khoảng thời gian. Nhớ 房间 là một không gian trong nhà.",
   "开": "Hình dung một bộ cửa gỗ hai cánh có thanh ngang cài ở mặt trong. Dạng 開 gợi cảnh hai tay 廾 nhấc thanh cài để mở cửa 門. Chữ giản thể 开 đã lược khung cửa. Để nhớ, thử làm động tác nâng then bằng hai tay khi đọc 开门 (mở cửa).",
   "先": "Dạng giáp cốt văn có hình bàn chân 止 hoặc 之 ở trên hình người 人, gợi người tiến lên trước trong hàng. Từ đó 先 chỉ thứ tự trước hoặc làm trước. Trong 先生, đây là một phần của cách gọi lịch sự đã cố định; không dịch ghép thành người sinh trước mỗi lần sử dụng.",
   "公": "Theo lối giải của Thuyết Văn, 八 gợi tách khỏi, 厶 gợi phần riêng. Tách khỏi lợi ích riêng để hướng về việc chung là cách sách này giải thích nghĩa “công”. Hình cổ còn có cách đọc khác.",
   "件": "Trong cách giải của Thuyết Văn, 亻 là người, 牛 là bò, và nghĩa cổ gắn với việc chia ra từng phần. Khi đếm quần áo, hãy hình dung nhấc từng món ra khỏi chồng đồ. Một chiếc áo là 一件衣服. 件 đứng giữa số lượng và tên thứ đang đếm.",
-  "做": "亻 gợi người thực hiện hành động. 做 là chữ ra đời muộn dùng cho nghĩa “làm” của 作, như trong 做饭 (nấu cơm). Vai trò ban đầu của 故 trong cách viết này chưa rõ.",
+  "做": "亻 gợi người thực hiện hành động. Từ điển Khang Hy ghi 做 thông với 作, nghĩa làm. Vai trò lịch sử của 故 chưa đủ căn cứ để khẳng định gợi âm hay nghĩa. Khi nhớ 做饭, hình dung một người đang nấu cơm.",
   "哥": "Chữ 哥 có hai khối 可, một trên một dưới. Thuyết Văn ghi nhận nghĩa xưa là “hát”, về sau thường viết bằng 歌. Vì sao hai khối 可 biểu đạt tiếng hát vẫn chưa rõ. Muốn nhớ nghĩa hiện nay, hãy tưởng tượng mình gọi anh hai tiếng gēge, đúng như cách viết 哥哥 (anh trai).",
-  "今": "Một cách đọc chữ cổ thấy hình miệng úp xuống và một nét ngang ngay ở miệng, gợi miệng khép lại. Cũng có cách hiểu là tiếng ngâm. Chữ được dùng để ghi nghĩa “nay”, như trong 今天.",
+  "今": "Một cách đọc chữ cổ xem 今 là hình miệng úp và một dấu ngang, liên hệ với chữ 吟 (ngâm). Chữ được mượn để ghi nghĩa hiện nay; nghĩa “nay” không trực tiếp suy ra từ hình miệng. Hãy nhớ 今天 là hôm nay.",
   "同": "Thuyết Văn tách 𠔼 và 口, ghi nghĩa “hợp lại”. Có nhà nghiên cứu đọc phần ngoài là hình vật đựng dạng ống và xem 口 là phần thêm về sau. Mối liên hệ giữa hình ấy và nghĩa “cùng” còn chưa rõ.",
   "对": "Một cách đọc 對 cổ thấy 又 là bàn tay cầm dụng cụ 丵 để khai đất 土. Dạng 对 giữ hình bàn tay nhưng đã giản lược dụng cụ. Quan hệ giữa cảnh khai đất và nghĩa “đối đáp” về sau còn chưa rõ.",
   "会": "Dạng cổ 會 gợi một vật đựng có nắp đậy vừa khít. Nắp và thân vốn rời nhau, đậy lại thì hợp thành một. Từ hình ảnh “hợp lại” ấy, hãy hình dung những người ở nhiều nơi cùng đến một phòng để nhớ 开会 (họp). Chữ 会 là dạng viết gọn.",
@@ -1644,7 +1920,7 @@ const learnerReadingNotes = {
   "便": "Thuyết Văn giải 便 qua 亻 (người) và 更 (đổi). Hình dung ai đó chỉnh một thứ vướng víu cho dễ dùng hơn để nhớ 方便 (thuận tiện), đọc fāngbiàn. Khi hỏi giá, lại gặp 便 trong 便宜 (rẻ), đọc piányi. Tiếng đầu đổi cả phụ âm lẫn thanh.",
   "宜": "Trên xương khắc và đồ đồng, một cách đọc chữ 宜 thấy hai miếng thịt được đặt trên bàn lễ. Chữ gắn với việc bày lễ vật, rồi có nghĩa “thích hợp”. Đứng riêng, 宜 đọc yí. Đi mua đồ mà nghe 便宜 thì đọc cả từ piányi, nghĩa là “rẻ”, với tiếng yi nhẹ.",
   "司": "Trong giáp cốt văn có 口 và một hình nét bao bên ngoài. 司 đã gắn với việc trông coi, cai quản, nhưng hình ngoài vẽ gì và hai phần kết hợp ra sao vẫn còn tranh luận.",
-  "男": "Nhìn từ trên xuống sẽ thấy 田 là thửa ruộng, 力 gợi sức lao động. Chữ cổ dùng hình ảnh lao động đồng áng để chỉ người đàn ông. Gặp 男 trong 男朋友 (bạn trai), hãy hình dung những ô ruộng ở nửa trên để nhận ra chữ.",
+  "男": "田 là ruộng; theo một cách đọc chữ cổ, 力 vẽ dụng cụ cày đất. Hình ảnh làm ruộng được dùng để ghi người đàn ông trong xã hội xưa. Thuyết Văn giải là dùng sức ở ruộng. Đây là cách giải lịch sử, không phải quy định vai trò nam nữ ngày nay. Nhìn ô ruộng trên cùng để nhớ 男 trong 男朋友.",
   "走": "Chữ cổ vẽ người vung tay chạy, về sau thêm 止, hình bàn chân. Dáng người và bàn chân cùng nhấn vào chuyển động. Nghĩa cổ là “chạy”, ngày nay thường là “đi”.",
   "食": "Dạng cổ đặt hình miệng ngay trên một vật đựng thức ăn. Người cúi miệng xuống món ăn diễn tả hành động ăn.",
   "占": "卜 là dấu nứt dùng để bói, 口 là miệng. Người xem vết nứt rồi nói ra điềm lành dữ, gợi nghĩa “bói đoán”.",
@@ -1652,7 +1928,10 @@ const learnerReadingNotes = {
   "金": "Theo Thuyết Văn, những chấm trong đất gợi kim loại nằm trong lòng đất, còn 今 gợi âm. Chữ từng chỉ đồng, rồi mở rộng ra các kim loại.",
   "幾": "Theo một cách giải, hai bó tơ nhỏ 𢆶 gợi điều rất nhỏ, còn 戍 là canh giữ. Đề phòng từ dấu hiệu nhỏ nhất là ý kết hợp của hai phần. Trong 几个, 几 là dạng giản thể dùng để hỏi số lượng.",
   "商": "Một giả thuyết đọc 丙 là bệ cao, 辛 là củi đặt trên bệ. Hai phần gợi cảnh đốt củi làm lễ tế sao. Nghĩa ban đầu còn tranh luận, còn trong 商店 ngày nay, 商 chỉ việc buôn bán.",
-  "是": "Thuyết Văn tách 日 và 正, giải nghĩa 是 là “ngay, đúng”. Sách không nói rõ mặt trời góp nghĩa thế nào. Một cách đọc kim văn lại xem 止 là phần gợi âm. Trong 我是学生, 是 nối người nói với danh phận học sinh."
+  "是": "Thuyết Văn phân tích dạng chữ muộn với 日 và 正, giải nghĩa là ngay, đúng. Chưa rõ 日 góp nghĩa thế nào. Một cách phân tích kim văn sớm lại xem 止 là phần gợi âm, còn nghĩa gốc của hình chữ chưa xác định. Chữ đã dùng làm hư từ từ rất sớm. Trong 我是学生, 是 nối người nói với danh phận học sinh.",
+  "目": "Chữ cổ vẽ con mắt; một số dạng kim văn xoay hình mắt theo chiều dọc. Nhớ 目 là mắt, như bộ chỉ mắt ở dưới chữ 看 (nhìn).",
+  "田": "Hình cổ của 田 gợi những ô ruộng chia thành từng khoảnh. Nhìn khung và các đường phân chia bên trong để nhớ nghĩa ruộng.",
+  "门": "Dạng cổ của 門 mô phỏng hai cánh cửa. Giản thể 门 giữ hình khung cửa thu gọn. Hãy liên tưởng đến cửa khi gặp 开门."
 };
 function lessonOriginExample(h,card){
  const word=card?.exampleWord || card?.h;

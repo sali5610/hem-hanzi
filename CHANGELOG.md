@@ -1,3 +1,5 @@
+- P2.7B: gom rà nguồn 39 chữ, cập nhật 25 giải thích; đưa nguồn ghi chú vào Knowledge Graph, phân biệt mức đối chiếu và lưu danh sách thiếu nguồn. Chưa deploy.
+
 - P2.7B batch 1: đối chiếu và sửa lục thư/giải thích 明、看、半、好、先、见; ghi nguồn và tách hình cổ khỏi ráp hiện đại. Chưa deploy.
 
 - P2.6B QA: bổ sung dependency Knowledge Graph vào fixture browser kiểm tra gutter; giữ nguyên assertions UI. Chưa chạy lại browser.

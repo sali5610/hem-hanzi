@@ -320,6 +320,11 @@ const graphIntegrated=JSON.parse(run(`JSON.stringify((()=>{
  check(graph.nodes.filter(n=>n.kind==='context').length===653,'context count');
  check(graph.nodes.filter(n=>n.kind==='comparison').length===groups.length,'group count');
  check(graph.nodes.filter(n=>n.kind==='origin-analysis').every(n=>n.sources.length?n.sourceStatus==='recorded-reference':n.sourceStatus==='not-independently-verified'),'source status');
+ for(const n of graph.nodes.filter(n=>n.kind==='origin-analysis')){
+  const e=learnerOriginEvidence[n.review?.form]||learnerOriginEvidence[n.h];
+  if(e)check(n.noteEvidence?.url===e.url&&n.noteEvidence?.depth===e.depth&&n.sources.includes(e.url)&&Object.isFrozen(n.noteEvidence),'note evidence '+n.h);
+  else check(n.noteEvidence===null,'unreviewed note evidence '+n.h);
+ }
  for(const c of hskCards.filter(c=>c.kind==='word')){
   const readings=soundHostReadings[c.h]||{};
   for(const [h,p] of knowledgeWordRows(c))if(Object.prototype.hasOwnProperty.call(readings,h))
