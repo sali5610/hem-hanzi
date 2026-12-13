@@ -174,6 +174,7 @@ const renderUsagePage = (function () {
  const path = '#review/usage';
  const soundGroups = buildSoundGroups(hskCards);
  const allGroups = [...usageGroups,...soundGroups];
+ registerKnowledgeComparisonGroups(allGroups);
  // Comparison is a learning reference, independent of collection/SRS ownership.
  // Use the full reviewed catalog for both availability and the actual questions.
  const comparisonQuestions = group => group.kind==='sound'?soundQuestions(group,hskCards):group.questions;
