@@ -20,7 +20,7 @@ function characterPath(cards){
   const h=card.h;
   const whole=lessonRadicalCards.get(radicalByForm.get(h));
   if(whole){pieces.push(whole);return}
-  const map=componentMapFor(h);
+  const map=knowledgeComponentMap(h);
   for(const radical of map.radicals)pieces.push(lessonRadicalCards.get(radical));
   const tree=parseCharacterStructure(characterStructures[h]?.decomposition||'');
   const parts=[],slotLabels=[];
