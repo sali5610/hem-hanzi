@@ -899,3 +899,7 @@ Base 08b35dd060a2ed520e77ebc163e58139ae0b27e3. Reuse prior 15-lesson lexical rev
 
 ## 2026-12-13 — Authorized Phase 2 release candidate
 User explicitly requested deploy then Phase 3. Freeze the accumulated implementation for exact seven-job full QA. Outstanding independent linguistic/media and physical-device evidence remains open and is not represented as PASS. No feature gate activation or changes to hosting, D1, domain or learner data. Preserve existing pinned Cloudflare QA, supersession, binding and smoke checks. Phase 3 Core Gameplay is authorized for sequencing after release; do not change development while the release request is active.
+
+
+## 2026-12-13 — Release #13 regression correction
+Run 49057999620 passed six of seven jobs; build failed in tests/study-examples.cjs because the new knowledge disclosure repeated 子 and existing radical examples. Publish 49058017974 failed its gate; no publish or merge. Correct shared radical reader and deduplicate contextual glyphs, retain variant/graph relationships and original assertions (b529641, b16eb4c). JS syntax and isolated graph fixture passed; actual full harness and browser verification pending on new SHA. Re-freeze for exact full QA and gated publication per existing user release authorization. No changes to user data, storage, hosting or feature flags.
