@@ -217,6 +217,56 @@ console.log('P2.5 contextual grammar, fixed components and approved media PASS')
 
 
 
+
+const graphCheck=JSON.parse(run(`JSON.stringify((()=>{
+ const before=JSON.stringify(hskCards),graph=knowledgeCatalogue(),errors=[];
+ const check=(ok,label)=>{if(!ok)errors.push(label)};
+ check(graph===knowledgeCatalogue(),'cached projection');
+ check(graph.issues.length===0,'unresolved references');
+ check(graph.nodes.filter(n=>n.kind==='context').length===653,'contexts');
+ check(graph.nodes.filter(n=>n.kind==='radical').length===214,'radicals');
+ check(graph.nodes.filter(n=>n.kind==='intermediate').map(n=>n.h).sort().join('|')===['客气','关系','面条','出租','售货','有点','一点','服务','好玩'].sort().join('|'),'intermediate parity');
+ check(new Set(graph.nodes.map(n=>n.id)).size===graph.nodes.length,'node identity');
+ check(Object.isFrozen(graph)&&Object.isFrozen(graph.nodes)&&Object.isFrozen(graph.edges),'read only');
+ for(const edge of graph.edges){
+  check(!!graph.get(edge.from)&&!!graph.get(edge.to),'endpoint');
+  check(graph.neighbours(edge.from,edge.type).some(x=>x.edge===edge&&x.outgoing),'outgoing');
+  check(graph.neighbours(edge.to,edge.type).some(x=>x.edge===edge&&!x.outgoing),'incoming');
+ }
+ for(const card of hskCards){
+  const node=knowledgeCardNode(card);
+  check(node?.id===knowledgeContextKey(card)&&node.acquisitionId===cardId(card),'context '+card.h);
+  if(card.kind==='word'){
+   const rows=knowledgeWordRows(card);
+   check(rows.map(r=>r[0]).join('')===card.h&&rows.every(r=>r[1]&&r[2]),'word units '+card.h);
+   check(JSON.stringify(graph.neighbours(node.id,'requires-word').filter(x=>x.outgoing).map(x=>x.node.acquisitionId))===JSON.stringify(wordPrerequisites(card).map(cardId)),'prerequisite '+card.h);
+  }
+  if(card.wordComponent)check(knowledgeWordHosts(card)[0]?.h===card.exampleWord,'host '+card.h);
+ }
+ for(const [target] of cardSentenceIndex)check(graph.sentenceTargets(target).length>0,'sentence target '+target);
+ for(const type of ['contains-component','requires-word']){
+  const seen=new Set(),stack=new Set();
+  function visit(id){
+   if(stack.has(id))return false;if(seen.has(id))return true;stack.add(id);
+   const ok=graph.neighbours(id,type).filter(x=>x.outgoing).every(x=>visit(x.node.id));
+   stack.delete(id);seen.add(id);return ok;
+  }
+  check(graph.nodes.every(n=>visit(n.id)),'acyclic '+type);
+ }
+ const variants=graph.neighbours(knowledgeGlyphKey('阝'),'radical-variant').map(x=>[x.node.h,x.edge.position]);
+ check(JSON.stringify(variants)===JSON.stringify([['阜','Trái'],['邑','Phải']]),'positional radicals');
+ for(const [word,unit,reading] of [['早上','上','shang'],['晚上','上','shang'],['好玩儿','儿','r'],['饺子','子','zi'],['觉得','得','de']])
+  check(knowledgeWordRows(hskCards.find(c=>c.h===word&&c.kind==='word')).some(r=>r[0]===unit&&r[1]===reading),'context reading '+word);
+ const sample=hskCards.find(c=>c.h==='女朋友'&&c.kind==='word');
+ check(knowledgeRelationsHTML(sample).includes('Liên kết kiến thức')&&knowledgeRelationsHTML(sample).includes('朋友'),'detail disclosure');
+ const groups=[{id:'shape',kind:'shape',words:[{h:'他'}]},{id:'usage',words:[{h:'她'}]}];
+ check(knowledgeComparisonGroups([{h:'他'}],groups).map(x=>x.id).join()==='shape','comparison predicate');
+ check(JSON.stringify(hskCards)===before,'source mutation');
+ return {errors,nodes:graph.nodes.length,edges:graph.edges.length};
+})())`));
+assert.deepEqual(graphCheck.errors,[]);
+console.log('P2.6 knowledge catalogue, word units, prerequisites and reverse edges PASS',graphCheck.nodes,graphCheck.edges);
+
 (async()=>{
  const {legacyIdentityRegistry}=await import('../public/storage-legacy-registry.mjs');
  const {buildIdentityRegistry,seedIdentity,lessonIdentity,legacyToRecords,recordsToLegacy}=await import('../public/storage-model-v2.mjs');
