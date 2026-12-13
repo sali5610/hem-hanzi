@@ -1,10 +1,14 @@
-# Phase 2 · Rà soát 298 chữ ngày 14/12/2026
+| 事 | Hình thanh | [Nguồn 1](https://www.zdic.net/hans/事) | Đã đối chiếu vai trò |
 
 Đối chiếu nhãn của bộ dữ liệu với giao diện mặc định. Bảng ghi lại 32 mục đã đối chiếu trước đó và 266 mục có trích đoạn mới (199 CUHK, 67 Hán Điển). Tên nguồn dẫn tới mục từ, số dòng theo bản truy xuất. Tìm thấy mục từ không đồng nghĩa đã xác nhận mọi cách giải thích. Với 做 và 六, thông tin trích được quá ngắn để kết luận. Với chữ giản thể có nhiều dạng gốc, bảng chỉ dẫn tới một dạng, còn thẻ được chọn theo từ cụ thể.
 
 ## Vai trò thành phần
 
-Trong các chữ có nhãn hình thanh hoặc hội ý kiêm hình thanh, 26 chữ thiếu vai trò gợi âm trên giao diện mặc định. Đã bổ sung 10 trường hợp có dẫn chứng trong etymology-review.json. Còn 16 chữ cần đối chiếu riêng trước khi chọn phân tích lịch sử, gồm 那、对、学、服、么、她、少、系、外、包、市、金、员、正、真、事. Không suy âm từ một nét hoặc mảnh hiện đại. Không thêm âm đọc cho 兂 và 卝.
+Trong các chữ có nhãn hình thanh hoặc hội ý kiêm hình thanh, 26 chữ thiếu vai trò gợi âm trên giao diện mặc định. Đã bổ sung 10 trường hợp có dẫn chứng trong etymology-review.json. Đợt tiếp theo đã xử lý 16 chữ còn lại, gồm 那、对、学、服、么、她、少、系、外、包、市、金、员、正、真、事. Không suy âm từ một nét hoặc mảnh hiện đại. Không thêm âm đọc cho 兂 và 卝.
+
+## Đợt bổ sung 16 chữ
+
+Dùng phân tích theo một giai đoạn cụ thể. 系 chọn hình bàn tay giữ tơ, 係 trong 沒關係 theo cách đọc người và sợi tơ của CUHK. 外 dùng một giả thuyết hội ý, 正 theo cách phân tích chỉ sự, 员 theo tiểu triện, không gộp cách giải thích của giáp cốt vào cùng nhãn. Với 她, hai cách phân tích trên Hán Điển khác nhau, thẻ giải thích cả hai. Với 对, ký hiệu ⿱丵土 ghi cụm gợi âm trong phân tích, không cấp âm riêng cho 土. Các thành phần chưa có cách đọc tin cậy không tạo nút nghe.
 
 ## Khác biệt cần phân biệt
 

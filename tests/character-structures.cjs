@@ -269,3 +269,25 @@ for(const [h,[word,target,reading]] of Object.entries({"电":["电脑","申","sh
   else assert(!html.includes('data-component-sound="'+target+'"'),word);
  }
 }
+
+// P2: source forms must not supply unrelated modern audio or replace playable tiles.
+for(const h of [...'那对学服么她少系外包市金员正真事']){
+ const q=JSON.stringify(h);
+ const entry=require('../docs/etymology-review.json').corrections[h];
+ const html=run('characterStructureHTML('+q+')');
+ assert(html.includes(entry.note),h);
+ const actual=Array.from(html.matchAll(/data-component-sound="([^"]+)"/g),m=>m[1]);
+ const expected=entry.parts.filter(p=>p.pinyin && ['sound','both'].includes(p.kind)).map(p=>p.glyph);
+ assert.deepEqual(actual,expected,h);
+ assert.equal(entry.type.includes('hình thanh')||entry.type==='Hình thanh',entry.parts.some(p=>['sound','both'].includes(p.kind)),h);
+ for(const card of run('hskCards.filter(c=>c.h==='+q+')')){
+  const arg=JSON.stringify(card);
+  const note=h==='系'?require('../docs/etymology-review.json').corrections['係'].note:entry.note;
+  assert(run('characterStructureHTML('+q+','+arg+')').includes(note),card.h);
+  assert(run('assemblyResultHTML({h:'+q+',parts:['+q+'],layout:"horizontal"},'+arg+')').includes(note),card.h);
+ }
+}
+assert(run("wordCharacterStructuresHTML('没关系')").includes('Cấu tạo của 係'));
+assert(run("wordCharacterStructuresHTML('没关系',hskCards.find(c=>c.h==='没关系'))").includes('Cấu tạo của 係'));
+assert(!run("characterStructureHTML('系',{h:'系统',traditional:'系統'})").includes('Cấu tạo của 係'));
+for(const h of '少服真对系外正')assert(!run('characterStructureHTML("'+h+'")').includes('data-component-sound='),h);

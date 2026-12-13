@@ -979,3 +979,6 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 
 ### 14/12/2026 · Phase 2 — rà soát 298 chữ
 [Danh mục và giới hạn](docs/phase2-inventory-20261214.md). 32 mục cũ và 266 mục bổ sung. Bổ sung phân tích dùng chung cho 电 爱 关 桌 亮 馆 新 售 第 找. Còn 16 chữ hình thanh hoặc hội ý kiêm hình thanh cần đối chiếu vai trò. Không thay mảnh chơi hay dữ liệu người học. Node 24 syntax PASS, tests/character-structures.cjs PASS với makeApp([], '#learn', null, {legacyStorage:true}) trong bản chạy tạm vì thiếu ts-fsrs. Chưa chạy cấu hình mặc định, chưa nghe trên thiết bị thật. Chưa deploy.
+
+### 14/12/2026 · Phase 2 — 16 chữ và dạng 係
+Cập nhật cấu tạo và lời giải dùng chung, phân biệt 系 với 係 trong 没关系. Đối chiếu 298 mục, không còn nhãn hình thanh thiếu thành phần gợi âm trong giao diện mặc định. 33 lượt đối chiếu chữ trong từ ghép PASS. Node 24 character-structures PASS với legacyStorage trong bản chạy tạm vì thiếu ts-fsrs. Chưa xác minh cấu hình mặc định, phát âm thực tế hay thiết bị thật. Không đổi mảnh ghép, tiến trình hoặc release.
