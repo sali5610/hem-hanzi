@@ -1,3 +1,5 @@
+- P3.5: phân biệt sai thứ tự/sai mảnh, bảo toàn xác nhận ráp đúng khi mở thẻ nhanh, chặn chọn/đặt ngoài phạm vi và làm mới feedback; sửa fixture browser 3.4. Audit renderer 188 chữ/187 từ, 16 kiểm tra runtime cô lập PASS; native/browser QA còn chờ. Không deploy.
+
 - P3.4: giữ bằng chứng thành phần đã xác nhận trong phiên dở/bàn ôn thay thế; lưu và tách phiên cũ trước khi mở lại/chuyển bàn. Thêm regression runtime và browser. Không đổi SRS hay deploy.
 
 - P3.3: thêm tiền đề nhận mặt thành phần ngoài 214 bộ vào Game 1 của kế hoạch đầy đủ mới; không tạo SRS/thẻ bộ sưu tập, giữ giới hạn bàn và khóa ráp đúng dependency. Bỏ ráp nét đơn trong phiên mới, giữ nhận mặt nguyên chữ; đóng băng pool phiên mới khi mở lại, giữ phiên cũ. Audit runtime cô lập 3.837 checks PASS, native/browser QA còn chờ. Không deploy.
