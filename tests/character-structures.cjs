@@ -50,7 +50,7 @@ for(const card of cards){
 assert.equal(run("componentRole('的','白').label"),'Gợi nghĩa');
 console.log('Character structures passed for every card, repeated characters, IDS and etymology availability.');
 
-for(const [h,labels] of [['你',['Gợi nghĩa','Gợi âm']],['什',['Gợi nghĩa','Gợi nghĩa & âm']],['是',['Gợi nghĩa','Gợi nghĩa']]]){
+for(const [h,labels] of [['你',['Gợi nghĩa','Gợi âm']],['什',['Gợi nghĩa','Gợi nghĩa & âm']],['是',['Hình thể hiện nay','Gợi âm']]]){
  const html=run('characterStructureHTML('+JSON.stringify(h)+')');
  assert.deepEqual(Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1]),labels);
  assert.equal((html.match(/class="liushu-badge /g)||[]).length,1);
@@ -239,3 +239,15 @@ assert.equal(run("characterLiushu('今')"),'Giả tá');
 assert(run("characterStructureHTML('容')").includes('data-component-sound=\"公\"'));
 assert(run("characterStructureHTML('多')").includes('miếng thịt'));
 assert.deepEqual(require('../docs/etymology-review.json').phase27RemainingInventoryReferenceGaps,[]);
+
+// Historical roles are separate from modern playable parts, including legacy origin renderer.
+for(const [h,type,sound] of [['是','Hình thanh','止'],['班','Hội ý',null],['早','Hội ý',null]]){
+ assert.equal(run('characterLiushu('+JSON.stringify(h)+')'),type);
+ const html=run('characterStructureHTML('+JSON.stringify(h)+')');
+ assert(html.includes(type),h);
+ assert(run('characterOriginHTML('+JSON.stringify(h)+')').includes(type),h);
+ if(sound)assert(html.includes('data-component-sound="'+sound+'"'),h);else assert(!html.includes('data-component-sound='),h);
+}
+assert(run("characterStructureHTML('班')").includes('珏'));
+assert(run("characterStructureHTML('早')").includes('甲'));
+assert(!run("characterStructureHTML('是')").includes('data-component-sound=\"正\"'));

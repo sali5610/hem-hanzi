@@ -1,3 +1,5 @@
+- P2.7E: sửa phân tích lịch sử 是/班/早, thống nhất resolver lục thư cũ và mới; xác minh phạm vi nguồn thực tế. Chưa deploy.
+
 - Phase 2: ghi nhận QA quick/UI/audio PASS trên 3685d67, đối chiếu lại nguồn có bằng chứng và xem trực tiếp 16 tranh; giữ các điều kiện nghiệm thu còn mở.
 
 - P2.7D: 653/653 ngữ cảnh có tranh, 697/697 file âm tồn tại; regression Hán Việt và media cô lập PASS. Gom QA quick/UI/audio trên development.

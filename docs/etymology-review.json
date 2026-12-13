@@ -1922,6 +1922,73 @@
         "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A4%9A"
       ],
       "form": "多 (giáp cốt văn)"
+    },
+    "是": {
+      "type": "Hình thanh",
+      "form": "是 (kim văn)",
+      "parts": [
+        {
+          "glyph": "早",
+          "pinyin": "zǎo",
+          "meaning": "thành phần hình cổ; nghĩa gốc chưa rõ",
+          "kind": "component"
+        },
+        {
+          "glyph": "止",
+          "pinyin": "zhǐ",
+          "meaning": "gợi âm cổ",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong kim văn, một cách phân tích nhận ra 早 và 止; 止 gợi âm, nhưng nghĩa tạo chữ ban đầu chưa xác định. Dạng muộn có 日 và 正, được Thuyết Văn giải là ngay, đúng. Chữ đã sớm được mượn làm hư từ, rồi dùng để nối chủ thể với danh phận. Trong 我是学生, 是 nối người nói với danh phận học sinh. Đừng ghép mặt trời và sự ngay thẳng thành nghĩa “là”.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%98%AF"
+      ]
+    },
+    "班": {
+      "type": "Hội ý",
+      "form": "班 (kim văn)",
+      "parts": [
+        {
+          "glyph": "珏",
+          "pinyin": "jué",
+          "meaning": "hai phần ngọc",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "刀",
+          "pinyin": "dāo",
+          "meaning": "dao chia ngọc",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Hãy hình dung một lưỡi dao 刀 chia đôi miếng ngọc 珏. Kim văn có hai phần ngọc và dao; Thuyết Văn giải là chia ngọc làm tín vật. Nghĩa chia, phân nhóm phát triển thành lớp học và ca làm. Nhớ 上班 là đi làm, 下班 là tan ca; hai hình giống 王 ở hai bên liên hệ ngọc 玉 chứ không phải hai vị vua.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8F%AD",
+        "https://chardb.iis.sinica.edu.tw/char/U%2B73ED"
+      ]
+    },
+    "早": {
+      "type": "Hội ý",
+      "form": "早 (kim văn sớm)",
+      "parts": [
+        {
+          "glyph": "日",
+          "pinyin": "rì",
+          "meaning": "mặt trời",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "甲",
+          "pinyin": "jiǎ",
+          "meaning": "đầu tiên trong thiên can, gợi lúc khởi đầu",
+          "kind": "meaning"
+        }
+      ],
+      "note": "Một cách giải kim văn sớm nhận ra 日 (mặt trời) và 甲 (đứng đầu thiên can), gợi lúc mặt trời mới mọc. Kim văn muộn còn có dạng lấy 棗 gợi âm. Hình 十 trong 早 hiện nay không có nghĩa số mười. Nhớ 早上 là buổi sáng; đừng coi mọi dạng cổ đều có chung cấu tạo.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A9"
+      ]
     }
   },
   "inventory": [
@@ -2133,10 +2200,12 @@
     },
     {
       "character": "是",
-      "type": "Hội ý",
+      "type": "Hình thanh",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
-      "phoneticTargets": [],
+      "review": "source-passage-inspected-2026-12-13",
+      "phoneticTargets": [
+        "止"
+      ],
       "noteSourceCheck": "entry",
       "noteSourceCheckDate": "2026-12-13"
     },
@@ -3724,7 +3793,7 @@
       "character": "班",
       "type": "Hội ý",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
+      "review": "source-passage-inspected-2026-12-13",
       "phoneticTargets": [],
       "noteSourceCheck": "excerpt",
       "noteSourceCheckDate": "2026-12-13"
@@ -4176,7 +4245,7 @@
       "character": "早",
       "type": "Hội ý",
       "notionType": "Hội ý",
-      "review": "consistency-checked",
+      "review": "source-excerpt-inspected-2026-12-13",
       "phoneticTargets": [],
       "noteSourceCheck": "excerpt",
       "noteSourceCheckDate": "2026-12-13"
@@ -5336,5 +5405,43 @@
         "reason": "Direct entry unavailable in this checkpoint"
       }
     ]
+  },
+  "independentVerificationFollowup": {
+    "base": "ee5b55bb0a5e7681b53f6fdf60f34ab950453778",
+    "date": "2026-12-13",
+    "scope": "Only actual retrieved passages in this turn; earlier metadata not a substitute for direct inspection.",
+    "etymology": {
+      "是": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%98%AF",
+        "scope": "CUHK lines 170–179: early bronze 早 with phonetic 止, unknown original motivation; later 日/正, borrowed grammatical uses.",
+        "status": "passage-inspected"
+      },
+      "什": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%80",
+        "scope": "CUHK lines 155–174: ten-person/unit account and interrogative usage; no explicit phonetic classification in passage.",
+        "status": "passage-inspected"
+      },
+      "班": {
+        "url": "https://chardb.iis.sinica.edu.tw/char/U%2B73ED",
+        "additionalReference": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%8F%AD",
+        "scope": "Academia Sinica line 47: jade token divided in two, group/class/shift meanings; CUHK indexed excerpt identifies 刀 and 珏. Full CUHK entry unavailable.",
+        "status": "entry-and-excerpt-inspected"
+      },
+      "早": {
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%97%A9",
+        "scope": "CUHK indexed excerpt identifies early 日+甲 and later 日+棗 phonetic. Full entry unavailable.",
+        "status": "excerpt-inspected"
+      }
+    },
+    "hanViet": {
+      "麵": {
+        "url": "https://hvdic.thivien.net/whv/%E9%BA%B5",
+        "scope": "lines 34–42, 79–92, miến, 麵條 and 麵包"
+      },
+      "興": {
+        "url": "https://hvdic.thivien.net/whv/%E8%88%88",
+        "scope": "lines 87–113, 129–159, hưng/hứng and 高興"
+      }
+    }
   }
 }
