@@ -1221,6 +1221,33 @@ function confusionRank(candidate,targets,kind){
  }
  return score;
 }
+// Structural fallback is weaker than a reviewed confusion, shared sound or real substitution.
+// Use only modern shape data, excluding isolated strokes; never create new eligible pieces.
+const distractorShapeFeatures=new Map();
+function distractorFeatures(h){
+ if(!distractorShapeFeatures.has(h)){
+  const parts=componentMapFor(h).branches.get(h)||[];
+  distractorShapeFeatures.set(h,new Set([h,...parts.map(p=>p.glyph)].filter(g=>/^\p{Script=Han}$/u.test(g)&&radicalInfo[radicalByForm.get(g)||g]?.[1]!==1)));
+ }
+ return distractorShapeFeatures.get(h);
+}
+function structuralDistractorRank(candidate,targets){
+ const chars=[...candidate];
+ let best=0;
+ for(const target of targets){
+  const other=[...target];
+  if(chars.length!==other.length||candidate===target)continue;
+  let score=0;
+  for(let i=0;i<chars.length;i++){
+   if(chars[i]===other[i]){score+=15;continue}
+   const a=distractorFeatures(chars[i]),b=distractorFeatures(other[i]);
+   const shared=[...a].filter(h=>b.has(h)).length;
+   if(shared)score+=Math.min(12,shared*6);
+  }
+  best=Math.max(best,Math.min(30,score));
+ }
+ return best;
+}
 // Shared phonetic keys: preserve ü and tone marks, normalize spelling/spacing.
 function soundReadings(p){
  return [...new Set(String(p||'').toLowerCase().normalize('NFC').split(/\s*\/\s*/).map(s=>s.replace(/[\s'’·-]/g,'')).filter(s=>s && /^[a-züê]+$/u.test(s.normalize('NFD').replace(/[\u0304\u0301\u030c\u0300]/g,'').normalize('NFC'))))];
@@ -1253,12 +1280,14 @@ function wordDistractors(card,parts=wordTiles(card)){
  const knownByForm=new Map(known.map(d=>[d.h,d]));
  const lengths=new Set(parts.map(h=>h.length));
  const candidates=shuffle([...knownByForm.keys()].filter(h=>!parts.includes(h)&&h!==card.h&&lengths.has(h.length)));
- const readings=h=>hskCards.filter(d=>d.h===h&&!d.legacyAlias).flatMap(d=>soundCardReadings(d));
+ const readingsByForm=new Map();
+ for(const d of hskCards)if(!d.legacyAlias){const entries=readingsByForm.get(d.h)||[];entries.push(...soundCardReadings(d));readingsByForm.set(d.h,entries)}
+ const readings=h=>readingsByForm.get(h)||[];
  const targets=parts.flatMap(readings);
  const wordCatalog=new Set(hskCards.filter(d=>d.kind==='word'&&!d.support).map(d=>d.h));
  const offsets=parts.map((_,i)=>parts.slice(0,i).join('').length);
  const scores=new Map(candidates.map(h=>{
-  let score=confusionRank(h,parts,'word');
+  let score=Math.max(confusionRank(h,parts,'word'),structuralDistractorRank(h,parts));
   const candidateReadings=readings(h);
   if(candidateReadings.some(p=>targets.includes(p)))score=Math.max(score,85);
   else if(h.length===1&&candidateReadings.some(p=>targets.some(t=>soundNear(p,t))))score=Math.max(score,75);
@@ -1513,7 +1542,7 @@ function assemblyDistractors(task){
  const scores=new Map(candidates.map(h=>{
   const direct=groups.some(g=>g.words.some(w=>w.h===h)&&task.parts.some(part=>g.words.some(w=>w.h===part)));
   const legacy=similarAssemblyForms.some(group=>group.includes(h)&&task.parts.some(part=>group.includes(part)));
-  return [h,confusionRank(h,task.parts,'assembly')+(direct?10:0)+(legacy?1:0)];
+  return [h,confusionRank(h,task.parts,'assembly')+(direct?10:0)+(legacy?1:0)+structuralDistractorRank(h,task.parts)/100];
  }));
  const result=[];
  for(const h of candidates.sort((a,b)=>scores.get(b)-scores.get(a))){
