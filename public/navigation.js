@@ -49,6 +49,50 @@ function characterPath(cards){
  cards.forEach(visit);
  return {tasks,pieces:uniqueCards(pieces.filter(Boolean))};
 }
+// A shape-only prerequisite is a session item, never an acquisition/SRS card.
+// The modern IDS may use a one-stroke CJK glyph even when it is not a Kangxi radical.
+const singleStrokeAssemblyForms=new Set(['乛','𠃌','乁','乀','𠃊','𠃍','𠃋','𠄌','𠄎','㇀','㇉','㇇']);
+function playableAssemblyTask(task){
+ return task.parts.every(h=>!singleStrokeAssemblyForms.has(h)&&radicalInfo[radicalByForm.get(h)]?.[1]!==1);
+}
+function assemblyPartRadical(task,index){
+ const h=task.parts[index],branch=knowledgeComponentMap(task.h).branches.get(task.h)||[];
+ const part=branch[index]?.glyph===h?branch[index]:branch.find(p=>p.glyph===h);
+ return part?.radical||radicalByForm.get(h);
+}
+function assemblyShapeCard(h){
+ if(!/^\p{Script=Han}$/u.test(h)||singleStrokeAssemblyForms.has(h)||radicalByForm.has(h))return null;
+ return {h,p:'',m:'Thành phần cấu tạo',pos:'Thành phần chữ',kind:'component',componentOnly:true,support:true,bg:'#efe6d2',senseId:'shape-'+h};
+}
+function knownAssemblyShapes(){
+ const known=new Set(acquired().filter(d=>!d.radical&&!d.componentOnly&&/^\p{Script=Han}$/u.test(d.h)).map(d=>d.h));
+ for(const s of Object.values(navigationData.sessions)){
+  if(!s.finished||!s.componentPlanVersion)continue;
+  const i=s.activities.findIndex(a=>a.key==='radicals');
+  if(i<0)continue;
+  const seen=new Map();
+  for(const [key,b] of Object.entries(s.boards)){
+   if(!key.startsWith(i+':')||!b.complete||b.reviewSkipped)continue;
+   for(const d of b.roundHits||[])if(d.componentOnly){
+    const modes=seen.get(d.h)||new Set();modes.add(b.format);seen.set(d.h,modes);
+   }
+  }
+  for(const [h,modes] of seen)if(modes.has('text')&&modes.has('image'))known.add(h);
+ }
+ return known;
+}
+function assemblyShapePrerequisites(tasks,known=knownAssemblyShapes()){
+ const required=new Map();
+ for(const task of tasks)for(const [i,h] of task.parts.entries()){
+  if(assemblyPartRadical(task,i)||known.has(h))continue;
+  const card=assemblyShapeCard(h);
+  if(card&&!required.has(h))required.set(h,card);
+ }
+ return [...required.values()];
+}
+function assemblyShapeExamples(h){
+ return [...new Set(hskLessons.flatMap(l=>lessonPath([l.id]).tasks.filter(t=>t.parts.includes(h)).map(t=>t.h)))].slice(0,8);
+}
 const pathsByLesson=new Map();
 function lessonPath(ids){
  const key=ids.join(',');
@@ -84,7 +128,7 @@ function coverageKey(card,activity){
  if(glyph)return activity==='assembly'?glyph:id;
  return card.coverageId || card.h;
 }
-function targetsFor(n,k){return poolFor(k,lessonContext(n)).filter(card=>k!=='words'||!card.prerequisiteOnly).map(card=>coverageKey(card,k))}
+function targetsFor(n,k){return poolFor(k,lessonContext(n)).filter(card=>(k!=='words'||!card.prerequisiteOnly)&&(k!=='assembly'||playableAssemblyTask(card))).map(card=>coverageKey(card,k))}
 function lessonCoverageSet(n,k){
  const covered=new Set(navigationData.coverage[n]?.[k]||[]);
  // Preserve the previous completion contract for historical ambiguous keys
@@ -654,7 +698,7 @@ function reconcileDueTurn(session){
    (answers[id]&&item.recallSession===session.id);
  });
  if(remaining.length===ids.length)return false;
- const fresh=remaining.length?makeSession({...session.context,reviewIds:remaining}):null;
+ const fresh=remaining.length?makeSession({...session.context,reviewIds:remaining},'all',!session.componentPlanVersion):null;
  const allowed=new Map((fresh?.activities||[]).map(a=>[a.key,new Set(a.pool.map(cardId))]));
  // A retained solved card may still be awaiting its recall grade/preview.
  // Do not discard that checkpoint just because a different card was graded
@@ -1154,7 +1198,8 @@ function reconcileAdaptiveTurn(session,now=Date.now()){
 function reviewSingles(cards){
  return uniqueCards(cards.flatMap(d=>[...d.h].map(h=>d.h===h ? d : hskCards.find(part=>part.h===h && part.lesson===d.lesson && part.exampleWord===d.h) || lessonCharacters([d.lesson]).find(part=>part.h===h) || cardFor(h)).filter(Boolean))).filter(d=>!d.radical);
 }
-function makeSession(ctx,only='all'){
+function makeSession(ctx,only='all',legacyComponents=false){
+ const shapePlan=!legacyComponents&&only==='all'&&(!ctx.dueBatch||!!ctx.relatedDue)&&!ctx.adaptiveSrs;
  const mixBatch=ctx.type==='mix'&&only==='all';
  const reviewing=ctx.type==='review';
  const cards=reviewing?(ctx.reviewIds||[]).map(reviewCardFor).filter(Boolean):[];
@@ -1177,8 +1222,13 @@ function makeSession(ctx,only='all'){
    }):path.pieces;
    pool=uniqueCards([...targets,...prerequisites]);
   }
+  if(def.key==='assembly'&&shapePlan)pool=pool.filter(playableAssemblyTask);
+  if(def.key==='radicals'&&shapePlan){
+   const tasks=(reviewing?path.tasks:lessonPath(ctx.ids).tasks).filter(playableAssemblyTask);
+   pool=uniqueCards([...pool,...assemblyShapePrerequisites(tasks)]);
+  }
   if(def.key==='words')pool=pool.filter(d=>d.h.length>=2).sort((a,b)=>a.h.length-b.h.length);
-  return {...def,pool};
+  return {...def,pool,...(def.key==='radicals'&&pool.some(d=>d.componentOnly)?{name:'Nhận mặt bộ thủ và thành phần'}:{})};
  }).filter(a=>a.pool.length);
  if(ctx.dueBatch){
   const assembly=activities.find(a=>a.key==='assembly');
@@ -1188,7 +1238,7 @@ function makeSession(ctx,only='all'){
  if(mixBatch)ctx={...ctx,mixBatch:true,origin:mixReviewLink(ctx.ids)};
  if(ctx.dueBatch)ctx.followupsPlanned=true;
  if(!activities.length)return null;
- return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,groupPlanVersion:2,orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
+ return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:1}:{}),groupPlanVersion:2,orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
 }
 function startLesson(n,key=null,page=null){
  if(!unlockedLesson(n))return;
@@ -1350,7 +1400,7 @@ for(const saved of Object.values(navigationData.sessions)){
  if(saved.context.adaptiveSrs||saved.orderVersion===5)continue;
  if(saved.context.reviewIds)saved.context.reviewIds=[...new Set(saved.context.reviewIds.map(canonicalReviewId).filter(Boolean))];
  const only=saved.activities.length===1 && saved.context.type!=='lesson'?saved.activities[0].key:'all';
- const fresh=makeSession(saved.context,only);
+ const fresh=makeSession(saved.context,only,true);
  if(!fresh){delete navigationData.sessions[saved.id];continue}
  Object.assign(saved,{activities:fresh.activities,orderVersion:5,index:0,page:0,boards:{},completed:fresh.completed});
  if(saved.context.dueBatch)saved.context.followupsPlanned=true;
@@ -1360,7 +1410,7 @@ for(const saved of Object.values(navigationData.sessions)){
 for(const session of Object.values(navigationData.sessions)){
  if(session.context.adaptiveSrs||session.fullPieceBoards)continue;
  const old=session.activities;
- const fresh=makeSession(session.context,old.length===1 && !session.context.dueBatch && session.context.type!=='lesson' && old[0].key!=='singleRadical'?old[0].key:'all');
+ const fresh=makeSession(session.context,old.length===1 && !session.context.dueBatch && session.context.type!=='lesson' && old[0].key!=='singleRadical'?old[0].key:'all',true);
  if(!fresh)continue;
  const boards={};
  for(const [key,board] of Object.entries(session.boards)){
@@ -1511,6 +1561,12 @@ function packedCurriculumGroups(session){
   if(key==='characters'||key==='assembly'){
    if(!needed.has(card.h))needed.set(card.h,characterPath([card]).pieces.map(p=>p.h));
    node.deps.push(...needed.get(card.h).map(h=>choose('radicals',h,card)).filter(Boolean));
+   if(key==='assembly'&&session.componentPlanVersion){
+    for(const [i,h] of card.parts.entries())if(!assemblyPartRadical(card,i)){
+     const component=byKind.radicals.get(h)?.find(n=>n.card.componentOnly);
+     if(component)node.deps.push(component);
+    }
+   }
    if(key==='characters')node.deps.push(...(byKind.assembly.get(card.h)||[]));
   }else if(key==='words'){
    node.deps.push(...[...new Set([...card.h])].map(h=>choose('characters',h,card)).filter(Boolean));
@@ -1801,7 +1857,7 @@ function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
 init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){
@@ -1821,7 +1877,7 @@ render=function(){gameRender();updateReviewCoverage();savePlayState()};renderAss
 function recordLessonCoverage(lesson, key, cards) {
  navigationData.coverage[lesson]||={};
  const covered=navigationData.coverage[lesson];
- covered[key]=[...new Set([...(covered[key]||[]),...cards.map(card=>coverageKey(card,key))])];
+ covered[key]=[...new Set([...(covered[key]||[]),...cards.filter(card=>!card.componentOnly).map(card=>coverageKey(card,key))])];
  if(lessonComplete(lesson))navigationData.unlocked=Math.max(navigationData.unlocked,Math.min(hskLessons.length,lesson+1));
 }
 function completeCoverage() {
@@ -2084,7 +2140,7 @@ showMatchedDetail=function(d,pair=null,explicit=false){
  try{
   displayCard(d,pair);
   pendingMatchPreview={d,pair};
-  if(practice){
+  if(practice&&!d.componentOnly){
    const id=cardId(d);
    playSession.pendingGrade=id;
    navPersist();
