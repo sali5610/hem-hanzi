@@ -987,3 +987,7 @@ Run 49160444498 on 306a5b2: six of seven required jobs SUCCESS; extended-regress
 
 ### Release QA trigger correction
 The previous [full qa] commit ac396c9 only changed CHANGELOG.md, which is not included in the existing verify-release.yml push path filter. No workflow run was created. Trigger the same seven-job gate with this WORK_STATUS.md-only successor, without altering workflow filters, tests, runtime or storage. Exact candidate and results must be verified before merging PR #20.
+
+
+### 2026-12-14 · Phase 2 — kiểm chứng cấu tạo chữ
+Đối chiếu 32 chữ với CUHK, xem [bảng dẫn nguồn](docs/phase2-cuhk-20261214.md). Kiểm tra mỗi chữ khớp đúng một dòng trong 298 mục, không trùng chữ. Cần giữ giới hạn diễn giải 小, 中, 米. Chưa chứng nhận toàn bộ ngữ liệu, media hay thiết bị thật. Chỉ sửa tài liệu, QA Phase 3 vẫn gắn với ac396c9221ecc66cdbd9bdadebfe8ad0f634a7e3.
