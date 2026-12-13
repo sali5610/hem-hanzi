@@ -177,6 +177,43 @@ const phase24=JSON.parse(run(`JSON.stringify((()=>{
 assert.deepEqual(phase24,{errors:[],checked:11});
 console.log('P2.4 contextual readings, components and source pages PASS');
 
+const phase25=JSON.parse(run(`JSON.stringify((()=>{
+ const expected=[
+ [13,'杯',null,'Danh từ (giáo trình); lượng từ trong 一杯','measure','đếm đồ uống'],
+ [14,'了',null,'Trợ từ động thái','grammar','không tự xác định thì quá khứ'],
+ [13,'以','可以','Hình vị trong từ cố định','grammar','động từ năng nguyện cố định'],
+ [13,'包','面包','Danh từ','noun','học nguyên từ'],
+ [13,'先','先生','Phó từ','grammar','danh xưng cố định'],
+ [13,'生','先生','Hình vị trong từ cố định','grammar','danh xưng lịch sự'],
+ [14,'中','中午','Hình vị chỉ thời gian','time','khoảng giữa ngày'],
+ [14,'见','听见','Động từ','verb','bổ ngữ kết quả'],
+ [14,'明','明年','Hình vị chỉ thời gian','time','kỳ kế tiếp'],
+ [14,'小','小学','Tính từ','adjective','bậc học'],
+ [15,'去','去年','Hình vị chỉ thời gian','time','năm đã qua'],
+ [15,'好','好玩儿','Tính từ','adjective','trải nghiệm chơi'],
+ [15,'西','西安','Thành phần tên riêng','noun','yếu tố tên riêng'],
+ [15,'安','西安','Thành phần tên riêng','noun','yếu tố tên riêng'],
+ [15,'小','小时','Tính từ','adjective','đơn vị giờ cố định'],
+ [15,'大','大兴机场','Thành phần tên riêng','noun','thành phần địa danh'],
+ [15,'兴','大兴机场','Thành phần tên riêng','noun','khác xìng']
+ ];
+ const errors=[];
+ for(const [lesson,h,host,pos,category,m] of expected){
+  const matches=hskCards.filter(c=>c.lesson===lesson&&c.h===h&&(host?c.wordComponent&&c.exampleWord===host:!c.support));
+  if(matches.length!==1){errors.push([lesson,h,'count']);continue;}
+  const c=matches[0],r=currentCardContext({...c,m:'old',pos:'old',category:'old',bg:'old'});
+  if(c.pos!==pos||c.category!==category||!c.m.includes(m)||r.m!==c.m||r.pos!==c.pos||r.category!==c.category||r.bg!==c.bg||cardId(r)!==cardId(c)||r.p!==c.p||r.image!==c.image||r.componentImage!==c.componentImage)errors.push([lesson,h,'context']);
+ }
+ for(const [h,p] of [['可以','không gán nghĩa riêng'],['先生','xiānsheng'],['大兴机场','khác xìng']])if(!compoundStudyNotes[h]?.[0]?.includes(p))errors.push([h,'note']);
+ const rows=hskCards.filter(c=>c.lesson>=13);
+ if(rows.length!==142||new Set(rows.map(lessonCardContextKey)).size!==142||rows.filter(c=>!c.support&&!c.supplemental).length!==68)errors.push('scope');
+ for(const [id,image] of [['part-14-明','part-660e-next'],['part-15-去','part-53bb-past']])if(rows.find(c=>cardId(c)===id)?.componentImage!==image)errors.push([id,'approved image']);
+ return {errors,checked:expected.length};
+})())`));
+assert.deepEqual(phase25,{errors:[],checked:17});
+console.log('P2.5 contextual grammar, fixed components and approved media PASS');
+
+
 
 
 
