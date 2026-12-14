@@ -904,7 +904,7 @@ function makeRecallEngine(rows){
   if(!q||!s)return null;
   // Only this projection is safe for the prompt renderer/accessible labels.
   const result={stage:s.stage,modality:q.modality,prompt:q.prompt,...(q.modality==='meaning-to-glyph'?{responseKind:q.ordered?'word':'single-character'}:{})};
-  if(s.stage==='choices')Object.assign(result,{options:q.options.map(o=>({...o})),ordered:q.ordered,hasHint:!!q.hint,hint:s.hintUsed?q.hint:null});
+  if(s.stage==='choices')Object.assign(result,{options:q.options.map(o=>({...o})),ordered:q.ordered,selectionCount:q.ordered?q.answer.length:1,hasHint:!!q.hint,hint:s.hintUsed?q.hint:null});
   if(['reveal','done'].includes(s.stage))Object.assign(result,{outcome:s.outcome,selected:s.selected.slice()});
   return result;
  }
