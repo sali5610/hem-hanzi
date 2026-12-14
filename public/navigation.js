@@ -927,7 +927,7 @@ function renderSmartDuePreview(){
  const bind=(id,fn)=>{const el=page.querySelector('#'+id);if(el)el.onclick=fn;};
  const frame=body=>{page.innerHTML=herbBackLink('#review','Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>Kiểm tra trí nhớ</h1><p class="recall-preview-note">Bản kiểm thử · chưa ghi điểm ôn</p>'+body+'</section>';};
  if(!q){
-  const current=smartDueRecords(dueReviewCards());
+  const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
   const decision=runtime.review.finalize(draft.turn,current,Date.now());
   const plan=decision&&runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
   frame(decision&&plan?'<p role="status">'+decision.pass.length+' thẻ vượt qua · '+decision.remediationIds.length+' thẻ cần ôn lại</p><p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p><button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
@@ -949,13 +949,13 @@ function renderSmartDuePreview(){
  }else{
   const han=q.modality==='meaning-to-glyph'||q.modality==='structure';
   const choices=q.options.map(o=>'<button type="button" data-recall-option="'+escapeText(o.id)+'" aria-pressed="'+smartDueSelection.includes(o.id)+'"'+(han?' lang="zh-CN"':'')+'>'+escapeText(o.label)+'</button>').join('');
-  const selected=q.ordered?'<p class="recall-response" aria-live="polite" lang="zh-CN">'+smartDueSelection.map(id=>escapeText(q.options.find(o=>o.id===id)?.label||'')).join('')+'</p>':'';
-  frame(prompt+(q.hint?'<p role="status">'+escapeText(q.hint)+'</p>':'')+selected+'<div class="recall-options'+(han?' recall-hanzi':'')+'">'+choices+'</div>'+(q.ordered?'<button class="primary" id="recall-submit" '+(smartDueSelection.length<2?'disabled':'')+'>Kiểm tra</button>':'')+(q.hasHint&&!q.hint?'<button id="recall-hint">Gợi ý</button>':'')+'<button id="recall-skip">Không nhớ</button>');
+  const selected=q.ordered?'<p>Chọn '+q.selectionCount+' chữ theo đúng thứ tự.</p><p class="recall-response" aria-live="polite" lang="zh-CN">'+smartDueSelection.map(id=>escapeText(q.options.find(o=>o.id===id)?.label||'')).join('')+'</p>':'';
+  frame(prompt+(q.hint?'<p role="status">'+escapeText(q.hint)+'</p>':'')+selected+'<div class="recall-options'+(han?' recall-hanzi':'')+'">'+choices+'</div>'+(q.ordered?'<button class="primary" id="recall-submit" '+(smartDueSelection.length!==q.selectionCount?'disabled':'')+'>Kiểm tra</button>':'')+(q.hasHint&&!q.hint?'<button id="recall-hint">Gợi ý</button>':'')+'<button id="recall-skip">Không nhớ</button>');
   for(const button of page.querySelectorAll('[data-recall-option]')){
    button.onclick=()=>{
     if(!q.ordered){smartDueAction(q.id,{type:'submit',ids:[button.dataset.recallOption]});return;}
     const id=button.dataset.recallOption;
-    smartDueSelection=smartDueSelection.includes(id)?smartDueSelection.filter(x=>x!==id):[...smartDueSelection,id].slice(0,4);
+    smartDueSelection=smartDueSelection.includes(id)?smartDueSelection.filter(x=>x!==id):[...smartDueSelection,id].slice(0,q.selectionCount);
     renderSmartDuePreview();
    };
   }
