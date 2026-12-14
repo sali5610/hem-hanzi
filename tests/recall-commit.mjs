@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {createRecallCommitProtocol} from '../public/recall-commit.js';
+export async function runRecallCommitTests(create,assert){
+ const p=create(),k=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
+ const before=Object.fromEntries(k.map(x=>[x,'{}'])),after={...before,[k[0]]:'{"tier":2}',[k[3]]:'{"finished":true}'};
+ const identity={owner:'fixture',epoch:'0',remoteRevision:'rev-1'};
+ const journal=p.prepareJournal({transactionId:'t1',identity,before,after});
+ assert.ok(journal);assert.equal(p.inspectJournal(journal,before,identity).status,'prepared');
+ assert.equal(p.inspectJournal(journal,after,identity).status,'applied');
+ assert.equal(p.inspectJournal(journal,{...before,[k[0]]:after[k[0]]},identity).status,'partial');
+ assert.equal(p.inspectJournal(journal,{...before,[k[2]]:'changed'},identity).status,'conflict');
+ assert.equal(p.inspectJournal(journal,before,{...identity,epoch:'1'}).status,'conflict');
+ assert.equal(p.inspectJournal(journal,before,{...identity,remoteRevision:'rev-2'}).status,'conflict');
+ assert.equal(p.prepareJournal({transactionId:'t1',identity,before,after:{...after,[k[1]]:'x'}}),null);
+ let snapshot={...before},receipt=null,currentIdentity={...identity},writes=0,failAfterBook=true;
+ const host={exclusive:fn=>fn(),readIdentity:async()=>currentIdentity,readSnapshot:async()=>({...snapshot}),readJournal:async()=>receipt,writeJournal:async j=>{receipt=j},writePartition:async(w,id)=>{if(snapshot[w.key]!==w.before||JSON.stringify(id)!==JSON.stringify(currentIdentity))throw Error('CAS');if(failAfterBook&&w.key===k[3])throw Error('simulated termination');snapshot[w.key]=w.after;writes++},clearJournal:async id=>{if(receipt?.transactionId!==id)throw Error('wrong receipt');receipt=null}};
+ let interrupted=false;try{await p.applyJournal(journal,host)}catch(e){interrupted=e.message==='simulated termination'}
+ assert.ok(interrupted);assert.equal(writes,1);assert.ok(receipt);assert.equal(snapshot[k[3]],before[k[3]]);
+ failAfterBook=false;assert.equal((await p.applyJournal(journal,host)).status,'applied');assert.equal(writes,2);assert.equal(receipt,null);
+ assert.equal((await p.applyJournal(journal,host)).alreadyApplied,true);assert.equal(writes,2);
+ snapshot={...before,[k[0]]:after[k[0]]};assert.equal((await p.applyJournal(journal,host)).reason,'missing-receipt');
+ receipt=journal;currentIdentity={...identity,remoteRevision:'rev-2'};assert.equal((await p.applyJournal(journal,host)).status,'conflict');assert.ok(receipt);assert.equal(writes,2);
+ const prompt={stage:'prompt',optionsShown:false,hintUsed:false,outcome:null,selected:[],selfRating:null};
+ const choices={...prompt,stage:'choices',optionsShown:true};
+ const reveal={...choices,stage:'reveal',outcome:'correct',selected:['o1']};
+ const done={...reveal,stage:'done',selfRating:true};
+ const turn=state=>({version:1,sessionId:'s',createdAt:1,items:[{id:'休',revision:'r',dueAt:1,tier:0,repairRequired:false,question:{cardId:'休',sessionId:'s',questionId:'q-0'},state}]});
+ assert.equal(p.mergeCheckpoint(turn(prompt),turn(done)).turn.items[0].state.stage,'done');
+ assert.equal(p.mergeCheckpoint(turn(done),turn(prompt)).turn.items[0].state.stage,'done');
+ assert.equal(p.mergeCheckpoint(turn(choices),turn({...choices,hintUsed:true})).turn.items[0].state.hintUsed,true);
+ assert.equal(p.mergeCheckpoint(turn({...choices,hintUsed:true}),turn(done)).status,'conflict');
+ assert.equal(p.mergeCheckpoint(turn(done),turn({...done,selfRating:false})).status,'conflict');
+ assert.equal(p.mergeCheckpoint(turn(done),turn({...done,outcome:'incorrect',selected:['o2']})).status,'conflict');
+ assert.equal(p.mergeCheckpoint(turn(done),turn({...done,selected:['o2']})).status,'conflict');
+ assert.equal(p.mergeCheckpoint(turn(done),{...turn(done),sessionId:'other'}).status,'conflict');
+ assert.equal(p.mergeCheckpoint(turn({...prompt,hintUsed:true}),turn(done)).status,'conflict');
+ const unsupported={version:1,sessionId:'s',createdAt:1,items:[{id:'外',revision:'r',dueAt:1,tier:0,repairRequired:false,question:null,state:null}]};
+ assert.equal(p.mergeCheckpoint(unsupported,unsupported).status,'merged');
+ return 'recall checkpoint and transaction recovery fixtures passed';
+}
+console.log(await runRecallCommitTests(createRecallCommitProtocol,assert));
