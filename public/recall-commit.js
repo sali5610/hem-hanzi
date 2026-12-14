@@ -96,6 +96,8 @@ export function createRecallCommitProtocol(){
     const next=state.writes[0];
     // Compare-and-write must reject concurrent changes at the host boundary.
     await host.writePartition(next,journal.identity);
+    const confirmed=await host.readSnapshot();
+    if(!validSnapshot(confirmed)||confirmed[next.key]!==next.after)return {status:'conflict',reason:'write-not-confirmed'};
    }
   });
  }
