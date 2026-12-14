@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {recallEngine} from '../public/active-recall.js';
+import {createSmartReview} from '../public/smart-review.js';
+import {createRecallCommitProtocol} from '../public/recall-commit.js';
+function runPreviewTest(source,runtime,assert){
+ const cards=[{h:'休',p:'xiū',m:'nghỉ'},{h:'好',p:'hǎo',m:'tốt; khỏe'},{h:'外',p:'wài',m:'ngoài'},{h:'妈妈',p:'māma',m:'mẹ'}];
+ const book=Object.fromEntries(cards.map(c=>[c.h,{tier:0,nextReviewAt:1}]));
+ const original=JSON.stringify(book);const el=()=>({hidden:false,open:false,close(){this.open=false},onclick:null});const nodes=new Map();
+ const get=s=>{if(!nodes.has(s))nodes.set(s,el());return nodes.get(s);};
+ let html='',options=[],seen=[],rendered=0,active=false;
+ const page={get innerHTML(){return html},set innerHTML(v){html=v;nodes.clear();options=[...v.matchAll(/data-recall-option="([^"]+)"[^>]*>([^<]*)<\/button>/g)].map(m=>({dataset:{recallOption:m[1]},label:m[2]}))},querySelector(s){return get(s)},querySelectorAll(s){return s==='[data-recall-option]'?options:[]}};
+ const detail=el(),gradeNo=el(),gradeYes=el(),cont=el(),grade=el();
+ const $=s=>({'#reviewdrawerpage':page,'#detail':detail,'#grade-no':gradeNo,'#grade-yes':gradeYes,'#continue':cont,'#review-grade':grade}[s]||get(s));
+ const env={smartReviewRuntime:runtime,SRS_ACTIVE:false,currentDueTurn:()=>active?{}:null,cardId:c=>c.senseId||c.h,book,characterPath:()=>({tasks:[]}),playableAssemblyTask:()=>true,dueGroupPriority:()=>90,currentView:'review',reviewDrawerKey:()=> 'due', $,herbBackLink:()=>'',escapeText:v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),displayCard:c=>{seen.push(c.h);detail.open=true;},resetGradeButtons:()=>{cont.hidden=false;grade.hidden=true;},reapAbandonedSpeech:()=>{},dueReviewCards:()=>cards,makeSession:c=>({context:c,activities:[{pool:[{}]}],boards:{}}),duePracticeCount:()=>2,renderReview:()=>rendered++};
+ const api=new Function(...Object.keys(env),source+"\nreturn {startSmartDuePreview,renderSmartDuePreview,getDraft:()=>smartDueDraft};")(...Object.values(env));
+ assert.equal(api.startSmartDuePreview([cards[2]]),false);
+ active=true;assert.equal(api.startSmartDuePreview([cards[0]]),false);active=false;
+ assert.equal(api.startSmartDuePreview(cards),true);
+ assert.ok(html.includes('Hiện lựa chọn'));assert.ok(!html.includes('休'));assert.equal(seen.length,0);
+ get('#recall-options').onclick();assert.ok(options.length>=4);
+ options.find(o=>o.label==='休').onclick();assert.equal(seen[0],'休');assert.equal(detail.open,true);assert.equal(grade.hidden,false);
+ gradeYes.onclick();assert.equal(detail.open,false);assert.ok(html.includes('tốt; khỏe'));
+ get('#recall-skip').onclick();assert.equal(seen[1],'好');gradeNo.onclick();
+ assert.ok(html.includes('mẹ'));get('#recall-options').onclick();
+ assert.ok(html.includes('Chọn 2 chữ'));const ma=options.filter(o=>o.label==='妈').map(o=>o.dataset.recallOption);assert.equal(ma.length,2);
+ options.find(o=>o.dataset.recallOption===ma[0]).onclick();options.find(o=>o.dataset.recallOption===ma[1]).onclick();
+ get('#recall-submit').onclick();assert.equal(seen[2],'妈妈');gradeYes.onclick();
+ assert.ok(html.includes('2 thẻ vượt qua'));assert.ok(html.includes('2 thẻ cần ôn lại'));assert.equal(JSON.stringify(book),original);
+ get('#recall-close').onclick();assert.equal(api.getDraft(),null);assert.equal(rendered,1);
+ return 'actual navigation preview flow passed';
+}
+const nav=fs.readFileSync(new URL('../public/navigation.js',import.meta.url),'utf8');
+const source=nav.slice(nav.indexOf('// Phase 4.3c'),nav.indexOf('function startDueTurn(groupIds=null)'));
+assert.ok(source.length>0);
+console.log(runPreviewTest(source,{review:createSmartReview(recallEngine),protocol:createRecallCommitProtocol()},assert));
