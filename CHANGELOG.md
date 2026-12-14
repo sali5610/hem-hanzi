@@ -1006,3 +1006,6 @@ Local Node 24 game-audio PASS với legacyStorage (thiếu ts-fsrs). 867 thẻ c
 
 ### 2026-12-15 — Phase 4.2b recall bank expansion
 - Expanded exact-sense recall bank to 285 IDs across 15 lessons (221 vocabulary/context and 64 radical IDs), including reading-only contextual records and 38 IDS-matched structure candidates. Added resolved-catalogue regression, registered in existing Phase 4 test command. 7952 isolated JS assertions at e93b731; coverage and semantic/device QA remain incomplete. Preview still locked; no gameplay activation, SRS or production changes.
+
+### 2026-12-15 — Phase 4.4a multi-font recall preview
+- Added optional local Kai/Song/Hei face selection with whole-question raster probes, conservative fallback and frozen typography. Added regression and local Linux Chromium smoke; 54 scoped assertions on cd37b51. Heuristic and limited device validation only; no claim of full glyph coverage or three faces on every device. No new font download, preview activation, SRS or release changes.
