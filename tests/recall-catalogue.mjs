@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {recallBank,recallEngine} from '../public/active-recall.js';
+const read=name=>fs.readFileSync(new URL('../public/'+name,import.meta.url),'utf8');
+const cards=new Function(read('hsk-data.js')+'\nreturn hskCards;')();
+const structures=new Function(read('character-structure-data.js')+'\nreturn characterStructures;')();
+const logic=read('character-structures.js'),start=logic.indexOf('const lessonRadicalIndex = ');
+const index=new Function(logic.slice(start,logic.indexOf('];',start)+2)+'\nreturn lessonRadicalIndex;')();
+const notes=new Function('const window={};'+read('radical-notes.js')+'\nreturn window.radicalNotes;')();
+const radicals=index.map(([forms,p])=>{const h=[...forms][0];return {h,p,m:notes[h][0],senseId:'radical-'+h,kind:'radical',radical:true,forms:[...forms]}});
+function auditCatalogue(engine,rows,cards,radicals,structures,assert){
+ const key=c=>c.senseId||c.h;
+ const ids=new Map([...cards,...radicals].map(c=>[key(c),c]));
+ const allGlyphs=new Set([...cards,...radicals].flatMap(c=>[...c.h,...(c.traditional||''),...(c.forms||[])]));
+ const external=new Set(),covered=new Set(),byMode={},stats={vocab:0,radicals:0,contextual:0,readingOnly:0,structural:0};
+ const normal=x=>x.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');
+ assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
+ for(const row of rows){
+  const [id,h,p,m]=row,c=ids.get(id);
+  assert.ok(c,'catalogue identity '+id);
+  assert.equal(c.h,h);assert.equal(c.p,p);assert.equal(c.m,m);
+  if(c.radical)stats.radicals++;else{stats.vocab++;if(c.support)stats.contextual++;}
+  if(!row[4].length&&!row[5].length&&!row[7]&&row[6].length)stats.readingOnly++;
+  if(row[7]){
+   assert.equal(structures[h]?.decomposition?.slice(1),row[7][0].split(' + ').join(''),'structure matches IDS '+id);
+   const correctParts=row[7][0].split(' + ').sort().join('|');
+   assert.ok(row[7][1].every(x=>x.split(' + ').sort().join('|')!==correctParts),'no reordered equivalent '+id);
+   stats.structural++;
+  }
+  const parts=row[7]?.[0].split(' + ');
+  const modes=engine.available(c,parts);
+  assert.ok(modes.length>0,'playable '+id);
+  covered.add(id);
+  for(const mode of modes){
+   byMode[mode]=(byMode[mode]||0)+1;
+   const q=engine.makeQuestion(c,{sessionId:'catalogue',questionId:id,modality:mode,parts,rng:()=>.37});
+   assert.ok(q,'valid question '+id+':'+mode);
+   const v=engine.view(q,engine.start(q));
+   assert.ok(!('answer' in v)&&!('options' in v)&&!('cardId' in v)&&!('hint' in v),'neutral prompt');
+   if(mode==='meaning-to-glyph'||mode==='structure')assert.ok(!/\p{Script=Han}/u.test(v.prompt),'no answer glyph in prompt');
+   if(mode==='meaning-to-glyph'){
+    const variants=new Set([...(c.traditional||''),...(c.forms||[])]);
+    for(const o of q.options)if(!q.answer.includes(o.label)){
+     assert.ok(!variants.has(o.label),'equivalent glyph distractor '+id);
+     if(!allGlyphs.has(o.label))external.add(o.label);
+    }
+    // Reject an alternate catalogue word with the exact same recorded meaning
+    // whenever its characters could be composed from this question's tiles.
+    for(const other of cards){
+     if(other.h===h||normal(other.m)!==normal(m)||[...other.h].length!==[...h].length)continue;
+     const tiles=q.options.map(o=>o.label);
+     const possible=[...other.h].every(ch=>{const i=tiles.indexOf(ch);if(i<0)return false;tiles.splice(i,1);return true;});
+     assert.ok(!possible,'same-meaning alternate '+id+' / '+other.h);
+    }
+   }
+   if(mode==='glyph-to-reading'&&[...h].length===1&&!c.radical){
+    const known=structures[h]?.pinyin||[];
+    for(const o of q.options)if(!q.answer.includes(o.label))assert.ok(!known.some(x=>normal(x)===normal(o.label)),'valid alternate pronunciation '+id);
+   }
+  }
+ }
+ const vocabIds=new Set(cards.map(key)),radicalIds=new Set(radicals.map(key));
+ return {...stats,vocabUniverse:vocabIds.size,radicalUniverse:radicalIds.size,covered:covered.size,byMode,externalGlyphs:external.size};
+}
+console.log('Recall catalogue audit',auditCatalogue(recallEngine,recallBank,cards,radicals,structures,assert));
