@@ -55,5 +55,18 @@ export function createSmartReview(engine){
   }
   return {version:1,sessionId:turn.sessionId,pass,remediate,defer,observations,remediationIds:remediate.map(x=>x.id),requiresAtomicCommit:true};
  }
- return Object.freeze({begin,current,advance,view,finalize});
+ // The host passes the actual existing makeSession / duePracticeCount.
+ // No new game, no invented prerequisites, no scheduling or persistence here.
+ function prepareRemediation(decision,context,makeSession,duePracticeCount){
+  if(!decision||decision.version!==1||!Array.isArray(decision.remediationIds)||typeof makeSession!=='function'||typeof duePracticeCount!=='function')return null;
+  const ids=decision.remediationIds;
+  if(ids.length>12||new Set(ids).size!==ids.length||ids.some(id=>!validId(id)))return null;
+  if(!ids.length)return {session:null,workload:0};
+  const session=makeSession({...context,type:'review',dueBatch:true,relatedDue:2,started:true,reviewIds:ids.slice(),origin:'#review/due'},'all',false);
+  if(!session||!Array.isArray(session.activities)||!session.activities.length||session.context?.reviewIds?.length!==ids.length||!ids.every(id=>session.context.reviewIds.includes(id)))return null;
+  const workload=duePracticeCount(session);
+  if(!Number.isFinite(workload)||workload<=0||(ids.length>1&&workload>36))return null;
+  return {session,workload};
+ }
+ return Object.freeze({begin,current,advance,view,finalize,prepareRemediation});
 }
