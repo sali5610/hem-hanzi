@@ -101,5 +101,49 @@ export function createRecallCommitProtocol(){
    }
   });
  }
- return Object.freeze({mergeCheckpoint,prepareJournal,inspectJournal,applyJournal});
+ // The grade revision covers legacy fields that control due decisions or
+ // change as a result of grading; a later journal also fences all partitions.
+ function gradeRevision(item){
+  if(!item)return null;
+  return JSON.stringify(['tier','nextReviewAt','lastQualifiedAt','recallSession','recallForgottenAt','wrong','needsReview','assemblyRetry','wrongRound','wrongAssemblyRound','lastDemotionRound','upgradeTimes'].map(k=>item[k]??null));
+ }
+ function stageDecision({decision,bookData,navData,remediationSession,projectGrade,now,activeRound}){
+  if(decision?.version!==1||!validText(decision.sessionId)||!Number.isFinite(now)||typeof projectGrade!=='function'||!bookData||!navData?.sessions)return null;
+  if(!['pass','remediate','defer','observations','remediationIds'].every(k=>Array.isArray(decision[k])))return null;
+  const id=decision.sessionId;
+  if(Object.hasOwn(navData.sessions,id))return null; // existing or already committed
+  const all=[...decision.pass.map(x=>x.id),...decision.remediate.map(x=>x.id),...decision.defer];
+  if(!all.length||all.length>12||all.some(x=>!validText(x))||new Set(all).size!==all.length)return null;
+  if(!same(decision.remediate.map(x=>x.id),decision.remediationIds))return null;
+  if(decision.remediationIds.length){
+   if(!remediationSession||!remediationSession.context?.dueBatch||!same(remediationSession.context.reviewIds,decision.remediationIds)||!remediationSession.activities?.length||Object.keys(remediationSession.boards||{}).length)return null;
+  }else if(remediationSession)return null;
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const nextBook=clone(bookData),nextNav=clone(navData),answers={},applied=[];
+  const observations=new Map(decision.observations.map(o=>[o.id,o]));
+  if(observations.size!==decision.observations.length||decision.observations.length!==decision.pass.length+decision.remediate.filter(x=>x.grade!==null).length)return null;
+  for(const [entries,remembered] of [[decision.pass,true],[decision.remediate,false]]){
+   for(const entry of entries){
+    if(!Object.hasOwn(nextBook,entry.id))return null;
+    const item=nextBook[entry.id];
+    if(!item||!Number.isFinite(item.nextReviewAt??0)||(item.nextReviewAt??0)>now)return null;
+    if(entry.grade===null){
+     if(remembered||entry.reason!=='unsupported'||entry.observationId!==undefined)return null;
+     continue; // legacy games will grade the unsupported card as before
+    }
+    const evidence=observations.get(entry.observationId);
+    if(entry.grade!==(remembered?'remembered':'forgotten')||!evidence||evidence.sessionId!==id||evidence.cardId!==entry.id||evidence.revision!==gradeRevision(item)||evidence.deadline!==(item.nextReviewAt??0)||evidence.qualified!==remembered)return null;
+    const changed=projectGrade(item,remembered,id,now,activeRound);
+    if(remembered&&!changed)return null; // never exempt without a successful legacy grade
+    if(changed)applied.push(entry.id);
+    if(!remembered)answers[entry.id]='forgotten'; // don't re-grade this screening result in the games
+   }
+  }
+  const session=remediationSession?clone(remediationSession):{activities:[],boards:{},completed:[],index:0,page:0,context:{type:'review',dueBatch:true,relatedDue:2,started:true,ids:[],reviewIds:decision.pass.map(x=>x.id),origin:'#review/due'},finished:true};
+  session.id=id;session.updated=now;session.recall={answers};
+  session.screenReceipt={version:1,sessionId:id,pass:decision.pass.map(x=>x.id),remediation:decision.remediationIds.slice(),deferred:decision.defer.slice(),applied,observations:clone(decision.observations)};
+  nextNav.sessions[id]=session;nextNav.lastSession=id;
+  return {book:nextBook,navigation:nextNav,session,applied};
+ }
+ return Object.freeze({mergeCheckpoint,prepareJournal,inspectJournal,applyJournal,gradeRevision,stageDecision});
 }
