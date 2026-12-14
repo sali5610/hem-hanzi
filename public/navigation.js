@@ -866,6 +866,106 @@ function nextDueCards(){
  if(SRS_ACTIVE)return srsCandidateDue().slice(0,REVIEW_BOARD_LIMIT).map(e=>e.card);
  return pendingDueGroups()[0]||[];
 }
+// Phase 4.3c — development preview, never writes a learner grade.
+// The bootstrap leaves smartReviewRuntime null until the activation gate passes.
+let smartDueDraft=null,smartDueSelection=[];
+function smartDueRuntime(){
+ return typeof smartReviewRuntime!=='undefined'?smartReviewRuntime:null;
+}
+function smartDueRecords(cards){
+ const runtime=smartDueRuntime();
+ if(!runtime)return [];
+ return cards.flatMap(card=>{
+  const id=cardId(card),item=book[id];
+  if(!item)return [];
+  const task=!card.radical&&[...card.h].length===1?characterPath([card]).tasks.find(t=>t.h===card.h&&playableAssemblyTask(t)):null;
+  return [{card:{...card,senseId:id},tier:item.tier||0,dueAt:item.nextReviewAt??0,revision:runtime.protocol.gradeRevision(item),repairRequired:!!item.assemblyRetry,parts:task?.parts}];
+ });
+}
+function startSmartDuePreview(cards){
+ const runtime=smartDueRuntime();
+ if(!runtime||SRS_ACTIVE||currentDueTurn()||!cards.length)return false;
+ if(smartDueDraft){renderSmartDuePreview();return true;}
+ const records=smartDueRecords(cards);
+ if(records.length!==cards.length)return false;
+ const turn=runtime.review.begin({sessionId:'due-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),records,now:Date.now()});
+ if(!turn||!turn.items.some(i=>i.question))return false;
+ smartDueDraft={turn,cards:new Map(cards.map(c=>[cardId(c),c])),priority:dueGroupPriority(cards)};
+ smartDueSelection=[];
+ renderSmartDuePreview();
+ return true;
+}
+function smartDueAction(questionId,action){
+ const runtime=smartDueRuntime(),draft=smartDueDraft;
+ if(!runtime||!draft||currentView!=='review'||reviewDrawerKey()!=='due')return;
+ const next=runtime.review.advance(draft.turn,questionId,action);
+ if(next===draft.turn)return;
+ draft.turn=next;smartDueSelection=[];
+ renderSmartDuePreview();
+}
+function smartDueReveal(entry){
+ if(!smartDueDraft||$('#detail').open)return;
+ const card=smartDueDraft.cards.get(entry.id);
+ if(!card)return;
+ // Reuse the established knowledge-card renderer and controls. Do not call
+ // showMatchedDetail: that path grades an existing game board.
+ displayCard(card);
+ $('#continue').hidden=true;$('#review-grade').hidden=false;
+ const questionId=entry.question.questionId;
+ const rate=remembered=>{
+  if(smartDueRuntime()?.review.current(smartDueDraft?.turn)?.question.questionId!==questionId)return;
+  resetGradeButtons();$('#detail').close();reapAbandonedSpeech();
+  smartDueAction(questionId,{type:'rate',remembered});
+ };
+ $('#grade-no').onclick=()=>rate(false);
+ $('#grade-yes').onclick=()=>rate(true);
+}
+function renderSmartDuePreview(){
+ const runtime=smartDueRuntime(),draft=smartDueDraft;
+ if(!runtime||!draft)return false;
+ const page=$('#reviewdrawerpage'),view=runtime.review.view(draft.turn),q=view.question;
+ const bind=(id,fn)=>{const el=page.querySelector('#'+id);if(el)el.onclick=fn;};
+ const frame=body=>{page.innerHTML=herbBackLink('#review','Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>Kiểm tra trí nhớ</h1><p class="recall-preview-note">Bản kiểm thử · chưa ghi điểm ôn</p>'+body+'</section>';};
+ if(!q){
+  const current=smartDueRecords(dueReviewCards());
+  const decision=runtime.review.finalize(draft.turn,current,Date.now());
+  const plan=decision&&runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
+  frame(decision&&plan?'<p role="status">'+decision.pass.length+' thẻ vượt qua · '+decision.remediationIds.length+' thẻ cần ôn lại</p><p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p><button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
+  bind('recall-close',()=>{smartDueDraft=null;smartDueSelection=[];renderReview('due');});
+  return true;
+ }
+ const instruction={'meaning-to-glyph':q.responseKind==='word'?'Tự nhớ từ tương ứng':'Tự nhớ mặt chữ','glyph-to-meaning':'Tự nhớ nghĩa','glyph-to-reading':'Tự nhớ cách đọc','structure':'Tự nhớ cấu tạo chữ'}[q.modality];
+ const promptLang=q.modality.startsWith('glyph-to-')?' lang="zh-CN"':'';
+ const progress='<p role="status">'+(view.tested+1)+'/'+view.total+'</p>';
+ const prompt=progress+'<p>'+instruction+'</p><div class="recall-prompt"'+promptLang+'>'+escapeText(q.prompt)+'</div>';
+ if(q.stage==='reveal'){
+  frame(progress+'<p role="status">'+(q.outcome==='correct'?'Trả lời đúng':q.outcome==='incorrect'?'Trả lời sai':'Không nhớ')+'</p><button class="primary" id="recall-reopen">Mở thẻ</button>');
+  const open=()=>smartDueReveal(runtime.review.current(draft.turn));
+  bind('recall-reopen',open);open();return true;
+ }
+ if(q.stage==='prompt'){
+  frame(prompt+'<p>Tự nhớ trước khi xem lựa chọn.</p><button class="primary" id="recall-options">Hiện lựa chọn</button><button id="recall-skip">Không nhớ</button>');
+  bind('recall-options',()=>smartDueAction(q.id,{type:'show-options'}));
+ }else{
+  const han=q.modality==='meaning-to-glyph'||q.modality==='structure';
+  const choices=q.options.map(o=>'<button type="button" data-recall-option="'+escapeText(o.id)+'" aria-pressed="'+smartDueSelection.includes(o.id)+'"'+(han?' lang="zh-CN"':'')+'>'+escapeText(o.label)+'</button>').join('');
+  const selected=q.ordered?'<p class="recall-response" aria-live="polite" lang="zh-CN">'+smartDueSelection.map(id=>escapeText(q.options.find(o=>o.id===id)?.label||'')).join('')+'</p>':'';
+  frame(prompt+(q.hint?'<p role="status">'+escapeText(q.hint)+'</p>':'')+selected+'<div class="recall-options'+(han?' recall-hanzi':'')+'">'+choices+'</div>'+(q.ordered?'<button class="primary" id="recall-submit" '+(smartDueSelection.length<2?'disabled':'')+'>Kiểm tra</button>':'')+(q.hasHint&&!q.hint?'<button id="recall-hint">Gợi ý</button>':'')+'<button id="recall-skip">Không nhớ</button>');
+  for(const button of page.querySelectorAll('[data-recall-option]')){
+   button.onclick=()=>{
+    if(!q.ordered){smartDueAction(q.id,{type:'submit',ids:[button.dataset.recallOption]});return;}
+    const id=button.dataset.recallOption;
+    smartDueSelection=smartDueSelection.includes(id)?smartDueSelection.filter(x=>x!==id):[...smartDueSelection,id].slice(0,4);
+    renderSmartDuePreview();
+   };
+  }
+  bind('recall-hint',()=>smartDueAction(q.id,{type:'hint'}));
+  bind('recall-submit',()=>smartDueAction(q.id,{type:'submit',ids:smartDueSelection.slice()}));
+ }
+ bind('recall-skip',()=>smartDueAction(q.id,{type:'skip'}));
+ return true;
+}
+
 function startDueTurn(groupIds=null){
  let session=currentDueTurn();
  if(!session&&SRS_ACTIVE)return startAdaptiveDueTurn();
@@ -876,6 +976,7 @@ function startDueTurn(groupIds=null){
   const chosen=groupIds?(selected.length===groupIds.length&&selected.length<=REVIEW_BOARD_LIMIT&&(selected.length===1||dueWorkload(selected)<=DUE_WORK_LIMIT)?selected:null):groups[0];
   const reviewIds=(chosen||[]).map(cardId);
   if(!reviewIds.length){go('#review/due');return}
+  if(startSmartDuePreview(chosen))return;
   session=makeSession({type:'review',dueBatch:true,relatedDue:2,priorityPercent:dueGroupPriority(chosen),started:true,ids:[],reviewIds,origin:'#review/due'});
   if(!session){go('#review/due');return}
   setPackedStart(session);
@@ -935,6 +1036,7 @@ function reviewDrawerKey(hash=location.hash){
  return /^#review\/(due|mistakes|mix)$/.exec(path)?.[1]||'';
 }
 function renderReview(drawerKey=''){
+ if(drawerKey==='due'&&smartDueRuntime()&&smartDueDraft&&renderSmartDuePreview())return;
  const recentMix=Object.values(navigationData.sessions).filter(s=>s.context.mixBatch&&!s.finished)
   .sort((a,b)=>b.updated-a.updated)[0];
  const need=reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
