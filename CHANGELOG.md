@@ -994,3 +994,6 @@ Local Node 24 game-audio PASS với legacyStorage (thiếu ts-fsrs). 867 thẻ c
 
 ### 2026-12-14 — Phase 4.2 isolated Recall Engine
 - Added standalone question generation, neutral prompt projection, first-attempt state transitions, 2:1 scoring, hint/repair exemption guard, ordered repeated/long compound responses and initial reviewed-sense seed bank (29 records). Added regression suite; 465 isolated JS checks on source/test SHA 8da703d. Not loaded by app; full coverage, native runtime/device QA and integration still pending. No SRS, data or production changes.
+
+### 2026-12-14 — Phase 4.3a Smart Review coordinator
+- Added isolated screening session/partition logic with stale deadline and revision checks, unsupported-card fallback, hint/repair guards and full existing planner contract adapter. Added Node regression; scoped synthetic planner and two-card seed fixture PASS. No runtime activation or SRS writes. Legacy cross-device checkpoint/grade transaction and full bank coverage remain open.
