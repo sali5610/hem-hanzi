@@ -938,8 +938,23 @@ export const recallBank = [
       "chúng tôi",
       "họ"
     ],
-    [],
-    null
+    [
+      "nī",
+      "ní",
+      "nì",
+      "lǐ",
+      "nǎ"
+    ],
+    [
+      "亻 + 尔",
+      [
+        "亻 + 木",
+        "亻 + 也",
+        "亻 + 寺",
+        "亻 + 可",
+        "亻 + 本"
+      ]
+    ]
   ],
   [
     "叫",
@@ -957,8 +972,23 @@ export const recallBank = [
       "吁"
     ],
     [],
-    [],
-    null
+    [
+      "jiāo",
+      "jiá",
+      "jiǎo",
+      "qiào",
+      "jiù"
+    ],
+    [
+      "口 + 丩",
+      [
+        "口 + 十",
+        "口 + 丁",
+        "口 + 巴",
+        "口 + 乞",
+        "口 + 马"
+      ]
+    ]
   ],
   [
     "我",
@@ -982,7 +1012,12 @@ export const recallBank = [
       "họ",
       "nó"
     ],
-    [],
+    [
+      "wò",
+      "wū",
+      "wú",
+      "wǎ"
+    ],
     null
   ],
   [
@@ -1006,7 +1041,12 @@ export const recallBank = [
       "nhà",
       "động vật"
     ],
-    [],
+    [
+      "rěn",
+      "rèn",
+      "réng",
+      "rǎn"
+    ],
     null
   ],
   [
@@ -1048,8 +1088,22 @@ export const recallBank = [
       "quần áo",
       "cây"
     ],
-    [],
-    null
+    [
+      "guō",
+      "guǒ",
+      "guò",
+      "gē"
+    ],
+    [
+      "囗 + 玉",
+      [
+        "囗 + 大",
+        "囗 + 才",
+        "囗 + 木",
+        "囗 + 元",
+        "囗 + 口"
+      ]
+    ]
   ],
   [
     "姐姐",
@@ -1089,8 +1143,22 @@ export const recallBank = [
       "đói",
       "cao"
     ],
-    [],
-    null
+    [
+      "mǎng",
+      "máo",
+      "mán",
+      "mǎ"
+    ],
+    [
+      "忄 + 亡",
+      [
+        "忄 + 王",
+        "忄 + 生",
+        "忄 + 青",
+        "忄 + 亢",
+        "忄 + 寸"
+      ]
+    ]
   ],
   [
     "吗",
@@ -1109,7 +1177,16 @@ export const recallBank = [
     ],
     [],
     [],
-    null
+    [
+      "口 + 马",
+      [
+        "口 + 巴",
+        "口 + 也",
+        "口 + 丁",
+        "口 + 尼",
+        "口 + 木"
+      ]
+    ]
   ],
   [
     "太",
@@ -1126,7 +1203,12 @@ export const recallBank = [
       "木"
     ],
     [],
-    [],
+    [
+      "tāi",
+      "tái",
+      "dài",
+      "dǎi"
+    ],
     null
   ],
   [
@@ -1410,7 +1492,12 @@ export const recallBank = [
       "sách",
       "quần áo"
     ],
-    [],
+    [
+      "cái",
+      "cǎi",
+      "zài",
+      "chài"
+    ],
     null
   ],
   [
@@ -1452,8 +1539,23 @@ export const recallBank = [
       "chậm",
       "đói"
     ],
-    [],
-    null
+    [
+      "xìn",
+      "xī",
+      "xīng",
+      "xíng",
+      "qīn"
+    ],
+    [
+      "亲 + 斤",
+      [
+        "木 + 斤",
+        "工 + 斤",
+        "户 + 斤",
+        "斯 + 斤",
+        "斤 + 亲"
+      ]
+    ]
   ],
   [
     "电脑",
@@ -1555,8 +1657,22 @@ export const recallBank = [
       "叮"
     ],
     [],
-    [],
-    null
+    [
+      "chí",
+      "chǐ",
+      "chì",
+      "qī"
+    ],
+    [
+      "口 + 乞",
+      [
+        "口 + 马",
+        "口 + 巴",
+        "口 + 丁",
+        "口 + 尼",
+        "口 + 木"
+      ]
+    ]
   ],
   [
     "晚饭",
@@ -1693,8 +1809,22 @@ export const recallBank = [
       "谋"
     ],
     [],
-    [],
-    null
+    [
+      "kē",
+      "kě",
+      "gè",
+      "kǒu"
+    ],
+    [
+      "讠 + 果",
+      [
+        "讠 + 青",
+        "讠 + 卖",
+        "讠 + 舌",
+        "讠 + 寺",
+        "讠 + 己"
+      ]
+    ]
   ],
   [
     "下午-7",
@@ -1801,7 +1931,12 @@ export const recallBank = [
       "丰"
     ],
     [],
-    [],
+    [
+      "bān",
+      "bǎn",
+      "pān",
+      "bēn"
+    ],
     null
   ],
   [
@@ -1879,7 +2014,12 @@ export const recallBank = [
       "sách",
       "quần áo"
     ],
-    [],
+    [
+      "cái",
+      "cǎi",
+      "zài",
+      "chài"
+    ],
     null
   ],
   [
@@ -1922,7 +2062,16 @@ export const recallBank = [
       "thỏ"
     ],
     [],
-    null
+    [
+      "犭 + 苗",
+      [
+        "犭 + 句",
+        "犭 + 良",
+        "犭 + 古",
+        "犭 + 青",
+        "犭 + 瓜"
+      ]
+    ]
   ],
   [
     "桌子-8",
@@ -2027,8 +2176,22 @@ export const recallBank = [
       "饮"
     ],
     [],
-    [],
-    null
+    [
+      "fān",
+      "fán",
+      "fǎn",
+      "fēn"
+    ],
+    [
+      "饣 + 反",
+      [
+        "饣 + 包",
+        "饣 + 交",
+        "饣 + 并",
+        "饣 + 乔",
+        "饣 + 余"
+      ]
+    ]
   ],
   [
     "病人-8",
@@ -2103,7 +2266,13 @@ export const recallBank = [
       "quần áo",
       "xe"
     ],
-    [],
+    [
+      "shú",
+      "shǔ",
+      "shù",
+      "sū",
+      "shōu"
+    ],
     null
   ],
   [
@@ -2156,8 +2325,22 @@ export const recallBank = [
       "响"
     ],
     [],
-    [],
-    null
+    [
+      "chāng",
+      "cháng",
+      "chǎng",
+      "zhāng"
+    ],
+    [
+      "口 + 昌",
+      [
+        "口 + 曷",
+        "口 + 尼",
+        "口 + 马",
+        "口 + 巴",
+        "口 + 乞"
+      ]
+    ]
   ],
   [
     "歌-9",
@@ -2174,8 +2357,22 @@ export const recallBank = [
       "歇"
     ],
     [],
-    [],
-    null
+    [
+      "gé",
+      "gě",
+      "gè",
+      "kē"
+    ],
+    [
+      "哥 + 欠",
+      [
+        "其 + 欠",
+        "次 + 欠",
+        "又 + 欠",
+        "雚 + 欠",
+        "尔 + 欠"
+      ]
+    ]
   ],
   [
     "电视-9",
@@ -2216,8 +2413,22 @@ export const recallBank = [
       "bò",
       "thỏ"
     ],
-    [],
-    null
+    [
+      "gōu",
+      "gòu",
+      "gǔ",
+      "kǒu"
+    ],
+    [
+      "犭 + 句",
+      [
+        "犭 + 苗",
+        "犭 + 良",
+        "犭 + 古",
+        "犭 + 青",
+        "犭 + 瓜"
+      ]
+    ]
   ],
   [
     "杯子-10",
@@ -2275,8 +2486,23 @@ export const recallBank = [
       "ghế",
       "cốc"
     ],
-    [],
-    null
+    [
+      "qiān",
+      "qiǎn",
+      "qiàn",
+      "jiān",
+      "jiǎn"
+    ],
+    [
+      "钅 + 戋",
+      [
+        "钅 + 令",
+        "钅 + 占",
+        "钅 + 艮",
+        "钅 + 巨",
+        "钅 + 同"
+      ]
+    ]
   ],
   [
     "水果-10",
@@ -2419,8 +2645,22 @@ export const recallBank = [
       "勇"
     ],
     [],
-    [],
-    null
+    [
+      "nǎn",
+      "nàn",
+      "lán",
+      "ná"
+    ],
+    [
+      "田 + 力",
+      [
+        "田 + 心",
+        "田 + 木",
+        "田 + 土",
+        "田 + 介",
+        "田 + 大"
+      ]
+    ]
   ],
   [
     "找-11",
@@ -2438,8 +2678,22 @@ export const recallBank = [
       "战"
     ],
     [],
-    [],
-    null
+    [
+      "zhāo",
+      "zháo",
+      "zhào",
+      "zǎo"
+    ],
+    [
+      "扌 + 戈",
+      [
+        "扌 + 丁",
+        "扌 + 巴",
+        "扌 + 皮",
+        "扌 + 合",
+        "扌 + 斤"
+      ]
+    ]
   ],
   [
     "开车-11",
@@ -2584,8 +2838,22 @@ export const recallBank = [
       "đọc",
       "mua"
     ],
-    [],
-    null
+    [
+      "shuǐ",
+      "shuō",
+      "suì",
+      "shù"
+    ],
+    [
+      "目 + 垂",
+      [
+        "目 + 青",
+        "目 + 艮",
+        "目 + 丁",
+        "目 + 争",
+        "目 + 羊"
+      ]
+    ]
   ],
   [
     "昨天-11",
@@ -2701,8 +2969,22 @@ export const recallBank = [
       "đắt",
       "rộng"
     ],
-    [],
-    null
+    [
+      "léng",
+      "lèng",
+      "lǐng",
+      "liáng"
+    ],
+    [
+      "冫 + 令",
+      [
+        "冫 + 京",
+        "冫 + 欠",
+        "冫 + 水",
+        "冫 + 次",
+        "冫 + 夌"
+      ]
+    ]
   ],
   [
     "雪-12",
@@ -2726,8 +3008,23 @@ export const recallBank = [
       "sấm",
       "mây"
     ],
-    [],
-    null
+    [
+      "xué",
+      "xuè",
+      "xuān",
+      "xuǎn",
+      "xiè"
+    ],
+    [
+      "雨 + 彐",
+      [
+        "雨 + 田",
+        "雨 + 云",
+        "雨 + 相",
+        "雨 + 辰",
+        "雨 + 林"
+      ]
+    ]
   ],
   [
     "公司-12",
@@ -2761,8 +3058,22 @@ export const recallBank = [
       "症"
     ],
     [],
-    [],
-    null
+    [
+      "bīng",
+      "bǐng",
+      "píng",
+      "bīn"
+    ],
+    [
+      "疒 + 丙",
+      [
+        "疒 + 古",
+        "疒 + 冬",
+        "疒 + 疋",
+        "疒 + 交",
+        "疒 + 巴"
+      ]
+    ]
   ],
   [
     "药-12",
@@ -2780,8 +3091,22 @@ export const recallBank = [
       "茎"
     ],
     [],
-    [],
-    null
+    [
+      "yáo",
+      "yǎo",
+      "yāo",
+      "liào"
+    ],
+    [
+      "艹 + 约",
+      [
+        "艹 + 田",
+        "艹 + 采",
+        "艹 + 央",
+        "艹 + 早",
+        "艹 + 木"
+      ]
+    ]
   ],
   [
     "回-12",
@@ -2799,8 +3124,22 @@ export const recallBank = [
       "图"
     ],
     [],
-    [],
-    null
+    [
+      "huī",
+      "huǐ",
+      "huì",
+      "kuí"
+    ],
+    [
+      "囗 + 口",
+      [
+        "囗 + 玉",
+        "囗 + 大",
+        "囗 + 木",
+        "囗 + 元",
+        "囗 + 才"
+      ]
+    ]
   ],
   [
     "喝-12",
@@ -2819,7 +3158,16 @@ export const recallBank = [
     ],
     [],
     [],
-    null
+    [
+      "口 + 曷",
+      [
+        "口 + 昌",
+        "口 + 乞",
+        "口 + 尼",
+        "口 + 马",
+        "口 + 巴"
+      ]
+    ]
   ],
   [
     "热-12",
@@ -2843,8 +3191,22 @@ export const recallBank = [
       "rẻ",
       "hẹp"
     ],
-    [],
-    null
+    [
+      "rě",
+      "rì",
+      "lè",
+      "ruò"
+    ],
+    [
+      "执 + 灬",
+      [
+        "日 + 灬",
+        "占 + 灬",
+        "召 + 灬",
+        "能 + 灬",
+        "隹 + 灬"
+      ]
+    ]
   ],
   [
     "水-12",
@@ -2921,8 +3283,22 @@ export const recallBank = [
       "靖"
     ],
     [],
-    [],
-    null
+    [
+      "qīng",
+      "qíng",
+      "qìng",
+      "jǐng"
+    ],
+    [
+      "讠 + 青",
+      [
+        "讠 + 果",
+        "讠 + 舌",
+        "讠 + 寺",
+        "讠 + 卖",
+        "讠 + 己"
+      ]
+    ]
   ],
   [
     "早饭-13",
@@ -3109,7 +3485,12 @@ export const recallBank = [
       "叮"
     ],
     [],
-    [],
+    [
+      "tíng",
+      "tǐng",
+      "dìng",
+      "dīng"
+    ],
     null
   ],
   [
@@ -3128,7 +3509,12 @@ export const recallBank = [
       "定"
     ],
     [],
-    [],
+    [
+      "zī",
+      "zǐ",
+      "zhì",
+      "cì"
+    ],
     null
   ],
   [
@@ -3289,7 +3675,12 @@ export const recallBank = [
       "mét",
       "kilôgam"
     ],
-    [],
+    [
+      "niǎn",
+      "niàn",
+      "lián",
+      "niú"
+    ],
     null
   ],
   [
@@ -3767,8 +4158,23 @@ export const recallBank = [
       "chúng tôi",
       "họ"
     ],
-    [],
-    null
+    [
+      "nī",
+      "ní",
+      "nì",
+      "lǐ",
+      "nǎ"
+    ],
+    [
+      "亻 + 尔",
+      [
+        "亻 + 木",
+        "亻 + 也",
+        "亻 + 寺",
+        "亻 + 可",
+        "亻 + 本"
+      ]
+    ]
   ],
   [
     "part-见",
@@ -3851,7 +4257,12 @@ export const recallBank = [
       "họ",
       "nó"
     ],
-    [],
+    [
+      "wò",
+      "wū",
+      "wú",
+      "wǎ"
+    ],
     null
   ],
   [
@@ -3955,7 +4366,12 @@ export const recallBank = [
       "mét",
       "kilôgam"
     ],
-    [],
+    [
+      "niǎn",
+      "niàn",
+      "lián",
+      "niú"
+    ],
     null
   ],
   [
@@ -4045,7 +4461,13 @@ export const recallBank = [
       "quần áo",
       "xe"
     ],
-    [],
+    [
+      "shú",
+      "shǔ",
+      "shù",
+      "sū",
+      "shōu"
+    ],
     null
   ],
   [
@@ -4069,7 +4491,12 @@ export const recallBank = [
       "nhà",
       "động vật"
     ],
-    [],
+    [
+      "rěn",
+      "rèn",
+      "réng",
+      "rǎn"
+    ],
     null
   ],
   [
@@ -4264,7 +4691,12 @@ export const recallBank = [
       "mét",
       "kilôgam"
     ],
-    [],
+    [
+      "niǎn",
+      "niàn",
+      "lián",
+      "niú"
+    ],
     null
   ],
   [
@@ -4288,7 +4720,12 @@ export const recallBank = [
       "nhà",
       "động vật"
     ],
-    [],
+    [
+      "rěn",
+      "rèn",
+      "réng",
+      "rǎn"
+    ],
     null
   ],
   [
@@ -4665,7 +5102,6 @@ export const recallBank = [
     "xiǎo",
     "nhỏ; ít tuổi; thứ yếu",
     [
-      "少",
       "水",
       "尘",
       "尔",
@@ -4827,7 +5263,6 @@ export const recallBank = [
     "cái rìu; đơn vị cân khối lượng",
     [
       "斥",
-      "斧",
       "折",
       "析",
       "听",
@@ -4974,8 +5409,7 @@ export const recallBank = [
       "入",
       "八",
       "木",
-      "灰",
-      "炎"
+      "灰"
     ],
     [],
     [],
@@ -5437,6 +5871,7 @@ function makeRecallEngine(rows){
  function getEntry(card){
   if(!card||card.componentOnly)return null;
   const id=card.senseId||card.h;
+  if(typeof id!=='string'||!id)return null;
   const radical=!!(card.radical||card.kind==='radical'||card.pos==='Bộ thủ');
   if(radical!==id.startsWith('radical-'))return null;
   const row=entries.get(id);
