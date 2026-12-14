@@ -1003,3 +1003,6 @@ Local Node 24 game-audio PASS với legacyStorage (thiếu ts-fsrs). 867 thẻ c
 
 ### 2026-12-15 — Phase 4.3c due drawer preview
 - Connected recall screening to existing due-drawer navigation and shared knowledge-card renderer under a closed local-preview-only source gate. Added neutral styles, ordered compound controls and real-handler mock-DOM regression; grouped five Phase 4 suites in prebuild. 600 isolated JS assertions on 85b600a; not browser/CI or full build. Preview does not commit scores, persist checkpoints or skip actual games. Durable host and full bank still pending; no deployment or learner-data changes.
+
+### 2026-12-15 — Phase 4.2b recall bank expansion
+- Expanded exact-sense recall bank to 285 IDs across 15 lessons (221 vocabulary/context and 64 radical IDs), including reading-only contextual records and 38 IDS-matched structure candidates. Added resolved-catalogue regression, registered in existing Phase 4 test command. 7952 isolated JS assertions at e93b731; coverage and semantic/device QA remain incomplete. Preview still locked; no gameplay activation, SRS or production changes.
