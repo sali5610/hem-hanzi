@@ -890,7 +890,7 @@ function startSmartDuePreview(cards){
  if(records.length!==cards.length)return false;
  const turn=runtime.review.begin({sessionId:'due-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),records,now:Date.now()});
  if(!turn||!turn.items.some(i=>i.question))return false;
- smartDueDraft={turn,cards:new Map(cards.map(c=>[cardId(c),c])),priority:dueGroupPriority(cards)};
+ smartDueDraft={turn,cards:new Map(cards.map(c=>[cardId(c),c])),priority:dueGroupPriority(cards),fonts:new Map()};
  smartDueSelection=[];
  renderSmartDuePreview();
  return true;
@@ -925,7 +925,15 @@ function renderSmartDuePreview(){
  if(!runtime||!draft)return false;
  const page=$('#reviewdrawerpage'),view=runtime.review.view(draft.turn),q=view.question;
  const bind=(id,fn)=>{const el=page.querySelector('#'+id);if(el)el.onclick=fn;};
- const frame=body=>{page.innerHTML=herbBackLink('#review','Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>Kiểm tra trí nhớ</h1><p class="recall-preview-note">Bản kiểm thử · chưa ghi điểm ôn</p>'+body+'</section>';};
+ const entry=runtime.review.current(draft.turn);
+ // Select once from the entire question, including hidden choices, and freeze across redraws.
+ if(entry?.question&&!draft.fonts.has(entry.question.questionId)){
+  const font=runtime.fonts?.select(entry.question,view.tested+entry.tier)||{style:'baseline',coverage:'unverified'};
+  draft.fonts.set(entry.question.questionId,font);
+ }
+ const font=entry?draft.fonts.get(entry.question.questionId):null;
+ const fontStyle=['kai','song','hei'].includes(font?.style)&&font.coverage==='raster-probed'?font.style:'baseline';
+ const frame=body=>{page.innerHTML=herbBackLink('#review','Tiệm thuốc bắc')+'<section class="usage-content recall-screen" data-recall-font="'+fontStyle+'" lang="vi"><h1>Kiểm tra trí nhớ</h1><p class="recall-preview-note">Bản kiểm thử · chưa ghi điểm ôn</p>'+body+'</section>';};
  if(!q){
   const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
   const decision=runtime.review.finalize(draft.turn,current,Date.now());
