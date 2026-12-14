@@ -35,6 +35,16 @@ export function runSmartReviewTests(create,engine,assert){
  assert.equal(review.finalize(t,[a,a,b,unknown],now),null);
  const unsupported=start([unknown]);assert.equal(review.view(unsupported).ready,true);assert.deepEqual(review.finalize(unsupported,[unknown],now).remediationIds,['外']);
  const later=review.finalize(t,[a,{...b,repairRequired:true},unknown],now);assert.deepEqual(later.defer,['好']);
+ const ctx={ids:[],reviewIds:['old'],priorityPercent:70};
+ let calls=0;
+ const planner=(c,only,legacy)=>{calls++;assert.equal(only,'all');assert.equal(legacy,false);assert.equal(c.relatedDue,2);assert.equal(c.dueBatch,true);assert.deepEqual(c.reviewIds,['好','外']);return {context:c,activities:[{key:'radicals'},{key:'assembly'},{key:'characters'},{key:'words'}]};};
+ const plan=review.prepareRemediation(out,ctx,planner,()=>18);
+ assert.equal(plan.workload,18);assert.equal(plan.session.activities.length,4);assert.deepEqual(ctx.reviewIds,['old']);
+ assert.deepEqual(review.prepareRemediation(allPass,ctx,()=>{throw Error('all-pass must not plan')},()=>0),{session:null,workload:0});
+ assert.equal(review.prepareRemediation(out,ctx,planner,()=>37),null);
+ assert.equal(review.prepareRemediation(out,ctx,()=>null,()=>0),null);
+ assert.equal(review.prepareRemediation(out,ctx,()=>({context:{reviewIds:['好']},activities:[{}]}),()=>2),null);
+ assert.equal(calls,2);
  return 'smart review coordinator regression passed';
 }
 console.log(runSmartReviewTests(createSmartReview,recallEngine,assert));
