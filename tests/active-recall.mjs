@@ -1,7 +1,7 @@
 import { recallBank, recallEngine } from '../public/active-recall.js';
 function regression(engine,rows){
  let n=0;const check=(condition,message)=>{if(!condition)throw Error(message);n++};
- const mk=(row,extra={})=>({senseId:row[0],h:row[1],p:row[2],m:row[3],...extra});
+ const mk=(row,extra={})=>({senseId:row[0],h:row[1],p:row[2],m:row[3],radical:row[0].startsWith('radical-'),...extra});
  const fixed=()=>0.37;const args={sessionId:'due-A',questionId:'q-1',rng:fixed};
  const sample=rows[0],card=mk(sample),q=engine.makeQuestion(card,args);
  const start=engine.start(q);
@@ -44,6 +44,7 @@ function regression(engine,rows){
    const reveal=engine.transition(quest,shown,{type:'submit',ids:optionIds});
    check(reveal.outcome==='correct','correct option accepted');
    check(!('options' in engine.view(quest,first)),'no pre-choice options');
+   if(row[0].startsWith('radical-')){check(!engine.makeQuestion(mk(row,{radical:false}),args),'radical identity fence');check(!quest.ordered,'radical is one complete glyph');}
    if(quest.ordered){
     check(engine.transition(quest,shown,{type:'submit',ids:[optionIds[0]]})===shown,'no partial compound');
     check(engine.view(quest,first).responseKind==='word','word task labelled before options');
