@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {createRecallCommitProtocol} from '../public/recall-commit.js';
 export async function runRecallCommitTests(create,assert){
  const p=create(),k=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
@@ -43,3 +44,39 @@ export async function runRecallCommitTests(create,assert){
  return 'recall checkpoint and transaction recovery fixtures passed';
 }
 console.log(await runRecallCommitTests(createRecallCommitProtocol,assert));
+
+export function runStageTests(create,grade,assert){
+ const protocol=create(),now=1_000_000_000,day=86400000;
+ const book={休:{tier:1,nextReviewAt:now-1,wrong:0},好:{tier:2,nextReviewAt:now-2,wrong:1},外:{tier:0,nextReviewAt:now-3},你:{tier:2,nextReviewAt:now-4,assemblyRetry:true}};
+ const nav={version:1,sessions:{},lastSession:null};
+ const event=(id,qualified)=>({id:'obs-'+id,sessionId:'screen',cardId:id,revision:protocol.gradeRevision(book[id]),deadline:book[id].nextReviewAt,qualified});
+ const decision={version:1,sessionId:'screen',pass:[{id:'休',grade:'remembered',observationId:'obs-休'}],remediate:[{id:'好',grade:'forgotten',observationId:'obs-好',reason:'incorrect'},{id:'外',grade:null,reason:'unsupported'},{id:'你',grade:'forgotten',observationId:'obs-你',reason:'repair'}],defer:[],observations:[event('休',true),event('好',false),event('你',false)],remediationIds:['好','外','你']};
+ const session={id:'review-practice',context:{dueBatch:true,reviewIds:decision.remediationIds.slice()},activities:[{key:'radicals'},{key:'assembly'},{key:'characters'},{key:'words'}],boards:{},finished:false};
+ const input={decision,bookData:book,navData:nav,remediationSession:session,projectGrade:grade,now,activeRound:'screen-round'};
+ const original=JSON.stringify([book,nav,session]);
+ const result=protocol.stageDecision(input);
+ assert.ok(result);assert.equal(JSON.stringify([book,nav,session]),original);
+ assert.equal(result.book.休.tier,2);assert.equal(result.book.休.nextReviewAt,now+7*day);
+ assert.equal(result.book.好.tier,1);assert.equal(result.book.好.nextReviewAt,now+day);assert.equal(result.book.好.wrong,2);
+ assert.equal(result.book.好.recallSession,'screen');assert.equal(result.session.recall.answers.好,'forgotten');
+ assert.equal(JSON.stringify(result.book.外),JSON.stringify(book.外));assert.equal(result.session.recall.answers.外,undefined);
+ assert.equal(JSON.stringify(result.book.你),JSON.stringify(book.你));assert.equal(result.session.recall.answers.你,'forgotten');
+ assert.equal(JSON.stringify(result.applied),JSON.stringify(['休','好']));
+ assert.equal(result.session.id,'screen');assert.equal(result.session.activities.length,4);
+ assert.equal(protocol.stageDecision({...input,navData:result.navigation}),null);
+ assert.equal(protocol.stageDecision({...input,bookData:result.book}),null);
+ assert.equal(protocol.stageDecision({...input,bookData:{...book,休:{...book.休,wrong:7}}}),null);
+ assert.equal(protocol.stageDecision({...input,remediationSession:{...session,context:{dueBatch:true,reviewIds:['好']}}}),null);
+ assert.equal(protocol.stageDecision({...input,projectGrade:()=>false}),null);
+ const passOnly={...decision,remediate:[],remediationIds:[],observations:[event('休',true)]};
+ const allPass=protocol.stageDecision({...input,decision:passOnly,remediationSession:null});
+ assert.ok(allPass);assert.equal(allPass.session.finished,true);assert.equal(allPass.session.activities.length,0);
+ const unsupported={...decision,pass:[],remediate:[decision.remediate[1]],remediationIds:['外'],observations:[]};
+ const legacy=protocol.stageDecision({...input,decision:unsupported,remediationSession:{...session,context:{dueBatch:true,reviewIds:['外']}}});
+ assert.ok(legacy);assert.equal(JSON.stringify(legacy.book),JSON.stringify(book));assert.equal(legacy.applied.length,0);
+ return 'detached legacy grade and remediation receipt fixtures passed';
+}
+const rewardSource=fs.readFileSync(new URL('../public/rewards.js',import.meta.url),'utf8');
+const gradeSource=rewardSource.slice(rewardSource.indexOf('function applyLegacyDueGrade('),rewardSource.indexOf('function gradeDueRecall('));
+const grade=new Function('reviewIntervals',gradeSource+'\nreturn applyLegacyDueGrade;')([1,3,7,14].map(n=>n*86400000));
+console.log(runStageTests(createRecallCommitProtocol,grade,assert));
