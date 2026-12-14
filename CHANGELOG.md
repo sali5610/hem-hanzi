@@ -1000,3 +1000,6 @@ Local Node 24 game-audio PASS với legacyStorage (thiếu ts-fsrs). 867 thẻ c
 
 ### 2026-12-14 — Phase 4.3b Smart Review recovery and grade preparation
 - Added candidate checkpoint reconciliation, journal recovery and detached grade/remediation staging. Shared existing legacy due grade projection with unchanged rules (162 isolated equivalence cases). Exact-source isolated regression: 64 new assertions, 514 previous engine/coordinator assertions. Not wired into runtime Smart Review; host durable receipt/remote CAS, real sync/restore, complete question coverage and UI/browser validation remain open. No release or live data changes.
+
+### 2026-12-15 — Phase 4.3c due drawer preview
+- Connected recall screening to existing due-drawer navigation and shared knowledge-card renderer under a closed local-preview-only source gate. Added neutral styles, ordered compound controls and real-handler mock-DOM regression; grouped five Phase 4 suites in prebuild. 600 isolated JS assertions on 85b600a; not browser/CI or full build. Preview does not commit scores, persist checkpoints or skip actual games. Durable host and full bank still pending; no deployment or learner-data changes.
