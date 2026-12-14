@@ -15,7 +15,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "postinstall": "node scripts/prepare-fsrs.mjs",
-    "test:recall": "node tests/active-recall.mjs && node tests/smart-review.mjs && node tests/recall-commit.mjs && node tests/recall-grade.cjs && node tests/recall-preview.mjs && node tests/recall-catalogue.mjs"
+    "test:recall": "node tests/active-recall.mjs && node tests/smart-review.mjs && node tests/recall-commit.mjs && node tests/recall-grade.cjs && node tests/recall-preview.mjs && node tests/recall-catalogue.mjs && node tests/recall-fonts.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
