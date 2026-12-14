@@ -20,6 +20,10 @@ export async function runRecallCommitTests(create,assert){
  assert.equal((await p.applyJournal(journal,host)).alreadyApplied,true);assert.equal(writes,2);
  snapshot={...before,[k[0]]:after[k[0]]};assert.equal((await p.applyJournal(journal,host)).reason,'missing-receipt');
  receipt=journal;currentIdentity={...identity,remoteRevision:'rev-2'};assert.equal((await p.applyJournal(journal,host)).status,'conflict');assert.ok(receipt);assert.equal(writes,2);
+ snapshot={...before};receipt=null;currentIdentity={...identity};
+ const noWrite={...host,writePartition:async()=>{}};
+ assert.equal((await p.applyJournal(journal,noWrite)).reason,'write-not-confirmed');assert.ok(receipt);assert.equal(writes,2);
+ snapshot={...after};assert.equal((await p.applyJournal(journal,host)).status,'applied');assert.equal(receipt,null);assert.equal(writes,2);
  const prompt={stage:'prompt',optionsShown:false,hintUsed:false,outcome:null,selected:[],selfRating:null};
  const choices={...prompt,stage:'choices',optionsShown:true};
  const reveal={...choices,stage:'reveal',outcome:'correct',selected:['o1']};
