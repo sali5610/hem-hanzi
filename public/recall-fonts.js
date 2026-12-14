@@ -4,8 +4,8 @@
  * Every Han glyph in the prompt AND choices must pass before choosing a face.
  */
 export const recallFontFamilies=Object.freeze([
- Object.freeze({style:'kai',family:'HH Recall Kai',locals:Object.freeze(['Kaiti SC Regular','Kaiti SC','STKaiti','KaiTi','KaiTi Regular'])}),
- Object.freeze({style:'song',family:'HH Recall Song',locals:Object.freeze(['Songti SC Regular','Songti SC','SimSun','NSimSun'])}),
+ Object.freeze({style:'kai',family:'HH Recall Kai',locals:Object.freeze(['Kaiti SC Regular','Kaiti SC','STKaiti','KaiTi','KaiTi Regular','AR PL KaitiM GB'])}),
+ Object.freeze({style:'song',family:'HH Recall Song',locals:Object.freeze(['Songti SC Regular','Songti SC','SimSun','NSimSun','AR PL SungtiL GB','Noto Serif CJK SC Regular','Noto Serif CJK SC'])}),
  Object.freeze({style:'hei',family:'HH Recall Hei',locals:Object.freeze(['PingFang SC Regular','PingFang SC','Microsoft YaHei','SimHei','Noto Sans CJK SC Regular','Noto Sans CJK SC'])})
 ]);
 const fallback=Object.freeze({style:'baseline',family:null,coverage:'unverified'});
@@ -64,7 +64,8 @@ export async function createBrowserRecallFonts({document:doc=globalThis.document
   const fa=raster('serif',glyph),fb=raster('monospace',glyph);
   // Reject missing, blank, fallback-identical, or fallback-dependent glyphs.
   // False negatives are acceptable: prefer the established baseline.
-  const ok=!!a&&!!b&&!!fa&&!!fb&&equal(a,b)&&!equal(a,fa)&&!equal(a,fb);
+  const missing=[raster(name+', serif','\u0378'),raster(name+', serif','\u{10FFFF}')];
+  const ok=!!a&&!!b&&!!fa&&!!fb&&equal(a,b)&&!equal(a,fa)&&!equal(a,fb)&&!missing.some(mask=>equal(a,mask));
   face.coverage[glyph]=ok;
   return ok;
  }
