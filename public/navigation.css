@@ -299,3 +299,16 @@ button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);trans
 
 /* Due review groups reuse the lesson activity row contract. */
 .due-group-plan{margin-top:24px;display:grid;gap:10px}.due-group-plan h2{margin:10px 0 2px;font-size:1.1rem}.due-group-plan .due-group-row{width:100%;text-align:left;min-height:44px}.due-group-row .due-group-detail{display:block;margin-top:4px}.due-group-plan p{margin:4px 0;line-height:1.5}.due-group-plan .due-priority-help{margin-top:8px}.due-priority-help p{padding:0 12px 10px}.due-group-plan .due-next{font-size:.875rem}
+
+/* Phase 4 gated recall preview: neutral options, existing button system. */
+#reviewdrawerpage .recall-screen{text-align:center}
+#reviewdrawerpage .recall-screen .recall-preview-note{font-size:.875rem;opacity:.8}
+#reviewdrawerpage .recall-prompt{font-size:clamp(1.4rem,5vw,2rem);font-weight:600;overflow-wrap:anywhere;margin:24px 0}
+#reviewdrawerpage .recall-prompt[lang="zh-CN"]{font-family:var(--hanzi-face,serif);font-size:clamp(2.4rem,9vw,4rem)}
+#reviewdrawerpage .recall-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+#reviewdrawerpage .recall-options.recall-hanzi{grid-template-columns:repeat(3,minmax(0,1fr))}
+#reviewdrawerpage .recall-options button{min-width:0;min-height:44px;height:auto;white-space:normal;overflow-wrap:anywhere}
+#reviewdrawerpage .recall-options [lang="zh-CN"]{font-family:var(--hanzi-face,serif);font-size:clamp(1.25rem,4vw,2rem)}
+#reviewdrawerpage .recall-options [aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-3px}
+#reviewdrawerpage .recall-response{font-family:var(--hanzi-face,serif);font-size:1.8rem;min-height:1.5em}
+#reviewdrawerpage .recall-screen > button:not(.primary){display:block;width:100%;margin-top:8px}
