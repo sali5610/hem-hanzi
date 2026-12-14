@@ -1,0 +1,59 @@
+/* Phase 4.3: pure due screening coordinator. No DOM/storage/scheduling writes.
+ * Host must provide current canonical due records, commit the resulting action
+ * atomically, and use the existing full-game planner for remediation. */
+export function createSmartReview(engine){
+ const idOf=c=>c?.senseId||c?.h;
+ const validId=id=>typeof id==='string'&&id.length>0;
+ const validRecord=r=>r&&validId(idOf(r.card))&&Number.isInteger(r.tier)&&r.tier>=0&&r.tier<=3&&Number.isFinite(r.dueAt)&&typeof r.revision==='string'&&r.revision.length>0;
+ function eligible(r,now){return validRecord(r)&&r.dueAt<=now;}
+ function begin({sessionId,records,now,rng=Math.random}){
+  if(!validId(sessionId)||!Number.isFinite(now)||!Array.isArray(records)||!records.length||records.length>12||records.some(r=>!eligible(r,now))||new Set(records.map(r=>idOf(r.card))).size!==records.length)return null;
+  const items=records.map((r,i)=>{
+   const id=idOf(r.card),modes=engine.available(r.card,r.parts);
+   // Rotate by existing tier + explicit previous completed screening count
+   // when supplied; never infer a review history that was not observed.
+   const prior=Number.isSafeInteger(r.completedScreens)&&r.completedScreens>=0?r.completedScreens:0;
+   const offset=modes.length?(r.tier+prior)%modes.length:0;
+   let q=null;
+   for(let j=0;j<modes.length&&!q;j++)q=engine.makeQuestion(r.card,{sessionId,questionId:'q-'+i,modality:modes[(offset+j)%modes.length],parts:r.parts,rng,context:'due',repairRequired:r.repairRequired===true});
+   return {id,revision:r.revision,dueAt:r.dueAt,tier:r.tier,repairRequired:r.repairRequired===true,question:q,state:q?engine.start(q):null};
+  });
+  return {version:1,sessionId,createdAt:now,items};
+ }
+ function current(turn){return turn?.items.find(i=>i.question&&i.state?.stage!=='done')||null;}
+ function advance(turn,questionId,action){
+  const entry=current(turn);
+  if(!entry||entry.question.questionId!==questionId)return turn;
+  const next=engine.transition(entry.question,entry.state,action);
+  if(next===entry.state)return turn;
+  return {...turn,items:turn.items.map(i=>i===entry?{...i,state:next}:i)};
+ }
+ function view(turn){
+  if(!turn)return null;
+  const entry=current(turn),tested=turn.items.filter(i=>i.question&&i.state.stage==='done').length,total=turn.items.filter(i=>i.question).length;
+  return {tested,total,ready:!entry,question:entry?{id:entry.question.questionId,...engine.view(entry.question,entry.state)}:null};
+ }
+ function finalize(turn,records,now){
+  if(!turn||turn.version!==1||current(turn)||!Array.isArray(records)||!Number.isFinite(now))return null;
+  if(new Set(records.map(r=>idOf(r.card))).size!==records.length)return null;
+  const byId=new Map(records.map(r=>[idOf(r.card),r]));
+  const pass=[],remediate=[],defer=[],observations=[];
+  for(const i of turn.items){
+   const latest=byId.get(i.id);
+   // Never apply a grade from a previous deadline or overwrite a card
+   // that has since been updated on another device. Refresh and re-plan.
+   if(!eligible(latest,now)||latest.revision!==i.revision||latest.dueAt!==i.dueAt||latest.tier!==i.tier||(latest.repairRequired===true)!==i.repairRequired){
+    defer.push(i.id);continue;
+   }
+   if(!i.question){remediate.push({id:i.id,reason:'unsupported',grade:null});continue;}
+   const result=engine.result(i.question,i.state);
+   if(!result)return null;
+   const observation={...result,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),deadline:i.dueAt,revision:i.revision};
+   observations.push(observation);
+   if(result.qualified)pass.push({id:i.id,grade:'remembered',observationId:observation.id});
+   else remediate.push({id:i.id,reason:i.repairRequired?'repair':result.support==='hint'?'hint':result.outcome==='skipped'?'skipped':result.outcome==='incorrect'?'incorrect':'self-rating',grade:'forgotten',observationId:observation.id});
+  }
+  return {version:1,sessionId:turn.sessionId,pass,remediate,defer,observations,remediationIds:remediate.map(x=>x.id),requiresAtomicCommit:true};
+ }
+ return Object.freeze({begin,current,advance,view,finalize});
+}
