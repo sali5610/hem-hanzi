@@ -76,6 +76,20 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert){
   for(const label of forbidden)assert.ok(!row[4].includes(label),'semantic alternative '+id+' / '+label);
  }
  // Exercise every supported modality, not just visual glyph choices.
+ // Phase 4.2e: newly reviewed contextual readings must match an exact catalogue
+ // pronunciation and the recorded single reading. Do not extrapolate to another sense.
+ const contextualReadingIds=["心","名","言","木","奶","part-老","part-客","part-名","part-起","part-关","part-泰","part-孩","part-星","part-息","part-饺","part-脑","part-喜","part-欢","part-奶","part-包","part-怎","part-出","part-租","part-安","part-店","part-7-现","part-7-影","part-7-院","part-7-钟","part-8-房","part-8-桌","part-8-店","part-8-胡","part-9-外","part-9-椅","part-9-习","part-9-白","part-10-杯","part-10-售","part-10-货","part-10-果","part-10-商","part-10-店","part-10-怎","part-10-样","part-11-时","part-11-候","part-11-店","part-11-道","part-11-弟","part-11-起","part-11-床","part-11-昨","part-12-公","part-12-司","part-13-以","part-13-题","part-13-务","part-13-士","part-13-包","part-13-鸡","part-13-蛋","part-14-火","part-14-汉","part-15-安","part-15-京","part-15-时"];
+ for(const id of contextualReadingIds){
+  const row=rows.find(r=>r[0]===id),card=ids.get(id);
+  assert.ok(row&&card?.support,'contextual reading identity '+id);
+  assert.equal(structures[card.h]?.pinyin?.length,1,'single recorded reading '+id);
+  assert.equal(normal(structures[card.h].pinyin[0]),normal(card.p),'context reading matches '+id);
+  assert.ok(!/(đọc nhẹ|đuôi uốn|âm nhẹ|đọc piào|đọc pián|đọc xīng|hậu tố danh từ)/i.test(card.m),'no contextual sound substitution '+id);
+  assert.ok(engine.available(card).includes('glyph-to-reading'),'reading available '+id);
+  assert.equal(engine.available({...card,p:card.p+'x'}).length,0,'changed reading rejected '+id);
+  assert.equal(engine.available({...card,m:card.m+' khác'}).length,0,'changed sense rejected '+id);
+  assert.equal(engine.available({...card,senseId:'unknown-'+id}).length,0,'unknown identity rejected '+id);
+ }
  let frozenTrials=0,wrongTrials=0;
  for(const row of rows){
   const c=ids.get(row[0]),parts=row[7]?.[0].split(' + ');
