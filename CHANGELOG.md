@@ -1018,3 +1018,6 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 
 ### 2026-12-15 — Phase 4.6a learning evidence
 - Added versioned assessment evidence, replay validation, timestamps, context separation, deduplication/conflict guards and descriptive skill counts for future adaptive use. Both preview coordinators emit validated events. 3148 scoped assertions passed at a9d9ac5; real durable storage and activation still pending. No font, SRS, data or release changes.
+
+### 2026-12-15 — Phase 4.6b local preview due commit
+- Wired durable preview storage receipt and boot recovery into actual due screening commit CTA, retaining existing grade projection and remediation planning. 93 scoped assertions passed at 3f6a9e8; simulated storage/lock only. Gate remains closed; authenticated sync, persistent screening checkpoints and cumulative completion still pending. No production changes.
