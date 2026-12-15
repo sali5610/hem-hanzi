@@ -329,3 +329,6 @@ Due screening can prepare and commit through a durable receipt in the isolated l
 
 ### Phase 4.6c — local screening checkpoint
 Due and cumulative preview now have persistent, validated checkpoints with local compare-and-write guards. Actual device, authenticated sync, cumulative replacement and acceptance remain open; see WORK_STATUS.md.
+
+### Phase 4.6d — recall transfer compatibility
+Completed screening receipts are supported by the existing portable validation contract; conflicting screening grades fail closed in legacy merge. Authenticated host, remote transaction and end-to-end acceptance remain open. Preview gate remains closed; see WORK_STATUS.md.
