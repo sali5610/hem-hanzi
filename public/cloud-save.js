@@ -415,12 +415,12 @@ function createLocalRecallHost(protocol,{store,keys,scopeKey,identity,available,
    if(!pending)return {status:'empty'};
    return protocol.applyJournal(pending,host);
   },
-  async commit({transactionId,before,after,checkpointRaw}){
+  async commit({transactionId,before,after,checkpointRaw,checkpointKind='due'}){
    if(!available())return {status:'conflict',reason:'preview-unavailable'};
    const journal=protocol.prepareJournal({transactionId,identity:identity(),before,after});
    if(!journal)return {status:'conflict',reason:'invalid-journal'};
    const guarded={...host,exclusive:fn=>lock(()=>{
-    if(checkpointRaw!==undefined&&store.getItem(scopeKey('recall-checkpoint-v1:due'))!==checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
+    if(!['due','cumulative'].includes(checkpointKind)||checkpointRaw!==undefined&&store.getItem(scopeKey('recall-checkpoint-v1:'+checkpointKind))!==checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
     return fn();
    })};
    return protocol.applyJournal(journal,guarded);
@@ -521,7 +521,7 @@ function accountRecallHost(id){
    if(!SMART_REVIEW_ACCOUNT_ENABLED||!accountRecallIdentityCurrent(id)||!appReady||running||signingOut||recallCommitInFlight||syncWriteBlocked||!legacyViewCurrent()||typeof navigator.locks?.request!=='function')return {status:'conflict',reason:'account-unavailable'};
    recallCommitInFlight=true;clearTimeout(timer);
    try{return await withLegacyReceiptLock(async()=>{
-    if(typeof draft.checkpointRaw!=='string'||!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||store.getItem(scoped('recall-checkpoint-v1:due'))!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
+    if(!['due','cumulative'].includes(draft.checkpointKind||'due')||typeof draft.checkpointRaw!=='string'||!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||store.getItem(scoped('recall-checkpoint-v1:'+(draft.checkpointKind||'due')))!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
     if(await readMetadata('pending',null)||await readMetadata(incomingInstallKey,null))return {status:'conflict',reason:'sync-pending'};
     const baseline=await readMetadata('baseline',{});
     if(!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||!sameSave(baseline,snapshot()))return {status:'conflict',reason:'local-not-synced'};
