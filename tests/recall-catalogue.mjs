@@ -59,7 +59,36 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert){
    }
   }
  }
+
+ // Phase 4.2c: audit complete option pools as well as a deterministic sampled question.
+ // Known semantic alternatives must never be offered for these exact radical senses.
+ const forbiddenRadicalOptions={
+  'radical-舟':['船'], 'radical-豕':['豚'], 'radical-髟':['髮','发'],
+  'radical-骨':['骸'], 'radical-鬼':['魂'], 'radical-酉':['酒'],
+  'radical-頁':['首'], 'radical-身':['躬'], 'radical-黹':['繡','绣']
+ };
+ for(const [id,forbidden] of Object.entries(forbiddenRadicalOptions)){
+  const row=rows.find(r=>r[0]===id);
+  assert.ok(row,'reviewed radical '+id);
+  for(const label of forbidden)assert.ok(!row[4].includes(label),'semantic alternative '+id+' / '+label);
+ }
+ let frozenTrials=0;
+ for(const row of rows){
+  const c=ids.get(row[0]);
+  if(!engine.available(c).includes('meaning-to-glyph'))continue;
+  for(const seed of [0,.19,.37,.79,.99]){
+   const q=engine.makeQuestion(c,{sessionId:'catalogue-pool',questionId:row[0],modality:'meaning-to-glyph',rng:()=>seed});
+   assert.ok(q&&engine.validateFrozenQuestion(c,q),'frozen question '+row[0]);
+   let state=engine.transition(q,engine.start(q),{type:'show-options'});
+   const remaining=q.options.slice();
+   const selected=q.answer.map(label=>remaining.splice(remaining.findIndex(o=>o.label===label),1)[0].id);
+   state=engine.transition(q,state,{type:'submit',ids:selected});
+   state=engine.transition(q,state,{type:'rate',remembered:true});
+   assert.equal(engine.result(q,state).qualified,true,'correct first attempt '+row[0]);
+   frozenTrials++;
+  }
+ }
  const vocabIds=new Set(cards.map(key)),radicalIds=new Set(radicals.map(key));
- return {...stats,vocabUniverse:vocabIds.size,radicalUniverse:radicalIds.size,covered:covered.size,byMode,externalGlyphs:external.size};
+ return {...stats,frozenTrials,vocabUniverse:vocabIds.size,radicalUniverse:radicalIds.size,covered:covered.size,byMode,externalGlyphs:external.size};
 }
 console.log('Recall catalogue audit',auditCatalogue(recallEngine,recallBank,cards,radicals,structures,assert));
