@@ -1030,3 +1030,6 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 
 ### 2026-12-15 — Phase 4.6e gated account recall commit
 - Wired cloud-first due screening through existing authenticated revision CAS with owner-bound pending mutation, exact receipt recovery and local-install acknowledgment. 55 scoped assertions at e2e6656; no real account/server/browser QA. Both gates remain closed. No production, database or learner-data changes.
+
+### 2026-12-15 — Phase 4.5b cumulative board substitution
+- Added guarded navigation-only commit, distinct single-board substitution marker and validated cumulative receipt; full gameplay on failed screen, no SRS or synthetic gameplay reward. 63 new + 220 prior scoped assertions passed; real planner/browser/account acceptance remains open, both gates closed. No production changes.
