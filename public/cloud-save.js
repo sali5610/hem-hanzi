@@ -410,11 +410,15 @@ function createLocalRecallHost(protocol,{store,keys,scopeKey,identity,available,
    if(!pending)return {status:'empty'};
    return protocol.applyJournal(pending,host);
   },
-  async commit({transactionId,before,after}){
+  async commit({transactionId,before,after,checkpointRaw}){
    if(!available())return {status:'conflict',reason:'preview-unavailable'};
    const journal=protocol.prepareJournal({transactionId,identity:identity(),before,after});
    if(!journal)return {status:'conflict',reason:'invalid-journal'};
-   return protocol.applyJournal(journal,host);
+   const guarded={...host,exclusive:fn=>lock(()=>{
+    if(checkpointRaw!==undefined&&store.getItem(scopeKey('recall-checkpoint-v1:due'))!==checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
+    return fn();
+   })};
+   return protocol.applyJournal(journal,guarded);
   }
  });
 }
