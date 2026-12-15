@@ -74,3 +74,85 @@ async function runRealReceiptTest(create,review,protocol,grade,validate,assert){
 const rewards=fs.readFileSync(new URL('../public/rewards.js',import.meta.url),'utf8');
 const grade=new Function('reviewIntervals',rewards.slice(rewards.indexOf('function applyLegacyDueGrade('),rewards.indexOf('function gradeDueRecall('))+'\nreturn applyLegacyDueGrade;')([1,3,7,14].map(x=>x*86400000));
 console.log(await runRealReceiptTest(createAccountRecallCommit,createSmartReview(recallEngine),createRecallCommitProtocol(),grade,validateTransferData,assert));
+
+
+ // End-to-end fixture across checkpoint restoration, mixed decision, portable
+ // validation, exact CAS recovery and merge, with simulated transport/storage.
+ async function runRecoveredMixedReceipt(create,engine,review,protocol,grade,validate,createCheckpoint,source,mergeSave,assert){
+  const keys=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'],bk=keys[0],nk=keys[3],id={owner:'fixture-owner',epoch:'epoch-a'};
+  const cards=[{h:'休',p:'xiū',m:'nghỉ',lesson:1},{h:'好',p:'hǎo',m:'tốt; khỏe',lesson:1},{h:'多',p:'duō',m:'bao nhiêu; đến mức nào (多大)',lesson:4}];
+  const book=Object.fromEntries(cards.map(c=>[c.h,{...c,tier:1,nextReviewAt:1,seen:2,wrong:0}]));
+  const navigationData={version:1,coverage:{},sessions:{},unlocked:4,lastSession:null},base={[bk]:book,[nk]:navigationData};
+  const raw=data=>Object.fromEntries(keys.map(k=>[k,Object.hasOwn(data,k)?JSON.stringify(data[k]):null])),clone=x=>JSON.parse(JSON.stringify(x));
+  const storage=new Map(),store={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+  const checkpoint=createCheckpoint({store,scopeKey:k=>id.owner+':'+k,identity:()=>id,available:()=>true,lock:async f=>f()});
+  const runtime={engine,protocol,review,checkpoint};
+  const env={smartReviewRuntime:runtime,SRS_ACTIVE:false,book,navigationData,cardId:c=>c.senseId||c.h,currentDueTurn:()=>null,dueReviewCards:()=>cards,characterPath:()=>({tasks:[]}),playableAssemblyTask:()=>true};
+  const restore=()=>new Function(...Object.keys(env),source+'\nreturn restoreRecallDraft;')(...Object.values(env))('due');
+  const records=cards.map(card=>({card,tier:1,dueAt:1,revision:protocol.gradeRevision(book[card.h]),repairRequired:false}));
+  let turn=review.begin({sessionId:'mixed-recovery',records,now:100,rng:()=>.37});
+  assert.ok(turn);assert.equal(turn.items[2].question,null);
+  const write=async(expected,t)=>checkpoint.write('due',expected,{turn:t,selection:[],priority:70});
+  let saved=await write(null,turn);
+  for(const remembered of [true,false]){
+   turn=restore().turn;
+   const q=review.current(turn).question;
+   turn=review.advance(turn,q.questionId,{type:'show-options'},110);
+   const label=q.answer[0],option=q.options.find(o=>o.label.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ')===label);
+   turn=review.advance(turn,q.questionId,{type:'submit',ids:[option.id]},120);
+   saved=await write(saved.raw,turn);
+   const restored=restore();
+   assert.equal(review.current(restored.turn).state.stage,'reveal');
+   turn=review.advance(restored.turn,q.questionId,{type:'rate',remembered},130);
+   saved=await write(saved.raw,turn);
+  }
+  const decision=review.finalize(restore().turn,records,140);
+  assert.deepEqual(decision.pass.map(x=>x.id),['休']);assert.deepEqual(decision.remediationIds,['好','多']);
+  const remediationSession={id:'fixture',context:{type:'review',dueBatch:true,relatedDue:2,started:true,ids:[],reviewIds:['好','多'],origin:'#review/due'},activities:[{key:'characters',pool:cards.slice(1)}],boards:{},completed:[],index:0,page:0,finished:false};
+  const staged=protocol.stageDecision({decision,bookData:book,navData:navigationData,remediationSession,projectGrade:grade,now:140,activeRound:'fixture'});
+  assert.ok(staged);
+  const data={[bk]:staged.book,[nk]:staged.navigation};
+  assert.equal(validate(data),data);
+  const draft={transactionId:decision.sessionId,before:raw(base),after:raw(data)};
+  for(const mode of ['lost-before','lost-after','other-device']){
+   let cloud={owner:id.owner,revision:7,receipts:{reset:id.epoch},data:clone(base)},pending=null,local=raw(base),posts=0,first=true,offline=false;
+   const host={keys,readCloud:async()=>{if(offline)throw Error('offline');return clone(cloud)},post:async record=>{
+    posts++;
+    if(first){first=false;
+     if(mode==='lost-before'){offline=true;throw Error('offline');}
+     if(mode==='other-device'){cloud.revision++;cloud.data[bk].休.seen++;return {status:409};}
+    }
+    if(record.revision!==cloud.revision)return {status:409};
+    cloud={...cloud,revision:cloud.revision+1,data:clone(record.data)};
+    if(mode==='lost-after'){offline=true;throw Error('offline');}return {status:200};
+   },readRecord:async()=>pending&&clone(pending),writeRecord:async r=>{pending=clone(r)},clearRecord:async()=>{pending=null},current:()=>true,mutationId:()=> 'same-mutation',validate,readSnapshot:()=>clone(local)};
+   let adapter=create(host),result=await adapter.begin(id,draft);
+   assert.equal(posts,1);assert.ok(pending);assert.deepEqual(local,raw(base));
+   offline=false;adapter=create(host);
+   if(mode==='other-device'){
+    assert.equal(result.status,'conflict');
+    assert.equal((await adapter.recover(id,cloud)).reason,'revision-changed');assert.equal(posts,1);
+    assert.equal(cloud.data[bk].休.tier,1);assert.equal(cloud.data[bk].休.seen,3);
+    continue;
+   }
+   assert.equal(result.status,'uncertain');
+   result=await adapter.recover(id,clone(cloud));
+   assert.equal(result.status,'applied');assert.equal(posts,mode==='lost-before'?2:1);
+   assert.equal(cloud.data[bk].休.tier,2);assert.equal(cloud.data[bk].好.tier,0);assert.equal(cloud.data[bk].好.wrong,1);
+   assert.deepEqual(cloud.data[bk].多,base[bk].多);
+   assert.deepEqual(cloud.data[nk].sessions[decision.sessionId].context.reviewIds,['好','多']);
+   const installed=mergeSave(base,base,cloud.data);assert.deepEqual(installed,data);
+   local=raw(installed);
+   assert.equal((await adapter.recover(id,clone(cloud))).status,'applied');assert.equal(posts,mode==='lost-before'?2:1);
+   assert.ok(await adapter.acknowledge(result.record,id));assert.equal(pending,null);
+   assert.equal((await adapter.recover(id,clone(cloud))).status,'empty');
+  }
+  // Durable receipt makes an earlier local checkpoint stale after install.
+  navigationData.sessions[decision.sessionId]=staged.session;
+  assert.equal(restore(),null);
+  return 'restored mixed receipt, lost response, CAS conflict and exact-once recovery passed';
+ }
+ const cloudSource=fs.readFileSync(new URL('../public/cloud-save.js',import.meta.url),'utf8'),navSource=fs.readFileSync(new URL('../public/navigation.js',import.meta.url),'utf8');
+ const createCheckpoint=new Function(cloudSource.slice(cloudSource.indexOf('function createLocalRecallCheckpoint('),cloudSource.indexOf('function localRecallCheckpoint('))+'\nreturn createLocalRecallCheckpoint;')();
+ const mergeSave=new Function(fs.readFileSync(new URL('../public/save-merge.js',import.meta.url),'utf8')+'\nreturn mergeSave;')();
+ console.log(await runRecoveredMixedReceipt(createAccountRecallCommit,recallEngine,createSmartReview(recallEngine),createRecallCommitProtocol(),grade,validateTransferData,createCheckpoint,navSource.slice(navSource.indexOf('// Phase 4.3c'),navSource.indexOf('function startDueTurn(groupIds=null)')),mergeSave,assert));
