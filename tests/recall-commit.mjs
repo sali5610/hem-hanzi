@@ -39,6 +39,12 @@ export async function runRecallCommitTests(create,assert){
  assert.equal(p.mergeCheckpoint(turn(done),turn({...done,selected:['o2']})).status,'conflict');
  assert.equal(p.mergeCheckpoint(turn(done),{...turn(done),sessionId:'other'}).status,'conflict');
  assert.equal(p.mergeCheckpoint(turn({...prompt,hintUsed:true}),turn(done)).status,'conflict');
+ const timedReveal={...reveal,answeredAt:20},timedDone={...done,answeredAt:20,ratedAt:30};
+ assert.equal(p.mergeCheckpoint(turn(timedReveal),turn(timedDone)).turn.items[0].state.ratedAt,30);
+ assert.equal(p.mergeCheckpoint(turn(timedDone),turn({...timedDone,ratedAt:31})).status,'conflict');
+ assert.equal(p.mergeCheckpoint(turn(timedDone),turn({...timedDone,answeredAt:21})).status,'conflict');
+ assert.equal(p.mergeCheckpoint(turn(timedDone),turn({...timedDone,ratedAt:19})).status,'conflict');
+ assert.equal(p.mergeCheckpoint(turn({...prompt,answeredAt:20}),turn(timedDone)).status,'conflict');
  const unsupported={version:1,sessionId:'s',createdAt:1,items:[{id:'外',revision:'r',dueAt:1,tier:0,repairRequired:false,question:null,state:null}]};
  assert.equal(p.mergeCheckpoint(unsupported,unsupported).status,'merged');
  return 'recall checkpoint and transaction recovery fixtures passed';
