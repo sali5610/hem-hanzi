@@ -1021,7 +1021,7 @@ function smartDueReveal(entry){
  $('#grade-yes').onclick=()=>rate(true);
 }
 async function commitSmartDuePreview(draft){
- const runtime=smartDueRuntime(),host=runtime?.localCommit;
+ const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
  if(!host||draft!==smartDueDraft||gameStorage.fenced||SRS_ACTIVE||recallCheckpointBusy)return false;
  const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
  const now=Date.now(),decision=runtime.review.finalize(draft.turn,current,now);
@@ -1050,7 +1050,7 @@ function renderSmartDuePreview(){
  const cumulative=reviewDrawerKey()==='recall-challenge';
  const page=$('#reviewdrawerpage'),view=review.view(draft.turn),q=view.question;
  const bind=(id,fn)=>{const el=page.querySelector('#'+id);if(el)el.onclick=fn;};
- const frame=body=>{page.innerHTML=herbBackLink(cumulative?'#learn':'#review',cumulative?'Phố HSK1':'Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>'+(cumulative?'Tổng ôn · Kiểm tra trí nhớ':'Kiểm tra trí nhớ')+'</h1><p class="recall-preview-note">'+(!cumulative&&runtime.localCommit?'Bản kiểm thử local · kết quả chỉ lưu trên máy':'Bản kiểm thử · chưa ghi điểm ôn')+'</p>'+body+'</section>';};
+ const frame=body=>{page.innerHTML=herbBackLink(cumulative?'#learn':'#review',cumulative?'Phố HSK1':'Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>'+(cumulative?'Tổng ôn · Kiểm tra trí nhớ':'Kiểm tra trí nhớ')+'</h1><p class="recall-preview-note">'+(!cumulative&&runtime.accountCommit?'Bản kiểm thử · đồng bộ tài khoản':!cumulative&&runtime.localCommit?'Bản kiểm thử local · kết quả chỉ lưu trên máy':'Bản kiểm thử · chưa ghi điểm ôn')+'</p>'+body+'</section>';};
  if(!q){
   if(cumulative){
    const decision=review.finalize(draft.turn,draft.session,cumulativeRecallBoards(draft.session));
@@ -1062,7 +1062,7 @@ function renderSmartDuePreview(){
   const decision=runtime.review.finalize(draft.turn,current,Date.now());
   const plan=decision&&runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
   frame(decision&&plan?'<p role="status">'+decision.pass.length+' thẻ vượt qua · '+decision.remediationIds.length+' thẻ cần ôn lại</p><p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p><button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
-  if(runtime.localCommit&&decision&&plan&&!decision.defer.length){
+  if((runtime.accountCommit||runtime.localCommit)&&decision&&plan&&!decision.defer.length){
    const button=page.querySelector('#recall-close');
    button.textContent=plan.session?'Tiếp tục ôn':'Hoàn tất lượt ôn';
    button.onclick=async()=>{
