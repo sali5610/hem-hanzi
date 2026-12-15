@@ -4,7 +4,7 @@ const store = localStorage;
 const STORAGE_V2_GAMEPLAY_ENABLED=false;
 // Source-only preview gate; no URL, account preference or remote switch.
 const SMART_REVIEW_PREVIEW_ENABLED=false;
-let smartReviewRuntime=null;
+let smartReviewRuntime=null,recallCommitInFlight=false;
 let v2Gameplay=null;
 let standaloneHosting=false;
 let localPreview=false;
@@ -180,7 +180,7 @@ function retryLegacyFailure(){
   }catch{showLegacyFailure()}
 }
 function legacyAction(action,checkpoint){
-  if(legacyFailure||upgradeBlocked||resetting||generationChanged()||!activeLegacyScope())return;
+  if(recallCommitInFlight||legacyFailure||upgradeBlocked||resetting||generationChanged()||!activeLegacyScope())return;
   if(legacyDraft)return action();
   if(!ensureLegacyView())return;
   const draft=new Map(),before=new Map(legacyObserved);legacyDraft=draft;legacyDraftBefore=before;
@@ -199,12 +199,13 @@ function legacyAction(action,checkpoint){
 const gameStorage={
   // Both paths share the synchronous gameplay action boundary.
   get atomicActions(){return true},
-  get fenced(){return !!legacyFailure||v2Gameplay?.state().error?.code==='generation-changed'||v2Gameplay?.state().closed===true},
+  get fenced(){return recallCommitInFlight||!!legacyFailure||v2Gameplay?.state().error?.code==='generation-changed'||v2Gameplay?.state().closed===true},
   runAction(action,checkpoint){return v2Gameplay?v2Gameplay.runAction(action,checkpoint):legacyAction(action,checkpoint)},
   batchWrites(write){return v2Gameplay?write():legacyAction(write)},
   getItem(key){const id=scoped(key);return v2Gameplay?v2Gameplay.getItem(key):legacyDraft?.has(id)?legacyDraft.get(id):store.getItem(id)},
   setItem(key,value){
     if(v2Gameplay){v2Gameplay.setItem(key,value);if(onlineOwner)schedule();return}
+    if(recallCommitInFlight)throw Error('recall-preview-commit-in-flight');
     if(upgradeBlocked)throw Error('upgrade-required');
     if(legacyFailure)throw legacyFailure.error;
     if(resetting || generationChanged() || !activeLegacyScope())return;
@@ -428,6 +429,18 @@ function localRecallHost(protocol){
  });
 }
 
+async function commitLocalRecallDraft(host,draft){
+ if(recallCommitInFlight||!localPreview||onlineOwner||v2Gameplay||!legacyViewCurrent()||legacyFailure||resetting||generationChanged())return {status:'conflict',reason:'preview-stale'};
+ recallCommitInFlight=true;
+ try{
+  return await host.commit(draft);
+ }catch(error){
+  // Do not resume gameplay from potentially half-written data. Boot will
+  // recover the receipt, or fence a conflict before loading any game object.
+  return {status:'recover-required'};
+ }
+ // The caller reloads on every outcome after entering the transaction.
+}
 async function sync(start=false){
   if(localPreview||legacyFailure)return;
   if(v2Gameplay){
@@ -1031,7 +1044,7 @@ let bootStage='INIT';
       import('./active-recall.js'),import('./smart-review.js'),import('./recall-commit.js'),import('./cumulative-recall.js')]);
     const review=createSmartReview(recallEngine);
     const protocol=createRecallCommitProtocol();
-    smartReviewRuntime={review,protocol,cumulative:createCumulativeRecall(recallEngine,review),localCommit:typeof navigator.locks?.request==='function'?localRecallHost(protocol):null};
+    smartReviewRuntime={review,protocol,cumulative:createCumulativeRecall(recallEngine,review),localCommit:typeof navigator.locks?.request==='function'?(()=>{const host=localRecallHost(protocol);return {readSnapshot:host.readSnapshot,commit:draft=>commitLocalRecallDraft(host,draft)};})():null};
   }
   const memoryRegistry=v2Gameplay?(await import('./storage-legacy-registry.mjs')).legacyIdentityRegistry():null;
   for(const src of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback']){
