@@ -323,3 +323,6 @@ One existing character text-recognition board is a substitution candidate only i
 
 ### Phase 4.6a — learning evidence
 Versioned, validated assessment records now emitted by both preview coordinators. Self-report and supported recognition are separate; independent objective retrieval is unknown. Append-only union and conflict guards are prepared, not live persistence. Durable host, activation and acceptance remain open. See WORK_STATUS.md.
+
+### Phase 4.6b — isolated local-preview commit
+Due screening can prepare and commit through a durable receipt in the isolated local preview build only. Gate closed. Real account sync, mid-screen resume and actual cumulative substitution remain open; see WORK_STATUS.md.
