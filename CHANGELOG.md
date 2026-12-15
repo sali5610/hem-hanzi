@@ -1033,3 +1033,5 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 
 ### 2026-12-15 — Phase 4.5b cumulative board substitution
 - Added guarded navigation-only commit, distinct single-board substitution marker and validated cumulative receipt; full gameplay on failed screen, no SRS or synthetic gameplay reward. 63 new + 220 prior scoped assertions passed; real planner/browser/account acceptance remains open, both gates closed. No production changes.
+
+- Phase 4.2c: add 74 exact-sense meaning-to-glyph recall records (31 vocabulary, 43 radicals), remove potentially equivalent distractors in the new radical pools, and extend catalogue regression with five deterministic frozen-question samples per eligible sense. Both recall gates remain off; no scheduling, production or learner-data change.
