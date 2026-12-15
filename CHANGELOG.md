@@ -1024,3 +1024,6 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 
 ### 2026-12-15 — Phase 4.6c screening checkpoint
 - Added scoped local-preview persistence and restoration for due/cumulative screens, including partial word tiles, canonical question verification and stale checkpoint commit fencing. 3044 scoped assertions on 172d2b3 plus updated 32-check host suite on 4cd017e. No production activation or live data changes.
+
+### 2026-12-15 — Phase 4.6d receipt transfer and merge safeguards
+- Accept typed recall receipts and legitimate receipt-only sessions in existing portable format on client and server; fence conflicting screening grades in legacy merge. 50 scoped source assertions PASS on cfacd20; no authenticated runtime activation, mid-screen transfer, database or production changes.
