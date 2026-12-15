@@ -81,7 +81,7 @@ function guardRecallMerge(base,local,remote){
   if(a&&z&&!sameSave(a,z))fail();
   if(a&&!z&&r[id]||z&&!a&&l[id])fail();
  }
- const fresh=all=>Object.values(all).filter(x=>!br[x.sessionId]);
+ const fresh=all=>Object.values(all).filter(x=>x.kind!=='cumulative'&&!br[x.sessionId]);
  const left=fresh(lr),right=fresh(rr);
  for(const a of left)for(const z of right){
   if(a.sessionId===z.sessionId)continue;
