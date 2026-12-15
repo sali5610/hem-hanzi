@@ -1,3 +1,4 @@
+import {validateRecallEvidence} from './recall-evidence.js';
 /* Phase 4.5: cumulative recognition substitution proposal.
  * No scheduler, board completion, coverage or storage writes.
  * Replaces at most one equivalent text-recognition board, never a prerequisite
@@ -39,7 +40,9 @@ export function createCumulativeRecall(engine,review){
   for(const i of turn.items){
    const r=engine.result(i.question,i.state);
    if(!r||r.context!=='cumulative'||r.cardId!==i.id)return null;
-   observations.push({...r,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),startedAt:turn.createdAt,answeredAt:i.state.answeredAt??null,ratedAt:i.state.ratedAt??null});
+   const observation={...r,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),startedAt:turn.createdAt,answeredAt:i.state.answeredAt??null,ratedAt:i.state.ratedAt??null};
+   if(!validateRecallEvidence(observation))return null;
+   observations.push(observation);
   }
   const pass=observations.filter(r=>r.qualified).map(r=>r.cardId);
   return {version:1,challengeId:turn.challengeId,position:{index,page},cardIds:turn.cardIds.slice(),observations,pass,retainBoard:pass.length!==turn.cardIds.length,proposedReplacement:pass.length===turn.cardIds.length};
