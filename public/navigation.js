@@ -893,6 +893,9 @@ function closeRecallCheckpoint(kind,draft,apply){
  }).catch(()=>location.reload());
 }
 function restoreRecallDraft(kind){
+ try{return readRecallDraft(kind)}catch{return null;}
+}
+function readRecallDraft(kind){
  const runtime=smartDueRuntime(),storage=runtime?.checkpoint;
  if(!storage||recallCheckpointBusy)return null;
  const saved=storage.read(kind),p=saved?.payload,t=p?.turn;
@@ -916,10 +919,10 @@ function restoreRecallDraft(kind){
  // The saved plan is frozen; verify current identity and replay submitted
  // selections before exposing the old reveal or accepting a rating.
  let incomplete=false;
- for(const i of t.items){
+ for(const [index,i] of t.items.entries()){
   const q=i.question,st=i.state;
   if(!q){if(kind!=='due'||st!==null)return null;continue;}
-  if(!st||q.cardId!==i.id||q.sessionId!==t.sessionId||q.context!==kind||!Array.isArray(q.options)||!Array.isArray(q.answer)||!Array.isArray(st.selected)||!['prompt','choices','reveal','done'].includes(st.stage))return null;
+  if(!st||q.cardId!==i.id||q.sessionId!==t.sessionId||q.context!==kind||q.questionId!=='q-'+index||q.repairRequired!==(kind==='due'?i.repairRequired:false)||!Array.isArray(q.options)||!Array.isArray(q.answer)||!Array.isArray(st.selected)||!['prompt','choices','reveal','done'].includes(st.stage))return null;
   const card=cards.find(c=>cardId(c)===i.id);
   if(!card||!runtime.engine.validateFrozenQuestion({...card,senseId:i.id},q,kind==='due'?smartDueRecords([card])[0]?.parts:undefined))return null;
   if(incomplete&&st.stage!=='prompt')return null;
@@ -1015,7 +1018,7 @@ function smartDueReveal(entry){
 }
 async function commitSmartDuePreview(draft){
  const runtime=smartDueRuntime(),host=runtime?.localCommit;
- if(!host||draft!==smartDueDraft||gameStorage.fenced||SRS_ACTIVE)return false;
+ if(!host||draft!==smartDueDraft||gameStorage.fenced||SRS_ACTIVE||recallCheckpointBusy)return false;
  const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
  const now=Date.now(),decision=runtime.review.finalize(draft.turn,current,now);
  if(!decision||decision.defer.length)return false;
@@ -1029,7 +1032,7 @@ async function commitSmartDuePreview(draft){
  const staged=runtime.protocol.stageDecision({decision,bookData:book,navData:navigationData,remediationSession:plan.session,projectGrade:applyLegacyDueGrade,now,activeRound:roundToken});
  if(!staged)return false;
  const after={...before,[bookKey]:JSON.stringify(staged.book),[navKey]:JSON.stringify(staged.navigation)};
- const result=await host.commit({transactionId:decision.sessionId,before,after});
+ const result=await host.commit({transactionId:decision.sessionId,before,after,...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}: {})});
  // Reload even on conflict/partial write so the normal boot recovery owns
  // the next action, not the stale in-memory game objects.
  if(result.status==='applied')location.hash=staged.session.finished?'#review/due':sessionLink(staged.session);
