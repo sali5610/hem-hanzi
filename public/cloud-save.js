@@ -241,7 +241,10 @@ function openMetadata(){
     request.onerror=()=>reject(request.error);
   }).catch(error=>{metadataDB=null;throw error});
 }
-async function metadata(action,key,value,id=scoped(key)){
+async function metadata(action,key,value){
+  return metadataAt(action,scoped(key),value);
+}
+async function metadataAt(action,id,value){
   const db=await openMetadata();
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('metadata',action==='get'?'readonly':'readwrite');
@@ -489,7 +492,7 @@ async function commitLocalRecallDraft(host,draft){
 // Phase 4.6e: separate account gate; no production activation.
 const accountRecallKey='recall-account-pending-v1';
 function accountRecallMetadata(owner,action,value){
- return metadata(action,accountRecallKey,value,'hanzi-user:'+owner+':'+accountRecallKey);
+ return metadataAt(action,'hanzi-user:'+owner+':'+accountRecallKey,value);
 }
 function accountRecallIdentityCurrent(id){
  return !localPreview&&!v2Gameplay&&!legacyFailure&&!upgradeBlocked&&!resetting&&scope===id.owner&&onlineOwner===id.owner&&activeEpoch===id.epoch&&activeLegacyScope()&&!generationChanged();
@@ -518,7 +521,7 @@ function accountRecallHost(id){
    if(!SMART_REVIEW_ACCOUNT_ENABLED||!accountRecallIdentityCurrent(id)||!appReady||running||signingOut||recallCommitInFlight||syncWriteBlocked||!legacyViewCurrent()||typeof navigator.locks?.request!=='function')return {status:'conflict',reason:'account-unavailable'};
    recallCommitInFlight=true;clearTimeout(timer);
    try{return await withLegacyReceiptLock(async()=>{
-    if(!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||store.getItem(scoped('recall-checkpoint-v1:due'))!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
+    if(typeof draft.checkpointRaw!=='string'||!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||store.getItem(scoped('recall-checkpoint-v1:due'))!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
     if(await readMetadata('pending',null)||await readMetadata(incomingInstallKey,null))return {status:'conflict',reason:'sync-pending'};
     const baseline=await readMetadata('baseline',{});
     if(!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||!sameSave(baseline,snapshot()))return {status:'conflict',reason:'local-not-synced'};
@@ -625,6 +628,9 @@ async function sync(start=false){
       const accountRecord=await accountRecallMetadata(owner,'get');
       if(!incomingIdentityCurrent(owner,epoch)||!syncLegacyViewCurrent(start))return;
       if(accountRecord){
+        // A live document must not continue from stale objects while recovery
+        // runs; only the boot path may install a confirmed recall transaction.
+        if(!start){location.reload();return;}
         if(accountRecord.identity?.owner===owner&&accountRecord.identity.epoch!==epoch){
           // Confirmed remote reset supersedes the older screening transaction.
           await accountRecallMetadata(owner,'delete');
