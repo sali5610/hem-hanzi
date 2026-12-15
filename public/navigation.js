@@ -926,6 +926,9 @@ function readRecallDraft(kind,saved){
   if(!q){if(kind!=='due'||st!==null)return null;continue;}
   if(!st||q.cardId!==i.id||q.sessionId!==t.sessionId||q.context!==kind||q.questionId!=='q-'+index||q.repairRequired!==(kind==='due'?i.repairRequired:false)||!Array.isArray(q.options)||!Array.isArray(q.answer)||!Array.isArray(st.selected)||!['prompt','choices','reveal','done'].includes(st.stage))return null;
   const card=cards.find(c=>cardId(c)===i.id);
+  // A saved cumulative question must still be equivalent to the exact text board.
+  // A valid reading/meaning question is not interchangeable with glyph recognition.
+  if(kind==='cumulative'&&(q.modality!=='meaning-to-glyph'||q.ordered!==false||card?.componentOnly||card?.radical||!card||[...card.h].length!==1||!session.context.ids.includes(card.lesson)))return null;
   if(!card||!runtime.engine.validateFrozenQuestion({...card,senseId:i.id},q,kind==='due'?smartDueRecords([card])[0]?.parts:undefined))return null;
   if(incomplete&&st.stage!=='prompt')return null;
   if(st.stage!=='done')incomplete=true;
