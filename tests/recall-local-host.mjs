@@ -28,6 +28,11 @@ async function runLocalRecallHostTests(createHost,createProtocol,review,grade,na
  const store={getItem:k=>data.get(k)??null,setItem(k,v){if(fail&&k===prefix+keys[3])throw Error('simulated interruption');data.set(k,v)},removeItem:k=>data.delete(k)};
  const make=()=>createHost(protocol,{store,keys,scopeKey:k=>prefix+k,identity:()=>({owner:'local-preview:guest',epoch,remoteRevision:'local-only'}),available:()=>enabled,lock:async fn=>{locks++;return fn()}});
  let host=make();assert.equal((await host.recover()).status,'empty');assert.deepEqual(host.readSnapshot(),before);
+ const checkpointKey=prefix+'recall-checkpoint-v1:due';
+ data.set(checkpointKey,'newer-answer');
+ assert.equal((await host.commit({transactionId:'screen-1',before,after,checkpointRaw:'old-answer'})).reason,'checkpoint-changed');
+ assert.deepEqual(host.readSnapshot(),before);assert.equal(data.has(receipt),false);
+ data.delete(checkpointKey);
  fail=true;let failed=false;try{await host.commit({transactionId:'screen-1',before,after})}catch{failed=true}
  assert.ok(failed);assert.ok(data.has(receipt));assert.equal(store.getItem(prefix+keys[0]),after[keys[0]]);assert.equal(store.getItem(prefix+keys[3]),before[keys[3]]);
  fail=false;host=make();assert.equal((await host.recover()).status,'applied');assert.deepEqual(host.readSnapshot(),after);assert.equal(data.has(receipt),false);
