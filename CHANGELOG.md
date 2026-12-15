@@ -1012,3 +1012,6 @@ Local Node 24 game-audio PASS với legacyStorage (thiếu ts-fsrs). 867 thẻ c
 
 ### Phase 4.4 — CANCELLED by user (2026-12-15 ICT)
 User explicitly removed multi-font recognition after seeing only one font on phone. Supersedes the multi-font requirement, candidate F, font-specific acceptance and all pending multi-font work in earlier Phase 4 entries. Restored runtime/styles/bootstrap/build tests to exact pre-font baseline d8e30711ea11c2130ecd89bc03ef5383fec174f5 and removed public/recall-fonts.js and tests/recall-fonts.mjs; removal through 8b6bc11cca9fb8a8a4745dcc5fc89815ad575a14. GitHub comparison against pre-font baseline shows documentation-only differences. Keep existing --hanzi-face and normal fallback; no additional font rotation, download, device font test gate or required font evidence. No changes to recall question bank, score, scheduler, learner data or preview activation. Full browser/build not rerun. Phase 4.5 cumulative review remains open. No merge/deploy.
+
+### 2026-12-15 — Phase 4.5a cumulative recall preview
+- Added a bounded substitution proposal for one existing character recognition board in a new three-lesson challenge and reused shared question/card UI under the closed local preview gate. 66 scoped source/fixture assertions PASS on ed9f4c3; does not skip actual boards or award completion. No SRS, font, data or release changes.
