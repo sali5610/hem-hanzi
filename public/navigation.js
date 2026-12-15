@@ -2101,6 +2101,23 @@ for(const session of Object.values(navigationData.sessions)){
   }
  }
 }
+// Revalidate the exact planned board on restore, not just pool membership.
+// A changed curriculum cannot transfer the exemption to a different board.
+function reconcileCumulativeMarker(session){
+ const marks=Object.entries(session.boards||{}).filter(([,b])=>b?.recallSubstituted);
+ if(!marks.length||session.finished)return;
+ const receipt=session.screenReceipt,p=receipt?.position;
+ let valid=false;
+ if(session.context.type==='challenge'&&receipt?.kind==='cumulative'&&receipt.sessionId===session.id&&receipt.replaced===true&&p&&marks.length===1&&marks[0][0]===p.index+':'+p.page&&marks[0][1].complete===true&&Array.isArray(receipt.cardIds)){
+  const board=cumulativeRecallBoards(session).find(b=>b.index===p.index&&b.page===p.page);
+  valid=!!board&&JSON.stringify(board.cards.map(cardId))===JSON.stringify(receipt.cardIds);
+ }
+ if(valid)return;
+ for(const [key] of marks)delete session.boards[key];
+ session.completed=session.completed.filter(k=>k!=='characters');
+ setPackedStart(session);
+}
+for(const session of Object.values(navigationData.sessions))reconcileCumulativeMarker(session);
 function activityBoards(activity,session=playSession) {
  if(session?.groupedCurriculum)return groupsForSession(session)[activity.key];
  const balanced=session?.context.type==='lesson'||session?.balancedRounds===true;
