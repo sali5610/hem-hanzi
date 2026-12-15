@@ -1,3 +1,4 @@
+import {validateRecallEvidence} from './recall-evidence.js';
 /* Phase 4.3: pure due screening coordinator. No DOM/storage/scheduling writes.
  * Host must provide current canonical due records, commit the resulting action
  * atomically, and use the existing full-game planner for remediation. */
@@ -23,7 +24,7 @@ export function createSmartReview(engine){
  function current(turn){return turn?.items.find(i=>i.question&&i.state?.stage!=='done')||null;}
  function advance(turn,questionId,action,now=Date.now()){
   const entry=current(turn);
-  if(!entry||entry.question.questionId!==questionId||!Number.isFinite(now)||now<turn.createdAt)return turn;
+  if(!entry||entry.question.questionId!==questionId||!Number.isFinite(now)||now<turn.createdAt||now<(entry.state.answeredAt??turn.createdAt))return turn;
   const next=engine.transition(entry.question,entry.state,action);
   if(next===entry.state)return turn;
   const state={...next};
@@ -52,7 +53,8 @@ export function createSmartReview(engine){
    const result=engine.result(i.question,i.state);
    if(!result)return null;
    const observation={...result,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),deadline:i.dueAt,revision:i.revision,startedAt:turn.createdAt,answeredAt:i.state.answeredAt??null,ratedAt:i.state.ratedAt??null};
-   observations.push(observation);
+   if(!validateRecallEvidence(observation))return null;
+  observations.push(observation);
    if(result.qualified)pass.push({id:i.id,grade:'remembered',observationId:observation.id});
    else remediate.push({id:i.id,reason:i.repairRequired?'repair':result.support==='hint'?'hint':result.outcome==='skipped'?'skipped':result.outcome==='incorrect'?'incorrect':'self-rating',grade:'forgotten',observationId:observation.id});
   }
