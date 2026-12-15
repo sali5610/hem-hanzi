@@ -1015,3 +1015,6 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 
 ### 2026-12-15 — Phase 4.5a cumulative recall preview
 - Added a bounded substitution proposal for one existing character recognition board in a new three-lesson challenge and reused shared question/card UI under the closed local preview gate. 66 scoped source/fixture assertions PASS on ed9f4c3; does not skip actual boards or award completion. No SRS, font, data or release changes.
+
+### 2026-12-15 — Phase 4.6a learning evidence
+- Added versioned assessment evidence, replay validation, timestamps, context separation, deduplication/conflict guards and descriptive skill counts for future adaptive use. Both preview coordinators emit validated events. 3148 scoped assertions passed at a9d9ac5; real durable storage and activation still pending. No font, SRS, data or release changes.
