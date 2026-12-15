@@ -868,7 +868,19 @@ function nextDueCards(){
 }
 // Phase 4.3c — development preview, never writes a learner grade.
 // The bootstrap leaves smartReviewRuntime null until the activation gate passes.
-let smartDueDraft=null,smartDueSelection=[];
+let smartDueDraft=null,smartDueSelection=[],smartChallengeDraft=null;
+function activeRecallDraft(){return reviewDrawerKey()==='recall-challenge'?smartChallengeDraft:smartDueDraft;}
+function activeRecallReview(){const runtime=smartDueRuntime();return reviewDrawerKey()==='recall-challenge'?runtime?.cumulative:runtime?.review;}
+function cumulativeRecallBoards(session){return packedPositions(session).filter(p=>session.activities[p.index]?.key==='characters'&&p.page%2===0).map(p=>({...p,cards:activityBoards(session.activities[p.index],session)[p.page/2]||[]}));}
+function startCumulativeRecallPreview(session){
+ const runtime=smartDueRuntime();
+ if(!runtime?.cumulative||SRS_ACTIVE||!session.context.ids.every(lessonComplete))return false;
+ const boards=cumulativeRecallBoards(session);
+ const turn=runtime.cumulative.begin({session,boards,studied:c=>lessonComplete(c.lesson)&&!!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0),now:Date.now(),attemptId:'cumulative-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
+ if(!turn)return false;
+ smartChallengeDraft={turn,session,cards:new Map(boards.find(b=>b.index===turn.position.index&&b.page===turn.position.page).cards.map(c=>[cardId(c),c]))};
+ smartDueSelection=[];go('#review/recall-challenge');return true;
+}
 function smartDueRuntime(){
  return typeof smartReviewRuntime!=='undefined'?smartReviewRuntime:null;
 }
@@ -896,16 +908,17 @@ function startSmartDuePreview(cards){
  return true;
 }
 function smartDueAction(questionId,action){
- const runtime=smartDueRuntime(),draft=smartDueDraft;
- if(!runtime||!draft||currentView!=='review'||reviewDrawerKey()!=='due')return;
- const next=runtime.review.advance(draft.turn,questionId,action);
+ const review=activeRecallReview(),draft=activeRecallDraft();
+ if(!review||!draft||currentView!=='review'||!['due','recall-challenge'].includes(reviewDrawerKey()))return;
+ const next=review.advance(draft.turn,questionId,action);
  if(next===draft.turn)return;
  draft.turn=next;smartDueSelection=[];
  renderSmartDuePreview();
 }
 function smartDueReveal(entry){
- if(!smartDueDraft||$('#detail').open)return;
- const card=smartDueDraft.cards.get(entry.id);
+ const draft=activeRecallDraft();
+ if(!draft||!entry||$('#detail').open)return;
+ const card=draft.cards.get(entry.id);
  if(!card)return;
  // Reuse the established knowledge-card renderer and controls. Do not call
  // showMatchedDetail: that path grades an existing game board.
@@ -913,7 +926,7 @@ function smartDueReveal(entry){
  $('#continue').hidden=true;$('#review-grade').hidden=false;
  const questionId=entry.question.questionId;
  const rate=remembered=>{
-  if(smartDueRuntime()?.review.current(smartDueDraft?.turn)?.question.questionId!==questionId)return;
+  if(activeRecallDraft()!==draft||activeRecallReview()?.current(draft.turn)?.question.questionId!==questionId)return;
   resetGradeButtons();$('#detail').close();reapAbandonedSpeech();
   smartDueAction(questionId,{type:'rate',remembered});
  };
@@ -921,12 +934,19 @@ function smartDueReveal(entry){
  $('#grade-yes').onclick=()=>rate(true);
 }
 function renderSmartDuePreview(){
- const runtime=smartDueRuntime(),draft=smartDueDraft;
- if(!runtime||!draft)return false;
- const page=$('#reviewdrawerpage'),view=runtime.review.view(draft.turn),q=view.question;
+ const runtime=smartDueRuntime(),draft=activeRecallDraft(),review=activeRecallReview();
+ if(!runtime||!draft||!review)return false;
+ const cumulative=reviewDrawerKey()==='recall-challenge';
+ const page=$('#reviewdrawerpage'),view=review.view(draft.turn),q=view.question;
  const bind=(id,fn)=>{const el=page.querySelector('#'+id);if(el)el.onclick=fn;};
- const frame=body=>{page.innerHTML=herbBackLink('#review','Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>Kiểm tra trí nhớ</h1><p class="recall-preview-note">Bản kiểm thử · chưa ghi điểm ôn</p>'+body+'</section>';};
+ const frame=body=>{page.innerHTML=herbBackLink(cumulative?'#learn':'#review',cumulative?'Phố HSK1':'Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>'+(cumulative?'Tổng ôn · Kiểm tra trí nhớ':'Kiểm tra trí nhớ')+'</h1><p class="recall-preview-note">Bản kiểm thử · chưa ghi điểm ôn</p>'+body+'</section>';};
  if(!q){
+  if(cumulative){
+   const decision=review.finalize(draft.turn,draft.session,cumulativeRecallBoards(draft.session));
+   frame((decision?'<p role="status">'+decision.pass.length+'/'+decision.cardIds.length+' thẻ vượt qua</p><p>'+(decision.proposedReplacement?'Có thể thay một lượt nhận diện chữ–chữ.':'Giữ nguyên lượt nhận diện để luyện lại.')+'</p>':'<p role="status">Không đủ điều kiện thay lượt nhận diện.</p>')+'<p>Bản kiểm thử chưa thay lượt chơi hay ghi điểm.</p><button class="primary" id="recall-close">Tiếp tục Tổng ôn</button>');
+   bind('recall-close',()=>{if(smartChallengeDraft!==draft)return;smartChallengeDraft=null;smartDueSelection=[];startContext(draft.session.context,'all',true);});
+   return true;
+  }
   const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
   const decision=runtime.review.finalize(draft.turn,current,Date.now());
   const plan=decision&&runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
@@ -940,7 +960,7 @@ function renderSmartDuePreview(){
  const prompt=progress+'<p>'+instruction+'</p><div class="recall-prompt"'+promptLang+'>'+escapeText(q.prompt)+'</div>';
  if(q.stage==='reveal'){
   frame(progress+'<p role="status">'+(q.outcome==='correct'?'Trả lời đúng':q.outcome==='incorrect'?'Trả lời sai':'Không nhớ')+'</p><button class="primary" id="recall-reopen">Mở thẻ</button>');
-  const open=()=>smartDueReveal(runtime.review.current(draft.turn));
+  const open=()=>smartDueReveal(review.current(draft.turn));
   bind('recall-reopen',open);open();return true;
  }
  if(q.stage==='prompt'){
@@ -1033,9 +1053,11 @@ function herbBackLink(href='#review',label='Tiệm thuốc bắc'){
 function reviewDrawerKey(hash=location.hash){
  const [path,query]=hash.split('?');
  if(path==='#review' && new URLSearchParams(query||'').has('mix'))return 'mix';
+ if(path==='#review/recall-challenge'&&smartDueRuntime()?.cumulative)return 'recall-challenge';
  return /^#review\/(due|mistakes|mix)$/.exec(path)?.[1]||'';
 }
 function renderReview(drawerKey=''){
+ if(drawerKey==='recall-challenge'){if(!renderSmartDuePreview())go('#learn',true);return;}
  if(drawerKey==='due'&&smartDueRuntime()&&smartDueDraft&&renderSmartDuePreview())return;
  const recentMix=Object.values(navigationData.sessions).filter(s=>s.context.mixBatch&&!s.finished)
   .sort((a,b)=>b.updated-a.updated)[0];
@@ -1382,7 +1404,7 @@ function startLesson(n,key=null,page=null){
  navigationData.sessions[id]=session;navigationData.lastSession=id;
  navPersist();go(sessionLink(session));
 }
-function startContext(ctx,only='all'){
+function startContext(ctx,only='all',skipRecallPreview=false){
  if(ctx.type==='mix'&&only==='all'){
   const ids=[...new Set(ctx.ids.filter(studiedLesson))].sort((a,b)=>a-b);
   const saved=getSession(mixReviewId(ids));
@@ -1406,7 +1428,7 @@ function startContext(ctx,only='all'){
  const savedId=ctx.type==='review'&&!ctx.selection?(ctx.drawer==='mistakes'?'review-mistakes':'review-practice'):null;
  const saved=savedId&&getSession(savedId);
  if(saved&&!saved.finished){go(sessionLink(saved));return}
- const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;if(s===fresh)setPackedStart(s);detachActivePlay();navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
+ const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;if(!prior&&!skipRecallPreview&&ctx.type==='challenge'&&only==='all'&&startCumulativeRecallPreview(fresh))return;if(s===fresh)setPackedStart(s);detachActivePlay();navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
 // Freeze pools within a session so a successful answer cannot remove the next review card.
 lessonPool=function(kind){return playSession?.activities.find(a=>a.key===kind)?.pool||[]};
 function recognition(key) { return key === 'radicals' || key === 'characters'; }
