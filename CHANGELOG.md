@@ -1027,3 +1027,6 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 
 ### 2026-12-15 — Phase 4.6d receipt transfer and merge safeguards
 - Accept typed recall receipts and legitimate receipt-only sessions in existing portable format on client and server; fence conflicting screening grades in legacy merge. 50 scoped source assertions PASS on cfacd20; no authenticated runtime activation, mid-screen transfer, database or production changes.
+
+### 2026-12-15 — Phase 4.6e gated account recall commit
+- Wired cloud-first due screening through existing authenticated revision CAS with owner-bound pending mutation, exact receipt recovery and local-install acknowledgment. 55 scoped assertions at e2e6656; no real account/server/browser QA. Both gates remain closed. No production, database or learner-data changes.
