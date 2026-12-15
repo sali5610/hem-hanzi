@@ -21,12 +21,15 @@ export function createSmartReview(engine){
   return {version:1,sessionId,createdAt:now,items};
  }
  function current(turn){return turn?.items.find(i=>i.question&&i.state?.stage!=='done')||null;}
- function advance(turn,questionId,action){
+ function advance(turn,questionId,action,now=Date.now()){
   const entry=current(turn);
-  if(!entry||entry.question.questionId!==questionId)return turn;
+  if(!entry||entry.question.questionId!==questionId||!Number.isFinite(now)||now<turn.createdAt)return turn;
   const next=engine.transition(entry.question,entry.state,action);
   if(next===entry.state)return turn;
-  return {...turn,items:turn.items.map(i=>i===entry?{...i,state:next}:i)};
+  const state={...next};
+  if(next.stage==='reveal')state.answeredAt=now;
+  if(next.stage==='done')state.ratedAt=now;
+  return {...turn,items:turn.items.map(i=>i===entry?{...i,state}:i)};
  }
  function view(turn){
   if(!turn)return null;
@@ -48,7 +51,7 @@ export function createSmartReview(engine){
    if(!i.question){remediate.push({id:i.id,reason:'unsupported',grade:null});continue;}
    const result=engine.result(i.question,i.state);
    if(!result)return null;
-   const observation={...result,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),deadline:i.dueAt,revision:i.revision};
+   const observation={...result,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),deadline:i.dueAt,revision:i.revision,startedAt:turn.createdAt,answeredAt:i.state.answeredAt??null,ratedAt:i.state.ratedAt??null};
    observations.push(observation);
    if(result.qualified)pass.push({id:i.id,grade:'remembered',observationId:observation.id});
    else remediate.push({id:i.id,reason:i.repairRequired?'repair':result.support==='hint'?'hint':result.outcome==='skipped'?'skipped':result.outcome==='incorrect'?'incorrect':'self-rating',grade:'forgotten',observationId:observation.id});
