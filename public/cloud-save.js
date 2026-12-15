@@ -4,6 +4,7 @@ const store = localStorage;
 const STORAGE_V2_GAMEPLAY_ENABLED=false;
 // Source-only preview gate; no URL, account preference or remote switch.
 const SMART_REVIEW_PREVIEW_ENABLED=false;
+const SMART_REVIEW_ACCOUNT_ENABLED=false;
 let smartReviewRuntime=null,recallCommitInFlight=false;
 let v2Gameplay=null;
 let standaloneHosting=false;
@@ -98,7 +99,7 @@ function legacyFence(error,entries=[],retryWrites=false){
   showLegacyFailure();
 }
 function showLegacyFailure(){
-  const message=legacyFailure?.error?.message==='legacy-install-ambiguous'?'Bản lưu đang phục hồi chưa khớp hoàn toàn. Tạm dừng đồng bộ để tránh ghi đè tiến độ.':legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
+  const message=legacyFailure?.error?.message==='recall-account-recovery'?'Chưa xác minh được kết quả ôn trên server. Mở lại khi có kết nối để bảo toàn tiến trình.':legacyFailure?.error?.message==='legacy-install-ambiguous'?'Bản lưu đang phục hồi chưa khớp hoàn toàn. Tạm dừng đồng bộ để tránh ghi đè tiến độ.':legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
   status('Thay đổi mới chưa được lưu · Tạm dừng đồng bộ');
   const overlay=document.getElementById?.('app-loading'),label=document.getElementById?.('app-loading-status'),retry=document.getElementById?.('app-loading-retry');
   if(!overlay||!label||!retry)return;
@@ -240,8 +241,8 @@ function openMetadata(){
     request.onerror=()=>reject(request.error);
   }).catch(error=>{metadataDB=null;throw error});
 }
-async function metadata(action,key,value){
-  const db=await openMetadata(),id=scoped(key);
+async function metadata(action,key,value,id=scoped(key)){
+  const db=await openMetadata();
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('metadata',action==='get'?'readonly':'readwrite');
     const bucket=tx.objectStore('metadata');
@@ -305,7 +306,7 @@ async function checkOfflineIncomingRecovery(){
   // half-installed snapshot into gameplay before recovery can run online.
   if(scope==='guest'||localPreview)return true;
   try{
-    if(await readMetadata(incomingInstallKey,null)){legacyFence(Error('legacy-install-ambiguous'));return false;}
+    if(await readMetadata(incomingInstallKey,null)||await accountRecallMetadata(scope,'get')){legacyFence(Error('legacy-install-ambiguous'));return false;}
     return true;
   }catch(error){legacyFence(error);return false;}
 }
@@ -485,8 +486,53 @@ async function commitLocalRecallDraft(host,draft){
  }
  // The caller reloads on every outcome after entering the transaction.
 }
+// Phase 4.6e: separate account gate; no production activation.
+const accountRecallKey='recall-account-pending-v1';
+function accountRecallMetadata(owner,action,value){
+ return metadata(action,accountRecallKey,value,'hanzi-user:'+owner+':'+accountRecallKey);
+}
+function accountRecallIdentityCurrent(id){
+ return !localPreview&&!v2Gameplay&&!legacyFailure&&!upgradeBlocked&&!resetting&&scope===id.owner&&onlineOwner===id.owner&&activeEpoch===id.epoch&&activeLegacyScope()&&!generationChanged();
+}
+async function accountRecallAdapter(id){
+ const {createAccountRecallCommit}=await import('./recall-account.js');
+ return createAccountRecallCommit({
+  keys:saveKeys,readCloud,
+  post:record=>cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:id.owner,epoch:id.epoch,device,revision:record.revision,mutation:record.mutation,data:record.data})}),
+  readRecord:async()=>await accountRecallMetadata(id.owner,'get')??null,
+  writeRecord:record=>accountRecallMetadata(id.owner,'put',record),
+  clearRecord:()=>accountRecallMetadata(id.owner,'delete'),
+  current:accountRecallIdentityCurrent,mutationId:()=>crypto.randomUUID(),
+  validate:validateTransferData,readSnapshot:()=>Object.fromEntries(saveKeys.map(k=>[k,store.getItem(scoped(k))]))
+ });
+}
+function accountRecallCheckpoint(id){
+ return createLocalRecallCheckpoint({store,scopeKey:k=>'hanzi-user:'+id.owner+':'+k,identity:()=>id,
+  available:()=>accountRecallIdentityCurrent(id)&&!recallCommitInFlight&&legacyViewCurrent()&&typeof navigator.locks?.request==='function',
+  lock:withLegacyReceiptLock});
+}
+function accountRecallHost(id){
+ return {
+  readSnapshot:()=>Object.fromEntries(saveKeys.map(k=>[k,store.getItem(scoped(k))])),
+  async commit(draft){
+   if(!SMART_REVIEW_ACCOUNT_ENABLED||!accountRecallIdentityCurrent(id)||!appReady||running||signingOut||recallCommitInFlight||syncWriteBlocked||!legacyViewCurrent()||typeof navigator.locks?.request!=='function')return {status:'conflict',reason:'account-unavailable'};
+   recallCommitInFlight=true;clearTimeout(timer);
+   try{return await withLegacyReceiptLock(async()=>{
+    if(!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||store.getItem(scoped('recall-checkpoint-v1:due'))!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
+    if(await readMetadata('pending',null)||await readMetadata(incomingInstallKey,null))return {status:'conflict',reason:'sync-pending'};
+    const baseline=await readMetadata('baseline',{});
+    if(!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||!sameSave(baseline,snapshot()))return {status:'conflict',reason:'local-not-synced'};
+    const adapter=await accountRecallAdapter(id);
+    return adapter.begin(id,draft);
+   });}catch{return {status:'uncertain'};}
+   // Reload before releasing the document fence. No local grade is installed
+   // here: normal authenticated boot reconciles the confirmed cloud record.
+  }
+ };
+}
+
 async function sync(start=false){
-  if(localPreview||legacyFailure)return;
+  if(localPreview||legacyFailure||recallCommitInFlight)return;
   if(v2Gameplay){
     if(resetting)return;
     if(running){queued=true;return;}
@@ -572,6 +618,31 @@ async function sync(start=false){
       try{if(!await recoverIncomingInstall(owner,epoch))return;}
       catch(error){legacyFence(error);throw error;}
       if(!syncLegacyViewCurrent(start))return;
+      // Account recall is cloud-first. Resolve its exact CAS before ordinary
+      // counter merging, even when the source activation gate is closed.
+      let recallRecovery=null,recallAdapter=null;
+      const recallId={owner,epoch};
+      const accountRecord=await accountRecallMetadata(owner,'get');
+      if(!incomingIdentityCurrent(owner,epoch)||!syncLegacyViewCurrent(start))return;
+      if(accountRecord){
+        if(accountRecord.identity?.owner===owner&&accountRecord.identity.epoch!==epoch){
+          // Confirmed remote reset supersedes the older screening transaction.
+          await accountRecallMetadata(owner,'delete');
+          if(!incomingIdentityCurrent(owner,epoch))return;
+        }else{
+          if(typeof navigator.locks?.request!=='function'){legacyFence(Error('recall-account-recovery'));return;}
+          recallAdapter=await accountRecallAdapter(recallId);
+          recallRecovery=await recallAdapter.recover(recallId,cloud);
+          if(!incomingIdentityCurrent(owner,epoch)||!syncLegacyViewCurrent(start))return;
+          if(recallRecovery.status==='applied'){
+            cloud=recallRecovery.cloud;
+          }else if(recallRecovery.status==='rejected'||recallRecovery.reason==='revision-changed'&&recallRecovery.record){
+            cloud=recallRecovery.cloud;
+            if(!await recallAdapter.acknowledge(recallRecovery.record,recallId)){legacyFence(Error('recall-account-recovery'));return;}
+            recallRecovery=null;
+          }else{legacyFence(Error('recall-account-recovery'));return;}
+        }
+      }
       const local=snapshot();
       const base=await readMetadata('baseline',{});
       const pending=await readMetadata('pending',null);
@@ -648,8 +719,10 @@ async function sync(start=false){
       const received=mergeSave(local,latest,merged);
       const hasIncoming=!sameSave(received,latest);
       if(start || (hasIncoming && appReady && canRefresh())){
-        try{if(!await installIncomingWithRecovery(received,merged,owner,epoch,start))return;}
-        catch(error){legacyFence(error);throw error;}
+        try{
+          if(!await installIncomingWithRecovery(received,merged,owner,epoch,start))return;
+          if(recallRecovery?.status==='applied'&&!await recallAdapter.acknowledge(recallRecovery.record,recallId)){legacyFence(Error('recall-account-recovery'));return;}
+        }catch(error){legacyFence(error);throw error;}
         if(!start){location.reload();return}
       }
       if(legacyFailure)return;
@@ -824,7 +897,7 @@ function emptyTransferTarget(data){
       n.version===1&&n.unlocked===1&&n.lastSession==null&&['coverage','sessions','streetStamps','componentPractice','usageMisses'].every(k=>!(k in n)||emptyMap(n[k]))));
 }
 function transferCurrent(){
-  return appReady&&!v2Gameplay&&!legacyFailure&&!localPreview&&!upgradeBlocked&&!resetting&&!generationChanged()&&legacyViewCurrent()&&
+  return appReady&&!recallCommitInFlight&&!v2Gameplay&&!legacyFailure&&!localPreview&&!upgradeBlocked&&!resetting&&!generationChanged()&&legacyViewCurrent()&&
     (store.getItem('hanzi-active-player')||'guest')===scope&&!location.hash.startsWith('#play/');
 }
 async function importPortableProgress(data){
@@ -918,7 +991,7 @@ async function resetLegacyProgress(){
   });
 }
 async function signOutAccount(){
-  if(!appReady||!standaloneHosting||!onlineOwner||scope!==onlineOwner||signingOut||resetting||localPreview||v2Gameplay||legacyFailure)throw Error('signout-unavailable');
+  if(recallCommitInFlight||!appReady||!standaloneHosting||!onlineOwner||scope!==onlineOwner||signingOut||resetting||localPreview||v2Gameplay||legacyFailure)throw Error('signout-unavailable');
   if(location.hash.startsWith('#play/'))throw Error('signout-playing');
   signingOut=true;clearTimeout(timer);
   const owner=scope;
@@ -1136,12 +1209,13 @@ let bootStage='INIT';
     if(recovered.status!=='applied'&&recovered.status!=='empty')throw Error('recall-preview-recovery-conflict');
   }
   if(!v2Gameplay)captureLegacyView();
-  if(SMART_REVIEW_PREVIEW_ENABLED&&localPreview&&!v2Gameplay){
+  const enableAccountRecall=SMART_REVIEW_ACCOUNT_ENABLED&&!localPreview&&!v2Gameplay&&!!onlineOwner&&typeof navigator.locks?.request==='function';
+  if(SMART_REVIEW_PREVIEW_ENABLED&&localPreview&&!v2Gameplay||enableAccountRecall){
     const [{recallEngine},{createSmartReview},{createRecallCommitProtocol},{createCumulativeRecall}]=await Promise.all([
       import('./active-recall.js'),import('./smart-review.js'),import('./recall-commit.js'),import('./cumulative-recall.js')]);
     const review=createSmartReview(recallEngine);
     const protocol=createRecallCommitProtocol();
-    smartReviewRuntime={review,protocol,engine:recallEngine,cumulative:createCumulativeRecall(recallEngine,review),checkpoint:typeof navigator.locks?.request==='function'?localRecallCheckpoint():null,localCommit:typeof navigator.locks?.request==='function'?(()=>{const host=localRecallHost(protocol);return {readSnapshot:host.readSnapshot,commit:draft=>commitLocalRecallDraft(host,draft)};})():null};
+    smartReviewRuntime={review,protocol,engine:recallEngine,cumulative:createCumulativeRecall(recallEngine,review),checkpoint:enableAccountRecall?accountRecallCheckpoint({owner:scope,epoch:activeEpoch}):typeof navigator.locks?.request==='function'?localRecallCheckpoint():null,accountCommit:enableAccountRecall?accountRecallHost({owner:scope,epoch:activeEpoch}):null,localCommit:!enableAccountRecall&&typeof navigator.locks?.request==='function'?(()=>{const host=localRecallHost(protocol);return {readSnapshot:host.readSnapshot,commit:draft=>commitLocalRecallDraft(host,draft)};})():null};
   }
   const memoryRegistry=v2Gameplay?(await import('./storage-legacy-registry.mjs')).legacyIdentityRegistry():null;
   for(const src of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback']){
@@ -1168,7 +1242,7 @@ let bootStage='INIT';
       catch{status('Chưa xác nhận được việc xoá tiến trình · Mở lại để kiểm tra');document.querySelector('#sync-now').hidden=false;}
       return;
     }
-    if(resetting || !confirm(scope==='guest'
+    if(recallCommitInFlight||resetting || !confirm(scope==='guest'
       ? 'Xoá toàn bộ tiến trình học của khách trên thiết bị này?'
       : 'Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?'))return;
     resetting=true;
