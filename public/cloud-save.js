@@ -34,6 +34,7 @@ function syncError(error){
   if(legacyFailure){showLegacyFailure();return;}
   const message=error?.message;
   status(message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
+    message==='recall-merge-conflict' ? 'Kết quả ôn bị xung đột giữa các bản lưu · Không ghi đè tiến trình' :
     error?.name==='SyntaxError' ? 'Không đọc được dữ liệu đồng bộ · Cần kiểm tra bản lưu' :
     error?.progressReason==='progress-gated' ? 'Dịch vụ đồng bộ đang tạm khóa · Bản trên máy vẫn được giữ' :
     error?.progressReason==='save-unverified' ? 'Chưa xác minh được bản lưu trên server · Không ghi đè dữ liệu' :
