@@ -1037,3 +1037,5 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 - Phase 4.2c: add 74 exact-sense meaning-to-glyph recall records (31 vocabulary, 43 radicals), remove potentially equivalent distractors in the new radical pools, and extend catalogue regression with five deterministic frozen-question samples per eligible sense. Both recall gates remain off; no scheduling, production or learner-data change.
 
 - Phase 4.2d: add 158 exact-sense recall records (74 main, 9 contextual, 75 radicals); use conservative glyph-to-meaning alternatives where appropriate; audit frozen questions and wrong-first-attempt behavior across all four modalities. Coverage 517/855; gates remain closed.
+
+- Phase 4.2e: add 149 exact-sense recognition candidates including contextual readings; extend catalogue regression to reject mismatched reading, sense and identity. Coverage 666/855; activation remains off.
