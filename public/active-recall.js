@@ -6229,9 +6229,21 @@ function makeRecallEngine(rows){
   return result;
  }
  function result(q,s){
-  if(!q||s?.stage!=='done')return null;
+  if(!q||s?.stage!=='done'||typeof s.selfRating!=='boolean'||typeof s.optionsShown!=='boolean'||typeof s.hintUsed!=='boolean'||!Array.isArray(s.selected))return null;
+  // Reconstruct the first committed action, including support, rather than
+  // trusting a restored outcome or score from a serialized checkpoint.
+  let replay=start(q);
+  if(s.optionsShown)replay=transition(q,replay,{type:'show-options'});
+  if(s.hintUsed)replay=transition(q,replay,{type:'hint'});
+  replay=transition(q,replay,s.outcome==='skipped'?{type:'skip'}:{type:'submit',ids:s.selected});
+  if(replay.stage!=='reveal'||replay.outcome!==s.outcome||replay.hintUsed!==s.hintUsed||JSON.stringify(replay.selected)!==JSON.stringify(s.selected))return null;
   const points=(s.outcome==='correct'?2:0)+(s.selfRating?1:0);
-  return {version:1,sessionId:q.sessionId,questionId:q.questionId,cardId:q.cardId,context:q.context,modality:q.modality,outcome:s.outcome,support:s.hintUsed?'hint':s.optionsShown?'choices':'none',selfRating:s.selfRating,objectiveUnaidedRecall:null,points,qualified:points===3&&!s.hintUsed&&!q.repairRequired,repairRequired:q.repairRequired};
+  return {version:1,sessionId:q.sessionId,questionId:q.questionId,cardId:q.cardId,context:q.context,modality:q.modality,outcome:s.outcome,support:s.hintUsed?'hint':s.optionsShown?'choices':'none',selfRating:s.selfRating,objectiveUnaidedRecall:null,points,qualified:points===3&&!s.hintUsed&&!q.repairRequired,repairRequired:q.repairRequired,
+   evidenceVersion:1,source:'recall-screen',attempt:1,preRevealSelfReport:null,
+   evidenceKind:s.outcome==='skipped'?'skipped':s.outcome==='incorrect'?'incorrect':s.hintUsed?'assisted-recognition':'recognition-with-choices',
+   optionsShown:s.optionsShown,hintUsed:s.hintUsed,answerRevealed:true,
+   question:{version:q.version,prompt:q.prompt,options:q.options.map(o=>({id:o.id,label:o.label})),ordered:q.ordered,selectionCount:q.answer.length,hasHint:!!q.hint},
+   selected:s.selected.slice()};
  }
  return Object.freeze({modes:Object.freeze(modes),available,makeQuestion,start,transition,view,result});
 }
