@@ -326,3 +326,6 @@ Versioned, validated assessment records now emitted by both preview coordinators
 
 ### Phase 4.6b — isolated local-preview commit
 Due screening can prepare and commit through a durable receipt in the isolated local preview build only. Gate closed. Real account sync, mid-screen resume and actual cumulative substitution remain open; see WORK_STATUS.md.
+
+### Phase 4.6c — local screening checkpoint
+Due and cumulative preview now have persistent, validated checkpoints with local compare-and-write guards. Actual device, authenticated sync, cumulative replacement and acceptance remain open; see WORK_STATUS.md.
