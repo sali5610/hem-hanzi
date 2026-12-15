@@ -335,3 +335,6 @@ Completed screening receipts are supported by the existing portable validation c
 
 ### Phase 4.6e — authenticated due commit candidate
 Account due screening now has gated cloud-first CAS and boot recovery wiring. Actual authenticated integration/device acceptance and cumulative board replacement remain open. No activation; see WORK_STATUS.md.
+
+### Phase 4.5b — cumulative substitution candidate
+Source wiring now commits a bounded single text-recognition substitution under the closed recall gates, retains all other boards and completion criteria, and preserves cumulative evidence without SRS changes. Actual planner, device/account and release acceptance remain open. See WORK_STATUS.md.
