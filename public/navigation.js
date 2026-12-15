@@ -933,13 +933,36 @@ function smartDueReveal(entry){
  $('#grade-no').onclick=()=>rate(false);
  $('#grade-yes').onclick=()=>rate(true);
 }
+async function commitSmartDuePreview(draft){
+ const runtime=smartDueRuntime(),host=runtime?.localCommit;
+ if(!host||draft!==smartDueDraft||gameStorage.fenced||SRS_ACTIVE)return false;
+ const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
+ const now=Date.now(),decision=runtime.review.finalize(draft.turn,current,now);
+ if(!decision||decision.defer.length)return false;
+ const plan=runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
+ if(!plan)return false;
+ if(plan.session)setPackedStart(plan.session);
+ const before=host.readSnapshot();
+ const bookKey='hanzi-garden-v1',navKey=NAV_KEY;
+ // Never install a detached draft over newer or unsaved gameplay state.
+ if(before[bookKey]===null||before[navKey]===null||JSON.stringify(JSON.parse(before[bookKey]))!==JSON.stringify(book)||JSON.stringify(JSON.parse(before[navKey]))!==JSON.stringify(navigationData))return false;
+ const staged=runtime.protocol.stageDecision({decision,bookData:book,navData:navigationData,remediationSession:plan.session,projectGrade:applyLegacyDueGrade,now,activeRound:roundToken});
+ if(!staged)return false;
+ const after={...before,[bookKey]:JSON.stringify(staged.book),[navKey]:JSON.stringify(staged.navigation)};
+ const result=await host.commit({transactionId:decision.sessionId,before,after});
+ // Reload even on conflict/partial write so the normal boot recovery owns
+ // the next action, not the stale in-memory game objects.
+ if(result.status==='applied')location.hash=staged.session.finished?'#review/due':sessionLink(staged.session);
+ location.reload();
+ return true;
+}
 function renderSmartDuePreview(){
  const runtime=smartDueRuntime(),draft=activeRecallDraft(),review=activeRecallReview();
  if(!runtime||!draft||!review)return false;
  const cumulative=reviewDrawerKey()==='recall-challenge';
  const page=$('#reviewdrawerpage'),view=review.view(draft.turn),q=view.question;
  const bind=(id,fn)=>{const el=page.querySelector('#'+id);if(el)el.onclick=fn;};
- const frame=body=>{page.innerHTML=herbBackLink(cumulative?'#learn':'#review',cumulative?'Phố HSK1':'Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>'+(cumulative?'Tổng ôn · Kiểm tra trí nhớ':'Kiểm tra trí nhớ')+'</h1><p class="recall-preview-note">Bản kiểm thử · chưa ghi điểm ôn</p>'+body+'</section>';};
+ const frame=body=>{page.innerHTML=herbBackLink(cumulative?'#learn':'#review',cumulative?'Phố HSK1':'Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>'+(cumulative?'Tổng ôn · Kiểm tra trí nhớ':'Kiểm tra trí nhớ')+'</h1><p class="recall-preview-note">'+(!cumulative&&runtime.localCommit?'Bản kiểm thử local · kết quả chỉ lưu trên máy':'Bản kiểm thử · chưa ghi điểm ôn')+'</p>'+body+'</section>';};
  if(!q){
   if(cumulative){
    const decision=review.finalize(draft.turn,draft.session,cumulativeRecallBoards(draft.session));
@@ -951,7 +974,20 @@ function renderSmartDuePreview(){
   const decision=runtime.review.finalize(draft.turn,current,Date.now());
   const plan=decision&&runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
   frame(decision&&plan?'<p role="status">'+decision.pass.length+' thẻ vượt qua · '+decision.remediationIds.length+' thẻ cần ôn lại</p><p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p><button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
-  bind('recall-close',()=>{smartDueDraft=null;smartDueSelection=[];renderReview('due');});
+  if(runtime.localCommit&&decision&&plan&&!decision.defer.length){
+   const button=page.querySelector('#recall-close');
+   button.textContent=plan.session?'Tiếp tục ôn':'Hoàn tất lượt ôn';
+   button.onclick=async()=>{
+    if(button.disabled)return;
+    button.disabled=true;
+    try{
+     if(await commitSmartDuePreview(draft))return;
+     button.textContent='Chưa lưu được · Mở lại để kiểm tra';
+     button.onclick=()=>location.reload();
+    }catch{button.textContent='Chưa lưu được · Mở lại để kiểm tra';button.onclick=()=>location.reload();}
+    button.disabled=false;
+   };
+  }else bind('recall-close',()=>{smartDueDraft=null;smartDueSelection=[];renderReview('due');});
   return true;
  }
  const instruction={'meaning-to-glyph':q.responseKind==='word'?'Tự nhớ từ tương ứng':'Tự nhớ mặt chữ','glyph-to-meaning':'Tự nhớ nghĩa','glyph-to-reading':'Tự nhớ cách đọc','structure':'Tự nhớ cấu tạo chữ'}[q.modality];
