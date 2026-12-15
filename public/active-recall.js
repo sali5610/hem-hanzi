@@ -6545,7 +6545,7 @@ export const recallBank = [
   ["part-11-那","那","nà","kia, đó",["哪","娜","挪","都","却","郎"],[],[],null],
   ["part-12-这","这","zhè","này",["文","边","达","返","近"],[],[],null],
   ["part-13-员","员","yuán","nhân viên; thành viên",["贝","见","页","圆","损"],["địa điểm","thời gian","màu sắc","nhiệt độ"],[],null],
-  ["part-13-早","早","zǎo","sớm; buổi sáng",["旱","草","章","卓","旦"],["muộn","đắt","nặng","đói"],[],null],
+  ["part-13-早","早","zǎo","sớm; buổi sáng",["旱","草","章","卓","皂"],["muộn","đắt","nặng","đói"],[],null],
   ["part-13-这","这","zhè","này",["文","边","达","返","近"],[],[],null],
   ["part-14-些","些","xiē","một số, một ít",["此","柴","紫","雌","疵"],["tất cả","không một cái nào","hôm qua","ở đâu"],[],null],
   ["part-14-们","们","men","hậu tố chỉ số nhiều",["问","间","闷","闪","仃"],["hậu tố chỉ số thứ tự","lượng từ đếm sách","đơn vị đo thời gian","trợ từ nghi vấn"],[],null],
