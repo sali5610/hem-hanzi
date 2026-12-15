@@ -47,5 +47,21 @@ export function createCumulativeRecall(engine,review){
   const pass=observations.filter(r=>r.qualified).map(r=>r.cardId);
   return {version:1,challengeId:turn.challengeId,position:{index,page},cardIds:turn.cardIds.slice(),observations,pass,retainBoard:pass.length!==turn.cardIds.length,proposedReplacement:pass.length===turn.cardIds.length};
  }
- return Object.freeze({begin,current:review.current,advance:review.advance,view:review.view,finalize});
+ // Stage only a fresh challenge, retaining real evidence even on failure.
+ function stage({turn,session,boards,navData,now,selectStart}){
+  if(!navData?.sessions||Object.hasOwn(navData.sessions,session?.id)||!Number.isFinite(now)||typeof selectStart!=='function')return null;
+  const result=finalize(turn,session,boards);
+  if(!result||!result.observations.length||result.observations.length!==result.cardIds.length||result.observations.some((o,i)=>o.cardId!==result.cardIds[i]||o.sessionId!==turn.sessionId||!validateRecallEvidence(o)))return null;
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const next=clone(session),navigation=clone(navData);
+  const {index,page}=result.position,key=index+':'+page;
+  next.screenReceipt={version:1,kind:'cumulative',sessionId:next.id,attemptId:turn.sessionId,position:{index,page},cardIds:result.cardIds.slice(),observations:clone(result.observations),replaced:result.proposedReplacement};
+  if(result.proposedReplacement)next.boards[key]={complete:true,recallSubstituted:true};
+  next.updated=now;
+  selectStart(next);
+  if(next.finished||next.completed.length||next.boards[next.index+':'+next.page]?.recallSubstituted)return null;
+  navigation.sessions[next.id]=next;navigation.lastSession=next.id;
+  return {navigation,session:next,replaced:result.proposedReplacement};
+ }
+ return Object.freeze({begin,current:review.current,advance:review.advance,view:review.view,finalize,stage});
 }
