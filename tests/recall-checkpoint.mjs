@@ -51,10 +51,18 @@ async function runCheckpointTests(createCheckpoint,engine,protocol,review,cumula
  const cum=cumulative.begin({session,boards:[{index:0,page:0,cards:[card]}],studied:()=>true,now,attemptId:'cum-test',rng:()=>.37});
  const cs=await checkpoint.write('cumulative',null,{turn:cum,selection:[],context:session.context});
  assert.ok(cs);assert.equal(reload().restoreRecallDraft('cumulative').turn.sessionId,'cum-test');
+ const alternate=engine.makeQuestion(card,{sessionId: cum.sessionId,questionId:'q-0',context:'cumulative',modality:'glyph-to-meaning',rng:()=>.37});
+ assert.ok(alternate);
+ const changed=JSON.parse(JSON.stringify(cum));changed.items[0].question=alternate;changed.items[0].state=engine.start(alternate);
+ const wrongMode=await checkpoint.write('cumulative',cs.raw,{turn:changed,selection:[],context:session.context});
+ assert.ok(wrongMode);assert.equal(reload().restoreRecallDraft('cumulative'),null);
+ const validAgain=await checkpoint.write('cumulative',wrongMode.raw,{turn:cum,selection:[],context:session.context});
+ assert.ok(validAgain);
+
  assert.equal(reload().restoreRecallDraft('due').turn.sessionId,'due-test');
  epoch='b';assert.equal(make().read('due').payload,null);assert.equal(reload().restoreRecallDraft('due'),null);
  enabled=false;assert.equal(await make().write('due',saved.raw,null),null);
- enabled=true;epoch='a';assert.ok(await checkpoint.write('cumulative',cs.raw,null));assert.equal(checkpoint.read('cumulative').payload,null);
+ enabled=true;epoch='a';assert.ok(await checkpoint.write('cumulative',validAgain.raw,null));assert.equal(checkpoint.read('cumulative').payload,null);
  assert.equal(checkpoint.read('due').payload.turn.sessionId,'due-test');
  return 'checkpoint storage and restore passed';
 }
