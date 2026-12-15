@@ -59,11 +59,13 @@ async function runSubstitutionTests(cumulative,client,server,mergeSave,createAcc
  const result=await adapter.begin(id,{transactionId:session.id,before:raw(base),after:raw(passed)});
  assert.equal(result.status,'applied');assert.equal(posts,1);assert.equal((await adapter.recover(id,cloud)).status,'applied');assert.equal(posts,1);assert.equal(JSON.stringify(cloud.data[bk]),JSON.stringify(book));
  // Actual navigation handler, not only the pure staging function.
- const draft={turn:pass,session,checkpointRaw:'checkpoint'};let captured,reloaded=0;
+ const draft={turn:pass,session,checkpointRaw:'checkpoint'};let captured,reloaded=0,navigateDuringCommit=false;
  const location={hash:'',reload(){reloaded++}};
- const env={smartDueRuntime:()=>({cumulative,checkpoint:{},accountCommit:{readSnapshot:()=>raw(base),commit:async d=>{captured=d;return {status:'applied'}}}}),smartChallengeDraft:draft,gameStorage:{fenced:false},SRS_ACTIVE:false,recallCheckpointBusy:false,lessonComplete:()=>true,makeSession:()=>clone(session),getSession:()=>null,cumulativeRecallBoards:()=>boards,book,cardId:c=>c.h,NAV_KEY:nk,navigationData,Date:{now:()=>140},setPackedStart:s=>{s.index=0;s.page=0},sessionLink:s=>'#play/'+s.id,location};
+ const env={smartDueRuntime:()=>({cumulative,checkpoint:{},accountCommit:{readSnapshot:()=>raw(base),commit:async d=>{captured=d;if(navigateDuringCommit)location.hash='#collection';return {status:'applied'}}}}),smartChallengeDraft:draft,gameStorage:{fenced:false},SRS_ACTIVE:false,recallCheckpointBusy:false,lessonComplete:()=>true,makeSession:()=>clone(session),getSession:()=>null,cumulativeRecallBoards:()=>boards,book,cardId:c=>c.h,NAV_KEY:nk,navigationData,Date:{now:()=>140},setPackedStart:s=>{s.index=0;s.page=0},sessionLink:s=>'#play/'+s.id,location};
  const handler=new Function(...Object.keys(env),nav.slice(nav.indexOf('async function commitCumulativeRecall('),nav.indexOf('function renderSmartDuePreview('))+'\nreturn commitCumulativeRecall;')(...Object.values(env));
  assert.equal(await handler(draft),true);assert.equal(captured.checkpointKind,'cumulative');assert.equal(captured.checkpointRaw,'checkpoint');assert.equal(captured.after[bk],captured.before[bk]);assert.equal(reloaded,1);assert.equal(location.hash,'#play/'+session.id);assert.equal(JSON.stringify([book,navigationData,session]),initial);
+ navigateDuringCommit=true;location.hash='#review/recall-challenge';
+ assert.equal(await handler(draft),true);assert.equal(location.hash,'#collection','receipt recovery must not replace a newer route');assert.equal(reloaded,2);
  return 'cumulative substitution, portable validators, merge, restore and commit handler passed';
 }
 console.log(await runSubstitutionTests(createCumulativeRecall(recallEngine,createSmartReview(recallEngine)),client,server,mergeSave,createAccountRecallCommit,nav,assert));
