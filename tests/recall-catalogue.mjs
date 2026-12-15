@@ -76,6 +76,51 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmart
   assert.ok(row,'reviewed radical '+id);
   for(const label of forbidden)assert.ok(!row[4].includes(label),'semantic alternative '+id+' / '+label);
  }
+ // Phase 4.7: cumulative glyph pools use exact sense, with visually
+ // related alternatives but no plausible synonym/alternate answer.
+ const cumulativeForbidden={
+  'part-系':['聯','联','繫','係','连','連','结','結'],
+  '对':['對','正','是','准','準'],
+  'part-作':['做','办','辦','干'],
+  'part-没':['沒','不','无','無','未','否'],
+  '号-6':['號','码','碼','数','數'],
+  'part-爸':['父','爹','俺'],
+  '些':['点','點','少'],
+  'part-哪':['何','几','幾'],
+  '和':['与','與','及','跟','同'],
+  '下-8':['底','低','下面'],
+  '看-7':['观','觀','瞧','视','視','见','見'],
+  'part-9-习':['習','练','練','学','學'],
+  'part-7-钟':['鐘','鍾','表'],
+  'part-8-学':['學','习','習'],
+  'part-8-病':['疾','症','疴'],
+  '外-8':['表','外面'],
+  '第-9':['次','序','等'],
+  'part-10-售':['卖','賣','销','銷'],
+  'part-14-话':['話','语','語','言','说','說'],
+  'part-14-语':['語','话','話','言','文'],
+  '接-15':['迎','送','领','領'],
+  '早-15':['晨','旦','曉','晓'],
+  '那-15':['则','則','就','乃'],
+  '给-13':['給','予','授','送'],
+  '想':['念','思','忆','憶'],
+  '这':['這','此']
+ };
+ for(const [id,forbidden] of Object.entries(cumulativeForbidden)){
+  const seed=ids.get(id);
+  assert.ok(seed,'reviewed cumulative seed '+id);
+  for(const [key,card] of ids){
+   if(card.radical||card.h!==seed.h||card.p!==seed.p||card.m!==seed.m)continue;
+   const row=rows.find(r=>r[0]===key);
+   assert.ok(row&&row[4].length>=3,'exact reviewed alias '+key);
+   assert.ok(row[4].every(o=>!forbidden.includes(o)),'no known alternative '+key);
+   const q=engine.makeQuestion(card,{sessionId:'cumulative-audit',questionId:key,modality:'meaning-to-glyph',context:'cumulative',rng:()=>.37});
+   assert.ok(q&&engine.validateFrozenQuestion(card,q),'canonical cumulative question '+key);
+   assert.equal(engine.available({...card,senseId:'unreviewed-'+key}).length,0);
+   assert.equal(engine.available({...card,m:card.m+' khác'}).length,0);
+   assert.equal(engine.available({...card,p:card.p+'x'}).length,0);
+  }
+ }
  // Exercise every supported modality, not just visual glyph choices.
  // Phase 4.2e: newly reviewed contextual readings must match an exact catalogue
  // pronunciation and the recorded single reading. Do not extrapolate to another sense.

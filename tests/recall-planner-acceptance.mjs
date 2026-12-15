@@ -23,6 +23,9 @@ function runPlannerAcceptance(app,engine,review,cumulative,assert){
   return turn;
  }
  const navData={version:1,coverage:{},sessions:{},unlocked:16,lastSession:null,streetStamps:{}};
+ // Preserve exact packed-board eligibility without weakening the studied,
+ // group membership or single-character requirements to meet coverage.
+ const minimumEligible=new Map([[1,3],[4,3],[7,6],[10,2],[13,3]]);
  const beforeBook=run('JSON.stringify(book)');
  for(const start of [1,4,7,10,13]){
   const {session,boards,positions}=JSON.parse(run(`(()=>{const session=makeSession({type:'challenge',ids:[${start},${start+1},${start+2}],origin:'#learn'});return JSON.stringify({session,boards:cumulativeRecallBoards(session),positions:packedPositions(session)})})()`));
@@ -30,6 +33,7 @@ function runPlannerAcceptance(app,engine,review,cumulative,assert){
   assert.ok(boards.length>0);
   const eligible=boards.filter(b=>b.cards.length&&b.cards.every(c=>session.context.ids.includes(c.lesson)&&!c.radical&&!c.componentOnly&&[...c.h].length===1&&engine.available(c).includes('meaning-to-glyph')));
   const begin=(attemptId,studied=()=>true)=>cumulative.begin({session,boards,studied,now:100,attemptId,rng:()=>.37});
+  assert.ok(eligible.length>=minimumEligible.get(start),'reviewed cumulative coverage '+start);
   const turn=begin('group-'+start);
   assert.equal(!!turn,eligible.length>0,'whole-board eligibility '+start);
   assert.equal(begin('not-studied-'+start,()=>false),null);
@@ -37,9 +41,26 @@ function runPlannerAcceptance(app,engine,review,cumulative,assert){
   if(turn){
    assert.deepEqual(turn.cardIds,eligible[0].cards.map(c=>c.senseId||c.h));
    assert.deepEqual(turn.position,{index:eligible[0].index,page:eligible[0].page});
+  }
+  // Exercise every eligible actual board, not merely the first candidate.
+  for(const board of eligible){
+   const cardIds=board.cards.map(c=>c.senseId||c.h),studied=c=>cardIds.includes(c.senseId||c.h);
+   const choose=id=>begin(id,studied);
+   const turn=choose('board-'+start+'-'+board.page);
+   assert.ok(turn,'eligible board produces canonical questions');
+   assert.deepEqual(turn.cardIds,cardIds);
+   assert.deepEqual(turn.position,{index:board.index,page:board.page});
+   assert.equal(begin('partial-'+start+'-'+board.page,c=>studied(c)&&(c.senseId||c.h)!==cardIds[0]),null,'partial studied board must remain');
+   for(const item of turn.items){
+    assert.equal(item.question.modality,'meaning-to-glyph');
+    assert.equal(item.question.context,'cumulative');
+    assert.equal(item.question.ordered,false);
+    assert.equal(item.question.repairRequired,false);
+    assert.ok(!/\p{Script=Han}/u.test(item.question.prompt),'no answer glyph in prompt');
+   }
    const selectStart=draft=>Object.assign(draft,JSON.parse(run(`(()=>{const s=${JSON.stringify(draft)};setPackedStart(s);return JSON.stringify({index:s.index,page:s.page})})()`)));
    for(const wrong of [false,true]){
-    const result=cumulative.stage({turn:finish(begin('attempt-'+start+'-'+wrong),cumulative,wrong),session,boards,navData,now:140,selectStart});
+    const result=cumulative.stage({turn:finish(choose('attempt-'+start+'-'+board.page+'-'+wrong),cumulative,wrong),session,boards,navData,now:140,selectStart});
     assert.ok(result);assert.equal(result.replaced,!wrong);assert.equal(result.session.finished,false);
     assert.deepEqual(result.session.completed,[]);assert.deepEqual(result.navigation.streetStamps,{});
     assert.equal(Object.keys(result.session.boards).length,wrong?0:1);

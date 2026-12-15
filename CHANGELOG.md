@@ -1,3 +1,5 @@
+- Phase 4.7a: bổ sung 41 pool nghĩa → chữ theo đúng sense ID, tăng ngân hàng 715 → 723/855 và số bàn Tổng ôn đủ điều kiện 1 → 17/68 (đủ cả 5 nhóm). Kiểm tra từng bàn đúng/sai, thiếu bằng chứng học giữ bàn cũ; không đổi điều kiện thay thế, lịch ôn, dữ liệu, cờ kích hoạt hoặc deploy. 13 suite Recall Node PASS; planner PASS với harness local không nạp FSRS, chưa full/browser/device QA.
+
 - Phase 3: phát hành 95af213, full QA 7/7 và Cloudflare publish/smoke PASS; main c77e6df, giữ các thay đổi sau candidate trên development. Nghiệm thu thiết bị thật còn mở.
 
 - Phase 3 release QA: tách fixture migration cũ và checkpoint component version mới, audit audio bắt buộc vẫn chạy khi regression khác lỗi. Không đổi runtime; full QA trên successor chưa xác minh.
