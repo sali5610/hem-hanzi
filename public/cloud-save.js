@@ -418,6 +418,45 @@ function createLocalRecallHost(protocol,{store,keys,scopeKey,identity,available,
   }
  });
 }
+// One atomic localStorage record per screening context, scoped to preview only.
+// A stale tab cannot overwrite a later answer: exact raw CAS under the same
+// Web Lock used for preview commit. No cross-device or account claim.
+function createLocalRecallCheckpoint({store,scopeKey,identity,available,lock}){
+ const key=kind=>scopeKey('recall-checkpoint-v1:'+kind);
+ const allowed=kind=>kind==='due'||kind==='cumulative';
+ function read(kind){
+  if(!allowed(kind)||!available())return null;
+  const raw=store.getItem(key(kind));
+  if(raw===null)return {raw:null,payload:null};
+  try{
+   const record=JSON.parse(raw);
+   if(record.version!==1||JSON.stringify(record.identity)!==JSON.stringify(identity())||record.kind!==kind||!record.payload)return {raw,payload:null};
+   return {raw,payload:record.payload};
+  }catch{return {raw,payload:null};}
+ }
+ async function write(kind,expected,payload){
+  if(!allowed(kind)||!available())return null;
+  const initial=JSON.stringify(identity());
+  return lock(()=>{
+   if(!available()||JSON.stringify(identity())!==initial||store.getItem(key(kind))!==expected)return null;
+   const raw=payload===null?null:JSON.stringify({version:1,identity:JSON.parse(initial),kind,payload});
+   if(raw===null)store.removeItem(key(kind));else store.setItem(key(kind),raw);
+   if(store.getItem(key(kind))!==raw)throw Error('recall-checkpoint-not-saved');
+   return {raw,payload};
+  });
+ }
+ return Object.freeze({read,write});
+}
+function localRecallCheckpoint(){
+ const marker=store.getItem('hanzi-active-player'),owner=scope,epoch=activeEpoch;
+ return createLocalRecallCheckpoint({
+  store,scopeKey:key=>'hanzi-cloudflare-preview-v1:'+key,
+  identity:()=>({owner:'local-preview:'+owner,epoch}),
+  available:()=>localPreview&&!onlineOwner&&!v2Gameplay&&!legacyFailure&&!resetting&&!recallCommitInFlight&&scope===owner&&activeEpoch===epoch&&store.getItem('hanzi-active-player')===marker&&!generationChanged()&&legacyViewCurrent()&&typeof navigator.locks?.request==='function',
+  lock:fn=>navigator.locks.request('hem-hanzi-legacy-receipt',{mode:'exclusive'},fn)
+ });
+}
+
 function localRecallHost(protocol){
  const marker=store.getItem('hanzi-active-player'),owner=scope,epoch=activeEpoch;
  const prefix='hanzi-cloudflare-preview-v1:';
@@ -1044,11 +1083,11 @@ let bootStage='INIT';
       import('./active-recall.js'),import('./smart-review.js'),import('./recall-commit.js'),import('./cumulative-recall.js')]);
     const review=createSmartReview(recallEngine);
     const protocol=createRecallCommitProtocol();
-    smartReviewRuntime={review,protocol,cumulative:createCumulativeRecall(recallEngine,review),localCommit:typeof navigator.locks?.request==='function'?(()=>{const host=localRecallHost(protocol);return {readSnapshot:host.readSnapshot,commit:draft=>commitLocalRecallDraft(host,draft)};})():null};
+    smartReviewRuntime={review,protocol,engine:recallEngine,cumulative:createCumulativeRecall(recallEngine,review),checkpoint:typeof navigator.locks?.request==='function'?localRecallCheckpoint():null,localCommit:typeof navigator.locks?.request==='function'?(()=>{const host=localRecallHost(protocol);return {readSnapshot:host.readSnapshot,commit:draft=>commitLocalRecallDraft(host,draft)};})():null};
   }
   const memoryRegistry=v2Gameplay?(await import('./storage-legacy-registry.mjs')).legacyIdentityRegistry():null;
   for(const src of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback']){
-    const version = ['navigation','rewards'].includes(src)?'active-recall-storage-1':['app','navigation','hsk','hsk-data'].includes(src)?'core-gameplay-3-6b':src==='hsk'?'knowledge-radical-dedup-2-8c':src==='character-structures'?'knowledge-origin-historical-2-7e':['hsk','character-structures','context-practice','navigation'].includes(src)?'knowledge-graph-2-6b':src==='hsk-data'?'knowledge-partitive-2-8':src==='compound-notes'?'knowledge-partitive-2-8':src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src==='han-viet'?'han-viet-context-2-8b' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
+    const version = ['navigation','rewards'].includes(src)?'active-recall-checkpoint-1':['app','navigation','hsk','hsk-data'].includes(src)?'core-gameplay-3-6b':src==='hsk'?'knowledge-radical-dedup-2-8c':src==='character-structures'?'knowledge-origin-historical-2-7e':['hsk','character-structures','context-practice','navigation'].includes(src)?'knowledge-graph-2-6b':src==='hsk-data'?'knowledge-partitive-2-8':src==='compound-notes'?'knowledge-partitive-2-8':src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src==='han-viet'?'han-viet-context-2-8b' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
     bootStage='BOOT-'+src;
     const retryToken=new URLSearchParams(location.search||'').get('hhRetry')||'';
     await loadBootScript(src,version,/^[a-z0-9]{1,20}$/.test(retryToken)?retryToken:'');
