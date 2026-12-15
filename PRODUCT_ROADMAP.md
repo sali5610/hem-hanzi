@@ -320,3 +320,6 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 
 ### Phase 4.5a — cumulative recall preview
 One existing character text-recognition board is a substitution candidate only if all studied targets have supported questions and all qualify. Preserve all other activities and completion gates. Preview is closed; actual replacement receipt, durable evidence and full validation remain open. Phase 4.4 multi-font cancelled. See WORK_STATUS.md.
+
+### Phase 4.6a — learning evidence
+Versioned, validated assessment records now emitted by both preview coordinators. Self-report and supported recognition are separate; independent objective retrieval is unknown. Append-only union and conflict guards are prepared, not live persistence. Durable host, activation and acceptance remain open. See WORK_STATUS.md.
