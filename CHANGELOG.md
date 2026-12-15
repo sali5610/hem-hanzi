@@ -1041,3 +1041,5 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 - Phase 4.2e: add 149 exact-sense recognition candidates including contextual readings; extend catalogue regression to reject mismatched reading, sense and identity. Coverage 666/855; activation remains off.
 
 - Phase 4.2f: add 49 reviewed recognition candidates, audit every remaining unsupported identity through the actual screening coordinator, and retain full remediation without a fabricated grade. Coverage 715/855; activation remains off.
+
+- Phase 4.5c: add actual five-group curriculum planner and mixed due remediation regression; document conservative substitution eligibility (one of five challenge groups); preserve existing full-board fallback and activation gates.
