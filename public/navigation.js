@@ -892,13 +892,14 @@ function closeRecallCheckpoint(kind,draft,apply){
   recallCheckpointBusy=false;apply();
  }).catch(()=>location.reload());
 }
-function restoreRecallDraft(kind){
- try{return readRecallDraft(kind)}catch{return null;}
+function restoreRecallDraft(kind,saved){
+ try{return readRecallDraft(kind,saved)}catch{return null;}
 }
-function readRecallDraft(kind){
+function readRecallDraft(kind,saved){
  const runtime=smartDueRuntime(),storage=runtime?.checkpoint;
  if(!storage||recallCheckpointBusy)return null;
- const saved=storage.read(kind),p=saved?.payload,t=p?.turn;
+ saved=saved===undefined?storage.read(kind):saved;
+ const p=saved?.payload,t=p?.turn;
  if(!t||t.version!==1||!Array.isArray(t.items)||!t.items.length||t.items.length>12||!Array.isArray(p.selection)||!Number.isFinite(t.createdAt)||typeof t.sessionId!=='string')return null;
  if(new Set(t.items.map(i=>i?.id)).size!==t.items.length||t.items.some(i=>typeof i?.id!=='string'))return null;
  let cards,session;
@@ -915,6 +916,7 @@ function readRecallDraft(kind){
   const board=cumulativeRecallBoards(session).find(b=>b.index===t.position?.index&&b.page===t.position?.page);
   if(!board||JSON.stringify(board.cards.map(cardId))!==JSON.stringify(t.cardIds)||JSON.stringify(t.items.map(i=>i.id))!==JSON.stringify(t.cardIds))return null;
   cards=board.cards;
+  if(cards.some(c=>!lessonComplete(c.lesson)||!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0)))return null;
  }
  // The saved plan is frozen; verify current identity and replay submitted
  // selections before exposing the old reveal or accepting a rating.
@@ -953,14 +955,15 @@ function startCumulativeRecallPreview(session){
  const runtime=smartDueRuntime();
  if(!runtime?.cumulative||SRS_ACTIVE||!session.context.ids.every(lessonComplete))return false;
  if(recallCheckpointBusy)return true;
- const restored=smartChallengeDraft||restoreRecallDraft('cumulative');
+ const saved=runtime.checkpoint?.read('cumulative');
+ const restored=smartChallengeDraft||restoreRecallDraft('cumulative',saved);
  if(restored&&restored.session.id===session.id){smartChallengeDraft=restored;go('#review/recall-challenge');return true;}
  if(restored)return false;
  const boards=cumulativeRecallBoards(session);
  const turn=runtime.cumulative.begin({session,boards,studied:c=>lessonComplete(c.lesson)&&!!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0),now:Date.now(),attemptId:'cumulative-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
  if(!turn)return false;
  smartChallengeDraft={turn,session,cards:new Map(boards.find(b=>b.index===turn.position.index&&b.page===turn.position.page).cards.map(c=>[cardId(c),c]))};
- const draft=smartChallengeDraft;draft.checkpointRaw=runtime.checkpoint?.read('cumulative')?.raw??null;draft.selection=[];
+ const draft=smartChallengeDraft;draft.checkpointRaw=saved?.raw??null;draft.selection=[];
  saveRecallCheckpoint('cumulative',draft,turn,[],()=>{smartDueSelection=[];go('#review/recall-challenge');});return true;
 }
 function smartDueRuntime(){
@@ -980,15 +983,16 @@ function startSmartDuePreview(cards){
  const runtime=smartDueRuntime();
  if(!runtime||SRS_ACTIVE||currentDueTurn()||!cards.length)return false;
  if(recallCheckpointBusy)return true;
- smartDueDraft=smartDueDraft||restoreRecallDraft('due');
+ const saved=runtime.checkpoint?.read('due');
+ smartDueDraft=smartDueDraft||restoreRecallDraft('due',saved);
  if(smartDueDraft){renderSmartDuePreview();return true;}
  const records=smartDueRecords(cards);
  if(records.length!==cards.length)return false;
  const turn=runtime.review.begin({sessionId:'due-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),records,now:Date.now()});
  if(!turn||!turn.items.some(i=>i.question))return false;
  smartDueDraft={turn,cards:new Map(cards.map(c=>[cardId(c),c])),priority:dueGroupPriority(cards)};
- const draft=smartDueDraft;draft.checkpointRaw=runtime.checkpoint?.read('due')?.raw??null;draft.selection=[];
- saveRecallCheckpoint('due',draft,turn,[],()=>{smartDueSelection=[];renderSmartDuePreview();});
+ const draft=smartDueDraft;draft.checkpointRaw=saved?.raw??null;draft.selection=[];
+ saveRecallCheckpoint('due',draft,turn,[],()=>{smartDueSelection=[];if(currentView==='review'&&reviewDrawerKey()==='due')renderSmartDuePreview();});
  return true;
 }
 function smartDueAction(questionId,action){
