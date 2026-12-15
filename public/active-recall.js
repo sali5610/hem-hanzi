@@ -6204,6 +6204,25 @@ function makeRecallEngine(rows){
   const options=values.map((label,i)=>Object.freeze({id:'o'+i,label}));
   return Object.freeze({version:1,sessionId,questionId,cardId:id,context,modality:chosen,prompt,options:Object.freeze(options),ordered,answer:Object.freeze(correct.map(normalizer)),repairRequired:repairRequired===true,hint:hint||null,normalize:chosen==='glyph-to-reading'?'pinyin':chosen==='meaning-to-glyph'?'glyph':'text'});
  }
+ function validateFrozenQuestion(card,q,parts){
+  if(!q||q.version!==1||typeof q.sessionId!=='string'||typeof q.questionId!=='string'||typeof q.repairRequired!=='boolean'||!Array.isArray(q.options)||!Array.isArray(q.answer))return false;
+  const row=getEntry(card);
+  if(!row||!available(card,parts).includes(q.modality)||q.cardId!==row[0])return false;
+  const canonical=makeQuestion(card,{sessionId:q.sessionId,questionId:q.questionId,modality:q.modality,parts,rng:()=>0,context:q.context,repairRequired:q.repairRequired});
+  if(!canonical)return false;
+  for(const k of ['version','cardId','context','modality','prompt','ordered','hint','normalize','repairRequired'])if(q[k]!==canonical[k])return false;
+  if(JSON.stringify(q.answer)!==JSON.stringify(canonical.answer)||q.options.length!==canonical.options.length)return false;
+  const normalizer=q.normalize==='pinyin'?pkey:q.normalize==='glyph'?norm:key;
+  const labels=q.options.map((o,i)=>o&&o.id==='o'+i&&typeof o.label==='string'?normalizer(o.label):null);
+  if(labels.some(l=>!l))return false;
+  const correct=q.answer.slice(),remaining=labels.slice();
+  for(const label of correct){const index=remaining.indexOf(label);if(index<0)return false;remaining.splice(index,1);}
+  const extras=q.modality==='meaning-to-glyph'?row[4]:q.modality==='glyph-to-meaning'?row[5]:q.modality==='glyph-to-reading'?row[6]:row[7][1];
+  const allowed=new Set(extras.map(normalizer));
+  const excluded=new Set(correct);
+  if(q.modality==='meaning-to-glyph'&&card.traditional)for(const c of [...card.traditional])excluded.add(c);
+  return new Set(remaining).size===remaining.length&&remaining.every(label=>allowed.has(label)&&!excluded.has(label));
+ }
  function start(q){return q?Object.freeze({stage:'prompt',optionsShown:false,hintUsed:false,outcome:null,selected:Object.freeze([]),selfRating:null}):null;}
  function transition(q,s,action){
   if(!q||!s||!action||s.stage==='done')return s;
@@ -6245,6 +6264,6 @@ function makeRecallEngine(rows){
    question:{version:q.version,prompt:q.prompt,options:q.options.map(o=>({id:o.id,label:o.label})),ordered:q.ordered,selectionCount:q.answer.length,hasHint:!!q.hint},
    selected:s.selected.slice()};
  }
- return Object.freeze({modes:Object.freeze(modes),available,makeQuestion,start,transition,view,result});
+ return Object.freeze({modes:Object.freeze(modes),available,makeQuestion,validateFrozenQuestion,start,transition,view,result});
 }
 export const recallEngine = makeRecallEngine(recallBank);
