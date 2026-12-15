@@ -1,4 +1,10 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {recallEngine} from '../public/active-recall.js';
+import {createSmartReview} from '../public/smart-review.js';
+import {createRecallCommitProtocol} from '../public/recall-commit.js';
+import {validateTransferData} from '../worker/portable-progress-validation.mjs';
+
 import {createAccountRecallCommit} from '../public/recall-account.js';
 async function runAccountTests(create,assert){
  const keys=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'],bk=keys[0],nk=keys[3];
@@ -39,3 +45,32 @@ async function runAccountTests(create,assert){
  return 'account recall CAS and uncertain-response recovery passed';
 }
 console.log(await runAccountTests(createAccountRecallCommit,assert));
+
+async function runRealReceiptTest(create,review,protocol,grade,validate,assert){
+ const keys=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'],bk=keys[0],nk=keys[3];
+ const card={h:'休',p:'xiū',m:'nghỉ',lesson:1},item={...card,tier:0,nextReviewAt:1,seen:1};
+ const base={[bk]:{休:item},[nk]:{version:1,coverage:{},sessions:{},unlocked:1,lastSession:null}};
+ const raw=data=>Object.fromEntries(keys.map(k=>[k,Object.hasOwn(data,k)?JSON.stringify(data[k]):null]));
+ const record={card,tier:0,dueAt:1,revision:protocol.gradeRevision(item),repairRequired:false};
+ let turn=review.begin({sessionId:'account-test',records:[record],now:100,rng:()=>.37});
+ const q=review.current(turn).question;
+ turn=review.advance(turn,q.questionId,{type:'show-options'},110);
+ turn=review.advance(turn,q.questionId,{type:'submit',ids:[q.options.find(o=>o.label==='休').id]},120);
+ turn=review.advance(turn,q.questionId,{type:'rate',remembered:true},130);
+ const decision=review.finalize(turn,[record],140);
+ const staged=protocol.stageDecision({decision,bookData:base[bk],navData:base[nk],remediationSession:null,projectGrade:grade,now:140,activeRound:'test'});
+ assert.ok(staged);
+ const id={owner:'fixture',epoch:'a'},draft={transactionId:decision.sessionId,before:raw(base),after:raw({[bk]:staged.book,[nk]:staged.navigation})};
+ let cloud={owner:id.owner,revision:1,receipts:{reset:id.epoch},data:base},pending=null,posts=0;
+ const adapter=create({keys,readCloud:async()=>cloud,post:async r=>{validate(r.data);posts++;cloud={...cloud,revision:2,data:r.data};return {status:200}},readRecord:async()=>pending,writeRecord:async r=>{pending=r},clearRecord:async()=>{pending=null},current:()=>true,mutationId:()=> 'fixture-mutation',validate,readSnapshot:()=>raw(base)});
+ const result=await adapter.begin(id,draft);
+ assert.equal(result.status,'applied');assert.equal(cloud.data[bk].休.tier,1);assert.equal(base[bk].休.tier,0);
+ assert.equal(cloud.data[nk].sessions['account-test'].activities.length,0);
+ assert.equal(cloud.data[nk].sessions['account-test'].screenReceipt.observations[0].objectiveUnaidedRecall,null);
+ assert.equal(posts,1);assert.equal((await adapter.recover(id,cloud)).status,'applied');assert.equal(posts,1);
+ assert.ok(await adapter.acknowledge(result.record,id));
+ return 'genuine staged recall receipt accepted by account CAS fixture';
+}
+const rewards=fs.readFileSync(new URL('../public/rewards.js',import.meta.url),'utf8');
+const grade=new Function('reviewIntervals',rewards.slice(rewards.indexOf('function applyLegacyDueGrade('),rewards.indexOf('function gradeDueRecall('))+'\nreturn applyLegacyDueGrade;')([1,3,7,14].map(x=>x*86400000));
+console.log(await runRealReceiptTest(createAccountRecallCommit,createSmartReview(recallEngine),createRecallCommitProtocol(),grade,validateTransferData,assert));
