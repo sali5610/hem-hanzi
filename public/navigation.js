@@ -1043,6 +1043,24 @@ async function commitSmartDuePreview(draft){
  location.reload();
  return true;
 }
+async function commitCumulativeRecall(draft){
+ const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
+ if(!host||draft!==smartChallengeDraft||gameStorage.fenced||SRS_ACTIVE||recallCheckpointBusy||!draft.session.context.ids.every(lessonComplete))return false;
+ const fresh=makeSession(draft.session.context,'all');
+ if(!fresh||fresh.id!==draft.session.id||JSON.stringify(fresh.activities)!==JSON.stringify(draft.session.activities)||getSession(fresh.id))return false;
+ const boards=cumulativeRecallBoards(fresh);
+ const target=boards.find(b=>b.index===draft.turn.position.index&&b.page===draft.turn.position.page);
+ if(!target||target.cards.some(c=>!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0)))return false;
+ const before=host.readSnapshot();
+ if(before[NAV_KEY]===null||JSON.stringify(JSON.parse(before[NAV_KEY]))!==JSON.stringify(navigationData)||before['hanzi-garden-v1']===null||JSON.stringify(JSON.parse(before['hanzi-garden-v1']))!==JSON.stringify(book))return false;
+ const staged=runtime.cumulative.stage({turn:draft.turn,session:fresh,boards,navData:navigationData,now:Date.now(),selectStart:setPackedStart});
+ if(!staged)return false;
+ const after={...before,[NAV_KEY]:JSON.stringify(staged.navigation)};
+ const result=await host.commit({transactionId:staged.session.id,before,after,checkpointKind:'cumulative',...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}:{})});
+ if(result.status==='applied')location.hash=sessionLink(staged.session);
+ location.reload();
+ return true;
+}
 function renderSmartDuePreview(){
  const runtime=smartDueRuntime(),draft=activeRecallDraft(),review=activeRecallReview();
  if(!runtime||!draft||!review)return false;
@@ -1054,8 +1072,16 @@ function renderSmartDuePreview(){
  if(!q){
   if(cumulative){
    const decision=review.finalize(draft.turn,draft.session,cumulativeRecallBoards(draft.session));
-   frame((decision?'<p role="status">'+decision.pass.length+'/'+decision.cardIds.length+' thẻ vượt qua</p><p>'+(decision.proposedReplacement?'Có thể thay một lượt nhận diện chữ–chữ.':'Giữ nguyên lượt nhận diện để luyện lại.')+'</p>':'<p role="status">Không đủ điều kiện thay lượt nhận diện.</p>')+'<p>Bản kiểm thử chưa thay lượt chơi hay ghi điểm.</p><button class="primary" id="recall-close">Tiếp tục Tổng ôn</button>');
-   bind('recall-close',()=>{if(smartChallengeDraft!==draft)return;closeRecallCheckpoint('cumulative',draft,()=>{smartChallengeDraft=null;smartDueSelection=[];startContext(draft.session.context,'all',true);});});
+   frame((decision?'<p role="status">'+decision.pass.length+'/'+decision.cardIds.length+' thẻ vượt qua</p><p>'+(decision.proposedReplacement?'Có thể thay một lượt nhận diện chữ–chữ.':'Giữ nguyên lượt nhận diện để luyện lại.')+'</p>':'<p role="status">Không đủ điều kiện thay lượt nhận diện.</p>')+'<p>'+(runtime.accountCommit||runtime.localCommit?'Không thay đổi cấp thẻ hay lịch ôn.':'Bản kiểm thử chưa thay lượt chơi hay ghi điểm.')+'</p><button class="primary" id="recall-close">Tiếp tục Tổng ôn</button>');
+   if((runtime.accountCommit||runtime.localCommit)&&decision){
+    const button=page.querySelector('#recall-close');
+    button.onclick=async()=>{
+     if(button.disabled||recallCheckpointBusy)return;
+     button.disabled=true;
+     try{if(await commitCumulativeRecall(draft))return;}catch{}
+     button.textContent='Chưa lưu được · Mở lại để kiểm tra';button.onclick=()=>location.reload();button.disabled=false;
+    };
+   }else bind('recall-close',()=>{if(smartChallengeDraft!==draft)return;closeRecallCheckpoint('cumulative',draft,()=>{smartChallengeDraft=null;smartDueSelection=[];startContext(draft.session.context,'all',true);});});
    return true;
   }
   const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
@@ -1553,7 +1579,7 @@ function startContext(ctx,only='all',skipRecallPreview=false){
  const savedId=ctx.type==='review'&&!ctx.selection?(ctx.drawer==='mistakes'?'review-mistakes':'review-practice'):null;
  const saved=savedId&&getSession(savedId);
  if(saved&&!saved.finished){go(sessionLink(saved));return}
- const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;if(!prior&&!skipRecallPreview&&ctx.type==='challenge'&&only==='all'&&startCumulativeRecallPreview(fresh))return;if(s===fresh)setPackedStart(s);detachActivePlay();navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
+ const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;if(!prior&&!skipRecallPreview&&ctx.type==='challenge'&&only==='all'&&startCumulativeRecallPreview(fresh))return;if(s===fresh){if(prior?.screenReceipt?.kind==='cumulative')s.screenReceipt=prior.screenReceipt;setPackedStart(s);}detachActivePlay();navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
 // Freeze pools within a session so a successful answer cannot remove the next review card.
 lessonPool=function(kind){return playSession?.activities.find(a=>a.key===kind)?.pool||[]};
 function recognition(key) { return key === 'radicals' || key === 'characters'; }
@@ -2023,6 +2049,7 @@ function groupsForSession(session){
  return groups;
 }
 function groupAvailable(session,key,page){
+ if(session.boards[session.activities.findIndex(a=>a.key===key)+':'+page]?.recallSubstituted)return false;
  if(session.context.adaptiveSrs){
   const index=session.activities.findIndex(a=>a.key===key),activity=session.activities[index];
   if(!activity?.plan?.[page]||session.boards[index+':'+page]?.reviewSkipped)return false;
@@ -2121,7 +2148,7 @@ function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.boards[boardKey(s)]?.recallSubstituted){const next=packedNextPosition(s);if(!next){go('#learn',true);return;}s.index=next.index;s.page=next.page;}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
 init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){
@@ -2249,7 +2276,8 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  }
  if(((playSession.groupedCurriculum||playSession.context.adaptiveSrs)?Array.from({length:activityPages(a)},(_,p)=>playSession.boards[playSession.index+':'+p]?.complete).every(Boolean):nextPageInActivity()===null)&&!playSession.completed.includes(activeActivity().key))playSession.completed.push(activeActivity().key);const next=nextPosition();if(!next){
  playSession.finished=!playSession.context.dueBatch||playSession.activities.every(activity=>playSession.completed.includes(activity.key));
- if(playSession.context.type==='challenge'){
+ if(playSession.context.type==='challenge'&&playSession.screenReceipt?.kind==='cumulative'&&!packedPositions(playSession).every(({index,page})=>playSession.boards[index+':'+page]?.complete))playSession.finished=false;
+ if(playSession.context.type==='challenge'&&playSession.finished){
   navigationData.streetStamps||={};
   navigationData.streetStamps[playSession.context.ids.join('-')]=true;
  }
