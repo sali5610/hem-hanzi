@@ -28,6 +28,28 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmart
    assert.ok(row[7][1].every(x=>x.split(' + ').sort().join('|')!==correctParts),'no reordered equivalent '+id);
    stats.structural++;
   }
+  // Inspect every authored distractor, even those omitted by a sampled
+  // shuffle. Never count a valid variant, alternate recorded sense/reading,
+  // or a composable same-gloss vocabulary item as an incorrect answer.
+  const glyphPool=row[4],meaningPool=row[5],readingPool=row[6];
+  const variants=new Set([...(c.traditional||''),...(c.forms||[]),...h]);
+  assert.ok(glyphPool.every(x=>!variants.has(x)),'full pool variant '+id);
+  if(glyphPool.length){
+   for(const other of cards){
+    if(other.h===h||normal(other.m)!==normal(m)||[...other.h].length!==[...h].length)continue;
+    const tiles=[...h,...glyphPool];
+    const possible=[...other.h].every(ch=>{const i=tiles.indexOf(ch);if(i<0)return false;tiles.splice(i,1);return true;});
+    assert.ok(!possible,'full pool same-gloss alternative '+id+' / '+other.h);
+   }
+  }
+  if(meaningPool.length){
+   const validMeanings=[...cards,...radicals].filter(other=>other.h===h).map(other=>normal(other.m));
+   assert.ok(meaningPool.every(option=>!validMeanings.includes(normal(option))),'full pool alternate recorded meaning '+id);
+  }
+  if(readingPool.length&&[...h].length===1&&!c.radical){
+   const readings=structures[h]?.pinyin||[];
+   assert.ok(readingPool.every(o=>!readings.some(x=>normal(x)===normal(o))),'full pool alternate reading '+id);
+  }
   const parts=row[7]?.[0].split(' + ');
   const modes=engine.available(c,parts);
   assert.ok(modes.length>0,'playable '+id);
@@ -75,6 +97,51 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmart
   const row=rows.find(r=>r[0]===id);
   assert.ok(row,'reviewed radical '+id);
   for(const label of forbidden)assert.ok(!row[4].includes(label),'semantic alternative '+id+' / '+label);
+ }
+ // Phase 4.7b: review known competing readings/meanings in the actual
+ // entire pools. A frozen draft with an eliminated alternative must fail
+ // closed instead of being marked remembered or substituted.
+ const reviewedGlyphAlternatives={
+  '去':['至','往'], '吗':['呢','吧','呀'], '病-12':['疾','症','疴'],
+  '水-12':['泉'], 'radical-刀':['刃'], 'radical-卜':['占'],
+  'radical-石':['岩'], 'radical-水':['泉'], 'radical-宀':['户','戶','厂','廠','冖'],
+  'radical-广':['宀','户','戶','厂','廠','冖'], 'radical-瓦':['瓷','瓯','甌'],
+  'radical-髟':['髮','发','髻','鬍','彡','鬢','髦'],
+  'radical-鬲':['鼎'], 'radical-鼎':['鬲'], 'radical-赤':['朱'],
+  'radical-黑':['墨','默'], 'radical-衣':['袁','衰','衷']
+ };
+ for(const [id,forbidden] of Object.entries(reviewedGlyphAlternatives)){
+  const seed=ids.get(id);assert.ok(seed,'reviewed sense '+id);
+  for(const [alias,card] of ids){
+   if(!!card.radical!==!!seed.radical||card.h!==seed.h||card.p!==seed.p||card.m!==seed.m)continue;
+   const row=rows.find(r=>r[0]===alias);if(!row?.[4].length)continue;
+   assert.ok(row[4].every(o=>!forbidden.includes(o)),'competing glyph removed '+alias);
+   const q=engine.makeQuestion(card,{sessionId:'quality',questionId:alias,modality:'meaning-to-glyph',rng:()=>.37});
+   assert.ok(q&&engine.validateFrozenQuestion(card,q));
+   const replaceAt=q.options.findIndex(o=>!q.answer.includes(o.label));
+   const old={...q,options:q.options.map((o,i)=>i===replaceAt?{...o,label:forbidden[0]}:o)};
+   assert.equal(engine.validateFrozenQuestion(card,old),false,'removed answer cannot restore '+alias);
+  }
+ }
+ const contrastiveMeaning={
+  '学':['dạy','thi','chấm bài','tốt nghiệp'],
+  '哪':['cái này','cái kia','mọi cái','mỗi cái'],
+  '早-15':['muộn','đúng giờ','buổi tối','giữa trưa'],
+  '看-7':['nghe','nói','viết','đọc thành tiếng'],
+  'part-话':['chữ viết','tiếng nhạc','tiếng thở','dấu câu'],
+  '们':['tiền tố chỉ thứ tự','hậu tố chỉ nghề nghiệp','hậu tố chỉ kích thước nhỏ','hậu tố chỉ phương vị'],
+  '和':['nhưng','hoặc','bởi vì','nếu'],
+  '下-8':['phía trên','phía trước','phía sau','ở chính giữa'],
+  'radical-凵':['khung mở phía dưới','khung mở bên phải','khung bao kín','mái che hình nắp'],
+  'radical-見':['nghe','ngửi','nếm','sờ']
+ };
+ for(const [id,options] of Object.entries(contrastiveMeaning)){
+  const seed=ids.get(id);assert.ok(seed);
+  for(const [alias,card] of ids){
+   if(!!card.radical!==!!seed.radical||card.h!==seed.h||card.p!==seed.p||card.m!==seed.m)continue;
+   const row=rows.find(r=>r[0]===alias);if(!row?.[5].length)continue;
+   assert.deepEqual(row[5],options,'contrastive meaning retained '+alias);
+  }
  }
  // Phase 4.7: cumulative glyph pools use exact sense, with visually
  // related alternatives but no plausible synonym/alternate answer.

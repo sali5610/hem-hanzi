@@ -1,3 +1,5 @@
+- Phase 4.7b: rà pool nhiễu Recall, sửa 20 pool chọn chữ và 175 pool chọn nghĩa (195 thẻ); loại phương án có thể đúng và tăng đối chiếu cùng ngữ cảnh. Audit toàn bộ pool, alias, bản nháp chứa nhiễu đã loại; giữ 723/855 thẻ, 986 cấu hình, 17/68 bàn đủ điều kiện; 13 suite Node và planner local PASS. Chưa QA browser/thiết bị thật, không kích hoạt/deploy.
+
 - Phase 4.7a: bổ sung 41 pool nghĩa → chữ theo đúng sense ID, tăng ngân hàng 715 → 723/855 và số bàn Tổng ôn đủ điều kiện 1 → 17/68 (đủ cả 5 nhóm). Kiểm tra từng bàn đúng/sai, thiếu bằng chứng học giữ bàn cũ; không đổi điều kiện thay thế, lịch ôn, dữ liệu, cờ kích hoạt hoặc deploy. 13 suite Recall Node PASS; planner PASS với harness local không nạp FSRS, chưa full/browser/device QA.
 
 - Phase 3: phát hành 95af213, full QA 7/7 và Cloudflare publish/smoke PASS; main c77e6df, giữ các thay đổi sau candidate trên development. Nghiệm thu thiết bị thật còn mở.
