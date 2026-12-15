@@ -332,3 +332,6 @@ Due and cumulative preview now have persistent, validated checkpoints with local
 
 ### Phase 4.6d — recall transfer compatibility
 Completed screening receipts are supported by the existing portable validation contract; conflicting screening grades fail closed in legacy merge. Authenticated host, remote transaction and end-to-end acceptance remain open. Preview gate remains closed; see WORK_STATUS.md.
+
+### Phase 4.6e — authenticated due commit candidate
+Account due screening now has gated cloud-first CAS and boot recovery wiring. Actual authenticated integration/device acceptance and cumulative board replacement remain open. No activation; see WORK_STATUS.md.
