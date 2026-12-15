@@ -1021,3 +1021,6 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 
 ### 2026-12-15 — Phase 4.6b local preview due commit
 - Wired durable preview storage receipt and boot recovery into actual due screening commit CTA, retaining existing grade projection and remediation planning. 93 scoped assertions passed at 3f6a9e8; simulated storage/lock only. Gate remains closed; authenticated sync, persistent screening checkpoints and cumulative completion still pending. No production changes.
+
+### 2026-12-15 — Phase 4.6c screening checkpoint
+- Added scoped local-preview persistence and restoration for due/cumulative screens, including partial word tiles, canonical question verification and stale checkpoint commit fencing. 3044 scoped assertions on 172d2b3 plus updated 32-check host suite on 4cd017e. No production activation or live data changes.
