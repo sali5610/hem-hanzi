@@ -65,7 +65,40 @@ function mergeAdaptiveSession(base,local,remote){
  out.skillFailures=Object.fromEntries(Object.entries(out.skillFailures).sort(([a],[b])=>a<b?-1:a>b?1:0));
  return out;
 }
+// Screening grades cross the book/navigation partition boundary. Never
+// silently merge two distinct first attempts for the same old deadline, or
+// combine an incoming screening grade with concurrent edits to that card.
+function guardRecallMerge(base,local,remote){
+ const nav='hanzi-match-navigation-v1',book='hanzi-garden-v1';
+ const sessions=x=>x?.[nav]?.sessions||{};
+ const b=sessions(base),l=sessions(local),r=sessions(remote);
+ const fail=()=>{throw Error('recall-merge-conflict');};
+ const receipts=[b,l,r].map(all=>Object.fromEntries(Object.entries(all).filter(([,s])=>s?.screenReceipt).map(([id,s])=>[id,s.screenReceipt])));
+ const [br,lr,rr]=receipts;
+ for(const id of new Set([...Object.keys(br),...Object.keys(lr),...Object.keys(rr)])){
+  const old=br[id],a=lr[id],z=rr[id];
+  if(old&&(!sameSave(old,a)||!sameSave(old,z)))fail();
+  if(a&&z&&!sameSave(a,z))fail();
+  if(a&&!z&&r[id]||z&&!a&&l[id])fail();
+ }
+ const fresh=all=>Object.values(all).filter(x=>!br[x.sessionId]);
+ const left=fresh(lr),right=fresh(rr);
+ for(const a of left)for(const z of right){
+  if(a.sessionId===z.sessionId)continue;
+  if(a.observations.some(x=>z.observations.some(y=>x.cardId===y.cardId&&x.deadline===y.deadline)))fail();
+ }
+ function check(incoming,otherReceipts,own,other){
+  for(const receipt of incoming)for(const id of receipt.applied){
+   const before=base?.[book]?.[id],ours=own?.[book]?.[id],theirs=other?.[book]?.[id];
+   if(otherReceipts[receipt.sessionId]){
+    if(!sameSave(ours,theirs))fail();
+   }else if(!sameSave(before,theirs))fail();
+  }
+ }
+ check(left,rr,local,remote);check(right,lr,remote,local);
+}
 function mergeSave(base, local, remote, path=[]) {
+  if(path.length===0)guardRecallMerge(base,local,remote);
   if (local === undefined || sameSave(local,base)) return remote;
   if (remote === undefined || sameSave(remote,base) || sameSave(local,remote)) return local;
   if(path[0]==='hanzi-garden-v1'&&path[2]==='memorySrs'&&path.length===4)return mergeSrsHistory(local,remote);
