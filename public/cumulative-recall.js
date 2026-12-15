@@ -39,7 +39,7 @@ export function createCumulativeRecall(engine,review){
   for(const i of turn.items){
    const r=engine.result(i.question,i.state);
    if(!r||r.context!=='cumulative'||r.cardId!==i.id)return null;
-   observations.push({...r,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id])});
+   observations.push({...r,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),startedAt:turn.createdAt,answeredAt:i.state.answeredAt??null,ratedAt:i.state.ratedAt??null});
   }
   const pass=observations.filter(r=>r.qualified).map(r=>r.cardId);
   return {version:1,challengeId:turn.challengeId,position:{index,page},cardIds:turn.cardIds.slice(),observations,pass,retainBoard:pass.length!==turn.cardIds.length,proposedReplacement:pass.length===turn.cardIds.length};
