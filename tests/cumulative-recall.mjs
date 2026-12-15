@@ -37,6 +37,30 @@ function runCumulativeTests(cumulative,assert){
  assert.equal(cumulative.finalize(turn,{...session,boards:{'2:0':{complete:true}}},boards),null);
  assert.equal(cumulative.finalize(turn,session,[{index:2,page:0,cards:[...cards].reverse()}]),null);
  assert.equal(cumulative.finalize(turn,{...session,id:'another'},boards),null);
+ // An otherwise valid question from another modality, identity or attempt
+ // must not become a cumulative replacement receipt after recovery.
+ const clone=x=>JSON.parse(JSON.stringify(x));
+ for(const mutate of [
+  t=>{t.items.reverse()},
+  t=>{t.items.pop()},
+  t=>{t.items[0].question.sessionId='different-attempt'},
+  t=>{t.items[0].question.questionId='q-1'},
+  t=>{t.items[0].question.answer=['坏']},
+  t=>{t.items[0].question.repairRequired=true},
+  t=>{t.position.page=-2},
+  t=>{t.position=null},
+  t=>{t.cardIds.push(t.cardIds[0])}
+ ]){const bad=clone(turn);mutate(bad);assert.equal(cumulative.finalize(bad,session,boards),null);}
+ const alternate=clone(turn);
+ const q=recallEngine.makeQuestion(cards[0],{sessionId:turn.sessionId,questionId:'q-0',context:'cumulative',modality:'glyph-to-meaning',rng:()=>.37});
+ assert.ok(q);
+ let alt=recallEngine.transition(q,recallEngine.start(q),{type:'show-options'});
+ alt=recallEngine.transition(q,alt,{type:'submit',ids:[q.options.find(o=>o.label===cards[0].m).id]});
+ alt=recallEngine.transition(q,alt,{type:'rate',remembered:true});
+ alternate.items[0]={id:cards[0].h,question:q,state:{...alt,answeredAt:120,ratedAt:130}};
+ assert.equal(cumulative.finalize(alternate,session,boards),null);
+ assert.equal(cumulative.stage({turn:alternate,session,boards,navData:{sessions:{}},now:140,selectStart:()=>{}}),null);
+
  assert.equal(JSON.stringify([session,boards]),before);
  return 'cumulative recall substitution proposal passed';
 }
