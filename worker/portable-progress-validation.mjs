@@ -60,7 +60,7 @@ export function validateTransferData(data){
     if(path.length!==7||path[0]!==saveKeys[3]||path[1]!=='sessions'||path[3]!=='screenReceipt'||path[4]!=='observations'||!Number.isInteger(path[5])||!['id','revision'].includes(path[6]))return false;
     let parsed;try{parsed=JSON.parse(value)}catch{return false}
     if(JSON.stringify(parsed)!==value||!Array.isArray(parsed))return false;
-    if(path[6]==='id')return parsed.length===3&&parsed[0]===path[2]&&parsed.every(safeIdentityPart);
+    if(path[6]==='id')return parsed.length===3&&parsed.every(safeIdentityPart); // bound to receipt/session below
     // gradeRevision is a fixed 12-element tuple, not arbitrary encoded data.
     if(parsed.length!==12)return false;
     if(parsed.slice(0,11).some(v=>v!==null&&typeof v!=='boolean'&&!(typeof v==='number'&&Number.isFinite(v))&&!safeIdentityPart(v)))return false;
@@ -69,6 +69,19 @@ export function validateTransferData(data){
   }
   function validRecallReceipt(s,id){
     const r=s.screenReceipt;
+    if(r?.kind==='cumulative'){
+      if(!transferObject(r)||Object.keys(r).length!==8||r.version!==1||r.sessionId!==id||s.context.type!=='challenge'||!s.groupedCurriculum||!safeIdentityPart(r.attemptId)||typeof r.replaced!=='boolean')return false;
+      const ids=s.context.ids,p=r.position;
+      if(!Array.isArray(ids)||ids.length!==3||!ids.every(transferInt)||ids[0]<1||(ids[0]-1)%3!==0||ids[1]!==ids[0]+1||ids[2]!==ids[1]+1||id!=='challenge-'+ids.join('-')+'-all')return false;
+      if(!transferObject(p)||Object.keys(p).length!==2||!transferInt(p.index)||!transferInt(p.page)||p.page%2)return false;
+      if(!Array.isArray(r.cardIds)||!r.cardIds.length||r.cardIds.length>12||!r.cardIds.every(safeIdentityPart)||new Set(r.cardIds).size!==r.cardIds.length)return false;
+      if(!Array.isArray(r.observations)||r.observations.length!==r.cardIds.length||r.observations.some((e,i)=>!validateRecallEvidence(e)||e.context!=='cumulative'||e.sessionId!==r.attemptId||e.cardId!==r.cardIds[i]||e.modality!=='meaning-to-glyph'||e.questionId!=='q-'+i||e.question.ordered))return false;
+      if(r.replaced!==r.observations.every(e=>e.qualified))return false;
+      const marks=Object.entries(s.boards).filter(([,b])=>b?.recallSubstituted);
+      if(!marks.length)return true; // replayed challenge keeps historic evidence without exemption
+      const a=s.activities[p.index];
+      return r.replaced&&marks.length===1&&marks[0][0]===p.index+':'+p.page&&Object.keys(marks[0][1]).length===2&&marks[0][1].complete===true&&marks[0][1].recallSubstituted===true&&a?.key==='characters'&&Array.isArray(a.pool)&&r.cardIds.every(id=>a.pool.some(c=>(c.senseId||c.h)===id&&!c.radical&&!c.componentOnly&&[...c.h].length===1));
+    }
     if(!transferObject(r)||Object.keys(r).length!==7||r.version!==1||r.sessionId!==id||s.context.type!=='review'||s.context.dueBatch!==true||s.context.started!==true)return false;
     const lists=['pass','remediation','deferred','applied'];
     if(lists.some(k=>!Array.isArray(r[k])||r[k].length>12||!r[k].every(safeIdentityPart)||new Set(r[k]).size!==r[k].length))return false;
@@ -125,6 +138,7 @@ export function validateTransferData(data){
       for(const a of s.activities)transferAssert(transferObject(a)&&['radicals','assembly','characters','words','pairs'].includes(a.key)&&Array.isArray(a.pool),'ACTIVITY');
       for(const b of Object.values(s.boards)){
         transferAssert(transferObject(b),'BOARD');
+        if(Object.hasOwn(b,'recallSubstituted')){transferAssert(b.recallSubstituted===true&&s.screenReceipt?.kind==='cumulative'&&validRecallReceipt(s,id),'RECALL');continue;}
         if(b.reviewSkipped&&!b.tiles)continue;
         for(const key of ['tiles','selected','roundHits','roundHinted','activeWords','assemblyWords','assemblyPieces','assemblySlots'])transferAssert(Array.isArray(b[key]),'BOARD');
       }
