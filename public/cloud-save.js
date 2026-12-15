@@ -876,7 +876,7 @@ function validateTransferData(data){
     for(const [id,s] of Object.entries(nav.sessions)){
       transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&transferInt(s.page),'SESSION');
       if(Object.hasOwn(s,'screenReceipt'))transferAssert(validRecallReceipt(s,id),'RECALL');
-      const receiptOnly=s.activities.length===0&&s.screenReceipt&&s.finished===true&&s.index===0&&s.page===0&&s.completed.length===0&&Object.keys(s.boards).length===0&&s.screenReceipt.remediation.length===0;
+      const receiptOnly=s.activities.length===0&&s.screenReceipt&&s.screenReceipt.kind!=='cumulative'&&s.finished===true&&s.index===0&&s.page===0&&s.completed.length===0&&Object.keys(s.boards).length===0&&s.screenReceipt.remediation.length===0;
       transferAssert(receiptOnly||s.activities.length>0&&s.index<s.activities.length,'SESSION');
       for(const a of s.activities)transferAssert(transferObject(a)&&['radicals','assembly','characters','words','pairs'].includes(a.key)&&Array.isArray(a.pool),'ACTIVITY');
       for(const b of Object.values(s.boards)){
