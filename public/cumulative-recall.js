@@ -32,13 +32,18 @@ export function createCumulativeRecall(engine,review){
   return null;
  }
  function finalize(turn,session,boards){
-  if(!turn||turn.version!==1||review.current(turn)||session?.id!==turn.challengeId||session.context?.type!=='challenge'||JSON.stringify(session.context.ids)!==JSON.stringify(turn.lessonIds)||session.finished||Object.keys(session.boards||{}).length||session.completed?.length)return null;
+  if(!turn||turn.version!==1||!Array.isArray(turn.items)||!Array.isArray(turn.cardIds)||!turn.cardIds.length||turn.cardIds.length>12||new Set(turn.cardIds).size!==turn.cardIds.length||turn.items.length!==turn.cardIds.length||typeof turn.sessionId!=='string'||!turn.sessionId||!Number.isFinite(turn.createdAt)||!turn.position||!Array.isArray(boards)||session?.id!==turn.challengeId||session.context?.type!=='challenge'||!validGroup(session.context.ids)||JSON.stringify(session.context.ids)!==JSON.stringify(turn.lessonIds)||!session.groupedCurriculum||session.finished||Object.keys(session.boards||{}).length||session.completed?.length)return null;
   const {index,page}=turn.position;
+  if(!Number.isInteger(index)||index<0||!Number.isInteger(page)||page<0||page%2)return null;
   const board=boards.find(b=>b.index===index&&b.page===page);
-  if(!board||session.activities?.[index]?.key!=='characters'||page%2||JSON.stringify(board.cards.map(idOf))!==JSON.stringify(turn.cardIds))return null;
+  const activity=session.activities?.[index];
+  if(!board||activity?.key!=='characters'||!Array.isArray(activity.pool)||!Array.isArray(board.cards)||JSON.stringify(board.cards.map(idOf))!==JSON.stringify(turn.cardIds))return null;
+  const poolIds=new Set(activity.pool.map(idOf));
   const observations=[];
-  for(const i of turn.items){
-   const r=engine.result(i.question,i.state);
+  for(const [position,i] of turn.items.entries()){
+   const card=board.cards[position],q=i?.question;
+   if(!card||!poolIds.has(idOf(card))||card.componentOnly||card.radical||[...card.h].length!==1||!session.context.ids.includes(card.lesson)||i?.id!==turn.cardIds[position]||!q||q.sessionId!==turn.sessionId||q.questionId!=='q-'+position||q.context!=='cumulative'||q.modality!=='meaning-to-glyph'||q.ordered!==false||q.repairRequired!==false||!engine.validateFrozenQuestion(card,q)||i.state?.stage!=='done')return null;
+   const r=engine.result(q,i.state);
    if(!r||r.context!=='cumulative'||r.cardId!==i.id)return null;
    const observation={...r,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),startedAt:turn.createdAt,answeredAt:i.state.answeredAt??null,ratedAt:i.state.ratedAt??null};
    if(!validateRecallEvidence(observation))return null;
