@@ -11,6 +11,9 @@ export function createRecallCommitProtocol(){
  function validState(s){
   if(!s||!Object.hasOwn(stageRank,s.stage)||typeof s.hintUsed!=='boolean'||typeof s.optionsShown!=='boolean'||!Array.isArray(s.selected)||new Set(s.selected).size!==s.selected.length||s.selected.some(x=>!validText(x)))return false;
   if(s.hintUsed&&!s.optionsShown)return false;
+  const time=x=>Number.isFinite(x)&&x>=0;
+  if(s.answeredAt!==undefined&&(!time(s.answeredAt)||stageRank[s.stage]<2))return false;
+  if(s.ratedAt!==undefined&&(!time(s.ratedAt)||s.stage!=='done'||!time(s.answeredAt)||s.ratedAt<s.answeredAt))return false;
   if(s.stage==='prompt')return !s.optionsShown&&!s.hintUsed&&s.outcome===null&&!s.selected.length&&s.selfRating===null;
   if(s.stage==='choices')return s.optionsShown&&s.outcome===null&&!s.selected.length&&s.selfRating===null;
   if(!['correct','incorrect','skipped'].includes(s.outcome))return false;
@@ -30,7 +33,8 @@ export function createRecallCommitProtocol(){
    return late;
   }
   if(a.hintUsed!==b.hintUsed||a.optionsShown!==b.optionsShown||a.outcome!==b.outcome||!same(a.selected,b.selected))return null;
-  if(ra===3&&rb===3&&a.selfRating!==b.selfRating)return null;
+  if(a.answeredAt!==b.answeredAt)return null;
+  if(ra===3&&rb===3&&(a.selfRating!==b.selfRating||a.ratedAt!==b.ratedAt))return null;
   return ra>=rb?a:b;
  }
  function immutablePlan(turn){
