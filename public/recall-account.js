@@ -14,7 +14,7 @@ export function createAccountRecallCommit({keys,readCloud,post,readRecord,writeR
   // same device; compare immutable content instead of grading again.
   const saved=receipt(cloud.data,record.transactionId);
   if(saved){
-   if(!same(saved,receipt(record.data,record.transactionId)))return {status:'conflict',reason:'receipt-diverged'};
+   if(cloud.revision<=record.revision||!same(saved,receipt(record.data,record.transactionId)))return {status:'conflict',reason:'receipt-diverged'};
    return {status:'applied',cloud,record};
   }
   if(cloud.revision!==record.revision)return {status:'conflict',reason:'revision-changed',cloud,record};
@@ -29,7 +29,7 @@ export function createAccountRecallCommit({keys,readCloud,post,readRecord,writeR
   let checked;try{checked=await readCloud();}catch{return {status:'uncertain'};}
   if(!current(id)||!owns(checked,id))return {status:'uncertain'};
   const committed=receipt(checked.data,record.transactionId);
-  if(committed&&same(committed,receipt(record.data,record.transactionId)))return {status:'applied',cloud:checked,record};
+  if(committed&&checked.revision>record.revision&&same(committed,receipt(record.data,record.transactionId)))return {status:'applied',cloud:checked,record};
   if(committed)return {status:'conflict',reason:'receipt-diverged'};
   if(checked.revision!==record.revision)return {status:'conflict',reason:'revision-changed',cloud:checked,record};
   // Definitive rejection with unchanged revision. An ambiguous transport
@@ -50,7 +50,7 @@ export function createAccountRecallCommit({keys,readCloud,post,readRecord,writeR
    const record={version:1,identity:{...id},revision:cloud.revision,mutation:mutationId(),transactionId:draft.transactionId,before:{...draft.before},data};
    if(!current(id)||!same(readSnapshot(),draft.before))return {status:'conflict',reason:'stale-local'};
    await writeRecord(record);
-   if(!current(id)||!same(await readRecord(),record))return {status:'uncertain'};
+   if(!current(id)||!same(await readRecord(),record)||!current(id))return {status:'uncertain'};
    return resolve(record,cloud,id);
   },
   async recover(id,cloud){
@@ -59,7 +59,7 @@ export function createAccountRecallCommit({keys,readCloud,post,readRecord,writeR
    return resolve(record,cloud,id);
   },
   async acknowledge(record,id){
-   if(!current(id)||!same(await readRecord(),record))return false;
+   if(!current(id)||!same(await readRecord(),record)||!current(id))return false;
    await clearRecord();
    return current(id)&&!(await readRecord());
   }
