@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {recallBank,recallEngine} from '../public/active-recall.js';
+import {createSmartReview} from '../public/smart-review.js';
 const read=name=>fs.readFileSync(new URL('../public/'+name,import.meta.url),'utf8');
 const cards=new Function(read('hsk-data.js')+'\nreturn hskCards;')();
 const structures=new Function(read('character-structure-data.js')+'\nreturn characterStructures;')();
@@ -8,7 +9,7 @@ const logic=read('character-structures.js'),start=logic.indexOf('const lessonRad
 const index=new Function(logic.slice(start,logic.indexOf('];',start)+2)+'\nreturn lessonRadicalIndex;')();
 const notes=new Function('const window={};'+read('radical-notes.js')+'\nreturn window.radicalNotes;')();
 const radicals=index.map(([forms,p])=>{const h=[...forms][0];return {h,p,m:notes[h][0],senseId:'radical-'+h,kind:'radical',radical:true,forms:[...forms]}});
-function auditCatalogue(engine,rows,cards,radicals,structures,assert){
+function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmartReview){
  const key=c=>c.senseId||c.h;
  const ids=new Map([...cards,...radicals].map(c=>[key(c),c]));
  const allGlyphs=new Set([...cards,...radicals].flatMap(c=>[...c.h,...(c.traditional||''),...(c.forms||[])]));
@@ -118,7 +119,43 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert){
    }
   }
  }
+ // Unreviewed catalogue identities must remain full-remediation targets,
+ // never silently treated as remembered or graded by the screening.
+ const unsupported=[...ids.entries()].filter(([id])=>!covered.has(id));
+ const smart=createSmartReview(engine);
+ let fallbackTrials=0;
+ for(let i=0;i<unsupported.length;i+=11){
+  const group=unsupported.slice(i,i+11);
+  const control=ids.get('休');
+  assert.ok(control,'reviewed control');
+  const records=[...group.map(([,card])=>card),control].map(card=>({card,tier:0,dueAt:1,revision:'fixture'}));
+  const turn=smart.begin({sessionId:'fallback-'+i,records,now:2,rng:()=>.37});
+  assert.ok(turn,'mixed fallback plan');
+  for(const [id,card] of group){
+   assert.equal(engine.available(card).length,0,'unsupported catalogue identity '+id);
+   assert.equal(turn.items.find(item=>item.id===id).question,null,'no fabricated question '+id);
+  }
+  let current=smart.current(turn);
+  assert.equal(current.id,'休');
+  let done=smart.advance(turn,current.question.questionId,{type:'show-options'},3);
+  current=smart.current(done);
+  const q=current.question;
+  const choice=q.options.find(o=>o.label===q.answer[0]);
+  done=smart.advance(done,q.questionId,{type:'submit',ids:[choice.id]},4);
+  done=smart.advance(done,q.questionId,{type:'rate',remembered:true},5);
+  const result=smart.finalize(done,records,6);
+  assert.ok(result,'fallback decision');
+  assert.equal(result.pass.length,1);
+  assert.equal(result.observations.length,1);
+  assert.equal(result.remediate.length,group.length);
+  for(const [id] of group){
+   const target=result.remediate.find(r=>r.id===id);
+   assert.ok(target&&target.reason==='unsupported'&&target.grade===null,'legacy review without screening grade '+id);
+   assert.ok(result.remediationIds.includes(id),'retained remediation target '+id);
+   fallbackTrials++;
+  }
+ }
  const vocabIds=new Set(cards.map(key)),radicalIds=new Set(radicals.map(key));
- return {...stats,frozenTrials,wrongTrials,vocabUniverse:vocabIds.size,radicalUniverse:radicalIds.size,covered:covered.size,byMode,externalGlyphs:external.size};
+ return {...stats,frozenTrials,wrongTrials,fallbackTrials,vocabUniverse:vocabIds.size,radicalUniverse:radicalIds.size,covered:covered.size,byMode,externalGlyphs:external.size};
 }
-console.log('Recall catalogue audit',auditCatalogue(recallEngine,recallBank,cards,radicals,structures,assert));
+console.log('Recall catalogue audit',auditCatalogue(recallEngine,recallBank,cards,radicals,structures,assert,createSmartReview));
