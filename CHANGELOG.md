@@ -1084,3 +1084,6 @@ Kết quả 49792620786 trên 216ef76 PASS. 0/278 đoạn đầu đủ điều k
 
 ### 2026-12-16 — Bộ sưu tập
 - Bỏ CTA “Ôn tất cả thẻ cần luyện” trùng cuối ngăn thẻ và handler/style riêng; giữ CTA “Ôn ngay” đầu trang, điều kiện hiển thị, cách nâng cấp thẻ và logic ôn.
+
+### 2026-12-16 — Trực quan hóa chú giải SRS
+- Thay đoạn văn dài trong “Mức ưu tiên SRS (%)” bằng hai thanh tỷ trọng, hàng ưu tiên lỗi 100% và giới hạn 36 mục/nhóm, 12 thẻ/bàn. Giữ chú giải thu gọn, công thức, ngoại lệ và logic lập lịch.

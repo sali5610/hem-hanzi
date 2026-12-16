@@ -1132,3 +1132,6 @@ Kết quả 49792620786 trên 216ef76 PASS. 0/278 đoạn đầu đủ điều k
 
 ### 2026-12-16 — CTA Bộ sưu tập
 Bỏ nút ôn trùng cuối trang, giữ CTA dashboard và route Ôn tập. Không đổi gameplay, SRS, dữ liệu, hosting hay production. Node syntax PASS; collection-dashboard PASS với fixture legacyStorage (FSRS đang tắt, thiếu dependency ts-fsrs trong môi trường local nên chưa chạy mặc định); chưa chạy browser/full QA. Base: d9a7455a50c3359cc676380d4ec38b20be9d955e.
+
+### 2026-12-16 — Chú giải ưu tiên SRS
+Base 08f97cf1056a9290b44d2f59dfaaecef3828947c. Chỉ đổi renderer hướng dẫn và CSS; không thay điểm, thuật toán xếp nhóm, checkpoint, SRS, cờ tính năng hay dữ liệu. Node syntax PASS; chạy phần related due group/drawer của round-results với legacyStorage PASS (bao gồm chọn/tiếp tục/hoàn thành nhóm). Browser fixture chưa chạy được vì binary Chromium không có trong môi trường, chưa nghiệm thu responsive/iPhone/full QA. Không release.

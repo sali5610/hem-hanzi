@@ -1197,6 +1197,41 @@ function dueGroupMarkup(cards,label,index,session=null,disabled=false){
  const summary=session?progress.done+'/'+progress.total+' bàn · '+progress.percent+'% hoàn thành':cards.length+' thẻ đến hạn';
  return '<button class="activity-row group-choice due-group-row" data-due-group="'+index+'" '+(disabled?'disabled':'')+'><span class="activity-copy"><span class="activity-heading"><b>'+label+'</b><span class="activity-meta">'+(session?summary:priority+'% ưu tiên')+'</span></span><small>'+cards.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+(session?cards.length+' thẻ · '+priority+'% ưu tiên · '+workload+' mục luyện':summary+' · '+workload+' mục luyện')+'</small></span></button>';
 }
+function duePriorityHelpMarkup(){
+ return `<details class="lesson-vocabulary due-priority-help">
+  <summary>Mức ưu tiên SRS (%)</summary>
+  <div class="due-help-body">
+   <p class="due-help-note">Điểm xếp lịch ôn, không phải xác suất nhớ.</p>
+   <div class="due-help-section">
+    <h3>Điểm ưu tiên nhóm</h3>
+    <div class="due-help-weight">
+     <div class="due-help-bar due-help-group-bar" aria-hidden="true"><span>70%</span><span>30%</span></div>
+     <div class="due-help-group-labels"><span><b class="due-help-sr">70% </b>Thẻ cấp thiết nhất</span><span><b class="due-help-sr">30% </b>Điểm trung bình</span></div>
+    </div>
+   </div>
+   <div class="due-help-section">
+    <h3>Điểm từng thẻ</h3>
+    <div class="due-help-error"><span>Có lỗi chưa sửa <small>Nhóm được ưu tiên trước</small></span><strong>100%</strong></div>
+    <div class="due-help-card-heading"><span>Các thẻ khác</span><b>Tối đa 99%</b></div>
+    <div class="due-help-bar due-help-card-bar" aria-hidden="true"><span>40</span><span>+20</span><span>+39</span></div>
+    <div class="due-help-card-labels">
+     <span><b class="due-help-sr">40 </b>Điểm nền</span>
+     <span><b class="due-help-sr">+20 </b>Cấp thẻ càng thấp<br>Tối đa</span>
+     <span><b class="due-help-sr">+39 </b>Quá hạn / chu kỳ ôn<br>Tối đa</span>
+    </div>
+   </div>
+   <div class="due-help-section">
+    <h3>Giới hạn mỗi lượt ôn</h3>
+    <div class="due-help-limits">
+     <div><strong>${DUE_WORK_LIMIT}</strong><span>Mục luyện / nhóm</span></div>
+     <div><strong>${REVIEW_BOARD_LIMIT}</strong><span>Thẻ / bàn</span></div>
+    </div>
+    <p class="due-help-note">Nhận mặt bộ/chữ: 2 kiểu · Mỗi lượt ráp chữ/từ: 1 mục.</p>
+    <p class="due-help-note">Có thể vượt ${DUE_WORK_LIMIT} nếu riêng một từ cần nhiều mục hơn để giữ đủ cấu tạo.</p>
+   </div>
+  </div>
+ </details>`;
+}
 function dueGroupsMarkup(turn,due,groups=pendingDueGroups(turn,due)){
  const today=new Date().toDateString();
  const completed=dueGroups().filter(s=>s.finished&&!s.reviewClosed&&new Date(s.updated).toDateString()===today);
@@ -1207,7 +1242,7 @@ function dueGroupsMarkup(turn,due,groups=pendingDueGroups(turn,due)){
  const upcoming=acquired().filter(d=>canonical(cardId(d))&&eligible.has(coverageKey(d))&&d.nextReviewAt>Date.now()).sort((a,b)=>a.nextReviewAt-b.nextReviewAt);
  const next=upcoming[0];
  const nextText=next?'<p class="due-next">Lần ôn tiếp theo: '+new Date(next.nextReviewAt).toLocaleString('vi-VN',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'</p>':'';
- return '<section class="activity-plan due-group-plan"><h2>Nhóm ôn tập</h2>'+ (active||waiting?active+waiting:'<p>Không có nhóm chờ ôn.</p>')+(turn&&groups.length?'<p>Hoàn thành nhóm đang ôn trước khi bắt đầu nhóm khác.</p>':'')+nextText+'<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên SRS (%)</summary><p>Điểm nhóm = 70% điểm thẻ cấp thiết nhất + 30% điểm trung bình. Nhóm có lỗi chưa sửa được ưu tiên trước. Thẻ có lỗi đang cần sửa: 100%. Các thẻ khác: 40 điểm nền, tối đa 20 điểm theo cấp thẻ thấp và 39 điểm theo thời gian quá hạn so với chu kỳ ôn. Đây là mức ưu tiên xếp lịch, không phải xác suất nhớ. Mục luyện tính cả hai kiểu nhận mặt bộ/chữ và từng lượt ráp chữ/từ; mỗi nhóm tối đa 36 mục luyện, trừ khi riêng một từ cần nhiều hơn để giữ đủ cấu tạo. Mỗi bàn vẫn tối đa 12 thẻ.</p></details>'+(done?'<h2>Đã ôn hôm nay</h2>'+done:'')+'</section>';
+ return '<section class="activity-plan due-group-plan"><h2>Nhóm ôn tập</h2>'+ (active||waiting?active+waiting:'<p>Không có nhóm chờ ôn.</p>')+(turn&&groups.length?'<p>Hoàn thành nhóm đang ôn trước khi bắt đầu nhóm khác.</p>':'')+nextText+duePriorityHelpMarkup()+(done?'<h2>Đã ôn hôm nay</h2>'+done:'')+'</section>';
 }
 function mixReviewCards(ids){
  return uniqueCards(hskCards.filter(card=>ids.includes(card.lesson)&&!card.support));
