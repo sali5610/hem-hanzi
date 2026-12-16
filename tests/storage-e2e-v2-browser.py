@@ -47,12 +47,20 @@ def check(engine,origin):
     page.locator('#startlesson').click()
     page.wait_for_function("currentView==='play' && !v2Gameplay.state().pending")
     result=page.evaluate("""async()=>{
-      const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+      // Game 1 may contain shape-only prerequisites, which intentionally do
+      // not produce collection/SRS rewards. Pick an actual collectible pair
+      // regardless of the shuffled board order; this is a reward-restore test.
+      const i=tiles.findIndex(t=>!t.done&&!t.d.componentOnly);
+      if(i<0)throw Error('no collectible on first lesson board');
+      const j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+      if(j<0)throw Error('collectible pair missing');
+      const expectedId=cardId(tiles[i].d);
       pick(i);pick(j);settleTransition();
       if($('#detail').open)$('#continue').onclick();
       await v2Gameplay.settled();
       clearTimeout(timer);
       const id=cardId(lastMatch.d);
+      if(id!==expectedId||!(book[id]?.seen>0))throw Error('collectible reward not recorded');
       return {id,seen:book[id].seen,token:roundToken,matched,session:playSession.id};
     }""")
     lost=[]

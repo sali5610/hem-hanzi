@@ -1099,3 +1099,6 @@ Tách 小/猫, 前边/车, 觉得/下雨 và 觉得/雨 trên bàn tranh. Đối
 
 ### Phase 2 · 16/12/2026 · 前边
 Thay ảnh bài 9 bằng mèo nhìn vùng đỏ phía trước, bỏ mũi tên. Đổi phiên bản URL riêng, tách tranh với 猫 và 小, bỏ xung đột xe cũ. Local Node 24 legacyStorage đạt 653 ngữ cảnh và 16 cặp. Chỉ kiểm tra binary WebP mới và preview 64px. Chưa QA PWA.
+
+### 2026-12-16 — Deterministic V2 reward-restore fixture
+- The shuffled lesson board can start with a shape-only prerequisite, intentionally excluded from collection/SRS. The browser fixture now selects a collectible pair, asserts its identity and positive reward, and retains the full loss/replay/restore/FSRS/reset assertions. No runtime gameplay behavior changed.

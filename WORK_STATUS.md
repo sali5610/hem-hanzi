@@ -1150,3 +1150,6 @@ Base d29e40997e4abf880c06abc3b9b09b4787a0973e. User explicitly requested full Ph
 
 ### Phase 2 · 16/12/2026 · 前边
 Thay ảnh bài 9 bằng mèo nhìn vùng đỏ phía trước, bỏ mũi tên. Đổi phiên bản URL riêng, tách tranh với 猫 và 小, bỏ xung đột xe cũ. Local Node 24 legacyStorage đạt 653 ngữ cảnh và 16 cặp. Chỉ kiểm tra binary WebP mới và preview 64px. Chưa QA PWA.
+
+### Phase 4 release repair — 2026-12-16
+- Exact candidate 779ba26 was blocked by button-browser QA 49819745831: the WebKit reward fixture chose a randomized component-only pair and accessed its deliberately nonexistent inventory record. `record()` and `assemblyShapeCard()` confirm the intended distinction. Pick a collectible pair and explicitly require its reward; remaining end-to-end checks unchanged. Fixture Python AST PASS. Integrate latest development including the concurrent approved 前边 illustration; new exact full QA required. Previous publish request superseded; do not claim production or native-account-device PASS until observed. No runtime/storage mutation from this fixture repair.
