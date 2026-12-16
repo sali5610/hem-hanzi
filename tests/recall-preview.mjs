@@ -5,7 +5,7 @@ import {createSmartReview} from '../public/smart-review.js';
 import {createRecallCommitProtocol} from '../public/recall-commit.js';
 import {createCumulativeRecall} from '../public/cumulative-recall.js';
 function runPreviewTest(source,runtime,assert){
- const cards=[{h:'休',p:'xiū',m:'nghỉ'},{h:'好',p:'hǎo',m:'tốt; khỏe'},{h:'外',p:'wài',m:'ngoài'},{h:'妈妈',p:'māma',m:'mẹ'}];
+ const cards=[{h:'休',p:'xiū',m:'nghỉ'},{h:'好',p:'hǎo',m:'tốt; khỏe'},{h:'外',p:'wài',m:'ngoài'},{h:'妈妈',p:'māma',m:'mẹ'},{h:'多',p:'duō',m:'bao nhiêu; đến mức nào (多大)'},{h:'星期天',p:'xīngqītiān',m:'Chủ nhật (cũng gọi là 星期日)'}];
  const book=Object.fromEntries(cards.map(c=>[c.h,{tier:0,nextReviewAt:1}]));
  const original=JSON.stringify(book);const el=()=>({hidden:false,open:false,close(){this.open=false},onclick:null});const nodes=new Map();
  const get=s=>{if(!nodes.has(s))nodes.set(s,el());return nodes.get(s);};
@@ -27,7 +27,13 @@ function runPreviewTest(source,runtime,assert){
  assert.ok(html.includes('Chọn 2 chữ'));const ma=options.filter(o=>o.label==='妈').map(o=>o.dataset.recallOption);assert.equal(ma.length,2);
  options.find(o=>o.dataset.recallOption===ma[0]).onclick();options.find(o=>o.dataset.recallOption===ma[1]).onclick();
  get('#recall-submit').onclick();assert.equal(seen[2],'妈妈');gradeYes.onclick();
- assert.ok(html.includes('2 thẻ vượt qua'));assert.ok(html.includes('2 thẻ cần ôn lại'));assert.equal(JSON.stringify(book),original);
+ assert.ok(html.includes('Hỏi mức độ: bao nhiêu tuổi'));assert.ok(!html.includes('多')&&!html.includes('多大'));assert.equal(options.length,0);
+ get('#recall-options').onclick();options.find(o=>o.label==='多').onclick();assert.equal(seen[3],'多');gradeYes.onclick();
+ assert.ok(html.includes('Chủ nhật; cách gọi'));assert.ok(!html.includes('星期日')&&!html.includes('星期天'));assert.equal(options.length,0);
+ get('#recall-options').onclick();assert.ok(html.includes('Chọn 3 chữ'));
+ for(const h of ['星','期','天'])options.find(o=>o.label===h).onclick();
+ get('#recall-submit').onclick();assert.equal(seen[4],'星期天');gradeYes.onclick();
+ assert.ok(html.includes('4 thẻ vượt qua'));assert.ok(html.includes('2 thẻ cần ôn lại'));assert.equal(JSON.stringify(book),original);
  get('#recall-close').onclick();assert.equal(api.getDraft(),null);assert.equal(rendered,1);
  return 'actual navigation preview flow passed';
 }

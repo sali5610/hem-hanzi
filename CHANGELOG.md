@@ -1,3 +1,5 @@
+- Phase 4.8b: thêm regression 264 ca lưu/nhập/chấm đúng-sai của 132 đề ngữ cảnh, 16 ca phục hồi account host; 13 suite Node và planner local PASS. Mở rộng matrix browser cho clue không lộ chữ, từ ba chữ, reload, sense hỗ trợ/bộ thủ; gom QA UI, chưa có kết quả browser. Không sửa runtime hay deploy.
+
 - Phase 4.8: bổ sung 132 câu chọn chữ theo nghĩa/ngữ cảnh (25 từ chính, 95 chữ hỗ trợ, 12 bộ thủ), đủ 855/855 thẻ có ≥1 cấu hình Recall; 1118 cấu hình. Ràng buộc đúng sense ID, gợi ý không lộ Hán tự, kiểm toàn bộ 855 lượt qua coordinator và giữ fallback cho thẻ chưa có dữ liệu. 13 suite Node và planner local PASS; chưa chạy browser mới, không bật gate/deploy.
 
 - Phase 4.7d QA #722 (89ddd84): Chromium/WebKit 6/6 viewport Recall PASS; 8/8 account recovery với IndexedDB/Web Locks mỗi engine PASS; authenticated bootstrap giả lập PASS. QA UI SUCCESS, không thay cho xác nhận iPhone thật, tài khoản thật hay full release. Không deploy.

@@ -6,19 +6,20 @@ import {recallEngine} from '../public/active-recall.js';
 import {createSmartReview} from '../public/smart-review.js';
 import {createRecallCommitProtocol} from '../public/recall-commit.js';
 
-export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource,store,metadataAt:externalMetadata,navigator,document,makeLocation,assert}){
+export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource,store,metadataAt:externalMetadata,navigator,document,makeLocation,assert,card={h:'休',p:'xiū',m:'nghỉ',lesson:1},expectedPrompt=card.m}){
  const slice=(a,b)=>{const start=cloudSource.indexOf(a),end=cloudSource.indexOf(b,start);if(start<0||end<=start)throw Error('missing production section '+a);return cloudSource.slice(start,end)};
  const keys=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
  const bk=keys[0],nk=keys[3],identity={owner:'recall-fixture-owner',epoch:'epoch-a'},prefix='hanzi-user:'+identity.owner+':';
  const clone=x=>JSON.parse(JSON.stringify(x)), raw=data=>Object.fromEntries(keys.map(k=>[k,Object.hasOwn(data,k)?JSON.stringify(data[k]):null]));
  const equal=(a,b,message)=>assert(JSON.stringify(a)===JSON.stringify(b),message||JSON.stringify([a,b]));
- const card={h:'休',p:'xiū',m:'nghỉ',lesson:1},item={...card,tier:0,nextReviewAt:1,seen:1,wrong:0};
- const base={[bk]:{休:item},[nk]:{version:1,coverage:{},sessions:{},unlocked:1,lastSession:null}};
+ const item={...card,tier:0,nextReviewAt:1,seen:1,wrong:0};
+ const base={[bk]:{[card.h]:item},[nk]:{version:1,coverage:{},sessions:{},unlocked:1,lastSession:null}};
  const review=createSmartReview(recallEngine),protocol=createRecallCommitProtocol();
  const record={card,tier:0,dueAt:1,revision:protocol.gradeRevision(item),repairRequired:false};
  let turn=review.begin({sessionId:'account-host-fixture',records:[record],now:100,rng:()=>.37}),q=review.current(turn).question;
+ equal(q.prompt,expectedPrompt,'exact neutral clue in host receipt');
  turn=review.advance(turn,q.questionId,{type:'show-options'},110);
- turn=review.advance(turn,q.questionId,{type:'submit',ids:[q.options.find(o=>o.label==='休').id]},120);
+ turn=review.advance(turn,q.questionId,{type:'submit',ids:[q.options.find(o=>o.label===card.h).id]},120);
  turn=review.advance(turn,q.questionId,{type:'rate',remembered:true},130);
  const decision=review.finalize(turn,[record],140);
  const grade=new Function('reviewIntervals',rewardsSource.slice(rewardsSource.indexOf('function applyLegacyDueGrade('),rewardsSource.indexOf('function gradeDueRecall('))+'\nreturn applyLegacyDueGrade;')([1,3,7,14].map(x=>x*86400000));
@@ -34,7 +35,7 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   const wire=JSON.parse(options.body);posts.push(clone(wire));
   assert(wire.owner===identity.owner&&wire.epoch===identity.epoch,'account/epoch in wire');
   if(mode==='lost-before'){offline=true;throw Error('fixture lost before write');}
-  if(mode==='other-wins'){cloud.revision++;cloud.data[bk].休.seen++;return {status:409,ok:false};}
+  if(mode==='other-wins'){cloud.revision++;cloud.data[bk][card.h].seen++;return {status:409,ok:false};}
   if(wire.revision!==cloud.revision)return {status:409,ok:false};
   cloud={...cloud,revision:cloud.revision+1,data:clone(wire.data),receipts:{...cloud.receipts,[wire.device]:wire.mutation}};
   if(mode==='lost-after'){offline=true;throw Error('fixture lost response');}
@@ -68,7 +69,7 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
  `);
  const environment=()=>build(store,navigator,document,makeLocation(()=>loads++),transport,externalMetadata,(action,key,value)=>{
   if(failedAck&&action==='delete'&&key===accountKey){failedAck=false;throw Error('fixture ack interrupted')}
-  if(failBaseline&&action==='put'&&key===prefix+'baseline'&&value?.[bk]?.休?.tier===1){failBaseline=false;throw Error('fixture baseline interrupted')}
+  if(failBaseline&&action==='put'&&key===prefix+'baseline'&&value?.[bk]?.[card.h]?.tier===1){failBaseline=false;throw Error('fixture baseline interrupted')}
  },createAccountRecallCommit,{randomUUID:()=> 'mutation-'+(++serial)});
  async function seed(){
   for(const k of [...keys,'reset-epoch','recall-checkpoint-v1:due'])store.removeItem(prefix+k);
@@ -111,7 +112,7 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
  let env=await seed();equal((await env.host.commit({...draft,checkpointRaw:'stale'})).reason,'checkpoint-changed');equal(posts.length,0);equal(await pending(env),null);checks++;
  // Another device wins the revision; recover that device's progress without grading.
  env=await seed();mode='other-wins';equal((await env.host.commit(draft)).reason,'revision-changed');
- mode='ok';env=environment();equal((await env.sync(true)).synced,true);equal(env.snapshot(),cloud.data);equal(cloud.data[bk].休.tier,0);equal(cloud.data[bk].休.seen,2);equal(posts.length,1);equal(await pending(env),null);checks++;
+ mode='ok';env=environment();equal((await env.sync(true)).synced,true);equal(env.snapshot(),cloud.data);equal(cloud.data[bk][card.h].tier,0);equal(cloud.data[bk][card.h].seen,2);equal(posts.length,1);equal(await pending(env),null);checks++;
  // Confirmed remote reset supersedes previous-epoch pending data.
  env=await seed();mode='lost-before';equal((await env.host.commit(draft)).status,'uncertain');
  mode='ok';offline=false;cloud={...cloud,revision:8,receipts:{reset:'epoch-b'},data:{}};env=environment();equal((await env.sync(true)).synced,true);equal(env.snapshot(),{});equal(await pending(env),null);equal(posts.length,1);equal(store.getItem(prefix+'reset-epoch'),'epoch-b');checks++;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {recallEngine} from '../public/active-recall.js';
+import {recallBank,recallEngine} from '../public/active-recall.js';
 import {createSmartReview} from '../public/smart-review.js';
 import {createRecallCommitProtocol} from '../public/recall-commit.js';
 import * as server from '../worker/portable-progress-validation.mjs';
@@ -71,3 +71,59 @@ function runTransferTests(client,server,mergeSave,review,protocol,grade,assert){
  return 'portable receipt and sync merge guards passed';
 }
 console.log(runTransferTests(client,server,mergeSave,createSmartReview(recallEngine),createRecallCommitProtocol(),grade,assert));
+
+// Context-clue questions must survive the *durable* receipt, not just the
+// question engine. Exercise every newly covered exact identity through both
+// grades, both portable validators and the real save merge with no live data.
+function auditContextReceipts(){
+ const bk='hanzi-garden-v1',nk='hanzi-match-navigation-v1',rows=recallBank.filter(r=>r[9]!==undefined);
+ const protocol=createRecallCommitProtocol(),review=createSmartReview(recallEngine);
+ assert.equal(rows.length,132);
+ let tested=0;
+ for(let start=0;start<rows.length;start+=12){
+  const batch=rows.slice(start,start+12);
+  const cards=batch.map(([senseId,h,p,m])=>({senseId,h,p,m,...(senseId.startsWith('radical-')?{kind:'radical',radical:true}:{})}));
+  const book=Object.fromEntries(cards.map(c=>[c.senseId,{...c,tier:1,nextReviewAt:1,seen:1,wrong:0}]));
+  const nav={version:1,coverage:{},sessions:{},unlocked:16,lastSession:null};
+  const base={[bk]:book,[nk]:nav};
+  const snapshot=JSON.stringify(base);
+  const records=cards.map(card=>({card,tier:1,dueAt:1,revision:protocol.gradeRevision(book[card.senseId]),repairRequired:false}));
+  for(const remembered of [true,false]){
+   const id='context-receipts-'+start+'-'+remembered;
+   let turn=review.begin({sessionId:id,records,now:100,rng:()=>.37});
+   assert.ok(turn);
+   while(review.current(turn)){
+    const {question:q,id:cardId}=review.current(turn),row=batch.find(r=>r[0]===cardId);
+    assert.equal(q.prompt,row[9]);assert.equal(q.modality,'meaning-to-glyph');
+    const remaining=q.options.slice(),ids=q.answer.map(label=>remaining.splice(remaining.findIndex(o=>o.label===label),1)[0].id);
+    if(!remembered)ids[0]=remaining[0].id;
+    turn=review.advance(turn,q.questionId,{type:'show-options'},110);
+    turn=review.advance(turn,q.questionId,{type:'submit',ids},120);
+    turn=review.advance(turn,q.questionId,{type:'rate',remembered:true},130);
+   }
+   const decision=review.finalize(turn,records,140);
+   assert.ok(decision);
+   assert.equal(decision.observations.length,batch.length);
+   assert.deepEqual(decision.remediationIds,remembered?[]:cards.map(c=>c.senseId));
+   assert.equal(decision.pass.length,remembered?batch.length:0);
+   const remediationSession=remembered?null:{id:'fixture',context:{type:'review',dueBatch:true,started:true,ids:[],reviewIds:decision.remediationIds},activities:[{key:'characters',pool:cards}],boards:{},completed:[],index:0,page:0,finished:false};
+   const staged=protocol.stageDecision({decision,bookData:book,navData:nav,remediationSession,projectGrade:grade,now:140,activeRound:'fixture'});
+   assert.ok(staged,'stage contextual receipts '+id);
+   const portable=JSON.parse(JSON.stringify({[bk]:staged.book,[nk]:staged.navigation}));
+   for(const v of [client,server])assert.equal(v.validateTransferData(portable),portable,'portable '+id);
+   assert.deepEqual(mergeSave(base,base,portable),portable);
+   assert.deepEqual(mergeSave(portable,portable,portable),portable);
+   assert.equal(JSON.stringify(base),snapshot,'do not mutate base');
+   for(const [i,c] of cards.entries()){
+    assert.equal(portable[bk][c.senseId].tier,remembered?2:0);
+    assert.equal(portable[bk][c.senseId].wrong,remembered?0:1);
+    const event=portable[nk].sessions[id].screenReceipt.observations[i];
+    assert.equal(event.cardId,c.senseId);assert.equal(event.question.prompt,batch[i][9]);assert.equal(event.qualified,remembered);
+    tested++;
+   }
+  }
+ }
+ assert.equal(tested,rows.length*2);
+ return tested;
+}
+console.log('Context clue durable receipt/portable/merge audit:',auditContextReceipts(),'card-grade cases PASS');

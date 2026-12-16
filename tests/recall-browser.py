@@ -51,8 +51,8 @@ import {createSmartReview} from '/smart-review.js';
 import {createCumulativeRecall} from '/cumulative-recall.js';
 import {createRecallCommitProtocol} from '/recall-commit.js';
 const $=s=>document.querySelector(s), cardId=c=>c.senseId||c.h;
-const cards=[{h:'休',p:'xiū',m:'nghỉ',lesson:1},{h:'好',p:'hǎo',m:'tốt; khỏe',lesson:1},{h:'妈妈',p:'māma',m:'mẹ',lesson:1},{h:'外',p:'wài',m:'ngoài',lesson:1}];
-const book=Object.fromEntries(cards.map(c=>[c.h,{tier:0,nextReviewAt:1,seen:1}]));
+const cards=[{h:'休',p:'xiū',m:'nghỉ',lesson:1},{h:'好',p:'hǎo',m:'tốt; khỏe',lesson:1},{h:'妈妈',p:'māma',m:'mẹ',lesson:1},{h:'外',p:'wài',m:'ngoài',lesson:1},{h:'多',p:'duō',m:'bao nhiêu; đến mức nào (多大)',lesson:4},{h:'星期天',p:'xīngqītiān',m:'Chủ nhật (cũng gọi là 星期日)',lesson:4},{h:'看',senseId:'part-12-看',p:'kàn',m:'khám',lesson:12,support:true},{h:'鼻',senseId:'radical-鼻',p:'bí',m:'mũi; khởi đầu (trong 鼻祖)',kind:'radical',radical:true}];
+const book=Object.fromEntries(cards.map(c=>[cardId(c),{tier:0,nextReviewAt:1,seen:1}]));
 const original=JSON.stringify(book),navigationData={sessions:{}},SRS_ACTIVE=false;
 const review=createSmartReview(recallEngine),cumulative=createCumulativeRecall(recallEngine,review),protocol=createRecallCommitProtocol();
 const session={id:'challenge-1-2-3-all',context:{type:'challenge',ids:[1,2,3]},groupedCurriculum:true,boards:{},completed:[],activities:[{key:'characters',pool:[cards[0],cards[1]]}],finished:false,index:0,page:0};
@@ -95,7 +95,13 @@ function route(){
 $('#detail').addEventListener('cancel',e=>{e.preventDefault();$('#continue').click()});
 $('#continue').onclick=()=>{if(!$('#continue').hidden)$('#detail').close()};
 window.addEventListener('hashchange',route);
-window.fixture={hold:()=>held=true,waiting:()=>!!releaseLock,release:()=>releaseLock(),saved:kind=>storage.read(kind)?.payload,raw:kind=>storage.read(kind)?.raw,busy:()=>recallCheckpointBusy,unchanged:()=>JSON.stringify(book)===original,started:()=>started};
+function rejectsChangedPrompt(prompt){
+ const saved=storage.read('due'),copy=JSON.parse(JSON.stringify(saved));
+ const entry=review.current(copy.payload.turn);
+ entry.question.prompt=prompt;
+ return restoreRecallDraft('due',copy)===null;
+}
+window.fixture={rejectsChangedPrompt,hold:()=>held=true,waiting:()=>!!releaseLock,release:()=>releaseLock(),saved:kind=>storage.read(kind)?.payload,raw:kind=>storage.read(kind)?.raw,busy:()=>recallCheckpointBusy,unchanged:()=>JSON.stringify(book)===original,started:()=>started};
 route();
 """
 
@@ -104,7 +110,9 @@ import {exerciseAccountHost} from '/tests/recall-account-host-fixture.mjs';
 const source=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path+' '+r.status);return r.text()};
 (async()=>{
  if(!indexedDB||!navigator.locks?.request)throw Error('native IndexedDB/Web Locks required');
+ const contextual=new URLSearchParams(location.search).get('case')==='context';
  const result=await exerciseAccountHost({
+   ...(contextual?{card:{h:'多',p:'duō',m:'bao nhiêu; đến mức nào (多大)',lesson:4},expectedPrompt:'Hỏi mức độ: bao nhiêu tuổi, cao bao nhiêu, lớn đến mức nào.'}:{}),
    cloudSource:await source('/cloud-save.js'),mergeSource:await source('/save-merge.js'),rewardsSource:await source('/rewards.js'),
    store:localStorage,navigator,document,makeLocation:()=>({reload(){throw Error('unexpected reload')}}),
    assert:(ok,message)=>{if(!ok)throw Error(message||'account host assertion')}
@@ -227,7 +235,48 @@ def check(browser, url, width, height, touch):
     expect(page.locator('#recall-submit')).to_be_enabled()
     click('#recall-submit');wait_idle();expect(page.locator('#detail')).to_be_visible()
     click('#grade-yes');wait_idle()
-    expect(page.locator('.recall-screen')).to_contain_text('1 thẻ vượt qua · 3 thẻ cần ôn lại')
+    # Newly covered questions have explicit neutral prompts even when the
+    # source gloss embeds Hanzi; the canonical question survives reload.
+    def clue(text, forbidden):
+        expect(page.locator('.recall-prompt')).to_have_text(text)
+        assert not any(h in page.locator('.recall-screen').inner_text() for h in forbidden)
+        assert page.locator('[data-recall-option]').count()==0
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+    def choose(label):
+        loc=option(label).first
+        (loc.tap() if touch else loc.click())
+        wait_idle()
+    multi_clue='Hỏi mức độ: bao nhiêu tuổi, cao bao nhiêu, lớn đến mức nào.'
+    clue(multi_clue,['多','大'])
+    assert page.evaluate("(p)=>fixture.rejectsChangedPrompt(p)",'bao nhiêu; đến mức nào (多大)')
+    page.reload();ready();clue(multi_clue,['多','大'])
+    click('#recall-options');wait_idle();assert_geometry()
+    choose('多');expect(page.locator('#detailbody')).to_contain_text('多大')
+    page.reload();ready();expect(page.locator('#detail')).to_be_visible()
+    click('#grade-yes');wait_idle()
+    clue('Chủ nhật; cách gọi kết thúc bằng chữ mang nghĩa “ngày, trời”.',['星','期','天','日'])
+    click('#recall-options');wait_idle();assert_geometry()
+    expect(page.locator('#recall-submit')).to_be_disabled()
+    choose('星');page.reload();ready()
+    expect(page.locator('.recall-response')).to_have_text('星')
+    choose('期');expect(page.locator('#recall-submit')).to_be_disabled()
+    choose('天');expect(page.locator('#recall-submit')).to_be_enabled()
+    expect(page.locator('.recall-response')).to_have_text('星期天')
+    click('#recall-submit');wait_idle()
+    expect(page.locator('#detailbody')).to_contain_text('星期日')
+    click('#grade-yes');wait_idle()
+    clue('Khám hoặc đi khám bệnh; chữ đầu trong cụm nói về việc đi khám.',['看'])
+    click('#recall-options');wait_idle();assert_geometry()
+    wrong=page.locator('[data-recall-option]').filter(has_not_text=re.compile('^看$')).first
+    (wrong.tap() if touch else wrong.click());wait_idle()
+    expect(page.locator('#detailbody')).to_contain_text('看')
+    assert next(i for i in saved()['turn']['items'] if i['id']=='part-12-看')['state']['outcome']=='incorrect'
+    click('#grade-yes');wait_idle()
+    clue('Bộ thủ chỉ mũi; nghĩa mở rộng là khởi đầu.',['鼻','祖'])
+    click('#recall-options');wait_idle();assert_geometry()
+    choose('鼻');expect(page.locator('#detailbody')).to_contain_text('鼻祖')
+    click('#grade-yes');wait_idle()
+    expect(page.locator('.recall-screen')).to_contain_text('4 thẻ vượt qua · 4 thẻ cần ôn lại')
     assert page.evaluate('fixture.unchanged()')
     hold();click('#recall-close');wait_lock();click('#to-mistakes');release()
     expect(page.locator('#other')).to_have_text('Chữ hay nhầm')
@@ -251,18 +300,19 @@ def check(browser, url, width, height, touch):
     print(f'{browser.browser_type.name} {width}x{height}: recall interaction/reload/route races PASS',flush=True)
 
 def check_account(browser, url):
-    context=browser.new_context(viewport={'width':390,'height':844},has_touch=True)
-    try:
-        page=context.new_page()
-        errors=[]
-        page.on('pageerror',lambda error: errors.append(str(error)))
-        page.goto(url+'/__recall_account')
-        page.wait_for_function('!!window.accountResult',timeout=30000)
-        result=page.evaluate('window.accountResult')
-        assert result.get('checks')==8 and not errors,(browser.browser_type.name,result,errors)
-        print(f'{browser.browser_type.name}: {result["checks"]} account host/boot scenarios with native IndexedDB/Web Locks PASS',flush=True)
-    finally:
-        context.close()
+    for case in ['original','context']:
+        context=browser.new_context(viewport={'width':390,'height':844},has_touch=True)
+        try:
+            page=context.new_page()
+            errors=[]
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.goto(url+'/__recall_account?case='+case)
+            page.wait_for_function('!!window.accountResult',timeout=30000)
+            result=page.evaluate('window.accountResult')
+            assert result.get('checks')==8 and not errors,(browser.browser_type.name,case,result,errors)
+            print(f'{browser.browser_type.name}: {result["checks"]} {case} account host/boot scenarios with native IndexedDB/Web Locks PASS',flush=True)
+        finally:
+            context.close()
 
 def run_matrix(browser):
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(root)))
