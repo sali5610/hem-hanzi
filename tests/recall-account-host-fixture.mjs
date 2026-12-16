@@ -1,0 +1,130 @@
+// Run the production account host and authenticated sync/boot functions against
+// disposable partitions and a synthetic revision-CAS transport. The caller
+// supplies storage and metadata; browser runs use actual IDB + Web Locks.
+import {createAccountRecallCommit} from '../public/recall-account.js';
+import {recallEngine} from '../public/active-recall.js';
+import {createSmartReview} from '../public/smart-review.js';
+import {createRecallCommitProtocol} from '../public/recall-commit.js';
+
+export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource,store,metadataAt:externalMetadata,navigator,document,makeLocation,assert,card={h:'休',p:'xiū',m:'nghỉ',lesson:1},expectedPrompt=card.m}){
+ const slice=(a,b)=>{const start=cloudSource.indexOf(a),end=cloudSource.indexOf(b,start);if(start<0||end<=start)throw Error('missing production section '+a);return cloudSource.slice(start,end)};
+ const keys=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
+ const bk=keys[0],nk=keys[3],identity={owner:'recall-fixture-owner',epoch:'epoch-a'},prefix='hanzi-user:'+identity.owner+':';
+ const clone=x=>JSON.parse(JSON.stringify(x)), raw=data=>Object.fromEntries(keys.map(k=>[k,Object.hasOwn(data,k)?JSON.stringify(data[k]):null]));
+ const equal=(a,b,message)=>assert(JSON.stringify(a)===JSON.stringify(b),message||JSON.stringify([a,b]));
+ const item={...card,tier:0,nextReviewAt:1,seen:1,wrong:0};
+ const base={[bk]:{[card.h]:item},[nk]:{version:1,coverage:{},sessions:{},unlocked:1,lastSession:null}};
+ const review=createSmartReview(recallEngine),protocol=createRecallCommitProtocol();
+ const record={card,tier:0,dueAt:1,revision:protocol.gradeRevision(item),repairRequired:false};
+ let turn=review.begin({sessionId:'account-host-fixture',records:[record],now:100,rng:()=>.37}),q=review.current(turn).question;
+ equal(q.prompt,expectedPrompt,'exact neutral clue in host receipt');
+ turn=review.advance(turn,q.questionId,{type:'show-options'},110);
+ turn=review.advance(turn,q.questionId,{type:'submit',ids:[q.options.find(o=>o.label===card.h).id]},120);
+ turn=review.advance(turn,q.questionId,{type:'rate',remembered:true},130);
+ const decision=review.finalize(turn,[record],140);
+ const grade=new Function('reviewIntervals',rewardsSource.slice(rewardsSource.indexOf('function applyLegacyDueGrade('),rewardsSource.indexOf('function gradeDueRecall('))+'\nreturn applyLegacyDueGrade;')([1,3,7,14].map(x=>x*86400000));
+ const staged=protocol.stageDecision({decision,bookData:base[bk],navData:base[nk],remediationSession:null,projectGrade:grade,now:140,activeRound:'fixture'});
+ assert(staged,'genuine staged receipt');
+ const target={[bk]:staged.book,[nk]:staged.navigation};
+ const checkpointRaw=JSON.stringify({version:1,identity,kind:'due',payload:{turn,selection:[],priority:70}});
+ const draft={transactionId:decision.sessionId,before:raw(base),after:raw(target),checkpointRaw};
+ const accountKey=prefix+'recall-account-pending-v1';
+ let cloud,mode,offline,posts,failedAck,failBaseline,serial=0,loads=0;
+ const transport=async(options={})=>{
+  if(options.method!=='POST'){if(offline)throw Error('fixture offline');return {ok:true,status:200,json:async()=>clone(cloud),headers:{get:()=>null}};}
+  const wire=JSON.parse(options.body);posts.push(clone(wire));
+  assert(wire.owner===identity.owner&&wire.epoch===identity.epoch,'account/epoch in wire');
+  if(mode==='lost-before'){offline=true;throw Error('fixture lost before write');}
+  if(mode==='other-wins'){cloud.revision++;cloud.data[bk][card.h].seen++;return {status:409,ok:false};}
+  if(wire.revision!==cloud.revision)return {status:409,ok:false};
+  cloud={...cloud,revision:cloud.revision+1,data:clone(wire.data),receipts:{...cloud.receipts,[wire.device]:wire.mutation}};
+  if(mode==='lost-after'){offline=true;throw Error('fixture lost response');}
+  return {status:200,ok:true};
+ };
+ // Keep actual browser IDB operations in the production function; the test
+ // wraps operation dispatch only to inject faults exactly at durable boundaries.
+ const metadataSource=externalMetadata?'':slice('let metadataDB;','async function metadata(action')+slice('async function metadataAt(','async function readMetadata(');
+ const build=new Function('store','navigator','document','location','cloudRequest','externalMetadata','fail','createAccountRecallCommit','crypto',`
+  const saveKeys=${JSON.stringify(keys)},device='fixture-device';
+  let scope=store.getItem('hanzi-active-player')||'guest',onlineOwner=scope,activeEpoch=store.getItem('hanzi-user:'+scope+':reset-epoch')||'';
+  const scoped=k=>'hanzi-user:'+scope+':'+k;
+  let localPreview=false,v2Gameplay=null,legacyFailure=null,legacyObserved=null,upgradeBlocked=false,resetting=false,signingOut=false,appReady=true,running=false,recallCommitInFlight=false,queued=false,timer,syncWriteBlocked='',standaloneHosting=true;
+  const SMART_REVIEW_ACCOUNT_ENABLED=true;
+  const status=()=>{},schedule=()=>{},canRefresh=()=>true,showLegacyFailure=()=>{},retryLegacyFailure=()=>{},transientSyncResponse=()=>false;
+  const generationChanged=()=>activeEpoch!==(store.getItem(scoped('reset-epoch'))||'');
+  const gameStorage={getItem:key=>store.getItem(scoped(key))};
+  ${mergeSource}
+  ${slice('function captureLegacyView()','function resumeCachedPage(').replace(/function showLegacyFailure\(\)[\s\S]*?(?=function writeLegacyRaw\()/,'')}
+  ${slice('function snapshot()','// Sync metadata')}
+  ${metadataSource}
+  const rawMetadata=externalMetadata||metadataAt;
+  async function faultMetadata(action,key,value){fail(action,key,value);return rawMetadata(action,key,value)}
+  ${slice('async function metadata(action','async function metadataAt(').replace('return metadataAt(','return faultMetadata(')}
+  ${slice('async function readMetadata(','// Phase 4.6b')}
+  ${slice('function createLocalRecallCheckpoint(','function localRecallCheckpoint(')}
+  ${slice('const accountRecallKey=','async function sync(start').replace('return metadataAt(action,','return faultMetadata(action,').replace(" const {createAccountRecallCommit}=await import('./recall-account.js');",'')}
+  ${slice('async function sync(start','// Portable progress')}
+  ${slice('const TRANSFER_LIMIT=','function emptyTransferTarget(')}
+  return {host:accountRecallHost(${JSON.stringify(identity)}),sync,checkOfflineIncomingRecovery,readMetadata,writeMetadata,clearMetadata,accountRecallMetadata,checkpoint:accountRecallCheckpoint(${JSON.stringify(identity)}),snapshot,fenced:()=>legacyFailure?.error?.message||null,rawMetadata,captureLegacyView};
+ `);
+ const environment=()=>build(store,navigator,document,makeLocation(()=>loads++),transport,externalMetadata,(action,key,value)=>{
+  if(failedAck&&action==='delete'&&key===accountKey){failedAck=false;throw Error('fixture ack interrupted')}
+  if(failBaseline&&action==='put'&&key===prefix+'baseline'&&value?.[bk]?.[card.h]?.tier===1){failBaseline=false;throw Error('fixture baseline interrupted')}
+ },createAccountRecallCommit,{randomUUID:()=> 'mutation-'+(++serial)});
+ async function seed(){
+  for(const k of [...keys,'reset-epoch','recall-checkpoint-v1:due'])store.removeItem(prefix+k);
+  store.setItem('hanzi-active-player',identity.owner);store.setItem(prefix+'reset-epoch',identity.epoch);
+  for(const [k,v] of Object.entries(base))store.setItem(prefix+k,JSON.stringify(v));
+  store.setItem(prefix+'recall-checkpoint-v1:due',checkpointRaw);store.setItem('hanzi-legacy-imported','1');
+  cloud={owner:identity.owner,revision:7,receipts:{reset:identity.epoch},data:clone(base)};
+  mode='ok';offline=false;posts=[];failedAck=false;failBaseline=false;loads=0;
+  const env=environment();for(const k of ['pending','incoming-install-v1','baseline','recall-account-pending-v1'])await env.clearMetadata(k);
+  await env.writeMetadata('baseline',base);env.captureLegacyView();return env;
+ }
+ async function pending(env){return await env.accountRecallMetadata(identity.owner,'get')??null}
+ async function verifyInstalled(env,count){
+  equal(env.snapshot(),target,'exact installed data');equal(cloud.data,target,'exact remote data');equal(cloud.revision,8,'one revision advancement');equal(posts.length,count,'no extra POST');
+  equal(await pending(env),null,'account receipt acknowledged');equal(await env.readMetadata('incoming-install-v1',null),null,'incoming marker acknowledged');
+  equal(await env.readMetadata('baseline',null),target,'verified baseline');
+ }
+ let checks=0;
+ for(const loss of ['lost-before','lost-after']){
+  let env=await seed();mode=loss;
+  const uncertain=await env.host.commit(draft);
+  equal(uncertain.status,'uncertain');equal(env.snapshot(),base,'no speculative local grade');equal(posts.length,1);
+  const p=await pending(env);assert(p&&p.mutation===posts[0].mutation,'exact durable mutation');
+  env=environment();assert(!(await env.checkOfflineIncomingRecovery()),'pending record must fence offline boot');
+  mode='ok';offline=false;env=environment();equal((await env.sync(true)).synced,true);
+  await verifyInstalled(env,loss==='lost-before'?2:1);
+  if(loss==='lost-before')equal(posts[1],posts[0],'retry exact same request');
+  env=environment();equal((await env.sync(true)).synced,true);await verifyInstalled(env,loss==='lost-before'?2:1);checks++;
+ }
+ // The actual install/ack order must survive either IDB boundary failure.
+ for(const failure of ['baseline','ack']){
+  let env=await seed();equal((await env.host.commit(draft)).status,'applied');
+  env=environment();failBaseline=failure==='baseline';failedAck=failure==='ack';
+  let threw=false;try{await env.sync(true)}catch{threw=true}
+  assert(threw&&env.fenced(),'interrupted install fenced');assert(await pending(env),'unacknowledged receipt retained');
+  equal(env.snapshot(),target,'local install already completed');
+  equal(posts.length,1);env=environment();equal((await env.sync(true)).synced,true);await verifyInstalled(env,1);checks++;
+ }
+ // A stale checkpoint must not create a transaction.
+ let env=await seed();equal((await env.host.commit({...draft,checkpointRaw:'stale'})).reason,'checkpoint-changed');equal(posts.length,0);equal(await pending(env),null);checks++;
+ // Another device wins the revision; recover that device's progress without grading.
+ env=await seed();mode='other-wins';equal((await env.host.commit(draft)).reason,'revision-changed');
+ mode='ok';env=environment();equal((await env.sync(true)).synced,true);equal(env.snapshot(),cloud.data);equal(cloud.data[bk][card.h].tier,0);equal(cloud.data[bk][card.h].seen,2);equal(posts.length,1);equal(await pending(env),null);checks++;
+ // Confirmed remote reset supersedes previous-epoch pending data.
+ env=await seed();mode='lost-before';equal((await env.host.commit(draft)).status,'uncertain');
+ mode='ok';offline=false;cloud={...cloud,revision:8,receipts:{reset:'epoch-b'},data:{}};env=environment();equal((await env.sync(true)).synced,true);equal(env.snapshot(),{});equal(await pending(env),null);equal(posts.length,1);equal(store.getItem(prefix+'reset-epoch'),'epoch-b');checks++;
+ // Switch to a different account while the original mutation is uncertain.
+ // Boot must neither inspect/replay the old owner's progress nor discard it.
+ env=await seed();mode='lost-before';equal((await env.host.commit(draft)).status,'uncertain');
+ const originalCloud=clone(cloud),originalPending=await pending(env);
+ mode='ok';offline=false;store.setItem('hanzi-active-player','recall-fixture-other');
+ cloud={owner:'recall-fixture-other',revision:0,receipts:{reset:''},data:{}};
+ env=environment();equal((await env.sync(true)).synced,true);equal(env.snapshot(),{});equal(posts.length,1);
+ equal(await pending(env),originalPending,'old owner journal unchanged');equal(store.getItem(prefix+bk),raw(base)[bk]);
+ store.setItem('hanzi-active-player',identity.owner);cloud=originalCloud;
+ env=environment();equal((await env.sync(true)).synced,true);await verifyInstalled(env,2);equal(posts[1],posts[0]);checks++;
+ return checks;
+}

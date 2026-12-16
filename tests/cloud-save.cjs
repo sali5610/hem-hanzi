@@ -1,5 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {cloudSaveBeforeBoot}=require('./cloud-save-source.cjs');
 const key='hanzi-garden-progress-v2';
+const definitionSource=cloudSaveBeforeBoot(fs.readFileSync('public/cloud-save.js','utf8'));
+assert.match(definitionSource,/withLegacyReceiptLock\(async\(\)=>\{/,'nested account receipt callback retained');
+assert.match(definitionSource,/function setupProgressTransfer\(/,'transfer definitions retained');
+assert.doesNotThrow(()=>new vm.Script(definitionSource));
+assert.throws(()=>cloudSaveBeforeBoot('const callback=async()=>{}'),/exactly one/);
+assert.throws(()=>cloudSaveBeforeBoot('(async()=>{\n})()\n(async()=>{\n})()'),/exactly one/);
 function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}={}){
  const memory=sharedMemory??new Map([['hanzi-active-player','player'],['hanzi-user:player:'+key,JSON.stringify({xp:local})],['hanzi-user:player:baseline',JSON.stringify({[key]:{xp:base}})]]);
  const ui={};let reloads=0,writes=0;
@@ -11,13 +18,19 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}
  let fetchImpl=ctx.fetch;
  Object.defineProperty(ctx,'fetch',{get:()=>async(...args)=>{const r=await fetchImpl(...args);return {headers:{get:()=>null},...r}},set:fn=>{fetchImpl=fn}});
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('public/save-merge.js','utf8'),ctx);
- vm.runInContext(fs.readFileSync('public/cloud-save.js','utf8').split('(async()=>{')[0]+'\nappReady=true;',ctx);
- vm.runInContext("const metadataMemory=new Map(); metadata=async(action,key,value)=>{const id=scoped(key);if(action==='get')return metadataMemory.get(id);if(action==='put')metadataMemory.set(id,value);else metadataMemory.delete(id)}",ctx);
+ vm.runInContext(definitionSource+'\nappReady=true;',ctx);
+ vm.runInContext("const metadataMemory=new Map(); metadataAt=async(action,id,value)=>{if(action==='get')return metadataMemory.get(id);if(action==='put')metadataMemory.set(id,value);else metadataMemory.delete(id)}",ctx);
  vm.runInContext('waitSyncRetry=async()=>{}',ctx);
  return {ctx,memory,ui,run:s=>vm.runInContext(s,ctx),reloads:()=>reloads,writes:()=>writes,xp:()=>JSON.parse(memory.get('hanzi-user:player:'+key)).xp};
 }
 (async()=>{
- let t=setup();await t.run("readMetadata('baseline',{})");assert.equal(t.memory.has('hanzi-user:player:baseline'),false,'legacy metadata removed only after migration');await t.run('sync()');assert.equal(t.xp(),20);assert.equal(t.reloads(),1);
+ let t=setup();
+ // The raw metadata primitive is also used to recover an account Recall receipt
+ // while its activation flag is closed; preserve owner-qualified metadata keys.
+ await t.run("metadataAt('put','hanzi-user:other:recall-account-pending-v1',{owner:'other'})");
+ assert.equal(await t.run("accountRecallMetadata('player','get')"),undefined);
+ assert.equal((await t.run("accountRecallMetadata('other','get')")).owner,'other');
+ await t.run("readMetadata('baseline',{})");assert.equal(t.memory.has('hanzi-user:player:baseline'),false,'legacy metadata removed only after migration');await t.run('sync()');assert.equal(t.xp(),20);assert.equal(t.reloads(),1);
  t=setup({hash:'#play/lesson-1'});await t.run('sync()');assert.equal(t.xp(),10);assert.equal(t.reloads(),0);assert.match(t.ui['#save-status'].textContent,/thoát bàn chơi/);t.ctx.location.hash='#collection';await t.run('sync()');assert.equal(t.xp(),20);
  t=setup({local:15,remote:20,post:async c=>{vm.runInContext(`gameStorage.setItem('${key}',JSON.stringify({xp:17}))`,c);return {ok:true,status:200}}});await t.run('sync()');assert.equal(t.xp(),27,'in-flight progress preserved');
  // The final metadata cleanup also yields to the learner and other tabs.

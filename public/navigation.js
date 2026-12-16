@@ -866,6 +866,298 @@ function nextDueCards(){
  if(SRS_ACTIVE)return srsCandidateDue().slice(0,REVIEW_BOARD_LIMIT).map(e=>e.card);
  return pendingDueGroups()[0]||[];
 }
+// Phase 4.3c — development preview, never writes a learner grade.
+// The bootstrap leaves smartReviewRuntime null until the activation gate passes.
+let smartDueDraft=null,smartDueSelection=[],smartChallengeDraft=null;
+let recallCheckpointBusy=false;
+function recallKind(){const drawer=reviewDrawerKey();return drawer==='recall-challenge'?'cumulative':drawer==='due'?'due':null;}
+function onRecallView(kind){return currentView==='review'&&recallKind()===kind;}
+function saveRecallCheckpoint(kind,draft,turn,selection,apply){
+ const storage=smartDueRuntime()?.checkpoint;
+ if(!storage){apply();return;}
+ if(recallCheckpointBusy)return;
+ recallCheckpointBusy=true;
+ const payload={turn,selection:selection.slice(),...(kind==='due'?{priority:draft.priority}:{context:draft.session.context})};
+ storage.write(kind,draft.checkpointRaw??null,payload).then(saved=>{
+  if(!saved){location.reload();return;}
+  draft.checkpointRaw=saved.raw;recallCheckpointBusy=false;apply();
+ }).catch(()=>location.reload());
+}
+function closeRecallCheckpoint(kind,draft,apply){
+ const storage=smartDueRuntime()?.checkpoint;
+ if(!storage){apply();return;}
+ if(recallCheckpointBusy)return;
+ recallCheckpointBusy=true;
+ storage.write(kind,draft.checkpointRaw??null,null).then(saved=>{
+  if(!saved){location.reload();return;}
+  recallCheckpointBusy=false;apply();
+ }).catch(()=>location.reload());
+}
+function restoreRecallDraft(kind,saved){
+ try{return readRecallDraft(kind,saved)}catch{return null;}
+}
+function readRecallDraft(kind,saved){
+ const runtime=smartDueRuntime(),storage=runtime?.checkpoint;
+ if(!storage||recallCheckpointBusy)return null;
+ saved=saved===undefined?storage.read(kind):saved;
+ const p=saved?.payload,t=p?.turn;
+ if(!t||t.version!==1||!Array.isArray(t.items)||!t.items.length||t.items.length>12||!Array.isArray(p.selection)||!Number.isFinite(t.createdAt)||typeof t.sessionId!=='string')return null;
+ if(new Set(t.items.map(i=>i?.id)).size!==t.items.length||t.items.some(i=>typeof i?.id!=='string'))return null;
+ let cards,session;
+ if(kind==='due'){
+  if(!Number.isFinite(p.priority)||navigationData.sessions[t.sessionId]||currentDueTurn()||runtime.protocol.mergeCheckpoint(t,t).status!=='merged')return null;
+  cards=dueReviewCards().filter(c=>t.items.some(i=>i.id===cardId(c)));
+  const records=smartDueRecords(cards);
+  if(records.length!==t.items.length||t.items.some(i=>!records.some(r=>cardId(r.card)===i.id&&r.revision===i.revision&&r.dueAt===i.dueAt&&r.tier===i.tier&&r.repairRequired===i.repairRequired)))return null;
+ }else{
+  const ctx=p.context;
+  if(ctx?.type!=='challenge'||!Array.isArray(ctx.ids)||ctx.ids.length!==3||!ctx.ids.every(lessonComplete)||navigationData.sessions[t.challengeId])return null;
+  session=makeSession(ctx,'all');
+  if(!session||session.id!==t.challengeId||JSON.stringify(ctx.ids)!==JSON.stringify(t.lessonIds))return null;
+  const board=cumulativeRecallBoards(session).find(b=>b.index===t.position?.index&&b.page===t.position?.page);
+  if(!board||JSON.stringify(board.cards.map(cardId))!==JSON.stringify(t.cardIds)||JSON.stringify(t.items.map(i=>i.id))!==JSON.stringify(t.cardIds))return null;
+  cards=board.cards;
+  if(cards.some(c=>!lessonComplete(c.lesson)||!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0)))return null;
+ }
+ // The saved plan is frozen; verify current identity and replay submitted
+ // selections before exposing the old reveal or accepting a rating.
+ let incomplete=false;
+ for(const [index,i] of t.items.entries()){
+  const q=i.question,st=i.state;
+  if(!q){if(kind!=='due'||st!==null)return null;continue;}
+  if(!st||q.cardId!==i.id||q.sessionId!==t.sessionId||q.context!==kind||q.questionId!=='q-'+index||q.repairRequired!==(kind==='due'?i.repairRequired:false)||!Array.isArray(q.options)||!Array.isArray(q.answer)||!Array.isArray(st.selected)||!['prompt','choices','reveal','done'].includes(st.stage))return null;
+  const card=cards.find(c=>cardId(c)===i.id);
+  // A saved cumulative question must still be equivalent to the exact text board.
+  // A valid reading/meaning question is not interchangeable with glyph recognition.
+  if(kind==='cumulative'&&(q.modality!=='meaning-to-glyph'||q.ordered!==false||card?.componentOnly||card?.radical||!card||[...card.h].length!==1||!session.context.ids.includes(card.lesson)))return null;
+  if(!card||!runtime.engine.validateFrozenQuestion({...card,senseId:i.id},q,kind==='due'?smartDueRecords([card])[0]?.parts:undefined))return null;
+  if(incomplete&&st.stage!=='prompt')return null;
+  if(st.stage!=='done')incomplete=true;
+  let replay=runtime.engine.start(q);
+  if(st.optionsShown)replay=runtime.engine.transition(q,replay,{type:'show-options'});
+  if(st.hintUsed)replay=runtime.engine.transition(q,replay,{type:'hint'});
+  if(['reveal','done'].includes(st.stage)){
+   replay=runtime.engine.transition(q,replay,st.outcome==='skipped'?{type:'skip'}:{type:'submit',ids:st.selected});
+   if(!Number.isFinite(st.answeredAt)||st.answeredAt<t.createdAt)return null;
+  }
+  if(st.stage==='done'){
+   replay=runtime.engine.transition(q,replay,{type:'rate',remembered:st.selfRating});
+   if(!Number.isFinite(st.ratedAt)||st.ratedAt<st.answeredAt||!runtime.engine.result(q,st))return null;
+  }
+  for(const k of ['stage','optionsShown','hintUsed','outcome','selfRating'])if(replay[k]!==st[k])return null;
+  if(JSON.stringify(replay.selected)!==JSON.stringify(st.selected))return null;
+ }
+ const entry=t.items.find(i=>i.question&&i.state.stage!=='done');
+ if(p.selection.length&&(!entry?.question.ordered||entry.state.stage!=='choices'||p.selection.length>entry.question.answer.length||new Set(p.selection).size!==p.selection.length||p.selection.some(id=>!entry.question.options.some(o=>o.id===id))))return null;
+ return {turn:t,cards:new Map(cards.map(c=>[cardId(c),c])),selection:p.selection.slice(),checkpointRaw:saved.raw,...(kind==='due'?{priority:p.priority}:{session})};
+}
+
+function activeRecallDraft(){const kind=recallKind();return kind==='cumulative'?smartChallengeDraft:kind==='due'?smartDueDraft:null;}
+function activeRecallReview(){const runtime=smartDueRuntime(),kind=recallKind();return kind==='cumulative'?runtime?.cumulative:kind==='due'?runtime?.review:null;}
+function cumulativeRecallBoards(session){return packedPositions(session).filter(p=>session.activities[p.index]?.key==='characters'&&p.page%2===0).map(p=>({...p,cards:activityBoards(session.activities[p.index],session)[p.page/2]||[]}));}
+function startCumulativeRecallPreview(session){
+ const runtime=smartDueRuntime();
+ if(!runtime?.cumulative||SRS_ACTIVE||!session.context.ids.every(lessonComplete))return false;
+ if(recallCheckpointBusy)return true;
+ const saved=runtime.checkpoint?.read('cumulative');
+ const restored=smartChallengeDraft||restoreRecallDraft('cumulative',saved);
+ if(restored&&restored.session.id===session.id){smartChallengeDraft=restored;go('#review/recall-challenge');return true;}
+ if(restored)return false;
+ const boards=cumulativeRecallBoards(session);
+ const turn=runtime.cumulative.begin({session,boards,studied:c=>lessonComplete(c.lesson)&&!!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0),now:Date.now(),attemptId:'cumulative-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
+ if(!turn)return false;
+ smartChallengeDraft={turn,session,cards:new Map(boards.find(b=>b.index===turn.position.index&&b.page===turn.position.page).cards.map(c=>[cardId(c),c]))};
+ const draft=smartChallengeDraft,origin=location.hash;draft.checkpointRaw=saved?.raw??null;draft.selection=[];
+ // The checkpoint remains resumable if the learner leaves while saving.
+ // Never force navigation from an unrelated page after the write resolves.
+ saveRecallCheckpoint('cumulative',draft,turn,[],()=>{if(location.hash===origin&&smartChallengeDraft===draft){smartDueSelection=[];go('#review/recall-challenge');}});return true;
+}
+function smartDueRuntime(){
+ return typeof smartReviewRuntime!=='undefined'?smartReviewRuntime:null;
+}
+function smartDueRecords(cards){
+ const runtime=smartDueRuntime();
+ if(!runtime)return [];
+ return cards.flatMap(card=>{
+  const id=cardId(card),item=book[id];
+  if(!item)return [];
+  const task=!card.radical&&[...card.h].length===1?characterPath([card]).tasks.find(t=>t.h===card.h&&playableAssemblyTask(t)):null;
+  return [{card:{...card,senseId:id},tier:item.tier||0,dueAt:item.nextReviewAt??0,revision:runtime.protocol.gradeRevision(item),repairRequired:!!item.assemblyRetry,parts:task?.parts}];
+ });
+}
+function startSmartDuePreview(cards){
+ const runtime=smartDueRuntime();
+ if(!runtime||SRS_ACTIVE||currentDueTurn()||!cards.length)return false;
+ if(recallCheckpointBusy)return true;
+ const saved=runtime.checkpoint?.read('due');
+ smartDueDraft=smartDueDraft||restoreRecallDraft('due',saved);
+ if(smartDueDraft){if(onRecallView('due'))renderSmartDuePreview();else go('#review/due');return true;}
+ const records=smartDueRecords(cards);
+ if(records.length!==cards.length)return false;
+ const turn=runtime.review.begin({sessionId:'due-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),records,now:Date.now()});
+ if(!turn||!turn.items.some(i=>i.question))return false;
+ smartDueDraft={turn,cards:new Map(cards.map(c=>[cardId(c),c])),priority:dueGroupPriority(cards)};
+ const draft=smartDueDraft,origin=location.hash;draft.checkpointRaw=saved?.raw??null;draft.selection=[];
+ saveRecallCheckpoint('due',draft,turn,[],()=>{
+  if(smartDueDraft!==draft)return;
+  if(onRecallView('due'))renderSmartDuePreview();
+  else if(location.hash===origin)go('#review/due');
+ });
+ return true;
+}
+function smartDueAction(questionId,action,expectedDraft){
+ const review=activeRecallReview(),draft=activeRecallDraft(),kind=recallKind();
+ if(recallCheckpointBusy||!review||!draft||draft!==expectedDraft||!kind||!onRecallView(kind))return;
+ const next=review.advance(draft.turn,questionId,action);
+ if(next===draft.turn)return;
+ saveRecallCheckpoint(kind,draft,next,[],()=>{draft.turn=next;draft.selection=[];if(onRecallView(kind)&&activeRecallDraft()===draft)renderSmartDuePreview();});
+}
+function smartDueReveal(entry,expectedDraft){
+ const draft=activeRecallDraft(),kind=recallKind();
+ if(!kind||!onRecallView(kind)||!draft||draft!==expectedDraft||!entry||activeRecallReview()?.current(draft.turn)!==entry||$('#detail').open)return;
+ const card=draft.cards.get(entry.id);
+ if(!card)return;
+ // Reuse the established knowledge-card renderer and controls. Do not call
+ // showMatchedDetail: that path grades an existing game board.
+ displayCard(card);
+ $('#continue').hidden=true;$('#review-grade').hidden=false;
+ const questionId=entry.question.questionId;
+ const rate=remembered=>{
+  if(recallCheckpointBusy||!onRecallView(kind)||activeRecallDraft()!==draft||activeRecallReview()?.current(draft.turn)?.question.questionId!==questionId)return;
+  resetGradeButtons();$('#detail').close();reapAbandonedSpeech();
+  smartDueAction(questionId,{type:'rate',remembered},draft);
+ };
+ $('#grade-no').onclick=()=>rate(false);
+ $('#grade-yes').onclick=()=>rate(true);
+}
+async function commitSmartDuePreview(draft){
+ const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
+ if(!host||draft!==smartDueDraft||gameStorage.fenced||SRS_ACTIVE||recallCheckpointBusy)return false;
+ const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
+ const now=Date.now(),decision=runtime.review.finalize(draft.turn,current,now);
+ if(!decision||decision.defer.length)return false;
+ const plan=runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
+ if(!plan)return false;
+ if(plan.session)setPackedStart(plan.session);
+ const before=host.readSnapshot();
+ const bookKey='hanzi-garden-v1',navKey=NAV_KEY;
+ // Never install a detached draft over newer or unsaved gameplay state.
+ if(before[bookKey]===null||before[navKey]===null||JSON.stringify(JSON.parse(before[bookKey]))!==JSON.stringify(book)||JSON.stringify(JSON.parse(before[navKey]))!==JSON.stringify(navigationData))return false;
+ const staged=runtime.protocol.stageDecision({decision,bookData:book,navData:navigationData,remediationSession:plan.session,projectGrade:applyLegacyDueGrade,now,activeRound:roundToken});
+ if(!staged)return false;
+ const after={...before,[bookKey]:JSON.stringify(staged.book),[navKey]:JSON.stringify(staged.navigation)};
+ const origin=location.hash;
+ const result=await host.commit({transactionId:decision.sessionId,before,after,...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}: {})});
+ // Reload even on conflict/partial write so the normal boot recovery owns
+ // the next action, not the stale in-memory game objects.
+ if(result.status==='applied'&&location.hash===origin)location.hash=staged.session.finished?'#review/due':sessionLink(staged.session);
+ location.reload();
+ return true;
+}
+async function commitCumulativeRecall(draft){
+ const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
+ if(!host||draft!==smartChallengeDraft||gameStorage.fenced||SRS_ACTIVE||recallCheckpointBusy||!draft.session.context.ids.every(lessonComplete))return false;
+ const fresh=makeSession(draft.session.context,'all');
+ if(!fresh||fresh.id!==draft.session.id||JSON.stringify(fresh.activities)!==JSON.stringify(draft.session.activities)||getSession(fresh.id))return false;
+ const boards=cumulativeRecallBoards(fresh);
+ const target=boards.find(b=>b.index===draft.turn.position.index&&b.page===draft.turn.position.page);
+ if(!target||target.cards.some(c=>!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0)))return false;
+ const before=host.readSnapshot();
+ if(before[NAV_KEY]===null||JSON.stringify(JSON.parse(before[NAV_KEY]))!==JSON.stringify(navigationData)||before['hanzi-garden-v1']===null||JSON.stringify(JSON.parse(before['hanzi-garden-v1']))!==JSON.stringify(book))return false;
+ const staged=runtime.cumulative.stage({turn:draft.turn,session:fresh,boards,navData:navigationData,now:Date.now(),selectStart:setPackedStart});
+ if(!staged)return false;
+ const after={...before,[NAV_KEY]:JSON.stringify(staged.navigation)};
+ const origin=location.hash;
+ const result=await host.commit({transactionId:staged.session.id,before,after,checkpointKind:'cumulative',...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}:{})});
+ if(result.status==='applied'&&location.hash===origin)location.hash=sessionLink(staged.session);
+ location.reload();
+ return true;
+}
+function renderSmartDuePreview(){
+ const runtime=smartDueRuntime(),draft=activeRecallDraft(),review=activeRecallReview();
+ if(!runtime||!draft||!review)return false;
+ smartDueSelection=draft.selection||[];
+ const cumulative=reviewDrawerKey()==='recall-challenge';
+ const page=$('#reviewdrawerpage'),view=review.view(draft.turn),q=view.question;
+ const bind=(id,fn)=>{const el=page.querySelector('#'+id);if(el)el.onclick=fn;};
+ const frame=body=>{page.innerHTML=herbBackLink(cumulative?'#learn':'#review',cumulative?'Phố HSK1':'Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>'+(cumulative?'Tổng ôn · Kiểm tra trí nhớ':'Kiểm tra trí nhớ')+'</h1><p class="recall-preview-note">'+(!cumulative&&runtime.accountCommit?'Bản kiểm thử · đồng bộ tài khoản':!cumulative&&runtime.localCommit?'Bản kiểm thử local · kết quả chỉ lưu trên máy':'Bản kiểm thử · chưa ghi điểm ôn')+'</p>'+body+'</section>';};
+ if(!q){
+  if(cumulative){
+   const decision=review.finalize(draft.turn,draft.session,cumulativeRecallBoards(draft.session));
+   frame((decision?'<p role="status">'+decision.pass.length+'/'+decision.cardIds.length+' thẻ vượt qua</p><p>'+(decision.proposedReplacement?'Có thể thay một lượt nhận diện chữ–chữ.':'Giữ nguyên lượt nhận diện để luyện lại.')+'</p>':'<p role="status">Không đủ điều kiện thay lượt nhận diện.</p>')+'<p>'+(runtime.accountCommit||runtime.localCommit?'Không thay đổi cấp thẻ hay lịch ôn.':'Bản kiểm thử chưa thay lượt chơi hay ghi điểm.')+'</p><button class="primary" id="recall-close">Tiếp tục Tổng ôn</button>');
+   if((runtime.accountCommit||runtime.localCommit)&&decision){
+    const button=page.querySelector('#recall-close');
+    button.onclick=async()=>{
+     if(button.disabled||recallCheckpointBusy||!onRecallView('cumulative')||activeRecallDraft()!==draft)return;
+     button.disabled=true;
+     try{if(await commitCumulativeRecall(draft))return;}catch{}
+     button.textContent='Chưa lưu được · Mở lại để kiểm tra';button.onclick=()=>location.reload();button.disabled=false;
+    };
+   }else bind('recall-close',()=>{if(!onRecallView('cumulative')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('cumulative',draft,()=>{
+    if(smartChallengeDraft!==draft)return;
+    smartChallengeDraft=null;
+    if(onRecallView('cumulative')){smartDueSelection=[];startContext(draft.session.context,'all',true);}
+   });});
+   return true;
+  }
+  const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
+  const decision=runtime.review.finalize(draft.turn,current,Date.now());
+  const plan=decision&&runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
+  frame(decision&&plan?'<p role="status">'+decision.pass.length+' thẻ vượt qua · '+decision.remediationIds.length+' thẻ cần ôn lại</p><p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p><button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
+  if((runtime.accountCommit||runtime.localCommit)&&decision&&plan&&!decision.defer.length){
+   const button=page.querySelector('#recall-close');
+   button.textContent=plan.session?'Tiếp tục ôn':'Hoàn tất lượt ôn';
+   button.onclick=async()=>{
+    if(button.disabled||recallCheckpointBusy||!onRecallView('due')||activeRecallDraft()!==draft)return;
+    button.disabled=true;
+    try{
+     if(await commitSmartDuePreview(draft))return;
+     button.textContent='Chưa lưu được · Mở lại để kiểm tra';
+     button.onclick=()=>location.reload();
+    }catch{button.textContent='Chưa lưu được · Mở lại để kiểm tra';button.onclick=()=>location.reload();}
+    button.disabled=false;
+   };
+  }else bind('recall-close',()=>{if(!onRecallView('due')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('due',draft,()=>{
+   if(smartDueDraft!==draft)return;
+   smartDueDraft=null;
+   if(onRecallView('due')){smartDueSelection=[];renderReview('due');}
+  });});
+  return true;
+ }
+ const instruction={'meaning-to-glyph':q.responseKind==='word'?'Tự nhớ từ tương ứng':'Tự nhớ mặt chữ','glyph-to-meaning':'Tự nhớ nghĩa','glyph-to-reading':'Tự nhớ cách đọc','structure':'Tự nhớ cấu tạo chữ'}[q.modality];
+ const promptLang=q.modality.startsWith('glyph-to-')?' lang="zh-CN"':'';
+ const progress='<p role="status">'+(view.tested+1)+'/'+view.total+'</p>';
+ const prompt=progress+'<p>'+instruction+'</p><div class="recall-prompt"'+promptLang+'>'+escapeText(q.prompt)+'</div>';
+ if(q.stage==='reveal'){
+  frame(progress+'<p role="status">'+(q.outcome==='correct'?'Trả lời đúng':q.outcome==='incorrect'?'Trả lời sai':'Không nhớ')+'</p><button class="primary" id="recall-reopen">Mở thẻ</button>');
+  const open=()=>smartDueReveal(review.current(draft.turn),draft);
+  bind('recall-reopen',open);open();return true;
+ }
+ if(q.stage==='prompt'){
+  frame(prompt+'<p>Tự nhớ trước khi xem lựa chọn.</p><button class="primary" id="recall-options">Hiện lựa chọn</button><button id="recall-skip">Không nhớ</button>');
+  bind('recall-options',()=>smartDueAction(q.id,{type:'show-options'},draft));
+ }else{
+  const han=q.modality==='meaning-to-glyph'||q.modality==='structure';
+  const choices=q.options.map(o=>'<button type="button" data-recall-option="'+escapeText(o.id)+'" aria-pressed="'+smartDueSelection.includes(o.id)+'"'+(han?' lang="zh-CN"':'')+'>'+escapeText(o.label)+'</button>').join('');
+  const selected=q.ordered?'<p>Chọn '+q.selectionCount+' chữ theo đúng thứ tự.</p><p class="recall-response" aria-live="polite" lang="zh-CN">'+smartDueSelection.map(id=>escapeText(q.options.find(o=>o.id===id)?.label||'')).join('')+'</p>':'';
+  frame(prompt+(q.hint?'<p role="status">'+escapeText(q.hint)+'</p>':'')+selected+'<div class="recall-options'+(han?' recall-hanzi':'')+'">'+choices+'</div>'+(q.ordered?'<button class="primary" id="recall-submit" '+(smartDueSelection.length!==q.selectionCount?'disabled':'')+'>Kiểm tra</button>':'')+(q.hasHint&&!q.hint?'<button id="recall-hint">Gợi ý</button>':'')+'<button id="recall-skip">Không nhớ</button>');
+  for(const button of page.querySelectorAll('[data-recall-option]')){
+   button.onclick=()=>{
+    const kind=recallKind();
+    if(recallCheckpointBusy||!kind||!onRecallView(kind)||activeRecallDraft()!==draft||review.current(draft.turn)?.question.questionId!==q.id)return;
+    if(!q.ordered){smartDueAction(q.id,{type:'submit',ids:[button.dataset.recallOption]},draft);return;}
+    const id=button.dataset.recallOption;
+    const selection=smartDueSelection.includes(id)?smartDueSelection.filter(x=>x!==id):[...smartDueSelection,id].slice(0,q.selectionCount);
+    saveRecallCheckpoint(kind,draft,draft.turn,selection,()=>{draft.selection=selection;if(onRecallView(kind)&&activeRecallDraft()===draft)renderSmartDuePreview();});
+   };
+  }
+  bind('recall-hint',()=>smartDueAction(q.id,{type:'hint'},draft));
+  bind('recall-submit',()=>smartDueAction(q.id,{type:'submit',ids:smartDueSelection.slice()},draft));
+ }
+ bind('recall-skip',()=>smartDueAction(q.id,{type:'skip'},draft));
+ return true;
+}
+
 function startDueTurn(groupIds=null){
  let session=currentDueTurn();
  if(!session&&SRS_ACTIVE)return startAdaptiveDueTurn();
@@ -876,6 +1168,7 @@ function startDueTurn(groupIds=null){
   const chosen=groupIds?(selected.length===groupIds.length&&selected.length<=REVIEW_BOARD_LIMIT&&(selected.length===1||dueWorkload(selected)<=DUE_WORK_LIMIT)?selected:null):groups[0];
   const reviewIds=(chosen||[]).map(cardId);
   if(!reviewIds.length){go('#review/due');return}
+  if(startSmartDuePreview(chosen))return;
   session=makeSession({type:'review',dueBatch:true,relatedDue:2,priorityPercent:dueGroupPriority(chosen),started:true,ids:[],reviewIds,origin:'#review/due'});
   if(!session){go('#review/due');return}
   setPackedStart(session);
@@ -932,9 +1225,12 @@ function herbBackLink(href='#review',label='Tiệm thuốc bắc'){
 function reviewDrawerKey(hash=location.hash){
  const [path,query]=hash.split('?');
  if(path==='#review' && new URLSearchParams(query||'').has('mix'))return 'mix';
+ if(path==='#review/recall-challenge'&&smartDueRuntime()?.cumulative)return 'recall-challenge';
  return /^#review\/(due|mistakes|mix)$/.exec(path)?.[1]||'';
 }
 function renderReview(drawerKey=''){
+ if(drawerKey==='recall-challenge'){smartChallengeDraft=smartChallengeDraft||restoreRecallDraft('cumulative');if(!renderSmartDuePreview())go('#learn',true);return;}
+ if(drawerKey==='due'&&smartDueRuntime()){smartDueDraft=smartDueDraft||restoreRecallDraft('due');if(smartDueDraft&&renderSmartDuePreview())return;}
  const recentMix=Object.values(navigationData.sessions).filter(s=>s.context.mixBatch&&!s.finished)
   .sort((a,b)=>b.updated-a.updated)[0];
  const need=reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
@@ -1280,7 +1576,7 @@ function startLesson(n,key=null,page=null){
  navigationData.sessions[id]=session;navigationData.lastSession=id;
  navPersist();go(sessionLink(session));
 }
-function startContext(ctx,only='all'){
+function startContext(ctx,only='all',skipRecallPreview=false){
  if(ctx.type==='mix'&&only==='all'){
   const ids=[...new Set(ctx.ids.filter(studiedLesson))].sort((a,b)=>a-b);
   const saved=getSession(mixReviewId(ids));
@@ -1304,7 +1600,7 @@ function startContext(ctx,only='all'){
  const savedId=ctx.type==='review'&&!ctx.selection?(ctx.drawer==='mistakes'?'review-mistakes':'review-practice'):null;
  const saved=savedId&&getSession(savedId);
  if(saved&&!saved.finished){go(sessionLink(saved));return}
- const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;if(s===fresh)setPackedStart(s);detachActivePlay();navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
+ const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;if(!prior&&!skipRecallPreview&&ctx.type==='challenge'&&only==='all'&&startCumulativeRecallPreview(fresh))return;if(s===fresh){if(prior?.screenReceipt?.kind==='cumulative')s.screenReceipt=prior.screenReceipt;setPackedStart(s);}detachActivePlay();navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
 // Freeze pools within a session so a successful answer cannot remove the next review card.
 lessonPool=function(kind){return playSession?.activities.find(a=>a.key===kind)?.pool||[]};
 function recognition(key) { return key === 'radicals' || key === 'characters'; }
@@ -1774,6 +2070,7 @@ function groupsForSession(session){
  return groups;
 }
 function groupAvailable(session,key,page){
+ if(session.boards[session.activities.findIndex(a=>a.key===key)+':'+page]?.recallSubstituted)return false;
  if(session.context.adaptiveSrs){
   const index=session.activities.findIndex(a=>a.key===key),activity=session.activities[index];
   if(!activity?.plan?.[page]||session.boards[index+':'+page]?.reviewSkipped)return false;
@@ -1825,6 +2122,23 @@ for(const session of Object.values(navigationData.sessions)){
   }
  }
 }
+// Revalidate the exact planned board on restore, not just pool membership.
+// A changed curriculum cannot transfer the exemption to a different board.
+function reconcileCumulativeMarker(session){
+ const marks=Object.entries(session.boards||{}).filter(([,b])=>b?.recallSubstituted);
+ if(!marks.length||session.finished)return;
+ const receipt=session.screenReceipt,p=receipt?.position;
+ let valid=false;
+ if(session.context.type==='challenge'&&receipt?.kind==='cumulative'&&receipt.sessionId===session.id&&receipt.replaced===true&&p&&marks.length===1&&marks[0][0]===p.index+':'+p.page&&marks[0][1].complete===true&&Array.isArray(receipt.cardIds)){
+  const board=cumulativeRecallBoards(session).find(b=>b.index===p.index&&b.page===p.page);
+  valid=!!board&&JSON.stringify(board.cards.map(cardId))===JSON.stringify(receipt.cardIds);
+ }
+ if(valid)return;
+ for(const [key] of marks)delete session.boards[key];
+ session.completed=session.completed.filter(k=>k!=='characters');
+ setPackedStart(session);
+}
+for(const session of Object.values(navigationData.sessions))reconcileCumulativeMarker(session);
 function activityBoards(activity,session=playSession) {
  if(session?.groupedCurriculum)return groupsForSession(session)[activity.key];
  const balanced=session?.context.type==='lesson'||session?.balancedRounds===true;
@@ -1872,7 +2186,7 @@ function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.boards[boardKey(s)]?.recallSubstituted){const next=packedNextPosition(s);if(!next){go('#learn',true);return;}s.index=next.index;s.page=next.page;}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
 init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){
@@ -2000,7 +2314,8 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  }
  if(((playSession.groupedCurriculum||playSession.context.adaptiveSrs)?Array.from({length:activityPages(a)},(_,p)=>playSession.boards[playSession.index+':'+p]?.complete).every(Boolean):nextPageInActivity()===null)&&!playSession.completed.includes(activeActivity().key))playSession.completed.push(activeActivity().key);const next=nextPosition();if(!next){
  playSession.finished=!playSession.context.dueBatch||playSession.activities.every(activity=>playSession.completed.includes(activity.key));
- if(playSession.context.type==='challenge'){
+ if(playSession.context.type==='challenge'&&playSession.screenReceipt?.kind==='cumulative'&&!packedPositions(playSession).every(({index,page})=>playSession.boards[index+':'+page]?.complete))playSession.finished=false;
+ if(playSession.context.type==='challenge'&&playSession.finished){
   navigationData.streetStamps||={};
   navigationData.streetStamps[playSession.context.ids.join('-')]=true;
  }

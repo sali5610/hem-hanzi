@@ -19,7 +19,7 @@ jobs:
       - name: Require seven successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 340e1cd62bf176c90054c2e1afde8c20101570cb
+          CANDIDATE: 95af213a8f57bba1eeed38456ce8eab8536054d2
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 340e1cd62bf176c90054c2e1afde8c20101570cb
+          ref: 95af213a8f57bba1eeed38456ce8eab8536054d2
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -173,3 +173,5 @@ jobs:
 # Authorized consolidated release; exact seven-job QA and supersession gate retained.
 
 # 2026-12-13: re-request exact QA-passed 1f32af7 after unrelated opt-in room asset superseded prior request; release PR #14 pins that tested snapshot. All existing release guards remain unchanged.
+
+# 2026-12-14: authorized Phase 3 pinned publication; CI 49162123468, PR #21. Existing guards unchanged.

@@ -2,6 +2,10 @@ const saveKeys = ['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-
 const store = localStorage;
 // Development-only integration gate. No query parameter, preference or remote flag can enable it.
 const STORAGE_V2_GAMEPLAY_ENABLED=false;
+// Source-only preview gate; no URL, account preference or remote switch.
+const SMART_REVIEW_PREVIEW_ENABLED=false;
+const SMART_REVIEW_ACCOUNT_ENABLED=false;
+let smartReviewRuntime=null,recallCommitInFlight=false;
 let v2Gameplay=null;
 let standaloneHosting=false;
 let localPreview=false;
@@ -31,6 +35,7 @@ function syncError(error){
   if(legacyFailure){showLegacyFailure();return;}
   const message=error?.message;
   status(message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
+    message==='recall-merge-conflict' ? 'Kết quả ôn bị xung đột giữa các bản lưu · Không ghi đè tiến trình' :
     error?.name==='SyntaxError' ? 'Không đọc được dữ liệu đồng bộ · Cần kiểm tra bản lưu' :
     error?.progressReason==='progress-gated' ? 'Dịch vụ đồng bộ đang tạm khóa · Bản trên máy vẫn được giữ' :
     error?.progressReason==='save-unverified' ? 'Chưa xác minh được bản lưu trên server · Không ghi đè dữ liệu' :
@@ -94,7 +99,7 @@ function legacyFence(error,entries=[],retryWrites=false){
   showLegacyFailure();
 }
 function showLegacyFailure(){
-  const message=legacyFailure?.error?.message==='legacy-install-ambiguous'?'Bản lưu đang phục hồi chưa khớp hoàn toàn. Tạm dừng đồng bộ để tránh ghi đè tiến độ.':legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
+  const message=legacyFailure?.error?.message==='recall-account-recovery'?'Chưa xác minh được kết quả ôn trên server. Mở lại khi có kết nối để bảo toàn tiến trình.':legacyFailure?.error?.message==='legacy-install-ambiguous'?'Bản lưu đang phục hồi chưa khớp hoàn toàn. Tạm dừng đồng bộ để tránh ghi đè tiến độ.':legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
   status('Thay đổi mới chưa được lưu · Tạm dừng đồng bộ');
   const overlay=document.getElementById?.('app-loading'),label=document.getElementById?.('app-loading-status'),retry=document.getElementById?.('app-loading-retry');
   if(!overlay||!label||!retry)return;
@@ -177,7 +182,7 @@ function retryLegacyFailure(){
   }catch{showLegacyFailure()}
 }
 function legacyAction(action,checkpoint){
-  if(legacyFailure||upgradeBlocked||resetting||generationChanged()||!activeLegacyScope())return;
+  if(recallCommitInFlight||legacyFailure||upgradeBlocked||resetting||generationChanged()||!activeLegacyScope())return;
   if(legacyDraft)return action();
   if(!ensureLegacyView())return;
   const draft=new Map(),before=new Map(legacyObserved);legacyDraft=draft;legacyDraftBefore=before;
@@ -196,12 +201,13 @@ function legacyAction(action,checkpoint){
 const gameStorage={
   // Both paths share the synchronous gameplay action boundary.
   get atomicActions(){return true},
-  get fenced(){return !!legacyFailure||v2Gameplay?.state().error?.code==='generation-changed'||v2Gameplay?.state().closed===true},
+  get fenced(){return recallCommitInFlight||!!legacyFailure||v2Gameplay?.state().error?.code==='generation-changed'||v2Gameplay?.state().closed===true},
   runAction(action,checkpoint){return v2Gameplay?v2Gameplay.runAction(action,checkpoint):legacyAction(action,checkpoint)},
   batchWrites(write){return v2Gameplay?write():legacyAction(write)},
   getItem(key){const id=scoped(key);return v2Gameplay?v2Gameplay.getItem(key):legacyDraft?.has(id)?legacyDraft.get(id):store.getItem(id)},
   setItem(key,value){
     if(v2Gameplay){v2Gameplay.setItem(key,value);if(onlineOwner)schedule();return}
+    if(recallCommitInFlight)throw Error('recall-preview-commit-in-flight');
     if(upgradeBlocked)throw Error('upgrade-required');
     if(legacyFailure)throw legacyFailure.error;
     if(resetting || generationChanged() || !activeLegacyScope())return;
@@ -236,7 +242,10 @@ function openMetadata(){
   }).catch(error=>{metadataDB=null;throw error});
 }
 async function metadata(action,key,value){
-  const db=await openMetadata(),id=scoped(key);
+  return metadataAt(action,scoped(key),value);
+}
+async function metadataAt(action,id,value){
+  const db=await openMetadata();
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('metadata',action==='get'?'readonly':'readwrite');
     const bucket=tx.objectStore('metadata');
@@ -300,7 +309,7 @@ async function checkOfflineIncomingRecovery(){
   // half-installed snapshot into gameplay before recovery can run online.
   if(scope==='guest'||localPreview)return true;
   try{
-    if(await readMetadata(incomingInstallKey,null)){legacyFence(Error('legacy-install-ambiguous'));return false;}
+    if(await readMetadata(incomingInstallKey,null)||await accountRecallMetadata(scope,'get')){legacyFence(Error('legacy-install-ambiguous'));return false;}
     return true;
   }catch(error){legacyFence(error);return false;}
 }
@@ -363,8 +372,170 @@ function withLegacyReceiptLock(action){
   }
   return action();
 }
+// Phase 4.6b: actual local-preview storage adapter. Never used for a
+// signed-in account, and never substitutes a local token for cloud CAS.
+function createLocalRecallHost(protocol,{store,keys,scopeKey,identity,available,lock}){
+ const journalKey=scopeKey('recall-commit-v1');
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const readSnapshot=()=>Object.fromEntries(keys.map(key=>[key,store.getItem(scopeKey(key))]));
+ function guard(expected){
+  if(!available()||!same(identity(),expected))throw Error('recall-preview-identity-changed');
+ }
+ const readJournal=()=>{const raw=store.getItem(journalKey);return raw===null?null:JSON.parse(raw);};
+ const host={
+  exclusive:fn=>lock(fn),
+  readIdentity:()=>{if(!available())throw Error('recall-preview-unavailable');return identity();},
+  readSnapshot,
+  readJournal,
+  writeJournal(journal){
+   guard(journal.identity);
+   if(readJournal()||!same(readSnapshot(),journal.before))throw Error('recall-preview-stale');
+   const raw=JSON.stringify(journal);store.setItem(journalKey,raw);
+   if(store.getItem(journalKey)!==raw)throw Error('recall-preview-receipt-not-saved');
+  },
+  writePartition(write,expected){
+   guard(expected);
+   const journal=readJournal();
+   if(!journal||!same(journal.identity,expected)||!keys.includes(write.key)||journal.before[write.key]!==write.before||journal.after[write.key]!==write.after||store.getItem(scopeKey(write.key))!==write.before)throw Error('recall-preview-stale');
+   if(write.after===null)store.removeItem(scopeKey(write.key));else store.setItem(scopeKey(write.key),write.after);
+  },
+  clearJournal(transactionId){
+   const journal=readJournal();
+   if(!journal||journal.transactionId!==transactionId)throw Error('recall-preview-receipt-mismatch');
+   guard(journal.identity);
+   if(!same(readSnapshot(),journal.after))throw Error('recall-preview-incomplete');
+   store.removeItem(journalKey);
+   if(store.getItem(journalKey)!==null)throw Error('recall-preview-receipt-not-cleared');
+  }
+ };
+ return Object.freeze({
+  readSnapshot,
+  async recover(){
+   const pending=readJournal();
+   if(!pending)return {status:'empty'};
+   return protocol.applyJournal(pending,host);
+  },
+  async commit({transactionId,before,after,checkpointRaw,checkpointKind='due'}){
+   if(!available())return {status:'conflict',reason:'preview-unavailable'};
+   const journal=protocol.prepareJournal({transactionId,identity:identity(),before,after});
+   if(!journal)return {status:'conflict',reason:'invalid-journal'};
+   const guarded={...host,exclusive:fn=>lock(()=>{
+    if(!['due','cumulative'].includes(checkpointKind)||checkpointRaw!==undefined&&store.getItem(scopeKey('recall-checkpoint-v1:'+checkpointKind))!==checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
+    return fn();
+   })};
+   return protocol.applyJournal(journal,guarded);
+  }
+ });
+}
+// One atomic localStorage record per screening context, scoped to preview only.
+// A stale tab cannot overwrite a later answer: exact raw CAS under the same
+// Web Lock used for preview commit. No cross-device or account claim.
+function createLocalRecallCheckpoint({store,scopeKey,identity,available,lock}){
+ const key=kind=>scopeKey('recall-checkpoint-v1:'+kind);
+ const allowed=kind=>kind==='due'||kind==='cumulative';
+ function read(kind){
+  if(!allowed(kind)||!available())return null;
+  const raw=store.getItem(key(kind));
+  if(raw===null)return {raw:null,payload:null};
+  try{
+   const record=JSON.parse(raw);
+   if(record.version!==1||JSON.stringify(record.identity)!==JSON.stringify(identity())||record.kind!==kind||!record.payload)return {raw,payload:null};
+   return {raw,payload:record.payload};
+  }catch{return {raw,payload:null};}
+ }
+ async function write(kind,expected,payload){
+  if(!allowed(kind)||!available())return null;
+  const initial=JSON.stringify(identity());
+  return lock(()=>{
+   if(!available()||JSON.stringify(identity())!==initial||store.getItem(key(kind))!==expected)return null;
+   const raw=payload===null?null:JSON.stringify({version:1,identity:JSON.parse(initial),kind,payload});
+   if(raw===null)store.removeItem(key(kind));else store.setItem(key(kind),raw);
+   if(store.getItem(key(kind))!==raw)throw Error('recall-checkpoint-not-saved');
+   return {raw,payload};
+  });
+ }
+ return Object.freeze({read,write});
+}
+function localRecallCheckpoint(){
+ const marker=store.getItem('hanzi-active-player'),owner=scope,epoch=activeEpoch;
+ return createLocalRecallCheckpoint({
+  store,scopeKey:key=>'hanzi-cloudflare-preview-v1:'+key,
+  identity:()=>({owner:'local-preview:'+owner,epoch}),
+  available:()=>localPreview&&!onlineOwner&&!v2Gameplay&&!legacyFailure&&!resetting&&!recallCommitInFlight&&scope===owner&&activeEpoch===epoch&&store.getItem('hanzi-active-player')===marker&&!generationChanged()&&legacyViewCurrent()&&typeof navigator.locks?.request==='function',
+  lock:fn=>navigator.locks.request('hem-hanzi-legacy-receipt',{mode:'exclusive'},fn)
+ });
+}
+
+function localRecallHost(protocol){
+ const marker=store.getItem('hanzi-active-player'),owner=scope,epoch=activeEpoch;
+ const prefix='hanzi-cloudflare-preview-v1:';
+ return createLocalRecallHost(protocol,{
+  store,keys:saveKeys,scopeKey:key=>prefix+key,
+  identity:()=>({owner:'local-preview:'+owner,epoch,remoteRevision:'local-only'}),
+  available:()=>localPreview&&!onlineOwner&&!v2Gameplay&&!legacyFailure&&!resetting&&scope===owner&&activeEpoch===epoch&&store.getItem('hanzi-active-player')===marker&&!generationChanged()&&typeof navigator.locks?.request==='function',
+  lock:fn=>navigator.locks.request('hem-hanzi-legacy-receipt',{mode:'exclusive'},fn)
+ });
+}
+
+async function commitLocalRecallDraft(host,draft){
+ if(recallCommitInFlight||!localPreview||onlineOwner||v2Gameplay||!legacyViewCurrent()||legacyFailure||resetting||generationChanged())return {status:'conflict',reason:'preview-stale'};
+ recallCommitInFlight=true;
+ try{
+  return await host.commit(draft);
+ }catch(error){
+  // Do not resume gameplay from potentially half-written data. Boot will
+  // recover the receipt, or fence a conflict before loading any game object.
+  return {status:'recover-required'};
+ }
+ // The caller reloads on every outcome after entering the transaction.
+}
+// Phase 4.6e: separate account gate; no production activation.
+const accountRecallKey='recall-account-pending-v1';
+function accountRecallMetadata(owner,action,value){
+ return metadataAt(action,'hanzi-user:'+owner+':'+accountRecallKey,value);
+}
+function accountRecallIdentityCurrent(id){
+ return !localPreview&&!v2Gameplay&&!legacyFailure&&!upgradeBlocked&&!resetting&&scope===id.owner&&onlineOwner===id.owner&&activeEpoch===id.epoch&&activeLegacyScope()&&!generationChanged();
+}
+async function accountRecallAdapter(id){
+ const {createAccountRecallCommit}=await import('./recall-account.js');
+ return createAccountRecallCommit({
+  keys:saveKeys,readCloud,
+  post:record=>cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:id.owner,epoch:id.epoch,device,revision:record.revision,mutation:record.mutation,data:record.data})}),
+  readRecord:async()=>await accountRecallMetadata(id.owner,'get')??null,
+  writeRecord:record=>accountRecallMetadata(id.owner,'put',record),
+  clearRecord:()=>accountRecallMetadata(id.owner,'delete'),
+  current:accountRecallIdentityCurrent,mutationId:()=>crypto.randomUUID(),
+  validate:validateTransferData,readSnapshot:()=>Object.fromEntries(saveKeys.map(k=>[k,store.getItem(scoped(k))]))
+ });
+}
+function accountRecallCheckpoint(id){
+ return createLocalRecallCheckpoint({store,scopeKey:k=>'hanzi-user:'+id.owner+':'+k,identity:()=>id,
+  available:()=>accountRecallIdentityCurrent(id)&&!recallCommitInFlight&&legacyViewCurrent()&&typeof navigator.locks?.request==='function',
+  lock:withLegacyReceiptLock});
+}
+function accountRecallHost(id){
+ return {
+  readSnapshot:()=>Object.fromEntries(saveKeys.map(k=>[k,store.getItem(scoped(k))])),
+  async commit(draft){
+   if(!SMART_REVIEW_ACCOUNT_ENABLED||!accountRecallIdentityCurrent(id)||!appReady||running||signingOut||recallCommitInFlight||syncWriteBlocked||!legacyViewCurrent()||typeof navigator.locks?.request!=='function')return {status:'conflict',reason:'account-unavailable'};
+   recallCommitInFlight=true;clearTimeout(timer);
+   try{return await withLegacyReceiptLock(async()=>{
+    if(!['due','cumulative'].includes(draft.checkpointKind||'due')||typeof draft.checkpointRaw!=='string'||!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||store.getItem(scoped('recall-checkpoint-v1:'+(draft.checkpointKind||'due')))!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
+    if(await readMetadata('pending',null)||await readMetadata(incomingInstallKey,null))return {status:'conflict',reason:'sync-pending'};
+    const baseline=await readMetadata('baseline',{});
+    if(!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||!sameSave(baseline,snapshot()))return {status:'conflict',reason:'local-not-synced'};
+    const adapter=await accountRecallAdapter(id);
+    return adapter.begin(id,draft);
+   });}catch{return {status:'uncertain'};}
+   // Reload before releasing the document fence. No local grade is installed
+   // here: normal authenticated boot reconciles the confirmed cloud record.
+  }
+ };
+}
+
 async function sync(start=false){
-  if(localPreview||legacyFailure)return;
+  if(localPreview||legacyFailure||recallCommitInFlight)return;
   if(v2Gameplay){
     if(resetting)return;
     if(running){queued=true;return;}
@@ -450,6 +621,34 @@ async function sync(start=false){
       try{if(!await recoverIncomingInstall(owner,epoch))return;}
       catch(error){legacyFence(error);throw error;}
       if(!syncLegacyViewCurrent(start))return;
+      // Account recall is cloud-first. Resolve its exact CAS before ordinary
+      // counter merging, even when the source activation gate is closed.
+      let recallRecovery=null,recallAdapter=null;
+      const recallId={owner,epoch};
+      const accountRecord=await accountRecallMetadata(owner,'get');
+      if(!incomingIdentityCurrent(owner,epoch)||!syncLegacyViewCurrent(start))return;
+      if(accountRecord){
+        // A live document must not continue from stale objects while recovery
+        // runs; only the boot path may install a confirmed recall transaction.
+        if(!start){location.reload();return;}
+        if(accountRecord.identity?.owner===owner&&accountRecord.identity.epoch!==epoch){
+          // Confirmed remote reset supersedes the older screening transaction.
+          await accountRecallMetadata(owner,'delete');
+          if(!incomingIdentityCurrent(owner,epoch))return;
+        }else{
+          if(typeof navigator.locks?.request!=='function'){legacyFence(Error('recall-account-recovery'));return;}
+          recallAdapter=await accountRecallAdapter(recallId);
+          recallRecovery=await recallAdapter.recover(recallId,cloud);
+          if(!incomingIdentityCurrent(owner,epoch)||!syncLegacyViewCurrent(start))return;
+          if(recallRecovery.status==='applied'){
+            cloud=recallRecovery.cloud;
+          }else if(recallRecovery.status==='rejected'||recallRecovery.reason==='revision-changed'&&recallRecovery.record){
+            cloud=recallRecovery.cloud;
+            if(!await recallAdapter.acknowledge(recallRecovery.record,recallId)){legacyFence(Error('recall-account-recovery'));return;}
+            recallRecovery=null;
+          }else{legacyFence(Error('recall-account-recovery'));return;}
+        }
+      }
       const local=snapshot();
       const base=await readMetadata('baseline',{});
       const pending=await readMetadata('pending',null);
@@ -526,8 +725,10 @@ async function sync(start=false){
       const received=mergeSave(local,latest,merged);
       const hasIncoming=!sameSave(received,latest);
       if(start || (hasIncoming && appReady && canRefresh())){
-        try{if(!await installIncomingWithRecovery(received,merged,owner,epoch,start))return;}
-        catch(error){legacyFence(error);throw error;}
+        try{
+          if(!await installIncomingWithRecovery(received,merged,owner,epoch,start))return;
+          if(recallRecovery?.status==='applied'&&!await recallAdapter.acknowledge(recallRecovery.record,recallId)){legacyFence(Error('recall-account-recovery'));return;}
+        }catch(error){legacyFence(error);throw error;}
         if(!start){location.reload();return}
       }
       if(legacyFailure)return;
@@ -573,10 +774,73 @@ function validateTransferData(data){
     }
     return false;
   }
+  // Keep the evidence contract in sync with public/recall-evidence.js.
+  const modes=['meaning-to-glyph','glyph-to-meaning','glyph-to-reading','structure'];
+  const str=x=>typeof x==='string'&&x.length>0&&x.length<=8192;
+  const time=x=>Number.isFinite(x)&&x>=0;
+  const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  const keys=(x,allowed)=>plain(x)&&Object.keys(x).every(k=>allowed.includes(k));
+  const canonical=x=>Array.isArray(x)?x.map(canonical):plain(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+  const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+  function validateRecallEvidence(e){
+   if(!keys(e,['id','version','sessionId','questionId','cardId','context','modality','outcome','support','selfRating','objectiveUnaidedRecall','points','qualified','repairRequired','evidenceVersion','source','attempt','preRevealSelfReport','evidenceKind','optionsShown','hintUsed','answerRevealed','question','selected','startedAt','answeredAt','ratedAt','deadline','revision']))return false;
+   if(e.version!==1||e.evidenceVersion!==1||e.source!=='recall-screen'||e.attempt!==1||![e.sessionId,e.questionId,e.cardId].every(str)||e.id!==JSON.stringify([e.sessionId,e.questionId,e.cardId])||!['due','cumulative'].includes(e.context)||!modes.includes(e.modality)||!['correct','incorrect','skipped'].includes(e.outcome)||e.objectiveUnaidedRecall!==null||e.preRevealSelfReport!==null||e.answerRevealed!==true)return false;
+   if(![e.selfRating,e.qualified,e.repairRequired,e.optionsShown,e.hintUsed].every(v=>typeof v==='boolean')||e.hintUsed&&!e.optionsShown||e.outcome!=='skipped'&&!e.optionsShown)return false;
+   const kind=e.outcome==='skipped'?'skipped':e.outcome==='incorrect'?'incorrect':e.hintUsed?'assisted-recognition':'recognition-with-choices';
+   const points=(e.outcome==='correct'?2:0)+(e.selfRating?1:0);
+   if(e.evidenceKind!==kind||e.support!==(e.hintUsed?'hint':e.optionsShown?'choices':'none')||e.points!==points||e.qualified!==(points===3&&!e.hintUsed&&!e.repairRequired))return false;
+   const q=e.question;
+   if(!keys(q,['version','prompt','options','ordered','selectionCount','hasHint'])||q.version!==1||!str(q.prompt)||typeof q.ordered!=='boolean'||typeof q.hasHint!=='boolean'||(e.hintUsed&&!q.hasHint)||!Number.isInteger(q.selectionCount)||q.selectionCount<1||q.selectionCount>4||q.ordered!==(q.selectionCount>1)||q.ordered&&e.modality!=='meaning-to-glyph'||!Array.isArray(q.options)||q.options.length<q.selectionCount+3||q.options.length>12)return false;
+   if(q.options.some(o=>!keys(o,['id','label'])||!str(o.id)||!str(o.label))||new Set(q.options.map(o=>o.id)).size!==q.options.length)return false;
+   if(!Array.isArray(e.selected)||new Set(e.selected).size!==e.selected.length||e.selected.some(id=>!q.options.some(o=>o.id===id))||e.selected.length!==(e.outcome==='skipped'?0:q.selectionCount))return false;
+   if(!time(e.startedAt)||!(e.answeredAt===null||time(e.answeredAt)&&e.answeredAt>=e.startedAt)||!(e.ratedAt===null||time(e.ratedAt)&&e.answeredAt!==null&&e.ratedAt>=e.answeredAt))return false;
+   if(e.context==='due')return time(e.deadline)&&e.deadline<=e.startedAt&&str(e.revision);
+   return !Object.hasOwn(e,'deadline')&&!Object.hasOwn(e,'revision')&&!e.repairRequired;
+  }
+  
+
+  function recallReceiptString(value,path){
+    if(path.length!==7||path[0]!==saveKeys[3]||path[1]!=='sessions'||path[3]!=='screenReceipt'||path[4]!=='observations'||!Number.isInteger(path[5])||!['id','revision'].includes(path[6]))return false;
+    let parsed;try{parsed=JSON.parse(value)}catch{return false}
+    if(JSON.stringify(parsed)!==value||!Array.isArray(parsed))return false;
+    if(path[6]==='id')return parsed.length===3&&parsed.every(safeIdentityPart); // bound to receipt/session below
+    // gradeRevision is a fixed 12-element tuple, not arbitrary encoded data.
+    if(parsed.length!==12)return false;
+    if(parsed.slice(0,11).some(v=>v!==null&&typeof v!=='boolean'&&!(typeof v==='number'&&Number.isFinite(v))&&!safeIdentityPart(v)))return false;
+    const upgrades=parsed[11];
+    return upgrades===null||Array.isArray(upgrades)&&upgrades.every(u=>transferInt(u)||transferObject(u)&&Object.keys(u).length===2&&transferInt(u.tier)&&u.tier>=1&&u.tier<=3&&transferInt(u.at));
+  }
+  function validRecallReceipt(s,id){
+    const r=s.screenReceipt;
+    if(r?.kind==='cumulative'){
+      if(!transferObject(r)||Object.keys(r).length!==8||r.version!==1||r.sessionId!==id||s.context.type!=='challenge'||!s.groupedCurriculum||!safeIdentityPart(r.attemptId)||typeof r.replaced!=='boolean')return false;
+      const ids=s.context.ids,p=r.position;
+      if(!Array.isArray(ids)||ids.length!==3||!ids.every(transferInt)||ids[0]<1||(ids[0]-1)%3!==0||ids[1]!==ids[0]+1||ids[2]!==ids[1]+1||id!=='challenge-'+ids.join('-')+'-all')return false;
+      if(!transferObject(p)||Object.keys(p).length!==2||!transferInt(p.index)||!transferInt(p.page)||p.page%2)return false;
+      if(!Array.isArray(r.cardIds)||!r.cardIds.length||r.cardIds.length>12||!r.cardIds.every(safeIdentityPart)||new Set(r.cardIds).size!==r.cardIds.length)return false;
+      if(!Array.isArray(r.observations)||r.observations.length!==r.cardIds.length||r.observations.some((e,i)=>!validateRecallEvidence(e)||e.context!=='cumulative'||e.sessionId!==r.attemptId||e.cardId!==r.cardIds[i]||e.modality!=='meaning-to-glyph'||e.questionId!=='q-'+i||e.question.ordered))return false;
+      if(r.replaced!==r.observations.every(e=>e.qualified))return false;
+      const marks=Object.entries(s.boards).filter(([,b])=>b?.recallSubstituted);
+      if(!marks.length)return true; // replayed challenge keeps historic evidence without exemption
+      const a=s.activities[p.index];
+      return r.replaced&&marks.length===1&&marks[0][0]===p.index+':'+p.page&&Object.keys(marks[0][1]).length===2&&marks[0][1].complete===true&&marks[0][1].recallSubstituted===true&&a?.key==='characters'&&Array.isArray(a.pool)&&r.cardIds.every(id=>a.pool.some(c=>(c.senseId||c.h)===id&&!c.radical&&!c.componentOnly&&[...c.h].length===1));
+    }
+    if(!transferObject(r)||Object.keys(r).length!==7||r.version!==1||r.sessionId!==id||s.context.type!=='review'||s.context.dueBatch!==true||s.context.started!==true)return false;
+    const lists=['pass','remediation','deferred','applied'];
+    if(lists.some(k=>!Array.isArray(r[k])||r[k].length>12||!r[k].every(safeIdentityPart)||new Set(r[k]).size!==r[k].length))return false;
+    const targets=[...r.pass,...r.remediation,...r.deferred];
+    if(!targets.length||targets.length>12||new Set(targets).size!==targets.length||r.applied.some(x=>!r.pass.includes(x)&&!r.remediation.includes(x))||r.pass.some(x=>!r.applied.includes(x)))return false;
+    if(!Array.isArray(r.observations)||r.observations.length>12||new Set(r.observations.map(e=>e?.cardId)).size!==r.observations.length)return false;
+    if(r.observations.some(e=>!validateRecallEvidence(e)||e.context!=='due'||e.sessionId!==id||e.qualified!==r.pass.includes(e.cardId)||!r.pass.includes(e.cardId)&&!r.remediation.includes(e.cardId)))return false;
+    if([...r.pass,...r.applied].some(x=>!r.observations.some(e=>e.cardId===x)))return false;
+    if(!Array.isArray(s.context.reviewIds)||s.context.reviewIds.some(x=>!(r.remediation.length?r.remediation:r.pass).includes(x)))return false;
+    return true;
+  }
+
   function walk(value,depth=0,path=[]){
     transferAssert(depth<=64,'VALUE');
     if(typeof value==='string'){
-      transferAssert(!/[<>"\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)&&!/(?:javascript|vbscript|data)\s*:/i.test(value),'VALUE');
+      transferAssert(recallReceiptString(value,path)||!/[<>"\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)&&!/(?:javascript|vbscript|data)\s*:/i.test(value),'VALUE');
     }else if(typeof value==='number')transferAssert(Number.isFinite(value),'VALUE');
     else if(Array.isArray(value))for(const [index,entry] of value.entries())walk(entry,depth+1,[...path,index]);
     else if(transferObject(value))for(const [key,entry] of Object.entries(value)){
@@ -610,10 +874,14 @@ function validateTransferData(data){
   if(nav){
     transferAssert(nav.version===1&&transferObject(nav.coverage)&&transferObject(nav.sessions)&&transferInt(nav.unlocked)&&nav.unlocked>=1,'NAV');
     for(const [id,s] of Object.entries(nav.sessions)){
-      transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&s.activities.length>0&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&s.index<s.activities.length&&transferInt(s.page),'SESSION');
+      transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&transferInt(s.page),'SESSION');
+      if(Object.hasOwn(s,'screenReceipt'))transferAssert(validRecallReceipt(s,id),'RECALL');
+      const receiptOnly=s.activities.length===0&&s.screenReceipt&&s.screenReceipt.kind!=='cumulative'&&s.finished===true&&s.index===0&&s.page===0&&s.completed.length===0&&Object.keys(s.boards).length===0&&s.screenReceipt.remediation.length===0;
+      transferAssert(receiptOnly||s.activities.length>0&&s.index<s.activities.length,'SESSION');
       for(const a of s.activities)transferAssert(transferObject(a)&&['radicals','assembly','characters','words','pairs'].includes(a.key)&&Array.isArray(a.pool),'ACTIVITY');
       for(const b of Object.values(s.boards)){
         transferAssert(transferObject(b),'BOARD');
+        if(Object.hasOwn(b,'recallSubstituted')){transferAssert(b.recallSubstituted===true&&s.screenReceipt?.kind==='cumulative'&&validRecallReceipt(s,id),'RECALL');continue;}
         if(b.reviewSkipped&&!b.tiles)continue;
         for(const key of ['tiles','selected','roundHits','roundHinted','activeWords','assemblyWords','assemblyPieces','assemblySlots'])transferAssert(Array.isArray(b[key]),'BOARD');
       }
@@ -649,7 +917,7 @@ function emptyTransferTarget(data){
       n.version===1&&n.unlocked===1&&n.lastSession==null&&['coverage','sessions','streetStamps','componentPractice','usageMisses'].every(k=>!(k in n)||emptyMap(n[k]))));
 }
 function transferCurrent(){
-  return appReady&&!v2Gameplay&&!legacyFailure&&!localPreview&&!upgradeBlocked&&!resetting&&!generationChanged()&&legacyViewCurrent()&&
+  return appReady&&!recallCommitInFlight&&!v2Gameplay&&!legacyFailure&&!localPreview&&!upgradeBlocked&&!resetting&&!generationChanged()&&legacyViewCurrent()&&
     (store.getItem('hanzi-active-player')||'guest')===scope&&!location.hash.startsWith('#play/');
 }
 async function importPortableProgress(data){
@@ -743,7 +1011,7 @@ async function resetLegacyProgress(){
   });
 }
 async function signOutAccount(){
-  if(!appReady||!standaloneHosting||!onlineOwner||scope!==onlineOwner||signingOut||resetting||localPreview||v2Gameplay||legacyFailure)throw Error('signout-unavailable');
+  if(recallCommitInFlight||!appReady||!standaloneHosting||!onlineOwner||scope!==onlineOwner||signingOut||resetting||localPreview||v2Gameplay||legacyFailure)throw Error('signout-unavailable');
   if(location.hash.startsWith('#play/'))throw Error('signout-playing');
   signingOut=true;clearTimeout(timer);
   const owner=scope;
@@ -954,10 +1222,24 @@ let bootStage='INIT';
     },true);
     addEventListener('beforeunload',event=>{if(legacyFailure){event.preventDefault();event.returnValue='';}});
   }
+  // Recover an interrupted preview transaction before loading any gameplay object.
+  if(localPreview&&!v2Gameplay&&store.getItem(scoped('recall-commit-v1'))!==null){
+    const {createRecallCommitProtocol}=await import('./recall-commit.js');
+    const recovered=await localRecallHost(createRecallCommitProtocol()).recover();
+    if(recovered.status!=='applied'&&recovered.status!=='empty')throw Error('recall-preview-recovery-conflict');
+  }
   if(!v2Gameplay)captureLegacyView();
+  const enableAccountRecall=SMART_REVIEW_ACCOUNT_ENABLED&&!localPreview&&!v2Gameplay&&!!onlineOwner&&typeof navigator.locks?.request==='function';
+  if(SMART_REVIEW_PREVIEW_ENABLED&&localPreview&&!v2Gameplay||enableAccountRecall){
+    const [{recallEngine},{createSmartReview},{createRecallCommitProtocol},{createCumulativeRecall}]=await Promise.all([
+      import('./active-recall.js'),import('./smart-review.js'),import('./recall-commit.js'),import('./cumulative-recall.js')]);
+    const review=createSmartReview(recallEngine);
+    const protocol=createRecallCommitProtocol();
+    smartReviewRuntime={review,protocol,engine:recallEngine,cumulative:createCumulativeRecall(recallEngine,review),checkpoint:enableAccountRecall?accountRecallCheckpoint({owner:scope,epoch:activeEpoch}):typeof navigator.locks?.request==='function'?localRecallCheckpoint():null,accountCommit:enableAccountRecall?accountRecallHost({owner:scope,epoch:activeEpoch}):null,localCommit:!enableAccountRecall&&typeof navigator.locks?.request==='function'?(()=>{const host=localRecallHost(protocol);return {readSnapshot:host.readSnapshot,commit:draft=>commitLocalRecallDraft(host,draft)};})():null};
+  }
   const memoryRegistry=v2Gameplay?(await import('./storage-legacy-registry.mjs')).legacyIdentityRegistry():null;
   for(const src of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback']){
-    const version = ['app','navigation','hsk','hsk-data'].includes(src)?'core-gameplay-3-6b':src==='hsk'?'knowledge-radical-dedup-2-8c':src==='character-structures'?'knowledge-origin-historical-2-7e':['hsk','character-structures','context-practice','navigation'].includes(src)?'knowledge-graph-2-6b':src==='hsk-data'?'knowledge-partitive-2-8':src==='compound-notes'?'knowledge-partitive-2-8':src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src==='han-viet'?'han-viet-context-2-8b' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
+    const version = ['navigation','rewards'].includes(src)?'active-recall-substitution-1':['app','navigation','hsk','hsk-data'].includes(src)?'core-gameplay-3-6b':src==='hsk'?'knowledge-radical-dedup-2-8c':src==='character-structures'?'knowledge-origin-historical-2-7e':['hsk','character-structures','context-practice','navigation'].includes(src)?'knowledge-graph-2-6b':src==='hsk-data'?'knowledge-partitive-2-8':src==='compound-notes'?'knowledge-partitive-2-8':src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src==='han-viet'?'han-viet-context-2-8b' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
     bootStage='BOOT-'+src;
     const retryToken=new URLSearchParams(location.search||'').get('hhRetry')||'';
     await loadBootScript(src,version,/^[a-z0-9]{1,20}$/.test(retryToken)?retryToken:'');
@@ -980,7 +1262,7 @@ let bootStage='INIT';
       catch{status('Chưa xác nhận được việc xoá tiến trình · Mở lại để kiểm tra');document.querySelector('#sync-now').hidden=false;}
       return;
     }
-    if(resetting || !confirm(scope==='guest'
+    if(recallCommitInFlight||resetting || !confirm(scope==='guest'
       ? 'Xoá toàn bộ tiến trình học của khách trên thiết bị này?'
       : 'Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?'))return;
     resetting=true;

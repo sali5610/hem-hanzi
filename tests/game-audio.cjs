@@ -122,3 +122,47 @@ assert.equal((source.match(/soundEffect\(true\);if\(mixerLevels\.speech>0\)speak
  assert.equal(speech.run("audioEvents.filter(x=>x==='done').length"),1);
  console.log('Shared pronunciation: successful completion, cancellation, stale media end, failure, mute and timeout.');
 }
+
+// Phase 2 — exercise actual speech routing, including isolated component readings.
+{
+ const {run}=require('./game-harness.cjs').makeApp();
+ run("var spoken=[],audioKeys=[],Audio=undefined;speak=(text)=>spoken.push(text);playCardRecordings=keys=>audioKeys.push(...keys)");
+ for(const [h,p,expected] of [['占','zhān','沾'],['冄','rǎn','染'],['雔','chóu','愁'],['睘','qióng','穷'],['攸','yōu','优'],['亥','hài','害'],['丁','dīng','叮'],['令','lìng','另'],['采','cǎi','彩'],['丙','bǐng','饼']]){
+  run('speakCards('+JSON.stringify([{h,p}])+')');
+  assert.equal(run('spoken.at(-1)'),expected,h);
+ }
+ run("speakCards([{h:'占',p:'zhàn'}]);speakCards([{h:'占用',p:'zhànyòng'}]);");
+ assert.deepEqual(Array.from(run('spoken.slice(-2)')),['占','占用']);
+ run("Audio=class{};speakCards([{h:'学',p:'xué'}])");
+ assert.equal(run('audioKeys.at(-1)'),'xue2');
+ const report=run(`(()=>{
+  const pool=[...hskCards,...lessonRadicalCards.values()].filter(c=>!c.componentOnly);
+  for(const c of pool){
+   if(!cardImage(c)||!recordedMandarin.has(recordingKey(c)))throw Error(c.h+' missing media mapping');
+   if(c.wordComponent && lessonExampleWord(c) && cardImage(c)===cardImage(lessonExampleWord(c)))throw Error(c.h+' reused host image');
+  }
+  const byImage=new Map();let pairs=0,duplicates=0;
+  for(const c of pool){
+   const key=cardImage(c), prior=byImage.get(key)||[];
+   for(const other of prior){
+    if(c.h===other.h)continue;
+    pairs++;
+    if(recognitionBoards([c,other],12,true).length!==2)throw Error('shared image on fresh board');
+    tiles=[c,other].map((d,i)=>({d,key:String(i),text:d.h,image:true}));
+    mode=1;variant='memory';selected=[];
+    if(tileAppearance(tiles[0],0).label!=='Ô úp 1')throw Error('hidden clue');
+    selected=[0,1];
+    const labels=tiles.map((t,i)=>tileAppearance(t,i).label);
+    if(labels[0]===labels[1])throw Error('duplicate restored clue '+c.h);
+    for(const [i,t] of tiles.entries()){
+     if(!boardArt(t).includes(escapeText(labels[i]))||/\\p{Script=Han}/u.test(labels[i]))throw Error('invalid restored clue '+c.h);
+    }
+    if(labels[0]!==quizMeaning(c))duplicates++;
+   }
+   prior.push(c);byImage.set(key,prior);
+  }
+  return [pool.length,pairs,duplicates];
+ })()`);
+ assert(report[0]>0&&report[1]>0&&report[2]>0);
+ console.log('Media mappings, shared-image pairs, disambiguated pairs',...report);
+}

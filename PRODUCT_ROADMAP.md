@@ -16,7 +16,7 @@ Last reviewed: 2026-12-13 (ICT). This is a living acceptance ledger, not a relea
 | 1 — Foundation | CLOSED for sequencing / residual verification tracked | Current baseline | No known unresolved critical data loss or interrupted-learning defect; account isolation, recoverable checkpoints, audio and update/offline behavior verified; real-device gaps explicit. |
 | 2 — Knowledge Architecture | IN PROGRESS / implementation authorized | 1 | Shared stable sense/character/radical/word/lesson identities; relationships, prerequisite graph, provenance, multilingual lexical categories and HSK-level extensibility validated; compatibility mapping for existing cards; no DB migration without approval. |
 | 3 — Core Gameplay | IN PROGRESS / partial implementation, prerequisite gap open | 2 | Audit existing matching, component assembly, character recognition, compound construction and cumulative review; no prerequisite violation, ambiguous answer, uncontrolled reveal or inconsistent checkpoint; preserve approved mechanics and 12-item board limit. |
-| 4 — Active Recall | NOT STARTED | 2, 3 | Distinguish recognition from unaided retrieval; first-attempt and hint evidence separated; shape/sound confusion and context recall measured independently; proposed new exercises and scoring approved before implementation. |
+| 4 — Active Recall | Gated implementation and scoped integration verified; device/account/release acceptance OPEN | 2, 3 | Distinguish recognition from unaided retrieval; first-attempt and hint evidence separated; shape/sound confusion and context recall measured independently; proposed new exercises and scoring approved before implementation. |
 | 5 — Adaptive Learning | NOT STARTED | 1, 2, 4 | Evidence-based scheduling and manageable workload; compare existing SRS/relatedDue with alternatives using observed outcomes; no unapproved FSRS activation, migration or schedule change; recoverable and explainable recommendations. |
 | 6 — Knowledge Transfer | NOT STARTED | 2, 3, 4 | Learners interpret and recombine familiar vocabulary in unseen, level-appropriate contexts; validated distractors, sense links, sentence patterns and feedback; no memorized-answer leakage. |
 | 7 — UX & Gamification | NOT STARTED | 1–6 | Responsive, accessible, consistent approved town experience and meaningful learning feedback; no fake XP, false mastery or forced friction; physical iPhone/iPad and desktop checks, reduced motion, audio preferences and interruption recovery. |
@@ -311,3 +311,36 @@ Base 2c618f148a82deb9d8107426c0d22b227c5c4995. Exact scoped CI 49152513695 quick
 
 ### Phase 3 — Scoped lifecycle QA result (2026-12-14 ICT)
 Verified completed GitHub Actions run 49152513695 on exact candidate 2c618f148a82deb9d8107426c0d22b227c5c4995: quick-check and storage-scale (curriculum-lifecycle browser scope only) SUCCESS. Browser logs: Chromium and WebKit each report 1000 synthetic cards, 21207 records, checkpoint 400, exact=true; standalone Node curriculum step and remaining release jobs were skipped. Compared candidate to current HEAD eeeb6d2a408b453ca8de4358536ebb39ee4da8a9: eight successor commits include navigation/direct assembly and mix-resume changes, dependency regression and cache revisions; do not transfer PASS to successor. Exact successor full release QA and physical device/content acceptance remain open. Local checkout unavailable (GitHub DNS unreachable in local execution environment). No repeat runner, runtime change, release, or Phase 4 work; consolidate remaining checks at explicitly authorized release/full QA.
+
+### Phase 4 — isolated recall engine (2026-12-14)
+Base 65566776c8d2945923f49b8ae9f5e91321e86b42. See docs/phase4-active-recall-design.md. Source 135457e/ad243ad and tests 4bb5939/8da703d: 29 curated seed sense records and 75 question configurations, exact-source isolated JS 465 assertions PASS; 29/29 raw catalogue matches, not runtime coverage. No integration, storage or SRS changes. Phase 3 exit/device gates and full content coverage remain open; prior QA does not certify successor. No deploy.
+
+### Phase 4.4 — CANCELLED by user (2026-12-15 ICT)
+User explicitly removed multi-font recognition after seeing only one font on phone. Supersedes the multi-font requirement, candidate F, font-specific acceptance and all pending multi-font work in earlier Phase 4 entries. Restored runtime/styles/bootstrap/build tests to exact pre-font baseline d8e30711ea11c2130ecd89bc03ef5383fec174f5 and removed public/recall-fonts.js and tests/recall-fonts.mjs; removal through 8b6bc11cca9fb8a8a4745dcc5fc89815ad575a14. GitHub comparison against pre-font baseline shows documentation-only differences. Keep existing --hanzi-face and normal fallback; no additional font rotation, download, device font test gate or required font evidence. No changes to recall question bank, score, scheduler, learner data or preview activation. Full browser/build not rerun. Phase 4.5 cumulative review remains open. No merge/deploy.
+
+### Phase 4.5a — cumulative recall preview
+One existing character text-recognition board is a substitution candidate only if all studied targets have supported questions and all qualify. Preserve all other activities and completion gates. Preview is closed; actual replacement receipt, durable evidence and full validation remain open. Phase 4.4 multi-font cancelled. See WORK_STATUS.md.
+
+### Phase 4.6a — learning evidence
+Versioned, validated assessment records now emitted by both preview coordinators. Self-report and supported recognition are separate; independent objective retrieval is unknown. Append-only union and conflict guards are prepared, not live persistence. Durable host, activation and acceptance remain open. See WORK_STATUS.md.
+
+### Phase 4.6b — isolated local-preview commit
+Due screening can prepare and commit through a durable receipt in the isolated local preview build only. Gate closed. Real account sync, mid-screen resume and actual cumulative substitution remain open; see WORK_STATUS.md.
+
+### Phase 4.6c — local screening checkpoint
+Due and cumulative preview now have persistent, validated checkpoints with local compare-and-write guards. Actual device, authenticated sync, cumulative replacement and acceptance remain open; see WORK_STATUS.md.
+
+### Phase 4.6d — recall transfer compatibility
+Completed screening receipts are supported by the existing portable validation contract; conflicting screening grades fail closed in legacy merge. Authenticated host, remote transaction and end-to-end acceptance remain open. Preview gate remains closed; see WORK_STATUS.md.
+
+### Phase 4.6e — authenticated due commit candidate
+Account due screening now has gated cloud-first CAS and boot recovery wiring. Actual authenticated integration/device acceptance and cumulative board replacement remain open. No activation; see WORK_STATUS.md.
+
+### Phase 4.5b — cumulative substitution candidate
+Source wiring now commits a bounded single text-recognition substitution under the closed recall gates, retains all other boards and completion criteria, and preserves cumulative evidence without SRS changes. Actual planner, device/account and release acceptance remain open. See WORK_STATUS.md.
+
+### Phase 4.8c — catalogue/context and acceptance checkpoint (2026-12-16 ICT)
+Complete current catalogue as actual records, not merely acquisition keys: 855/855 existing IDs, 859/859 exact glyph/reading/meaning tuples and 867/867 raw records (653 vocabulary/lesson contexts, 214 radicals), 1122 valid question configurations. All 13 scoped Node Recall suites PASS; actual planner acceptance on local FSRS-disabled harness passes 10 shared-ID saved contexts and all five challenge groups (22/68 eligible text boards, at most one replacement, studied prerequisites retained). Prior scoped browser work (run 49728690808 on 1bb9d05) passed six viewports and 16 account-host simulations per engine; new context fix is not browser-certified yet. Both flags remain closed. Do not treat recognition/self-report as unaided retention. No user-data, schedule, storage, provider or release change. Remaining: current candidate physical device and disposable authenticated backend tests, rollback and exact full QA when explicitly authorized. Phase 5 scheduling remains NOT STARTED and dependent on the acceptance/approval gate; no additional font work.
+
+### Phase 4.8d — scoped browser acceptance (2026-12-16 ICT)
+Exactly 741ae7b65bf12bebca3e08183282aed463875234 passed run 49784627472: six Chromium/WebKit viewports, eight shared-ID context questions per engine, 16 synthetic account-host/boot scenarios per engine. Phase 4 scoped automated work complete; real-device, disposable authenticated backend/rollback and full release acceptance still open. Both activation flags remain closed. Phase 5 not started; no additional implementation batches until designated approval gates.

@@ -201,14 +201,11 @@ function assemblyRetention(days){
  }
  return {days,total,correct};
 }
-function gradeDueRecall(id,remembered,sessionId){
- const item=book[id],now=Date.now();
- if(!item)return;
- srsCaptureRecall(id,remembered);
- if(SRS_ACTIVE)return;
- if(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === roundToken)return;
- if(remembered&&item.nextReviewAt>now)return;
- if(!remembered&&item.recallForgottenAt>now-86400000)return;
+// Shared legacy projection; callers may apply it to a detached draft.
+function applyLegacyDueGrade(item,remembered,sessionId,now,activeRound){
+ if(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound)return false;
+ if(remembered&&item.nextReviewAt>now)return false;
+ if(!remembered&&item.recallForgottenAt>now-86400000)return false;
  if(!remembered)item.recallForgottenAt=now;
  const previous=item.tier||0;
  item.tier=remembered?Math.min(3,previous+1):Math.max(0,previous-1);
@@ -218,7 +215,14 @@ function gradeDueRecall(id,remembered,sessionId){
  item.lastQualifiedAt=now;
  item.needsReview=false;
  item.nextReviewAt=now+(remembered?(previous===3?30*86400000:reviewIntervals[item.tier]):86400000);
- persist();
+ return true;
+}
+function gradeDueRecall(id,remembered,sessionId){
+ const item=book[id],now=Date.now();
+ if(!item)return;
+ srsCaptureRecall(id,remembered);
+ if(SRS_ACTIVE)return;
+ if(applyLegacyDueGrade(item,remembered,sessionId,now,roundToken))persist();
 }
 function srsWaitLabel(due,now){
  const wait=due-now;
