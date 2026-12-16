@@ -1131,9 +1131,19 @@ const visualFamilies = [
  '在 正在 呢', '吗 呢 吧', '了 还 再 又', '个 只 件', '再 又', '学 学习 习', '做 工作 作 工', '坐 车 开车', '点 分 分钟 小时 钟 时间',
  '那个 哪个 这个', '他 男 先生', '她 女 女士', '只 猫 它', '儿 孩 孩子 小朋友'
 ].map(row => new Set(row.split(' ')));
+// Bind scene distractors to the illustration so other senses of 上/下 stay available.
+const sceneDistractors=new Map([
+ ['hsk/l8-4e0b',['猫','桌子','小','前边','它']],
+ ['hsk/context-books-on-chair',['椅子','书']],
+ ['hsk/l8-5916',['雨','下雨']],
+ ['hsk/l9-5916-8fb9',['玩']],
+ ['hsk/l7-91cc',['水果']],
+ ['hsk/l9-524d-8fb9',['它']]
+]);
 function visualConflict(a,b){
  const image=cardImage(a);
  const other=cardImage(b);
+ if(sceneDistractors.get(image)?.includes(b.h)||sceneDistractors.get(other)?.includes(a.h))return true;
  // Keep classroom scenes apart without grouping the work-shift sense of 班.
  if((image==='hsk/context-class-ongoing' && ['课','上课'].includes(b.h)) ||
     (other==='hsk/context-class-ongoing' && ['课','上课'].includes(a.h)))return true;

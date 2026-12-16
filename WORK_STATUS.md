@@ -1153,3 +1153,6 @@ Thay ảnh bài 9 bằng mèo nhìn vùng đỏ phía trước, bỏ mũi tên. 
 
 ### Phase 4 release repair — 2026-12-16
 - Exact candidate 779ba26 was blocked by button-browser QA 49819745831: the WebKit reward fixture chose a randomized component-only pair and accessed its deliberately nonexistent inventory record. `record()` and `assemblyShapeCard()` confirm the intended distinction. Pick a collectible pair and explicitly require its reward; remaining end-to-end checks unchanged. Fixture Python AST PASS. Integrate latest development including the concurrent approved 前边 illustration; new exact full QA required. Previous publish request superseded; do not claim production or native-account-device PASS until observed. No runtime/storage mutation from this fixture repair.
+
+### Phase 2 · 16/12/2026 · Vị trí trên bàn tranh
+Tách 12 cặp theo cảnh cụ thể của 下, 上, 外, 外边, 里, 前边. Giữ nghĩa khác, bàn chữ và ảnh hiện tại. Node 24 legacyStorage đạt 653 ngữ cảnh, 16 cặp cũ và 12 cặp mới hai chiều kèm đối chứng. Chỉ kiểm tra binary 前边, chưa chạy toàn bộ QA hoặc PWA.

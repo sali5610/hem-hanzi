@@ -36,3 +36,20 @@ for(const pair of ['小 猫','前边 猫','前边 小','觉得 下雨','觉得 �
 assert(run("!visualConflict(hskCards.find(c=>c.h==='班'&&c.m==='ca làm'),hskCards.find(c=>c.h==='课'))"));
 
 assert(run("!visualConflict(...['前边','车'].map(h=>hskCards.find(c=>c.h===h)))"));
+
+for(const pair of ['下 猫','下 桌子','下 小','下 前边','下 它','上 椅子','上 书','外 雨','外 下雨','外边 玩','里 水果','前边 它']){
+ const [h,k]=pair.split(' ');
+ const rows=run('hskCards.filter(c=>c.h==='+JSON.stringify(h)+'||c.h==='+JSON.stringify(k)+')');
+ const target=rows.find(c=>c.h===k);
+ assert(target,pair);
+ const sources=rows.filter(c=>c.h===h);
+ assert(sources.length,pair);
+ for(const source of sources){
+  const separate=['前边','外边'].includes(h)||['下-8','外-8','里-7'].includes(source.senseId)||source.image==='context-books-on-chair';
+  for(const order of [[source,target],[target,source]]){
+   const cards=JSON.stringify(order);
+   assert.equal(run('recognitionBoards('+cards+',12,true).length'),separate?2:1,pair+' '+source.m);
+   assert.equal(run('recognitionBoards('+cards+',12,false).length'),1,pair);
+  }
+ }
+}

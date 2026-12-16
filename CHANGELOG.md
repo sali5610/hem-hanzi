@@ -1102,3 +1102,6 @@ Thay ảnh bài 9 bằng mèo nhìn vùng đỏ phía trước, bỏ mũi tên. 
 
 ### 2026-12-16 — Deterministic V2 reward-restore fixture
 - The shuffled lesson board can start with a shape-only prerequisite, intentionally excluded from collection/SRS. The browser fixture now selects a collectible pair, asserts its identity and positive reward, and retains the full loss/replay/restore/FSRS/reset assertions. No runtime gameplay behavior changed.
+
+### Phase 2 · 16/12/2026 · Vị trí trên bàn tranh
+Tách 12 cặp theo cảnh cụ thể của 下, 上, 外, 外边, 里, 前边. Giữ nghĩa khác, bàn chữ và ảnh hiện tại. Node 24 legacyStorage đạt 653 ngữ cảnh, 16 cặp cũ và 12 cặp mới hai chiều kèm đối chứng. Chỉ kiểm tra binary 前边, chưa chạy toàn bộ QA hoặc PWA.
