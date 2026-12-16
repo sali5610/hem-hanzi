@@ -1,3 +1,5 @@
+- Phase 4.7d QA #722 (89ddd84): Chromium/WebKit 6/6 viewport Recall PASS; 8/8 account recovery với IndexedDB/Web Locks mỗi engine PASS; authenticated bootstrap giả lập PASS. QA UI SUCCESS, không thay cho xác nhận iPhone thật, tài khoản thật hay full release. Không deploy.
+
 - Phase 4.7d: kiểm thử host/sync boot Recall bằng 8 ca mất kết nối, ngắt cài/ack bản lưu, checkpoint cũ, xung đột revision, reset và đổi tài khoản; 13 suite Node PASS. Gắn test Recall (reload, hai tab CAS, IDB/Web Locks) vào ma trận browser QA UI; kết quả browser còn chờ. Không bật gate hay deploy.
 
 - Phase 4.7c: chặn checkpoint Recall lưu chậm làm đổi trang hoặc ghi đè drawer khác, chặn handler từ lượt cũ; vẫn giữ bản nháp để mở lại. 13 suite Node và planner local PASS; thêm fixture browser (chưa chạy được vì thiếu browser binary/kết nối localhost). Không bật tính năng/deploy.
