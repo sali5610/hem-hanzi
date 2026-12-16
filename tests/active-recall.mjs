@@ -1,4 +1,4 @@
-import { recallBank, recallEngine } from '../public/active-recall.js';
+import { recallBank, recallContextBank, recallEngine } from '../public/active-recall.js';
 function regression(engine,rows){
  let n=0;const check=(condition,message)=>{if(!condition)throw Error(message);n++};
  const mk=(row,extra={})=>({senseId:row[0],h:row[1],p:row[2],m:row[3],radical:row[0].startsWith('radical-'),...extra});
@@ -55,6 +55,6 @@ function regression(engine,rows){
    }
   }
  }
- return {assertions:n,questions:count,bank:rows.length};
+ return {assertions:n,questions:count,bank:new Set(rows.map(r=>r[0])).size,exactEntries:rows.length};
 }
-console.log('Phase 4 isolated engine', regression(recallEngine,recallBank));
+console.log('Phase 4 isolated engine', regression(recallEngine,[...recallBank,...recallContextBank]));

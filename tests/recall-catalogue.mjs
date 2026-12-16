@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {recallBank,recallEngine} from '../public/active-recall.js';
+import {recallBank,recallContextBank,recallEngine} from '../public/active-recall.js';
 import {createSmartReview} from '../public/smart-review.js';
 const read=name=>fs.readFileSync(new URL('../public/'+name,import.meta.url),'utf8');
 const cards=new Function(read('hsk-data.js')+'\nreturn hskCards;')();
@@ -9,18 +9,27 @@ const logic=read('character-structures.js'),start=logic.indexOf('const lessonRad
 const index=new Function(logic.slice(start,logic.indexOf('];',start)+2)+'\nreturn lessonRadicalIndex;')();
 const notes=new Function('const window={};'+read('radical-notes.js')+'\nreturn window.radicalNotes;')();
 const radicals=index.map(([forms,p])=>{const h=[...forms][0];return {h,p,m:notes[h][0],senseId:'radical-'+h,kind:'radical',radical:true,forms:[...forms]}});
-function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmartReview){
+function auditCatalogue(engine,rows,contextRows,cards,radicals,structures,assert,createSmartReview){
  const key=c=>c.senseId||c.h;
- const ids=new Map([...cards,...radicals].map(c=>[key(c),c]));
+ const catalogue=[...cards,...radicals];
+ const ids=new Map(catalogue.map(c=>[key(c),c]));
+ const signature=(id,h,p,m)=>JSON.stringify([id,h,p,m]);
+ const exact=new Map(catalogue.map(c=>[signature(key(c),c.h,c.p,c.m),c]));
+ const allRows=[...rows,...contextRows],rowBySignature=new Map(allRows.map(row=>[signature(...row.slice(0,4)),row]));
+ const recordFor=row=>exact.get(signature(...row.slice(0,4)));
+ assert.equal(rowBySignature.size,allRows.length,'exact question tuples are unique');
+ for(const row of contextRows)assert.ok(rows.some(r=>r[0]===row[0]),'context keeps existing identity '+row[0]);
+ assert.equal(exact.size,rowBySignature.size,'every distinct contextual tuple represented');
+ for(const [sig,c] of exact)assert.ok(rowBySignature.has(sig),'missing context '+key(c)+' lesson '+c.lesson+' '+c.m);
  const allGlyphs=new Set([...cards,...radicals].flatMap(c=>[...c.h,...(c.traditional||''),...(c.forms||[])]));
  const external=new Set(),covered=new Set(),byMode={},stats={vocab:0,radicals:0,contextual:0,readingOnly:0,structural:0};
  const normal=x=>x.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');
  assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
- for(const row of rows){
-  const [id,h,p,m]=row,c=ids.get(id);
+ for(const row of allRows){
+  const [id,h,p,m]=row,c=recordFor(row);
   assert.ok(c,'catalogue identity '+id);
   assert.equal(c.h,h);assert.equal(c.p,p);assert.equal(c.m,m);
-  if(c.radical)stats.radicals++;else{stats.vocab++;if(c.support)stats.contextual++;}
+  if(rows.includes(row)){if(c.radical)stats.radicals++;else{stats.vocab++;if(c.support)stats.contextual++;}}
   if(!row[4].length&&!row[5].length&&!row[7]&&row[6].length)stats.readingOnly++;
   if(row[7]){
    assert.equal(structures[h]?.decomposition?.slice(1),row[7][0].split(' + ').join(''),'structure matches IDS '+id);
@@ -212,9 +221,18 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmart
   assert.equal(engine.available({...card,m:card.m+' khác'}).length,0,'changed sense rejected '+id);
   assert.equal(engine.available({...card,senseId:'unknown-'+id}).length,0,'unknown identity rejected '+id);
  }
+ for(const row of contextRows){
+  const card=recordFor(row),canonicalRow=rows.find(r=>r[0]===row[0]),other=recordFor(canonicalRow);
+  const q=engine.makeQuestion(card,{sessionId:'alias',questionId:'q-0',modality:'meaning-to-glyph',rng:()=>.37});
+  const q2=engine.makeQuestion(other,{sessionId:'alias',questionId:'q-0',modality:'meaning-to-glyph',rng:()=>.37});
+  assert.ok(q&&q2&&q.cardId===q2.cardId&&q.prompt!==q2.prompt,'same legacy SRS ID, different clue');
+  assert.ok(engine.validateFrozenQuestion(card,q)&&engine.validateFrozenQuestion(other,q2));
+  assert.equal(engine.validateFrozenQuestion(other,q),false,'wrong context rejected');
+  assert.equal(engine.validateFrozenQuestion(card,q2),false,'wrong context reversed');
+ }
  let frozenTrials=0,wrongTrials=0;
- for(const row of rows){
-  const c=ids.get(row[0]),parts=row[7]?.[0].split(' + ');
+ for(const row of allRows){
+  const c=recordFor(row),parts=row[7]?.[0].split(' + ');
   for(const mode of engine.available(c,parts)){
    for(const seed of [0,.19,.37,.79,.99]){
     const q=engine.makeQuestion(c,{sessionId:'catalogue-pool',questionId:row[0],modality:mode,parts,rng:()=>seed});
@@ -286,9 +304,17 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmart
  }
  // Exercise every supported identity through the real bounded due coordinator.
  let dueTrials=0;
- const catalogue=[...ids.values()];
- for(let offset=0;offset<catalogue.length;offset+=12){
-  const records=catalogue.slice(offset,offset+12).map(card=>({card,tier:0,dueAt:1,revision:'all-catalogue',parts:rows.find(r=>r[0]===key(card))?.[7]?.[0].split(' + ')}));
+ // Raw lesson occurrences are all exercised separately, including the
+ // repeated IDs. A due group must never contain an ID twice.
+ const batches=[];
+ let batch=[];
+ for(const c of catalogue){
+  if(batch.length===12||batch.some(x=>key(x)===key(c))){batches.push(batch);batch=[];}
+  batch.push(c);
+ }
+ if(batch.length)batches.push(batch);
+ for(const [offset,group] of batches.entries()){
+  const records=group.map(card=>({card,tier:0,dueAt:1,revision:'all-catalogue',parts:rowBySignature.get(signature(key(card),card.h,card.p,card.m))?.[7]?.[0].split(' + ')}));
   let turn=smart.begin({sessionId:'all-catalogue-'+offset,records,now:2,rng:()=>.37});
   assert.ok(turn&&turn.items.every(i=>i.question),'every due card playable');
   while(smart.current(turn)){
@@ -304,8 +330,8 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmart
   const decision=smart.finalize(turn,records,6);
   assert.ok(decision&&decision.pass.length===records.length&&decision.observations.length===records.length&&!decision.remediate.length,'all catalogue due receipts');
  }
- assert.equal(dueTrials,ids.size);
+ assert.equal(dueTrials,catalogue.length);
  const vocabIds=new Set(cards.map(key)),radicalIds=new Set(radicals.map(key));
- return {...stats,frozenTrials,wrongTrials,fallbackTrials,dueTrials,vocabUniverse:vocabIds.size,radicalUniverse:radicalIds.size,covered:covered.size,byMode,externalGlyphs:external.size};
+ return {...stats,frozenTrials,wrongTrials,fallbackTrials,dueTrials,vocabUniverse:vocabIds.size,radicalUniverse:radicalIds.size,covered:covered.size,exactContexts:exact.size,lessonOccurrences:catalogue.length,byMode,externalGlyphs:external.size};
 }
-console.log('Recall catalogue audit',auditCatalogue(recallEngine,recallBank,cards,radicals,structures,assert,createSmartReview));
+console.log('Recall catalogue audit',auditCatalogue(recallEngine,recallBank,recallContextBank,cards,radicals,structures,assert,createSmartReview));

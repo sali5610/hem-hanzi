@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {recallBank,recallEngine} from '../public/active-recall.js';
+import {recallBank,recallContextBank,recallEngine} from '../public/active-recall.js';
 import {createSmartReview} from '../public/smart-review.js';
 import {createRecallCommitProtocol} from '../public/recall-commit.js';
 import * as server from '../worker/portable-progress-validation.mjs';
@@ -73,12 +73,12 @@ function runTransferTests(client,server,mergeSave,review,protocol,grade,assert){
 console.log(runTransferTests(client,server,mergeSave,createSmartReview(recallEngine),createRecallCommitProtocol(),grade,assert));
 
 // Context-clue questions must survive the *durable* receipt, not just the
-// question engine. Exercise every newly covered exact identity through both
+// question engine. Exercise every reviewed context-clue entry through both
 // grades, both portable validators and the real save merge with no live data.
 function auditContextReceipts(){
- const bk='hanzi-garden-v1',nk='hanzi-match-navigation-v1',rows=recallBank.filter(r=>r[9]!==undefined);
+ const bk='hanzi-garden-v1',nk='hanzi-match-navigation-v1',rows=[...recallBank.filter(r=>r[9]!==undefined),...recallContextBank];
  const protocol=createRecallCommitProtocol(),review=createSmartReview(recallEngine);
- assert.equal(rows.length,132);
+ assert.equal(rows.length,136);
  let tested=0;
  for(let start=0;start<rows.length;start+=12){
   const batch=rows.slice(start,start+12);

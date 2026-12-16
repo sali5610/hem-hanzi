@@ -35,6 +35,17 @@ export function runSmartReviewTests(create,engine,assert){
  assert.equal(review.finalize(t,[a,a,b,unknown],now),null);
  const unsupported=start([unknown]);assert.equal(review.view(unsupported).ready,true);assert.deepEqual(review.finalize(unsupported,[unknown],now).remediationIds,['外']);
  const later=review.finalize(t,[a,{...b,repairRequired:true},unknown],now);assert.deepEqual(later.defer,['好']);
+ // The unchanged acquisition ID and revision cannot qualify a different
+ // lesson meaning, even if the glyph and reading are identical.
+ const aliasA={...a,card:{senseId:'part-么',h:'么',p:'me',m:'ghép với 什 để hỏi “cái gì?”'},parts:undefined};
+ const aliasB={...aliasA,card:{...aliasA.card,m:'ghép với 怎 để hỏi cách làm: “làm thế nào?”'}};
+ assert.equal(start([aliasA,aliasB]),null,'never screen the same SRS ID twice');
+ for(const [first,other] of [[aliasA,aliasB],[aliasB,aliasA]]){
+  const completed=solve(start([first]));
+  assert.equal(review.finalize(completed,[first],now).pass.length,1);
+  const changed=review.finalize(completed,[other],now);
+  assert.deepEqual(changed.defer,['part-么']);assert.equal(changed.observations.length,0);assert.equal(changed.pass.length,0);assert.equal(changed.remediate.length,0);
+ }
  const ctx={ids:[],reviewIds:['old'],priorityPercent:70};
  let calls=0;
  const planner=(c,only,legacy)=>{calls++;assert.equal(only,'all');assert.equal(legacy,false);assert.equal(c.relatedDue,2);assert.equal(c.dueBatch,true);assert.deepEqual(c.reviewIds,['好','外']);return {context:c,activities:[{key:'radicals'},{key:'assembly'},{key:'characters'},{key:'words'}]};};

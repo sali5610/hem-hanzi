@@ -1,3 +1,5 @@
+- Phase 4.8c: sửa 4 ngữ cảnh dùng chung ID cũ (么、儿、子、好) mà audit theo ID bỏ sót; đối chiếu câu hỏi theo đúng nghĩa và cách đọc, chặn chấm khi đổi ngữ cảnh. 855 ID / 859 ngữ cảnh chính xác / 867 bản ghi thực tế đều có Recall, 1122 cấu hình; 13 suite Node và planner local PASS. Không đổi ID, SRS, cờ kích hoạt hay deploy; browser mới chưa chạy.
+
 - Phase 4.8b QA UI #49728690808 (1bb9d05): Chromium/WebKit 6/6 viewport Recall và 16/16 ca host/boot mỗi engine PASS; tint, pattern, authenticated bootstrap giả lập PASS. 855/855 thẻ giữ nguyên. Chưa nghiệm thu thiết bị thật/tài khoản thật/full release; không deploy.
 
 - Phase 4.8b: thêm regression 264 ca lưu/nhập/chấm đúng-sai của 132 đề ngữ cảnh, 16 ca phục hồi account host; 13 suite Node và planner local PASS. Mở rộng matrix browser cho clue không lộ chữ, từ ba chữ, reload, sense hỗ trợ/bộ thủ; gom QA UI, chưa có kết quả browser. Không sửa runtime hay deploy.

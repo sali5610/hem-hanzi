@@ -50,6 +50,10 @@ export function createSmartReview(engine){
     defer.push(i.id);continue;
    }
    if(!i.question){remediate.push({id:i.id,reason:'unsupported',grade:null});continue;}
+   // A legacy acquisition ID may have multiple reviewed lesson contexts.
+   // Never grade a question that no longer matches the current exact card,
+   // even when the SRS revision and deadline are unchanged.
+   if(i.question.sessionId!==turn.sessionId||i.question.context!=='due'||!engine.validateFrozenQuestion(latest.card,i.question,latest.parts)){defer.push(i.id);continue;}
    const result=engine.result(i.question,i.state);
    if(!result)return null;
    const observation={...result,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),deadline:i.dueAt,revision:i.revision,startedAt:turn.createdAt,answeredAt:i.state.answeredAt??null,ratedAt:i.state.ratedAt??null};

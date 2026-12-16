@@ -106,6 +106,31 @@ function runPlannerAcceptance(app,engine,review,cumulative,assert){
  const targets=remediation.session.activities.flatMap(a=>a.pool.map(c=>c.senseId||c.h));
  assert.ok(targets.includes('你')&&targets.includes('多'));
  assert.equal(run('JSON.stringify(book)'),beforeBook);
- return {groups,due:{targets:decision.remediationIds,pass:decision.pass.map(x=>x.id),workload:remediation.workload,activities:remediation.session.activities.map(a=>a.key)}};
+ // Real legacy context resolution: preserve SRS ID and grade, but select the
+ // saved lesson's exact card, not the last duplicate in the catalogue.
+ const contexts=JSON.parse(run(`(()=>{const ids=['part-么','part-儿','part-子','part-好'],out=[];
+  for(const card of hskCards.filter(c=>ids.includes(cardId(c)))){
+   const id=cardId(card),old=book[id],done=lessonState.done[card.lesson];
+   try{
+    book[id]={...card,tier:0,nextReviewAt:1,seen:1};lessonState.done[card.lesson]={0:true};
+    const due=dueReviewCards().find(c=>cardId(c)===id);
+    out.push({expected:{id,h:card.h,p:card.p,m:card.m,lesson:card.lesson},due});
+   }finally{
+    if(old===undefined)delete book[id];else book[id]=old;
+    if(done===undefined)delete lessonState.done[card.lesson];else lessonState.done[card.lesson]=done;
+   }
+  }return JSON.stringify(out)})()`));
+ assert.equal(contexts.length,10);
+ for(const {expected,due} of contexts){
+  assert.ok(due,'saved lesson context actually due');
+  assert.deepEqual({id:due.senseId||due.h,h:due.h,p:due.p,m:due.m,lesson:due.lesson},expected);
+  const records=[{card:due,tier:0,dueAt:1,revision:'legacy-context'}];
+  const turn=review.begin({sessionId:'context-'+expected.id+'-'+expected.lesson,records,now:100,rng:()=>.37});
+  assert.ok(turn?.items[0].question,'real due context playable');
+  const decision=review.finalize(finish(turn,review),records,140);
+  assert.deepEqual(decision.pass.map(x=>x.id),[expected.id],'same existing acquisition key');
+ }
+ assert.equal(run('JSON.stringify(book)'),beforeBook);
+ return {groups,legacyContexts:contexts.length,due:{targets:decision.remediationIds,pass:decision.pass.map(x=>x.id),workload:remediation.workload,activities:remediation.session.activities.map(a=>a.key)}};
 }
 console.log('Real curriculum planner acceptance',runPlannerAcceptance(makeApp(),recallEngine,createSmartReview(recallEngine),createCumulativeRecall(recallEngine,createSmartReview(recallEngine)),assert));

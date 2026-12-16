@@ -6040,6 +6040,15 @@ export const recallBank = [
   ["radical-鼻","鼻","bí","mũi; khởi đầu (trong 鼻祖)",["息","算","眞","畀","皋"],[],[],null,null,"Bộ thủ chỉ mũi; nghĩa mở rộng là khởi đầu."],
   ["radical-龜","龜","guī","rùa; mai rùa dùng để bói (cổ); nứt nẻ (đọc jūn trong 龜裂)",["魚","鼠","黽","電","鼎"],[],[],null,null,"Bộ thủ dạng truyền thống chỉ rùa, mai rùa từng dùng để bói."]
 ];
+// Some historical acquisition IDs are intentionally shared across lessons.
+// Keep the canonical bank and SRS IDs intact; each additional prompt has
+// its own reviewed exact glyph, reading and contextual meaning.
+export const recallContextBank = [
+  ["part-么","么","me","ghép với 什 để hỏi “cái gì?”",["幺","之","公","云","勾"],[],[],null,null,"Chữ cuối của từ hai chữ hỏi “cái gì?”, đọc âm nhẹ me."],
+  ["part-儿","儿","ér","con, con trai",["几","九","兄","允","尤"],[],[],null,null,"Con, con trai; chữ đầu trong từ hai chữ nghĩa là con trai."],
+  ["part-子","子","zǐ","con",["字","孔","了","孑","孓"],[],[],null,null,"Con; chữ sau trong từ hai chữ nghĩa là con trai."],
+  ["part-好","好","hǎo","tốt; đứng trước động từ để đánh giá trải nghiệm nhìn",["她","妈","如","妨","姓"],[],[],null,null,"Tốt; đứng trước chữ “nhìn” để diễn tả thứ gì đẹp mắt, dễ nhìn."]
+];
 function makeRecallEngine(rows){
  const modes=['meaning-to-glyph','glyph-to-meaning','glyph-to-reading','structure'];
  const norm=v=>typeof v==='string'?v.normalize('NFC').trim():'';
@@ -6047,7 +6056,13 @@ function makeRecallEngine(rows){
  const pkey=v=>norm(v).toLowerCase().replace(/\s+/g,'');
  const glyph=v=>/^\p{Unified_Ideograph}+$/u.test(v);
  const own=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k);
- const entries=new Map(rows.map(row=>[row[0],row]));
+ const signature=(id,h,p,m)=>JSON.stringify([id,norm(h),pkey(p),key(m)]);
+ const entries=new Map();
+ for(const row of rows){
+  const id=signature(row[0],row[1],row[2],row[3]);
+  if(entries.has(id))throw Error('Duplicate exact Recall question entry: '+row[0]);
+  entries.set(id,row);
+ }
  function shuffled(items,rng){
   const a=items.slice();for(let i=a.length-1;i>0;i--){const raw=rng();if(!Number.isFinite(raw)||raw<0||raw>=1)throw Error('Invalid recall random source');const j=Math.floor(raw*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;
  }
@@ -6057,8 +6072,7 @@ function makeRecallEngine(rows){
   if(typeof id!=='string'||!id)return null;
   const radical=!!(card.radical||card.kind==='radical'||card.pos==='Bộ thủ');
   if(radical!==id.startsWith('radical-'))return null;
-  const row=entries.get(id);
-  return row&&row[1]===norm(card.h)&&pkey(row[2])===pkey(card.p)&&key(row[3])===key(card.m)?row:null;
+  return entries.get(signature(id,card.h,card.p,card.m))||null;
  }
  function available(card,parts){
   const row=getEntry(card);if(!row)return [];
@@ -6159,4 +6173,4 @@ function makeRecallEngine(rows){
  }
  return Object.freeze({modes:Object.freeze(modes),available,makeQuestion,validateFrozenQuestion,start,transition,view,result});
 }
-export const recallEngine = makeRecallEngine(recallBank);
+export const recallEngine = makeRecallEngine([...recallBank,...recallContextBank]);

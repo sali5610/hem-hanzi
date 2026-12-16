@@ -64,6 +64,20 @@ async function runCheckpointTests(createCheckpoint,engine,protocol,review,cumula
  enabled=false;assert.equal(await make().write('due',saved.raw,null),null);
  enabled=true;epoch='a';assert.ok(await checkpoint.write('cumulative',validAgain.raw,null));assert.equal(checkpoint.read('cumulative').payload,null);
  assert.equal(checkpoint.read('due').payload.turn.sessionId,'due-test');
+ // A saved prompt must match the current lesson context even when its
+ // historical acquisition ID, deadline, tier and grade revision are identical.
+ const older={senseId:'part-么',h:'么',p:'me',m:'ghép với 什 để hỏi “cái gì?”',lesson:2};
+ const newer={...older,m:'ghép với 怎 để hỏi cách làm: “làm thế nào?”',lesson:6};
+ cards.push(older);book['part-么']={tier:0,nextReviewAt:1,seen:1};
+ const aliasRecord={card:older,tier:0,dueAt:1,revision:protocol.gradeRevision(book['part-么']),repairRequired:false};
+ const aliasTurn=review.begin({sessionId:'alias-due-test',records:[aliasRecord],now,rng:()=>.37});
+ const aliasSaved=await checkpoint.write('due',saved.raw,{turn:aliasTurn,selection:[],priority:70});
+ assert.ok(aliasSaved);
+ assert.equal(reload().restoreRecallDraft('due').turn.items[0].question.prompt,'Chữ cuối của từ hai chữ hỏi “cái gì?”, đọc âm nhẹ me.');
+ cards[cards.length-1]=newer;
+ assert.equal(reload().restoreRecallDraft('due'),null,'same SRS identity but different exact context');
+ cards[cards.length-1]=older;
+ assert.equal(reload().restoreRecallDraft('due').turn.sessionId,'alias-due-test');
  return 'checkpoint storage and restore passed';
 }
 const review=createSmartReview(recallEngine);
