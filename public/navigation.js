@@ -1080,7 +1080,7 @@ function renderSmartDuePreview(){
  const cumulative=reviewDrawerKey()==='recall-challenge';
  const page=$('#reviewdrawerpage'),view=review.view(draft.turn),q=view.question;
  const bind=(id,fn)=>{const el=page.querySelector('#'+id);if(el)el.onclick=fn;};
- const frame=body=>{page.innerHTML=herbBackLink(cumulative?'#learn':'#review',cumulative?'Phố HSK1':'Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>'+(cumulative?'Tổng ôn · Kiểm tra trí nhớ':'Kiểm tra trí nhớ')+'</h1><p class="recall-preview-note">'+(!cumulative&&runtime.accountCommit?'Bản kiểm thử · đồng bộ tài khoản':!cumulative&&runtime.localCommit?'Bản kiểm thử local · kết quả chỉ lưu trên máy':'Bản kiểm thử · chưa ghi điểm ôn')+'</p>'+body+'</section>';};
+ const frame=body=>{page.innerHTML=herbBackLink(cumulative?'#learn':'#review',cumulative?'Phố HSK1':'Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>'+(cumulative?'Tổng ôn · Kiểm tra trí nhớ':'Kiểm tra trí nhớ')+'</h1>'+(runtime.accountCommit?'':'<p class="recall-preview-note">'+(!cumulative&&runtime.localCommit?'Bản kiểm thử local · kết quả chỉ lưu trên máy':'Bản kiểm thử · chưa ghi điểm ôn')+'</p>')+body+'</section>';};
  if(!q){
   if(cumulative){
    const decision=review.finalize(draft.turn,draft.session,cumulativeRecallBoards(draft.session));

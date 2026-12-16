@@ -1087,3 +1087,6 @@ Kết quả 49792620786 trên 216ef76 PASS. 0/278 đoạn đầu đủ điều k
 
 ### 2026-12-16 — Trực quan hóa chú giải SRS
 - Thay đoạn văn dài trong “Mức ưu tiên SRS (%)” bằng hai thanh tỷ trọng, hàng ưu tiên lỗi 100% và giới hạn 36 mục/nhóm, 12 thẻ/bàn. Giữ chú giải thu gọn, công thức, ngoại lệ và logic lập lịch.
+
+### 2026-12-16 — Phase 4 activation candidate
+- Enable the existing account Recall path for release acceptance; retain offline/unsupported legacy fallback and keep FSRS, Storage V2 and PWA-shell gates closed. Remove test-only status copy from authenticated Recall, invalidate affected caches, and extend native browser bootstrap/feature-off recovery regression. Production remains unchanged pending release gates.
