@@ -1,3 +1,5 @@
+- Full QA release #49788854954 (a5a01b4): 7/7 job, 22/22 extended suite, browser chuyển tiến trình + Recall, storage 1.000 thẻ và audio audit PASS. Đóng băng draft PR #22; chưa nghiệm thu thiết bị thật/activation/backend thật, chưa merge/deploy.
+
 - QA release: sửa ranh giới lấy định nghĩa cloud-save trong 3 fixture Node/browser và mock metadata đúng owner; giữ nguyên assertion và runtime. Cloud-save, legacy gameplay và catalogue local PASS. Chờ kết quả full QA trên bản sửa; không deploy.
 
 - Phase 4.8d QA #49784627472 (741ae7b): Chromium/WebKit 6/6 viewport, 8 đề shared-ID/engine, 16 account host/boot ca/engine PASS. Không nghiệm thu thiết bị thật, backend thật hay full release. Không kích hoạt hoặc deploy.

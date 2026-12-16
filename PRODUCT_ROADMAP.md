@@ -344,3 +344,6 @@ Complete current catalogue as actual records, not merely acquisition keys: 855/8
 
 ### Phase 4.8d — scoped browser acceptance (2026-12-16 ICT)
 Exactly 741ae7b65bf12bebca3e08183282aed463875234 passed run 49784627472: six Chromium/WebKit viewports, eight shared-ID context questions per engine, 16 synthetic account-host/boot scenarios per engine. Phase 4 scoped automated work complete; real-device, disposable authenticated backend/rollback and full release acceptance still open. Both activation flags remain closed. Phase 5 not started; no additional implementation batches until designated approval gates.
+
+### Phase 4 release acceptance — automated gates (2026-12-16 ICT)
+Full QA 49788854954 on exact a5a01b4b209aa3aed3090aef77ca6a58185fd3d0: 7/7, 22/22 extended, native Recall, audio, browser transfer, 1000-card synthetic storage recovery and built Worker PASS; read-only production connection/gate checks PASS. Draft PR #22 for closed-feature maintenance only. Physical iPhone/iPad, actual authenticated Recall/backend, provider capacity and rollback gates remain open. Flags closed; Phase 5 not started and no release/activation yet.
