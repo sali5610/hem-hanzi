@@ -347,3 +347,7 @@ Exactly 741ae7b65bf12bebca3e08183282aed463875234 passed run 49784627472: six Chr
 
 ### Phase 4 release acceptance — automated gates (2026-12-16 ICT)
 Full QA 49788854954 on exact a5a01b4b209aa3aed3090aef77ca6a58185fd3d0: 7/7, 22/22 extended, native Recall, audio, browser transfer, 1000-card synthetic storage recovery and built Worker PASS; read-only production connection/gate checks PASS. Draft PR #22 for closed-feature maintenance only. Physical iPhone/iPad, actual authenticated Recall/backend, provider capacity and rollback gates remain open. Flags closed; Phase 5 not started and no release/activation yet.
+
+
+### Maintenance release published — 2026-12-16 ICT
+Source a5a01b4b209aa3aed3090aef77ca6a58185fd3d0, full QA 49788854954; publish 49792455725 success, Worker version 821dcdf2-a66e-45bc-ad29-12475c04bfc1; pre/post target, D1, OAuth and live Google start PASS. PR #22 merged to 7bcc226296a51aa7caa94e9900f8ca1db642ddf2 with exactly the published source tree. Closed-feature maintenance only; all gates remain OFF, Phase 4 activation and Phase 5 remain unauthorized. Device/backend/provider capacity/actual rollback acceptance remain open. Independent audio follow-up 216ef76f36170ed2732d97d1ee601b6f10b1d326 is development-only and is not part of this release.

@@ -1,3 +1,5 @@
+- Maintenance release (2026-12-16): deploy đúng source `a5a01b4`, full QA 7/7 + 22/22, publish #49792455725 PASS, Worker version `821dcdf2-a66e-45bc-ad29-12475c04bfc1`. PR #22 merged; main `7bcc226` khớp 100% source đã publish. Giữ nguyên cờ tính năng tắt, D1, domain và dữ liệu học. Commit audio mới `216ef76` chỉ ở development, chưa deploy. Thiết bị thật/Recall backend/rollback vẫn chưa nghiệm thu.
+
 - Full QA release #49788854954 (a5a01b4): 7/7 job, 22/22 extended suite, browser chuyển tiến trình + Recall, storage 1.000 thẻ và audio audit PASS. Đóng băng draft PR #22; chưa nghiệm thu thiết bị thật/activation/backend thật, chưa merge/deploy.
 
 - QA release: sửa ranh giới lấy định nghĩa cloud-save trong 3 fixture Node/browser và mock metadata đúng owner; giữ nguyên assertion và runtime. Cloud-save, legacy gameplay và catalogue local PASS. Chờ kết quả full QA trên bản sửa; không deploy.
