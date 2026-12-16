@@ -5,7 +5,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]/'public'
 dialog=re.search(r'<dialog id="settings-dialog"[\s\S]*?</dialog>',(root/'index.html').read_text())[0]
-cloud=(root/'cloud-save.js').read_text().split('(async()=>{')[0]
+cloud_parts=re.split(r'^\(async\(\)=>\{$',(root/'cloud-save.js').read_text(),flags=re.MULTILINE)
+assert len(cloud_parts)==2,'expected exactly one top-level cloud-save bootstrap'
+cloud=cloud_parts[0]
 css='\n'.join((root/p.split('?')[0]).read_text() for p in re.findall(r'<link rel="stylesheet" href="([^"]+)"',(root/'index.html').read_text()))
 merge=(root/'save-merge.js').read_text()
 data={'hanzi-garden-v1':{'你-1':{'h':'你','p':'nǐ','m':'bạn','seen':4,'wrong':1,'tier':2,'upgradeTimes':[{'tier':1,'at':100},{'tier':2,'at':200}],'nextReviewAt':12345,'memorySrs':{'recognition':{'base':None,'events':[[100,'board-1',3,0]]}}}},'hanzi-garden-progress-v2':{'completed':{'0':1},'current':1,'routeVersion':3,'sound':True},'hanzi-match-hsk-v1':{'current':2,'done':{'1':{'0':True,'1':True,'2':True}},'selected':[2]},'hanzi-match-navigation-v1':{'version':1,'unlocked':2,'coverage':{'1':{'radicals':['你-1']}},'lastSession':'lesson-2','sessions':{'lesson-2':{'id':'lesson-2','context':{'type':'lesson','lesson':2},'activities':[{'key':'characters','pool':[{'h':'你','p':'nǐ','m':'bạn'}]}],'index':0,'page':0,'completed':[],'boards':{'0:0':{'tiles':[],'selected':[],'roundHits':[],'roundHinted':[],'activeWords':[],'assemblyWords':[],'assemblyPieces':[],'assemblySlots':[],'pending':'match'}},'pendingGrade':'你-1'}}}}

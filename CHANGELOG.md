@@ -1,3 +1,5 @@
+- QA release: sửa ranh giới lấy định nghĩa cloud-save trong 3 fixture Node/browser và mock metadata đúng owner; giữ nguyên assertion và runtime. Cloud-save, legacy gameplay và catalogue local PASS. Chờ kết quả full QA trên bản sửa; không deploy.
+
 - Phase 4.8d QA #49784627472 (741ae7b): Chromium/WebKit 6/6 viewport, 8 đề shared-ID/engine, 16 account host/boot ca/engine PASS. Không nghiệm thu thiết bị thật, backend thật hay full release. Không kích hoạt hoặc deploy.
 
 - Phase 4.8d: thêm kiểm thử browser hai chiều cho 4 cặp ngữ cảnh chung ID (8 đề), checkpoint/reload và defer khi nghĩa đổi cùng revision. 13 suite Node PASS; cú pháp fixture PASS, chưa có browser PASS trên SHA này. Chỉ QA UI scoped, không sửa runtime hay kích hoạt/deploy.
