@@ -51,7 +51,20 @@ import {createSmartReview} from '/smart-review.js';
 import {createCumulativeRecall} from '/cumulative-recall.js';
 import {createRecallCommitProtocol} from '/recall-commit.js';
 const $=s=>document.querySelector(s), cardId=c=>c.senseId||c.h;
-const cards=[{h:'休',p:'xiū',m:'nghỉ',lesson:1},{h:'好',p:'hǎo',m:'tốt; khỏe',lesson:1},{h:'妈妈',p:'māma',m:'mẹ',lesson:1},{h:'外',p:'wài',m:'ngoài',lesson:1},{h:'多',p:'duō',m:'bao nhiêu; đến mức nào (多大)',lesson:4},{h:'星期天',p:'xīngqītiān',m:'Chủ nhật (cũng gọi là 星期日)',lesson:4},{h:'看',senseId:'part-12-看',p:'kàn',m:'khám',lesson:12,support:true},{h:'鼻',senseId:'radical-鼻',p:'bí',m:'mũi; khởi đầu (trong 鼻祖)',kind:'radical',radical:true}];
+const sharedEarlier=[
+ {h:'么',senseId:'part-么',p:'me',m:'ghép với 什 để hỏi “cái gì?”',lesson:2,support:true},
+ {h:'儿',senseId:'part-儿',p:'ér',m:'con, con trai',lesson:4,support:true},
+ {h:'子',senseId:'part-子',p:'zǐ',m:'con',lesson:4,support:true},
+ {h:'好',senseId:'part-好',p:'hǎo',m:'tốt; đứng trước động từ để đánh giá trải nghiệm nhìn',lesson:5,support:true}
+];
+const sharedLater=[
+ {h:'么',senseId:'part-么',p:'me',m:'ghép với 怎 để hỏi cách làm: “làm thế nào?”',lesson:6,support:true},
+ {h:'儿',senseId:'part-儿',p:'ér',m:'đuôi uốn lưỡi -r',lesson:6,support:true},
+ {h:'子',senseId:'part-子',p:'zǐ',m:'hậu tố danh từ, đọc nhẹ zi',lesson:6,support:true},
+ {h:'好',senseId:'part-好',p:'hǎo',m:'tốt; đứng trước động từ để đánh giá trải nghiệm ăn',lesson:6,support:true}
+];
+const sharedCase=new URLSearchParams(location.search).get('case');
+const cards=sharedCase==='shared-earlier'?sharedEarlier.slice():sharedCase==='shared-later'?sharedLater.slice():[{h:'休',p:'xiū',m:'nghỉ',lesson:1},{h:'好',p:'hǎo',m:'tốt; khỏe',lesson:1},{h:'妈妈',p:'māma',m:'mẹ',lesson:1},{h:'外',p:'wài',m:'ngoài',lesson:1},{h:'多',p:'duō',m:'bao nhiêu; đến mức nào (多大)',lesson:4},{h:'星期天',p:'xīngqītiān',m:'Chủ nhật (cũng gọi là 星期日)',lesson:4},{h:'看',senseId:'part-12-看',p:'kàn',m:'khám',lesson:12,support:true},{h:'鼻',senseId:'radical-鼻',p:'bí',m:'mũi; khởi đầu (trong 鼻祖)',kind:'radical',radical:true}];
 const book=Object.fromEntries(cards.map(c=>[cardId(c),{tier:0,nextReviewAt:1,seen:1}]));
 const original=JSON.stringify(book),navigationData={sessions:{}},SRS_ACTIVE=false;
 const review=createSmartReview(recallEngine),cumulative=createCumulativeRecall(recallEngine,review),protocol=createRecallCommitProtocol();
@@ -101,7 +114,12 @@ function rejectsChangedPrompt(prompt){
  entry.question.prompt=prompt;
  return restoreRecallDraft('due',copy)===null;
 }
-window.fixture={rejectsChangedPrompt,hold:()=>held=true,waiting:()=>!!releaseLock,release:()=>releaseLock(),saved:kind=>storage.read(kind)?.payload,raw:kind=>storage.read(kind)?.raw,busy:()=>recallCheckpointBusy,unchanged:()=>JSON.stringify(book)===original,started:()=>started};
+function swapSharedContext(id){
+ const index=cards.findIndex(c=>cardId(c)===id);
+ if(index<0||!['shared-earlier','shared-later'].includes(sharedCase))throw Error('not a shared context fixture');
+ cards[index]=cards[index]===sharedEarlier[index]?sharedLater[index]:sharedEarlier[index];
+}
+window.fixture={swapSharedContext,restoreAccepts:()=>!!restoreRecallDraft('due'),decision:()=>review.finalize(storage.read('due').payload.turn,smartDueRecords(cards),Date.now()),rejectsChangedPrompt,hold:()=>held=true,waiting:()=>!!releaseLock,release:()=>releaseLock(),saved:kind=>storage.read(kind)?.payload,raw:kind=>storage.read(kind)?.raw,busy:()=>recallCheckpointBusy,unchanged:()=>JSON.stringify(book)===original,started:()=>started};
 route();
 """
 
@@ -299,6 +317,83 @@ def check(browser, url, width, height, touch):
     context.close()
     print(f'{browser.browser_type.name} {width}x{height}: recall interaction/reload/route races PASS',flush=True)
 
+def check_shared_contexts(browser, url):
+    # Same legacy ID, glyph and SRS record, but different lesson senses.
+    # Test both directions without creating another acquisition key.
+    cases={
+        'shared-earlier':[
+            ('part-么','么','Chữ cuối của từ hai chữ hỏi “cái gì?”, đọc âm nhẹ me.'),
+            ('part-儿','儿','Con, con trai; chữ đầu trong từ hai chữ nghĩa là con trai.'),
+            ('part-子','子','Con; chữ sau trong từ hai chữ nghĩa là con trai.'),
+            ('part-好','好','Tốt; đứng trước chữ “nhìn” để diễn tả thứ gì đẹp mắt, dễ nhìn.')
+        ],
+        'shared-later':[
+            ('part-么','么','Chữ cuối của từ hai chữ hỏi cách làm “làm thế nào?”, đọc âm nhẹ me.'),
+            ('part-儿','儿','Chữ biểu thị hậu tố uốn lưỡi -r trong cách viết một số từ.'),
+            ('part-子','子','Hậu tố danh từ, thường đọc âm nhẹ zi; không dịch thành “con” trong từ đó.'),
+            ('part-好','好','Tốt; đứng trước chữ “ăn” để diễn tả đồ ăn ngon.')
+        ]
+    }
+    for case, rows in cases.items():
+        context=browser.new_context(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce')
+        try:
+            page=context.new_page()
+            errors=[]
+            page.on('pageerror',lambda error: errors.append(str(error)))
+            page.set_default_timeout(4500)
+            page.goto(url+'/__recall_fixture?case='+case+'#review/due')
+            page.wait_for_function('!!window.fixture')
+            def tap(selector):
+                page.locator(selector).tap()
+                page.wait_for_function('window.fixture&&!fixture.busy()')
+            tap('#begin')
+            for index,(card_id,glyph,prompt) in enumerate(rows):
+                expect(page.locator('.recall-prompt')).to_have_text(prompt)
+                assert glyph not in page.locator('.recall-screen').inner_text()
+                assert page.locator('[data-recall-option]').count()==0
+                assert page.evaluate("fixture.saved('due').turn.items.map(i=>i.id)")==[r[0] for r in rows]
+                assert page.evaluate('fixture.restoreAccepts()')
+                page.evaluate('(id)=>fixture.swapSharedContext(id)',card_id)
+                assert not page.evaluate('fixture.restoreAccepts()')
+                page.evaluate('(id)=>fixture.swapSharedContext(id)',card_id)
+                assert page.evaluate('fixture.restoreAccepts()')
+                tap('#recall-options')
+                choices=page.evaluate("(i)=>fixture.saved('due').turn.items[i].question.options",index)
+                page.reload()
+                page.wait_for_function('!!window.fixture')
+                assert page.evaluate("(i)=>fixture.saved('due').turn.items[i].question.options",index)==choices
+                for loc in page.locator('[data-recall-option]').all():
+                    box=loc.bounding_box()
+                    assert box and box['height']>=44 and box['x']>=0 and box['x']+box['width']<=391
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+                page.locator('[data-recall-option]').filter(has_text=re.compile('^'+re.escape(glyph)+'$')).tap()
+                page.wait_for_function('window.fixture&&!fixture.busy()')
+                expect(page.locator('#detail')).to_be_visible()
+                page.reload()
+                page.wait_for_function('!!window.fixture')
+                expect(page.locator('#detail')).to_be_visible()
+                if case=='shared-later' and index==len(rows)-1:
+                    # Simulate all four saved lesson contexts changing before the
+                    # in-memory turn finishes, without changing SRS revision.
+                    for changed_id,_,_ in rows:
+                        page.evaluate('(id)=>fixture.swapSharedContext(id)',changed_id)
+                    assert not page.evaluate('fixture.restoreAccepts()')
+                tap('#grade-yes')
+            result=page.evaluate('fixture.decision()')
+            ids=[r[0] for r in rows]
+            if case=='shared-earlier':
+                expect(page.locator('.recall-screen')).to_contain_text('4 thẻ vượt qua · 0 thẻ cần ôn lại')
+                assert [r['id'] for r in result['pass']]==ids and len(result['observations'])==4
+                assert not result['defer']
+            else:
+                expect(page.locator('.recall-screen')).to_contain_text('4 thẻ đã đổi lịch, cần kiểm tra lại')
+                assert result['defer']==ids and not result['pass'] and not result['observations']
+            assert not result['remediate'] and page.evaluate('fixture.unchanged()') and not errors
+            print(f'{browser.browser_type.name}: {case} 4 exact context prompts, reload and grade guards PASS',flush=True)
+        finally:
+            context.close()
+
+
 def check_account(browser, url):
     for case in ['original','context']:
         context=browser.new_context(viewport={'width':390,'height':844},has_touch=True)
@@ -330,6 +425,11 @@ def run_matrix(browser):
             finally:
                 for context in browser.contexts:
                     context.close()
+        try:
+            check_shared_contexts(browser,url)
+        except Exception as error:
+            failures.append(f'shared contexts: {error!r}')
+            traceback.print_exc()
         try:
             check_account(browser,url)
         except Exception as error:

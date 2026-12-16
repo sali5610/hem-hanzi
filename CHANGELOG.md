@@ -1,3 +1,5 @@
+- Phase 4.8d: thêm kiểm thử browser hai chiều cho 4 cặp ngữ cảnh chung ID (8 đề), checkpoint/reload và defer khi nghĩa đổi cùng revision. 13 suite Node PASS; cú pháp fixture PASS, chưa có browser PASS trên SHA này. Chỉ QA UI scoped, không sửa runtime hay kích hoạt/deploy.
+
 - Phase 4.8c: sửa 4 ngữ cảnh dùng chung ID cũ (么、儿、子、好) mà audit theo ID bỏ sót; đối chiếu câu hỏi theo đúng nghĩa và cách đọc, chặn chấm khi đổi ngữ cảnh. 855 ID / 859 ngữ cảnh chính xác / 867 bản ghi thực tế đều có Recall, 1122 cấu hình; 13 suite Node và planner local PASS. Không đổi ID, SRS, cờ kích hoạt hay deploy; browser mới chưa chạy.
 
 - Phase 4.8b QA UI #49728690808 (1bb9d05): Chromium/WebKit 6/6 viewport Recall và 16/16 ca host/boot mỗi engine PASS; tint, pattern, authenticated bootstrap giả lập PASS. 855/855 thẻ giữ nguyên. Chưa nghiệm thu thiết bị thật/tài khoản thật/full release; không deploy.
