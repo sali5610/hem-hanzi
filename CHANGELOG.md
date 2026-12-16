@@ -1081,3 +1081,6 @@ Kết quả 49792620786 trên 216ef76 PASS. 0/278 đoạn đầu đủ điều k
 
 ### Phase 2 · 16/12/2026 · Phân biệt tranh
 Đã xem 488 ảnh còn lại ở kích thước thu nhỏ, phóng lớn 24 ảnh. Cộng 50 ảnh đợt trước đủ 538 ảnh từ vựng. Đây là sàng lọc, chưa xác minh chi tiết giải phẫu mọi ảnh. Ưu tiên xem lại 前边 (dễ hiểu là xe đạp), 觉得 (dễ hiểu là nếm), 小 (lá cây thiếu đối chiếu kích thước). Giữ nguyên ảnh. Tách 11 cặp dễ trùng đáp án khi ghép tranh, giữ riêng nghĩa ca làm của 班. Kiểm tra cục bộ 11 cặp và 653 thẻ PASS với legacyStorage. Không sửa dữ liệu, hosting hoặc deploy.
+
+### 2026-12-16 — Bộ sưu tập
+- Bỏ CTA “Ôn tất cả thẻ cần luyện” trùng cuối ngăn thẻ và handler/style riêng; giữ CTA “Ôn ngay” đầu trang, điều kiện hiển thị, cách nâng cấp thẻ và logic ôn.

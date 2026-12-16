@@ -2571,7 +2571,7 @@ $('#restart').onclick=restartBoard;$('#enterpractice').onclick=()=>go('#review')
 $('#mainnav [data-nav="collection"]').onclick=event=>{
  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();enterCollection();
-};$('#closebook').onclick=()=>go('#learn');$('#review').onclick=()=>go('#review');
+};$('#closebook').onclick=()=>go('#learn');
 function checkpointOnDeparture(){if(gameStorage.fenced)return;return gameplayAction(()=>{settleTransition();savePlayState()})}
 window.addEventListener('hashchange',()=>renderRoute());window.addEventListener('pagehide',checkpointOnDeparture);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')checkpointOnDeparture()});
 // Shared action boundary: stage legacy partitions or use the gated V2 repository.

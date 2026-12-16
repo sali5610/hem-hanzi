@@ -34,3 +34,19 @@ console.log('Collection dashboard: local calendar events, tier counts, empty and
 
 assert.ok(!run('dailyRewards()').includes('archive-week'));
 assert.ok(run('dailyRewards()').includes('Thẻ giấy: 1'));
+
+// The dashboard is the only review CTA in the collection, without a removed-node dereference.
+const fs=require('node:fs');
+const collectionHtml=fs.readFileSync('public/index.html','utf8');
+assert.doesNotMatch(collectionHtml, /id="review"|archive-footer|Ôn tất cả thẻ cần luyện/);
+for(const path of ['public/app.js','public/navigation.js']) assert.doesNotMatch(fs.readFileSync(path,'utf8'), /\$\(['"]#review['"]\)/);
+run(`(()=>{
+ const key=coverageKey(reviewCardFor('好'));
+ const lesson=hskLessons.find(l=>targetsFor(l.id,'characters').includes(key));
+ if(!lesson)throw Error('Missing fixture lesson');
+ navigationData.coverage[lesson.id]={characters:[key]};
+ book['好'].nextReviewAt=Date.now()-1000;
+})()`);
+const due=run('dailyRewards()');
+assert.equal((due.match(/class="archive-dashboard-cta"/g)||[]).length,1);
+assert.match(due, /href="#review">Ôn ngay/);

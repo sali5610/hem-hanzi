@@ -1129,3 +1129,6 @@ Kết quả 49792620786 trên 216ef76 PASS. 0/278 đoạn đầu đủ điều k
 
 ### Phase 2 · 16/12/2026 · Phân biệt tranh
 Đã xem 488 ảnh còn lại ở kích thước thu nhỏ, phóng lớn 24 ảnh. Cộng 50 ảnh đợt trước đủ 538 ảnh từ vựng. Đây là sàng lọc, chưa xác minh chi tiết giải phẫu mọi ảnh. Ưu tiên xem lại 前边 (dễ hiểu là xe đạp), 觉得 (dễ hiểu là nếm), 小 (lá cây thiếu đối chiếu kích thước). Giữ nguyên ảnh. Tách 11 cặp dễ trùng đáp án khi ghép tranh, giữ riêng nghĩa ca làm của 班. Kiểm tra cục bộ 11 cặp và 653 thẻ PASS với legacyStorage. Không sửa dữ liệu, hosting hoặc deploy.
+
+### 2026-12-16 — CTA Bộ sưu tập
+Bỏ nút ôn trùng cuối trang, giữ CTA dashboard và route Ôn tập. Không đổi gameplay, SRS, dữ liệu, hosting hay production. Node syntax PASS; collection-dashboard PASS với fixture legacyStorage (FSRS đang tắt, thiếu dependency ts-fsrs trong môi trường local nên chưa chạy mặc định); chưa chạy browser/full QA. Base: d9a7455a50c3359cc676380d4ec38b20be9d955e.
