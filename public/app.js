@@ -1119,8 +1119,9 @@ function init(){$('.last-match').hidden=true;$('#round-actions').hidden=true;$('
 function updateHUD(){$('#count').textContent=`${matched} / ${total()}`;$('#hintsleft').textContent=hints;$('#hint').disabled=hints<=0||matched===total();$('#progressfill').style.width=(total()?100*matched/total():0)+'%'}
 // Each row contains answers for which one illustration could reasonably fit either word.
 const visualFamilies = [
+ '读 读书', '说 说话', '卖 售', '哥 哥哥', '弟 弟弟', '蛋 鸡蛋', '写 字 汉字', '课 上课',
  '半 一半', '星期日 星期天', '睡 睡觉 觉', '病 生病 病人', '店 商店', '那儿 那里 那边',
- '这儿 这里 这边', '哪儿 哪里', '字 汉字', '中文 汉语', '听 听见 好听', '看 看见',
+ '这儿 这里 这边', '哪儿 哪里', '中文 汉语', '听 听见 好听', '看 看见',
  '中学 小学 学校 大学', '学生 中学生 小学生 大学生', '朋友 男朋友 女朋友 姐姐 姐 妹妹 妹',
  '前 前边', '外 外边', '少 少量 一点儿 一些 些', '唱 歌', '问 请问 问题',
  '早 早上 上午', '饭 米饭 米', '下雨 雨 雪 下', '他们 她们 我们 你们 大家 们',
@@ -1131,7 +1132,11 @@ const visualFamilies = [
 ].map(row => new Set(row.split(' ')));
 function visualConflict(a,b){
  const image=cardImage(a);
- return a.h===b.h || (!!image && image===cardImage(b)) || visualFamilies.some(group=>group.has(a.h)&&group.has(b.h));
+ const other=cardImage(b);
+ // Keep classroom scenes apart without grouping the work-shift sense of 班.
+ if((image==='hsk/context-class-ongoing' && ['课','上课'].includes(b.h)) ||
+    (other==='hsk/context-class-ongoing' && ['课','上课'].includes(a.h)))return true;
+ return a.h===b.h || (!!image && image===other) || visualFamilies.some(group=>group.has(a.h)&&group.has(b.h));
 }
 // Reuse tile DOM and face markup while the same board is active. Rebuilding
 // every tile on a tap restarts image layout/decoding and delays the visible flip.

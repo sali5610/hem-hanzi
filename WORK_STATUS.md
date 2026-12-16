@@ -1127,5 +1127,5 @@ User authorized closed-feature maintenance. Exact source a5a01b4b209aa3aed3090ae
 
 Kết quả 49792620786 trên 216ef76 PASS. 0/278 đoạn đầu đủ điều kiện. Gỡ xử lý offset thử nghiệm và test riêng cho offset để tránh quét mẫu thừa khi phát. Giữ đo lường trong báo cáo CI. Playback trở về nguyên bản 1365437, không thay đổi độ trễ.
 
-### Phase 2 · Kiểm tra tranh theo ngữ cảnh
-Kiểm tra đường dẫn tranh khi xem thẻ, chơi, mở lại thẻ có ảnh cũ và chọn ngữ cảnh trong bộ sưu tập. 653 thẻ, 538 đường dẫn riêng qua kiểm tra cục bộ với legacyStorage. Thêm kiểm tra file WebP trong quick-check. Xem trực tiếp 50 tranh thuộc 16 chữ nhiều nghĩa. Chưa duyệt nội dung toàn bộ tranh. Không đổi hình, logic game hoặc dữ liệu.
+### Phase 2 · 16/12/2026 · Phân biệt tranh
+Đã xem 488 ảnh còn lại ở kích thước thu nhỏ, phóng lớn 24 ảnh. Cộng 50 ảnh đợt trước đủ 538 ảnh từ vựng. Đây là sàng lọc, chưa xác minh chi tiết giải phẫu mọi ảnh. Ưu tiên xem lại 前边 (dễ hiểu là xe đạp), 觉得 (dễ hiểu là nếm), 小 (lá cây thiếu đối chiếu kích thước). Giữ nguyên ảnh. Tách 11 cặp dễ trùng đáp án khi ghép tranh, giữ riêng nghĩa ca làm của 班. Kiểm tra cục bộ 11 cặp và 653 thẻ PASS với legacyStorage. Không sửa dữ liệu, hosting hoặc deploy.
