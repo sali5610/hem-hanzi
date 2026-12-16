@@ -1108,3 +1108,6 @@ Tách 12 cặp theo cảnh cụ thể của 下, 上, 外, 外边, 里, 前边. 
 
 ### Phase 2 · 16/12/2026 · Tranh thời gian
 Tách thêm 12 cặp theo ảnh lịch, chu kỳ ngày, tuần và đồng hồ. Giữ tách 号 ngày với 日 và 月, cho phép 号 điện thoại ghép chung. Kiểm tra 14 cặp theo nghĩa, hai chiều, bàn thường/cân bằng, mặt chữ và hiển thị bàn đã lưu. Local Node 24 legacyStorage đạt 653 ngữ cảnh và 42 cặp tổng cộng. Không đổi ảnh, chưa kiểm tra toàn bộ binary, PWA hoặc full QA.
+
+### 2026-12-16 — Consolidate collectible test fixtures
+- Apply the same randomized-board fix to the atomic reward/checkpoint and account-switch cases. Keep all assertions and explicit collectible identity/positive reward checks. Component-only traversal and dedicated shape evidence cases remain unchanged.

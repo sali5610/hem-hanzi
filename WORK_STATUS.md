@@ -1159,3 +1159,6 @@ Tách 12 cặp theo cảnh cụ thể của 下, 上, 外, 外边, 里, 前边. 
 
 ### Phase 2 · 16/12/2026 · Tranh thời gian
 Tách thêm 12 cặp theo ảnh lịch, chu kỳ ngày, tuần và đồng hồ. Giữ tách 号 ngày với 日 và 月, cho phép 号 điện thoại ghép chung. Kiểm tra 14 cặp theo nghĩa, hai chiều, bàn thường/cân bằng, mặt chữ và hiển thị bàn đã lưu. Local Node 24 legacyStorage đạt 653 ngữ cảnh và 42 cặp tổng cộng. Không đổi ảnh, chưa kiểm tra toàn bộ binary, PWA hoặc full QA.
+
+### Phase 4 release fixture audit
+- Candidate 897e0c4 full QA 49820893422 failed at `storage-gameplay-v2-browser.py` reward/checkpoint: same shape-only randomized pair assumption as prior WebKit reward-restore failure. Audit all browser fixtures selecting random matches and requiring inventory; fix the atomic checkpoint and account-switch reward setup along with prior E2E restore. The other matches are deliberate shape tests, unrestricted prerequisite traversal, or skill/selected-card review using acquired cards. No production runtime or storage behavior changed. Full QA required on successor; no deploy if any job fails.

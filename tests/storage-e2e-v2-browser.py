@@ -228,7 +228,12 @@ def check(engine,origin):
     page.locator('#startlesson').click()
     page.wait_for_function("currentView==='play' && !v2Gameplay.state().pending")
     account_a=page.evaluate("""async()=>{
-      const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+      // Account isolation checks an acquired card, not a shape checkpoint.
+      const i=tiles.findIndex(t=>!t.done&&!t.d.componentOnly);
+      if(i<0)throw Error('no collectible on account switch board');
+      const j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+      if(j<0)throw Error('collectible pair missing');
+      const expectedId=cardId(tiles[i].d);
       pick(i);pick(j);settleTransition();
       if($('#detail').open)$('#continue').onclick();
       await v2Gameplay.settled();
@@ -236,6 +241,7 @@ def check(engine,origin):
       const wire=await repo.prepareSyncMutation(scope,a.generation,a.epoch);
       repo.close();
       if(!wire)throw Error('account switch test missing durable outbox');
+      if(id!==expectedId||!(book[id]?.seen>0))throw Error('account switch collectible reward missing');
       return {id,seen:book[id].seen,session:playSession.id,token:roundToken,wire,owner:scope};
     }""")
     other='other-e2e-'+engine.name
