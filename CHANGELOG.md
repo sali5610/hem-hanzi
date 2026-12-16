@@ -1071,3 +1071,6 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 - Phase 4.5c: add actual five-group curriculum planner and mixed due remediation regression; document conservative substitution eligibility (one of five challenge groups); preserve existing full-board fallback and activation gates.
 
 - Phase 4.6f: enforce exact text-recognition eligibility at cumulative checkpoint restore and receipt staging; add mixed due checkpoint-to-CAS recovery regression for dropped responses and concurrent writes. Both gates remain off.
+
+### Phase 2 · Web Audio — khoảng lặng đầu
+Chỉ bỏ qua tối đa 400 ms khi mọi kênh có ít nhất 250 ms liên tục dưới −90 dBFS. Giữ 100 ms trước tín hiệu đầu tiên, giữ nguyên file và đường phát dự phòng. Báo cáo giải mã đo lại theo cùng điều kiện. Node speech-quality, audio-recovery và cú pháp Python PASS cục bộ. Cần kiểm tra trên iPhone thật. Giữ nguyên bản release đã khóa.
