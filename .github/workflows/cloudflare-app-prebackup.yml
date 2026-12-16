@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish authorized Phase 4 activation candidate 897e0c4'
+    if: github.event.head_commit.message == 'Publish authorized Phase 4 activation candidate 522be3d'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require seven successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 897e0c485e3473556cd534bbf0777caccba2b699
+          CANDIDATE: 522be3d967a05962656f3f6daf720b31cb6aa82d
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish authorized Phase 4 activation candidate 897e0c4'
+    if: github.event.head_commit.message == 'Publish authorized Phase 4 activation candidate 522be3d'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 897e0c485e3473556cd534bbf0777caccba2b699
+          ref: 522be3d967a05962656f3f6daf720b31cb6aa82d
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
