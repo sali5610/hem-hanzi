@@ -8,14 +8,14 @@ const {makeApp}=createRequire(import.meta.url)('./game-harness.cjs');
 // Real catalogue + makeSession + dependency planner, not synthetic boards.
 function runPlannerAcceptance(app,engine,review,cumulative,assert){
  const run=app.run,groups=[],clone=x=>JSON.parse(JSON.stringify(x));
- function finish(turn,api,wrongFirst=false){
+ function finish(turn,api,wrongFirst=false,wrongIds=[]){
   let n=0;
   while(api.current(turn)){
    const q=api.current(turn).question;
    turn=api.advance(turn,q.questionId,{type:'show-options'},110);
    const remaining=q.options.slice(),norm=x=>q.modality==='glyph-to-reading'?x.normalize('NFC').trim().toLowerCase().replace(/\s+/g,''):q.modality==='meaning-to-glyph'?x.normalize('NFC').trim():x.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
    const ids=q.answer.map(label=>remaining.splice(remaining.findIndex(o=>norm(o.label)===label),1)[0].id);
-   if(wrongFirst&&n===0)ids[0]=remaining[0].id;
+   if((wrongFirst&&n===0)||wrongIds.includes(api.current(turn).id))ids[0]=remaining[0].id;
    turn=api.advance(turn,q.questionId,{type:'submit',ids},120);
    turn=api.advance(turn,q.questionId,{type:'rate',remembered:true},130);
    assert.ok(++n<=12,'bounded screening');
@@ -92,13 +92,13 @@ function runPlannerAcceptance(app,engine,review,cumulative,assert){
  const records=JSON.parse(run(`(()=>JSON.stringify(['好','你','多'].map(id=>{const card=cardFor(id);if(!card)throw Error('missing '+id);return {card:{...card,senseId:id},tier:0,dueAt:1,revision:'fixture-'+id}})))()`));
  assert.ok(engine.available(records[0].card).length>0);
  assert.ok(engine.available(records[1].card).length>0);
- assert.equal(engine.available(records[2].card).length,0);
+ assert.ok(engine.available(records[2].card).length>0);
  const ordered=[records[1],records[0],records[2]];
  const turn=review.begin({sessionId:'mixed-real',records:ordered,now:100,rng:()=>.37});
  assert.ok(turn);
- const decision=review.finalize(finish(turn,review,true),ordered,140);
+ const decision=review.finalize(finish(turn,review,true,['多']),ordered,140);
  assert.ok(decision);assert.deepEqual(decision.pass.map(x=>x.id),['好']);
- assert.deepEqual(decision.remediationIds,['你','多']);assert.equal(decision.remediate[1].grade,null);
+ assert.deepEqual(decision.remediationIds,['你','多']);assert.equal(decision.remediate[1].grade,'forgotten');
  const actualMakeSession=(context,only,legacy)=>JSON.parse(run(`JSON.stringify(makeSession(${JSON.stringify(context)},${JSON.stringify(only)},${JSON.stringify(legacy)}))`));
  const remediation=review.prepareRemediation(decision,{ids:[]},actualMakeSession,session=>run(`duePracticeCount(${JSON.stringify(session)})`));
  assert.ok(remediation&&remediation.workload<=36,'real due workload');

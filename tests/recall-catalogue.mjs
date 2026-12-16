@@ -54,6 +54,15 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmart
   const modes=engine.available(c,parts);
   assert.ok(modes.length>0,'playable '+id);
   covered.add(id);
+  if(row[9]!==undefined){
+   assert.ok(typeof row[9]==='string'&&row[9].trim().length>0&&!/\p{Script=Han}/u.test(row[9]),'context clue '+id);
+   assert.ok(modes.includes('meaning-to-glyph'),'contextual glyph recognition '+id);
+   const q=engine.makeQuestion(c,{sessionId:'context',questionId:id,modality:'meaning-to-glyph',rng:()=>.37});
+   assert.equal(engine.view(q,engine.start(q)).prompt,row[9]);
+   assert.equal(engine.validateFrozenQuestion(c,{...q,prompt:row[9]+' khác'}),false,'altered clue '+id);
+   for(const changed of [{...c,m:c.m+' khác'},{...c,p:c.p+'x'},{...c,senseId:'unreviewed-'+id}])
+    assert.equal(engine.available(changed).length,0,'exact sense only '+id);
+  }
   for(const mode of modes){
    byMode[mode]=(byMode[mode]||0)+1;
    const q=engine.makeQuestion(c,{sessionId:'catalogue',questionId:id,modality:mode,parts,rng:()=>.37});
@@ -233,7 +242,15 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmart
  }
  // Unreviewed catalogue identities must remain full-remediation targets,
  // never silently treated as remembered or graded by the screening.
- const unsupported=[...ids.entries()].filter(([id])=>!covered.has(id));
+ assert.equal(covered.size,ids.size,'complete exact-sense catalogue coverage');
+ assert.deepEqual([...ids.keys()].filter(id=>!covered.has(id)),[],'every catalogue identity has a question');
+ // Coverage must not vacuously remove the unsupported-path regression.
+ const controlCard=ids.get('休');
+ const unsupported=[
+  ['unreviewed-sense',{...controlCard,senseId:'unreviewed-sense'}],
+  ['unreviewed-meaning',{...controlCard,senseId:'unreviewed-meaning',m:controlCard.m+' khác'}],
+  ['unreviewed-reading',{...controlCard,senseId:'unreviewed-reading',p:controlCard.p+'x'}]
+ ];
  const smart=createSmartReview(engine);
  let fallbackTrials=0;
  for(let i=0;i<unsupported.length;i+=11){
@@ -267,7 +284,28 @@ function auditCatalogue(engine,rows,cards,radicals,structures,assert,createSmart
    fallbackTrials++;
   }
  }
+ // Exercise every supported identity through the real bounded due coordinator.
+ let dueTrials=0;
+ const catalogue=[...ids.values()];
+ for(let offset=0;offset<catalogue.length;offset+=12){
+  const records=catalogue.slice(offset,offset+12).map(card=>({card,tier:0,dueAt:1,revision:'all-catalogue',parts:rows.find(r=>r[0]===key(card))?.[7]?.[0].split(' + ')}));
+  let turn=smart.begin({sessionId:'all-catalogue-'+offset,records,now:2,rng:()=>.37});
+  assert.ok(turn&&turn.items.every(i=>i.question),'every due card playable');
+  while(smart.current(turn)){
+   const {question:q}=smart.current(turn);
+   const normalize=x=>q.modality==='glyph-to-reading'?x.normalize('NFC').trim().toLowerCase().replace(/\s+/g,''):q.modality==='meaning-to-glyph'?x.normalize('NFC').trim():x.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
+   const remaining=q.options.slice();
+   const selected=q.answer.map(label=>remaining.splice(remaining.findIndex(o=>normalize(o.label)===label),1)[0].id);
+   turn=smart.advance(turn,q.questionId,{type:'show-options'},3);
+   turn=smart.advance(turn,q.questionId,{type:'submit',ids:selected},4);
+   turn=smart.advance(turn,q.questionId,{type:'rate',remembered:true},5);
+   dueTrials++;
+  }
+  const decision=smart.finalize(turn,records,6);
+  assert.ok(decision&&decision.pass.length===records.length&&decision.observations.length===records.length&&!decision.remediate.length,'all catalogue due receipts');
+ }
+ assert.equal(dueTrials,ids.size);
  const vocabIds=new Set(cards.map(key)),radicalIds=new Set(radicals.map(key));
- return {...stats,frozenTrials,wrongTrials,fallbackTrials,vocabUniverse:vocabIds.size,radicalUniverse:radicalIds.size,covered:covered.size,byMode,externalGlyphs:external.size};
+ return {...stats,frozenTrials,wrongTrials,fallbackTrials,dueTrials,vocabUniverse:vocabIds.size,radicalUniverse:radicalIds.size,covered:covered.size,byMode,externalGlyphs:external.size};
 }
 console.log('Recall catalogue audit',auditCatalogue(recallEngine,recallBank,cards,radicals,structures,assert,createSmartReview));

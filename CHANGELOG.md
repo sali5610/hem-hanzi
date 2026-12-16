@@ -1,3 +1,5 @@
+- Phase 4.8: bổ sung 132 câu chọn chữ theo nghĩa/ngữ cảnh (25 từ chính, 95 chữ hỗ trợ, 12 bộ thủ), đủ 855/855 thẻ có ≥1 cấu hình Recall; 1118 cấu hình. Ràng buộc đúng sense ID, gợi ý không lộ Hán tự, kiểm toàn bộ 855 lượt qua coordinator và giữ fallback cho thẻ chưa có dữ liệu. 13 suite Node và planner local PASS; chưa chạy browser mới, không bật gate/deploy.
+
 - Phase 4.7d QA #722 (89ddd84): Chromium/WebKit 6/6 viewport Recall PASS; 8/8 account recovery với IndexedDB/Web Locks mỗi engine PASS; authenticated bootstrap giả lập PASS. QA UI SUCCESS, không thay cho xác nhận iPhone thật, tài khoản thật hay full release. Không deploy.
 
 - Phase 4.7d: kiểm thử host/sync boot Recall bằng 8 ca mất kết nối, ngắt cài/ack bản lưu, checkpoint cũ, xung đột revision, reset và đổi tài khoản; 13 suite Node PASS. Gắn test Recall (reload, hai tab CAS, IDB/Web Locks) vào ma trận browser QA UI; kết quả browser còn chờ. Không bật gate hay deploy.

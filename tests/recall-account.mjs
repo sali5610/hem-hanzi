@@ -91,10 +91,10 @@ console.log(await runRealReceiptTest(createAccountRecallCommit,createSmartReview
   const restore=()=>new Function(...Object.keys(env),source+'\nreturn restoreRecallDraft;')(...Object.values(env))('due');
   const records=cards.map(card=>({card,tier:1,dueAt:1,revision:protocol.gradeRevision(book[card.h]),repairRequired:false}));
   let turn=review.begin({sessionId:'mixed-recovery',records,now:100,rng:()=>.37});
-  assert.ok(turn);assert.equal(turn.items[2].question,null);
+  assert.ok(turn);assert.ok(turn.items[2].question);assert.match(turn.items[2].question.prompt,/Hỏi mức độ/);
   const write=async(expected,t)=>checkpoint.write('due',expected,{turn:t,selection:[],priority:70});
   let saved=await write(null,turn);
-  for(const remembered of [true,false]){
+  for(const remembered of [true,false,false]){
    turn=restore().turn;
    const q=review.current(turn).question;
    turn=review.advance(turn,q.questionId,{type:'show-options'},110);
@@ -139,7 +139,7 @@ console.log(await runRealReceiptTest(createAccountRecallCommit,createSmartReview
    result=await adapter.recover(id,clone(cloud));
    assert.equal(result.status,'applied');assert.equal(posts,mode==='lost-before'?2:1);
    assert.equal(cloud.data[bk].休.tier,2);assert.equal(cloud.data[bk].好.tier,0);assert.equal(cloud.data[bk].好.wrong,1);
-   assert.deepEqual(cloud.data[bk].多,base[bk].多);
+   assert.equal(cloud.data[bk].多.tier,0);assert.equal(cloud.data[bk].多.wrong,1);
    assert.deepEqual(cloud.data[nk].sessions[decision.sessionId].context.reviewIds,['好','多']);
    const installed=mergeSave(base,base,cloud.data);assert.deepEqual(installed,data);
    local=raw(installed);
