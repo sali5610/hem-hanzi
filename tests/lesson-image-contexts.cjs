@@ -28,9 +28,11 @@ for(const asset of assets){
 }
 console.log('Lesson image contexts and WebP containers',contexts.length,assets.size);
 
-for(const pair of ['小 猫','前边 车','觉得 下雨','觉得 雨','读 读书','说 说话','卖 售','哥 哥哥','弟 弟弟','蛋 鸡蛋','写 字','写 汉字','课 上课','班 课','班 上课']){
+for(const pair of ['小 猫','前边 猫','前边 小','觉得 下雨','觉得 雨','读 读书','说 说话','卖 售','哥 哥哥','弟 弟弟','蛋 鸡蛋','写 字','写 汉字','课 上课','班 课','班 上课']){
  const rows=run(JSON.stringify(pair.split(' '))+'.map(h=>hskCards.find(c=>c.h===h))');
  assert.equal(run('recognitionBoards('+JSON.stringify(rows)+',12,true).length'),2,pair);
  assert.equal(run('recognitionBoards('+JSON.stringify(rows)+',12,false).length'),1,pair);
 }
 assert(run("!visualConflict(hskCards.find(c=>c.h==='班'&&c.m==='ca làm'),hskCards.find(c=>c.h==='课'))"));
+
+assert(run("!visualConflict(...['前边','车'].map(h=>hskCards.find(c=>c.h===h)))"));

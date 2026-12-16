@@ -1096,3 +1096,6 @@ Tách 小/猫, 前边/车, 觉得/下雨 và 觉得/雨 trên bàn tranh. Đối
 
 ### 2026-12-16 — Đồng bộ PWA
 - Thêm retry có giới hạn khi mất kết nối hoặc hết thời gian, kiểm tra receipt/revision trước khi gửi lại cùng giao dịch, giữ các thao tác học mới và phân biệt lỗi đọc/ghi. Không xóa dữ liệu hay đổi schema. Chưa deploy.
+
+### Phase 2 · 16/12/2026 · 前边
+Thay ảnh bài 9 bằng mèo nhìn vùng đỏ phía trước, bỏ mũi tên. Đổi phiên bản URL riêng, tách tranh với 猫 và 小, bỏ xung đột xe cũ. Local Node 24 legacyStorage đạt 653 ngữ cảnh và 16 cặp. Chỉ kiểm tra binary WebP mới và preview 64px. Chưa QA PWA.
