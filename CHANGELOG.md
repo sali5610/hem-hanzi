@@ -1,3 +1,5 @@
+- Phase 4.7d: kiểm thử host/sync boot Recall bằng 8 ca mất kết nối, ngắt cài/ack bản lưu, checkpoint cũ, xung đột revision, reset và đổi tài khoản; 13 suite Node PASS. Gắn test Recall (reload, hai tab CAS, IDB/Web Locks) vào ma trận browser QA UI; kết quả browser còn chờ. Không bật gate hay deploy.
+
 - Phase 4.7c: chặn checkpoint Recall lưu chậm làm đổi trang hoặc ghi đè drawer khác, chặn handler từ lượt cũ; vẫn giữ bản nháp để mở lại. 13 suite Node và planner local PASS; thêm fixture browser (chưa chạy được vì thiếu browser binary/kết nối localhost). Không bật tính năng/deploy.
 
 - Phase 4.7b: rà pool nhiễu Recall, sửa 20 pool chọn chữ và 175 pool chọn nghĩa (195 thẻ); loại phương án có thể đúng và tăng đối chiếu cùng ngữ cảnh. Audit toàn bộ pool, alias, bản nháp chứa nhiễu đã loại; giữ 723/855 thẻ, 986 cấu hình, 17/68 bàn đủ điều kiện; 13 suite Node và planner local PASS. Chưa QA browser/thiết bị thật, không kích hoạt/deploy.

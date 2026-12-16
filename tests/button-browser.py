@@ -4,6 +4,7 @@ No user data, deployment or app server is needed.
 """
 from pathlib import Path
 import traceback
+import runpy
 from html.parser import HTMLParser
 from playwright.sync_api import sync_playwright
 
@@ -620,6 +621,7 @@ def check_pattern_geometry(browser, width, height, touch):
     page.close()
     print(f'{browser.browser_type.name} {width}x{height} pattern geometry: 317 lesson examples, {n} shared card examples PASS',flush=True)
 
+recall_matrix=runpy.run_path(str(Path(__file__).with_name('recall-browser.py')))['run_matrix']
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
@@ -638,6 +640,16 @@ with sync_playwright() as pw:
                 finally:
                     for context in browser.contexts:
                         context.close()
+        try:
+            recall_matrix(browser)
+        except Exception as error:
+            label=f'{engine.name} Recall interaction and account recovery'
+            all_failures.append(label+': '+repr(error))
+            print(label+' FAIL',flush=True)
+            traceback.print_exc()
+        finally:
+            for context in browser.contexts:
+                context.close()
         browser.close()
 
 assert not all_failures, f'{len(all_failures)} failures across browser/viewport matrix: {all_failures}'

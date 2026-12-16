@@ -2,7 +2,9 @@
 
 Uses exact production preview/render/checkpoint functions and bank, real styles and
 detail dialog markup. Route shell, study-card body, due catalogue subset and challenge
-plan are fixtures; no authenticated account, full game, schedule writes or real data.
+plan are fixtures. The account-host test also uses actual IDB metadata, Web Locks,
+client validators, sync/boot and a disposable CAS transport, not actual authentication.
+No full-game, production schedule writes or real user data.
 Run: python tests/recall-browser.py
 Optional RECALL_BROWSER_ENGINE=webkit or RECALL_BROWSER_EXECUTABLE=/usr/bin/chromium.
 """
@@ -10,6 +12,7 @@ import json
 import os
 import re
 import threading
+import traceback
 from functools import partial
 from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -96,18 +99,44 @@ window.fixture={hold:()=>held=true,waiting:()=>!!releaseLock,release:()=>release
 route();
 """
 
+account_script = """
+import {exerciseAccountHost} from '/tests/recall-account-host-fixture.mjs';
+const source=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path+' '+r.status);return r.text()};
+(async()=>{
+ if(!indexedDB||!navigator.locks?.request)throw Error('native IndexedDB/Web Locks required');
+ const result=await exerciseAccountHost({
+   cloudSource:await source('/cloud-save.js'),mergeSource:await source('/save-merge.js'),rewardsSource:await source('/rewards.js'),
+   store:localStorage,navigator,document,makeLocation:()=>({reload(){throw Error('unexpected reload')}}),
+   assert:(ok,message)=>{if(!ok)throw Error(message||'account host assertion')}
+ });
+ window.accountResult={checks:result};
+})().catch(error=>window.accountResult={error:String(error.stack||error)});
+"""
+account_html = '<!doctype html><meta charset="utf-8"><a id="signin-save"></a><script type="module" src="/__recall_account.js"></script>'
+
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *_):
         pass
     def do_GET(self):
         path = self.path.split('?')[0]
-        if path in ('/__recall_fixture', '/__recall_fixture.js'):
-            body = (fixture if path.endswith('fixture') else script).encode()
+        routes={'/__recall_fixture':fixture,'/__recall_fixture.js':script,'/__recall_account':account_html,'/__recall_account.js':account_script}
+        if path in routes:
+            body = routes[path].encode()
             self.send_response(200)
-            self.send_header('Content-Type', 'text/html; charset=utf-8' if path.endswith('fixture') else 'text/javascript; charset=utf-8')
+            self.send_header('Content-Type', 'text/javascript; charset=utf-8' if path.endswith('.js') else 'text/html; charset=utf-8')
+            self.end_headers()
+            self.wfile.write(body)
+        elif path == '/tests/recall-account-host-fixture.mjs':
+            body=(root.parent/'tests'/'recall-account-host-fixture.mjs').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type','text/javascript; charset=utf-8')
             self.end_headers()
             self.wfile.write(body)
         else:
+            # The shared Node/browser fixture imports the exact modules via
+            # ../public. Keep serving only the public tree, not repository files.
+            if self.path.startswith('/public/'):
+                self.path=self.path[len('/public'):]
             super().do_GET()
 
 def check(browser, url, width, height, touch):
@@ -155,11 +184,24 @@ def check(browser, url, width, height, touch):
     choices=saved()['turn']['items'][0]['question']['options']
     page.reload();ready()
     assert saved()['turn']['items'][0]['question']['options']==choices
+    # Two open documents share storage but keep independent in-memory drafts.
+    # A stale tab must not change the first answer after a successful CAS.
+    other=context.new_page()
+    other.on('pageerror',lambda error: errors.append(str(error)))
+    other.goto(url+'#review/due')
+    other.wait_for_function('!!window.fixture')
+    expect(other.locator('[data-recall-option]').filter(has_text=re.compile('^休$'))).to_be_visible()
     # The first wrong answer is irrevocable, even after browser reload.
     wrong=page.locator('[data-recall-option]').filter(has_not_text=re.compile('^休$')).first
     (wrong.tap() if touch else wrong.click());wait_idle()
     expect(page.locator('#detail')).to_be_visible()
     expect(page.locator('#detailbody')).to_contain_text('休')
+    stale=other.locator('[data-recall-option]').filter(has_text=re.compile('^休$'))
+    (stale.tap() if touch else stale.click())
+    expect(other.locator('#detail')).to_be_visible()
+    assert other.evaluate("fixture.saved('due').turn.items[0].state.outcome")=='incorrect'
+    assert saved()['turn']['items'][0]['state']['outcome']=='incorrect'
+    other.close()
     page.reload();ready()
     expect(page.locator('#detail')).to_be_visible()
     assert saved()['turn']['items'][0]['state']['outcome']=='incorrect'
@@ -208,18 +250,53 @@ def check(browser, url, width, height, touch):
     context.close()
     print(f'{browser.browser_type.name} {width}x{height}: recall interaction/reload/route races PASS',flush=True)
 
-if __name__=='__main__':
-    server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(root)))
-    threading.Thread(target=server.serve_forever,daemon=True).start()
+def check_account(browser, url):
+    context=browser.new_context(viewport={'width':390,'height':844},has_touch=True)
     try:
-        with sync_playwright() as pw:
-            engine=getattr(pw,os.getenv('RECALL_BROWSER_ENGINE','chromium'))
-            executable=os.getenv('RECALL_BROWSER_EXECUTABLE')
-            browser=engine.launch(**({'executable_path':executable} if executable else {}))
+        page=context.new_page()
+        errors=[]
+        page.on('pageerror',lambda error: errors.append(str(error)))
+        page.goto(url+'/__recall_account')
+        page.wait_for_function('!!window.accountResult',timeout=30000)
+        result=page.evaluate('window.accountResult')
+        assert result.get('checks')==8 and not errors,(browser.browser_type.name,result,errors)
+        print(f'{browser.browser_type.name}: {result["checks"]} account host/boot scenarios with native IndexedDB/Web Locks PASS',flush=True)
+    finally:
+        context.close()
+
+def run_matrix(browser):
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(root)))
+    worker=threading.Thread(target=server.serve_forever,daemon=True)
+    worker.start()
+    try:
+        url=f'http://127.0.0.1:{server.server_port}'
+        failures=[]
+        for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
             try:
-                for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-                    check(browser,f'http://127.0.0.1:{server.server_port}/__recall_fixture',*size)
+                check(browser,url+'/__recall_fixture',*size)
+            except Exception as error:
+                failures.append(f'{size}: {error!r}')
+                traceback.print_exc()
             finally:
-                browser.close()
+                for context in browser.contexts:
+                    context.close()
+        try:
+            check_account(browser,url)
+        except Exception as error:
+            failures.append(f'account host: {error!r}')
+            traceback.print_exc()
+        assert not failures,failures
     finally:
         server.shutdown()
+        server.server_close()
+        worker.join()
+
+if __name__=='__main__':
+    with sync_playwright() as pw:
+        engine=getattr(pw,os.getenv('RECALL_BROWSER_ENGINE','chromium'))
+        executable=os.getenv('RECALL_BROWSER_EXECUTABLE')
+        browser=engine.launch(**({'executable_path':executable} if executable else {}))
+        try:
+            run_matrix(browser)
+        finally:
+            browser.close()

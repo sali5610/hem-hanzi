@@ -156,3 +156,16 @@ console.log(await runRealReceiptTest(createAccountRecallCommit,createSmartReview
  const createCheckpoint=new Function(cloudSource.slice(cloudSource.indexOf('function createLocalRecallCheckpoint('),cloudSource.indexOf('function localRecallCheckpoint('))+'\nreturn createLocalRecallCheckpoint;')();
  const mergeSave=new Function(fs.readFileSync(new URL('../public/save-merge.js',import.meta.url),'utf8')+'\nreturn mergeSave;')();
  console.log(await runRecoveredMixedReceipt(createAccountRecallCommit,recallEngine,createSmartReview(recallEngine),createRecallCommitProtocol(),grade,validateTransferData,createCheckpoint,navSource.slice(navSource.indexOf('// Phase 4.3c'),navSource.indexOf('function startDueTurn(groupIds=null)')),mergeSave,assert));
+
+// Exercise actual authenticated host and sync boot (not just adapter calls).
+// Native Node supplies disposable mock IDB, DOM and Web Lock; the browser
+// harness runs the same scenario with real browser persistence and locking.
+const {exerciseAccountHost}=await import('./recall-account-host-fixture.mjs');
+const hostStorage=new Map(),hostMetadata=new Map();
+const testStore={getItem:k=>hostStorage.get(k)??null,setItem:(k,v)=>hostStorage.set(k,String(v)),removeItem:k=>hostStorage.delete(k)};
+const testMetadata=async(action,key,value)=>{if(action==='get')return hostMetadata.has(key)?structuredClone(hostMetadata.get(key)):undefined;if(action==='put')hostMetadata.set(key,structuredClone(value));else hostMetadata.delete(key);};
+const hostChecks=await exerciseAccountHost({
+ cloudSource,mergeSource:fs.readFileSync(new URL('../public/save-merge.js',import.meta.url),'utf8'),rewardsSource:rewards,
+ store:testStore,metadataAt:testMetadata,navigator:{locks:{request:async(_name,_opts,fn)=>fn()}},document:{querySelector:()=>({})},makeLocation:reload=>({reload}),assert:(ok,message)=>assert.ok(ok,message)
+});
+console.log('actual account host/boot fixture:',hostChecks,'scenarios PASS');
