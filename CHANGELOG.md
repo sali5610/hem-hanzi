@@ -1093,3 +1093,6 @@ Kết quả 49792620786 trên 216ef76 PASS. 0/278 đoạn đầu đủ điều k
 
 ### Phase 2 · 16/12/2026 · Ghép tranh
 Tách 小/猫, 前边/车, 觉得/下雨 và 觉得/雨 trên bàn tranh. Đối chiếu l8-5c0f (mèo lớn và nhỏ), l9-524d-8fb9 (bé trước xe đạp), l12-89c9-5f97 (bé ngửa tay nhìn trời). Giữ nguyên ảnh. Local Node 24 kiểm tra riêng boardArt với 4 cặp và 2 đối chứng đạt, chưa chạy full suite.
+
+### 2026-12-16 — Đồng bộ PWA
+- Thêm retry có giới hạn khi mất kết nối hoặc hết thời gian, kiểm tra receipt/revision trước khi gửi lại cùng giao dịch, giữ các thao tác học mới và phân biệt lỗi đọc/ghi. Không xóa dữ liệu hay đổi schema. Chưa deploy.

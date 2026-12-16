@@ -18,10 +18,13 @@ def check(engine):
     browser=engine.launch()
     context=browser.new_context(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce')
     account={'owner':OWNER,'revision':1,'data':{KEY:{'好':{'h':'好','p':'hǎo','m':'tốt','tier':1,'seen':2,'wrong':0,'upgradeTimes':[{'tier':1,'at':123}]} }},'receipts':{}}
-    errors=[]; posts=[]; faults={'script':False,'sync':False,'write':False,'recallOff':False}; rejected=[]
+    errors=[]; posts=[]; faults={'script':False,'sync':False,'write':False,'recallOff':False,'transportRead':0}; rejected=[]
     def serve(route):
         path=unquote(urlsplit(route.request.url).path).lstrip('/') or 'index.html'
         if path=='api/progress':
+            if route.request.method=='GET' and faults['transportRead']>0:
+                faults['transportRead']-=1
+                route.abort('failed');return
             headers={'X-HH-Hosting':'standalone','Cache-Control':'no-store'}
             if faults['sync']:
                 route.fulfill(status=503,headers=headers,json={});return
@@ -65,8 +68,12 @@ def check(engine):
         assert page.evaluate("SMART_REVIEW_ACCOUNT_ENABLED ? (!!smartReviewRuntime?.accountCommit && !!smartReviewRuntime?.checkpoint && !!smartReviewRuntime?.cumulative && !smartReviewRuntime?.localCommit) : !smartReviewRuntime"), (engine.name, errors)
         assert page.evaluate("book['好'].seen")==2
     try:
+        # Fail the first real fetch, then verify the signed-in bootstrap retries
+        # without replacing the current account or its progress.
+        faults['transportRead']=1
         page.goto(ORIGIN+'/#learn')
         boot()
+        assert faults['transportRead']==0
         page.goto(ORIGIN+'/#lesson/1')
         boot()
         page.locator('#startlesson').click()

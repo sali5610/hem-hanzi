@@ -54,6 +54,8 @@ async function cloudRequest(options={},timeout=15000,path='/api/progress'){
   try{const response=await fetch(path,{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===426)upgradeBlocked=true;return response}
   finally{clearTimeout(deadline)}
 }
+function transientSyncTransport(error){return error?.name==='AbortError'||error?.name==='TypeError'}
+function taggedSyncTransport(error,operation){if(transientSyncTransport(error))error.syncOperation=operation;return error;}
 function transientSyncResponse(response){return [502,503,504].includes(response.status)&&!response.headers.get('X-HH-Preview')&&!response.headers.get('X-HH-Progress-Error')}
 function syncResponseError(operation,response){const error=Error(operation+':'+response.status);error.progressReason=response.headers.get('X-HH-Progress-Error');return error}
 function waitSyncRetry(){return new Promise(resolve=>setTimeout(resolve,750))}
@@ -335,8 +337,22 @@ async function installIncomingWithRecovery(data,baseline,owner,epoch,start){
   return incomingIdentityCurrent(owner,epoch);
 }
 async function readCloud(){
-  let r=await cloudRequest();
-  if(transientSyncResponse(r)){await waitSyncRetry();r=await cloudRequest();}
+  // A GET is safe to repeat once after a transient transport failure.
+  // Share the retry budget with gateway errors; use a bounded longer deadline.
+  let r;
+  try{r=await cloudRequest()}catch(error){
+    if(!transientSyncTransport(error))throw error;
+    await waitSyncRetry();
+    try{r=await cloudRequest({},25000)}catch(retryError){throw taggedSyncTransport(retryError,'read')}
+    return readCloudResponse(r);
+  }
+  if(transientSyncResponse(r)){
+    await waitSyncRetry();
+    try{r=await cloudRequest({},25000)}catch(error){throw taggedSyncTransport(error,'read')}
+  }
+  return readCloudResponse(r);
+}
+async function readCloudResponse(r){
   if(r.headers.get('X-HH-Hosting')==='standalone'){
     standaloneHosting=true;
     document.querySelector('#signin-save').href='/auth/google/start';
@@ -649,7 +665,7 @@ async function sync(start=false){
           }else{legacyFence(Error('recall-account-recovery'));return;}
         }
       }
-      const local=snapshot();
+      const currentLocal=snapshot();
       const base=await readMetadata('baseline',{});
       const pending=await readMetadata('pending',null);
       if(legacyFailure)return;
@@ -662,26 +678,48 @@ async function sync(start=false){
         if(!syncLegacyViewCurrent(start))return;
         await clearMetadata('pending');continue;
       }
+      // If an earlier request became uncertain and the server is still at
+      // its exact revision/epoch, replay its original snapshot and mutation ID.
+      // Later local edits remain separate and will be merged after acknowledgement.
+      const replay=!!(pending?.id&&pending.local&&pending.revision===cloud.revision&&pending.epoch===epoch);
+      const local=replay?pending.local:currentLocal;
       const merged=mergeSave(base,local,cloud.data);
       if(!sameSave(merged,cloud.data)){
-        const id=crypto.randomUUID();
-        await writeMetadata('pending',{id,local});
+        const id=replay?pending.id:crypto.randomUUID();
+        if(!replay)await writeMetadata('pending',{id,local,revision:cloud.revision,epoch});
         if(legacyFailure)return;
         if(generationChanged()||!activeLegacyScope()){location.reload();return;}
         if(!syncLegacyViewCurrent(start))return;
-        const r=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})});
+        const request={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})};
+        let r,transportError;
+        try{r=await cloudRequest(request)}catch(error){
+          if(!transientSyncTransport(error))throw error;
+          transportError=taggedSyncTransport(error,'write');
+        }
         if(legacyFailure)return;
         if(!activeLegacyScope()||generationChanged()){location.reload();return}
-        if(r.status===409){cloud=await readCloud();if(cloud?.owner!==owner)throw Error('identity');continue}
-        if(transientSyncResponse(r)&&!retriedUnavailableWrite&&attempt<3){
-          // A gateway failure may follow a committed write. Re-read the same
-          // account/epoch first; the pending receipt prevents duplicate merging.
+        if((transportError||transientSyncResponse(r))&&!retriedUnavailableWrite&&attempt<3){
+          // A lost HTTP response or timeout may follow a committed write.
+          // Confirm the receipt/owner/epoch before any repeat; if unchanged,
+          // the exact same mutation and data can be resent once.
           retriedUnavailableWrite=true;
           await waitSyncRetry();
           const checked=await readCloud();
-          if(checked?.owner!==owner||(checked.receipts?.reset||'')!==epoch)throw syncResponseError('write',r);
-          cloud=checked;continue;
+          if(checked?.owner!==owner||(checked.receipts?.reset||'')!==epoch)throw transportError||syncResponseError('write',r);
+          if(legacyFailure)return;
+          if(!activeLegacyScope()||generationChanged()){location.reload();return}
+          if(!syncLegacyViewCurrent(start))return;
+          if(checked.receipts?.[device]===id||checked.revision!==cloud.revision){cloud=checked;continue;}
+          if(!sameSave(checked.data,cloud.data))throw Error('sync-revision-inconsistent');
+          try{r=await cloudRequest(request,25000);transportError=null;}catch(error){
+            if(!transientSyncTransport(error))throw error;
+            transportError=taggedSyncTransport(error,'write');
+          }
+          if(legacyFailure)return;
+          if(!activeLegacyScope()||generationChanged()){location.reload();return}
         }
+        if(transportError)throw transportError;
+        if(r.status===409){cloud=await readCloud();if(cloud?.owner!==owner)throw Error('identity');continue}
         if(standaloneHosting&&r.status===400){
           const error=syncResponseError('write',r);
           syncWriteBlocked='WRITE-400'+(safeWriteReason(error.progressReason)?'-'+safeWriteReason(error.progressReason):'');
@@ -1155,7 +1193,8 @@ function bootFailureCode(error,stage){
     if(match){const reason=safeWriteReason(error?.progressReason);return 'SYNC-'+match[1].toUpperCase()+'-'+match[2]+(reason?'-'+reason:'');}
     if(error?.name==='QuotaExceededError')return 'SYNC-STORAGE';
     if(error?.name==='SyntaxError')return 'SYNC-FORMAT';
-    if(error?.name==='AbortError')return 'SYNC-TIMEOUT';
+    if(error?.name==='AbortError')return error.syncOperation==='read'?'SYNC-READ-TIMEOUT':error.syncOperation==='write'?'SYNC-WRITE-TIMEOUT':'SYNC-TIMEOUT';
+    if(error?.name==='TypeError'&&(error.syncOperation==='read'||error.syncOperation==='write'))return 'SYNC-'+error.syncOperation.toUpperCase()+'-NETWORK';
     return 'SYNC-FAILED';
   }
   return stage;
