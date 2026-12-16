@@ -1156,3 +1156,6 @@ Thay ảnh bài 9 bằng mèo nhìn vùng đỏ phía trước, bỏ mũi tên. 
 
 ### Phase 2 · 16/12/2026 · Vị trí trên bàn tranh
 Tách 12 cặp theo cảnh cụ thể của 下, 上, 外, 外边, 里, 前边. Giữ nghĩa khác, bàn chữ và ảnh hiện tại. Node 24 legacyStorage đạt 653 ngữ cảnh, 16 cặp cũ và 12 cặp mới hai chiều kèm đối chứng. Chỉ kiểm tra binary 前边, chưa chạy toàn bộ QA hoặc PWA.
+
+### Phase 2 · 16/12/2026 · Tranh thời gian
+Tách thêm 12 cặp theo ảnh lịch, chu kỳ ngày, tuần và đồng hồ. Giữ tách 号 ngày với 日 và 月, cho phép 号 điện thoại ghép chung. Kiểm tra 14 cặp theo nghĩa, hai chiều, bàn thường/cân bằng, mặt chữ và hiển thị bàn đã lưu. Local Node 24 legacyStorage đạt 653 ngữ cảnh và 42 cặp tổng cộng. Không đổi ảnh, chưa kiểm tra toàn bộ binary, PWA hoặc full QA.

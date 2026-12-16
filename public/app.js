@@ -1126,12 +1126,20 @@ const visualFamilies = [
  '中学 小学 学校 大学', '学生 中学生 小学生 大学生', '朋友 男朋友 女朋友 姐姐 姐 妹妹 妹',
  '前 前边', '外 外边', '少 少量 一点儿 一些 些', '唱 歌', '问 请问 问题',
  '早 早上 上午', '饭 米饭 米', '下雨 雨 雪 下', '他们 她们 我们 你们 大家 们',
- '今天 昨天 明天', '今年 去年 明年', '上午 中午 下午', '日 号 月',
+ '今天 昨天 明天', '今年 去年 明年', '上午 中午 下午', '日 月',
  '这里 那里 哪里 这儿 那儿 哪儿 这边 那边', '书 本', '杯 杯子', '口 家 家人',
  '在 正在 呢', '吗 呢 吧', '了 还 再 又', '个 只 件', '再 又', '学 学习 习', '做 工作 作 工', '坐 车 开车', '点 分 分钟 小时 钟 时间',
  '那个 哪个 这个', '他 男 先生', '她 女 女士', '只 猫 它', '儿 孩 孩子 小朋友'
 ].map(row => new Set(row.split(' ')));
 // Bind scene distractors to the illustration so other senses of 上/下 stay available.
+const timeScenes=[
+ ['modern-approved-date','modern-approved-month','l5-65e5'],
+ ['modern-approved-date','approved-today','approved-tomorrow','approved-yesterday'],
+ ['l5-65e5','l12-5929-day','l9-767d-5929'],
+ ['l5-661f-671f','l5-661f-671f-65e5','l5-661f-671f-5929'],
+ ['l7-73b0-5728','l15-65f6-95f4','l11-65f6-5019'],
+ ['l7-73b0-5728','l7-70b9']
+].map(names=>new Set(names.map(name=>'hsk/'+name)));
 const sceneDistractors=new Map([
  ['hsk/l8-4e0b',['猫','桌子','小','前边','它']],
  ['hsk/context-books-on-chair',['椅子','书']],
@@ -1143,6 +1151,7 @@ const sceneDistractors=new Map([
 function visualConflict(a,b){
  const image=cardImage(a);
  const other=cardImage(b);
+ if(timeScenes.some(group=>group.has(image)&&group.has(other)))return true;
  if(sceneDistractors.get(image)?.includes(b.h)||sceneDistractors.get(other)?.includes(a.h))return true;
  // Keep classroom scenes apart without grouping the work-shift sense of 班.
  if((image==='hsk/context-class-ongoing' && ['课','上课'].includes(b.h)) ||
