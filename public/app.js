@@ -594,21 +594,6 @@ function conditionRecordingBuffer(buffer){
  }
  return buffer;
 }
-// Require a near-zero prefix in every channel. Keep 100 ms before the
-// first sample above -90 dBFS, including quiet consonants and breaths.
-function recordingStartOffset(buffer){
- const rate=buffer?.sampleRate;
- if(!Number.isFinite(rate)||rate<=0||!buffer.numberOfChannels||!buffer.getChannelData)return 0;
- let first=buffer.length;
- for(let c=0;c<buffer.numberOfChannels;c++){
-  const data=buffer.getChannelData(c);
-  for(let i=0;i<first;i++){
-   if(!(Math.abs(data[i])<10**(-90/20))){first=i;break;}
-  }
-  if(first<rate*.25)return 0;
- }
- return first<buffer.length ? Math.min(.4,first/rate-.1) : 0;
-}
 function recordingOutputScale(buffer){
  if(!buffer || typeof buffer.getChannelData!=='function')return SPEECH_PEAK_CEILING;
  let peak=0;
@@ -1029,8 +1014,7 @@ function playCardRecordings(keys, button, onEnd, onInterrupt) {
      request.source=null;done();
     };
     if (button) button.textContent = 'Đang đọc…';
-    const offset=recordingStartOffset(buffer);
-    if(offset)source.start(0,offset);else source.start();
+    source.start();
     clearTimeout(request.timer);
     request.timer=setTimeout(failed,Number.isFinite(buffer.duration)?Math.max(3500,buffer.duration*1000+2500):10000);
    }catch{

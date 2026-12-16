@@ -67,11 +67,3 @@ console.log('Speech output: headroom, no boost, isolated requests, neutral TTS, 
  run('stopSpeech()');assert.deepEqual(revoked,['blob:corrected']);
  console.log('DC correction preserves clean channels and speech-frequency signal; transient corrected WAV fallback and cleanup PASS');
 })().catch(error=>{console.error(error);process.exitCode=1;});
-
-run(`var offsetTest=(a,b)=>{
- const channels=[a,b].map(i=>{const data=new Float32Array(1000);if(i!==null)data[i]=.00005;return data});
- return recordingStartOffset({sampleRate:1000,length:1000,numberOfChannels:2,getChannelData:i=>channels[i]});
-}`);
-for(const [a,b,expected] of [[0,400,0],[249,400,0],[400,250,.15],[300,null,.2],[900,950,.4],[null,null,0]]){
- assert(Math.abs(run('offsetTest('+a+','+b+')')-expected)<1e-8);
-}

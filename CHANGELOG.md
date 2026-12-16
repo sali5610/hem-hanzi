@@ -1076,3 +1076,5 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 
 ### Phase 2 · Web Audio — khoảng lặng đầu
 Chỉ bỏ qua tối đa 400 ms khi mọi kênh có ít nhất 250 ms liên tục dưới −90 dBFS. Giữ 100 ms trước tín hiệu đầu tiên, giữ nguyên file và đường phát dự phòng. Báo cáo giải mã đo lại theo cùng điều kiện. Node speech-quality, audio-recovery và cú pháp Python PASS cục bộ. Cần kiểm tra trên iPhone thật. Giữ nguyên bản release đã khóa.
+
+Kết quả 49792620786 trên 216ef76 PASS. 0/278 đoạn đầu đủ điều kiện. Gỡ xử lý offset thử nghiệm và test riêng cho offset để tránh quét mẫu thừa khi phát. Giữ đo lường trong báo cáo CI. Playback trở về nguyên bản 1365437, không thay đổi độ trễ.
