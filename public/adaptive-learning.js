@@ -139,17 +139,40 @@ export function resolveRecallEvidence({navigation,catalogue,partsFor=()=>undefin
 function emptyRow(skill,applicable){
  return {skill,label:SKILL_LABELS[skill],applicable,status:applicable?'Chưa đủ dữ liệu':'Không áp dụng',retrievability:null,
   supportedCorrect:0,assistedCorrect:0,incorrect:0,skipped:0,selfReportedRemembered:0,shadowGood:0,shadowAgain:0,objectiveGood:0,objectiveAgain:0,
-  objectiveUnaidedRecall:null,lastObservedAt:null,historyCompacted:false,historyAmbiguous:false,unresolved:[],evidence:[]};
+  objectiveUnaidedRecall:null,lastObservedAt:null,historyCompacted:false,historyAmbiguous:false,historyConflict:false,unresolved:[],evidence:[]};
 }
 function historicalSkill(item,skill,canonicalHistory,now){
  const history=item.memorySrs?.[skill];
- if(!history)return {events:[],compacted:false};
- const h=canonicalHistory(history);
+ const prefix=history?{base:history.base&&history.base[0]<=now?history.base:null,events:list(history.events).filter(e=>Array.isArray(e)&&e[0]<=now)}:null;
+ if(history?.observations)prefix.observations=Object.fromEntries(Object.entries(history.observations).filter(([,e])=>Array.isArray(e)&&e[0]<=now));
+ const h=prefix?canonicalHistory(prefix):{base:null,events:[]};
  const events=list(h.events).filter(e=>e[0]<=now).map(([at,id,rating,source])=>({
-  id:JSON.stringify([id,skill]),at,source,kind:source==='hint'?'assistance':rating===1?'shadow-again':'shadow-good',outcome:source==='hint'?'assisted':rating===1?'incorrect':'correct',
+  id:JSON.stringify([id,skill]),board:id,at,source,shadowRating:rating,kind:source==='hint'?'assistance':rating===1?'shadow-again':'shadow-good',outcome:source==='hint'?'assisted':rating===1?'incorrect':'correct',
   objective:source===objectiveSources[skill],hint:source==='hint',error:null
  }));
- return {events,compacted:!!h.base};
+ let conflict=!!item.memoryConflicts?.includes(skill)||!!(history?.base&&history.base[0]>now);
+ if(skill==='assembly'){
+  // The existing game records FIRST checked assembly result per round:
+  // position = correct multiset in wrong slots, piece = wrong multiset.
+  // A hint and a later rescue answer are not independent successes.
+  const byBoard=new Map(events.map(e=>[e.board,e]));
+  for(const [board,a] of Object.entries(item.assemblyAttempts||{})){
+   if(!board||!a||!time(a.at)||a.at>now||!['position','piece','assisted','independent'].includes(a.outcome))continue;
+   const prior=byBoard.get(board);
+   const outcome=a.outcome==='independent'?'correct':a.outcome==='assisted'?'assisted':'incorrect';
+   if(prior&&(prior.outcome==='correct')!==(outcome==='correct')){
+    // Contradictory sources: retain a conservative failure but no exact type.
+    conflict=true;
+    byBoard.set(board,{...prior,at:Math.max(prior.at,a.at),kind:'conflicting-attempt',outcome:'incorrect',objective:false,error:null});
+    continue;
+   }
+   byBoard.set(board,{id:JSON.stringify([board,skill]),board,at:a.at,source:'assembly-attempt',kind:'assembly-first-attempt',
+    shadowRating:prior?.shadowRating,outcome,objective:outcome!=='assisted',hint:outcome==='assisted',
+    error:a.outcome==='position'?'position-selection':a.outcome==='piece'?'component-selection':null});
+  }
+  events.splice(0,events.length,...byBoard.values());
+ }
+ return {events,compacted:!!h.base,conflict};
 }
 function summarize(row){
  const lanes=new Map();
@@ -162,8 +185,10 @@ function summarize(row){
    if(e.outcome==='skipped')row.skipped++;
    if(e.selfRating)row.selfReportedRemembered++;
   }else{
-   if(e.kind==='shadow-good'){row.shadowGood++;if(e.objective)row.objectiveGood++;}
-   if(e.kind==='shadow-again'){row.shadowAgain++;if(e.objective)row.objectiveAgain++;}
+   if(e.shadowRating===3)row.shadowGood++;
+   if(e.shadowRating===1)row.shadowAgain++;
+   if(e.objective&&e.outcome==='correct')row.objectiveGood++;
+   if(e.objective&&e.outcome==='incorrect')row.objectiveAgain++;
   }
   // Separate task evidence from subjective rating and supported recall.
   // A correct assisted answer, skipped question or post-reveal self-report
@@ -174,7 +199,7 @@ function summarize(row){
    // Assistance does not erase a demonstrated selection error.
    const error=e.error||(e.outcome!=='incorrect'&&previous?.kind)|| (e.hint?'assistance-needed':'unclassified');
    lanes.set(lane,{kind:error,at:e.at,count:(previous?.count||0)+1,source:e.source,selected:e.error?e.selected:previous?.selected||[],expected:e.error?e.expected:previous?.expected||[]});
-  }else if(e.outcome==='correct'&&!e.hint)lanes.delete(lane);
+  }else if(e.outcome==='correct'&&!e.hint&&(!lanes.has(lane)||e.at>lanes.get(lane).at))lanes.delete(lane);
  }
  row.unresolved=[...lanes.values()].sort((a,b)=>b.at-a.at);
  if(row.applicable&&row.evidence.length)row.status=row.unresolved.length?'Cần luyện thêm':'Có bằng chứng luyện tập';
@@ -188,13 +213,13 @@ export function buildMemoryProfiles({entries,catalogue,navigation,now,canonicalH
  const profiles=[];
  for(const {id,card,item,skills} of entries){
   if(!card||id!==idOf(card)||!item||!(item.seen>0||item.cleanRounds>0))continue;
-  const key=exactMemoryKey(card),contexts=index.get(id),exact=contexts?.has(key),ambiguous=!exact||contexts.size!==1;
-  const rows=MEMORY_SKILLS.map(skill=>emptyRow(skill,scheduledSkills.includes(skill)?skills.includes(skill):!card.radical&&card.kind!=='radical'));
+  const key=exactMemoryKey(card),contexts=index.get(id),exact=contexts?.has(key),ambiguous=!exact||contexts.size!==1||exactMemoryKey(item)!==key;
+  const rows=MEMORY_SKILLS.map(skill=>emptyRow(skill,scheduledSkills.includes(skill)?skills.includes(skill):skill==='reading'?!!norm(card.p):!card.radical&&card.kind!=='radical'));
   for(const row of rows){
    if(!row.applicable)continue;
-   if(ambiguous&&item.memorySrs?.[row.skill])row.historyAmbiguous=true;
+   if(ambiguous&&(item.memorySrs?.[row.skill]||row.skill==='assembly'&&item.assemblyAttempts))row.historyAmbiguous=true;
    if(!ambiguous){
-    const h=historicalSkill(item,row.skill,canonicalHistory,now);row.historyCompacted=h.compacted;row.evidence.push(...h.events);
+    const h=historicalSkill(item,row.skill,canonicalHistory,now);row.historyCompacted=h.compacted;row.historyConflict=h.conflict;row.evidence.push(...h.events);
    }
    row.evidence.push(...(byKey.get(key)||[]).filter(e=>e.skill===row.skill));
    summarize(row);
@@ -202,4 +227,200 @@ export function buildMemoryProfiles({entries,catalogue,navigation,now,canonicalH
   profiles.push({id,key,card,tier:item.tier,legacyDue:item.nextReviewAt,legacyRepair:!!(item.needsReview||item.assemblyRetry),rows});
  }
  return {profiles,recall};
+}
+
+// Phase 5.2: comparison recommendations are not ratings. Existing Bắt mạch
+// maps only the last answer's boolean: neither date, number of attempts nor
+// selected distractor can be recovered. Unknown/stale question IDs are ignored.
+export function comparisonRecommendations({groups,usageMisses={},profiles,questionsFor,relatedGroupsFor}){
+ const groupIndex=new Map(groups.map(g=>[g.id,g]));
+ const recommendations=new Map(),unknown=[];
+ function add(g,reason){
+  const current=recommendations.get(g.id)||{groupId:g.id,title:g.title,kind:g.kind||'usage',missedQuestions:[],observedPairs:[],relatedCardIds:[]};
+  if(reason.questionId!==undefined)current.missedQuestions.push(reason.questionId);
+  if(reason.pair)current.observedPairs.push(reason.pair);
+  if(reason.cardId)current.relatedCardIds.push(reason.cardId);
+  recommendations.set(g.id,current);
+ }
+ const missedEntries=Object.entries(usageMisses||{});
+ for(const [id,answers] of missedEntries){
+  const g=groupIndex.get(id);
+  if(!answers||typeof answers!=='object'||Array.isArray(answers))continue;
+  const keys=g?new Set(questionsFor(g).map(q=>g.kind==='sound'?q.id:q.scene)):new Set();
+  for(const [questionId,value] of Object.entries(answers)){
+   if(value!==true)continue;
+   if(!g||!keys.has(questionId)){unknown.push({groupId:id,questionId});continue;}
+   add(g,{questionId});
+  }
+ }
+ // A shape relation is established only when the actual erroneous choice
+ // AND expected glyph are in the same curated comparison, not from a count.
+ for(const profile of profiles){
+  for(const error of profile.rows.flatMap(row=>row.unresolved)){
+   if(error.kind!=='glyph-selection'||error.selected.length!==1||error.expected.length!==1)continue;
+   const [expected]=error.expected,[selected]=error.selected;
+   if(expected===selected||expected!==profile.card.h)continue;
+   for(const g of relatedGroupsFor(profile.card).filter(g=>g.kind==='shape')){
+    const registered=groupIndex.get(g.id);
+    if(!registered||!registered.words.some(w=>w.h===expected)||!registered.words.some(w=>w.h===selected))continue;
+    add(registered,{cardId:profile.id,pair:{target:expected,selected,recentCount:error.count,at:error.at}});
+   }
+  }
+ }
+ const rows=[...recommendations.values()].map(r=>({...r,missedQuestions:[...new Set(r.missedQuestions)].sort(),
+  relatedCardIds:[...new Set(r.relatedCardIds)].sort(),
+  observedPairs:r.observedPairs.sort((a,b)=>b.at-a.at||a.target.localeCompare(b.target)||a.selected.localeCompare(b.selected))}));
+ return {groups:rows.sort((a,b)=>b.missedQuestions.length-a.missedQuestions.length||b.observedPairs.length-a.observedPairs.length||a.groupId.localeCompare(b.groupId)),unknown};
+}
+
+// Personal mistake drawer preview. Do not assign error types to historical
+// needsReview/assemblyRetry or to the erroneously chosen distractor.
+export function mistakeRecommendations(profiles){
+ return profiles.flatMap(p=>{
+  const skills=p.rows.filter(r=>r.applicable&&r.unresolved.length).map(r=>({skill:r.skill,errors:r.unresolved}));
+  if(!skills.length&&!p.legacyRepair)return [];
+  return [{cardId:p.id,key:p.key,skills,legacyRepair:p.legacyRepair,legacyUnclassified:p.legacyRepair&&!skills.length,
+   retainedFailures:skills.reduce((sum,s)=>sum+s.errors.reduce((n,e)=>n+e.count,0),0),
+   lastErrorAt:Math.max(0,...skills.flatMap(s=>s.errors.map(e=>e.at)))}];
+ }).sort((a,b)=>b.retainedFailures-a.retainedFailures||b.lastErrorAt-a.lastErrorAt||a.cardId.localeCompare(b.cardId));
+}
+
+const day=86400000;
+const plannedWork=plan=>plan.activities.reduce((n,a)=>n+a.plan.reduce((m,p)=>m+p.indices.length,0),0);
+const planIds=plan=>plan.targets.map(t=>t.id);
+const unique=a=>new Set(a).size===a.length;
+// Conservative, review-only workload candidate. A legacy-due target is NEVER
+// omitted. Recognition choices/self ratings cannot certify a mastered skill.
+// Only objective assembly/composition with separated positive observations AND
+// a not-yet-due existing shadow forecast is a candidate for omission.
+// Any dependency-bearing task still needed uses the existing FULL planner;
+// the previously built skill planner is used only for recognition-only turns.
+function skillDecision(profile,forecast,now){
+ const applicable=profile.rows.filter(r=>r.applicable&&scheduledSkills.includes(r.skill));
+ if(profile.legacyRepair||!applicable.length)return {active:applicable.map(r=>r.skill),deferred:[],reason:'legacy-repair-or-unknown'};
+ const deferred=[];
+ for(const row of applicable){
+  if(!['assembly','composition'].includes(row.skill)||row.historyAmbiguous||row.historyConflict||row.unresolved.length)continue;
+  const successes=row.evidence.filter(e=>e.objective&&e.outcome==='correct'&&!e.hint);
+  const lastFailure=Math.max(-1,...row.evidence.filter(e=>e.outcome==='incorrect'||e.hint).map(e=>e.at));
+  const recent=successes.filter(e=>e.at>lastFailure);
+  // Proposal threshold (not empirically calibrated): two independent board
+  // observations at least one day apart. Do not count compacted reps.
+  if(recent.length<2||recent.at(-1).at-recent[0].at<day)continue;
+  const f=forecast(profile,row.skill);
+  if(!f||!time(f.due)||f.due<=now||f.historyConflict)continue;
+  deferred.push(row.skill);
+ }
+ return {active:applicable.map(r=>r.skill).filter(s=>!deferred.includes(s)),deferred,reason:deferred.length?'objective-evidence-and-shadow-not-due':'retain-required-skills'};
+}
+
+// Inputs are real relatedDue v2 groups from one detached snapshot. Reserve
+// restored/ongoing groups before the caller runs its existing grouping.
+// Never reorder the legacy groups or drop any target; a budget exposes the
+// remainder as backlog, not a deadline change.
+export function planAdaptiveShadow({groups,profiles,now,legacyWorkload,skillPlan,forecast,dependenciesComplete=()=>false,legacyPriority=()=>null,budget=36}){
+ if(!time(now)||!Number.isSafeInteger(budget)||budget<1)throw Error('Invalid shadow budget/time');
+ const byId=new Map(profiles.map(p=>[p.id,p]));
+ const all=groups.flatMap(g=>g.map(idOf));
+ if(!unique(all)||groups.some(g=>!g.length||g.length>12))throw Error('Invalid relatedDue groups');
+ const plans=[],mistakes=new Map(mistakeRecommendations(profiles).map(x=>[x.cardId,x]));
+ for(const cards of groups){
+  const ids=cards.map(idOf),legacy=legacyWorkload(cards);
+  if(!Number.isSafeInteger(legacy)||legacy<=0||cards.length>1&&legacy>36)throw Error('Invalid relatedDue workload');
+  const decisions=cards.map(card=>{
+   const id=idOf(card),profile=byId.get(id);
+   if(!profile||profile.key!==exactMemoryKey(card))return {id,active:[],deferred:[],reason:'no-exact-profile'};
+   return {id,...skillDecision(profile,forecast,now)};
+  });
+  let proposed=legacy,mode='legacy-full',candidate=null;
+  const canFocus=decisions.some(d=>d.deferred.length)&&decisions.every(d=>d.active.length&&d.active.every(s=>s==='face'||s==='meaning'));
+  if(canFocus&&dependenciesComplete(cards)){
+   // Clone card payloads for the planner rather than exposing live profiles.
+   const requests=cards.map((card,i)=>({id:ids[i],card:JSON.parse(JSON.stringify(card)),rows:decisions[i].active.map(skill=>({skill}))}));
+   const plan=skillPlan(requests);
+   const targetSet=new Set(ids);
+   const expected=new Set(decisions.flatMap(d=>d.active.map(s=>JSON.stringify([d.id,s]))));
+   const seen=[];
+   const valid=plan&&Array.isArray(plan.targets)&&Array.isArray(plan.activities)&&planIds(plan).length===ids.length&&unique(planIds(plan))&&planIds(plan).every(id=>targetSet.has(id))&&
+    plan.activities.every(a=>Array.isArray(a.pool)&&Array.isArray(a.plan)&&a.plan.every(p=>Array.isArray(p.indices)&&p.indices.length>0&&p.indices.length<=12&&
+     Array.isArray(p.prerequisiteIds)&&!p.prerequisiteIds.length&&p.indices.every(i=>{const id=idOf(a.pool[i]),key=JSON.stringify([id,p.skill]);seen.push(key);return expected.has(key);})) )&&
+    unique(seen)&&seen.length===expected.size;
+   if(valid){
+    const count=plannedWork(plan);
+    if(count>0&&count<legacy&&count<=36){proposed=count;candidate=plan;mode='candidate-recognition-only';}
+   }
+  }
+  const errors=ids.map(id=>mistakes.get(id)).filter(Boolean);
+  const priority=legacyPriority(cards);
+  const oldest=Math.min(...ids.map(id=>byId.get(id)?.legacyDue??Infinity));
+  const band=Number.isFinite(priority)&&Number.isFinite(oldest)?JSON.stringify([priority,Math.floor(oldest/day)]):null;
+  plans.push({ids,mode,legacyItems:legacy,proposedItems:proposed,decisions,candidate,
+   priorityBand:band,legacyPriority:priority,retainedFailures:errors.reduce((sum,e)=>sum+e.retainedFailures,0),
+   focusSkills:[...new Set(errors.flatMap(e=>e.skills.map(s=>s.skill)))],focusAccepted:mode==='candidate-recognition-only'});
+ }
+ // Only promote demonstrated weaknesses within a contiguous, identical
+ // legacy-priority AND oldest-deadline day band. No leapfrogging older
+ // overdue groups or changing the underlying score into a probability.
+ for(let start=0;start<plans.length;){
+  const band=plans[start].priorityBand;let end=start+1;
+  if(band!==null)while(end<plans.length&&plans[end].priorityBand===band)end++;
+  if(end-start>1)plans.splice(start,end-start,...plans.slice(start,end).sort((a,b)=>b.retainedFailures-a.retainedFailures));
+  start=end;
+ }
+ let total=0,take=0;
+ for(const p of plans){
+  // Always allow the first complete group, even a single-target exception.
+  if(take&&total+p.proposedItems>budget)break;
+  total+=p.proposedItems;take++;
+ }
+ const legacy=plans.reduce((n,p)=>n+p.legacyItems,0),proposed=plans.reduce((n,p)=>n+p.proposedItems,0);
+ return {mode:'shadow-only',plans,legacyItems:legacy,proposedItems:proposed,itemsAvoided:legacy-proposed,
+  today:plans.slice(0,take).map(p=>p.ids),backlog:plans.slice(take).map(p=>p.ids),todayItems:total};
+}
+
+// Evaluation of an existing frozen FSRS model on dated, first-choice Recall
+// outcomes. No refitting, no fabricated ratings, no learning from the future.
+// Only face/meaning/assembly/composition currently have FSRS state. Each
+// task modality is reported separately; not a test of unaided retention.
+export function evaluateRecallForecasts({profiles,recallEvents,historyFor,canonicalHistory,predict}){
+ const current=new Map(profiles.map(p=>[p.key,p]));
+ const bySkill=new Map(),excluded={assistedOrSkipped:0,unsupportedSkill:0,ambiguousOrMissing:0,compactedOrUnmeasured:0,invalidPrediction:0};
+ for(const e of recallEvents){
+  if(e.hint||e.outcome==='skipped'){excluded.assistedOrSkipped++;continue;}
+  if(!scheduledSkills.includes(e.skill)){excluded.unsupportedSkill++;continue;}
+  const p=current.get(e.key),row=p?.rows.find(r=>r.skill===e.skill);
+  if(!p||!row?.applicable||row.historyAmbiguous||row.historyConflict){excluded.ambiguousOrMissing++;continue;}
+  const h=historyFor(p.id,e.skill);
+  if(!h){excluded.compactedOrUnmeasured++;continue;}
+  // Filter raw history before canonical same-board dedup. A later
+  // failure on an older board must not rewrite the training prefix.
+  if(h.base&&h.base[0]>=e.startedAt){excluded.compactedOrUnmeasured++;continue;}
+  const prefix={base:h.base||null,events:list(h.events).filter(x=>Array.isArray(x)&&x[0]<e.startedAt)};
+  if(h.observations)prefix.observations=Object.fromEntries(Object.entries(h.observations).filter(([,x])=>Array.isArray(x)&&x[0]<e.startedAt));
+  const past=canonicalHistory(prefix);
+  if(!past.base&&!past.events.length){excluded.compactedOrUnmeasured++;continue;}
+  const f=predict(past,e.startedAt),probability=f?.retrievability;
+  if(!Number.isFinite(probability)||probability<0||probability>1||!time(f.due)){excluded.invalidPrediction++;continue;}
+  const key=JSON.stringify([e.skill,e.context]),bucket=bySkill.get(key)||{skill:e.skill,context:e.context,n:0,correct:0,predictedSum:0,brierSum:0,dueCount:0,correctWhenDue:0};
+  const y=e.outcome==='correct'?1:0;
+  bucket.n++;bucket.correct+=y;bucket.predictedSum+=probability;bucket.brierSum+=(probability-y)**2;
+  if(f.due<=e.startedAt){bucket.dueCount++;bucket.correctWhenDue+=y;}
+  bySkill.set(key,bucket);
+ }
+ const rows=[...bySkill.values()].map(b=>({skill:b.skill,context:b.context,n:b.n,correct:b.correct,
+  observedChoiceAccuracy:b.correct/b.n,meanPrediction:b.predictedSum/b.n,brier:b.brierSum/b.n,dueCount:b.dueCount,correctWhenDue:b.correctWhenDue}));
+ return {mode:'retrospective-shadow',outcome:'first-choice-recognition-not-unaided-recall',rows,excluded,
+  calibrated:false,reason:rows.length?'Descriptive only; real dated sample and prospectively held-out validation required':'Chưa đủ dữ liệu'};
+}
+
+// Composable entry point for a development harness or detached preview.
+// The host must apply existing account/epoch/read fences before constructing
+// inputs. This function is safe to discard/recompute; never persist its output.
+export function buildAdaptiveShadowReport(input){
+ const evidence=buildMemoryProfiles(input);
+ const comparisons=comparisonRecommendations({...input,groups:input.comparisonGroups,usageMisses:input.navigation?.usageMisses,profiles:evidence.profiles});
+ const mistakes=mistakeRecommendations(evidence.profiles);
+ const plan=planAdaptiveShadow({...input,profiles:evidence.profiles});
+ const evaluation=evaluateRecallForecasts({...input,profiles:evidence.profiles,recallEvents:evidence.recall.events});
+ return {version:1,mode:'shadow-only',snapshotAt:input.now,...evidence,mistakes,comparisons,plan,evaluation};
 }

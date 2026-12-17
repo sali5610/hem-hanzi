@@ -1,3 +1,5 @@
+- Phase 5.2–5.4: tạo đề xuất luyện kỹ năng yếu, phân biệt sai thành phần/vị trí từ assemblyAttempts hiện có, gợi Bắt mạch theo ba dạng lỗi, giữ dependency/backlog và chỉ so tải ôn shadow. Thêm phân tích file tiến trình offline, đối chiếu FSRS theo thời gian, regression khôi phục/đồng bộ. Không bật FSRS, Storage V2, UI hay lịch mới.
+
 - Phase 5.1: thêm hồ sơ shadow 6 kỹ năng từ biên nhận Recall đã đối chiếu và lịch sử FSRS hiện có; phân biệt sai, gợi ý, bằng chứng và ngữ cảnh. Regression cục bộ PASS trên 1a6c72c; không đổi lịch, dữ liệu, UI hoặc cờ kích hoạt.
 
 - 2026-12-17 20:35 ICT · Published cdf76a9277e93523b50fdd391664b0f391c765bd · QA 50062615293 7/7, 22/22 extended suites, audio audit PASS. Request 4d53a13, publish 50065143434 SUCCESS. Version 14450f41-8be8-4c9f-8975-a56daff1643e. Worker/D1/OAuth bindings and live login gate verified. Native iPhone timeout, touch and 12-card real account verification pending.
