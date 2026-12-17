@@ -1224,3 +1224,6 @@ Base 09779d10cfd58d2a5e40048e0948733ca4fd40f5. Tái hiện TypeError đọc key 
 ### Phase 2 · 18/12/2026 · Hai tranh đã duyệt
 Thay 小 trong 小朋友 bài 11 bằng hai lá so kích thước và 觉得 bài 12 bằng cảnh nhận xét về chậu hoa. Giữ tranh 小 ở bài 8, 14, 15. Đổi phiên bản URL riêng, cập nhật cặp gây nhầm theo tranh mới.
 Base 571e097ece4484bb217c99bff16af967299ad8ba. Kiểm tra 64 px, node --check public/app.js và tests/lesson-image-contexts.cjs đạt 653 ngữ cảnh, 538 WebP, 11706 bàn và 3159 nhóm thử lại. Kiểm tra SHA-256 cả hai ảnh và URL trên thẻ, bàn chơi, dữ liệu ảnh cũ. Chưa kiểm thử PWA hoặc full QA. Không release.
+
+### 18/12/2026 · Nghiệm thu Phase 2
+Nội dung từ ddb65dc3c17f824dfa31e79cef48c149cd99d5ef. Chạy full QA theo yêu cầu, kiểm tra thẻ ảnh, bố cục mobile và cache, chưa xác nhận thiết bị thật. Không merge hoặc deploy.
