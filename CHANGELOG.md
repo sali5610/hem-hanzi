@@ -1149,3 +1149,6 @@ Bỏ thẻ hình dạng ngoài 214 bộ ở phiên mới và khi mở lại bàn
 
 ### Phase 2 · 18/12/2026 · Trộn ba bài
 Sửa bàn đơn ở tổ hợp 4–7–9, 6–8–12, 6–11–12 và 8–10–13. Phiên trộn mới từ ba bài giữ thứ tự phụ thuộc khi chuyển bộ và bài ráp đi cùng. Phiên cũ giữ quy tắc đã lưu.
+
+### 18/12/2026 · BOOT-RUNTIME-navigation sau lượt đúng hết
+Giữ biên nhận Recall không có bàn trong lịch sử, bỏ qua các bước chuyển đổi bàn khi khởi động. Hiển thị số thẻ vượt qua thay vì 0/0 bàn.

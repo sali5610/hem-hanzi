@@ -1226,7 +1226,7 @@ function dueGroupMarkup(cards,label,index,session=null,disabled=false){
  const priority=session?.context.priorityPercent??dueGroupPriority(cards);
  const workload=session?duePracticeCount(session):dueWorkload(cards);
  const progress=session?dueSessionProgress(session):{done:0,total:0,percent:0};
- const summary=session?progress.done+'/'+progress.total+' bàn · '+progress.percent+'% hoàn thành':cards.length+' thẻ đến hạn';
+ const summary=isRecallReceiptOnly(session||{})?session.screenReceipt.pass.length+' thẻ vượt qua · 100% hoàn thành':session?progress.done+'/'+progress.total+' bàn · '+progress.percent+'% hoàn thành':cards.length+' thẻ đến hạn';
  return '<button class="activity-row group-choice due-group-row" data-due-group="'+index+'" '+(disabled?'disabled':'')+'><span class="activity-copy"><span class="activity-heading"><b>'+label+'</b><span class="activity-meta">'+(session?summary:priority+'% ưu tiên')+'</span></span><small>'+cards.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+(session?cards.length+' thẻ · '+priority+'% ưu tiên · '+workload+' mục luyện':summary+' · '+workload+' mục luyện')+'</small></span></button>';
 }
 function duePriorityHelpMarkup(){
@@ -1754,7 +1754,16 @@ function activityPages(activity,session=playSession) {
  return Math.max(1, chunks * (recognition(activity.key) ? 2 : 1));
 }
 // A saved board retains its format and card order when its page gains a partner.
-for (const session of Object.values(navigationData.sessions)) {
+// A perfect due screen persists its receipt without any playable boards.
+// Keep it in history and out of every board migration, including legacy saves.
+function isRecallReceiptOnly(s){
+ return s.finished===true&&s.context?.dueBatch&&s.activities?.length===0&&
+  s.screenReceipt?.kind!=='cumulative'&&s.screenReceipt?.remediation?.length===0;
+}
+function playableSavedSessions(){
+ return Object.values(navigationData.sessions).filter(s=>!isRecallReceiptOnly(s));
+}
+for (const session of playableSavedSessions()) {
  for(const activity of session.activities)if(activity.plan)activity.missed ||= [];
  if (session.dualFormat) continue;
  const boards = {};
@@ -1791,7 +1800,7 @@ for(const [id,entry] of Object.entries(book)){
  delete book[id];
 }
 gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));
-for(const saved of Object.values(navigationData.sessions)){
+for(const saved of playableSavedSessions()){
  if(saved.context.adaptiveSrs||saved.orderVersion===5)continue;
  if(saved.context.reviewIds)saved.context.reviewIds=[...new Set(saved.context.reviewIds.map(canonicalReviewId).filter(Boolean))];
  const only=saved.activities.length===1 && saved.context.type!=='lesson'?saved.activities[0].key:'all';
@@ -1802,7 +1811,7 @@ for(const saved of Object.values(navigationData.sessions)){
  const first=saved.activities.findIndex(a=>!saved.completed.includes(a.key));
  if(first>=0)saved.index=first;
 }
-for(const session of Object.values(navigationData.sessions)){
+for(const session of playableSavedSessions()){
  if(session.context.adaptiveSrs||session.fullPieceBoards)continue;
  const old=session.activities;
  const fresh=makeSession(session.context,old.length===1 && !session.context.dueBatch && session.context.type!=='lesson' && old[0].key!=='singleRadical'?old[0].key:'all',true);
@@ -1826,7 +1835,7 @@ for(const session of Object.values(navigationData.sessions)){
  session.fullPieceBoards=true;
 }
 // Keep unrelated checkpoints when a saved assembly board contains obsolete pieces.
-for(const session of Object.values(navigationData.sessions)){
+for(const session of playableSavedSessions()){
  if(session.context.adaptiveSrs)continue; // explicit pages must keep their original pool and indices
  const index=session.activities.findIndex(a=>a.key==='assembly');
  if(index<0)continue;
@@ -1851,7 +1860,7 @@ for(const session of Object.values(navigationData.sessions)){
 }
 // Legacy lesson boards follow the current curriculum. Versioned component plans
 // freeze their pools, so saved page indices and component prerequisites survive reload.
-for(const session of Object.values(navigationData.sessions)){
+for(const session of playableSavedSessions()){
  if(session.context.type!=='lesson'||session.componentPlanVersion)continue;
  for(const definition of ACTIVITY_DEFS){
   const pool=poolFor(definition.key,session.context);
@@ -2303,7 +2312,7 @@ function groupAvailable(session,key,page){
  return board.every(card=>(groups.needed.get(card.h)||[]).every(h=>learned('radicals',h))&&
   (key!=='characters'||learned('assembly',card.h)));
 }
-for(const session of Object.values(navigationData.sessions)){
+for(const session of playableSavedSessions()){
  if(session.groupedCurriculum===undefined&&!session.activities.some(a=>a.plan)){
   session.legacyGroupLayout=true;
   session.groupedCurriculum=true;
@@ -2344,7 +2353,7 @@ function reconcileCumulativeMarker(session){
  session.completed=session.completed.filter(k=>k!=='characters');
  setPackedStart(session);
 }
-for(const session of Object.values(navigationData.sessions))reconcileCumulativeMarker(session);
+for(const session of playableSavedSessions())reconcileCumulativeMarker(session);
 function activityBoards(activity,session=playSession) {
  if(session?.groupedCurriculum)return groupsForSession(session)[activity.key];
  const balanced=session?.context.type==='lesson'||session?.balancedRounds===true;
@@ -2419,7 +2428,7 @@ function completeCoverage() {
  if(playSession.context.type==='lesson')recordLessonCoverage(playSession.context.lesson,activeActivity().key,roundHits);
 }
 // Recover finished rounds saved before the last card popup closed.
-for(const session of Object.values(navigationData.sessions)){
+for(const session of playableSavedSessions()){
  if(session.context.type!=='lesson')continue;
  for(const [position,board] of Object.entries(session.boards)){
   const activity=session.activities[Number(position.split(':')[0])];

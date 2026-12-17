@@ -1216,3 +1216,7 @@ Base b716557fe8ebe77a7133c15c67752ba3b63f8b11. Node 24 syntax, recall-preview đ
 ### Phase 2 · 18/12/2026 · Trộn ba bài
 Sửa bàn đơn ở tổ hợp 4–7–9, 6–8–12, 6–11–12 và 8–10–13. Phiên trộn mới từ ba bài giữ thứ tự phụ thuộc khi chuyển bộ và bài ráp đi cùng. Phiên cũ giữ quy tắc đã lưu.
 Base 597846f. Node 24 tests/lesson-image-contexts.cjs PASS 151 bàn học, 11555 bàn trộn/tổng ôn/ôn mẫu, gồm 105 cặp và 455 bộ ba. 3159 nhóm luyện lại còn 8 trường hợp bắt buộc. Cập nhật kiểm thử theo componentPlanVersion 2. Chưa full QA, PWA hay kiểm hết tổ hợp từ bốn bài. Không release.
+
+### 18/12/2026 · BOOT-RUNTIME-navigation sau lượt đúng hết
+Giữ biên nhận Recall không có bàn trong lịch sử, bỏ qua các bước chuyển đổi bàn khi khởi động. Hiển thị số thẻ vượt qua thay vì 0/0 bàn.
+Base 09779d10cfd58d2a5e40048e0948733ca4fd40f5. Tái hiện TypeError đọc key với navigation.js main 4830835 và development. Node 24 syntax, recall-commit (3 lần mở lại, giữ receipt, lịch ôn và bài dở), recall-preview đạt. Planner và dependency-batches đạt với legacyStorage do thiếu ts-fsrs. Chưa thử PWA iPhone thật, chưa release.

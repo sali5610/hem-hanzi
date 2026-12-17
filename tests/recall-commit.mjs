@@ -51,9 +51,9 @@ export async function runRecallCommitTests(create,assert){
 }
 console.log(await runRecallCommitTests(createRecallCommitProtocol,assert));
 
-export function runStageTests(create,grade,assert){
+export function runStageTests(create,grade,assert,onPass){
  const protocol=create(),now=1_000_000_000,day=86400000;
- const book={休:{tier:1,nextReviewAt:now-1,wrong:0},好:{tier:2,nextReviewAt:now-2,wrong:1},外:{tier:0,nextReviewAt:now-3},你:{tier:2,nextReviewAt:now-4,assemblyRetry:true}};
+ const book={休:{memoryVersion:1,tier:1,nextReviewAt:now-1,wrong:0},好:{tier:2,nextReviewAt:now-2,wrong:1},外:{tier:0,nextReviewAt:now-3},你:{tier:2,nextReviewAt:now-4,assemblyRetry:true}};
  const nav={version:1,sessions:{},lastSession:null};
  const event=(id,qualified)=>({id:'obs-'+id,sessionId:'screen',cardId:id,revision:protocol.gradeRevision(book[id]),deadline:book[id].nextReviewAt,qualified});
  const decision={version:1,sessionId:'screen',pass:[{id:'休',grade:'remembered',observationId:'obs-休'}],remediate:[{id:'好',grade:'forgotten',observationId:'obs-好',reason:'incorrect'},{id:'外',grade:null,reason:'unsupported'},{id:'你',grade:'forgotten',observationId:'obs-你',reason:'repair'}],defer:[],observations:[event('休',true),event('好',false),event('你',false)],remediationIds:['好','外','你']};
@@ -77,6 +77,7 @@ export function runStageTests(create,grade,assert){
  const passOnly={...decision,remediate:[],remediationIds:[],observations:[event('休',true)]};
  const allPass=protocol.stageDecision({...input,decision:passOnly,remediationSession:null});
  assert.ok(allPass);assert.equal(allPass.session.finished,true);assert.equal(allPass.session.activities.length,0);
+ onPass?.(allPass);
  const unsupported={...decision,pass:[],remediate:[decision.remediate[1]],remediationIds:['外'],observations:[]};
  const legacy=protocol.stageDecision({...input,decision:unsupported,remediationSession:{...session,context:{dueBatch:true,reviewIds:['外']}}});
  assert.ok(legacy);assert.equal(JSON.stringify(legacy.book),JSON.stringify(book));assert.equal(legacy.applied.length,0);
@@ -85,4 +86,20 @@ export function runStageTests(create,grade,assert){
 const rewardSource=fs.readFileSync(new URL('../public/rewards.js',import.meta.url),'utf8');
 const gradeSource=rewardSource.slice(rewardSource.indexOf('function applyLegacyDueGrade('),rewardSource.indexOf('function gradeDueRecall('));
 const grade=new Function('reviewIntervals',gradeSource+'\nreturn applyLegacyDueGrade;')([1,3,7,14].map(n=>n*86400000));
-console.log(runStageTests(createRecallCommitProtocol,grade,assert));
+import {makeApp} from './game-harness.cjs';
+console.log(runStageTests(createRecallCommitProtocol,grade,assert,({session,book})=>{
+ const options={legacyStorage:true};
+ let app=makeApp([],'#learn',null,options);
+ app.run('startLesson(1);pick(0);savePlayState()');
+ const old=app.run("JSON.stringify(getSession('lesson-1'))");
+ const id=JSON.stringify(session.id);
+ app.run(`navigationData.sessions[${id}]=${JSON.stringify(session)};navigationData.lastSession=${id};navPersist();gameStorage.setItem('hanzi-garden-v1',${JSON.stringify(JSON.stringify(book))})`);
+ for(const route of ['#review/due','#learn','#review/due']){
+  app=makeApp(app.storage,route,null,options);
+  assert.equal(app.run('JSON.stringify(getSession('+id+'))'),JSON.stringify(session));
+  assert.equal(app.run("JSON.stringify(getSession('lesson-1'))"),old);
+  assert.equal(app.run('currentDueTurn()'),undefined);
+  assert.match(app.run('dueGroupMarkup([], "Done", -2, getSession('+id+'), true)'),/1 thẻ vượt qua · 100%/);
+  assert.equal(app.run('book["休"].nextReviewAt'),book['休'].nextReviewAt);
+ }
+}));
