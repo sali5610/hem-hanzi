@@ -15,7 +15,11 @@ async function runAccountTests(create,assert){
  const draft=name=>({transactionId:name,before:raw(base),after:raw({[bk]:{休:{tier:1}},[nk]:{sessions:{[name]:{screenReceipt:{sessionId:name,pass:['休']}}}}})});
  let cloud={owner:id.owner,revision:7,receipts:{reset:id.epoch},data:clone(base)},record=null,local=raw(base),online=true,posts=0,mode='ok',serial=0;
  const host={keys,readCloud:async()=>{if(mode==='offline')throw Error('offline');return clone(cloud)},post:async r=>{
-  posts++;if(mode==='drop-before')throw Error('network');
+  posts++;
+  if(mode==='timeout-once'&&posts===1)throw Object.assign(Error(),{name:'AbortError'});
+  if(mode==='timeout-always')throw new TypeError('network');
+  if(mode==='gateway-change'){cloud.revision++;return {status:504};}
+  if(mode==='drop-before')throw Error('network');
   if(mode==='reject')return {status:400};
   if(mode==='other-wins'){cloud.revision++;return {status:409};}
   if(mode==='switch'){online=false;return {status:401};}
@@ -28,6 +32,9 @@ async function runAccountTests(create,assert){
  assert.equal(out.status,'applied');assert.equal(posts,1);assert.equal(cloud.revision,8);assert.ok(record);assert.deepEqual(local,raw(base));
  assert.equal((await create(host).recover(id,clone(cloud))).status,'applied');assert.equal(posts,1);
  assert.ok(await a.acknowledge(out.record,id));assert.equal(record,null);
+ reset();mode='timeout-once';out=await a.begin(id,draft('retry'));assert.equal(out.status,'applied');assert.equal(posts,2);assert.equal(cloud.revision,8);assert.equal(record.mutation,cloud.receipts.device);
+ reset();mode='timeout-always';out=await a.begin(id,draft('offline'));assert.equal(out.status,'uncertain');assert.equal(posts,2);assert.ok(record);assert.equal(cloud.revision,7);
+ reset();mode='gateway-change';out=await a.begin(id,draft('race'));assert.equal(out.reason,'revision-changed');assert.equal(posts,1);
  reset();mode='drop-after';out=await a.begin(id,draft('b'));assert.equal(out.status,'applied');assert.equal(posts,1);assert.equal(cloud.revision,8);
  cloud.receipts.device='later-mutation';cloud.revision++;assert.equal((await a.recover(id,clone(cloud))).status,'applied');assert.equal(posts,1);
  reset();mode='drop-before';out=await a.begin(id,draft('c'));assert.equal(out.status,'uncertain');assert.ok(record);const mutation=record.mutation;assert.equal(cloud.revision,7);

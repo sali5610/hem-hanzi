@@ -48,10 +48,10 @@ function syncError(error){
   document.querySelector('#sync-now').hidden=false;
   if(message==='write:401'||(standaloneHosting&&message==='read:401'))document.querySelector('#signin-save').hidden=false;
 }
-async function cloudRequest(options={},timeout=15000,path='/api/progress'){
+async function cloudRequest(options={},timeout=15000,path='/api/progress',consume=null){
   const controller=new AbortController();
   const deadline=setTimeout(()=>controller.abort(),timeout);
-  try{const response=await fetch(path,{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===426)upgradeBlocked=true;return response}
+  try{const response=await fetch(path,{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===426)upgradeBlocked=true;return consume?await consume(response):response}
   finally{clearTimeout(deadline)}
 }
 function transientSyncTransport(error){return error?.name==='AbortError'||error?.name==='TypeError'}
@@ -101,7 +101,7 @@ function legacyFence(error,entries=[],retryWrites=false){
   showLegacyFailure();
 }
 function showLegacyFailure(){
-  const message=legacyFailure?.error?.message==='recall-account-recovery'?'Chưa xác minh được kết quả ôn trên server. Mở lại khi có kết nối để bảo toàn tiến trình.':legacyFailure?.error?.message==='legacy-install-ambiguous'?'Bản lưu đang phục hồi chưa khớp hoàn toàn. Tạm dừng đồng bộ để tránh ghi đè tiến độ.':legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
+  const message=legacyFailure?.error?.message==='recall-account-recovery'?'Chưa xác minh được kết quả ôn trên server. Tiến trình đang được giữ trên máy. · '+(legacyFailure.error.detail||'locks'):legacyFailure?.error?.message==='legacy-install-ambiguous'?'Bản lưu đang phục hồi chưa khớp hoàn toàn. Tạm dừng đồng bộ để tránh ghi đè tiến độ.':legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
   status('Thay đổi mới chưa được lưu · Tạm dừng đồng bộ');
   const overlay=document.getElementById?.('app-loading'),label=document.getElementById?.('app-loading-status'),retry=document.getElementById?.('app-loading-retry');
   if(!overlay||!label||!retry)return;
@@ -337,20 +337,22 @@ async function installIncomingWithRecovery(data,baseline,owner,epoch,start){
   return incomingIdentityCurrent(owner,epoch);
 }
 async function readCloud(){
-  // A GET is safe to repeat once after a transient transport failure.
-  // Share the retry budget with gateway errors; use a bounded longer deadline.
-  let r;
-  try{r=await cloudRequest()}catch(error){
-    if(!transientSyncTransport(error))throw error;
-    await waitSyncRetry();
-    try{r=await cloudRequest({},25000)}catch(retryError){throw taggedSyncTransport(retryError,'read')}
-    return readCloudResponse(r);
+  // Keep the deadline active through body download. A stalled PWA request
+  // must not share its URL with the second attempt, even on a warm resume.
+  for(let attempt=0;attempt<2;attempt++){
+    if(attempt)await waitSyncRetry();
+    const path=attempt?'/api/progress?retry='+Date.now().toString(36):'/api/progress';
+    try{
+      return await cloudRequest({},attempt?35000:15000,path,async response=>{
+        if(!attempt&&transientSyncResponse(response))throw Error('retry-gateway');
+        return readCloudResponse(response);
+      });
+    }catch(error){
+      if(!attempt&&(error.message==='retry-gateway'||transientSyncTransport(error)))continue;
+      if(attempt)throw taggedSyncTransport(error,'read');
+      throw error;
+    }
   }
-  if(transientSyncResponse(r)){
-    await waitSyncRetry();
-    try{r=await cloudRequest({},25000)}catch(error){throw taggedSyncTransport(error,'read')}
-  }
-  return readCloudResponse(r);
 }
 async function readCloudResponse(r){
   if(r.headers.get('X-HH-Hosting')==='standalone'){
@@ -517,7 +519,7 @@ async function accountRecallAdapter(id){
  const {createAccountRecallCommit}=await import('./recall-account.js');
  return createAccountRecallCommit({
   keys:saveKeys,readCloud,
-  post:record=>cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:id.owner,epoch:id.epoch,device,revision:record.revision,mutation:record.mutation,data:record.data})}),
+  post:(record,retry)=>cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:id.owner,epoch:id.epoch,device,revision:record.revision,mutation:record.mutation,data:record.data})},retry?35000:15000),
   readRecord:async()=>await accountRecallMetadata(id.owner,'get')??null,
   writeRecord:record=>accountRecallMetadata(id.owner,'put',record),
   clearRecord:()=>accountRecallMetadata(id.owner,'delete'),
@@ -662,7 +664,7 @@ async function sync(start=false){
             cloud=recallRecovery.cloud;
             if(!await recallAdapter.acknowledge(recallRecovery.record,recallId)){legacyFence(Error('recall-account-recovery'));return;}
             recallRecovery=null;
-          }else{legacyFence(Error('recall-account-recovery'));return;}
+          }else{legacyFence(Object.assign(Error('recall-account-recovery'),{detail:recallRecovery.reason||recallRecovery.status}));return;}
         }
       }
       const currentLocal=snapshot();
@@ -711,12 +713,27 @@ async function sync(start=false){
           if(!syncLegacyViewCurrent(start))return;
           if(checked.receipts?.[device]===id||checked.revision!==cloud.revision){cloud=checked;continue;}
           if(!sameSave(checked.data,cloud.data))throw Error('sync-revision-inconsistent');
-          try{r=await cloudRequest(request,25000);transportError=null;}catch(error){
+          try{r=await cloudRequest(request,35000);transportError=null;}catch(error){
             if(!transientSyncTransport(error))throw error;
             transportError=taggedSyncTransport(error,'write');
           }
           if(legacyFailure)return;
           if(!activeLegacyScope()||generationChanged()){location.reload();return}
+        }
+        // Only a verified standalone boot with no incoming changes can
+        // continue locally. Keep the original pending mutation for sync-now.
+        if(transportError&&start&&standaloneHosting&&retriedUnavailableWrite&&!accountRecord&&
+           !upgradeBlocked&&scope!=='guest'&&scope===owner&&onlineOwner===owner&&
+           activeLegacyScope()&&!generationChanged()&&!legacyFailure&&
+           sameSave(merged,local)&&sameSave(snapshot(),local)){
+          let safe=false;
+          try{validateTransferData(local);safe=true;}catch{}
+          if(safe){
+            syncWriteBlocked=transportError.name==='AbortError'?'WRITE-TIMEOUT':'WRITE-NETWORK';
+            clearTimeout(timer);queued=false;
+            status('Đã lưu trên máy · Chờ đồng bộ');
+            return {owner,synced:false,localRecovery:true};
+          }
         }
         if(transportError)throw transportError;
         if(r.status===409){cloud=await readCloud();if(cloud?.owner!==owner)throw Error('identity');continue}

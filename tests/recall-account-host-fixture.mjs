@@ -67,7 +67,7 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   ${slice('const TRANSFER_LIMIT=','function emptyTransferTarget(')}
   return {host:accountRecallHost(${JSON.stringify(identity)}),sync,checkOfflineIncomingRecovery,readMetadata,writeMetadata,clearMetadata,accountRecallMetadata,checkpoint:accountRecallCheckpoint(${JSON.stringify(identity)}),snapshot,fenced:()=>legacyFailure?.error?.message||null,rawMetadata,captureLegacyView};
  `);
- const environment=()=>build(store,navigator,document,makeLocation(()=>loads++),transport,externalMetadata,(action,key,value)=>{
+ const environment=()=>build(store,navigator,document,makeLocation(()=>loads++),async(options,timeout,path,consume)=>{const response=await transport(options);return consume?consume(response):response},externalMetadata,(action,key,value)=>{
   if(failedAck&&action==='delete'&&key===accountKey){failedAck=false;throw Error('fixture ack interrupted')}
   if(failBaseline&&action==='put'&&key===prefix+'baseline'&&value?.[bk]?.[card.h]?.tier===1){failBaseline=false;throw Error('fixture baseline interrupted')}
  },createAccountRecallCommit,{randomUUID:()=> 'mutation-'+(++serial)});

@@ -325,6 +325,25 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}
   t=setup({local:15});
   t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){posts++;return ok({})}if(++reads===1)throw timeout();return ok(remote())};
   await t.run('sync()');assert.equal(reads,2);assert.equal(posts,1);assert.equal(t.xp(),15);
+  for(const incoming of [false,true]){
+   const session=setup({local:15});let accepted=false;const attempts=[];
+   session.ctx.fetch=async(_,o)=>{
+    if(o.method==='POST'){attempts.push(o.body);if(!accepted)throw timeout();return ok({})}
+    const data=remote();if(incoming)data.data[key].xp=20;
+    return {...ok(data),headers:{get:k=>k==='X-HH-Hosting'?'standalone':null}};
+   };
+   if(incoming)await assert.rejects(session.run('sync(true)'),e=>e.syncOperation==='write');
+   else{
+    assert.equal((await session.run('sync(true)')).localRecovery,true);
+    assert.equal(session.run('syncWriteBlocked'),'WRITE-TIMEOUT');
+    assert.ok(await session.run("readMetadata('pending',null)"));
+    accepted=true;assert.equal((await session.run('sync()')).synced,true);
+    assert.equal(attempts[2],attempts[0]);assert.equal(session.run('syncWriteBlocked'),'');
+   }
+  }
+  const urls=[];
+  t=setup({local:10});t.ctx.fetch=async url=>{urls.push(url);return urls.length===1?{ok:true,status:200,json:async()=>{throw timeout()}}:ok(remote())};
+  await t.run('sync(true)');assert.equal(urls.length,2);assert.match(urls[1],/^\/api\/progress\?retry=/);
   t=setup({local:15});reads=0;t.ctx.fetch=async()=>{reads++;throw timeout()};
   await assert.rejects(t.run('sync()'),e=>e.name==='AbortError'&&e.syncOperation==='read');
   assert.equal(reads,2);assert.equal(t.xp(),15);assert.equal(await t.run("readMetadata('pending',null)"),null);
