@@ -1117,3 +1117,6 @@ Rà 32 tranh ở 64 px. Tách 14 cặp theo cảnh, giữ riêng bột mì và c
 
 ### Phase 2 · 17/12/2026 · Đi lại và sinh hoạt
 Rà 47 tranh ở 64 px. Kiểm tra thêm 23 cặp hai chiều, tách cảnh tàu, ô tô, trường học, điện thoại và phân biệt ngồi ghế với đi xe. Node 24 legacyStorage đạt 653 ngữ cảnh, 79 cặp tổng cộng, kiểm tra binary 47 WebP của nhóm này. Chưa chạy full QA hoặc PWA. Không thay tranh.
+
+### Phase 2 · 17/12/2026 · Gia đình, trường học, y tế, mua sắm và sinh hoạt
+Rà 170 WebP ở 64 px. Tách thêm 95 cặp theo ảnh và tra cứu trực tiếp từng cặp. Node 24 legacyStorage đạt 653 ngữ cảnh, 79 cặp cũ, 95 cặp mới và 3 đối chứng. Mô phỏng 15 bài với trần 12 thẻ không mất hoặc lặp thẻ. Số bàn thường giữ 64 (bàn đơn từ 4 còn 3), cân bằng giữ 62 (không có bàn dưới 3). Chưa chạy full QA hoặc PWA. Giữ nguyên tranh.

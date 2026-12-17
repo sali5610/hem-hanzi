@@ -1132,7 +1132,64 @@ const visualFamilies = [
  '那个 哪个 这个', '他 男 先生', '她 女 女士', '只 猫 它', '儿 孩 孩子 小朋友'
 ].map(row => new Set(row.split(' ')));
 // Bind scene distractors to the illustration so other senses of 上/下 stay available.
-const pictureScenes=[
+// Index by resolved image, keeping unrelated senses and indirect neighbours separate.
+const pictureScenes=new Map();
+for(const names of [
+ ['u8c22-8c22','modern-approved-welcome','part-8c22'], // 谢谢 不客气 谢
+ ['modern-approved-sorry','modern-approved-okay','modern-approved-fine'], // 对不起 没关系 没事
+ ['u6211-4eec','part-670b','l9-670b-53cb'], // 我们 朋 朋友
+ ['l4-54e5-54e5','part-54e5','part-73a9'], // 哥哥 哥 玩
+ ['family-son','part-513f'], // 儿子 儿
+ ['family-children','l9-73a9'], // 孩子 玩
+ ['part-5b50','l11-5f1f-5f1f','part-5988'], // 子 弟弟 妈
+ ['family-father','part-7238'], // 爸爸 爸
+ ['l5-4f11-606f','part-4f11'], // 休息 休
+ ['modern-animal-count','l9-72d7','l14-5b83-4eec'], // 只 狗 它们
+ ['l8-5c0f','l14-5b83-4eec'], // 小 它们
+ ['part-5bb6','l7-5bb6','part-623f'], // 家 家 房
+ ['l8-623f-95f4','part-5e8a','l15-4f4f'], // 房间 床 住
+ ['l8-684c-5b50','part-684c'], // 桌子 桌
+ ['l9-6905-5b50','part-6905'], // 椅子 椅
+ ['l6-7535-8bdd','l13-6253-7535-8bdd','l6-624b-673a'], // 电话 打电话 手机
+ ['l7-7535-5f71-9662','l7-7535-5f71'], // 电影院 电影
+ ['u8001-5e08','u738b-8001-5e08','part-5e08'], // 老师 王老师 师
+ ['u8001-5e08','l7-8bfe','l7-4e0a-8bfe','context-class-ongoing'], // 老师 课 上课 班
+ ['u738b-8001-5e08','l7-8bfe','l7-4e0a-8bfe','context-class-ongoing'], // 王老师 课 上课 班
+ ['u540c-5b66','l9-5b66-4e60','l9-8bfb-4e66'], // 同学 学习 读书
+ ['u5b66-751f','l9-5b66-4e60'], // 学生 学习
+ ['modern-classroom-learning','l7-4e0a-8bfe'], // 学 上课
+ ['modern-book-unit','l9-5b66-4e60','l9-8bfb-4e66'], // 本 学习 读书
+ ['l9-8bfb-4e66','l9-4e66'], // 读书 书
+ ['l14-4e2d-5b66','l14-4e0a-5b66','part-6821'], // 中学 上学 校
+ ['l8-5b66-6821','part-6821'], // 学校 校
+ ['l11-5927-5b66','l11-5927-5b66-751f'], // 大学 大学生
+ ['l14-5c0f-5b66','l14-5c0f-5b66-751f'], // 小学 小学生
+ ['l8-4e66-5e97','l10-5546-5e97'], // 书店 商店
+ ['l6-8d85-5e02','l6-4e70'], // 超市 买
+ ['l6-4e70','l13-5356','l10-4fbf-5b9c'], // 买 卖 便宜
+ ['l7-5e97','modern-shop-count','l10-5546-5e97','part-5e97'], // 店 家 商店 店
+ ['l10-552e-8d27-5458','l13-5356'], // 售货员 卖
+ ['l10-94b1','l10-5757','l10-5143'], // 钱 块 元
+ ['l10-8863-670d','modern-garment-unit','part-8863'], // 衣服 件 衣
+ ['modern-garment-unit','l10-7a7f','part-670d'], // 件 穿 服
+ ['l8-533b-751f','l8-80e1-533b-751f','l11-533b'], // 医生 胡医生 医
+ ['l8-80e1-533b-751f','l12-770b-75c5','modern-examine'], // 胡医生 看病 看
+ ['l11-8d77-5e8a','part-5e8a'], // 起床 床
+ ['l12-5929-6c14','l12-70ed'], // 天气 热
+ ['l14-542c-89c1','part-8bdd'], // 听见 话
+ ['l14-542c','part-8bdd'], // 听 话
+ ['l9-73a9','l15-597d-73a9-513f'], // 玩 好玩儿
+ ['l15-597d-73a9-513f','part-73a9'], // 好玩儿 玩
+ ['l5-5b83','l14-5b83-4eec'], // 它 它们
+ ['l5-5b83','l15-7231'], // 它 爱
+ ['l14-4ed6-4eec','l14-5979-4eec','l14-5b83-4eec'], // 他们 她们 它们
+ ['u738b-8001-5e08','u8001-5e08'], // 王老师 老师
+ ['l7-533b-9662','l8-533b-751f'], // 医院 医生
+ ['l12-770b-75c5','l8-533b-751f'], // 看病 医生
+ ['l12-770b-75c5','l11-533b'], // 看病 医
+ ['l10-4fbf-5b9c','l10-82f9-679c'], // 便宜 苹果
+ ['l10-65a4','l10-82f9-679c'], // 斤 苹果
+ ['l6-4e70','l10-552e-8d27-5458'], // 买 售货员
  ['l14-4e0a','l14-706b-8f66','l14-5f00'],
  ['l6-5750','l6-51fa-79df-8f66','l11-8f66','part-8f66','l11-5f00-8f66','modern-drive'],
  ['l15-98de-673a','l15-673a-573a'],
@@ -1154,7 +1211,13 @@ const pictureScenes=[
  ['l5-661f-671f','l5-661f-671f-65e5','l5-661f-671f-5929'],
  ['l7-73b0-5728','l15-65f6-95f4','l11-65f6-5019'],
  ['l7-73b0-5728','l7-70b9']
-].map(names=>new Set(names.map(name=>'hsk/'+name)));
+]){
+ for(const name of names){
+  const key='hsk/'+name;
+  if(!pictureScenes.has(key))pictureScenes.set(key,new Set());
+  for(const other of names)if(other!==name)pictureScenes.get(key).add('hsk/'+other);
+ }
+}
 const sceneDistractors=new Map([
  ['hsk/l12-559d',['水']],
  ['hsk/l8-4e0b',['猫','桌子','小','前边','它']],
@@ -1167,7 +1230,7 @@ const sceneDistractors=new Map([
 function visualConflict(a,b){
  const image=cardImage(a);
  const other=cardImage(b);
- if(pictureScenes.some(group=>group.has(image)&&group.has(other)))return true;
+ if(pictureScenes.get(image)?.has(other))return true;
  if(sceneDistractors.get(image)?.includes(b.h)||sceneDistractors.get(other)?.includes(a.h))return true;
  // Keep classroom scenes apart without grouping the work-shift sense of 班.
  if((image==='hsk/context-class-ongoing' && ['课','上课'].includes(b.h)) ||
