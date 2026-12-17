@@ -1220,3 +1220,7 @@ Base 597846f. Node 24 tests/lesson-image-contexts.cjs PASS 151 bàn học, 11555
 ### 18/12/2026 · BOOT-RUNTIME-navigation sau lượt đúng hết
 Giữ biên nhận Recall không có bàn trong lịch sử, bỏ qua các bước chuyển đổi bàn khi khởi động. Hiển thị số thẻ vượt qua thay vì 0/0 bàn.
 Base 09779d10cfd58d2a5e40048e0948733ca4fd40f5. Tái hiện TypeError đọc key với navigation.js main 4830835 và development. Node 24 syntax, recall-commit (3 lần mở lại, giữ receipt, lịch ôn và bài dở), recall-preview đạt. Planner và dependency-batches đạt với legacyStorage do thiếu ts-fsrs. Chưa thử PWA iPhone thật, chưa release.
+
+### Phase 2 · 18/12/2026 · Hai tranh đã duyệt
+Thay 小 trong 小朋友 bài 11 bằng hai lá so kích thước và 觉得 bài 12 bằng cảnh nhận xét về chậu hoa. Giữ tranh 小 ở bài 8, 14, 15. Đổi phiên bản URL riêng, cập nhật cặp gây nhầm theo tranh mới.
+Base 571e097ece4484bb217c99bff16af967299ad8ba. Kiểm tra 64 px, node --check public/app.js và tests/lesson-image-contexts.cjs đạt 653 ngữ cảnh, 538 WebP, 11706 bàn và 3159 nhóm thử lại. Kiểm tra SHA-256 cả hai ảnh và URL trên thẻ, bàn chơi, dữ liệu ảnh cũ. Chưa kiểm thử PWA hoặc full QA. Không release.

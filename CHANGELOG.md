@@ -1152,3 +1152,6 @@ Sửa bàn đơn ở tổ hợp 4–7–9, 6–8–12, 6–11–12 và 8–10–
 
 ### 18/12/2026 · BOOT-RUNTIME-navigation sau lượt đúng hết
 Giữ biên nhận Recall không có bàn trong lịch sử, bỏ qua các bước chuyển đổi bàn khi khởi động. Hiển thị số thẻ vượt qua thay vì 0/0 bàn.
+
+### Phase 2 · 18/12/2026 · Hai tranh đã duyệt
+Thay 小 trong 小朋友 bài 11 bằng hai lá so kích thước và 觉得 bài 12 bằng cảnh nhận xét về chậu hoa. Giữ tranh 小 ở bài 8, 14, 15. Đổi phiên bản URL riêng, cập nhật cặp gây nhầm theo tranh mới.

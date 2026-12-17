@@ -464,7 +464,7 @@ function art(card, cls = '', study = false) {
  }
  const example=lessonExampleWord(d);
  const meaning=quiz?quizMeaning(d):example && cardImage(example)===asset ? example.m : d.m;
- return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
+ return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${(asset==='hsk/part-5c0f'||asset==='hsk/modern-feel')?'leaf-opinion-1':asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
 }
 function artClue(card,quiz=false){
  return `<span class="radical-clue">${escapeText(quiz?quizMeaning(card):currentCardContext(card).m)}</span>`;
@@ -1119,7 +1119,7 @@ function init(){$('.last-match').hidden=true;$('#round-actions').hidden=true;$('
 function updateHUD(){$('#count').textContent=`${matched} / ${total()}`;$('#hintsleft').textContent=hints;$('#hint').disabled=hints<=0||matched===total();$('#progressfill').style.width=(total()?100*matched/total():0)+'%'}
 // Each row contains answers for which one illustration could reasonably fit either word.
 const visualFamilies = [
- '小 猫 前边', '觉得 下雨', '觉得 雨',
+ '小 猫 前边', 
  '读 读书', '说 说话', '卖 售', '哥 哥哥', '弟 弟弟', '蛋 鸡蛋', '写 字 汉字', '课 上课',
  '半 一半', '星期日 星期天', '睡 睡觉 觉', '病 生病 病人', '店 商店', '那儿 那里 那边',
  '这儿 这里 这边', '哪儿 哪里', '中文 汉语', '听 听见 好听', '看 看见',
@@ -1227,7 +1227,7 @@ for(const names of [
  ['modern-basket-big','modern-approved-scene-small'],
  ['modern-review-extremely','l12-70ed'],
  ['l12-51b7','part-6c14','l12-96ea'],
- ['modern-feel','u592a','l6-597d-5403'],
+ ['u592a','l6-597d-5403'],
  ['l7-665a-4e0a','part-665a'],
  ['l7-665a-4e0a','l14-665a'],
  ['part-90a3','modern-there'],
@@ -1236,7 +1236,11 @@ for(const names of [
  ['context-those-clothes','modern-garment-unit'],
  ['u5f88','l12-70ed'],
  ['u5f88','l12-5929-6c14'],
- ['l5-4e00-4e9b','part-5c0f'],
+ ['modern-feel','l8-6f02-4eae'],
+ ['modern-feel','l5-597d-770b'],
+ ['modern-feel','l5-559c-6b22'],
+ ['modern-feel','u60f3'],
+ ['modern-feel','l6-60f3'],
  // Greetings, name tags, pointing and listening gestures at tile size.
  ['u4f60-597d','modern-approved-sorry'],
  ['u4f60-597d','modern-approved-okay'],

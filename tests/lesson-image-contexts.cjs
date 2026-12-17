@@ -28,7 +28,7 @@ for(const asset of assets){
 }
 console.log('Lesson image contexts and WebP containers',contexts.length,assets.size);
 
-for(const pair of ['小 猫','前边 猫','前边 小','觉得 下雨','觉得 雨','读 读书','说 说话','卖 售','哥 哥哥','弟 弟弟','蛋 鸡蛋','写 字','写 汉字','课 上课','班 课','班 上课']){
+for(const pair of ['小 猫','前边 猫','前边 小','读 读书','说 说话','卖 售','哥 哥哥','弟 弟弟','蛋 鸡蛋','写 字','写 汉字','课 上课','班 课','班 上课']){
  const rows=run(JSON.stringify(pair.split(' '))+'.map(h=>hskCards.find(c=>c.h===h))');
  assert.equal(run('recognitionBoards('+JSON.stringify(rows)+',12,true).length'),2,pair);
  assert.equal(run('recognitionBoards('+JSON.stringify(rows)+',12,false).length'),1,pair);
@@ -179,8 +179,6 @@ const sceneChecks=[
  ['l12-51b7','part-6c14'],
  ['l12-51b7','l12-96ea'],
  ['part-6c14','l12-96ea'],
- ['modern-feel','u592a'],
- ['modern-feel','l6-597d-5403'],
  ['u592a','l6-597d-5403'],
  ['l7-665a-4e0a','part-665a'],
  ['l7-665a-4e0a','l14-665a'],
@@ -190,7 +188,7 @@ const sceneChecks=[
  ['context-those-clothes','modern-garment-unit'],
  ['u5f88','l12-70ed'],
  ['u5f88','l12-5929-6c14'],
- ['l5-4e00-4e9b','part-5c0f'],
+ ['modern-feel','l8-6f02-4eae l5-597d-770b l5-559c-6b22 u60f3 l6-60f3'],
  ['u4f60-597d','modern-approved-sorry'],
  ['u4f60-597d','modern-approved-okay'],
  ['u4f60-597d','modern-approved-scene-facing'],
@@ -298,7 +296,7 @@ const checkScene=run(`(()=>{
  }
 })()`);
 for(const [x,list] of sceneChecks)for(const y of list.split(' '))assert(checkScene(x,y,true),x+' '+y);
-for(const [x,y] of [['modern-approved-scene-apple','part-4e00'],['modern-am','modern-pm'],['part-670d-serve','l10-552e-8d27-5458'],['l6-597d-5403','l6-7c73-996d'],['modern-next','part-671f'],['modern-approved-scene-xian','u4e2d-56fd'],['part-5ba2','part-5bb6'],['part-4e00','l10-6c34-679c'],['l12-51b7','l12-70ed'],['modern-basket-big','part-5c0f'],['l7-665a-4e0a','part-65e9'],['u60a8','modern-approved-okay'],['part-4ed6','part-5979'],['u4f60-597d','u518d-89c1'],['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
+for(const [x,y] of [['modern-feel','u592a'],['modern-feel','l6-597d-5403'],['l5-4e00-4e9b','part-5c0f'],['modern-approved-scene-apple','part-4e00'],['modern-am','modern-pm'],['part-670d-serve','l10-552e-8d27-5458'],['l6-597d-5403','l6-7c73-996d'],['modern-next','part-671f'],['modern-approved-scene-xian','u4e2d-56fd'],['part-5ba2','part-5bb6'],['part-4e00','l10-6c34-679c'],['l12-51b7','l12-70ed'],['modern-basket-big','part-5c0f'],['l7-665a-4e0a','part-65e9'],['u60a8','modern-approved-okay'],['part-4ed6','part-5979'],['u4f60-597d','u518d-89c1'],['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
  assert(checkScene(x,y,false),x+' '+y);
 
 // Check all lesson inputs for dropped cards, duplicates, overflow or reintroduced conflicts.
@@ -428,3 +426,14 @@ const retryAudit=run(`(()=>{
  return {checked,forced};
 })()`);
 console.log('Picture retry windows',retryAudit);
+for(const [lesson,h,asset,hash] of [
+ [11,'小','part-5c0f','a16e80f9b7c00baad0da8eff06b94e65e0bb54764e4c3ab1faba283b61be38b6'],
+ [12,'觉得','modern-feel','01013eced500a52d2303e326dbebc0b4ffd8b15ebae790e0fdd338b94ba9c04b']
+]){
+ const bytes=readFileSync(join(__dirname,'../public/assets/hsk',asset+'.webp'));
+ assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),hash);
+ const card=run('hskCards.find(c=>c.lesson==='+lesson+'&&c.h==='+JSON.stringify(h)+')');
+ for(const row of [card,{...card,image:'stale',componentImage:'stale'}])
+  for(const cls of ['','tile-art'])assert(run('art('+JSON.stringify(row)+','+JSON.stringify(cls)+','+(!cls)+')').includes(asset+'.webp?v=leaf-opinion-1'));
+}
+assert(run("hskCards.filter(c=>c.h==='小'&&[8,14,15].includes(c.lesson)).every(c=>cardImage(c)===(c.lesson===8?'hsk/l8-5c0f':'hsk/modern-approved-scene-small'))"));
