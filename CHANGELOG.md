@@ -1134,3 +1134,6 @@ Tách thêm 78 cặp theo tranh, thêm 7 đối chứng. Giữ nguyên ảnh. M�
 
 ### Phase 2 · 17/12/2026 · Bàn nhận diện bài 13
 Phiên học đầy đủ mới chuyển một chữ không bị ràng buộc sang nhóm sau để chia 2+2 thay vì 2+1. Giữ nguyên cách xếp phiên cũ, nhóm đã khóa, ôn và tổng ôn.
+
+### Phase 2 · 17/12/2026 · Trộn bài và luyện lại
+Cân bằng bàn nhận diện ở phiên trộn mới, giữ cách chia phiên cũ và nhóm khóa. Giới hạn lượt luyện lại thẻ sai ở 12 thẻ. Chỉ 6/105 tổ hợp hai bài đổi bố cục.

@@ -347,3 +347,52 @@ const packedAudit=run(`(()=>{
  return pages;
 })()`);
 console.log('Packed lesson recognition boards',packedAudit);
+
+// All two-lesson selections, street gates and representative related-due plans.
+const mixedAudit=run(`(()=>{
+ let boards=0,changed=0;
+ const signature=g=>JSON.stringify(g.characters.map(b=>b.map(c=>cardId(c))));
+ function audit(ctx){
+  const s=makeSession(ctx),g=groupsForSession(s);
+  if(ctx.type==='mix'){
+   const legacy={...s};
+   delete legacy.pictureBalance;
+   const before=groupsForSession(legacy);
+   if(signature(before)!==signature(g)){
+    changed++;
+    if(!before.characters.some(b=>b.length===1))throw Error('unnecessary regrouping '+ctx.ids);
+    if(signature(groupsForSession(JSON.parse(JSON.stringify(s))))!==signature(g))throw Error('mix restore');
+    const lock=Math.max(...before.batchNumbers.characters);
+    if(signature(groupsForSession({...s,groupPlanLockedThrough:lock}))!==signature(groupsForSession({...legacy,groupPlanLockedThrough:lock})))throw Error('locked mix');
+   }
+  }
+  for(const [n,pos] of g.locations)if(n.deps.some(d=>g.locations.get(d).batch>pos.batch))throw Error('dependency '+ctx.ids);
+  for(const key of ['characters','radicals']){
+   const cards=s.activities.find(a=>a.key===key)?.pool||[];
+   const flat=g[key].flat(),seen=new Set(flat);
+   if(flat.length!==cards.length||seen.size!==cards.length||cards.some(c=>!seen.has(c)))throw Error('coverage '+ctx.ids);
+   for(const b of g[key]){
+    if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('board '+ctx.type+' '+ctx.ids);
+    boards++;
+   }
+  }
+ }
+ for(let i=1;i<=15;i++)for(let j=i+1;j<=15;j++)audit({type:'mix',ids:[i,j]});
+ for(let i=1;i<=15;i+=3){
+  const ids=[i,i+1,i+2];
+  audit({type:'challenge',ids});
+  audit({type:'mix',ids});
+  audit({type:'review',dueBatch:true,relatedDue:2,ids:[],reviewIds:hskCards.filter(c=>ids.includes(c.lesson)&&!c.componentOnly).slice(0,12).map(cardId)});
+ }
+ return {boards,changed};
+})()`);
+assert.equal(mixedAudit.changed,6);
+console.log('Mixed, challenge and due recognition boards',mixedAudit);
+
+assert(run(`(()=>{
+ const pool=hskCards.filter(c=>!c.componentOnly).slice(0,16);
+ const pages=balancedReviewBoards(pool,16,'image');
+ const indices=pages.flatMap(p=>p.indices);
+ return pages.length>=2&&indices.length===pool.length&&new Set(indices).size===pool.length&&
+  pages.every(p=>p.indices.length<=12&&p.indices.every((a,i)=>p.indices.slice(i+1).every(b=>!visualConflict(pool[a],pool[b]))));
+})()`),'Retry pages respect the 12-card cap even with a larger requested limit');

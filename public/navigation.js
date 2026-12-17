@@ -1575,7 +1575,7 @@ function makeSession(ctx,only='all',legacyComponents=false){
  if(mixBatch)ctx={...ctx,mixBatch:true,origin:mixReviewLink(ctx.ids)};
  if(ctx.dueBatch)ctx.followupsPlanned=true;
  if(!activities.length)return null;
- return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:1}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
+ return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:1}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:mixBatch?{pictureBalance:2}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
 }
 // Flush the old board before replacing its session or changing its page key.
 // Detach it so route departure cannot write the old snapshot into the new plan.
@@ -1669,6 +1669,7 @@ function spreadRounds(cards, limit, unit=1) {
  });
 }
 function balancedReviewBoards(pool,limit,format){
+ limit=Math.min(limit,12);
  const groups=new Map();
  pool.forEach((card,i)=>{
   if(!groups.has(card.h))groups.set(card.h,[]);
@@ -1833,6 +1834,26 @@ const curriculumGroups=new WeakMap();
 // A batch ID is shared across all activities; page indices stay compact for checkpoints.
 // Improve the greedy plan without deleting any learning target or prerequisite.
 // A move carries the dependency closure that would otherwise be out of order.
+function curriculumRounds(items,key,balance){
+ const rounds=[];
+ for(const n of items){
+  let board=recognition(key)?rounds.find(b=>b.every(m=>!visualConflict(m.card,n.card))):rounds[0];
+  if(!board){board=[];rounds.push(board)}
+  board.push(n);
+ }
+ if(balance&&recognition(key)){
+  // A visually conflicting card can create a short subround; donate only a compatible card.
+  for(const round of rounds.filter(r=>r.length===1)){
+   const donors=rounds.filter(r=>r.length>=3).sort((a,b)=>b.length-a.length);
+   for(const donor of donors){
+    const at=donor.findIndex(n=>round.every(m=>!visualConflict(m.card,n.card)));
+    if(at>=0){round.push(...donor.splice(at,1));break;}
+   }
+  }
+ }
+ return rounds;
+}
+
 function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictureBalance=false){
  const locations=new Map(),dependents=new Map(nodes.map(n=>[n,[]]));
  batches.forEach((b,i)=>keys.forEach(k=>b[k].forEach(n=>locations.set(n,i))));
@@ -1883,10 +1904,34 @@ function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictu
   }
   for(const [i,r] of best.changed)counts[i]=r;
  }
- // Three cards with a visual conflict split into 2+1. A fourth compatible
- // character lets the local round balancer make 2+2. Never delay a prerequisite.
+ // One conflicting pair needs four cards to form two playable rounds.
+ // Version 1 lesson sessions keep their original three-card repair.
  if(pictureBalance)for(let i=lockedThrough+1;i<batches.length;i++){
   const target=batches[i].characters;
+  if(target.length===2&&pictureBalance===2&&limit>=4&&visualConflict(target[0].card,target[1].card)){
+   for(let j=i-1;j>=lockedThrough;j--){
+    const source=batches[j].characters;
+    if(source.length<4)continue;
+    const eligible=source.filter(n=>dependents.get(n).every(d=>locations.get(d)>=i)
+     &&target.every(m=>!visualConflict(n.card,m.card)));
+    // Move both or neither. Check the source using the actual round planner.
+    let pair;
+    for(let k=0;k<eligible.length&&!pair;k++){
+     const first=eligible[k];
+     const second=eligible.slice(k+1).find(n=>!visualConflict(first.card,n.card)
+      &&curriculumRounds(source.filter(m=>m!==first&&m!==n),'characters',true).every(r=>r.length>=2));
+     if(second)pair=[first,second];
+    }
+    if(!pair)continue;
+    for(const n of pair){
+     source.splice(source.indexOf(n),1);
+     target.push(n);
+     locations.set(n,i);
+    }
+    break;
+   }
+   continue;
+  }
   if(target.length!==3||target.length>=limit)continue;
   const conflicts=(a,b)=>visualConflict(a.card,b.card);
   const edges=target.flatMap((a,k)=>target.slice(k+1).filter(b=>conflicts(a,b)));
@@ -1994,7 +2039,7 @@ function packedCurriculumGroups(session){
   batches.push(batch);local.forEach(n=>assigned.add(n));
  }
  const locked=session.groupPlanLockedThrough||0;
- if(session.groupPlanVersion>=2)balanceCurriculumBatches(batches,nodes,keys,limit,locked,session.pictureBalance===1);
+ if(session.groupPlanVersion>=2)balanceCurriculumBatches(batches,nodes,keys,limit,locked,session.pictureBalance);
  let batchNumber=0;
  for(let i=0;i<batches.length;i++){
   const batch=batches[i];
@@ -2006,22 +2051,7 @@ function packedCurriculumGroups(session){
    if(session.context.relatedDue>=2)batch[key]=interleaveDueNodes(batch[key],key);
 
    // Keep the group together even if two cards cannot share the same matching board.
-   const rounds=[];
-   for(const n of batch[key]){
-    let board=recognition(key)?rounds.find(b=>b.every(m=>!visualConflict(m.card,n.card))):rounds[0];
-    if(!board){board=[];rounds.push(board)}
-    board.push(n);
-   }
-   if(session.groupPlanVersion>=2&&i>=locked&&recognition(key)){
-    // A visually conflicting card can create a short subround; donate only a compatible card.
-    for(const round of rounds.filter(r=>r.length===1)){
-     const donors=rounds.filter(r=>r.length>=3).sort((a,b)=>b.length-a.length);
-     for(const donor of donors){
-      const at=donor.findIndex(n=>round.every(m=>!visualConflict(m.card,n.card)));
-      if(at>=0){round.push(...donor.splice(at,1));break;}
-     }
-    }
-   }
+   const rounds=curriculumRounds(batch[key],key,session.groupPlanVersion>=2&&i>=locked);
    for(const round of rounds){
     const page=groups[key].length;
     groups[key].push(round.map(n=>n.card));
@@ -2364,7 +2394,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  if(playSession.groupedCurriculum||playSession.context.adaptiveSrs)savePlayState();
  const a=activeActivity();
  if(!playSession.context.adaptiveSrs && a?.plan && a.missed.length && !a.plan.some(p=>p.retry) && nextPageInActivity()===null){
-  const retry=balancedReviewBoards(a.missed.map(i=>a.pool[i]),playSession.balancedRounds?16:12,'image');
+  const retry=balancedReviewBoards(a.missed.map(i=>a.pool[i]),12,'image');
   a.plan.push(...retry.map(p=>({...p,retry:true,indices:p.indices.map(i=>a.missed[i])})));
  }
  if(((playSession.groupedCurriculum||playSession.context.adaptiveSrs)?Array.from({length:activityPages(a)},(_,p)=>playSession.boards[playSession.index+':'+p]?.complete).every(Boolean):nextPageInActivity()===null)&&!playSession.completed.includes(activeActivity().key))playSession.completed.push(activeActivity().key);const next=nextPosition();if(!next){
