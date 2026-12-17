@@ -1181,3 +1181,6 @@ Chốt deploy. Freeze 2465e58 with PWA/recall fixes and accumulated development 
 
 ### 2026-12-17 20:35 ICT · Published cdf76a9277e93523b50fdd391664b0f391c765bd · QA 50062615293 7/7, 22/22 extended suites, audio audit PASS. Request 4d53a13, publish 50065143434 SUCCESS. Version 14450f41-8be8-4c9f-8975-a56daff1643e. Worker/D1/OAuth bindings and live login gate verified. Native iPhone timeout, touch and 12-card real account verification pending.
 First request stopped before deploy at stale rollback pin. Prior release 49821648510 confirmed c52925bb-820f-47ed-960c-d7b71a093f44, matched live before publication. Pin current version for next release.
+
+### Phase 2 · 17/12/2026 · Chào hỏi và cử chỉ
+Rà 66 WebP ở 64 px. Tách thêm 18 cặp theo tranh, gồm cảnh cúi chào, chỉ người, bảng tên và động tác nghe. Giữ 3 cặp đối chứng, gồm hai tranh chỉ riêng từng người. Base 4830835b447892501df06531a00e1b37265f3988. Node 24 legacyStorage đạt 653 ngữ cảnh, kiểm tra hai chiều, bàn chữ, bàn tranh thường và cân bằng, phiên lưu và bảo toàn thẻ 15 bài. Chỉ kiểm tra binary 66/538. Chưa full QA hoặc PWA. Không thay tranh.

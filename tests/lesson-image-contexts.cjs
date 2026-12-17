@@ -101,6 +101,23 @@ for(const pair of ['上 火车','上 开','火车 开','坐 出租车','坐 车'
 
 // Explicit neighbours, not a transitive closure across shared props.
 const sceneChecks=[
+ ['u4f60-597d','modern-approved-sorry'],
+ ['u4f60-597d','modern-approved-okay'],
+ ['u4f60-597d','modern-approved-scene-facing'],
+ ['u4f60-597d','u8bf7-95ee'],
+ ['u60a8','modern-approved-sorry'],
+ ['u60a8','u4f60-597d'],
+ ['u4f60-4eec','u4f60'],
+ ['u518d-89c1','l7-89c1'],
+ ['u8bf7-95ee','modern-approved-okay'],
+ ['u8bf7-95ee','modern-approved-scene-facing'],
+ ['u540d-5b57','part-540d u6211'],
+ ['part-540d','u6211'],
+ ['modern-approved-okay','modern-approved-scene-facing'],
+ ['u5979','l4-4ed6'],
+ ['l14-542c','part-89c1-hear'],
+ ['part-542c','part-89c1-hear'],
+ ['context-that-book','l14-5979-4eec'],
  ['u5b66-751f','l9-5b66-4e60'], // 学生 → 学习
  ['u8001-5e08','u738b-8001-5e08 part-5e08 l7-8bfe l7-4e0a-8bfe context-class-ongoing'], // 老师 → 王老师 师 课 上课 班
  ['u8c22-8c22','modern-approved-welcome part-8c22'], // 谢谢 → 不客气 谢
@@ -191,7 +208,7 @@ const checkScene=run(`(()=>{
  }
 })()`);
 for(const [x,list] of sceneChecks)for(const y of list.split(' '))assert(checkScene(x,y,true),x+' '+y);
-for(const [x,y] of [['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
+for(const [x,y] of [['u60a8','modern-approved-okay'],['part-4ed6','part-5979'],['u4f60-597d','u518d-89c1'],['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
  assert(checkScene(x,y,false),x+' '+y);
 
 // Check all lesson inputs for dropped cards, duplicates, overflow or reintroduced conflicts.

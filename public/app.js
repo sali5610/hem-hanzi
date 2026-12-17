@@ -1135,6 +1135,23 @@ const visualFamilies = [
 // Index by resolved image, keeping unrelated senses and indirect neighbours separate.
 const pictureScenes=new Map();
 for(const names of [
+ // Greetings, name tags, pointing and listening gestures at tile size.
+ ['u4f60-597d','modern-approved-sorry'],
+ ['u4f60-597d','modern-approved-okay'],
+ ['u4f60-597d','modern-approved-scene-facing'],
+ ['u4f60-597d','u8bf7-95ee'],
+ ['u60a8','modern-approved-sorry'],
+ ['u60a8','u4f60-597d'],
+ ['u4f60-4eec','u4f60'],
+ ['u518d-89c1','l7-89c1'],
+ ['u8bf7-95ee','modern-approved-okay'],
+ ['u8bf7-95ee','modern-approved-scene-facing'],
+ ['u540d-5b57','part-540d','u6211'],
+ ['modern-approved-okay','modern-approved-scene-facing'],
+ ['u5979','l4-4ed6'],
+ ['l14-542c','part-89c1-hear'],
+ ['part-542c','part-89c1-hear'],
+ ['context-that-book','l14-5979-4eec'],
  ['u8c22-8c22','modern-approved-welcome','part-8c22'], // 谢谢 不客气 谢
  ['modern-approved-sorry','modern-approved-okay','modern-approved-fine'], // 对不起 没关系 没事
  ['u6211-4eec','part-670b','l9-670b-53cb'], // 我们 朋 朋友
