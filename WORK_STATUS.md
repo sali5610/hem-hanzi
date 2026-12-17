@@ -1175,3 +1175,6 @@ Rà 170 WebP ở 64 px. Tách thêm 95 cặp theo ảnh và tra cứu trực ti�
 
 ### 2026-12-17 · PWA và kiểm tra trí nhớ — giới hạn hover cho chuột, retry GET cả khi mất kết nối trong lúc đọc body, giữ pending khi POST timeout. Chỉ cho mở bản máy đã xác thực khi không có thay đổi đến hoặc giao dịch ôn chờ xác minh. Thử lại cùng mutation ôn sau khi kiểm tra revision, snapshot, tài khoản, epoch và biên nhận.
 Base 83f59d9ac04616ca3b4664e1e9869d8f8cfb88ad. Node 24 cloud-save.cjs, recall-account.mjs (16 host scenarios + timeout/race), syntax OK. Chromium binary absent. Chưa tái hiện iPhone thật, chưa xác định nguyên nhân trên production. QA cần mở lại PWA, kiểm tra touch và 12 thẻ trên Safari, ghi mã lỗi nếu còn. Không xóa dữ liệu. Chưa release.
+
+### Release request 17/12/2026
+Chốt deploy. Freeze 2465e58 with PWA/recall fixes and accumulated development changes. Require seven successful jobs on this candidate before pinned publication. Keep existing Worker, domain, D1 and account data. Real iPhone acceptance outstanding.
