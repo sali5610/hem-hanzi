@@ -138,7 +138,7 @@ jobs:
           assert deployments, "No active deployment found"
           versions=deployments[0]["versions"]
           assert len(versions)==1 and versions[0]["percentage"]==100, "Unexpected traffic split"
-          assert versions[0]["version_id"]=="821dcdf2-a66e-45bc-ad29-12475c04bfc1", "Live version changed; recheck rollback target before release"
+          assert versions[0]["version_id"]=="c52925bb-820f-47ed-960c-d7b71a093f44", "Live version changed; recheck rollback target before release"
           print("PASS: retained known rollback target",versions[0]["version_id"])
           PY
 
