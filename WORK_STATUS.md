@@ -1234,3 +1234,6 @@ Base 1a6c72c1037ab1702a4aae82515aaaf92062d71f (initial audit 216ef76). Preserved
 ### 18/12/2026 · QA Phase 2
 Run 50124817634 trên 1a6c72c phát hiện ba test dùng mốc cắt hàm cũ hoặc kế hoạch thành phần v1. Sửa kiểm thử tổng ôn, khôi phục bộ thủ và đồng bộ tài khoản theo bộ thủ v2. Giữ kiểm tra Worker, không đổi runtime.
 Base 311b3dc. Cumulative substitution và resume (legacyStorage) đạt cục bộ. Chạy lại full QA. Chưa thử iPhone thật, không release.
+
+### 18/12/2026 · Kiểm tra cập nhật PWA
+Run 50126475922 trên 43f4fb6 lỗi đếm cache sau reload. Giữ một client thụ động qua reload để kiểm tra worker đang chờ trước khi đóng hết client. Thêm kiểm tra offline và giải mã đúng kích thước hai ảnh 小 và 觉得. Chỉ sửa kiểm thử, chưa release.

@@ -1160,3 +1160,6 @@ Thay 小 trong 小朋友 bài 11 bằng hai lá so kích thước và 觉得 bà
 
 ### 18/12/2026 · QA Phase 2
 Run 50124817634 trên 1a6c72c phát hiện ba test dùng mốc cắt hàm cũ hoặc kế hoạch thành phần v1. Sửa kiểm thử tổng ôn, khôi phục bộ thủ và đồng bộ tài khoản theo bộ thủ v2. Giữ kiểm tra Worker, không đổi runtime.
+
+### 18/12/2026 · Kiểm tra cập nhật PWA
+Run 50126475922 trên 43f4fb6 lỗi đếm cache sau reload. Giữ một client thụ động qua reload để kiểm tra worker đang chờ trước khi đóng hết client. Thêm kiểm tra offline và giải mã đúng kích thước hai ảnh 小 và 觉得. Chỉ sửa kiểm thử, chưa release.
