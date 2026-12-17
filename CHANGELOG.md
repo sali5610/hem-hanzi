@@ -1140,3 +1140,6 @@ Cân bằng bàn nhận diện ở phiên trộn mới, giữ cách chia phiên 
 
 ### 17/12/2026 · Kiểm tra trí nhớ
 Hiện đúng/sai và đáp án trên thẻ. Ôn đến hẹn không tự mở game khi đã chọn đúng và Đã nhớ hết câu, kể cả khi còn lịch sửa lỗi ráp hoặc dùng gợi ý. Giữ việc luyện riêng và quy tắc SRS.
+
+### Phase 2 · 17/12/2026 · Luyện lại bằng tranh
+Khi lập bàn luyện lại và bàn nghĩa thích ứng mới, ghép thẻ lẻ vào bàn tương thích hoặc chuyển thẻ từ bàn còn ít nhất ba thẻ. Không thêm mục tiêu, đổi lịch hay bật tính năng.

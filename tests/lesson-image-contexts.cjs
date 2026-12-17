@@ -396,3 +396,34 @@ assert(run(`(()=>{
  return pages.length>=2&&indices.length===pool.length&&new Set(indices).size===pool.length&&
   pages.every(p=>p.indices.length<=12&&p.indices.every((a,i)=>p.indices.slice(i+1).every(b=>!visualConflict(pool[a],pool[b]))));
 })()`),'Retry pages respect the 12-card cap even with a larger requested limit');
+
+const retryAudit=run(`(()=>{
+ let checked=0,forced=0;
+ function verify(pool,pages){
+  const flat=pages.flatMap(p=>p.indices);
+  if(flat.length!==pool.length||new Set(flat).size!==pool.length||pool.some((_,i)=>!flat.includes(i)))throw Error('retry coverage');
+  for(const {indices} of pages)if(!indices.length||indices.length>12||indices.some((x,i)=>indices.slice(i+1).some(y=>visualConflict(pool[x],pool[y]))))throw Error('retry conflict');
+ }
+ for(let lesson=1;lesson<=15;lesson++){
+  const cards=makeSession(lessonContext(lesson)).activities.find(a=>a.key==='characters').pool;
+  for(let n=4;n<=12;n++)for(let i=0;i+n<=cards.length;i++){
+   const pool=cards.slice(i,i+n),pages=balancedReviewBoards(pool,12,'image');
+   verify(pool,pages);
+   checked++;
+   if(!pages.some(p=>p.indices.length===1))continue;
+   // Three mutually conflicting cards require three pages and at least six cards.
+   const triangle=pool.some((a,j)=>pool.slice(j+1).some((b,k)=>visualConflict(a,b)&&
+    pool.slice(j+k+2).some(c=>visualConflict(a,c)&&visualConflict(b,c))));
+   if(n>=6||!triangle)throw Error('avoidable singleton '+pool.map(c=>c.h).join(''));
+   forced++;
+  }
+ }
+ const cards=makeSession(lessonContext(2)).activities.find(a=>a.key==='characters').pool;
+ const subset=['起','没','关','系'].map(h=>cards.find(c=>c.h===h));
+ const plan=srsCandidatePlan(subset.map(card=>({card,id:cardId(card),rows:[{skill:'meaning'}]})));
+ const activity=plan.activities.find(a=>a.key==='characters');
+ verify(activity.pool,activity.plan);
+ if(activity.pool.length!==4||activity.plan.some(p=>p.indices.length!==2||p.skill!=='meaning'||p.prerequisiteIds.length))throw Error('adaptive picture plan');
+ return {checked,forced};
+})()`);
+console.log('Picture retry windows',retryAudit);

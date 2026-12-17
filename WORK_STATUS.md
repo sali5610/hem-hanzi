@@ -1204,3 +1204,7 @@ Base 12793d9bcc0ed7cb8ab7cb865f4d3c408fc3da15. Node 24 tests/lesson-image-contex
 ### 17/12/2026 · Kiểm tra trí nhớ
 Hiện đúng/sai và đáp án trên thẻ. Ôn đến hẹn không tự mở game khi đã chọn đúng và Đã nhớ hết câu, kể cả khi còn lịch sửa lỗi ráp hoặc dùng gợi ý. Giữ việc luyện riêng và quy tắc SRS.
 Base bb086d8724364962ed3ee5f9cc6d1c965db978ce. Node 24 syntax, recall-preview (2/2 + lỗi ráp, phản hồi đúng/sai/bỏ qua), active-recall, smart-review đạt. Planner acceptance và dependency-batches chạy harness legacyStorage vì thiếu ts-fsrs. Chưa QA iPhone, chưa release.
+
+### Phase 2 · 17/12/2026 · Luyện lại bằng tranh
+Khi lập bàn luyện lại và bàn nghĩa thích ứng mới, ghép thẻ lẻ vào bàn tương thích hoặc chuyển thẻ từ bàn còn ít nhất ba thẻ. Không thêm mục tiêu, đổi lịch hay bật tính năng.
+Base 3611eba823635d4db9bfe2ad8079826774f7392f. Node 24 tests/lesson-image-contexts.cjs PASS 653 ngữ cảnh, 538 WebP, 2429 bàn, 3159 nhóm mô phỏng liên tiếp 4–12 chữ trong 15 bài. Nhóm có bàn đơn 158 → 8. Cả 8 có ba tranh xung đột từng đôi và dưới sáu thẻ. Kiểm tra riêng kế hoạch nghĩa thích ứng bài 2. Chưa full QA hoặc PWA. Không release.

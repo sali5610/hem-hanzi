@@ -1447,8 +1447,9 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
    if(skill==='composition')list=[...list].sort((a,b)=>a.card.h.length-b.card.h.length);
    const boards=recognitionSkill?recognitionBoards(list.map(r=>r.card),limit,true,false):
     Array.from({length:Math.ceil(list.length/limit)},(_,i)=>list.slice(i*limit,(i+1)*limit).map(r=>r.card));
+   if(skill==='meaning')pairReviewPictures(boards,limit,card=>card);
    const rowMap=new Map(list.map(r=>[r.id,r]));
-   for(const board of boards)plan.push({skill,format:skill==='meaning'?'image':skill==='face'?'text':'assembly',
+   for(const board of boards.filter(b=>b.length))plan.push({skill,format:skill==='meaning'?'image':skill==='face'?'text':'assembly',
     indices:board.map(c=>indices.get(cardId(c))),
     prerequisiteIds:board.filter(c=>rowMap.get(cardId(c)).prerequisite).map(cardId)});
   }
@@ -1700,6 +1701,24 @@ function spreadRounds(cards, limit, unit=1) {
   return cards.slice(start*unit,end*unit);
  });
 }
+// Only rebalance newly built picture pages. Never add unrelated review targets.
+function pairReviewPictures(groups,limit,cardFor){
+ if(limit<2)return;
+ const compatible=(a,b)=>!visualConflict(cardFor(a),cardFor(b));
+ for(const group of groups){
+  if(group.length!==1)continue;
+  const single=group[0];
+  const destination=groups.find(g=>g!==group&&g.length&&g.length<limit&&g.every(x=>compatible(x,single)));
+  if(destination){destination.push(group.pop());continue;}
+  for(const donor of groups){
+   if(donor.length<3)continue;
+   const at=donor.findLastIndex(x=>compatible(x,single));
+   if(at<0)continue;
+   group.push(...donor.splice(at,1));
+   break;
+  }
+ }
+}
 function balancedReviewBoards(pool,limit,format){
  limit=Math.min(limit,12);
  const groups=new Map();
@@ -1721,6 +1740,7 @@ function balancedReviewBoards(pool,limit,format){
    if(!target){target={format,indices:[]};separated.push(target);}
    target.indices.push(index);
   }
+  pairReviewPictures(separated.map(p=>p.indices),limit,i=>pool[i]);
   return separated.filter(p=>p.indices.length);
  }
  return pages;
