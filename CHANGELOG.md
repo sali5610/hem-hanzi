@@ -1128,3 +1128,6 @@ Rà 66 WebP ở 64 px. Tách thêm 18 cặp theo tranh, gồm cảnh cúi chào,
 
 ### Phase 2 · 17/12/2026 · Số lượng, thời tiết và cử chỉ
 Rà 110 tranh ở 64 px. Tách thêm 31 cặp theo ảnh và kiểm tra 4 cặp đối chứng. Giữ nguyên tranh và luật ghép chữ.
+
+### Phase 2 · 17/12/2026 · Chữ đơn và từ ghép
+Tách thêm 78 cặp theo tranh, thêm 7 đối chứng. Giữ nguyên ảnh. Mô phỏng 15 bài với 12 thẻ tối đa mỗi bàn, bàn thường 64 → 65 (vẫn 3 bàn đơn), cân bằng giữ 62 bàn.
