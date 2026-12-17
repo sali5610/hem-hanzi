@@ -36,7 +36,7 @@ assert.equal(run("wordTiles(cardFor('西安饭店')).join('+')"),'西安+饭店'
 console.log('15 lessons, challenges, mixes and complete due turn passed');
 
 for(let lesson=1;lesson<=15;lesson++){
- assert.equal(run(`(()=>{const s=makeSession(lessonContext(${lesson}));const pool=s.activities.find(a=>a.key==='radicals').pool;return pool.every(d=>lessonRadicalCards.get(d.h)?.senseId===cardId(d))&&new Set(pool.map(d=>d.h)).size===pool.length})()`),true);
+ assert.equal(run(`(()=>{const s=makeSession(lessonContext(${lesson}));const pool=s.activities.find(a=>a.key==='radicals').pool;return pool.every(d=>d.componentOnly?cardId(d)==='shape-'+d.h&&!!assemblyShapeCard(d.h):lessonRadicalCards.get(d.h)?.senseId===cardId(d))&&new Set(pool.map(d=>d.h)).size===pool.length})()`),true);
 }
 assert.equal(run("characterPath([cardFor('妈')]).pieces.some(d=>d.h==='馬')"),true);
 assert.equal(run("lessonPath([1]).tasks.some(d=>d.h==='您' && d.parts.length>=2)"),true);

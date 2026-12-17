@@ -791,7 +791,7 @@ function lessonCardContextKey(card) {
  return JSON.stringify([card.h, cardId(card), card.lesson, card.kind]);
 }
 function currentCardContext(card) {
- if (!card) return card;
+ if (!card||card.componentOnly) return card;
  if (card.radical || card.kind === 'radical' || card.pos === 'Bộ thủ') {
   const key=card.senseId?.startsWith('radical-') ? card.senseId.slice(8) : card.h;
   const entry=window.radicalNotes?.[key];

@@ -1,5 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {cloudSaveBeforeBoot}=require('./cloud-save-source.cjs');
 const key='hanzi-garden-progress-v2';
+const definitionSource=cloudSaveBeforeBoot(fs.readFileSync('public/cloud-save.js','utf8'));
+assert.match(definitionSource,/withLegacyReceiptLock\(async\(\)=>\{/,'nested account receipt callback retained');
+assert.match(definitionSource,/function setupProgressTransfer\(/,'transfer definitions retained');
+assert.doesNotThrow(()=>new vm.Script(definitionSource));
+assert.throws(()=>cloudSaveBeforeBoot('const callback=async()=>{}'),/exactly one/);
+assert.throws(()=>cloudSaveBeforeBoot('(async()=>{\n})()\n(async()=>{\n})()'),/exactly one/);
 function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}={}){
  const memory=sharedMemory??new Map([['hanzi-active-player','player'],['hanzi-user:player:'+key,JSON.stringify({xp:local})],['hanzi-user:player:baseline',JSON.stringify({[key]:{xp:base}})]]);
  const ui={};let reloads=0,writes=0;
@@ -11,13 +18,19 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}
  let fetchImpl=ctx.fetch;
  Object.defineProperty(ctx,'fetch',{get:()=>async(...args)=>{const r=await fetchImpl(...args);return {headers:{get:()=>null},...r}},set:fn=>{fetchImpl=fn}});
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('public/save-merge.js','utf8'),ctx);
- vm.runInContext(fs.readFileSync('public/cloud-save.js','utf8').split('(async()=>{')[0]+'\nappReady=true;',ctx);
- vm.runInContext("const metadataMemory=new Map(); metadata=async(action,key,value)=>{const id=scoped(key);if(action==='get')return metadataMemory.get(id);if(action==='put')metadataMemory.set(id,value);else metadataMemory.delete(id)}",ctx);
+ vm.runInContext(definitionSource+'\nappReady=true;',ctx);
+ vm.runInContext("const metadataMemory=new Map(); metadataAt=async(action,id,value)=>{if(action==='get')return metadataMemory.get(id);if(action==='put')metadataMemory.set(id,value);else metadataMemory.delete(id)}",ctx);
  vm.runInContext('waitSyncRetry=async()=>{}',ctx);
  return {ctx,memory,ui,run:s=>vm.runInContext(s,ctx),reloads:()=>reloads,writes:()=>writes,xp:()=>JSON.parse(memory.get('hanzi-user:player:'+key)).xp};
 }
 (async()=>{
- let t=setup();await t.run("readMetadata('baseline',{})");assert.equal(t.memory.has('hanzi-user:player:baseline'),false,'legacy metadata removed only after migration');await t.run('sync()');assert.equal(t.xp(),20);assert.equal(t.reloads(),1);
+ let t=setup();
+ // The raw metadata primitive is also used to recover an account Recall receipt
+ // while its activation flag is closed; preserve owner-qualified metadata keys.
+ await t.run("metadataAt('put','hanzi-user:other:recall-account-pending-v1',{owner:'other'})");
+ assert.equal(await t.run("accountRecallMetadata('player','get')"),undefined);
+ assert.equal((await t.run("accountRecallMetadata('other','get')")).owner,'other');
+ await t.run("readMetadata('baseline',{})");assert.equal(t.memory.has('hanzi-user:player:baseline'),false,'legacy metadata removed only after migration');await t.run('sync()');assert.equal(t.xp(),20);assert.equal(t.reloads(),1);
  t=setup({hash:'#play/lesson-1'});await t.run('sync()');assert.equal(t.xp(),10);assert.equal(t.reloads(),0);assert.match(t.ui['#save-status'].textContent,/thoát bàn chơi/);t.ctx.location.hash='#collection';await t.run('sync()');assert.equal(t.xp(),20);
  t=setup({local:15,remote:20,post:async c=>{vm.runInContext(`gameStorage.setItem('${key}',JSON.stringify({xp:17}))`,c);return {ok:true,status:200}}});await t.run('sync()');assert.equal(t.xp(),27,'in-flight progress preserved');
  // The final metadata cleanup also yields to the learner and other tabs.
@@ -300,6 +313,65 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}
   await assert.rejects(t.run('sync()'),e=>e.message==='read:503'&&e.progressReason==='progress-gated');assert.equal(reads,1);assert.equal(t.xp(),15);
   t=setup({local:15});reads=posts=0;t.ctx.fetch=async(_,o)=>o.method==='POST'?(posts++,unavailable):success(++reads===1?remote():{...remote(),receipts:{reset:'new-epoch'}});
   await assert.rejects(t.run('sync()'),/write:503/);assert.equal(posts,1);assert.equal(t.xp(),15);assert.equal(t.reloads(),0);
+ }
+ // Connection timeout recovery (native fetch AbortError and transport errors).
+ // A retry must either acknowledge the original receipt or reuse its wire
+ // identity; a late response cannot cause a second increment.
+ {
+  const ok=data=>({ok:true,status:200,json:async()=>data});
+  const timeout=()=>Object.assign(Error('deadline'),{name:'AbortError'});
+  const remote=()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}});
+  let reads=0,posts=0;
+  t=setup({local:15});
+  t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){posts++;return ok({})}if(++reads===1)throw timeout();return ok(remote())};
+  await t.run('sync()');assert.equal(reads,2);assert.equal(posts,1);assert.equal(t.xp(),15);
+  for(const incoming of [false,true]){
+   const session=setup({local:15});let accepted=false;const attempts=[];
+   session.ctx.fetch=async(_,o)=>{
+    if(o.method==='POST'){attempts.push(o.body);if(!accepted)throw timeout();return ok({})}
+    const data=remote();if(incoming)data.data[key].xp=20;
+    return {...ok(data),headers:{get:k=>k==='X-HH-Hosting'?'standalone':null}};
+   };
+   if(incoming)await assert.rejects(session.run('sync(true)'),e=>e.syncOperation==='write');
+   else{
+    assert.equal((await session.run('sync(true)')).localRecovery,true);
+    assert.equal(session.run('syncWriteBlocked'),'WRITE-TIMEOUT');
+    assert.ok(await session.run("readMetadata('pending',null)"));
+    accepted=true;assert.equal((await session.run('sync()')).synced,true);
+    assert.equal(attempts[2],attempts[0]);assert.equal(session.run('syncWriteBlocked'),'');
+   }
+  }
+  const urls=[];
+  t=setup({local:10});t.ctx.fetch=async url=>{urls.push(url);return urls.length===1?{ok:true,status:200,json:async()=>{throw timeout()}}:ok(remote())};
+  await t.run('sync(true)');assert.equal(urls.length,2);assert.match(urls[1],/^\/api\/progress\?retry=/);
+  t=setup({local:15});reads=0;t.ctx.fetch=async()=>{reads++;throw timeout()};
+  await assert.rejects(t.run('sync()'),e=>e.name==='AbortError'&&e.syncOperation==='read');
+  assert.equal(reads,2);assert.equal(t.xp(),15);assert.equal(await t.run("readMetadata('pending',null)"),null);
+  t=setup({local:15});reads=posts=0;let cloud=remote();
+  t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){posts++;const sent=JSON.parse(o.body);cloud={...cloud,revision:2,data:sent.data,receipts:{[sent.device]:sent.mutation}};throw timeout()}reads++;return ok(cloud)};
+  await t.run('sync()');assert.equal(posts,1);assert.equal(reads,2);assert.equal(t.xp(),15);
+  assert.equal(await t.run("readMetadata('pending',null)"),null);
+  t=setup({local:15});const bodies=[];reads=0;
+  t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){bodies.push(o.body);if(bodies.length===1)throw timeout();return ok({})}reads++;return ok(remote())};
+  await t.run('sync()');assert.equal(bodies.length,2);assert.equal(bodies[0],bodies[1]);assert.equal(reads,2);
+  t=setup({local:15});bodies.length=0;cloud=remote();let accept=false;
+  t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){
+   bodies.push(o.body);if(!accept)throw timeout();const sent=JSON.parse(o.body);
+   cloud={...cloud,revision:cloud.revision+1,data:sent.data,receipts:{[sent.device]:sent.mutation}};return ok({});
+  }return ok(cloud)};
+  await assert.rejects(t.run('sync()'),e=>e.name==='AbortError'&&e.syncOperation==='write');
+  assert.equal(bodies.length,2);assert.equal(bodies[0],bodies[1]);const pending=await t.run("readMetadata('pending',null)");
+  assert.equal(pending.id,JSON.parse(bodies[0]).mutation);assert.equal(pending.revision,1);assert.equal(t.xp(),15);
+  // New local work after an uncertain write is not included in a replay of the old mutation.
+  t.run("gameStorage.setItem('hanzi-garden-progress-v2',JSON.stringify({xp:17}))");
+  accept=true;await t.run('sync()');assert.equal(bodies[2],bodies[0]);assert.equal(t.xp(),17);
+  await t.run('sync()');assert.equal(cloud.data[key].xp,17);assert.equal(t.xp(),17);
+  t=setup({local:15});reads=posts=0;
+  t.ctx.fetch=async(_,o)=>{if(o.method==='POST'){posts++;throw timeout()}return ok(++reads===1?remote():{...remote(),receipts:{reset:'external'}})};
+  await assert.rejects(t.run('sync()'),e=>e.name==='AbortError'&&e.syncOperation==='write');
+  assert.equal(posts,1);assert.equal(t.xp(),15);assert.ok(await t.run("readMetadata('pending',null)"));
+  assert.equal(t.run("bootFailureCode({name:'AbortError',syncOperation:'read'},'SYNC')"),'SYNC-READ-TIMEOUT');
+  assert.equal(t.run("bootFailureCode({name:'AbortError',syncOperation:'write'},'SYNC')"),'SYNC-WRITE-TIMEOUT');
  }
  // Preview mode must never touch the real scoped save or send a POST.
  t=setup({local:45});let requests=0;

@@ -298,4 +298,49 @@ button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);trans
 #learnpage .pw-sign:focus-visible,#learnpage .pw-cat:focus-visible,#learnpage .pw-resume:focus-visible{outline:3px solid #b98436;outline-offset:3px}
 
 /* Due review groups reuse the lesson activity row contract. */
-.due-group-plan{margin-top:24px;display:grid;gap:10px}.due-group-plan h2{margin:10px 0 2px;font-size:1.1rem}.due-group-plan .due-group-row{width:100%;text-align:left;min-height:44px}.due-group-row .due-group-detail{display:block;margin-top:4px}.due-group-plan p{margin:4px 0;line-height:1.5}.due-group-plan .due-priority-help{margin-top:8px}.due-priority-help p{padding:0 12px 10px}.due-group-plan .due-next{font-size:.875rem}
+.due-group-plan{margin-top:24px;display:grid;gap:10px}.due-group-plan h2{margin:10px 0 2px;font-size:1.1rem}.due-group-plan .due-group-row{width:100%;text-align:left;min-height:44px}.due-group-row .due-group-detail{display:block;margin-top:4px}.due-group-plan p{margin:4px 0;line-height:1.5}.due-group-plan .due-priority-help{margin-top:8px}.due-group-plan .due-next{font-size:.875rem}
+
+/* Phase 4 gated recall preview: neutral options, existing button system. */
+#reviewdrawerpage .recall-screen{text-align:center}
+#reviewdrawerpage .recall-screen .recall-preview-note{font-size:.875rem;opacity:.8}
+#reviewdrawerpage .recall-prompt{font-size:clamp(1.4rem,5vw,2rem);font-weight:600;overflow-wrap:anywhere;margin:24px 0}
+#reviewdrawerpage .recall-prompt[lang="zh-CN"]{font-family:var(--hanzi-face,serif);font-size:clamp(2.4rem,9vw,4rem)}
+#reviewdrawerpage .recall-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+#reviewdrawerpage .recall-options.recall-hanzi{grid-template-columns:repeat(3,minmax(0,1fr))}
+#reviewdrawerpage .recall-options button{min-width:0;min-height:44px;height:auto;white-space:normal;overflow-wrap:anywhere}
+#reviewdrawerpage .recall-options [lang="zh-CN"]{font-family:var(--hanzi-face,serif);font-size:clamp(1.25rem,4vw,2rem)}
+#reviewdrawerpage .recall-options [aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-3px}
+#reviewdrawerpage .recall-response{font-family:var(--hanzi-face,serif);font-size:1.8rem;min-height:1.5em}
+#reviewdrawerpage .recall-screen > button:not(.primary){display:block;width:100%;margin-top:8px}
+
+/* SRS help: visible quantities describe schedule priority, not recall probability. */
+.due-priority-help{padding:0}
+.due-priority-help>summary{min-height:44px;box-sizing:border-box;padding:12px 14px;line-height:1.4}
+.due-help-body{display:grid;gap:14px;padding:0 14px 14px}
+.due-help-section{display:grid;gap:8px;min-width:0;border-top:1px solid var(--rim);padding-top:12px}
+.due-help-section h3{margin:0;color:var(--ink);font:inherit;font-weight:700}
+.due-group-plan .due-help-note{margin:0;padding:0;color:var(--soft);font-size:.82rem;line-height:1.45}
+.due-help-bar{display:grid;min-height:30px;overflow:hidden;border-radius:5px;background:var(--wash);font-size:.83rem;font-weight:700;font-variant-numeric:tabular-nums}
+.due-help-bar span{display:grid;place-items:center;min-width:0}
+.due-help-group-bar,.due-help-group-labels{grid-template-columns:minmax(0,7fr) minmax(0,3fr)}
+.due-help-group-bar span:nth-child(1),.due-help-card-bar span:nth-child(1){background:var(--seal);color:#fff8e8}
+.due-help-group-bar span:nth-child(2),.due-help-card-bar span:nth-child(2){background:#d6bb91;color:#493321}
+.due-help-card-bar span:nth-child(3){background:#b89570;color:#2e2118}
+.due-help-group-labels,.due-help-card-labels{display:grid;color:var(--soft);font-size:.8rem;line-height:1.35;text-align:center}
+.due-help-group-labels{margin-top:5px}
+.due-help-group-labels span,.due-help-card-labels span{min-width:0;padding:0 3px;overflow-wrap:break-word}
+.due-help-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.due-help-error{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:6px;border:1px solid var(--rim);background:var(--wash);color:var(--ink)}
+.due-help-error span{font-weight:600}
+.due-help-error small{display:block;color:var(--soft);font-weight:400;font-size:.8rem}
+.due-help-error strong{color:#963b2c;white-space:nowrap;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.due-help-card-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 8px;color:var(--soft);font-size:.86rem}
+.due-help-card-heading b{color:var(--ink)}
+.due-help-card-bar{grid-template-columns:minmax(0,40fr) minmax(0,20fr) minmax(0,39fr) 1fr}
+.due-help-card-labels{grid-template-columns:repeat(3,minmax(0,1fr))}
+.due-help-card-labels span::before{content:"";display:block;width:14px;height:4px;border-radius:2px;margin:0 auto 5px;background:var(--seal)}
+.due-help-card-labels span:nth-child(2)::before{background:#d6bb91}
+.due-help-card-labels span:nth-child(3)::before{background:#b89570}
+.due-help-limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.due-help-limits>div{display:grid;place-items:center;gap:2px;padding:8px 4px;background:var(--wash);border-radius:6px;text-align:center;color:var(--soft);font-size:.8rem;line-height:1.3}
+.due-help-limits strong{font-size:1.35rem;line-height:1.1;color:var(--seal);font-variant-numeric:tabular-nums}

@@ -1,3 +1,51 @@
+- 2026-12-17 20:35 ICT · Published cdf76a9277e93523b50fdd391664b0f391c765bd · QA 50062615293 7/7, 22/22 extended suites, audio audit PASS. Request 4d53a13, publish 50065143434 SUCCESS. Version 14450f41-8be8-4c9f-8975-a56daff1643e. Worker/D1/OAuth bindings and live login gate verified. Native iPhone timeout, touch and 12-card real account verification pending.
+- 2026-12-17 · PWA và kiểm tra trí nhớ — giới hạn hover cho chuột, retry GET cả khi mất kết nối trong lúc đọc body, giữ pending khi POST timeout. Chỉ cho mở bản máy đã xác thực khi không có thay đổi đến hoặc giao dịch ôn chờ xác minh. Thử lại cùng mutation ôn sau khi kiểm tra revision, snapshot, tài khoản, epoch và biên nhận.
+- Maintenance release (2026-12-16): deploy đúng source `a5a01b4`, full QA 7/7 + 22/22, publish #49792455725 PASS, Worker version `821dcdf2-a66e-45bc-ad29-12475c04bfc1`. PR #22 merged; main `7bcc226` khớp 100% source đã publish. Giữ nguyên cờ tính năng tắt, D1, domain và dữ liệu học. Commit audio mới `216ef76` chỉ ở development, chưa deploy. Thiết bị thật/Recall backend/rollback vẫn chưa nghiệm thu.
+
+- Full QA release #49788854954 (a5a01b4): 7/7 job, 22/22 extended suite, browser chuyển tiến trình + Recall, storage 1.000 thẻ và audio audit PASS. Đóng băng draft PR #22; chưa nghiệm thu thiết bị thật/activation/backend thật, chưa merge/deploy.
+
+- QA release: sửa ranh giới lấy định nghĩa cloud-save trong 3 fixture Node/browser và mock metadata đúng owner; giữ nguyên assertion và runtime. Cloud-save, legacy gameplay và catalogue local PASS. Chờ kết quả full QA trên bản sửa; không deploy.
+
+- Phase 4.8d QA #49784627472 (741ae7b): Chromium/WebKit 6/6 viewport, 8 đề shared-ID/engine, 16 account host/boot ca/engine PASS. Không nghiệm thu thiết bị thật, backend thật hay full release. Không kích hoạt hoặc deploy.
+
+- Phase 4.8d: thêm kiểm thử browser hai chiều cho 4 cặp ngữ cảnh chung ID (8 đề), checkpoint/reload và defer khi nghĩa đổi cùng revision. 13 suite Node PASS; cú pháp fixture PASS, chưa có browser PASS trên SHA này. Chỉ QA UI scoped, không sửa runtime hay kích hoạt/deploy.
+
+- Phase 4.8c: sửa 4 ngữ cảnh dùng chung ID cũ (么、儿、子、好) mà audit theo ID bỏ sót; đối chiếu câu hỏi theo đúng nghĩa và cách đọc, chặn chấm khi đổi ngữ cảnh. 855 ID / 859 ngữ cảnh chính xác / 867 bản ghi thực tế đều có Recall, 1122 cấu hình; 13 suite Node và planner local PASS. Không đổi ID, SRS, cờ kích hoạt hay deploy; browser mới chưa chạy.
+
+- Phase 4.8b QA UI #49728690808 (1bb9d05): Chromium/WebKit 6/6 viewport Recall và 16/16 ca host/boot mỗi engine PASS; tint, pattern, authenticated bootstrap giả lập PASS. 855/855 thẻ giữ nguyên. Chưa nghiệm thu thiết bị thật/tài khoản thật/full release; không deploy.
+
+- Phase 4.8b: thêm regression 264 ca lưu/nhập/chấm đúng-sai của 132 đề ngữ cảnh, 16 ca phục hồi account host; 13 suite Node và planner local PASS. Mở rộng matrix browser cho clue không lộ chữ, từ ba chữ, reload, sense hỗ trợ/bộ thủ; gom QA UI, chưa có kết quả browser. Không sửa runtime hay deploy.
+
+- Phase 4.8: bổ sung 132 câu chọn chữ theo nghĩa/ngữ cảnh (25 từ chính, 95 chữ hỗ trợ, 12 bộ thủ), đủ 855/855 thẻ có ≥1 cấu hình Recall; 1118 cấu hình. Ràng buộc đúng sense ID, gợi ý không lộ Hán tự, kiểm toàn bộ 855 lượt qua coordinator và giữ fallback cho thẻ chưa có dữ liệu. 13 suite Node và planner local PASS; chưa chạy browser mới, không bật gate/deploy.
+
+- Phase 4.7d QA #722 (89ddd84): Chromium/WebKit 6/6 viewport Recall PASS; 8/8 account recovery với IndexedDB/Web Locks mỗi engine PASS; authenticated bootstrap giả lập PASS. QA UI SUCCESS, không thay cho xác nhận iPhone thật, tài khoản thật hay full release. Không deploy.
+
+- Phase 4.7d: kiểm thử host/sync boot Recall bằng 8 ca mất kết nối, ngắt cài/ack bản lưu, checkpoint cũ, xung đột revision, reset và đổi tài khoản; 13 suite Node PASS. Gắn test Recall (reload, hai tab CAS, IDB/Web Locks) vào ma trận browser QA UI; kết quả browser còn chờ. Không bật gate hay deploy.
+
+- Phase 4.7c: chặn checkpoint Recall lưu chậm làm đổi trang hoặc ghi đè drawer khác, chặn handler từ lượt cũ; vẫn giữ bản nháp để mở lại. 13 suite Node và planner local PASS; thêm fixture browser (chưa chạy được vì thiếu browser binary/kết nối localhost). Không bật tính năng/deploy.
+
+- Phase 4.7b: rà pool nhiễu Recall, sửa 20 pool chọn chữ và 175 pool chọn nghĩa (195 thẻ); loại phương án có thể đúng và tăng đối chiếu cùng ngữ cảnh. Audit toàn bộ pool, alias, bản nháp chứa nhiễu đã loại; giữ 723/855 thẻ, 986 cấu hình, 17/68 bàn đủ điều kiện; 13 suite Node và planner local PASS. Chưa QA browser/thiết bị thật, không kích hoạt/deploy.
+
+- Phase 4.7a: bổ sung 41 pool nghĩa → chữ theo đúng sense ID, tăng ngân hàng 715 → 723/855 và số bàn Tổng ôn đủ điều kiện 1 → 17/68 (đủ cả 5 nhóm). Kiểm tra từng bàn đúng/sai, thiếu bằng chứng học giữ bàn cũ; không đổi điều kiện thay thế, lịch ôn, dữ liệu, cờ kích hoạt hoặc deploy. 13 suite Recall Node PASS; planner PASS với harness local không nạp FSRS, chưa full/browser/device QA.
+
+- Phase 3: phát hành 95af213, full QA 7/7 và Cloudflare publish/smoke PASS; main c77e6df, giữ các thay đổi sau candidate trên development. Nghiệm thu thiết bị thật còn mở.
+
+- Phase 3 release QA: tách fixture migration cũ và checkpoint component version mới, audit audio bắt buộc vẫn chạy khi regression khác lỗi. Không đổi runtime; full QA trên successor chưa xác minh.
+
+- Phase 3 release preflight: reconcile isolated production hotfix ancestry with development, preserve runtime and full QA workflow; no deployment.
+
+- Phase 3: xác minh CI curriculum-lifecycle trên 2c618f1 PASS cả Chromium/WebKit; kết quả không thay thế full QA trên HEAD mới. Chỉ cập nhật tài liệu, không deploy.
+
+- Phase 3 acceptance: áp dụng lọc nét lẻ cho phiên ráp riêng mới, bảo toàn checkpoint ôn trộn khi resume; 36 runtime checks PASS. Quick-check 3.6 PASS, curriculum CI chưa kết thúc. Không deploy.
+
+- P3.6: audit tích hợp sáu luồng, lọc nét đơn còn lọt từ bản lưu cũ vào mảnh nhiễu, bổ sung regression thực tế. Browser CI 3.5 PASS; quick-check lỗi whitespace tài liệu đã sửa, QA tiếp theo chưa xác nhận. Không deploy.
+
+- P3.5: phân biệt sai thứ tự/sai mảnh, bảo toàn xác nhận ráp đúng khi mở thẻ nhanh, chặn chọn/đặt ngoài phạm vi và làm mới feedback; sửa fixture browser 3.4. Audit renderer 188 chữ/187 từ, 16 kiểm tra runtime cô lập PASS; native/browser QA còn chờ. Không deploy.
+
+- P3.4: giữ bằng chứng thành phần đã xác nhận trong phiên dở/bàn ôn thay thế; lưu và tách phiên cũ trước khi mở lại/chuyển bàn. Thêm regression runtime và browser. Không đổi SRS hay deploy.
+
+- P3.3: thêm tiền đề nhận mặt thành phần ngoài 214 bộ vào Game 1 của kế hoạch đầy đủ mới; không tạo SRS/thẻ bộ sưu tập, giữ giới hạn bàn và khóa ráp đúng dependency. Bỏ ráp nét đơn trong phiên mới, giữ nhận mặt nguyên chữ; đóng băng pool phiên mới khi mở lại, giữ phiên cũ. Audit runtime cô lập 3.837 checks PASS, native/browser QA còn chờ. Không deploy.
+
 - PWA SYNC-WRITE-400-PORTABLE-VALUE: chấp nhận khóa JSON định danh quan sát FSRS hợp lệ trong memorySrs, cùng khóa kết quả kỹ năng đúng cấu trúc; tiếp tục từ chối markup, URL thực thi, khóa giả mạo và prototype. Không đổi tiến trình hay lịch ôn. Regression cô lập tái hiện lỗi bằng srsObserve thực tế, 10 checks PASS và client/Worker parity; browser/API QA mới cần chạy.
 
 - PWA: xử lý SYNC-WRITE-400 khi khởi động, chỉ mở bản lưu cục bộ đã xác minh đúng tài khoản/epoch; tạm dừng đồng bộ và giữ receipt, bổ sung mã từ chối an toàn. Không xóa tiến trình. QA quick/UI/auth trên ee09b2b PASS; chưa xác minh trên iPhone thật.
@@ -942,5 +990,135 @@ Base 96cad56ee0d59690013ccad07254f71fe6c6c979. Full QA 48980665529: 6/7 required
 ## 2026-12-13 — Historical role test repair
 - Normalize arrays returned from the test VM before strict deep comparison; preserve all original expected values and runtime behavior.
 
+
+## 2026-12-13 — Phase 3.1–3.2 Core Gameplay
+- Prevent color-matching shortcuts on new/review glyph faces and hidden length-class cues; correct word deselection and chunk-aware checkpoint restoration.
+- Rank learned distractors using shared modern components below curated confusions, contextual sound and real-word substitutions; index catalogue readings once per word. Keep eligibility, caps, SRS and checkpoint schema unchanged.
+- Add regression cases and record open non-radical prerequisite/interaction/device acceptance gaps in roadmap. No release.
+
+## 2026-12-13 — PWA startup recovery
+- Report safe bootstrap/sync error codes instead of one generic error, stop loading dependencies after a script execution failure, and retry with a cache-bypassing script URL without clearing account storage.
+
+## 2026-12-13 — Rejected-sync startup recovery
+- Distinguish safe server validation failure categories without loosening validation. After an authenticated same-owner/same-epoch write rejection, allow startup from an already-present valid local snapshot only; retain pending receipts and baseline, pause automatic retries, permit explicit sync and show unsynced status. Unsafe or incomplete snapshots remain fenced.
+
 ## 2026-12-13 — PWA startup hotfix
 - Add safe startup error codes, stop on script execution failure, and retry dependency loads without clearing learner storage. No Phase 3 changes.
+
+
+### 2026-12-14 · Phase 2 — kiểm chứng cấu tạo chữ
+Đối chiếu 32 chữ với CUHK, xem [bảng dẫn nguồn](docs/phase2-cuhk-20261214.md). Kiểm tra mỗi chữ khớp đúng một dòng trong 298 mục, không trùng chữ. Cần giữ giới hạn diễn giải 小, 中, 米. Chưa chứng nhận toàn bộ ngữ liệu, media hay thiết bị thật. Chỉ sửa tài liệu, QA Phase 3 vẫn gắn với ac396c9221ecc66cdbd9bdadebfe8ad0f634a7e3.
+
+### 14/12/2026 · Phase 2 — rà soát 298 chữ
+[Danh mục và giới hạn](docs/phase2-inventory-20261214.md). 32 mục cũ và 266 mục bổ sung. Bổ sung phân tích dùng chung cho 电 爱 关 桌 亮 馆 新 售 第 找. Còn 16 chữ hình thanh hoặc hội ý kiêm hình thanh cần đối chiếu vai trò. Không thay mảnh chơi hay dữ liệu người học. Node 24 syntax PASS, tests/character-structures.cjs PASS với makeApp([], '#learn', null, {legacyStorage:true}) trong bản chạy tạm vì thiếu ts-fsrs. Chưa chạy cấu hình mặc định, chưa nghe trên thiết bị thật. Chưa deploy.
+
+### 14/12/2026 · Phase 2 — 16 chữ và dạng 係
+Cập nhật cấu tạo và lời giải dùng chung, phân biệt 系 với 係 trong 没关系. Đối chiếu 298 mục, không còn nhãn hình thanh thiếu thành phần gợi âm trong giao diện mặc định. 33 lượt đối chiếu chữ trong từ ghép PASS. Node 24 character-structures PASS với legacyStorage trong bản chạy tạm vì thiếu ts-fsrs. Chưa xác minh cấu hình mặc định, phát âm thực tế hay thiết bị thật. Không đổi mảnh ghép, tiến trình hoặc release.
+
+### Phase 2 · 14/12/2026 · Âm thành phần và tranh dùng chung
+Bổ sung cách đọc dự phòng cho 10 âm đơn khi máy phải dùng TTS. Giữ ưu tiên bản thu, giữ nguyên cụm từ. Trên bàn khôi phục có hai gợi ý tiếng Việt trùng nhau và xung đột hình, phân biệt bằng pinyin khi lật, đồng bộ nhãn trợ năng. Không đổi bàn hoặc tiến trình đã lưu.
+Local Node 24 game-audio PASS với legacyStorage (thiếu ts-fsrs). 867 thẻ có ánh xạ ảnh và mã âm, 12 cặp khác chữ dùng chung tranh được tách khi chia bàn, 4 cặp cần phân biệt gợi ý khi khôi phục. Kiểm tra trực quan 6 ảnh mẫu. 138 nút nghe thành phần mặc định, 28 lượt dựa vào TTS. Chưa xác nhận phát âm thực tế trên thiết bị hoặc chất lượng mọi ảnh. QA âm thanh mặc định cần xem trên đúng SHA.
+
+### 2026-12-14 — Phase 4 design review
+- Documented source audit, prior approved Smart Review scoring and proposed recall modalities, evidence, neutral prompts, font coverage and cumulative integration in docs/phase4-active-recall-design.md. Design only; runtime approval and Phase 3 exit evidence outstanding. No gameplay, SRS, storage, hosting or production change; no tests run.
+
+### 2026-12-14 — Phase 4.2 isolated Recall Engine
+- Added standalone question generation, neutral prompt projection, first-attempt state transitions, 2:1 scoring, hint/repair exemption guard, ordered repeated/long compound responses and initial reviewed-sense seed bank (29 records). Added regression suite; 465 isolated JS checks on source/test SHA 8da703d. Not loaded by app; full coverage, native runtime/device QA and integration still pending. No SRS, data or production changes.
+
+### 2026-12-14 — Phase 4.3a Smart Review coordinator
+- Added isolated screening session/partition logic with stale deadline and revision checks, unsupported-card fallback, hint/repair guards and full existing planner contract adapter. Added Node regression; scoped synthetic planner and two-card seed fixture PASS. No runtime activation or SRS writes. Legacy cross-device checkpoint/grade transaction and full bank coverage remain open.
+
+### 2026-12-14 — Phase 4.3b Smart Review recovery and grade preparation
+- Added candidate checkpoint reconciliation, journal recovery and detached grade/remediation staging. Shared existing legacy due grade projection with unchanged rules (162 isolated equivalence cases). Exact-source isolated regression: 64 new assertions, 514 previous engine/coordinator assertions. Not wired into runtime Smart Review; host durable receipt/remote CAS, real sync/restore, complete question coverage and UI/browser validation remain open. No release or live data changes.
+
+### 2026-12-15 — Phase 4.3c due drawer preview
+- Connected recall screening to existing due-drawer navigation and shared knowledge-card renderer under a closed local-preview-only source gate. Added neutral styles, ordered compound controls and real-handler mock-DOM regression; grouped five Phase 4 suites in prebuild. 600 isolated JS assertions on 85b600a; not browser/CI or full build. Preview does not commit scores, persist checkpoints or skip actual games. Durable host and full bank still pending; no deployment or learner-data changes.
+
+### 2026-12-15 — Phase 4.2b recall bank expansion
+- Expanded exact-sense recall bank to 285 IDs across 15 lessons (221 vocabulary/context and 64 radical IDs), including reading-only contextual records and 38 IDS-matched structure candidates. Added resolved-catalogue regression, registered in existing Phase 4 test command. 7952 isolated JS assertions at e93b731; coverage and semantic/device QA remain incomplete. Preview still locked; no gameplay activation, SRS or production changes.
+
+### 2026-12-15 — Phase 4.4a multi-font recall preview
+- Added optional local Kai/Song/Hei face selection with whole-question raster probes, conservative fallback and frozen typography. Added regression and local Linux Chromium smoke; 54 scoped assertions on cd37b51. Heuristic and limited device validation only; no claim of full glyph coverage or three faces on every device. No new font download, preview activation, SRS or release changes.
+
+### Phase 4.4 — CANCELLED by user (2026-12-15 ICT)
+User explicitly removed multi-font recognition after seeing only one font on phone. Supersedes the multi-font requirement, candidate F, font-specific acceptance and all pending multi-font work in earlier Phase 4 entries. Restored runtime/styles/bootstrap/build tests to exact pre-font baseline d8e30711ea11c2130ecd89bc03ef5383fec174f5 and removed public/recall-fonts.js and tests/recall-fonts.mjs; removal through 8b6bc11cca9fb8a8a4745dcc5fc89815ad575a14. GitHub comparison against pre-font baseline shows documentation-only differences. Keep existing --hanzi-face and normal fallback; no additional font rotation, download, device font test gate or required font evidence. No changes to recall question bank, score, scheduler, learner data or preview activation. Full browser/build not rerun. Phase 4.5 cumulative review remains open. No merge/deploy.
+
+### 2026-12-15 — Phase 4.5a cumulative recall preview
+- Added a bounded substitution proposal for one existing character recognition board in a new three-lesson challenge and reused shared question/card UI under the closed local preview gate. 66 scoped source/fixture assertions PASS on ed9f4c3; does not skip actual boards or award completion. No SRS, font, data or release changes.
+
+### 2026-12-15 — Phase 4.6a learning evidence
+- Added versioned assessment evidence, replay validation, timestamps, context separation, deduplication/conflict guards and descriptive skill counts for future adaptive use. Both preview coordinators emit validated events. 3148 scoped assertions passed at a9d9ac5; real durable storage and activation still pending. No font, SRS, data or release changes.
+
+### 2026-12-15 — Phase 4.6b local preview due commit
+- Wired durable preview storage receipt and boot recovery into actual due screening commit CTA, retaining existing grade projection and remediation planning. 93 scoped assertions passed at 3f6a9e8; simulated storage/lock only. Gate remains closed; authenticated sync, persistent screening checkpoints and cumulative completion still pending. No production changes.
+
+### 2026-12-15 — Phase 4.6c screening checkpoint
+- Added scoped local-preview persistence and restoration for due/cumulative screens, including partial word tiles, canonical question verification and stale checkpoint commit fencing. 3044 scoped assertions on 172d2b3 plus updated 32-check host suite on 4cd017e. No production activation or live data changes.
+
+### 2026-12-15 — Phase 4.6d receipt transfer and merge safeguards
+- Accept typed recall receipts and legitimate receipt-only sessions in existing portable format on client and server; fence conflicting screening grades in legacy merge. 50 scoped source assertions PASS on cfacd20; no authenticated runtime activation, mid-screen transfer, database or production changes.
+
+### 2026-12-15 — Phase 4.6e gated account recall commit
+- Wired cloud-first due screening through existing authenticated revision CAS with owner-bound pending mutation, exact receipt recovery and local-install acknowledgment. 55 scoped assertions at e2e6656; no real account/server/browser QA. Both gates remain closed. No production, database or learner-data changes.
+
+### 2026-12-15 — Phase 4.5b cumulative board substitution
+- Added guarded navigation-only commit, distinct single-board substitution marker and validated cumulative receipt; full gameplay on failed screen, no SRS or synthetic gameplay reward. 63 new + 220 prior scoped assertions passed; real planner/browser/account acceptance remains open, both gates closed. No production changes.
+
+- Phase 4.2c: add 74 exact-sense meaning-to-glyph recall records (31 vocabulary, 43 radicals), remove potentially equivalent distractors in the new radical pools, and extend catalogue regression with five deterministic frozen-question samples per eligible sense. Both recall gates remain off; no scheduling, production or learner-data change.
+
+- Phase 4.2d: add 158 exact-sense recall records (74 main, 9 contextual, 75 radicals); use conservative glyph-to-meaning alternatives where appropriate; audit frozen questions and wrong-first-attempt behavior across all four modalities. Coverage 517/855; gates remain closed.
+
+- Phase 4.2e: add 149 exact-sense recognition candidates including contextual readings; extend catalogue regression to reject mismatched reading, sense and identity. Coverage 666/855; activation remains off.
+
+- Phase 4.2f: add 49 reviewed recognition candidates, audit every remaining unsupported identity through the actual screening coordinator, and retain full remediation without a fabricated grade. Coverage 715/855; activation remains off.
+
+- Phase 4.5c: add actual five-group curriculum planner and mixed due remediation regression; document conservative substitution eligibility (one of five challenge groups); preserve existing full-board fallback and activation gates.
+
+- Phase 4.6f: enforce exact text-recognition eligibility at cumulative checkpoint restore and receipt staging; add mixed due checkpoint-to-CAS recovery regression for dropped responses and concurrent writes. Both gates remain off.
+
+### Phase 2 · Web Audio — khoảng lặng đầu
+Chỉ bỏ qua tối đa 400 ms khi mọi kênh có ít nhất 250 ms liên tục dưới −90 dBFS. Giữ 100 ms trước tín hiệu đầu tiên, giữ nguyên file và đường phát dự phòng. Báo cáo giải mã đo lại theo cùng điều kiện. Node speech-quality, audio-recovery và cú pháp Python PASS cục bộ. Cần kiểm tra trên iPhone thật. Giữ nguyên bản release đã khóa.
+
+Kết quả 49792620786 trên 216ef76 PASS. 0/278 đoạn đầu đủ điều kiện. Gỡ xử lý offset thử nghiệm và test riêng cho offset để tránh quét mẫu thừa khi phát. Giữ đo lường trong báo cáo CI. Playback trở về nguyên bản 1365437, không thay đổi độ trễ.
+
+### Phase 2 · 16/12/2026 · Phân biệt tranh
+Đã xem 488 ảnh còn lại ở kích thước thu nhỏ, phóng lớn 24 ảnh. Cộng 50 ảnh đợt trước đủ 538 ảnh từ vựng. Đây là sàng lọc, chưa xác minh chi tiết giải phẫu mọi ảnh. Ưu tiên xem lại 前边 (dễ hiểu là xe đạp), 觉得 (dễ hiểu là nếm), 小 (lá cây thiếu đối chiếu kích thước). Giữ nguyên ảnh. Tách 11 cặp dễ trùng đáp án khi ghép tranh, giữ riêng nghĩa ca làm của 班. Kiểm tra cục bộ 11 cặp và 653 thẻ PASS với legacyStorage. Không sửa dữ liệu, hosting hoặc deploy.
+
+### 2026-12-16 — Bộ sưu tập
+- Bỏ CTA “Ôn tất cả thẻ cần luyện” trùng cuối ngăn thẻ và handler/style riêng; giữ CTA “Ôn ngay” đầu trang, điều kiện hiển thị, cách nâng cấp thẻ và logic ôn.
+
+### 2026-12-16 — Trực quan hóa chú giải SRS
+- Thay đoạn văn dài trong “Mức ưu tiên SRS (%)” bằng hai thanh tỷ trọng, hàng ưu tiên lỗi 100% và giới hạn 36 mục/nhóm, 12 thẻ/bàn. Giữ chú giải thu gọn, công thức, ngoại lệ và logic lập lịch.
+
+### 2026-12-16 — Phase 4 activation candidate
+- Enable the existing account Recall path for release acceptance; retain offline/unsupported legacy fallback and keep FSRS, Storage V2 and PWA-shell gates closed. Remove test-only status copy from authenticated Recall, invalidate affected caches, and extend native browser bootstrap/feature-off recovery regression. Production remains unchanged pending release gates.
+
+### Phase 2 · 16/12/2026 · Ghép tranh
+Tách 小/猫, 前边/车, 觉得/下雨 và 觉得/雨 trên bàn tranh. Đối chiếu l8-5c0f (mèo lớn và nhỏ), l9-524d-8fb9 (bé trước xe đạp), l12-89c9-5f97 (bé ngửa tay nhìn trời). Giữ nguyên ảnh. Local Node 24 kiểm tra riêng boardArt với 4 cặp và 2 đối chứng đạt, chưa chạy full suite.
+
+### 2026-12-16 — Đồng bộ PWA
+- Thêm retry có giới hạn khi mất kết nối hoặc hết thời gian, kiểm tra receipt/revision trước khi gửi lại cùng giao dịch, giữ các thao tác học mới và phân biệt lỗi đọc/ghi. Không xóa dữ liệu hay đổi schema. Chưa deploy.
+
+### Phase 2 · 16/12/2026 · 前边
+Thay ảnh bài 9 bằng mèo nhìn vùng đỏ phía trước, bỏ mũi tên. Đổi phiên bản URL riêng, tách tranh với 猫 và 小, bỏ xung đột xe cũ. Local Node 24 legacyStorage đạt 653 ngữ cảnh và 16 cặp. Chỉ kiểm tra binary WebP mới và preview 64px. Chưa QA PWA.
+
+### 2026-12-16 — Deterministic V2 reward-restore fixture
+- The shuffled lesson board can start with a shape-only prerequisite, intentionally excluded from collection/SRS. The browser fixture now selects a collectible pair, asserts its identity and positive reward, and retains the full loss/replay/restore/FSRS/reset assertions. No runtime gameplay behavior changed.
+
+### Phase 2 · 16/12/2026 · Vị trí trên bàn tranh
+Tách 12 cặp theo cảnh cụ thể của 下, 上, 外, 外边, 里, 前边. Giữ nghĩa khác, bàn chữ và ảnh hiện tại. Node 24 legacyStorage đạt 653 ngữ cảnh, 16 cặp cũ và 12 cặp mới hai chiều kèm đối chứng. Chỉ kiểm tra binary 前边, chưa chạy toàn bộ QA hoặc PWA.
+
+### Phase 2 · 16/12/2026 · Tranh thời gian
+Tách thêm 12 cặp theo ảnh lịch, chu kỳ ngày, tuần và đồng hồ. Giữ tách 号 ngày với 日 và 月, cho phép 号 điện thoại ghép chung. Kiểm tra 14 cặp theo nghĩa, hai chiều, bàn thường/cân bằng, mặt chữ và hiển thị bàn đã lưu. Local Node 24 legacyStorage đạt 653 ngữ cảnh và 42 cặp tổng cộng. Không đổi ảnh, chưa kiểm tra toàn bộ binary, PWA hoặc full QA.
+
+### 2026-12-16 — Consolidate collectible test fixtures
+- Apply the same randomized-board fix to the atomic reward/checkpoint and account-switch cases. Keep all assertions and explicit collectible identity/positive reward checks. Component-only traversal and dedicated shape evidence cases remain unchanged.
+
+### Phase 2 · 17/12/2026 · Ăn uống
+Rà 32 tranh ở 64 px. Tách 14 cặp theo cảnh, giữ riêng bột mì và cốc trống. Node 24 legacyStorage đạt 653 ngữ cảnh, 56 cặp tổng cộng, kiểm tra binary 32 WebP của nhóm này. Chưa chạy full QA hoặc PWA. Không thay tranh.
+
+### Phase 2 · 17/12/2026 · Đi lại và sinh hoạt
+Rà 47 tranh ở 64 px. Kiểm tra thêm 23 cặp hai chiều, tách cảnh tàu, ô tô, trường học, điện thoại và phân biệt ngồi ghế với đi xe. Node 24 legacyStorage đạt 653 ngữ cảnh, 79 cặp tổng cộng, kiểm tra binary 47 WebP của nhóm này. Chưa chạy full QA hoặc PWA. Không thay tranh.
+
+### Phase 2 · 17/12/2026 · Gia đình, trường học, y tế, mua sắm và sinh hoạt
+Rà 170 WebP ở 64 px. Tách thêm 95 cặp theo ảnh và tra cứu trực tiếp từng cặp. Node 24 legacyStorage đạt 653 ngữ cảnh, 79 cặp cũ, 95 cặp mới và 3 đối chứng. Mô phỏng 15 bài với trần 12 thẻ không mất hoặc lặp thẻ. Số bàn thường giữ 64 (bàn đơn từ 4 còn 3), cân bằng giữ 62 (không có bàn dưới 3). Chưa chạy full QA hoặc PWA. Giữ nguyên tranh.

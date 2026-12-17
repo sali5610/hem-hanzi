@@ -114,3 +114,31 @@ console.log('Solved assembly frames show roles/meanings, survive reload and adva
  assert.equal(run("assemblyRetention(7).correct"),1);
  assert.equal(run("book[cardId(d)].assemblyRetry"),false);
 }
+
+// P3.5: stale/invalid piece actions must not corrupt a slot; quick detail
+// uses the same explicit reveal acknowledgment and review grade as Mở thẻ.
+{
+ const {run}=makeApp();
+ run(`(()=>{startContext({type:'review',ids:[1],reviewIds:['好'],origin:'#review'},'assembly');
+ const t=assemblyWords[0],first=assemblyPieces.find(p=>p.h===t.parts[0]).id;
+ chosenPiece=first;placeAssembly(-1);if(assemblySlots.some(x=>x!==null))throw Error('Invalid slot');
+ chosenPiece=999;placeAssembly(0);if(assemblySlots[0]!==null)throw Error('Invalid piece');
+ chosenPiece=first;placeAssembly(0);chosenPiece=first;placeAssembly(1);if(assemblySlots[0]!==first||assemblySlots[1]!==null)throw Error('Duplicate placement');
+ chosenPiece=null;placeAssembly(0);assemblySlots=t.parts.map(h=>assemblyPieces.find(p=>p.h===h).id).reverse();checkAssembly();
+ if(!$('#status').textContent.includes('Đủ mảnh rồi'))throw Error('Position feedback');
+ chosenPiece=null;placeAssembly(0);if($('#status').textContent!=='Chọn thành phần để ráp chữ.')throw Error('Stale feedback');
+ assemblySlots=t.parts.map(h=>assemblyPieces.find(p=>p.h===h).id);checkAssembly();const seen=book[cardId(assemblyCard(t))].seen;
+ $('#quickdetail').click();if(!$('#detail').open||assemblyRevealed||playSession.pendingGrade!==cardId(assemblyCard(t)))throw Error('Quick detail bypass');
+ if(book[cardId(assemblyCard(t))].seen!==seen)throw Error('Duplicate reward');
+ $('#grade-yes').click();if(pendingMatchPreview||$('#round-actions').hidden)throw Error('Last card not completed');
+ })()`);
+}
+
+// P3.6: imported/legacy acquired shape records cannot reintroduce isolated
+// strokes as distractors in a modern assembly board.
+{
+ const {run}=makeApp();
+ run(`(()=>{for(const h of ['乛','𠃌'])book[h]={h,p:'',m:'',seen:1};
+ const task=characterPath([cardFor('好')]).tasks[0];
+ for(let i=0;i<10;i++)if(assemblyDistractors(task).some(h=>singleStrokeAssemblyForms.has(h)))throw Error('Stroke distractor');})()`);
+}

@@ -1,4 +1,5 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
+const {cloudSaveBeforeBoot}=require('./cloud-save-source.cjs');
 function makeApp(existing=new Map(),initial='#learn',legacy=null,options={}){
  const elements=new Map(),storage=new Map(existing),events={},timers=[];let timerId=0,clock=0;
  if(legacy)storage.set('hanzi-match-hsk-v1',JSON.stringify(legacy));
@@ -15,7 +16,7 @@ function makeApp(existing=new Map(),initial='#learn',legacy=null,options={}){
  vm.createContext(c);
  if(options.legacyStorage){
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/save-merge.js'),'utf8'),c);
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/cloud-save.js'),'utf8').split('(async()=>{')[0]+'\nappReady=true;schedule=()=>{};',c);
+  vm.runInContext(cloudSaveBeforeBoot(fs.readFileSync(path.join(__dirname,'../public/cloud-save.js'),'utf8'))+'\nappReady=true;schedule=()=>{};',c);
  }
  // Never inject the host Date: tests can override Date.now without leaking across apps.
  vm.runInContext("(()=>{\n const NativeDate=Date;\n function HarnessDate(...args){\n  if(!new.target)return new NativeDate(HarnessDate.now()).toString();\n  return Reflect.construct(NativeDate,args.length?args:[HarnessDate.now()],new.target);\n }\n HarnessDate.prototype=NativeDate.prototype;\n Object.defineProperty(HarnessDate.prototype,'constructor',{value:HarnessDate,writable:true,configurable:true});\n Object.defineProperties(HarnessDate,{\n  now:{value:()=>NativeDate.now(),writable:true,configurable:true},\n  parse:{value:NativeDate.parse,writable:true,configurable:true},\n  UTC:{value:NativeDate.UTC,writable:true,configurable:true}\n });\n globalThis.Date=HarnessDate;\n})()",c);

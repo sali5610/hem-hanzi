@@ -149,3 +149,17 @@ for(const delay of [0,200]){
  assert.equal(again.run("$('#detail').open"),false,delay);
 }
 console.log('Quick cards compact; early taps retain review grading; full match preview survives reload.');
+
+// P3.5: same multiset, wrong order versus a wrong piece, including intermediate chunks.
+{
+ const {run}=makeApp();
+ assert.match(run("wordCorrection(cardFor('你好'),['好','你'])"),/thứ tự/);
+ assert.match(run("wordCorrection(cardFor('你好'),['你','你'])"),/chưa phù hợp/);
+ assert.match(run("wordCorrection(cardFor('大学生'),['生','大学'])"),/thứ tự/);
+ run(`(()=>{startContext({type:'review',ids:[1],reviewIds:['你好'],origin:'#review'},'words');
+ const pieces=wordTiles(activeWords[0]);pick(-1);pick(999);if(selected.length)throw Error('Invalid tile');
+ for(const h of [...pieces].reverse())pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)));
+ if(!$('#status').textContent.includes('thứ tự')||matched!==0)throw Error('Wrong order feedback');settleTransition();
+ for(const h of pieces)pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)));settleTransition();
+ if(!$('#detail').open||matched!==1||!playSession.pendingGrade)throw Error('Correct retry');})()`);
+}

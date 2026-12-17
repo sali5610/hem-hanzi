@@ -2032,6 +2032,607 @@
           "kind": "component"
         }
       ]
+    },
+    "电": {
+      "type": "Hội ý kiêm hình thanh",
+      "form": "電",
+      "parts": [
+        {
+          "glyph": "雨",
+          "pinyin": "yǔ",
+          "meaning": "mưa",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "申",
+          "pinyin": "shēn",
+          "meaning": "hình tia chớp",
+          "kind": "both"
+        }
+      ],
+      "note": "Trước cả khi có đèn điện, người ta đã thấy tia chớp lóe trên trời. Hình cổ của 申 vẽ vệt sáng ngoằn ngoèo ấy. Khi viết 電 trên đồ đồng, người ta thêm 雨 (mưa) ở trên, còn 申 vừa gợi tia chớp vừa gợi âm. Dạng 电 ngày nay đã lược phần mưa.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=電"
+      ]
+    },
+    "爱": {
+      "type": "Hình thanh",
+      "form": "㤅 (kim văn)",
+      "parts": [
+        {
+          "glyph": "心",
+          "pinyin": "xīn",
+          "meaning": "trái tim",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "兂",
+          "pinyin": "",
+          "meaning": "thành phần gợi âm trong dạng cổ",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong kim văn, 㤅 có 心 (trái tim) gợi tình thương và 兂 gợi âm. Dạng 愛 vẫn giữ 心 ở giữa. Khi viết gọn thành 爱, phần tim biến mất. Để nhớ nghĩa “yêu” trong 我爱你, thử đặt tay lên ngực khi đọc ài.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=愛"
+      ]
+    },
+    "关": {
+      "type": "Hình thanh",
+      "form": "關 (kim văn)",
+      "parts": [
+        {
+          "glyph": "門",
+          "pinyin": "mén",
+          "meaning": "cửa",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "卝",
+          "pinyin": "",
+          "meaning": "hình thanh cài cửa theo một cách giải thích",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong một dạng cổ của 關, hai cánh cửa 門 bao quanh hình thanh cài 卝. Theo một cách phân tích, 卝 còn gợi âm. Dạng giản thể 关 đã mất khung cửa. Thử khép cửa khi đọc 关门 để nhớ nghĩa “đóng”.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=關"
+      ]
+    },
+    "桌": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "木",
+          "pinyin": "mù",
+          "meaning": "gỗ",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "卓",
+          "pinyin": "zhuó",
+          "meaning": "phần trên đã viết gọn",
+          "kind": "sound"
+        }
+      ],
+      "note": "Nhìn xuống chân chữ 桌 sẽ gặp 木, gợi gỗ dùng làm bàn. 卓 (zhuó) gợi âm cho 桌 (zhuō). Hai tiếng chỉ khác thanh. Trong 桌子 (cái bàn), 桌 gọi tên đồ vật còn 子 đọc nhẹ là zi.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=桌"
+      ]
+    },
+    "亮": {
+      "type": "Hội ý kiêm hình thanh",
+      "form": "亮 (dạng cổ)",
+      "parts": [
+        {
+          "glyph": "人",
+          "pinyin": "rén",
+          "meaning": "người",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "京",
+          "pinyin": "jīng",
+          "meaning": "công trình cao",
+          "kind": "both"
+        }
+      ],
+      "note": "Đoàn Ngọc Tài giải hình cổ của 亮 qua người 人 và một công trình cao 京. Hãy tưởng tượng bước lên chỗ cao, thoáng ánh sáng để nhớ nghĩa “sáng”. Theo cách giải ấy, 京 còn gợi âm. 亮 đứng riêng đọc liàng, còn trong 漂亮, tiếng liang thường đọc nhẹ.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=亮"
+      ]
+    },
+    "馆": {
+      "type": "Hình thanh",
+      "form": "館",
+      "parts": [
+        {
+          "glyph": "食",
+          "pinyin": "shí",
+          "meaning": "thức ăn, nay viết 饣",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "官",
+          "pinyin": "guān",
+          "meaning": "quan chức",
+          "kind": "sound"
+        }
+      ],
+      "note": "館 gồm 食 gợi thức ăn và 官 gợi âm. Nghĩa gốc là nơi tiếp khách ở lại; về sau dùng cho nhiều cơ sở khác nhau. Giản thể 馆 đổi 食 thành 饣. Nhớ 饭馆 bằng nơi vào ăn cơm, còn 图书馆 là thư viện.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=館"
+      ]
+    },
+    "新": {
+      "type": "Hội ý kiêm hình thanh",
+      "form": "新 (dạng cổ có 木)",
+      "parts": [
+        {
+          "glyph": "斤",
+          "pinyin": "jīn",
+          "meaning": "rìu",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "木",
+          "pinyin": "mù",
+          "meaning": "cây",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "辛",
+          "pinyin": "xīn",
+          "meaning": "phần gợi âm trong chữ cổ",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trong chữ cổ, 斤 là chiếc rìu, 木 là cây. Ghép hai hình này lại, ta thấy cảnh chặt cây lấy củi, còn 辛 gợi âm xīn. Về sau người ta thêm 艹 thành 薪 để ghi nghĩa củi, trong khi 新 được dùng cho “mới”. Thử hình dung mặt gỗ vừa lộ ra sau nhát rìu để nhớ 新 trong 新年 (năm mới).",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=新"
+      ]
+    },
+    "售": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "口",
+          "pinyin": "kǒu",
+          "meaning": "miệng",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "雔",
+          "pinyin": "chóu",
+          "meaning": "dạng rút gọn còn 隹",
+          "kind": "sound"
+        }
+      ],
+      "note": "Nhìn dưới chữ 售 có 口, cái miệng. Theo Thuyết Văn, phần trên là dạng lược của 雔, từng gợi âm. Để nhớ 售 trong 售货员, thử nghe người bán cất tiếng mời khách. 售 là bán, còn cả từ là nhân viên bán hàng.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=售"
+      ]
+    },
+    "第": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "⺮",
+          "pinyin": "zhú",
+          "meaning": "tre, dạng của 竹",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "弟",
+          "pinyin": "dì",
+          "meaning": "phần dưới đã lược nét",
+          "kind": "sound"
+        }
+      ],
+      "note": "Trên đầu 第 là ⺮, dạng viết của tre. Phía dưới là phần viết gọn của 弟, gợi âm dì. Thử tưởng tượng một hàng người: 一 là một, còn thêm 第 thành 第一 thì đang chỉ người đứng thứ nhất. Đó là lý do 第 nằm trước số.",
+      "sources": [
+        "https://www.zdic.net/hans/第"
+      ]
+    },
+    "找": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "扌",
+          "pinyin": "shǒu",
+          "meaning": "tay, dạng của 手",
+          "kind": "meaning"
+        },
+        {
+          "glyph": "戈",
+          "pinyin": "gē",
+          "meaning": "phần gợi âm xưa",
+          "kind": "sound"
+        }
+      ],
+      "note": "扌 bên trái là bàn tay. Thử hình dung mình đưa tay tìm một món đồ trên kệ để nhớ động tác 找. Bên phải là 戈, phần từng gợi âm. Ngày nay 戈 đọc gē còn 找 đọc zhǎo. 找人 nghĩa là tìm người.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=找"
+      ]
+    },
+    "那": {
+      "type": "Hình thanh",
+      "form": "𨙻 (tiểu triện)",
+      "parts": [
+        {
+          "glyph": "邑",
+          "pinyin": "yì",
+          "kind": "meaning",
+          "meaning": "thành ấp, nay viết 阝 bên phải"
+        },
+        {
+          "glyph": "冄",
+          "pinyin": "rǎn",
+          "kind": "sound",
+          "meaning": "phần trái trong dạng cổ"
+        }
+      ],
+      "note": "Trong một tên đất cổ, 邑 chỉ thành ấp và 冄 gợi âm. Dấu vết dễ nhận nhất là 阝 bên phải 那. Khi nói 那里 (ở đó), thử chỉ về một nơi xa để nhớ cách dùng 那 ngày nay.",
+      "sources": [
+        "https://www.zdic.net/hans/那"
+      ]
+    },
+    "对": {
+      "type": "Hội ý kiêm hình thanh",
+      "form": "對 (giáp cốt)",
+      "parts": [
+        {
+          "glyph": "又",
+          "pinyin": "yòu",
+          "kind": "meaning",
+          "meaning": "bàn tay"
+        },
+        {
+          "glyph": "⿱丵土",
+          "meaning": "丵 là dụng cụ, 土 là đất. Cả cụm gợi âm.",
+          "kind": "both",
+          "pinyin": ""
+        }
+      ],
+      "note": "Một cách đọc hình cổ thấy tay 又 cầm dụng cụ 丵 để khai đất 土. Cả cụm 丵 trên 土 còn được cho là gợi âm. Về sau người ta mượn chữ này để ghi nghĩa đáp lại. Trong 对不起, hãy nhớ cả lời xin lỗi.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=對"
+      ]
+    },
+    "学": {
+      "type": "Hội ý kiêm hình thanh",
+      "form": "學 (dạng cổ)",
+      "parts": [
+        {
+          "glyph": "𦥑",
+          "pinyin": "",
+          "kind": "meaning",
+          "meaning": "hai bàn tay"
+        },
+        {
+          "glyph": "爻",
+          "pinyin": "yáo",
+          "kind": "both",
+          "meaning": "những que xếp chéo"
+        }
+      ],
+      "note": "Hình dung hai bàn tay xếp que để học đếm. Trong một dạng cổ của 學, 爻 vừa gợi hình những que xếp chéo vừa gợi âm. Về sau người viết thêm 子, đứa trẻ đang học. Nhìn dưới chữ 学 trong 学生 (học sinh), vẫn thấy 子.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=學"
+      ]
+    },
+    "服": {
+      "type": "Hình thanh",
+      "form": "服 (tiểu triện)",
+      "parts": [
+        {
+          "glyph": "舟",
+          "pinyin": "zhōu",
+          "kind": "meaning",
+          "meaning": "thuyền, hình bên trái nay giống 月"
+        },
+        {
+          "glyph": "𠬝",
+          "pinyin": "",
+          "kind": "sound",
+          "meaning": "phần bên phải trong cách phân tích cổ"
+        }
+      ],
+      "note": "Nhìn bên trái 服, phần giống 月 ngày nay từng được đọc là 舟 (thuyền). Theo Thuyết Văn, phần bên phải 𠬝 gợi âm. Có nhiều cách giải thích hình cổ, và mối liên hệ với nghĩa quần áo còn chưa rõ. Hãy nhớ nghĩa theo từ đi cùng.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=服",
+        "https://www.zdic.net/hans/服"
+      ]
+    },
+    "么": {
+      "type": "Hình thanh",
+      "form": "麼",
+      "parts": [
+        {
+          "glyph": "幺",
+          "pinyin": "yāo",
+          "kind": "meaning",
+          "meaning": "nhỏ bé"
+        },
+        {
+          "glyph": "麻",
+          "pinyin": "má",
+          "kind": "sound",
+          "meaning": "phần trên của 麼"
+        }
+      ],
+      "note": "Trong 麼, 幺 gợi vật nhỏ xíu, còn 麻 từng gợi âm. Dạng giản thể 么 đã lược mất 麻. Trong 什么 (cái gì) và 怎么 (thế nào), 么 là tiếng cuối đọc nhẹ me, đã mất nghĩa “nhỏ” khi đứng trong hai từ hỏi này.",
+      "sources": [
+        "https://www.zdic.net/hans/麼"
+      ]
+    },
+    "她": {
+      "type": "Hình thanh",
+      "parts": [
+        {
+          "glyph": "女",
+          "pinyin": "nǚ",
+          "kind": "meaning",
+          "meaning": "nữ giới"
+        },
+        {
+          "glyph": "也",
+          "pinyin": "yě",
+          "kind": "sound",
+          "meaning": "theo một cách phân tích hình chữ"
+        }
+      ],
+      "note": "Đặt 她 và 他 cạnh nhau, cả hai đều đọc tā. 女 bên trái giúp nhận ra người nữ. Có cách giải thích xem 也 là phần gợi âm, cũng có cách quy phần này về 它. Khi đọc 她们 (họ, nhóm nữ), nhớ âm tā của cả chữ.",
+      "sources": [
+        "https://www.zdic.net/hans/她"
+      ]
+    },
+    "少": {
+      "type": "Hình thanh",
+      "form": "少 (tiểu triện)",
+      "parts": [
+        {
+          "glyph": "小",
+          "pinyin": "xiǎo",
+          "kind": "meaning",
+          "meaning": "nhỏ"
+        },
+        {
+          "glyph": "丿",
+          "pinyin": "",
+          "kind": "sound",
+          "meaning": "nét phẩy theo cách đọc của Thuyết Văn"
+        }
+      ],
+      "note": "Đặt 小 cạnh 少, ta thấy thêm một nét phẩy dài ở dưới. Theo Thuyết Văn, 小 gợi lượng nhỏ, nét phẩy từng gợi âm. Để nhớ 少 (ít), thử hình dung vài hạt còn sót trong tay. 多少 ghép “nhiều” với “ít” để hỏi bao nhiêu.",
+      "sources": [
+        "https://www.zdic.net/hans/少"
+      ]
+    },
+    "系": {
+      "type": "Hội ý",
+      "form": "系 (dạng cổ)",
+      "parts": [
+        {
+          "glyph": "爪",
+          "pinyin": "zhǎo",
+          "kind": "meaning",
+          "meaning": "bàn tay"
+        },
+        {
+          "glyph": "絲",
+          "pinyin": "sī",
+          "kind": "meaning",
+          "meaning": "các sợi tơ"
+        }
+      ],
+      "note": "Hình cổ vẽ một bàn tay giữ những sợi tơ rủ xuống. Tay giữ đầu sợi, phần còn lại treo bên dưới, gợi nghĩa treo, buộc. Từ hình ảnh các sợi nối liền, có thể nhớ 系 trong 系统 (hệ thống).",
+      "sources": [
+        "https://www.zdic.net/hans/系"
+      ]
+    },
+    "係": {
+      "type": "Hội ý",
+      "form": "係",
+      "parts": [
+        {
+          "glyph": "人",
+          "pinyin": "rén",
+          "kind": "meaning",
+          "meaning": "người"
+        },
+        {
+          "glyph": "糸",
+          "pinyin": "mì",
+          "kind": "meaning",
+          "meaning": "sợi tơ"
+        }
+      ],
+      "note": "Hình cổ của 係 ghép người 人 với sợi tơ 糸, gợi cảnh dùng dây buộc lại. Từ đó có thể hình dung sợi dây nối hai người để nhớ 关系 (mối quan hệ). Trong 没关系 (không sao), 係 được viết gọn thành 系.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=係"
+      ]
+    },
+    "外": {
+      "type": "Hội ý",
+      "parts": [
+        {
+          "glyph": "夕",
+          "pinyin": "xī",
+          "kind": "meaning",
+          "meaning": "buổi tối"
+        },
+        {
+          "glyph": "卜",
+          "pinyin": "bǔ",
+          "kind": "meaning",
+          "meaning": "bói hỏi"
+        }
+      ],
+      "note": "Một cách giải thích ghép 夕 (buổi tối) với 卜 (bói hỏi). Người sắp qua đêm bên ngoài đi hỏi xem chuyến đi có thuận lợi không. Chuyện này chỉ là một giả thuyết về nghĩa “ngoài”. Để nhớ 外面 (bên ngoài), thử hình dung bước qua ngưỡng cửa.",
+      "sources": [
+        "https://www.zdic.net/hans/外"
+      ]
+    },
+    "包": {
+      "type": "Hội ý kiêm hình thanh",
+      "form": "包 (kim văn)",
+      "parts": [
+        {
+          "glyph": "勹",
+          "pinyin": "bāo",
+          "kind": "both",
+          "meaning": "lớp màng bao bên ngoài"
+        },
+        {
+          "glyph": "巳",
+          "pinyin": "sì",
+          "kind": "meaning",
+          "meaning": "hình thai nhi bên trong"
+        }
+      ],
+      "note": "Một cách đọc kim văn thấy 巳 là hình thai nhi, còn 勹 là lớp màng ôm lấy thai nhi và cũng gợi âm bāo. Lớp ngoài ôm kín phần trong gợi nghĩa bao bọc. Nhìn chiếc bánh 包子, ta cũng thấy lớp bột bọc lấy nhân.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=包"
+      ]
+    },
+    "市": {
+      "type": "Hình thanh",
+      "form": "市 (kim văn)",
+      "parts": [
+        {
+          "glyph": "兮",
+          "pinyin": "xī",
+          "kind": "meaning",
+          "meaning": "tiếng gọi ồn ào"
+        },
+        {
+          "glyph": "之",
+          "pinyin": "zhī",
+          "kind": "sound",
+          "meaning": "phần gợi âm trong hình cổ"
+        }
+      ],
+      "note": "Thử hình dung tiếng người gọi nhau giữa chợ. Theo một cách đọc kim văn, 兮 gợi tiếng huyên náo ấy, còn 之 gợi âm. Trong 超市 (siêu thị), 市 vẫn gắn với nơi mua bán. Hai phần cổ đã đổi dạng nên khó nhận ra trong 市 ngày nay.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=市"
+      ]
+    },
+    "金": {
+      "type": "Hội ý kiêm hình thanh",
+      "form": "金 (kim văn)",
+      "parts": [
+        {
+          "glyph": "王",
+          "pinyin": "",
+          "kind": "meaning",
+          "meaning": "hình đầu rìu"
+        },
+        {
+          "glyph": "呂",
+          "pinyin": "",
+          "kind": "meaning",
+          "meaning": "hai miếng kim loại"
+        },
+        {
+          "glyph": "今",
+          "pinyin": "jīn",
+          "kind": "sound",
+          "meaning": "dạng rút gọn còn 亼"
+        }
+      ],
+      "note": "Trong một dạng kim văn, đầu rìu và hai miếng kim loại đặt cạnh nhau gợi chất liệu làm đồ dùng. Phần viết gọn của 今 gợi âm jīn. 金 ban đầu chỉ đồng, sau chỉ kim loại nói chung và cả vàng. Gặp 钅 bên trái 钱, hãy nhớ tới kim loại.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=金"
+      ]
+    },
+    "员": {
+      "type": "Hình thanh",
+      "form": "員 (tiểu triện)",
+      "parts": [
+        {
+          "glyph": "貝",
+          "pinyin": "bèi",
+          "kind": "meaning",
+          "meaning": "vỏ sò từng dùng làm tiền"
+        },
+        {
+          "glyph": "囗",
+          "pinyin": "",
+          "kind": "sound",
+          "meaning": "vòng bao phía trên trong cách đọc cổ"
+        }
+      ],
+      "note": "Thử hình dung đếm từng vỏ sò dùng làm tiền. Theo cách giải thích chữ tiểu triện, 貝 gắn với việc đếm số lượng, vòng phía trên gợi âm. 員 về sau còn chỉ người trong một nhóm. Gặp 员 ở cuối tên nghề, hãy tìm công việc ở các chữ đứng trước.",
+      "sources": [
+        "https://www.zdic.net/hans/員"
+      ]
+    },
+    "正": {
+      "type": "Chỉ sự",
+      "form": "正 (giáp cốt)",
+      "parts": [
+        {
+          "glyph": "一",
+          "pinyin": "",
+          "kind": "mark",
+          "meaning": "dấu chỉ đích đến"
+        },
+        {
+          "glyph": "止",
+          "pinyin": "zhǐ",
+          "kind": "meaning",
+          "meaning": "hình bàn chân"
+        }
+      ],
+      "note": "Trong hình cổ, 止 là bàn chân, dấu phía trên chỉ đích đến. Bước thẳng về đúng đích giúp nhớ nghĩa “ngay, đúng”. Trong 正在, cả cụm cho biết một việc đang diễn ra.",
+      "sources": [
+        "https://www.zdic.net/hans/正"
+      ]
+    },
+    "真": {
+      "type": "Hình thanh",
+      "form": "真 (kim văn)",
+      "parts": [
+        {
+          "glyph": "貝",
+          "pinyin": "bèi",
+          "kind": "meaning",
+          "meaning": "vỏ sò, vật quý"
+        },
+        {
+          "glyph": "𠂈",
+          "pinyin": "",
+          "kind": "sound",
+          "meaning": "phần gợi âm trong dạng cổ"
+        }
+      ],
+      "note": "Một cách đọc kim văn thấy 貝 là vỏ sò quý, còn 𠂈 gợi âm. Có giả thuyết 真 từng ghi nghĩa “quý” của 珍. Mối liên hệ với nghĩa “thật” còn chưa rõ. Khi nghe một tin khó tin, thử hỏi 真的吗？ (Thật hả?) để nhớ nghĩa hiện nay.",
+      "sources": [
+        "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=真"
+      ]
+    },
+    "事": {
+      "type": "Hình thanh",
+      "form": "事 (tiểu triện)",
+      "parts": [
+        {
+          "glyph": "史",
+          "pinyin": "shǐ",
+          "kind": "meaning",
+          "meaning": "người coi việc ghi chép"
+        },
+        {
+          "glyph": "之",
+          "pinyin": "zhī",
+          "kind": "sound",
+          "meaning": "dạng viết lược"
+        }
+      ],
+      "note": "Hãy hình dung người coi sổ sách đang làm việc. Trong cách phân tích của Thuyết Văn, 史 gợi chức trách của người ghi chép, còn 之 viết lược gợi âm. Từ công việc được giao, 事 còn chỉ việc hay chuyện nói chung, như 有事 (có việc).",
+      "sources": [
+        "https://www.zdic.net/hans/事"
+      ]
     }
   },
   "inventory": [
@@ -2111,8 +2712,10 @@
       "character": "那",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "冄"
+      ]
     },
     {
       "character": "请",
@@ -2226,8 +2829,10 @@
       "character": "电",
       "type": "Hội ý kiêm hình thanh",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "申"
+      ]
     },
     {
       "character": "西",
@@ -2274,8 +2879,10 @@
       "character": "对",
       "type": "Hội ý kiêm hình thanh",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "⿱丵土"
+      ]
     },
     {
       "character": "五",
@@ -2306,15 +2913,19 @@
       "character": "学",
       "type": "Hội ý kiêm hình thanh",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "爻"
+      ]
     },
     {
       "character": "爱",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "兂"
+      ]
     },
     {
       "character": "脑",
@@ -2437,8 +3048,10 @@
       "character": "服",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "𠬝"
+      ]
     },
     {
       "character": "听",
@@ -2510,8 +3123,10 @@
       "character": "关",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "卝"
+      ]
     },
     {
       "character": "的",
@@ -2704,8 +3319,10 @@
       "character": "么",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "麻"
+      ]
     },
     {
       "character": "漂",
@@ -3044,8 +3661,10 @@
       "character": "她",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "也"
+      ]
     },
     {
       "character": "本",
@@ -3058,8 +3677,10 @@
       "character": "桌",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "卓"
+      ]
     },
     {
       "character": "星",
@@ -3101,8 +3722,10 @@
       "character": "亮",
       "type": "Hội ý kiêm hình thanh",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "京"
+      ]
     },
     {
       "character": "几",
@@ -3368,8 +3991,10 @@
       "character": "少",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "丿"
+      ]
     },
     {
       "character": "买",
@@ -3443,9 +4068,9 @@
     },
     {
       "character": "系",
-      "type": "Hội ý kiêm hình thanh",
+      "type": "Hội ý",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
+      "review": "source-checked-2026-12-14",
       "phoneticTargets": []
     },
     {
@@ -3506,8 +4131,10 @@
       "character": "馆",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": [],
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "官"
+      ],
       "noteSourceCheck": "entry",
       "noteSourceCheckDate": "2026-12-13"
     },
@@ -3656,9 +4283,9 @@
     },
     {
       "character": "外",
-      "type": "Hình thanh",
+      "type": "Hội ý",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
+      "review": "source-checked-2026-12-14",
       "phoneticTargets": []
     },
     {
@@ -3706,8 +4333,10 @@
       "character": "包",
       "type": "Hội ý kiêm hình thanh",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "勹"
+      ]
     },
     {
       "character": "巾",
@@ -3740,8 +4369,10 @@
       "character": "新",
       "type": "Hội ý kiêm hình thanh",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "辛"
+      ]
     },
     {
       "character": "公",
@@ -3779,22 +4410,28 @@
       "character": "售",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "雔"
+      ]
     },
     {
       "character": "市",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "之"
+      ]
     },
     {
       "character": "金",
       "type": "Hội ý kiêm hình thanh",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": [],
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "今"
+      ],
       "noteSourceCheck": "excerpt",
       "noteSourceCheckDate": "2026-12-13"
     },
@@ -3949,8 +4586,10 @@
       "character": "第",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "弟"
+      ]
     },
     {
       "character": "贵",
@@ -3984,10 +4623,12 @@
     },
     {
       "character": "员",
-      "type": "Hội ý kiêm hình thanh",
+      "type": "Hình thanh",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "囗"
+      ]
     },
     {
       "character": "戈",
@@ -4106,9 +4747,9 @@
     },
     {
       "character": "正",
-      "type": "Hội ý kiêm hình thanh",
+      "type": "Chỉ sự",
       "notionType": "Hội ý kiêm hình thanh",
-      "review": "consistency-checked",
+      "review": "source-checked-2026-12-14",
       "phoneticTargets": []
     },
     {
@@ -4222,8 +4863,10 @@
       "character": "真",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "𠂈"
+      ]
     },
     {
       "character": "间",
@@ -4437,15 +5080,19 @@
       "character": "找",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "戈"
+      ]
     },
     {
       "character": "事",
       "type": "Hình thanh",
       "notionType": "Hình thanh",
-      "review": "consistency-checked",
-      "phoneticTargets": []
+      "review": "source-checked-2026-12-14",
+      "phoneticTargets": [
+        "之"
+      ]
     },
     {
       "character": "匕",

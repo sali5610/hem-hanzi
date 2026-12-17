@@ -72,6 +72,8 @@ def inspect(path):
         window_frames = max(1, round(rate * 0.01))
         frames = len(samples) // channels
         window_count = (frames + window_frames - 1) // window_frames
+        first_signal = frames
+        floor = 10**(-90/20)
         audible_windows = [False] * window_count
         alpha = math.exp(-2*math.pi*20/rate)
         for ch in range(channels):
@@ -85,6 +87,7 @@ def inspect(path):
                     y = alpha*(prev_y+x-prev_x)
                     track[i] = y
                     prev_x, prev_y = x, y
+            first_signal = next((i for i in range(first_signal) if abs(track[i]) >= floor), first_signal)
             residual_dc = max(residual_dc,abs(sum(track)/len(track)))
             corrected_peak = max(corrected_peak,max(abs(x) for x in track))
             for index, offset in enumerate(range(0, len(track), window_frames)):
@@ -99,6 +102,7 @@ def inspect(path):
         duration_ms = round(frames * 1000 / rate)
         leading_ms = round(leading_frames * 1000 / rate)
         trailing_ms = round(trailing_frames * 1000 / rate)
+        skip_ms = min(400, first_signal*1000/rate-100) if rate*.25 <= first_signal < frames else 0
         flags = []
         if peak < 0.001: flags.append("silent")
         if peak >= 0.99: flags.append("near_full_scale")
@@ -110,7 +114,7 @@ def inspect(path):
         if leading_ms >= 250: flags.append("quiet_leading_250ms")
         if trailing_ms >= 500: flags.append("quiet_trailing_500ms")
         return {"file":path.name,"samples":len(samples),"duration_ms":duration_ms,
-                "leading_quiet_ms":leading_ms,"trailing_quiet_ms":trailing_ms,"peak_dbfs":db(peak),
+                "skip_ms":round(skip_ms,2),"leading_quiet_ms":leading_ms,"trailing_quiet_ms":trailing_ms,"peak_dbfs":db(peak),
                 "active_rms_dbfs":db(active_rms),"over_rail_samples":over_rail,
                 "near_rail_samples":near_rail,"longest_near_rail_run":longest,
                 "dc":round(dc,6),"dc_after":round(residual_dc,6),
@@ -138,6 +142,10 @@ def main():
                              "p95":durations[max(0,math.ceil(len(durations)*0.95)-1)] if durations else None,
                              "max":durations[-1] if durations else None},
               "quiet_window":{"frame_ms":10,"rms_dbfs":-40,"leading_flag_ms":250,"trailing_flag_ms":500},
+              "prefix_audit":{"threshold_dbfs":-90,"guard_ms":100,
+                  "eligible":sum(r.get("skip_ms",0)>0 for r in results),
+                  "quiet_preserved":sum(r.get("leading_quiet_ms",0)>=250 and not r.get("skip_ms") for r in results),
+                  "total_skip_ms":round(sum(r.get("skip_ms",0) for r in results))},
               "flags":counts,
               "dc_corrected_files":sum(r.get("corrected_channels",0)>0 for r in results),
               "max_residual_dc":max((r.get("dc_after",0) for r in results),default=0),

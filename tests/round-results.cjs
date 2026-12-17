@@ -602,7 +602,7 @@ console.log('PASS: externally reviewed targets pruned from suspended due turns; 
 // Due drawer: generated markup, click callbacks and actual group completion.
 {
  const app=makeApp(),run=app.run;
- const id=run("(()=>{\n const assert=(x,m)=>{if(!x)throw Error(m)};\n const cards=uniqueCards(hskCards.filter(d=>d.kind==='word'&&!d.support&&d.h.length>=2)).slice(0,10),now=Date.now();\n for(const d of cards)book[cardId(d)]={...d,seen:1,tier:1,memoryVersion:1,upgradeTimes:[],lastQualifiedAt:now-86400000,nextReviewAt:now-1000,needsReview:false};\n studiedCards=()=>new Set(cards.map(coverageKey));persist();\n const page=$('#reviewdrawerpage');\n page.dueTestButtons=[];\n page.querySelectorAll=selector=>selector==='[data-due-group]'?page.dueTestButtons=[...page.innerHTML.matchAll(/<button[^>]*data-due-group=\"(-?\\d+)\"([^>]*)>/g)].map(m=>({dataset:{dueGroup:m[1]},disabled:/disabled/.test(m[2]),click(){if(!this.disabled)this.onclick?.()}})):[];\n go('#review/due');\n assert(page.dueTestButtons.length>1,'No waiting groups');\n const plans=pendingDueGroups();\n assert(page.innerHTML.includes('70%')&&page.innerHTML.includes('30%')&&page.innerHTML.includes('mục luyện'),'Help or workload missing');\n const chosen=plans[1].map(cardId);\n page.dueTestButtons[1].click();\n assert(currentView==='play','Group click did not open gameplay');\n assert(JSON.stringify(playSession.context.reviewIds)===JSON.stringify(chosen),'Wrong group selected');\n const id=playSession.id;go('#review/due');\n assert(page.dueTestButtons[0].dataset.dueGroup==='-1'&&!page.dueTestButtons[0].disabled,'Active group missing');\n assert(page.dueTestButtons.slice(1).every(b=>b.disabled),'Waiting group not locked');\n page.dueTestButtons[0].click();\n assert(playSession.id===id,'Resume changed session');\n return id;\n})()");
+ const id=run("(()=>{\n const assert=(x,m)=>{if(!x)throw Error(m)};\n const cards=uniqueCards(hskCards.filter(d=>d.kind==='word'&&!d.support&&d.h.length>=2)).slice(0,10),now=Date.now();\n for(const d of cards)book[cardId(d)]={...d,seen:1,tier:1,memoryVersion:1,upgradeTimes:[],lastQualifiedAt:now-86400000,nextReviewAt:now-1000,needsReview:false};\n studiedCards=()=>new Set(cards.map(coverageKey));persist();\n const page=$('#reviewdrawerpage');\n page.dueTestButtons=[];\n page.querySelectorAll=selector=>selector==='[data-due-group]'?page.dueTestButtons=[...page.innerHTML.matchAll(/<button[^>]*data-due-group=\"(-?\\d+)\"([^>]*)>/g)].map(m=>({dataset:{dueGroup:m[1]},disabled:/disabled/.test(m[2]),click(){if(!this.disabled)this.onclick?.()}})):[];\n go('#review/due');\n assert(page.dueTestButtons.length>1,'No waiting groups');\n const plans=pendingDueGroups();\n assert(page.innerHTML.includes('70%')&&page.innerHTML.includes('30%')&&page.innerHTML.includes('mục luyện'),'Help or workload missing');\n assert(page.innerHTML.includes('due-help-group-bar')&&page.innerHTML.includes('due-help-card-bar')&&page.innerHTML.includes('Tối đa 99%')&&page.innerHTML.includes('100%'),'Priority visual missing');\n assert(page.innerHTML.includes('>36</strong>')&&page.innerHTML.includes('>12</strong>')&&page.innerHTML.includes('không phải xác suất nhớ'),'Workload or interpretation missing');\n const chosen=plans[1].map(cardId);\n page.dueTestButtons[1].click();\n assert(currentView==='play','Group click did not open gameplay');\n assert(JSON.stringify(playSession.context.reviewIds)===JSON.stringify(chosen),'Wrong group selected');\n const id=playSession.id;go('#review/due');\n assert(page.dueTestButtons[0].dataset.dueGroup==='-1'&&!page.dueTestButtons[0].disabled,'Active group missing');\n assert(page.dueTestButtons.slice(1).every(b=>b.disabled),'Waiting group not locked');\n page.dueTestButtons[0].click();\n assert(playSession.id===id,'Resume changed session');\n return id;\n})()");
  let pages=0;
  while(run("currentView==='play'")){
   let moves=0;
@@ -626,4 +626,35 @@ console.log('PASS: externally reviewed targets pruned from suspended due turns; 
  }
  assert.ok(pages>0);
  assert.equal(run("(id=>{\n const assert=(x,m)=>{if(!x)throw Error(m)};\n const s=getSession(id),page=$('#reviewdrawerpage');\n const progress=dueSessionProgress(s);\n assert(s.finished&&!s.reviewClosed&&progress.percent===100,'Actual group not finished: '+JSON.stringify({finished:s.finished,closed:s.reviewClosed,progress}));\n assert(page.innerHTML.includes('Đã ôn hôm nay')&&page.innerHTML.includes('100% hoàn thành'),'Completed section missing: '+JSON.stringify({today:new Date().toDateString(),updated:new Date(s.updated).toDateString(),progress,html:page.innerHTML.slice(-1600)}));\n assert(page.innerHTML.includes('Lần ôn tiếp theo'),'Future due hint missing');\n assert(page.dueTestButtons.some(b=>b.dataset.dueGroup==='-2'&&b.disabled),'Completed button clickable');\n for(const d of dueReviewCards())book[cardId(d)].nextReviewAt=Date.now()+86400000;\n go('#review/due');\n assert(/id=\"startneeded\"\\s+disabled/.test(page.innerHTML)&&page.innerHTML.includes('Không có nhóm chờ ôn.'),'Empty state incorrect');\n assert(dueReviewCards().length===0,'Due targets unexpectedly remain');\n return true;\n})"+'('+JSON.stringify(id)+')'),true);
+}
+
+
+// Phase 3: a compound chunk is one selectable piece, not two separate glyphs.
+{
+ const {run}=makeApp();
+ run("mode=3;wordIndex=0;activeWords=[hskCards.find(d=>d.h==='大学生'&&d.kind==='word')];newWord()");
+ assert.equal(run("JSON.stringify(wordTiles(activeWords[0]))"),'["大学","生"]');
+ run("pick(tiles.findIndex(t=>t.text==='大学'))");
+ assert.equal(run("$('#answer').textContent"),'大学');
+ run("pick(selected[0])");
+ assert.equal(run("$('#answer').textContent"),'');
+ assert.equal(run('selected.length'),0);
+ run("pick(tiles.findIndex(t=>t.text==='大学'))");
+ run("playSession=makeSession(lessonContext(11));playSession.index=playSession.activities.findIndex(a=>a.key==='words');restoreBoard(JSON.parse(JSON.stringify(captureBoard())))");
+ assert.equal(run('selected.length'),1);
+ assert.equal(run("$('#answer').textContent"),'大学');
+ run("restoreBoard({...captureBoard(),selected:[tiles.findIndex(t=>t.text==='大学'),tiles.findIndex(t=>t.text==='生')],pending:null})");
+ assert.equal(run('selected.length'),0);
+ assert.equal(run("$('#answer').textContent"),'');
+}
+
+// Structural fallback uses the actual shared modern components, below curated confusions.
+{
+ const {run}=makeApp();
+ assert(run("structuralDistractorRank('问',['间'])")>0);
+ assert(run("structuralDistractorRank('大学',['小学'])")>0);
+ assert.equal(run("structuralDistractorRank('口',['马'])"),0);
+ assert.equal(run("structuralDistractorRank('大学',['学'])"),0);
+ assert.equal(run("structuralDistractorRank('问',['问'])"),0);
+ assert(run("structuralDistractorRank('大学',['小学'])")<80);
 }

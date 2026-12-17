@@ -79,14 +79,19 @@ def check(engine):
       let held=null;
       window.setTimeout=(fn,ms,...args)=>{if(ms===matchMotionMs){held=fn;return 987654;}return oldTimeout(fn,ms,...args)};
       try{
-       const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
-       if(i<0||j<0)throw Error('no match pair');
+       // Shape-only prerequisites have a checkpoint but intentionally no
+       // collection reward. This assertion must exercise a collectible pair.
+       const i=tiles.findIndex(t=>!t.done&&!t.d.componentOnly);
+       if(i<0)throw Error('no collectible on first lesson board');
+       const j=tiles.findIndex((t,n)=>n!==i&&!t.done&&matchingTiles(tiles[i],t));
+       if(j<0)throw Error('collectible pair missing');
+       const expectedId=cardId(tiles[i].d);
        pick(i);pick(j);
        await v2Gameplay.settled();
        const m=await import('/storage-local-v2.mjs'),r=await m.openProgressV2(),a=await r.currentAccount('guest');
        const v=await r.hydrate('guest',a.generation,a.epoch),nav=v.save['hanzi-match-navigation-v1'],s=nav.sessions[nav.lastSession],b=s.boards[s.index+':'+s.page];
        const item=v.save['hanzi-garden-v1'][cardId(lastMatch.d)];
-       if(!held||b.pending!=='match'||b.matched!==1||!item?.seen)throw Error('reward/checkpoint not committed together');
+       if(!held||b.pending!=='match'||b.matched!==1||cardId(lastMatch.d)!==expectedId||!(item?.seen>0))throw Error('reward/checkpoint not committed together');
        const out=(await r.readOutbox('guest',a.generation,a.epoch,{limit:50})).entries;
        if(!out.some(e=>e.puts.some(x=>x.path[0]==='hanzi-garden-v1')&&e.puts.some(x=>x.path[0]==='hanzi-match-navigation-v1')))throw Error('missing atomic reward/board mutation');
        r.close();return {seen:item.seen,id:cardId(lastMatch.d),roundToken:b.roundToken,matched:b.matched};

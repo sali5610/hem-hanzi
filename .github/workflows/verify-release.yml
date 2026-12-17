@@ -60,6 +60,8 @@ jobs:
                 node --check "$file" || exit 1 ;;
             esac
           done
+      - name: Check lesson image contexts and WebP containers
+        run: node tests/lesson-image-contexts.cjs
       - name: Fast dependency-free storage and security regressions
         run: |
           node tests/cloud-save.cjs
@@ -219,6 +221,7 @@ jobs:
           done
           exit "$failed"
       - name: Audit all committed Mandarin recordings
+        if: ${{ !cancelled() }}
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
           python3 scripts/audit-mandarin-audio.py
