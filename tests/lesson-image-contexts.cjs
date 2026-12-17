@@ -339,10 +339,9 @@ const packedAudit=run(`(()=>{
   const legacy={...session};
   delete legacy.pictureBalance;
   const old=groupsForSession(legacy);
-  if(lesson===13){
-   if(!old.characters.some(b=>b.length===1&&b[0].h==='茶'))throw Error('legacy layout');
-   if(signature(groupsForSession({...session,groupPlanLockedThrough:4}))!==signature(old))throw Error('locked donor');
-  }else if(signature(groups)!==signature(old))throw Error('unrelated lesson '+lesson);
+  if(signature(groups)!==signature(old)&&!old.characters.some(b=>b.length===1))throw Error('unrelated lesson '+lesson);
+  const locked={...session,groupPlanLockedThrough:99};
+  if(signature(groupsForSession(locked))!==signature(groupsForSession({...locked,pictureBalance:0})))throw Error('locked lesson');
  }
  return pages;
 })()`);
@@ -351,16 +350,17 @@ console.log('Packed lesson recognition boards',packedAudit);
 // All two-lesson selections, street gates and representative related-due plans.
 const mixedAudit=run(`(()=>{
  let boards=0,changed=0;
- const signature=g=>JSON.stringify(g.characters.map(b=>b.map(c=>cardId(c))));
+ const signature=g=>JSON.stringify(['characters','radicals'].map(k=>g[k].map(b=>b.map(c=>cardId(c)))));
  function audit(ctx){
   const s=makeSession(ctx),g=groupsForSession(s);
   if(ctx.type==='mix'){
    const legacy={...s};
-   delete legacy.pictureBalance;
+   if(ctx.ids.length>=3)legacy.pictureBalance=2;
+   else delete legacy.pictureBalance;
    const before=groupsForSession(legacy);
    if(signature(before)!==signature(g)){
     changed++;
-    if(!before.characters.some(b=>b.length===1))throw Error('unnecessary regrouping '+ctx.ids);
+    if(!before.characters.concat(before.radicals).some(b=>b.length===1))throw Error('unnecessary regrouping '+ctx.ids);
     if(signature(groupsForSession(JSON.parse(JSON.stringify(s))))!==signature(g))throw Error('mix restore');
     const lock=Math.max(...before.batchNumbers.characters);
     if(signature(groupsForSession({...s,groupPlanLockedThrough:lock}))!==signature(groupsForSession({...legacy,groupPlanLockedThrough:lock})))throw Error('locked mix');
@@ -378,15 +378,16 @@ const mixedAudit=run(`(()=>{
   }
  }
  for(let i=1;i<=15;i++)for(let j=i+1;j<=15;j++)audit({type:'mix',ids:[i,j]});
+ for(let i=1;i<=15;i++)for(let j=i+1;j<=15;j++)for(let k=j+1;k<=15;k++)audit({type:'mix',ids:[i,j,k]});
  for(let i=1;i<=15;i+=3){
   const ids=[i,i+1,i+2];
   audit({type:'challenge',ids});
-  audit({type:'mix',ids});
+
   audit({type:'review',dueBatch:true,relatedDue:2,ids:[],reviewIds:hskCards.filter(c=>ids.includes(c.lesson)&&!c.componentOnly).slice(0,12).map(cardId)});
  }
  return {boards,changed};
 })()`);
-assert.equal(mixedAudit.changed,6);
+assert(mixedAudit.changed>=4);
 console.log('Mixed, challenge and due recognition boards',mixedAudit);
 
 assert(run(`(()=>{

@@ -1605,7 +1605,7 @@ function makeSession(ctx,only='all',legacyComponents=false){
  if(mixBatch)ctx={...ctx,mixBatch:true,origin:mixReviewLink(ctx.ids)};
  if(ctx.dueBatch)ctx.followupsPlanned=true;
  if(!activities.length)return null;
- return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:2}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:mixBatch?{pictureBalance:2}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
+ return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:2}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:mixBatch?{pictureBalance:ctx.ids.length>=3?3:2}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
 }
 // Flush the old board before replacing its session or changing its page key.
 // Detach it so route departure cannot write the old snapshot into the new plan.
@@ -1953,11 +1953,40 @@ function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictu
   }
   for(const [i,r] of best.changed)counts[i]=r;
  }
+ // A lone radical may need to travel with its assembly exercises.
+ // Try two closures together when moving one would strand an exercise.
+ if(pictureBalance===3)for(let i=lockedThrough+1;i<batches.length;i++){
+  if(batches[i].radicals.length!==1)continue;
+  const source=batches[i-1].radicals;
+  if(source.length<4)continue;
+  const options=source.map(n=>candidate(n,i)).filter(c=>c&&[...c.move].every(n=>n.key==='radicals'||n.key==='assembly'));
+  outer:for(const [k,a] of options.entries())for(const b of options.slice(k+1)){
+   const move=new Set([...a.move,...b.move]);
+   const sizes=new Map();
+   for(const n of move){
+    const from=locations.get(n);
+    for(const j of [from,i])if(!sizes.has(j))sizes.set(j,{...counts[j]});
+    sizes.get(from)[n.key]--;
+    sizes.get(i)[n.key]++;
+   }
+   if([...sizes.values()].some(r=>r.assembly===1||r.assembly>limit||r.radicals>limit))continue;
+   const added=[...move].filter(n=>n.key==='radicals');
+   if([source.filter(n=>!move.has(n)),batches[i].radicals.concat(added)].some(arr=>curriculumRounds(arr,'radicals',true).some(r=>r.length<2)))continue;
+   for(const n of move){
+    const arr=batches[locations.get(n)][n.key];
+    arr.splice(arr.indexOf(n),1);
+    batches[i][n.key].push(n);
+    locations.set(n,i);
+   }
+   for(const [j,r] of sizes)counts[j]=r;
+   break outer;
+  }
+ }
  // One conflicting pair needs four cards to form two playable rounds.
  // Version 1 lesson sessions keep their original three-card repair.
  if(pictureBalance)for(let i=lockedThrough+1;i<batches.length;i++){
   const target=batches[i].characters;
-  if(target.length===2&&pictureBalance===2&&limit>=4&&visualConflict(target[0].card,target[1].card)){
+  if(target.length===2&&pictureBalance>=2&&limit>=4&&visualConflict(target[0].card,target[1].card)){
    for(let j=i-1;j>=lockedThrough;j--){
     const source=batches[j].characters;
     if(source.length<4)continue;
@@ -1985,11 +2014,15 @@ function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictu
   const conflicts=(a,b)=>visualConflict(a.card,b.card);
   const edges=target.flatMap((a,k)=>target.slice(k+1).filter(b=>conflicts(a,b)));
   if(edges.length!==1)continue;
-  for(let j=i-1;j>=lockedThrough;j--){
-   const source=batches[j].characters;
-   if(source.length<3||source.some((a,k)=>source.slice(k+1).some(b=>conflicts(a,b))))continue;
+  const sources=batches.slice(lockedThrough,i).reverse().map(b=>b.characters);
+  const hasConflict=source=>source.some((a,k)=>source.slice(k+1).some(b=>conflicts(a,b)));
+  // Prefer the original donor order before trying already split batches.
+  if(pictureBalance===3)sources.sort((a,b)=>Number(hasConflict(a))-Number(hasConflict(b)));
+  for(const source of sources){
+   if(source.length<3||pictureBalance!==3&&source.some((a,k)=>source.slice(k+1).some(b=>conflicts(a,b))))continue;
    const index=source.findIndex(n=>dependents.get(n).every(d=>locations.get(d)>=i)
-    &&target.every(m=>!conflicts(n,m)));
+    &&target.every(m=>!conflicts(n,m))
+    &&(pictureBalance!==3||curriculumRounds(source.filter(x=>x!==n),'characters',true).every(r=>r.length>=2)));
    if(index<0)continue;
    const [moved]=source.splice(index,1);
    target.push(moved);

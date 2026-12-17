@@ -1146,3 +1146,6 @@ Khi lập bàn luyện lại và bàn nghĩa thích ứng mới, ghép thẻ l�
 
 ### 17/12/2026 · Game 1 chỉ dùng bộ thủ
 Bỏ thẻ hình dạng ngoài 214 bộ ở phiên mới và khi mở lại bàn cũ. Giữ 只 trong bài ráp 识. Chia bàn chữ Tổng ôn theo bài và ngữ cảnh để giữ khả năng kiểm tra trí nhớ, không tạo thêm bàn đơn.
+
+### Phase 2 · 18/12/2026 · Trộn ba bài
+Sửa bàn đơn ở tổ hợp 4–7–9, 6–8–12, 6–11–12 và 8–10–13. Phiên trộn mới từ ba bài giữ thứ tự phụ thuộc khi chuyển bộ và bài ráp đi cùng. Phiên cũ giữ quy tắc đã lưu.

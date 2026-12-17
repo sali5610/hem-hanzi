@@ -1212,3 +1212,7 @@ Base 3611eba823635d4db9bfe2ad8079826774f7392f. Node 24 tests/lesson-image-contex
 ### 17/12/2026 · Game 1 chỉ dùng bộ thủ
 Bỏ thẻ hình dạng ngoài 214 bộ ở phiên mới và khi mở lại bàn cũ. Giữ 只 trong bài ráp 识. Chia bàn chữ Tổng ôn theo bài và ngữ cảnh để giữ khả năng kiểm tra trí nhớ, không tạo thêm bàn đơn.
 Base b716557fe8ebe77a7133c15c67752ba3b63f8b11. Node 24 syntax, recall-preview đạt. dependency-batches và recall-planner-acceptance đạt với harness legacyStorage do thiếu ts-fsrs. Chưa test iPhone hoặc release.
+
+### Phase 2 · 18/12/2026 · Trộn ba bài
+Sửa bàn đơn ở tổ hợp 4–7–9, 6–8–12, 6–11–12 và 8–10–13. Phiên trộn mới từ ba bài giữ thứ tự phụ thuộc khi chuyển bộ và bài ráp đi cùng. Phiên cũ giữ quy tắc đã lưu.
+Base 597846f. Node 24 tests/lesson-image-contexts.cjs PASS 151 bàn học, 11555 bàn trộn/tổng ôn/ôn mẫu, gồm 105 cặp và 455 bộ ba. 3159 nhóm luyện lại còn 8 trường hợp bắt buộc. Cập nhật kiểm thử theo componentPlanVersion 2. Chưa full QA, PWA hay kiểm hết tổ hợp từ bốn bài. Không release.
