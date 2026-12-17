@@ -1162,3 +1162,6 @@ Tách thêm 12 cặp theo ảnh lịch, chu kỳ ngày, tuần và đồng hồ.
 
 ### Phase 4 release fixture audit
 - Candidate 897e0c4 full QA 49820893422 failed at `storage-gameplay-v2-browser.py` reward/checkpoint: same shape-only randomized pair assumption as prior WebKit reward-restore failure. Audit all browser fixtures selecting random matches and requiring inventory; fix the atomic checkpoint and account-switch reward setup along with prior E2E restore. The other matches are deliberate shape tests, unrestricted prerequisite traversal, or skill/selected-card review using acquired cards. No production runtime or storage behavior changed. Full QA required on successor; no deploy if any job fails.
+
+### Phase 2 · 17/12/2026 · Ăn uống
+Rà 32 tranh ở 64 px. Tách 14 cặp theo cảnh, giữ riêng bột mì và cốc trống. Node 24 legacyStorage đạt 653 ngữ cảnh, 56 cặp tổng cộng, kiểm tra binary 32 WebP của nhóm này. Chưa chạy full QA hoặc PWA. Không thay tranh.

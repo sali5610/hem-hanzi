@@ -54,15 +54,17 @@ for(const pair of ['下 猫','下 桌子','下 小','下 前边','下 它','上 
  }
 }
 
-// Check the resolved pictures, including restored boards and non-time senses.
-for(const pair of ['号 月','号 日','号 今天','号 昨天','号 明天','日 天','日 白天','白天 天',
+// Check the resolved pictures, including restored boards and alternate senses.
+for(const pair of ['牛奶 奶','吃 好吃','吃 面条儿','好吃 面条儿','面条儿 面',
+ '晚饭 午饭','晚饭 饭店','午饭 饭店','水果 果','水果 苹果','果 苹果','杯 茶','喝 水','西安饭店 饭店',
+ '号 月','号 日','号 今天','号 昨天','号 明天','日 天','日 白天','白天 天',
  '星期 星期日','星期 星期天','现在 时间','现在 时候','时间 时候','现在 点']){
  const [x,y]=pair.split(' ');
  const cards=run('hskCards.filter(c=>'+JSON.stringify([x,y])+'.includes(c.h)).map(c=>({c,asset:cardImage(c)}))');
  const left=cards.filter(row=>row.c.h===x),right=cards.filter(row=>row.c.h===y);
  assert(left.length&&right.length,pair);
  for(const a of left)for(const b of right){
-  const split=![a,b].some(row=>['hsk/l6-53f7','hsk/l12-5929','hsk/modern-small-degree'].includes(row.asset));
+  const split=![a,b].some(row=>['hsk/l6-53f7','hsk/l12-5929','hsk/modern-small-degree','hsk/part-9762-flour','hsk/part-676f'].includes(row.asset));
   for(const order of [[a.c,b.c],[b.c,a.c]]){
    const data=JSON.stringify(order);
    for(const balanced of [false,true])

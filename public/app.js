@@ -1132,7 +1132,14 @@ const visualFamilies = [
  '那个 哪个 这个', '他 男 先生', '她 女 女士', '只 猫 它', '儿 孩 孩子 小朋友'
 ].map(row => new Set(row.split(' ')));
 // Bind scene distractors to the illustration so other senses of 上/下 stay available.
-const timeScenes=[
+const pictureScenes=[
+ ['l6-725b-5976','part-5976'],
+ ['l6-5403','l6-597d-5403','l5-9762-6761-513f'],
+ ['l5-9762-6761-513f','part-9762'],
+ ['l6-665a-996d','l8-5348-996d','l11-996d-5e97'],
+ ['l10-6c34-679c','part-679c','l10-82f9-679c'],
+ ['modern-cup-unit','l13-8336'],
+ ['l6-897f-5b89-996d-5e97','l11-996d-5e97'],
  ['modern-approved-date','modern-approved-month','l5-65e5'],
  ['modern-approved-date','approved-today','approved-tomorrow','approved-yesterday'],
  ['l5-65e5','l12-5929-day','l9-767d-5929'],
@@ -1141,6 +1148,7 @@ const timeScenes=[
  ['l7-73b0-5728','l7-70b9']
 ].map(names=>new Set(names.map(name=>'hsk/'+name)));
 const sceneDistractors=new Map([
+ ['hsk/l12-559d',['水']],
  ['hsk/l8-4e0b',['猫','桌子','小','前边','它']],
  ['hsk/context-books-on-chair',['椅子','书']],
  ['hsk/l8-5916',['雨','下雨']],
@@ -1151,7 +1159,7 @@ const sceneDistractors=new Map([
 function visualConflict(a,b){
  const image=cardImage(a);
  const other=cardImage(b);
- if(timeScenes.some(group=>group.has(image)&&group.has(other)))return true;
+ if(pictureScenes.some(group=>group.has(image)&&group.has(other)))return true;
  if(sceneDistractors.get(image)?.includes(b.h)||sceneDistractors.get(other)?.includes(a.h))return true;
  // Keep classroom scenes apart without grouping the work-shift sense of 班.
  if((image==='hsk/context-class-ongoing' && ['课','上课'].includes(b.h)) ||

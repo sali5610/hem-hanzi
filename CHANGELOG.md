@@ -1111,3 +1111,6 @@ Tách thêm 12 cặp theo ảnh lịch, chu kỳ ngày, tuần và đồng hồ.
 
 ### 2026-12-16 — Consolidate collectible test fixtures
 - Apply the same randomized-board fix to the atomic reward/checkpoint and account-switch cases. Keep all assertions and explicit collectible identity/positive reward checks. Component-only traversal and dedicated shape evidence cases remain unchanged.
+
+### Phase 2 · 17/12/2026 · Ăn uống
+Rà 32 tranh ở 64 px. Tách 14 cặp theo cảnh, giữ riêng bột mì và cốc trống. Node 24 legacyStorage đạt 653 ngữ cảnh, 56 cặp tổng cộng, kiểm tra binary 32 WebP của nhóm này. Chưa chạy full QA hoặc PWA. Không thay tranh.
