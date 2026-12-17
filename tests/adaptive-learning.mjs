@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {recallEngine} from '../public/active-recall.js';
+import {createSmartReview} from '../public/smart-review.js';
+import {buildMemoryProfiles,resolveRecallEvidence,observedRecallError,exactMemoryKey,MEMORY_SKILLS} from '../public/adaptive-learning.js';
+const {makeApp}=createRequire(import.meta.url)('./game-harness.cjs');
+const app=makeApp(),run=app.run;
+const clone=x=>JSON.parse(JSON.stringify(x));
+const now=1800000000000,day=86400000;
+const records=JSON.parse(run('JSON.stringify([...hskCards,...lessonRadicalCards.values()])'));
+const cards=records.filter(c=>!c.legacyAlias&&!c.componentOnly);
+const get=(id,lesson)=>cards.find(c=>(c.senseId||c.h)===id&&(!lesson||c.lesson===lesson));
+const rest=get('休')||get('part-休')||cards.find(c=>c.h==='休'&&recallEngine.available(c).includes('meaning-to-glyph'));
+assert.ok(rest);
+const cardId=c=>c.senseId||c.h;
+const partsFor=c=>JSON.parse(run(`JSON.stringify(characterPath([${JSON.stringify(c)}]).tasks.find(x=>x.h===${JSON.stringify(c.h)})?.parts||null)`))||undefined;
+const review=createSmartReview(recallEngine);
+function evidence(card,modality,id,how='wrong',at=now-2*day){
+ const parts=partsFor(card);
+ const q=recallEngine.makeQuestion(card,{sessionId:id,questionId:'q-0',modality,parts,context:'due',rng:()=>.37});
+ assert.ok(q,id+' question');
+ let s=recallEngine.start(q);
+ if(how==='skip')s=recallEngine.transition(q,s,{type:'skip'});
+ else{
+  s=recallEngine.transition(q,s,{type:'show-options'});
+  if(how==='hint')s=recallEngine.transition(q,s,{type:'hint'});
+  const options=q.options.map(o=>({...o})),norm=x=>modality==='meaning-to-glyph'?x.normalize('NFC').trim():modality==='glyph-to-reading'?x.normalize('NFC').toLowerCase().replace(/\s+/g,''):x.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
+  const ids=q.answer.map(a=>options.splice(options.findIndex(o=>norm(o.label)===a),1)[0].id);
+  if(how==='wrong')ids[0]=options[0].id;
+  if(how==='order')ids.reverse();
+  s=recallEngine.transition(q,s,{type:'submit',ids});
+ }
+ s=recallEngine.transition(q,s,{type:'rate',remembered:true});
+ const result=recallEngine.result(q,s);
+ assert.ok(result,id+' result');
+ return {...result,id:JSON.stringify([id,'q-0',cardId(card)]),startedAt:at,answeredAt:at+10,ratedAt:at+20,deadline:at-1,revision:'fixture'};
+}
+function session(e){return {id:e.sessionId,context:{type:'review',dueBatch:true,started:true},screenReceipt:{version:1,sessionId:e.sessionId,pass:e.qualified?[e.cardId]:[],remediation:e.qualified?[]:[e.cardId],deferred:[],applied:[e.cardId],observations:[e]}}}
+const events=[evidence(rest,'meaning-to-glyph','wrong'),evidence(rest,'meaning-to-glyph','hint','hint',now-day),evidence(rest,'meaning-to-glyph','skip','skip',now-day/2)];
+const nav={sessions:Object.fromEntries(events.map(e=>[e.sessionId,session(e)]))};
+const item={...rest,seen:3,tier:3,nextReviewAt:now-day,needsReview:false,memorySrs:{assembly:{base:null,events:[[now-4*day,'board0',1,'assembly'],[now-3*day,'board1',3,'assembly']]}}};
+const inputs={entries:[{id:cardId(rest),card:rest,item,skills:['face','meaning','assembly']}],catalogue:cards,navigation:nav,now,partsFor,canonicalHistory:h=>JSON.parse(run(`JSON.stringify(srsCanonicalHistory(${JSON.stringify(h)}))`))};
+const before=JSON.stringify(inputs);
+const {profiles,recall}=buildMemoryProfiles(inputs);
+const row=s=>profiles[0].rows.find(r=>r.skill===s);
+assert.deepEqual(profiles[0].rows.map(r=>r.skill),MEMORY_SKILLS);
+assert.equal(recall.events.length,3);
+assert.equal(row('face').incorrect,1);assert.equal(row('face').assistedCorrect,1);assert.equal(row('face').skipped,1);
+assert.ok(row('face').unresolved.length);assert.equal(row('assembly').objectiveGood,1);assert.equal(row('assembly').unresolved.length,0);
+assert.equal(row('reading').status,'Chưa đủ dữ liệu');assert.equal(row('context').status,'Chưa đủ dữ liệu');
+assert.ok(profiles[0].rows.every(r=>r.retrievability===null&&r.objectiveUnaidedRecall===null));
+assert.equal(profiles[0].tier,3);assert.equal(JSON.stringify(inputs),before);
+assert.deepEqual(buildMemoryProfiles({...inputs,navigation:clone(nav),entries:clone(inputs.entries)}),{profiles,recall});
+const good=evidence(rest,'meaning-to-glyph','good','correct',now-1000);
+assert.equal(buildMemoryProfiles({...inputs,navigation:{sessions:{...nav.sessions,good:session(good)}}}).profiles[0].rows.find(r=>r.skill==='face').unresolved.length,0);
+const tampered=clone(events[0]);tampered.outcome='correct';tampered.evidenceKind='recognition-with-choices';tampered.points=3;tampered.qualified=true;
+assert.equal(resolveRecallEvidence({...inputs,navigation:{sessions:{wrong:session(tampered)}}}).events.length,0);
+const future=evidence(rest,'meaning-to-glyph','future','correct',now+100);
+assert.equal(resolveRecallEvidence({...inputs,navigation:{sessions:{future:session(future)}}}).unknown[0].reason,'future');
+// Shared ID contexts are resolved by canonical frozen prompt, not current glyph.
+const earlier=get('part-么',2),later=get('part-么',6);
+assert.ok(earlier&&later&&exactMemoryKey(earlier)!==exactMemoryKey(later));
+const old=evidence(earlier,'meaning-to-glyph','old');
+const shared=buildMemoryProfiles({...inputs,navigation:{sessions:{old:session(old)}},entries:[{id:cardId(later),card:later,item:{...item,...later},skills:['face','meaning','assembly']}]});
+assert.equal(shared.recall.events[0].key,exactMemoryKey(earlier));
+assert.equal(shared.profiles[0].rows.find(r=>r.skill==='face').incorrect,0);
+assert.equal(shared.profiles[0].rows.find(r=>r.skill==='assembly').historyAmbiguous,true);
+assert.equal(shared.profiles[0].rows.find(r=>r.skill==='assembly').objectiveGood,0);
+const word=cards.find(c=>[...c.h].length===2&&new Set([...c.h]).size===2&&recallEngine.available(c).includes('meaning-to-glyph'));
+const ordered=evidence(word,'meaning-to-glyph','order','order');
+assert.equal(resolveRecallEvidence({...inputs,navigation:{sessions:{order:session(ordered)}}}).events[0].error,'word-order');
+assert.equal(observedRecallError({outcome:'incorrect',modality:'glyph-to-reading'},rest,{expected:['xiū'],selected:['xiù']}),'tone-selection');
+assert.equal(observedRecallError({outcome:'incorrect',modality:'glyph-to-reading'},rest,{expected:['nǚ'],selected:['nǔ']}),'reading-selection');
+assert.equal(observedRecallError({outcome:'incorrect',modality:'structure'},rest,{expected:['亻 + 木'],selected:['木 + 亻']}),'component-order');
+assert.equal(observedRecallError({outcome:'incorrect',modality:'structure'},rest,{expected:['亻 + 木'],selected:['亻 + 本']}),'component-selection');
+assert.equal(run('SRS_ACTIVE'),false);
+console.log('Phase 5.1: real catalogue, verified receipts, six independent skill rows, shared context, chronology, hints, order/reading, read-only roundtrip PASS');

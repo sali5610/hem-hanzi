@@ -1227,3 +1227,6 @@ Base 571e097ece4484bb217c99bff16af967299ad8ba. Kiểm tra 64 px, node --check pu
 
 ### 18/12/2026 · Nghiệm thu Phase 2
 Nội dung từ ddb65dc3c17f824dfa31e79cef48c149cd99d5ef. Chạy full QA theo yêu cầu, kiểm tra thẻ ảnh, bố cục mobile và cache, chưa xác nhận thiết bị thật. Không merge hoặc deploy.
+
+### Phase 5.1 — isolated evidence and audit (2026-12-18 ICT)
+Base 1a6c72c1037ab1702a4aae82515aaaf92062d71f (initial audit 216ef76). Preserved all intervening changes, including existing authenticated Recall enablement; SRS_ACTIVE and STORAGE_V2_GAMEPLAY_ENABLED remain false. New public/adaptive-learning.js reuses exact canonical Recall validation, first response replay and existing canonical FSRS histories, six distinct skills, scoped observed errors and insufficient-data states. No app bootstrap/UI, persisted record, flag or schedule changes. Current scoped projection test PASS with pinned ts-fsrs. Prior memory-srs/14 Recall pass on 216ef76 plus local changes is historical. Comparison recommendations, workload, calibration and recovery next; actual learning data, devices and release acceptance still open. No deploy.
