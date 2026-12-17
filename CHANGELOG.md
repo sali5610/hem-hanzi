@@ -1157,3 +1157,6 @@ Giữ biên nhận Recall không có bàn trong lịch sử, bỏ qua các bư�
 
 ### Phase 2 · 18/12/2026 · Hai tranh đã duyệt
 Thay 小 trong 小朋友 bài 11 bằng hai lá so kích thước và 觉得 bài 12 bằng cảnh nhận xét về chậu hoa. Giữ tranh 小 ở bài 8, 14, 15. Đổi phiên bản URL riêng, cập nhật cặp gây nhầm theo tranh mới.
+
+### 18/12/2026 · QA Phase 2
+Run 50124817634 trên 1a6c72c phát hiện ba test dùng mốc cắt hàm cũ hoặc kế hoạch thành phần v1. Sửa kiểm thử tổng ôn, khôi phục bộ thủ và đồng bộ tài khoản theo bộ thủ v2. Giữ kiểm tra Worker, không đổi runtime.
