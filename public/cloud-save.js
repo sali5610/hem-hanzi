@@ -4,7 +4,7 @@ const store = localStorage;
 const STORAGE_V2_GAMEPLAY_ENABLED=false;
 // Source-only preview gate; no URL, account preference or remote switch.
 const SMART_REVIEW_PREVIEW_ENABLED=false;
-const SMART_REVIEW_ACCOUNT_ENABLED=false;
+const SMART_REVIEW_ACCOUNT_ENABLED=true;
 let smartReviewRuntime=null,recallCommitInFlight=false;
 let v2Gameplay=null;
 let standaloneHosting=false;
@@ -48,12 +48,14 @@ function syncError(error){
   document.querySelector('#sync-now').hidden=false;
   if(message==='write:401'||(standaloneHosting&&message==='read:401'))document.querySelector('#signin-save').hidden=false;
 }
-async function cloudRequest(options={},timeout=15000,path='/api/progress'){
+async function cloudRequest(options={},timeout=15000,path='/api/progress',consume=null){
   const controller=new AbortController();
   const deadline=setTimeout(()=>controller.abort(),timeout);
-  try{const response=await fetch(path,{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===426)upgradeBlocked=true;return response}
+  try{const response=await fetch(path,{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===426)upgradeBlocked=true;return consume?await consume(response):response}
   finally{clearTimeout(deadline)}
 }
+function transientSyncTransport(error){return error?.name==='AbortError'||error?.name==='TypeError'}
+function taggedSyncTransport(error,operation){if(transientSyncTransport(error))error.syncOperation=operation;return error;}
 function transientSyncResponse(response){return [502,503,504].includes(response.status)&&!response.headers.get('X-HH-Preview')&&!response.headers.get('X-HH-Progress-Error')}
 function syncResponseError(operation,response){const error=Error(operation+':'+response.status);error.progressReason=response.headers.get('X-HH-Progress-Error');return error}
 function waitSyncRetry(){return new Promise(resolve=>setTimeout(resolve,750))}
@@ -99,7 +101,7 @@ function legacyFence(error,entries=[],retryWrites=false){
   showLegacyFailure();
 }
 function showLegacyFailure(){
-  const message=legacyFailure?.error?.message==='recall-account-recovery'?'Chưa xác minh được kết quả ôn trên server. Mở lại khi có kết nối để bảo toàn tiến trình.':legacyFailure?.error?.message==='legacy-install-ambiguous'?'Bản lưu đang phục hồi chưa khớp hoàn toàn. Tạm dừng đồng bộ để tránh ghi đè tiến độ.':legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
+  const message=legacyFailure?.error?.message==='recall-account-recovery'?'Chưa xác minh được kết quả ôn trên server. Tiến trình đang được giữ trên máy. · '+(legacyFailure.error.detail||'locks'):legacyFailure?.error?.message==='legacy-install-ambiguous'?'Bản lưu đang phục hồi chưa khớp hoàn toàn. Tạm dừng đồng bộ để tránh ghi đè tiến độ.':legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
   status('Thay đổi mới chưa được lưu · Tạm dừng đồng bộ');
   const overlay=document.getElementById?.('app-loading'),label=document.getElementById?.('app-loading-status'),retry=document.getElementById?.('app-loading-retry');
   if(!overlay||!label||!retry)return;
@@ -335,8 +337,24 @@ async function installIncomingWithRecovery(data,baseline,owner,epoch,start){
   return incomingIdentityCurrent(owner,epoch);
 }
 async function readCloud(){
-  let r=await cloudRequest();
-  if(transientSyncResponse(r)){await waitSyncRetry();r=await cloudRequest();}
+  // Keep the deadline active through body download. A stalled PWA request
+  // must not share its URL with the second attempt, even on a warm resume.
+  for(let attempt=0;attempt<2;attempt++){
+    if(attempt)await waitSyncRetry();
+    const path=attempt?'/api/progress?retry='+Date.now().toString(36):'/api/progress';
+    try{
+      return await cloudRequest({},attempt?35000:15000,path,async response=>{
+        if(!attempt&&transientSyncResponse(response))throw Error('retry-gateway');
+        return readCloudResponse(response);
+      });
+    }catch(error){
+      if(!attempt&&(error.message==='retry-gateway'||transientSyncTransport(error)))continue;
+      if(attempt)throw taggedSyncTransport(error,'read');
+      throw error;
+    }
+  }
+}
+async function readCloudResponse(r){
   if(r.headers.get('X-HH-Hosting')==='standalone'){
     standaloneHosting=true;
     document.querySelector('#signin-save').href='/auth/google/start';
@@ -501,7 +519,7 @@ async function accountRecallAdapter(id){
  const {createAccountRecallCommit}=await import('./recall-account.js');
  return createAccountRecallCommit({
   keys:saveKeys,readCloud,
-  post:record=>cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:id.owner,epoch:id.epoch,device,revision:record.revision,mutation:record.mutation,data:record.data})}),
+  post:(record,retry)=>cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:id.owner,epoch:id.epoch,device,revision:record.revision,mutation:record.mutation,data:record.data})},retry?35000:15000),
   readRecord:async()=>await accountRecallMetadata(id.owner,'get')??null,
   writeRecord:record=>accountRecallMetadata(id.owner,'put',record),
   clearRecord:()=>accountRecallMetadata(id.owner,'delete'),
@@ -646,10 +664,10 @@ async function sync(start=false){
             cloud=recallRecovery.cloud;
             if(!await recallAdapter.acknowledge(recallRecovery.record,recallId)){legacyFence(Error('recall-account-recovery'));return;}
             recallRecovery=null;
-          }else{legacyFence(Error('recall-account-recovery'));return;}
+          }else{legacyFence(Object.assign(Error('recall-account-recovery'),{detail:recallRecovery.reason||recallRecovery.status}));return;}
         }
       }
-      const local=snapshot();
+      const currentLocal=snapshot();
       const base=await readMetadata('baseline',{});
       const pending=await readMetadata('pending',null);
       if(legacyFailure)return;
@@ -662,26 +680,63 @@ async function sync(start=false){
         if(!syncLegacyViewCurrent(start))return;
         await clearMetadata('pending');continue;
       }
+      // If an earlier request became uncertain and the server is still at
+      // its exact revision/epoch, replay its original snapshot and mutation ID.
+      // Later local edits remain separate and will be merged after acknowledgement.
+      const replay=!!(pending?.id&&pending.local&&pending.revision===cloud.revision&&pending.epoch===epoch);
+      const local=replay?pending.local:currentLocal;
       const merged=mergeSave(base,local,cloud.data);
       if(!sameSave(merged,cloud.data)){
-        const id=crypto.randomUUID();
-        await writeMetadata('pending',{id,local});
+        const id=replay?pending.id:crypto.randomUUID();
+        if(!replay)await writeMetadata('pending',{id,local,revision:cloud.revision,epoch});
         if(legacyFailure)return;
         if(generationChanged()||!activeLegacyScope()){location.reload();return;}
         if(!syncLegacyViewCurrent(start))return;
-        const r=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})});
+        const request={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})};
+        let r,transportError;
+        try{r=await cloudRequest(request)}catch(error){
+          if(!transientSyncTransport(error))throw error;
+          transportError=taggedSyncTransport(error,'write');
+        }
         if(legacyFailure)return;
         if(!activeLegacyScope()||generationChanged()){location.reload();return}
-        if(r.status===409){cloud=await readCloud();if(cloud?.owner!==owner)throw Error('identity');continue}
-        if(transientSyncResponse(r)&&!retriedUnavailableWrite&&attempt<3){
-          // A gateway failure may follow a committed write. Re-read the same
-          // account/epoch first; the pending receipt prevents duplicate merging.
+        if((transportError||transientSyncResponse(r))&&!retriedUnavailableWrite&&attempt<3){
+          // A lost HTTP response or timeout may follow a committed write.
+          // Confirm the receipt/owner/epoch before any repeat; if unchanged,
+          // the exact same mutation and data can be resent once.
           retriedUnavailableWrite=true;
           await waitSyncRetry();
           const checked=await readCloud();
-          if(checked?.owner!==owner||(checked.receipts?.reset||'')!==epoch)throw syncResponseError('write',r);
-          cloud=checked;continue;
+          if(checked?.owner!==owner||(checked.receipts?.reset||'')!==epoch)throw transportError||syncResponseError('write',r);
+          if(legacyFailure)return;
+          if(!activeLegacyScope()||generationChanged()){location.reload();return}
+          if(!syncLegacyViewCurrent(start))return;
+          if(checked.receipts?.[device]===id||checked.revision!==cloud.revision){cloud=checked;continue;}
+          if(!sameSave(checked.data,cloud.data))throw Error('sync-revision-inconsistent');
+          try{r=await cloudRequest(request,35000);transportError=null;}catch(error){
+            if(!transientSyncTransport(error))throw error;
+            transportError=taggedSyncTransport(error,'write');
+          }
+          if(legacyFailure)return;
+          if(!activeLegacyScope()||generationChanged()){location.reload();return}
         }
+        // Only a verified standalone boot with no incoming changes can
+        // continue locally. Keep the original pending mutation for sync-now.
+        if(transportError&&start&&standaloneHosting&&retriedUnavailableWrite&&!accountRecord&&
+           !upgradeBlocked&&scope!=='guest'&&scope===owner&&onlineOwner===owner&&
+           activeLegacyScope()&&!generationChanged()&&!legacyFailure&&
+           sameSave(merged,local)&&sameSave(snapshot(),local)){
+          let safe=false;
+          try{validateTransferData(local);safe=true;}catch{}
+          if(safe){
+            syncWriteBlocked=transportError.name==='AbortError'?'WRITE-TIMEOUT':'WRITE-NETWORK';
+            clearTimeout(timer);queued=false;
+            status('Đã lưu trên máy · Chờ đồng bộ');
+            return {owner,synced:false,localRecovery:true};
+          }
+        }
+        if(transportError)throw transportError;
+        if(r.status===409){cloud=await readCloud();if(cloud?.owner!==owner)throw Error('identity');continue}
         if(standaloneHosting&&r.status===400){
           const error=syncResponseError('write',r);
           syncWriteBlocked='WRITE-400'+(safeWriteReason(error.progressReason)?'-'+safeWriteReason(error.progressReason):'');
@@ -1155,7 +1210,8 @@ function bootFailureCode(error,stage){
     if(match){const reason=safeWriteReason(error?.progressReason);return 'SYNC-'+match[1].toUpperCase()+'-'+match[2]+(reason?'-'+reason:'');}
     if(error?.name==='QuotaExceededError')return 'SYNC-STORAGE';
     if(error?.name==='SyntaxError')return 'SYNC-FORMAT';
-    if(error?.name==='AbortError')return 'SYNC-TIMEOUT';
+    if(error?.name==='AbortError')return error.syncOperation==='read'?'SYNC-READ-TIMEOUT':error.syncOperation==='write'?'SYNC-WRITE-TIMEOUT':'SYNC-TIMEOUT';
+    if(error?.name==='TypeError'&&(error.syncOperation==='read'||error.syncOperation==='write'))return 'SYNC-'+error.syncOperation.toUpperCase()+'-NETWORK';
     return 'SYNC-FAILED';
   }
   return stage;
@@ -1239,7 +1295,7 @@ let bootStage='INIT';
   }
   const memoryRegistry=v2Gameplay?(await import('./storage-legacy-registry.mjs')).legacyIdentityRegistry():null;
   for(const src of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback']){
-    const version = ['navigation','rewards'].includes(src)?'active-recall-substitution-1':['app','navigation','hsk','hsk-data'].includes(src)?'core-gameplay-3-6b':src==='hsk'?'knowledge-radical-dedup-2-8c':src==='character-structures'?'knowledge-origin-historical-2-7e':['hsk','character-structures','context-practice','navigation'].includes(src)?'knowledge-graph-2-6b':src==='hsk-data'?'knowledge-partitive-2-8':src==='compound-notes'?'knowledge-partitive-2-8':src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src==='han-viet'?'han-viet-context-2-8b' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
+    const version = ['navigation','rewards'].includes(src)?'active-recall-live-1':['app','navigation','hsk','hsk-data'].includes(src)?'core-gameplay-3-6b':src==='hsk'?'knowledge-radical-dedup-2-8c':src==='character-structures'?'knowledge-origin-historical-2-7e':['hsk','character-structures','context-practice','navigation'].includes(src)?'knowledge-graph-2-6b':src==='hsk-data'?'knowledge-partitive-2-8':src==='compound-notes'?'knowledge-partitive-2-8':src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src==='han-viet'?'han-viet-context-2-8b' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
     bootStage='BOOT-'+src;
     const retryToken=new URLSearchParams(location.search||'').get('hhRetry')||'';
     await loadBootScript(src,version,/^[a-z0-9]{1,20}$/.test(retryToken)?retryToken:'');

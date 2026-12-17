@@ -1,0 +1,210 @@
+const assert=require('node:assert/strict');
+const {run}=require('./game-harness.cjs').makeApp([],'#learn',null,{legacyStorage:true});
+
+// Every lesson context must survive gallery selection and stale saved image fields.
+const contexts=run(`hskCards.filter(c=>!c.componentOnly).map(c=>{
+ const saved={...c,image:'stale-image',componentImage:'stale-part'};
+ const gallery=cardContexts(saved);
+ const chosen=gallery[contextIndex(gallery,saved)];
+ const asset=cardImage(c);
+ const expected='assets/'+asset+'.webp?';
+ return {h:c.h,lesson:c.lesson,word:c.exampleWord,asset,
+  ok:[c,saved,chosen].every(row=>row && cardImage(row)===asset &&
+    art(row,'',true).includes(expected) && art(row,'tile-art').includes(expected))};
+})`);
+assert(contexts.length>0);
+const assets=new Set();
+for(const row of contexts){
+ assert(row.asset && row.ok,JSON.stringify(row));
+ assets.add(row.asset);
+}
+
+const {readFileSync}=require('node:fs');
+const {join}=require('node:path');
+for(const asset of assets){
+ const bytes=readFileSync(join(__dirname,'../public/assets',asset+'.webp'));
+ assert(bytes.length>20 && bytes.toString('ascii',0,4)==='RIFF' &&
+   bytes.toString('ascii',8,12)==='WEBP' && bytes.readUInt32LE(4)+8===bytes.length,asset);
+}
+console.log('Lesson image contexts and WebP containers',contexts.length,assets.size);
+
+for(const pair of ['小 猫','前边 猫','前边 小','觉得 下雨','觉得 雨','读 读书','说 说话','卖 售','哥 哥哥','弟 弟弟','蛋 鸡蛋','写 字','写 汉字','课 上课','班 课','班 上课']){
+ const rows=run(JSON.stringify(pair.split(' '))+'.map(h=>hskCards.find(c=>c.h===h))');
+ assert.equal(run('recognitionBoards('+JSON.stringify(rows)+',12,true).length'),2,pair);
+ assert.equal(run('recognitionBoards('+JSON.stringify(rows)+',12,false).length'),1,pair);
+}
+assert(run("!visualConflict(hskCards.find(c=>c.h==='班'&&c.m==='ca làm'),hskCards.find(c=>c.h==='课'))"));
+
+assert(run("!visualConflict(...['前边','车'].map(h=>hskCards.find(c=>c.h===h)))"));
+
+for(const pair of ['下 猫','下 桌子','下 小','下 前边','下 它','上 椅子','上 书','外 雨','外 下雨','外边 玩','里 水果','前边 它']){
+ const [h,k]=pair.split(' ');
+ const rows=run('hskCards.filter(c=>c.h==='+JSON.stringify(h)+'||c.h==='+JSON.stringify(k)+')');
+ const target=rows.find(c=>c.h===k);
+ assert(target,pair);
+ const sources=rows.filter(c=>c.h===h);
+ assert(sources.length,pair);
+ for(const source of sources){
+  const separate=['前边','外边'].includes(h)||['下-8','外-8','里-7'].includes(source.senseId)||source.image==='context-books-on-chair';
+  for(const order of [[source,target],[target,source]]){
+   const cards=JSON.stringify(order);
+   assert.equal(run('recognitionBoards('+cards+',12,true).length'),separate?2:1,pair+' '+source.m);
+   assert.equal(run('recognitionBoards('+cards+',12,false).length'),1,pair);
+  }
+ }
+}
+
+// Check the resolved pictures, including restored boards and alternate senses.
+for(const pair of ['牛奶 奶','吃 好吃','吃 面条儿','好吃 面条儿','面条儿 面',
+ '晚饭 午饭','晚饭 饭店','午饭 饭店','水果 果','水果 苹果','果 苹果','杯 茶','喝 水','西安饭店 饭店',
+ '号 月','号 日','号 今天','号 昨天','号 明天','日 天','日 白天','白天 天',
+ '星期 星期日','星期 星期天','现在 时间','现在 时候','时间 时候','现在 点']){
+ const [x,y]=pair.split(' ');
+ const cards=run('hskCards.filter(c=>'+JSON.stringify([x,y])+'.includes(c.h)).map(c=>({c,asset:cardImage(c)}))');
+ const left=cards.filter(row=>row.c.h===x),right=cards.filter(row=>row.c.h===y);
+ assert(left.length&&right.length,pair);
+ for(const a of left)for(const b of right){
+  const split=![a,b].some(row=>['hsk/l6-53f7','hsk/l12-5929','hsk/modern-small-degree','hsk/part-9762-flour','hsk/part-676f'].includes(row.asset));
+  for(const order of [[a.c,b.c],[b.c,a.c]]){
+   const data=JSON.stringify(order);
+   for(const balanced of [false,true])
+    assert.equal(run('recognitionBoards('+data+',12,true,'+balanced+').length'),split?2:1,pair+' '+a.asset+' '+b.asset);
+   assert.equal(run('recognitionBoards('+data+',12,false).length'),1,pair);
+   assert.equal(run('(()=>{const old=tiles;try{tiles='+data+'.map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes("radical-clue"))}finally{tiles=old}})()'),split,pair);
+  }
+ }
+}
+
+// Inspect every sense, including the chair vs vehicle and train vs driving scenes.
+for(const pair of ['上 火车','上 开','火车 开','坐 出租车','坐 车','坐 开车','坐 开',
+ '出租车 车','出租车 开车','车 开','开车 开','出租车 开','机场 大兴机场','飞机 机场',
+ '接 机场','去 出','上 上学','上 上课','上学 上课','到 回','下班 下','手机 打电话','打电话 打']){
+ const [x,y]=pair.split(' ');
+ const rows=run('hskCards.filter(c=>'+JSON.stringify([x,y])+'.includes(c.h)).map(c=>({c,id:cardImage(c).split("/").pop()}))');
+ const expected={坐:'l6-5750',去:'l6-53bb',下:'modern-finish',
+  上:['上 上学','上 上课'].includes(pair)?'l14-4e0a-school':'l14-4e0a',
+  开:['上 开','火车 开'].includes(pair)?'l14-5f00':'modern-drive'};
+ let hits=0;
+ for(const a of rows.filter(r=>r.c.h===x))for(const b of rows.filter(r=>r.c.h===y)){
+  const split=(!expected[x]||expected[x]===a.id)&&(!expected[y]||expected[y]===b.id);
+  if(split)hits++;
+  for(const order of [[a.c,b.c],[b.c,a.c]]){
+   const data=JSON.stringify(order),label=pair+' '+a.id+' '+b.id;
+   for(const balanced of [false,true])
+    assert.equal(run('recognitionBoards('+data+',12,true,'+balanced+').length'),split?2:1,label);
+   assert.equal(run('recognitionBoards('+data+',12,false).length'),1,label);
+   assert.equal(run('(()=>{const old=tiles;try{tiles='+data+'.map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes("radical-clue"))}finally{tiles=old}})()'),split,label);
+  }
+ }
+ assert(hits,pair);
+}
+
+// Explicit neighbours, not a transitive closure across shared props.
+const sceneChecks=[
+ ['u5b66-751f','l9-5b66-4e60'], // 学生 → 学习
+ ['u8001-5e08','u738b-8001-5e08 part-5e08 l7-8bfe l7-4e0a-8bfe context-class-ongoing'], // 老师 → 王老师 师 课 上课 班
+ ['u8c22-8c22','modern-approved-welcome part-8c22'], // 谢谢 → 不客气 谢
+ ['modern-approved-welcome','part-8c22'], // 不客气 → 谢
+ ['u540c-5b66','l9-5b66-4e60 l9-8bfb-4e66'], // 同学 → 学习 读书
+ ['modern-approved-sorry','modern-approved-okay modern-approved-fine'], // 对不起 → 没关系 没事
+ ['modern-approved-okay','modern-approved-fine'], // 没关系 → 没事
+ ['u6211-4eec','part-670b l9-670b-53cb'], // 我们 → 朋 朋友
+ ['part-5b50','l11-5f1f-5f1f part-5988'], // 子 → 弟弟 妈
+ ['modern-classroom-learning','l7-4e0a-8bfe'], // 学 → 上课
+ ['part-5bb6','part-623f'], // 家 → 房
+ ['l4-54e5-54e5','part-73a9'], // 哥哥 → 玩
+ ['family-father','part-7238'], // 爸爸 → 爸
+ ['family-son','part-513f'], // 儿子 → 儿
+ ['family-children','l9-73a9'], // 孩子 → 玩
+ ['l5-4f11-606f','part-4f11'], // 休息 → 休
+ ['l5-5b83','l14-5b83-4eec l15-7231'], // 它 → 它们 爱
+ ['l6-624b-673a','l6-7535-8bdd'], // 手机 → 电话
+ ['l6-7535-8bdd','l13-6253-7535-8bdd'], // 电话 → 打电话
+ ['l6-8d85-5e02','l6-4e70'], // 超市 → 买
+ ['l6-4e70','l13-5356 l10-4fbf-5b9c l10-552e-8d27-5458'], // 买 → 卖 便宜 售货员
+ ['l7-8bfe','u738b-8001-5e08'], // 课 → 王老师
+ ['l7-7535-5f71-9662','l7-7535-5f71'], // 电影院 → 电影
+ ['l7-4e0a-8bfe','u738b-8001-5e08'], // 上课 → 王老师
+ ['context-class-ongoing','u738b-8001-5e08'], // 班 → 王老师
+ ['l7-5bb6','part-623f'], // 家 → 房
+ ['l7-533b-9662','l8-533b-751f'], // 医院 → 医生
+ ['l7-5e97','modern-shop-count'], // 店 → 家
+ ['l8-623f-95f4','part-5e8a l15-4f4f'], // 房间 → 床 住
+ ['modern-animal-count','l9-72d7 l14-5b83-4eec'], // 只 → 狗 它们
+ ['l8-5c0f','l14-5b83-4eec'], // 小 → 它们
+ ['l8-684c-5b50','part-684c'], // 桌子 → 桌
+ ['l8-5b66-6821','part-6821'], // 学校 → 校
+ ['l8-4e66-5e97','l10-5546-5e97'], // 书店 → 商店
+ ['l8-533b-751f','l8-80e1-533b-751f l11-533b l12-770b-75c5'], // 医生 → 胡医生 医 看病
+ ['l8-80e1-533b-751f','l11-533b l12-770b-75c5 modern-examine'], // 胡医生 → 医 看病 看
+ ['modern-shop-count','l10-5546-5e97 part-5e97'], // 家 → 商店 店
+ ['l9-6905-5b50','part-6905'], // 椅子 → 椅
+ ['modern-book-unit','l9-5b66-4e60 l9-8bfb-4e66'], // 本 → 学习 读书
+ ['l9-4e66','l9-8bfb-4e66'], // 书 → 读书
+ ['l9-5b66-4e60','l9-8bfb-4e66'], // 学习 → 读书
+ ['l9-670b-53cb','part-670b'], // 朋友 → 朋
+ ['l9-72d7','l14-5b83-4eec'], // 狗 → 它们
+ ['l9-73a9','l15-597d-73a9-513f'], // 玩 → 好玩儿
+ ['l10-552e-8d27-5458','l13-5356'], // 售货员 → 卖
+ ['l10-94b1','l10-5757 l10-5143'], // 钱 → 块 元
+ ['l10-5757','l10-5143'], // 块 → 元
+ ['l10-65a4','l10-82f9-679c'], // 斤 → 苹果
+ ['l10-82f9-679c','l10-4fbf-5b9c'], // 苹果 → 便宜
+ ['l10-4fbf-5b9c','l13-5356'], // 便宜 → 卖
+ ['l10-8863-670d','modern-garment-unit part-8863'], // 衣服 → 件 衣
+ ['modern-garment-unit','part-8863 l10-7a7f part-670d'], // 件 → 衣 穿 服
+ ['l10-7a7f','part-670d'], // 穿 → 服
+ ['l11-5927-5b66','l11-5927-5b66-751f'], // 大学 → 大学生
+ ['l11-533b','l12-770b-75c5'], // 医 → 看病
+ ['l11-5f1f-5f1f','part-5988'], // 弟弟 → 妈
+ ['l11-8d77-5e8a','part-5e8a'], // 起床 → 床
+ ['l12-5929-6c14','l12-70ed'], // 天气 → 热
+ ['l12-770b-75c5','modern-examine'], // 看病 → 看
+ ['l14-542c-89c1','part-8bdd'], // 听见 → 话
+ ['l14-542c','part-8bdd'], // 听 → 话
+ ['l14-4e2d-5b66','l14-4e0a-5b66 part-6821'], // 中学 → 上学 校
+ ['l14-5c0f-5b66','l14-5c0f-5b66-751f'], // 小学 → 小学生
+ ['l14-4e0a-5b66','part-6821'], // 上学 → 校
+ ['l14-4ed6-4eec','l14-5b83-4eec'], // 他们 → 它们
+ ['l14-5979-4eec','l14-5b83-4eec'], // 她们 → 它们
+ ['l15-597d-73a9-513f','part-73a9'], // 好玩儿 → 玩
+ ['l15-4f4f','part-5e8a'], // 住 → 床
+ ['u738b-8001-5e08','part-5e08'], // 王老师 → 师
+ ['part-54e5','part-73a9'], // 哥 → 玩
+];
+const checkScene=run(`(()=>{
+ const cards=new Map(hskCards.map(c=>[cardImage(c),c]));
+ return (x,y,split)=>{
+  const pair=[cards.get('hsk/'+x),cards.get('hsk/'+y)];
+  if(!pair.every(Boolean))return false;
+  const old=tiles;
+  try{
+   for(const order of [pair,[...pair].reverse()]){
+    if(recognitionBoards(order,12,false).length!==1)return false;
+    for(const balanced of [true,false])
+     if(recognitionBoards(order,12,true,balanced).length!==(split?2:1))return false;
+    tiles=order.map((d,key)=>({d:{...d,image:'stale-image'},key,image:true}));
+    if(!tiles.every(t=>boardArt(t).includes('radical-clue')===split))return false;
+   }
+   return true;
+  }finally{tiles=old}
+ }
+})()`);
+for(const [x,list] of sceneChecks)for(const y of list.split(' '))assert(checkScene(x,y,true),x+' '+y);
+for(const [x,y] of [['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
+ assert(checkScene(x,y,false),x+' '+y);
+
+// Check all lesson inputs for dropped cards, duplicates, overflow or reintroduced conflicts.
+assert(run(`(()=>{
+ const rows=hskCards.filter(c=>!c.componentOnly);
+ for(const lesson of new Set(rows.map(c=>c.lesson))){
+  const group=rows.filter(c=>c.lesson===lesson);
+  for(const balanced of [true,false]){
+   const boards=recognitionBoards(group,12,true,balanced);
+   const flat=boards.flat(),seen=new Set(flat);
+   if(flat.length!==group.length||seen.size!==group.length||!group.every(c=>seen.has(c)))return false;
+   if(boards.some(b=>!b.length||b.length>12||b.some((x,i)=>b.slice(i+1).some(y=>visualConflict(x,y)))))return false;
+  }
+ }
+ return true;
+})()`));

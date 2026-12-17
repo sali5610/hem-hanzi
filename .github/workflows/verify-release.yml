@@ -60,6 +60,8 @@ jobs:
                 node --check "$file" || exit 1 ;;
             esac
           done
+      - name: Check lesson image contexts and WebP containers
+        run: node tests/lesson-image-contexts.cjs
       - name: Fast dependency-free storage and security regressions
         run: |
           node tests/cloud-save.cjs

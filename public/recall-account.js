@@ -8,7 +8,7 @@ export function createAccountRecallCommit({keys,readCloud,post,readRecord,writeR
  const owns=(cloud,id)=>cloud&&!cloud.preview&&cloud.owner===id.owner&&(cloud.receipts?.reset||'')===id.epoch&&Number.isSafeInteger(cloud.revision)&&cloud.revision>=0;
  const receipt=(data,id)=>data?.['hanzi-match-navigation-v1']?.sessions?.[id]?.screenReceipt;
  const validRecord=(r,id)=>r?.version===1&&same(r.identity,id)&&Number.isSafeInteger(r.revision)&&r.revision>=0&&typeof r.mutation==='string'&&r.mutation.length>0&&r.mutation.length<=64&&typeof r.transactionId==='string'&&r.transactionId.length>0&&r.before&&r.data&&keys.every(k=>Object.hasOwn(r.before,k))&&receipt(r.data,r.transactionId)?.sessionId===r.transactionId;
- async function resolve(record,cloud,id){
+ async function resolve(record,cloud,id,retry=false){
   if(!validRecord(record,id)||!current(id)||!owns(cloud,id))return {status:'conflict',reason:'identity-or-record'};
   // Receipt in the saved session survives later successful mutations by the
   // same device; compare immutable content instead of grading again.
@@ -21,12 +21,12 @@ export function createAccountRecallCommit({keys,readCloud,post,readRecord,writeR
   if(!same(project(cloud.data),record.before)||!same(readSnapshot(),record.before))return {status:'conflict',reason:'snapshot-changed'};
   try{validate(record.data);}catch{return {status:'conflict',reason:'invalid-data'};}
   if(!current(id))return {status:'conflict',reason:'identity-changed'};
-  let response;
-  try{response=await post(record);}catch{}
+  let response,transport;
+  try{response=await post(record,retry);}catch(error){transport=error?.name;}
   if(!current(id))return {status:'uncertain'};
   // Always re-read; a lost response can be a committed write, and a 409
   // can be our previous exact mutation completing first.
-  let checked;try{checked=await readCloud();}catch{return {status:'uncertain'};}
+  let checked;try{checked=await readCloud();}catch(error){return {status:'uncertain',reason:error?.name==='AbortError'?'read-timeout':'read-failed'};}
   if(!current(id)||!owns(checked,id))return {status:'uncertain'};
   const committed=receipt(checked.data,record.transactionId);
   if(committed&&checked.revision>record.revision&&same(committed,receipt(record.data,record.transactionId)))return {status:'applied',cloud:checked,record};
@@ -35,7 +35,10 @@ export function createAccountRecallCommit({keys,readCloud,post,readRecord,writeR
   // Definitive rejection with unchanged revision. An ambiguous transport
   // failure retains the exact record for safe CAS recovery on next boot.
   if(response&&[400,401,403,413,426].includes(response.status))return {status:'rejected',cloud:checked,record};
-  return {status:'uncertain'};
+  // Re-enter all guards with fresh server state. Never retry a new grade.
+  const transient=transport==='AbortError'||transport==='TypeError'||[502,503,504].includes(response?.status)&&!response.headers?.get('X-HH-Progress-Error');
+  if(!retry&&transient&&same(await readRecord(),record))return resolve(record,checked,id,true);
+  return {status:'uncertain',reason:transport==='AbortError'?'write-timeout':response?'write-'+response.status:'write-failed'};
  }
  return Object.freeze({
   async begin(id,draft){

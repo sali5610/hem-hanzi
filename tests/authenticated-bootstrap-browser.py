@@ -18,10 +18,13 @@ def check(engine):
     browser=engine.launch()
     context=browser.new_context(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce')
     account={'owner':OWNER,'revision':1,'data':{KEY:{'好':{'h':'好','p':'hǎo','m':'tốt','tier':1,'seen':2,'wrong':0,'upgradeTimes':[{'tier':1,'at':123}]} }},'receipts':{}}
-    errors=[]; posts=[]; faults={'script':False,'sync':False,'write':False}; rejected=[]
+    errors=[]; posts=[]; faults={'script':False,'sync':False,'write':False,'recallOff':False,'transportRead':0}; rejected=[]
     def serve(route):
         path=unquote(urlsplit(route.request.url).path).lstrip('/') or 'index.html'
         if path=='api/progress':
+            if route.request.method=='GET' and faults['transportRead']>0:
+                faults['transportRead']-=1
+                route.abort('failed');return
             headers={'X-HH-Hosting':'standalone','Cache-Control':'no-store'}
             if faults['sync']:
                 route.fulfill(status=503,headers=headers,json={});return
@@ -49,6 +52,9 @@ def check(engine):
             route.fulfill(status=404,body='missing');return
         if path=='hsk.js' and faults['script']:
             route.fulfill(status=200,content_type='text/javascript',body="throw Error('synthetic boot fault');");return
+        if path=='cloud-save.js' and faults['recallOff']:
+            source=file.read_text()
+            route.fulfill(status=200,content_type='text/javascript',body=source.replace('const SMART_REVIEW_ACCOUNT_ENABLED=true;','const SMART_REVIEW_ACCOUNT_ENABLED=false;'));return
         kind='text/javascript' if file.suffix in ('.js','.mjs') else mimetypes.guess_type(str(file))[0] or 'application/octet-stream'
         route.fulfill(status=200,content_type=kind,body=file.read_bytes())
     context.route(ORIGIN+'/**',serve)
@@ -58,10 +64,16 @@ def check(engine):
         page.wait_for_function("document.getElementById('app-loading').hidden || !document.getElementById('app-loading-retry').hidden",timeout=60000)
         assert page.locator('#app-loading').is_hidden(),(engine.name,page.locator('#app-loading-status').text_content(),errors)
         assert page.evaluate("appReady && standaloneHosting && !v2Gameplay && !legacyFailure && scope===onlineOwner")
+        assert page.evaluate("!SRS_ACTIVE && !SMART_REVIEW_PREVIEW_ENABLED")
+        assert page.evaluate("SMART_REVIEW_ACCOUNT_ENABLED ? (!!smartReviewRuntime?.accountCommit && !!smartReviewRuntime?.checkpoint && !!smartReviewRuntime?.cumulative && !smartReviewRuntime?.localCommit) : !smartReviewRuntime"), (engine.name, errors)
         assert page.evaluate("book['好'].seen")==2
     try:
+        # Fail the first real fetch, then verify the signed-in bootstrap retries
+        # without replacing the current account or its progress.
+        faults['transportRead']=1
         page.goto(ORIGIN+'/#learn')
         boot()
+        assert faults['transportRead']==0
         page.goto(ORIGIN+'/#lesson/1')
         boot()
         page.locator('#startlesson').click()
@@ -145,7 +157,22 @@ def check(engine):
         page.wait_for_function("appReady && !syncWriteBlocked",timeout=60000)
         assert account['data']['hanzi-garden-progress-v2']['xp']==123
         assert page.evaluate("book['好'].seen")==2
-        print('PASS',engine.name,'authenticated existing account, board reopen, validated real payload, script retry, 503 and rejected 400 recovery',flush=True)
+        # Simulate returning to the prior feature-off build without deleting
+        # any account storage. The production provider is not touched.
+        if page.evaluate("SMART_REVIEW_ACCOUNT_ENABLED"):
+            before=copy.deepcopy(account['data'])
+            faults['recallOff']=True
+            page.reload()
+            boot()
+            assert page.evaluate("!SMART_REVIEW_ACCOUNT_ENABLED && !smartReviewRuntime")
+            assert account['data']==before
+            assert page.evaluate("Object.values(book['好'].memorySrs.assembly.observations).some(e=>e[1]==='synthetic-memory-round')")
+            faults['recallOff']=False
+            page.reload()
+            boot()
+            assert page.evaluate("SMART_REVIEW_ACCOUNT_ENABLED && !!smartReviewRuntime?.accountCommit")
+            assert account['data']==before
+        print('PASS',engine.name,'authenticated bootstrap, feature gate/rollback fixture, board reopen, payload, script retry, 503 and rejected 400 recovery',flush=True)
     finally:
         context.close()
         browser.close()

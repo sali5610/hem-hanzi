@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish authorized Foundation maintenance candidate'
+    if: github.event.head_commit.message == 'Publish authorized PWA and recall recovery candidate cdf76a9'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require seven successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 95af213a8f57bba1eeed38456ce8eab8536054d2
+          CANDIDATE: cdf76a9277e93523b50fdd391664b0f391c765bd
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish authorized Foundation maintenance candidate'
+    if: github.event.head_commit.message == 'Publish authorized PWA and recall recovery candidate cdf76a9'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 95af213a8f57bba1eeed38456ce8eab8536054d2
+          ref: cdf76a9277e93523b50fdd391664b0f391c765bd
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -116,6 +116,32 @@ jobs:
           print("PASS: correct Worker, D1, OAuth configuration and closed progress gates")
           PY
 
+      - name: Verify existing live version is the known rollback target (read-only)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          account=os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          token=os.environ["CLOUDFLARE_API_TOKEN"]
+          url="https://api.cloudflare.com/client/v4/accounts/"+account+"/workers/scripts/hem-hanzi/deployments"
+          req=urllib.request.Request(url,headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=20) as res: payload=json.load(res)
+          except Exception:
+              raise SystemExit("Cannot verify current Worker deployment")
+          assert payload.get("success") is True
+          deployments=payload["result"]["deployments"]
+          assert deployments, "No active deployment found"
+          versions=deployments[0]["versions"]
+          assert len(versions)==1 and versions[0]["percentage"]==100, "Unexpected traffic split"
+          assert versions[0]["version_id"]=="c52925bb-820f-47ed-960c-d7b71a093f44", "Live version changed; recheck rollback target before release"
+          print("PASS: retained known rollback target",versions[0]["version_id"])
+          PY
+
       - name: Confirm release request has not been superseded
         env:
           GH_TOKEN: ${{ github.token }}
@@ -175,3 +201,5 @@ jobs:
 # 2026-12-13: re-request exact QA-passed 1f32af7 after unrelated opt-in room asset superseded prior request; release PR #14 pins that tested snapshot. All existing release guards remain unchanged.
 
 # 2026-12-14: authorized Phase 3 pinned publication; CI 49162123468, PR #21. Existing guards unchanged.
+
+# 2026-12-16: controlled Phase 4 activation with confirmed user backup, pinned exact QA and verified previous active version. No migration or provider changes.

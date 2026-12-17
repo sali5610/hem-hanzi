@@ -464,7 +464,7 @@ function art(card, cls = '', study = false) {
  }
  const example=lessonExampleWord(d);
  const meaning=quiz?quizMeaning(d):example && cardImage(example)===asset ? example.m : d.m;
- return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
+ return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
 }
 function artClue(card,quiz=false){
  return `<span class="radical-clue">${escapeText(quiz?quizMeaning(card):currentCardContext(card).m)}</span>`;
@@ -1119,19 +1119,123 @@ function init(){$('.last-match').hidden=true;$('#round-actions').hidden=true;$('
 function updateHUD(){$('#count').textContent=`${matched} / ${total()}`;$('#hintsleft').textContent=hints;$('#hint').disabled=hints<=0||matched===total();$('#progressfill').style.width=(total()?100*matched/total():0)+'%'}
 // Each row contains answers for which one illustration could reasonably fit either word.
 const visualFamilies = [
+ '小 猫 前边', '觉得 下雨', '觉得 雨',
+ '读 读书', '说 说话', '卖 售', '哥 哥哥', '弟 弟弟', '蛋 鸡蛋', '写 字 汉字', '课 上课',
  '半 一半', '星期日 星期天', '睡 睡觉 觉', '病 生病 病人', '店 商店', '那儿 那里 那边',
- '这儿 这里 这边', '哪儿 哪里', '字 汉字', '中文 汉语', '听 听见 好听', '看 看见',
+ '这儿 这里 这边', '哪儿 哪里', '中文 汉语', '听 听见 好听', '看 看见',
  '中学 小学 学校 大学', '学生 中学生 小学生 大学生', '朋友 男朋友 女朋友 姐姐 姐 妹妹 妹',
  '前 前边', '外 外边', '少 少量 一点儿 一些 些', '唱 歌', '问 请问 问题',
  '早 早上 上午', '饭 米饭 米', '下雨 雨 雪 下', '他们 她们 我们 你们 大家 们',
- '今天 昨天 明天', '今年 去年 明年', '上午 中午 下午', '日 号 月',
+ '今天 昨天 明天', '今年 去年 明年', '上午 中午 下午', '日 月',
  '这里 那里 哪里 这儿 那儿 哪儿 这边 那边', '书 本', '杯 杯子', '口 家 家人',
- '在 正在 呢', '吗 呢 吧', '了 还 再 又', '个 只 件', '再 又', '学 学习 习', '做 工作 作 工', '坐 车 开车', '点 分 分钟 小时 钟 时间',
+ '在 正在 呢', '吗 呢 吧', '了 还 再 又', '个 只 件', '再 又', '学 学习 习', '做 工作 作 工', '出租车 车 开车', '机场 大兴机场', '手机 打电话', '打电话 打', '点 分 分钟 小时 钟 时间',
  '那个 哪个 这个', '他 男 先生', '她 女 女士', '只 猫 它', '儿 孩 孩子 小朋友'
 ].map(row => new Set(row.split(' ')));
+// Bind scene distractors to the illustration so other senses of 上/下 stay available.
+// Index by resolved image, keeping unrelated senses and indirect neighbours separate.
+const pictureScenes=new Map();
+for(const names of [
+ ['u8c22-8c22','modern-approved-welcome','part-8c22'], // 谢谢 不客气 谢
+ ['modern-approved-sorry','modern-approved-okay','modern-approved-fine'], // 对不起 没关系 没事
+ ['u6211-4eec','part-670b','l9-670b-53cb'], // 我们 朋 朋友
+ ['l4-54e5-54e5','part-54e5','part-73a9'], // 哥哥 哥 玩
+ ['family-son','part-513f'], // 儿子 儿
+ ['family-children','l9-73a9'], // 孩子 玩
+ ['part-5b50','l11-5f1f-5f1f','part-5988'], // 子 弟弟 妈
+ ['family-father','part-7238'], // 爸爸 爸
+ ['l5-4f11-606f','part-4f11'], // 休息 休
+ ['modern-animal-count','l9-72d7','l14-5b83-4eec'], // 只 狗 它们
+ ['l8-5c0f','l14-5b83-4eec'], // 小 它们
+ ['part-5bb6','l7-5bb6','part-623f'], // 家 家 房
+ ['l8-623f-95f4','part-5e8a','l15-4f4f'], // 房间 床 住
+ ['l8-684c-5b50','part-684c'], // 桌子 桌
+ ['l9-6905-5b50','part-6905'], // 椅子 椅
+ ['l6-7535-8bdd','l13-6253-7535-8bdd','l6-624b-673a'], // 电话 打电话 手机
+ ['l7-7535-5f71-9662','l7-7535-5f71'], // 电影院 电影
+ ['u8001-5e08','u738b-8001-5e08','part-5e08'], // 老师 王老师 师
+ ['u8001-5e08','l7-8bfe','l7-4e0a-8bfe','context-class-ongoing'], // 老师 课 上课 班
+ ['u738b-8001-5e08','l7-8bfe','l7-4e0a-8bfe','context-class-ongoing'], // 王老师 课 上课 班
+ ['u540c-5b66','l9-5b66-4e60','l9-8bfb-4e66'], // 同学 学习 读书
+ ['u5b66-751f','l9-5b66-4e60'], // 学生 学习
+ ['modern-classroom-learning','l7-4e0a-8bfe'], // 学 上课
+ ['modern-book-unit','l9-5b66-4e60','l9-8bfb-4e66'], // 本 学习 读书
+ ['l9-8bfb-4e66','l9-4e66'], // 读书 书
+ ['l14-4e2d-5b66','l14-4e0a-5b66','part-6821'], // 中学 上学 校
+ ['l8-5b66-6821','part-6821'], // 学校 校
+ ['l11-5927-5b66','l11-5927-5b66-751f'], // 大学 大学生
+ ['l14-5c0f-5b66','l14-5c0f-5b66-751f'], // 小学 小学生
+ ['l8-4e66-5e97','l10-5546-5e97'], // 书店 商店
+ ['l6-8d85-5e02','l6-4e70'], // 超市 买
+ ['l6-4e70','l13-5356','l10-4fbf-5b9c'], // 买 卖 便宜
+ ['l7-5e97','modern-shop-count','l10-5546-5e97','part-5e97'], // 店 家 商店 店
+ ['l10-552e-8d27-5458','l13-5356'], // 售货员 卖
+ ['l10-94b1','l10-5757','l10-5143'], // 钱 块 元
+ ['l10-8863-670d','modern-garment-unit','part-8863'], // 衣服 件 衣
+ ['modern-garment-unit','l10-7a7f','part-670d'], // 件 穿 服
+ ['l8-533b-751f','l8-80e1-533b-751f','l11-533b'], // 医生 胡医生 医
+ ['l8-80e1-533b-751f','l12-770b-75c5','modern-examine'], // 胡医生 看病 看
+ ['l11-8d77-5e8a','part-5e8a'], // 起床 床
+ ['l12-5929-6c14','l12-70ed'], // 天气 热
+ ['l14-542c-89c1','part-8bdd'], // 听见 话
+ ['l14-542c','part-8bdd'], // 听 话
+ ['l9-73a9','l15-597d-73a9-513f'], // 玩 好玩儿
+ ['l15-597d-73a9-513f','part-73a9'], // 好玩儿 玩
+ ['l5-5b83','l14-5b83-4eec'], // 它 它们
+ ['l5-5b83','l15-7231'], // 它 爱
+ ['l14-4ed6-4eec','l14-5979-4eec','l14-5b83-4eec'], // 他们 她们 它们
+ ['u738b-8001-5e08','u8001-5e08'], // 王老师 老师
+ ['l7-533b-9662','l8-533b-751f'], // 医院 医生
+ ['l12-770b-75c5','l8-533b-751f'], // 看病 医生
+ ['l12-770b-75c5','l11-533b'], // 看病 医
+ ['l10-4fbf-5b9c','l10-82f9-679c'], // 便宜 苹果
+ ['l10-65a4','l10-82f9-679c'], // 斤 苹果
+ ['l6-4e70','l10-552e-8d27-5458'], // 买 售货员
+ ['l14-4e0a','l14-706b-8f66','l14-5f00'],
+ ['l6-5750','l6-51fa-79df-8f66','l11-8f66','part-8f66','l11-5f00-8f66','modern-drive'],
+ ['l15-98de-673a','l15-673a-573a'],
+ ['l15-63a5','l15-673a-573a'],
+ ['l6-53bb','part-51fa'],
+ ['l14-4e0a-school','l14-4e0a-5b66','l7-4e0a-8bfe'],
+ ['l8-5230','l12-56de'],
+ ['l5-4e0b-73ed','modern-finish'],
+ ['l6-725b-5976','part-5976'],
+ ['l6-5403','l6-597d-5403','l5-9762-6761-513f'],
+ ['l5-9762-6761-513f','part-9762'],
+ ['l6-665a-996d','l8-5348-996d','l11-996d-5e97'],
+ ['l10-6c34-679c','part-679c','l10-82f9-679c'],
+ ['modern-cup-unit','l13-8336'],
+ ['l6-897f-5b89-996d-5e97','l11-996d-5e97'],
+ ['modern-approved-date','modern-approved-month','l5-65e5'],
+ ['modern-approved-date','approved-today','approved-tomorrow','approved-yesterday'],
+ ['l5-65e5','l12-5929-day','l9-767d-5929'],
+ ['l5-661f-671f','l5-661f-671f-65e5','l5-661f-671f-5929'],
+ ['l7-73b0-5728','l15-65f6-95f4','l11-65f6-5019'],
+ ['l7-73b0-5728','l7-70b9']
+]){
+ for(const name of names){
+  const key='hsk/'+name;
+  if(!pictureScenes.has(key))pictureScenes.set(key,new Set());
+  for(const other of names)if(other!==name)pictureScenes.get(key).add('hsk/'+other);
+ }
+}
+const sceneDistractors=new Map([
+ ['hsk/l12-559d',['水']],
+ ['hsk/l8-4e0b',['猫','桌子','小','前边','它']],
+ ['hsk/context-books-on-chair',['椅子','书']],
+ ['hsk/l8-5916',['雨','下雨']],
+ ['hsk/l9-5916-8fb9',['玩']],
+ ['hsk/l7-91cc',['水果']],
+ ['hsk/l9-524d-8fb9',['它']]
+]);
 function visualConflict(a,b){
  const image=cardImage(a);
- return a.h===b.h || (!!image && image===cardImage(b)) || visualFamilies.some(group=>group.has(a.h)&&group.has(b.h));
+ const other=cardImage(b);
+ if(pictureScenes.get(image)?.has(other))return true;
+ if(sceneDistractors.get(image)?.includes(b.h)||sceneDistractors.get(other)?.includes(a.h))return true;
+ // Keep classroom scenes apart without grouping the work-shift sense of 班.
+ if((image==='hsk/context-class-ongoing' && ['课','上课'].includes(b.h)) ||
+    (other==='hsk/context-class-ongoing' && ['课','上课'].includes(a.h)))return true;
+ return a.h===b.h || (!!image && image===other) || visualFamilies.some(group=>group.has(a.h)&&group.has(b.h));
 }
 // Reuse tile DOM and face markup while the same board is active. Rebuilding
 // every tile on a tap restarts image layout/decoding and delays the visible flip.
@@ -1499,7 +1603,7 @@ $('#collection-today').innerHTML=dailyRewards();$('#collectionrules').innerHTML=
  const limit = collectionRows * renderedColumns;
  collectionMore.hidden = visible.length <= limit;
  collectionGrid.innerHTML=visible.slice(0, limit).map(d=>`<button class="collection-card archive-card tier-${d.tier||0}" data-card="${cardId(d)}" style="--card-tint:${d.bg||'#fae4e7'}">${tierOrnaments(d)}${art(d)}<span class="archive-reading"><b>${d.h}</b> <span>${d.p}</span></span><small>${d.m}</small>${d.pos?`<span class="card-pos" data-category="${d.category||''}">${d.pos}</span>`:''}<em class="tier-caption">${tierCaption(d)}</em></button>`).join('')||`<div class="archive-empty"><h3>${cards.length?'Không có thẻ khớp bộ lọc':'Hộp thẻ còn trống'}</h3><p>${cards.length?'Thử đổi bộ lọc hoặc tìm bằng từ khác.':'Chơi một màn để thu thập những thẻ đầu tiên.'}</p>${cards.length?`<button type="button" id="emptyclear" class="archive-icon-control" aria-label="Xóa bộ lọc" title="Xóa bộ lọc">${$('#clearfilters').innerHTML}</button>`:''}</div>`;
- $('#emptyclear')?.addEventListener('click',clearCollectionFilters);document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>showDetail(visible.find(d=>cardId(d)===b.dataset.card)||canonical(b.dataset.card)));$('#review').disabled=!cards.some(d=>mastery(d)!=='known');
+ $('#emptyclear')?.addEventListener('click',clearCollectionFilters);document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>showDetail(visible.find(d=>cardId(d)===b.dataset.card)||canonical(b.dataset.card)));
 }
 function needsReview(){if(typeof SRS_ACTIVE!=='undefined'&&SRS_ACTIVE)return acquired().filter(d=>canonical(cardId(d))&&(srsCardStatus(d).due<=Date.now()||srsHasMistake(d))).sort((a,b)=>srsCardStatus(a).due-srsCardStatus(b).due).map(d=>reviewCardFor(cardId(d)));return acquired().filter(d=>canonical(cardId(d))&&(!d.nextReviewAt||d.nextReviewAt<=Date.now()||d.needsReview)).sort((a,b)=>(a.nextReviewAt||0)-(b.nextReviewAt||0)).map(d=>reviewCardFor(cardId(d)))}
 function practiceFamilies(){return reviewFamilyPool(familyData,new Set(reviewPool.map(cardId)))}
@@ -1532,7 +1636,7 @@ function hideRoundResults(){
  window.scrollTo(0,roundResultsReturnY);
 }
 $('#show-results').onclick=()=>showRoundResults();
-$('#autodetail').onchange=()=>{progress.autoDetail=$('#autodetail').checked;persist()};$('#detail').addEventListener('close',()=>{if(pendingFinish===round&&!$('#detail').open){pendingFinish=0;finish()}});$('#restart').onclick=init;$('#sound').checked=progress.sound!==false;$('#sound').onchange=()=>{progress.sound=$('#sound').checked;if(!progress.sound){stopGameSounds()}persist()};$('#continue').onclick=()=>$('#detail').close();$('#notebook').onclick=()=>openCollection();$('#garden').onclick=()=>openCollection();$('#closebook').onclick=()=>closeCollection();$('#review').onclick=startReview;$('#closecomplete').onclick=()=>hideRoundResults();$('#replaycomplete').onclick=init;$('#nextstage').onclick=()=>stage>=0&&stage<stages.length-1?startStage(stage+1):practice?exitPractice():startReview();
+$('#autodetail').onchange=()=>{progress.autoDetail=$('#autodetail').checked;persist()};$('#detail').addEventListener('close',()=>{if(pendingFinish===round&&!$('#detail').open){pendingFinish=0;finish()}});$('#restart').onclick=init;$('#sound').checked=progress.sound!==false;$('#sound').onchange=()=>{progress.sound=$('#sound').checked;if(!progress.sound){stopGameSounds()}persist()};$('#continue').onclick=()=>$('#detail').close();$('#notebook').onclick=()=>openCollection();$('#garden').onclick=()=>openCollection();$('#closebook').onclick=()=>closeCollection();$('#closecomplete').onclick=()=>hideRoundResults();$('#replaycomplete').onclick=init;$('#nextstage').onclick=()=>stage>=0&&stage<stages.length-1?startStage(stage+1):practice?exitPractice():startReview();
 const assemblyData=[{h:'河',parts:['氵','可'],layout:'horizontal'},{h:'海',parts:['氵','每'],layout:'horizontal'},{h:'林',parts:['木','木'],layout:'horizontal'},{h:'森',parts:['木','林'],layout:'vertical'},{h:'喝',parts:['口','曷'],layout:'horizontal'}];
 let assemblyWords=[],assemblyIndex=0,assemblyPieces=[],assemblySlots=[],chosenPiece=null,assemblyRevealed=false;
 function renderModeControls(){

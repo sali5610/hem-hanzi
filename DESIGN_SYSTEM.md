@@ -111,3 +111,5 @@ Mẫu câu: chủ–vị tách bằng vạch đứng trung tính #88715a rộng 
 Mẫu câu: khi wrap, vạch chủ–vị neo vào dòng đầu của vị ngữ, không là flex item riêng có thể rơi xuống dòng. Công thức giữ vạch và ô kế tiếp trong cùng cụm. Giới hạn chiều ngang gồm cả viền/padding; giữ nguyên palette, stroke 3px, cỡ chữ và nội dung.
 
 P3.5: phản hồi Game 3 dùng status hiện có, không thêm panel đáp án hoặc lặp lời giải. Game 2 giữ reveal, nút Mở thẻ và quick card; cả hai hành động mở cùng kết quả đã ráp, giữ grade và checkpoint. Khi đổi mảnh/chữ tiếp theo, status phản ánh trạng thái hiện tại.
+
+Ôn đến hẹn — chú giải Mức ưu tiên SRS: giữ disclosure hiện có, thay đoạn dài bằng thanh 70/30 của nhóm, thanh phân bổ điểm thẻ thường (40/20/39), hàng lỗi chưa sửa 100% và hai số giới hạn mục luyện/thẻ. Dùng tông giấy/nâu, nhãn trực tiếp và thông tin không lệ thuộc màu; nêu rõ đây là ưu tiên xếp lịch, không phải xác suất nhớ. Giữ mọi quy tắc và ngoại lệ đã có.

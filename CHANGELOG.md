@@ -1,3 +1,9 @@
+- 2026-12-17 20:35 ICT · Published cdf76a9277e93523b50fdd391664b0f391c765bd · QA 50062615293 7/7, 22/22 extended suites, audio audit PASS. Request 4d53a13, publish 50065143434 SUCCESS. Version 14450f41-8be8-4c9f-8975-a56daff1643e. Worker/D1/OAuth bindings and live login gate verified. Native iPhone timeout, touch and 12-card real account verification pending.
+- 2026-12-17 · PWA và kiểm tra trí nhớ — giới hạn hover cho chuột, retry GET cả khi mất kết nối trong lúc đọc body, giữ pending khi POST timeout. Chỉ cho mở bản máy đã xác thực khi không có thay đổi đến hoặc giao dịch ôn chờ xác minh. Thử lại cùng mutation ôn sau khi kiểm tra revision, snapshot, tài khoản, epoch và biên nhận.
+- Maintenance release (2026-12-16): deploy đúng source `a5a01b4`, full QA 7/7 + 22/22, publish #49792455725 PASS, Worker version `821dcdf2-a66e-45bc-ad29-12475c04bfc1`. PR #22 merged; main `7bcc226` khớp 100% source đã publish. Giữ nguyên cờ tính năng tắt, D1, domain và dữ liệu học. Commit audio mới `216ef76` chỉ ở development, chưa deploy. Thiết bị thật/Recall backend/rollback vẫn chưa nghiệm thu.
+
+- Full QA release #49788854954 (a5a01b4): 7/7 job, 22/22 extended suite, browser chuyển tiến trình + Recall, storage 1.000 thẻ và audio audit PASS. Đóng băng draft PR #22; chưa nghiệm thu thiết bị thật/activation/backend thật, chưa merge/deploy.
+
 - QA release: sửa ranh giới lấy định nghĩa cloud-save trong 3 fixture Node/browser và mock metadata đúng owner; giữ nguyên assertion và runtime. Cloud-save, legacy gameplay và catalogue local PASS. Chờ kết quả full QA trên bản sửa; không deploy.
 
 - Phase 4.8d QA #49784627472 (741ae7b): Chromium/WebKit 6/6 viewport, 8 đề shared-ID/engine, 16 account host/boot ca/engine PASS. Không nghiệm thu thiết bị thật, backend thật hay full release. Không kích hoạt hoặc deploy.
@@ -1069,3 +1075,50 @@ User explicitly removed multi-font recognition after seeing only one font on pho
 - Phase 4.5c: add actual five-group curriculum planner and mixed due remediation regression; document conservative substitution eligibility (one of five challenge groups); preserve existing full-board fallback and activation gates.
 
 - Phase 4.6f: enforce exact text-recognition eligibility at cumulative checkpoint restore and receipt staging; add mixed due checkpoint-to-CAS recovery regression for dropped responses and concurrent writes. Both gates remain off.
+
+### Phase 2 · Web Audio — khoảng lặng đầu
+Chỉ bỏ qua tối đa 400 ms khi mọi kênh có ít nhất 250 ms liên tục dưới −90 dBFS. Giữ 100 ms trước tín hiệu đầu tiên, giữ nguyên file và đường phát dự phòng. Báo cáo giải mã đo lại theo cùng điều kiện. Node speech-quality, audio-recovery và cú pháp Python PASS cục bộ. Cần kiểm tra trên iPhone thật. Giữ nguyên bản release đã khóa.
+
+Kết quả 49792620786 trên 216ef76 PASS. 0/278 đoạn đầu đủ điều kiện. Gỡ xử lý offset thử nghiệm và test riêng cho offset để tránh quét mẫu thừa khi phát. Giữ đo lường trong báo cáo CI. Playback trở về nguyên bản 1365437, không thay đổi độ trễ.
+
+### Phase 2 · 16/12/2026 · Phân biệt tranh
+Đã xem 488 ảnh còn lại ở kích thước thu nhỏ, phóng lớn 24 ảnh. Cộng 50 ảnh đợt trước đủ 538 ảnh từ vựng. Đây là sàng lọc, chưa xác minh chi tiết giải phẫu mọi ảnh. Ưu tiên xem lại 前边 (dễ hiểu là xe đạp), 觉得 (dễ hiểu là nếm), 小 (lá cây thiếu đối chiếu kích thước). Giữ nguyên ảnh. Tách 11 cặp dễ trùng đáp án khi ghép tranh, giữ riêng nghĩa ca làm của 班. Kiểm tra cục bộ 11 cặp và 653 thẻ PASS với legacyStorage. Không sửa dữ liệu, hosting hoặc deploy.
+
+### 2026-12-16 — Bộ sưu tập
+- Bỏ CTA “Ôn tất cả thẻ cần luyện” trùng cuối ngăn thẻ và handler/style riêng; giữ CTA “Ôn ngay” đầu trang, điều kiện hiển thị, cách nâng cấp thẻ và logic ôn.
+
+### 2026-12-16 — Trực quan hóa chú giải SRS
+- Thay đoạn văn dài trong “Mức ưu tiên SRS (%)” bằng hai thanh tỷ trọng, hàng ưu tiên lỗi 100% và giới hạn 36 mục/nhóm, 12 thẻ/bàn. Giữ chú giải thu gọn, công thức, ngoại lệ và logic lập lịch.
+
+### 2026-12-16 — Phase 4 activation candidate
+- Enable the existing account Recall path for release acceptance; retain offline/unsupported legacy fallback and keep FSRS, Storage V2 and PWA-shell gates closed. Remove test-only status copy from authenticated Recall, invalidate affected caches, and extend native browser bootstrap/feature-off recovery regression. Production remains unchanged pending release gates.
+
+### Phase 2 · 16/12/2026 · Ghép tranh
+Tách 小/猫, 前边/车, 觉得/下雨 và 觉得/雨 trên bàn tranh. Đối chiếu l8-5c0f (mèo lớn và nhỏ), l9-524d-8fb9 (bé trước xe đạp), l12-89c9-5f97 (bé ngửa tay nhìn trời). Giữ nguyên ảnh. Local Node 24 kiểm tra riêng boardArt với 4 cặp và 2 đối chứng đạt, chưa chạy full suite.
+
+### 2026-12-16 — Đồng bộ PWA
+- Thêm retry có giới hạn khi mất kết nối hoặc hết thời gian, kiểm tra receipt/revision trước khi gửi lại cùng giao dịch, giữ các thao tác học mới và phân biệt lỗi đọc/ghi. Không xóa dữ liệu hay đổi schema. Chưa deploy.
+
+### Phase 2 · 16/12/2026 · 前边
+Thay ảnh bài 9 bằng mèo nhìn vùng đỏ phía trước, bỏ mũi tên. Đổi phiên bản URL riêng, tách tranh với 猫 và 小, bỏ xung đột xe cũ. Local Node 24 legacyStorage đạt 653 ngữ cảnh và 16 cặp. Chỉ kiểm tra binary WebP mới và preview 64px. Chưa QA PWA.
+
+### 2026-12-16 — Deterministic V2 reward-restore fixture
+- The shuffled lesson board can start with a shape-only prerequisite, intentionally excluded from collection/SRS. The browser fixture now selects a collectible pair, asserts its identity and positive reward, and retains the full loss/replay/restore/FSRS/reset assertions. No runtime gameplay behavior changed.
+
+### Phase 2 · 16/12/2026 · Vị trí trên bàn tranh
+Tách 12 cặp theo cảnh cụ thể của 下, 上, 外, 外边, 里, 前边. Giữ nghĩa khác, bàn chữ và ảnh hiện tại. Node 24 legacyStorage đạt 653 ngữ cảnh, 16 cặp cũ và 12 cặp mới hai chiều kèm đối chứng. Chỉ kiểm tra binary 前边, chưa chạy toàn bộ QA hoặc PWA.
+
+### Phase 2 · 16/12/2026 · Tranh thời gian
+Tách thêm 12 cặp theo ảnh lịch, chu kỳ ngày, tuần và đồng hồ. Giữ tách 号 ngày với 日 và 月, cho phép 号 điện thoại ghép chung. Kiểm tra 14 cặp theo nghĩa, hai chiều, bàn thường/cân bằng, mặt chữ và hiển thị bàn đã lưu. Local Node 24 legacyStorage đạt 653 ngữ cảnh và 42 cặp tổng cộng. Không đổi ảnh, chưa kiểm tra toàn bộ binary, PWA hoặc full QA.
+
+### 2026-12-16 — Consolidate collectible test fixtures
+- Apply the same randomized-board fix to the atomic reward/checkpoint and account-switch cases. Keep all assertions and explicit collectible identity/positive reward checks. Component-only traversal and dedicated shape evidence cases remain unchanged.
+
+### Phase 2 · 17/12/2026 · Ăn uống
+Rà 32 tranh ở 64 px. Tách 14 cặp theo cảnh, giữ riêng bột mì và cốc trống. Node 24 legacyStorage đạt 653 ngữ cảnh, 56 cặp tổng cộng, kiểm tra binary 32 WebP của nhóm này. Chưa chạy full QA hoặc PWA. Không thay tranh.
+
+### Phase 2 · 17/12/2026 · Đi lại và sinh hoạt
+Rà 47 tranh ở 64 px. Kiểm tra thêm 23 cặp hai chiều, tách cảnh tàu, ô tô, trường học, điện thoại và phân biệt ngồi ghế với đi xe. Node 24 legacyStorage đạt 653 ngữ cảnh, 79 cặp tổng cộng, kiểm tra binary 47 WebP của nhóm này. Chưa chạy full QA hoặc PWA. Không thay tranh.
+
+### Phase 2 · 17/12/2026 · Gia đình, trường học, y tế, mua sắm và sinh hoạt
+Rà 170 WebP ở 64 px. Tách thêm 95 cặp theo ảnh và tra cứu trực tiếp từng cặp. Node 24 legacyStorage đạt 653 ngữ cảnh, 79 cặp cũ, 95 cặp mới và 3 đối chứng. Mô phỏng 15 bài với trần 12 thẻ không mất hoặc lặp thẻ. Số bàn thường giữ 64 (bàn đơn từ 4 còn 3), cân bằng giữ 62 (không có bàn dưới 3). Chưa chạy full QA hoặc PWA. Giữ nguyên tranh.
