@@ -93,71 +93,36 @@ assert.equal(migrated.run("JSON.stringify(getSession('lesson-2').boards)"),saved
 assert.equal(migrated.run("JSON.stringify(groupsForSession(getSession('lesson-2')).radicals[0].map(cardId))"),oldFirst);
 console.log('Balanced singleton tail and saved prefix migration checked.');
 
-// P3.3: all fresh assembly pieces are taught or already acquired, without stroke cards or SRS changes.
+// Non-radical shapes remain assembly pieces only.
 {
  const app=makeApp(),run=app.run;
- const count=run(`(()=>{
-  let count=0;
-  for(const ctx of [...hskLessons.map(l=>lessonContext(l.id)),...[1,4,7,10,13].map(i=>({type:'challenge',ids:[i,i+1,i+2],origin:'#learn'}))]){
-   const s=makeSession(ctx),g=groupsForSession(s),known=knownAssemblyShapes();
-   for(const group of g.nodes.assembly)for(const node of group){
-    if(!playableAssemblyTask(node.card))throw Error('Stroke in assembly '+node.card.h);
-    for(const [i,h] of node.card.parts.entries())if(!assemblyPartRadical(node.card,i)&&!known.has(h)){
-     const dep=node.deps.find(d=>d.card.componentOnly&&d.card.h===h);
-     if(!dep||g.locations.get(dep).batch>g.locations.get(node).batch)throw Error('Missing component '+node.card.h+' '+h);
-     count++;
-    }
-   }
+ run(`(()=>{
+  const target={type:'review',ids:[],reviewIds:['识'],origin:'#review'};
+  const contexts=[...hskLessons.map(l=>lessonContext(l.id)),...[1,4,7,10,13].map(i=>({type:'challenge',ids:[i,i+1,i+2]})),{type:'mix',ids:[1,2,3]},target,{...target,dueBatch:true,relatedDue:2}];
+  for(const ctx of contexts){
+   const s=makeSession(ctx),g=groupsForSession(s);
+   if(g.radicals.flat().some(d=>d.componentOnly||!lessonRadicalCards.has(radicalByForm.get(d.h)||d.h)))throw Error('Non-radical in Game 1');
+   if(!g.assembly.flat().every(playableAssemblyTask))throw Error('Stroke task');
+   if(ctx.reviewIds&&!g.assembly.flat().some(t=>t.h==='识'&&t.parts.includes('只')))throw Error('Lost assembly');
   }
-  return count;
- })()`);
- assert(count>0);
- run(`{
-  const s=makeSession(lessonContext(1)),i=s.activities.findIndex(a=>a.key==='radicals'),g=groupsForSession(s);
-  const page=2*g.radicals.findIndex(b=>b.some(d=>d.componentOnly));
-  const shape=g.radicals[page/2].find(d=>d.componentOnly);
-  const before=JSON.stringify(book);record(shape,false);record(shape,true);
-  if(JSON.stringify(book)!==before)throw Error('Component SRS changed');
-  recordLessonCoverage(1,'radicals',[shape]);
-  if(lessonCoverageSet(1,'radicals').has(shape.h))throw Error('Fake coverage');
-  s.index=i;s.page=page;s.boards[i+':'+page]={complete:true,format:'text',roundHits:[shape]};
+  const s=makeSession(target),a=s.activities.find(a=>a.key==='radicals'),shape=assemblyShapeCard('只');
+  s.componentPlanVersion=1;a.pool.push(shape);
+  const g=packedCurriculumGroups(s),i=s.activities.indexOf(a),k=g.radicals.findIndex(b=>b.includes(shape)),real=g.radicals[k].find(d=>!d.componentOnly);
+  if(!real)throw Error('Need mixed fixture');
+  s.index=i;s.page=k*2;
+  s.boards[boardKey(s)]={tiles:[shape,real,shape,real].map(d=>({d,done:d===shape})),selected:[1],matched:1,roundHits:[shape],lastMatch:{d:shape},pendingMatchPreview:{d:shape}};
   navigationData.sessions[s.id]=s;navPersist();
- }`);
- const saved=run("JSON.stringify(getSession('lesson-1'))");
+ })()`);
  const restored=makeApp(app.storage);
- assert.equal(restored.run("JSON.stringify(getSession('lesson-1'))"),saved,'Versioned component checkpoint changed on reload');
- assert.equal(restored.run("assemblyShapeCard('乛')===null&&assemblyShapeCard('𠃌')===null&&assemblyShapeCard('亻')===null"),true);
- console.log('P3.3: '+count+' explicit shape dependencies; saved plan and SRS isolation passed');
-}
-
-// Shape-only recognition in review opens the existing detail without a recall grade.
-{
- const app=makeApp(),run=app.run;
- run(`(()=>{
-  const s=makeSession({type:'review',ids:[1],reviewIds:[cardId(cardFor('你'))],origin:'#review'}),g=groupsForSession(s);
-  s.index=s.activities.findIndex(a=>a.key==='radicals');s.page=2*g.radicals.findIndex(b=>b.some(d=>d.componentOnly))+1;
-  navigationData.sessions[s.id]=s;navPersist();go(sessionLink(s));
-  const first=tiles.findIndex(t=>t.d.componentOnly),second=tiles.findIndex((t,j)=>j!==first&&matchingTiles(tiles[first],t));
-  if(first<0||second<0)throw Error('Missing component pair');
-  const before=JSON.stringify(book);pick(first);pick(second);settleTransition();
-  if(JSON.stringify(book)!==before||playSession.pendingGrade||!roundHits.some(d=>d.componentOnly)||!$('#detail').open||!$('#review-grade').hidden)throw Error('Component review mutation');
-  if(!$('#detailbody').innerHTML.includes('Nhận diện hình dạng'))throw Error('Missing component detail');
+ restored.run(`(()=>{
+  const s=getSession('review-practice'),g=groupsForSession(s),b=s.boards[boardKey(s)];
+  if(g.radicals.flat().some(d=>d.componentOnly)||b.tiles.length!==2||b.selected[0]!==0||b.matched||b.pendingMatchPreview)throw Error('Stale shape');
+  for(const pos of packedPositions(s)){
+   if(!groupAvailable(s,s.activities[pos.index].key,pos.page))throw Error('Blocked after restore');
+   s.boards[pos.index+':'+pos.page]={complete:true};
+  }
  })()`);
-}
-
-// P3.4: evidence survives a partial due-board replacement, but never an unacknowledged match.
-{
- const {run}=makeApp();
- run(`(()=>{
-  const s=makeSession(lessonContext(1)),g=groupsForSession(s),i=s.activities.findIndex(a=>a.key==='radicals'),k=g.radicals.findIndex(b=>b.some(d=>d.componentOnly)),shape=g.radicals[k].find(d=>d.componentOnly),p=i+':'+2*k,q=i+':'+(2*k+1);
-  const check=(expected,message)=>{if(knownAssemblyShapes().has(shape.h)!==expected)throw Error(message)};
-  s.boards[p]={complete:true,format:'text',roundHits:[shape]};navigationData.sessions[s.id]=s;check(false,'One format');
-  s.boards[q]={complete:true,format:'image',roundHits:[shape]};check(true,'Unfinished session');
-  s.reviewReplacedBoards={[p]:[s.boards[p]]};s.boards[p]={complete:true,reviewSkipped:true};check(true,'Archived board');
-  s.reviewReplacedBoards[p]=[{complete:false,format:'text',roundHits:[shape],tiles:[{done:true,d:shape},{done:true,d:shape}]}];check(true,'Archived partial board');
-  s.reviewReplacedBoards[p][0].pendingMatchPreview={d:shape};check(false,'Unacknowledged match');
-  delete s.reviewReplacedBoards[p][0].pendingMatchPreview;s.reviewReplacedBoards[p][0].tiles[0].done=false;check(false,'Incomplete match');
- })()`);
+ console.log('Radical-only recognition, assembly and v1 resume passed');
 }
 // Starting a fresh session or choosing a page must not write the outgoing board to it.
 {

@@ -1143,3 +1143,6 @@ Hiện đúng/sai và đáp án trên thẻ. Ôn đến hẹn không tự mở g
 
 ### Phase 2 · 17/12/2026 · Luyện lại bằng tranh
 Khi lập bàn luyện lại và bàn nghĩa thích ứng mới, ghép thẻ lẻ vào bàn tương thích hoặc chuyển thẻ từ bàn còn ít nhất ba thẻ. Không thêm mục tiêu, đổi lịch hay bật tính năng.
+
+### 17/12/2026 · Game 1 chỉ dùng bộ thủ
+Bỏ thẻ hình dạng ngoài 214 bộ ở phiên mới và khi mở lại bàn cũ. Giữ 只 trong bài ráp 识. Chia bàn chữ Tổng ôn theo bài và ngữ cảnh để giữ khả năng kiểm tra trí nhớ, không tạo thêm bàn đơn.

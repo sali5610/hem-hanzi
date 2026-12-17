@@ -1593,12 +1593,9 @@ function makeSession(ctx,only='all',legacyComponents=false){
    pool=uniqueCards([...targets,...prerequisites]);
   }
   if(def.key==='assembly'&&!legacyComponents&&!ctx.adaptiveSrs&&(!ctx.dueBatch||ctx.relatedDue))pool=pool.filter(playableAssemblyTask);
-  if(def.key==='radicals'&&shapePlan){
-   const tasks=(reviewing?path.tasks:lessonPath(ctx.ids).tasks).filter(playableAssemblyTask);
-   pool=uniqueCards([...pool,...assemblyShapePrerequisites(tasks)]);
-  }
+  if(def.key==='radicals')pool=pool.filter(d=>!d.componentOnly&&lessonRadicalCards.has(radicalByForm.get(d.h)||d.h));
   if(def.key==='words')pool=pool.filter(d=>d.h.length>=2).sort((a,b)=>a.h.length-b.h.length);
-  return {...def,pool,...(def.key==='radicals'&&pool.some(d=>d.componentOnly)?{name:'Nhận mặt bộ thủ và thành phần'}:{})};
+  return {...def,pool};
  }).filter(a=>a.pool.length);
  if(ctx.dueBatch){
   const assembly=activities.find(a=>a.key==='assembly');
@@ -1608,7 +1605,7 @@ function makeSession(ctx,only='all',legacyComponents=false){
  if(mixBatch)ctx={...ctx,mixBatch:true,origin:mixReviewLink(ctx.ids)};
  if(ctx.dueBatch)ctx.followupsPlanned=true;
  if(!activities.length)return null;
- return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:1}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:mixBatch?{pictureBalance:2}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
+ return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:2}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:mixBatch?{pictureBalance:2}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
 }
 // Flush the old board before replacing its session or changing its page key.
 // Detach it so route departure cannot write the old snapshot into the new plan.
@@ -2103,7 +2100,18 @@ function packedCurriculumGroups(session){
    if(session.context.relatedDue>=2)batch[key]=interleaveDueNodes(batch[key],key);
 
    // Keep the group together even if two cards cannot share the same matching board.
-   const rounds=curriculumRounds(batch[key],key,session.groupPlanVersion>=2&&i>=locked);
+   let rounds=curriculumRounds(batch[key],key,session.groupPlanVersion>=2&&i>=locked);
+   // Keep cumulative recognition within lesson contexts where possible, never add a singleton.
+   if(session.componentPlanVersion===2&&session.context.type==='challenge'&&key==='characters'){
+    rounds=rounds.flatMap(round=>{
+     const remaining=new Set(round),sets=[];
+     for(const lesson of [...session.context.ids,null]){
+      const local=[...remaining].filter(n=>lesson===null?n.card.senseId?.startsWith('part-'):n.card.lesson===lesson);
+      if(local.length>=2&&remaining.size-local.length>=2){sets.push(local);local.forEach(n=>remaining.delete(n))}
+     }
+     return [...sets,[...remaining]];
+    });
+   }
    for(const round of rounds){
     const page=groups[key].length;
     groups[key].push(round.map(n=>n.card));
@@ -2162,10 +2170,38 @@ function packedGroupAvailable(session,key,page,groups){
  }));
 }
 
+// Pack v1 with its original dependencies first so every saved page keeps its identity.
+function retireShapeTiles(session,groups){
+ const index=session.activities.findIndex(a=>a.key==='radicals');
+ if(index<0||!session.activities[index].pool.some(d=>d.componentOnly))return;
+ session.activities[index].name=ACTIVITY_DEFS.find(a=>a.key==='radicals').name;
+ for(const [i,cards] of groups.radicals.entries()){
+  if(!cards.some(d=>d.componentOnly))continue;
+  groups.radicals[i]=cards.filter(d=>!d.componentOnly);
+  groups.nodes.radicals[i]=groups.nodes.radicals[i].filter(n=>!n.card.componentOnly);
+  for(const page of [2*i,2*i+1]){
+   const key=index+':'+page,b=session.boards[key],ids=session.reviewBoardOverrides?.[key];
+   if(!groups.radicals[i].some(d=>!ids||ids.includes(cardId(d)))){
+    session.boards[key]={...b,complete:true,reviewSkipped:true,retiredShape:true};
+    continue;
+   }
+   if(!b?.tiles?.some(t=>t.d?.componentOnly))continue;
+   const selected=new Set((b.selected||[]).map(j=>b.tiles[j]));
+   b.tiles=b.tiles.filter(t=>!t.d?.componentOnly);
+   b.selected=b.tiles.flatMap((t,j)=>selected.has(t)?[j]:[]);
+   b.roundHits=(b.roundHits||[]).filter(d=>!d.componentOnly);
+   if(b.lastMatch?.d?.componentOnly){b.lastMatch=null;b.pending=null;b.status=''}
+   if(b.pendingMatchPreview?.d?.componentOnly)b.pendingMatchPreview=null;
+   b.matched=b.roundHits.length;
+   if(b.tiles.length&&b.tiles.every(t=>t.done)&&!b.pendingMatchPreview&&!b.pending)b.complete=true;
+  }
+ }
+}
 function groupsForSession(session){
  if(curriculumGroups.has(session))return curriculumGroups.get(session);
  if(session.groupPlanVersion>=1&&!session.legacyGroupLayout){
   const packed=packedCurriculumGroups(session);
+  if(session.componentPlanVersion===1)retireShapeTiles(session,packed);
   curriculumGroups.set(session,packed);
   return packed;
  }
@@ -2323,7 +2359,7 @@ function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.boards[boardKey(s)]?.recallSubstituted){const next=packedNextPosition(s);if(!next){go('#learn',true);return;}s.index=next.index;s.page=next.page;}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.componentPlanVersion===1)groupsForSession(s);if(s.boards[boardKey(s)]?.retiredShape){const next=packedNextPosition(s);if(!next){go(s.context.origin||'#learn',true);return}s.index=next.index;s.page=next.page;}if(s.boards[boardKey(s)]?.recallSubstituted){const next=packedNextPosition(s);if(!next){go('#learn',true);return;}s.index=next.index;s.page=next.page;}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
 init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){

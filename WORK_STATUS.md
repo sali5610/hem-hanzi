@@ -1208,3 +1208,7 @@ Base bb086d8724364962ed3ee5f9cc6d1c965db978ce. Node 24 syntax, recall-preview (2
 ### Phase 2 · 17/12/2026 · Luyện lại bằng tranh
 Khi lập bàn luyện lại và bàn nghĩa thích ứng mới, ghép thẻ lẻ vào bàn tương thích hoặc chuyển thẻ từ bàn còn ít nhất ba thẻ. Không thêm mục tiêu, đổi lịch hay bật tính năng.
 Base 3611eba823635d4db9bfe2ad8079826774f7392f. Node 24 tests/lesson-image-contexts.cjs PASS 653 ngữ cảnh, 538 WebP, 2429 bàn, 3159 nhóm mô phỏng liên tiếp 4–12 chữ trong 15 bài. Nhóm có bàn đơn 158 → 8. Cả 8 có ba tranh xung đột từng đôi và dưới sáu thẻ. Kiểm tra riêng kế hoạch nghĩa thích ứng bài 2. Chưa full QA hoặc PWA. Không release.
+
+### 17/12/2026 · Game 1 chỉ dùng bộ thủ
+Bỏ thẻ hình dạng ngoài 214 bộ ở phiên mới và khi mở lại bàn cũ. Giữ 只 trong bài ráp 识. Chia bàn chữ Tổng ôn theo bài và ngữ cảnh để giữ khả năng kiểm tra trí nhớ, không tạo thêm bàn đơn.
+Base b716557fe8ebe77a7133c15c67752ba3b63f8b11. Node 24 syntax, recall-preview đạt. dependency-batches và recall-planner-acceptance đạt với harness legacyStorage do thiếu ts-fsrs. Chưa test iPhone hoặc release.

@@ -42,9 +42,9 @@ Phase 3 distractor ranking: when no stronger reviewed confusion, near sound or r
 
 
 ## Phase 3.3 — Tiền đề thành phần trong phiên mới
-- Game 1 của kế hoạch đầy đủ mới (bài học, Tổng ôn, ôn trộn, ôn thủ công, relatedDue) nhận thêm thành phần hình dạng ngoài danh mục bộ thủ nếu chữ cần ráp thực sự chứa thành phần đó và người học chưa có bằng chứng nhận mặt. Thành phần được ghép hình dạng, mở thẻ giải thích ngữ cảnh chứa chữ; không giả nghĩa, không tự phát âm, không thêm thẻ bộ sưu tập, SRS, điểm thành thạo hay coverage bộ thủ. Biến thể bộ có định danh bộ chuẩn, 阝 phân theo vị trí trong cấu tạo.
+- Game 1 chỉ dùng 214 bộ thủ và biến thể quy về bộ chuẩn. Không tạo thẻ riêng cho thành phần ngoài danh mục. Game 2 giữ các mảnh cần ráp như 只 trong 识. Tổng ôn mới ưu tiên nhóm chữ cùng bài và tách chữ trong từ khi không tạo thêm bàn đơn.
 - Hai lượt nhận mặt của tiền đề phải hoàn thành trước bàn ráp phụ thuộc. Mỗi nhóm tối đa 12 mục, relatedDue giữ trần 36 lượt thực hành (ngoại lệ mục đơn hiện có). Các hình một nét như 乛/𠃌 không được thêm vào bàn; với phân tích chỉ có thể ráp bằng nét đơn, phiên mới giữ học nhận mặt nguyên chữ thay vì bắt ráp nét rời.
-- Phiên đã có componentPlanVersion giữ nguyên pool và chỉ số checkpoint khi mở lại; các phiên cũ không bị tự động chuyển sang kế hoạch mới. Không sửa lịch ôn, không thay hosting, D1, dữ liệu cá nhân hoặc cờ kích hoạt.
+- Phiên v1 giữ pool gốc để xác định vị trí, bỏ thẻ thành phần khi dựng bàn và bỏ qua bàn trống. Giữ các cặp bộ đã ghép và lịch ôn.
 
 P3.4: chỉ tính bằng chứng nhận diện thành phần đã xác nhận ở cả hai format trong cùng phiên, kể cả phiên chưa kết thúc và checkpoint gốc của bàn ôn được thay thế. Không tính match chưa đóng thẻ, bàn bỏ qua hay cặp chưa hoàn thành. Lưu bàn rời đi trước khi đổi ID/chỉ số phiên, không gán bàn cũ cho phiên mới.
 
