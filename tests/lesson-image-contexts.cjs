@@ -74,3 +74,27 @@ for(const pair of ['牛奶 奶','吃 好吃','吃 面条儿','好吃 面条儿',
   }
  }
 }
+
+// Inspect every sense, including the chair vs vehicle and train vs driving scenes.
+for(const pair of ['上 火车','上 开','火车 开','坐 出租车','坐 车','坐 开车','坐 开',
+ '出租车 车','出租车 开车','车 开','开车 开','出租车 开','机场 大兴机场','飞机 机场',
+ '接 机场','去 出','上 上学','上 上课','上学 上课','到 回','下班 下','手机 打电话','打电话 打']){
+ const [x,y]=pair.split(' ');
+ const rows=run('hskCards.filter(c=>'+JSON.stringify([x,y])+'.includes(c.h)).map(c=>({c,id:cardImage(c).split("/").pop()}))');
+ const expected={坐:'l6-5750',去:'l6-53bb',下:'modern-finish',
+  上:['上 上学','上 上课'].includes(pair)?'l14-4e0a-school':'l14-4e0a',
+  开:['上 开','火车 开'].includes(pair)?'l14-5f00':'modern-drive'};
+ let hits=0;
+ for(const a of rows.filter(r=>r.c.h===x))for(const b of rows.filter(r=>r.c.h===y)){
+  const split=(!expected[x]||expected[x]===a.id)&&(!expected[y]||expected[y]===b.id);
+  if(split)hits++;
+  for(const order of [[a.c,b.c],[b.c,a.c]]){
+   const data=JSON.stringify(order),label=pair+' '+a.id+' '+b.id;
+   for(const balanced of [false,true])
+    assert.equal(run('recognitionBoards('+data+',12,true,'+balanced+').length'),split?2:1,label);
+   assert.equal(run('recognitionBoards('+data+',12,false).length'),1,label);
+   assert.equal(run('(()=>{const old=tiles;try{tiles='+data+'.map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes("radical-clue"))}finally{tiles=old}})()'),split,label);
+  }
+ }
+ assert(hits,pair);
+}
