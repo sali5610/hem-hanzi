@@ -11,8 +11,10 @@ function runPreviewTest(source,runtime,assert){
  const get=s=>{if(!nodes.has(s))nodes.set(s,el());return nodes.get(s);};
  let html='',options=[],seen=[],rendered=0,active=false;
  const page={get innerHTML(){return html},set innerHTML(v){html=v;nodes.clear();options=[...v.matchAll(/data-recall-option="([^"]+)"[^>]*>([^<]*)<\/button>/g)].map(m=>({dataset:{recallOption:m[1]},label:m[2]}))},querySelector(s){return get(s)},querySelectorAll(s){return s==='[data-recall-option]'?options:[]}};
+ let verdict='';
+ const body=el();body.insertAdjacentHTML=(where,v)=>{assert.equal(where,'afterbegin');verdict=v;};
  const detail=el(),gradeNo=el(),gradeYes=el(),cont=el(),grade=el();
- const $=s=>({'#reviewdrawerpage':page,'#detail':detail,'#grade-no':gradeNo,'#grade-yes':gradeYes,'#continue':cont,'#review-grade':grade}[s]||get(s));
+ const $=s=>({'#detailbody':body,'#reviewdrawerpage':page,'#detail':detail,'#grade-no':gradeNo,'#grade-yes':gradeYes,'#continue':cont,'#review-grade':grade}[s]||get(s));
  const env={location:{hash:'#review/due'},smartReviewRuntime:runtime,SRS_ACTIVE:false,currentDueTurn:()=>active?{}:null,cardId:c=>c.senseId||c.h,book,characterPath:()=>({tasks:[]}),playableAssemblyTask:()=>true,dueGroupPriority:()=>90,currentView:'review',reviewDrawerKey:()=> 'due', $,herbBackLink:()=>'',escapeText:v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),displayCard:c=>{seen.push(c.h);detail.open=true;},resetGradeButtons:()=>{cont.hidden=false;grade.hidden=true;},reapAbandonedSpeech:()=>{},dueReviewCards:()=>cards,makeSession:c=>({context:c,activities:[{pool:[{}]}],boards:{}}),duePracticeCount:()=>2,renderReview:()=>rendered++};
  const api=new Function(...Object.keys(env),source+"\nreturn {startSmartDuePreview,renderSmartDuePreview,getDraft:()=>smartDueDraft};")(...Object.values(env));
  assert.equal(api.startSmartDuePreview([cards[2]]),false);
@@ -20,9 +22,9 @@ function runPreviewTest(source,runtime,assert){
  assert.equal(api.startSmartDuePreview(cards),true);
  assert.ok(html.includes('Hiện lựa chọn'));assert.ok(!html.includes('休'));assert.equal(seen.length,0);
  get('#recall-options').onclick();assert.ok(options.length>=4);
- options.find(o=>o.label==='休').onclick();assert.equal(seen[0],'休');assert.equal(detail.open,true);assert.equal(grade.hidden,false);
+ options.find(o=>o.label==='休').onclick();assert.equal(seen[0],'休');assert.equal(detail.open,true);assert.equal(grade.hidden,false);assert.match(verdict,/✓ Đúng/);
  gradeYes.onclick();assert.equal(detail.open,false);assert.ok(html.includes('tốt; khỏe'));
- get('#recall-skip').onclick();assert.equal(seen[1],'好');gradeNo.onclick();
+ get('#recall-skip').onclick();assert.equal(seen[1],'好');assert.match(verdict,/Không nhớ/);gradeNo.onclick();
  assert.ok(html.includes('mẹ'));get('#recall-options').onclick();
  assert.ok(html.includes('Chọn 2 chữ'));const ma=options.filter(o=>o.label==='妈').map(o=>o.dataset.recallOption);assert.equal(ma.length,2);
  options.find(o=>o.dataset.recallOption===ma[0]).onclick();options.find(o=>o.dataset.recallOption===ma[1]).onclick();
@@ -35,6 +37,19 @@ function runPreviewTest(source,runtime,assert){
  get('#recall-submit').onclick();assert.equal(seen[4],'星期天');gradeYes.onclick();
  assert.ok(html.includes('4 thẻ vượt qua'));assert.ok(html.includes('2 thẻ cần ôn lại'));assert.equal(JSON.stringify(book),original);
  get('#recall-close').onclick();assert.equal(api.getDraft(),null);assert.equal(rendered,1);
+ assert.ok(api.startSmartDuePreview([cards[0]]));
+ get('#recall-options').onclick();
+ options.find(o=>o.label!=='休').onclick();
+ assert.match(verdict,/✕ Sai.*Đáp án 休/);
+ gradeYes.onclick();assert.match(html,/1 thẻ cần ôn lại/);
+ get('#recall-close').onclick();
+ book['休'].assemblyRetry=true;
+ assert.ok(api.startSmartDuePreview([cards[0],cards[1]]));
+ for(const h of ['休','好']){
+  get('#recall-options').onclick();options.find(o=>o.label===h).onclick();gradeYes.onclick();
+ }
+ assert.match(html,/Đúng 2\/2.*1 thẻ để ôn riêng.*cần ráp lại/);
+ assert.equal(book['休'].assemblyRetry,true);
  return 'actual navigation preview flow passed';
 }
 const nav=fs.readFileSync(new URL('../public/navigation.js',import.meta.url),'utf8');
@@ -106,3 +121,11 @@ async function runRouteRaceTest(source,engine,review,protocol,cumulative){
 }
 const routeReview=createSmartReview(recallEngine);
 console.log(await runRouteRaceTest(source,recallEngine,routeReview,createRecallCommitProtocol(),createCumulativeRecall(recallEngine,routeReview)));
+
+const needsGame=new Function(source+'\nreturn recallNeedsGame;')();
+for(const [outcome,selfRating,expected] of [['correct',true,false],['correct',false,true],['incorrect',true,true],['skipped',false,true]]){
+ const d={remediate:[{observationId:'a'}],observations:[{id:'a',outcome,selfRating}]};
+ assert.equal(needsGame(JSON.parse(JSON.stringify(d))),expected);
+}
+assert.equal(needsGame({remediate:[],observations:[]}),false);
+assert.equal(needsGame({remediate:[{reason:'unsupported'}],observations:[]}),true);

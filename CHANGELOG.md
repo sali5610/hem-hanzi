@@ -1137,3 +1137,6 @@ Phiên học đầy đủ mới chuyển một chữ không bị ràng buộc sa
 
 ### Phase 2 · 17/12/2026 · Trộn bài và luyện lại
 Cân bằng bàn nhận diện ở phiên trộn mới, giữ cách chia phiên cũ và nhóm khóa. Giới hạn lượt luyện lại thẻ sai ở 12 thẻ. Chỉ 6/105 tổ hợp hai bài đổi bố cục.
+
+### 17/12/2026 · Kiểm tra trí nhớ
+Hiện đúng/sai và đáp án trên thẻ. Ôn đến hẹn không tự mở game khi đã chọn đúng và Đã nhớ hết câu, kể cả khi còn lịch sửa lỗi ráp hoặc dùng gợi ý. Giữ việc luyện riêng và quy tắc SRS.

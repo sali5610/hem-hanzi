@@ -1200,3 +1200,7 @@ Base d9c7c6dd3f063ff052c24f68461eb0e88418548e. Ba bàn đơn trong mô phỏng p
 ### Phase 2 · 17/12/2026 · Trộn bài và luyện lại
 Cân bằng bàn nhận diện ở phiên trộn mới, giữ cách chia phiên cũ và nhóm khóa. Giới hạn lượt luyện lại thẻ sai ở 12 thẻ. Chỉ 6/105 tổ hợp hai bài đổi bố cục.
 Base 12793d9bcc0ed7cb8ab7cb865f4d3c408fc3da15. Node 24 tests/lesson-image-contexts.cjs PASS 653 ngữ cảnh, 538 WebP, 175 bàn học, 2254 bàn trong 105 cặp bài, 5 nhóm trộn ba bài, 5 tổng ôn và 5 mẫu relatedDue. Kiểm tra phụ thuộc, giữ thẻ, xung đột tranh, khóa nhóm, khôi phục JSON và giới hạn khi luyện lại 16 thẻ. Chưa chạy full QA, PWA hoặc mọi tập ôn tùy chọn. Chưa release.
+
+### 17/12/2026 · Kiểm tra trí nhớ
+Hiện đúng/sai và đáp án trên thẻ. Ôn đến hẹn không tự mở game khi đã chọn đúng và Đã nhớ hết câu, kể cả khi còn lịch sửa lỗi ráp hoặc dùng gợi ý. Giữ việc luyện riêng và quy tắc SRS.
+Base bb086d8724364962ed3ee5f9cc6d1c965db978ce. Node 24 syntax, recall-preview (2/2 + lỗi ráp, phản hồi đúng/sai/bỏ qua), active-recall, smart-review đạt. Planner acceptance và dependency-batches chạy harness legacyStorage vì thiếu ts-fsrs. Chưa QA iPhone, chưa release.

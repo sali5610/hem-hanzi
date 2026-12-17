@@ -1020,6 +1020,19 @@ function smartDueReveal(entry,expectedDraft){
  // Reuse the established knowledge-card renderer and controls. Do not call
  // showMatchedDetail: that path grades an existing game board.
  displayCard(card);
+ const {outcome,selected}=entry.state;
+ const correct=outcome==='correct',wrong=outcome==='incorrect';
+ const label=correct?'✓ Đúng':wrong?'✕ Sai':'– Không nhớ';
+ const q=entry.question;
+ const picked=selected.map(id=>q.options.find(o=>o.id===id)?.label).join('');
+ const answer=q.answer.map(a=>q.options.find(o=>{
+  const label=o.label.normalize('NFC').trim();
+  return (q.normalize==='glyph'?label:q.normalize==='pinyin'?label.toLowerCase().replace(/\s+/g,''):label.toLocaleLowerCase('vi').replace(/\s+/g,' '))===a;
+ })?.label||a).join('');
+ const note=wrong?' · Đã chọn '+escapeText(picked)+' · Đáp án '+escapeText(answer):correct?'':' · Đáp án '+escapeText(answer);
+ const body=$('#detailbody');
+ body.insertAdjacentHTML?.('afterbegin','<div role="status" class="recall-verdict" style="padding:10px 12px;border-radius:12px;margin-bottom:10px;overflow-wrap:anywhere;background:'+(correct?'#e2f1e5;color:#175434':wrong?'#fce5df;color:#932d21':'#f6eddc;color:#65482d')+'"><strong>'+label+'</strong>'+note+'</div>');
+ body.scrollTop=0;
  $('#continue').hidden=true;$('#review-grade').hidden=false;
  const questionId=entry.question.questionId;
  const rate=remembered=>{
@@ -1029,6 +1042,25 @@ function smartDueReveal(entry,expectedDraft){
  };
  $('#grade-no').onclick=()=>rate(false);
  $('#grade-yes').onclick=()=>rate(true);
+}
+// A correct recognition with a pending assembly repair is still correct.
+// Keep the separate SRS work available without forcing a game on close.
+function recallNeedsGame(decision){
+ return decision.remediate.some(item=>{
+  const evidence=decision.observations.find(o=>o.id===item.observationId);
+  return !evidence||evidence.outcome!=='correct'||!evidence.selfRating;
+ });
+}
+function recallSummary(decision,plan){
+ const correct=decision.observations.filter(o=>o.outcome==='correct').length;
+ const pending=decision.remediate.map(item=>{
+  const e=decision.observations.find(o=>o.id===item.observationId);
+  return e?.outcome==='correct'&&e.selfRating?(e.repairRequired?'cần ráp lại':'đã dùng gợi ý'):null;
+ }).filter(Boolean);
+ const count=decision.remediationIds.length-pending.length;
+ return '<p role="status">Đúng '+correct+'/'+decision.observations.length+' · '+decision.pass.length+' thẻ vượt qua · '+count+' thẻ cần ôn lại</p>'+
+  (pending.length?'<p>'+pending.length+(count?' thẻ luyện kèm (':' thẻ để ôn riêng (')+[...new Set(pending)].join(', ')+').</p>':'')+
+  '<p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p>';
 }
 async function commitSmartDuePreview(draft){
  const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
@@ -1050,7 +1082,7 @@ async function commitSmartDuePreview(draft){
  const result=await host.commit({transactionId:decision.sessionId,before,after,...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}: {})});
  // Reload even on conflict/partial write so the normal boot recovery owns
  // the next action, not the stale in-memory game objects.
- if(result.status==='applied'&&location.hash===origin)location.hash=staged.session.finished?'#review/due':sessionLink(staged.session);
+ if(result.status==='applied'&&location.hash===origin)location.hash=staged.session.finished||!recallNeedsGame(decision)?'#review/due':sessionLink(staged.session);
  location.reload();
  return true;
 }
@@ -1103,10 +1135,10 @@ function renderSmartDuePreview(){
   const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
   const decision=runtime.review.finalize(draft.turn,current,Date.now());
   const plan=decision&&runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
-  frame(decision&&plan?'<p role="status">'+decision.pass.length+' thẻ vượt qua · '+decision.remediationIds.length+' thẻ cần ôn lại</p><p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p><button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
+  frame(decision&&plan?recallSummary(decision,plan)+'<button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
   if((runtime.accountCommit||runtime.localCommit)&&decision&&plan&&!decision.defer.length){
    const button=page.querySelector('#recall-close');
-   button.textContent=plan.session?'Tiếp tục ôn':'Hoàn tất lượt ôn';
+   button.textContent=plan.session&&recallNeedsGame(decision)?'Tiếp tục ôn':'Hoàn tất lượt ôn';
    button.onclick=async()=>{
     if(button.disabled||recallCheckpointBusy||!onRecallView('due')||activeRecallDraft()!==draft)return;
     button.disabled=true;
