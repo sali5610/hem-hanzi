@@ -1575,7 +1575,7 @@ function makeSession(ctx,only='all',legacyComponents=false){
  if(mixBatch)ctx={...ctx,mixBatch:true,origin:mixReviewLink(ctx.ids)};
  if(ctx.dueBatch)ctx.followupsPlanned=true;
  if(!activities.length)return null;
- return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:1}:{}),groupPlanVersion:2,orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
+ return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:1}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
 }
 // Flush the old board before replacing its session or changing its page key.
 // Detach it so route departure cannot write the old snapshot into the new plan.
@@ -1833,7 +1833,7 @@ const curriculumGroups=new WeakMap();
 // A batch ID is shared across all activities; page indices stay compact for checkpoints.
 // Improve the greedy plan without deleting any learning target or prerequisite.
 // A move carries the dependency closure that would otherwise be out of order.
-function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0){
+function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictureBalance=false){
  const locations=new Map(),dependents=new Map(nodes.map(n=>[n,[]]));
  batches.forEach((b,i)=>keys.forEach(k=>b[k].forEach(n=>locations.set(n,i))));
  for(const n of nodes)for(const dep of n.deps)dependents.get(dep).push(n);
@@ -1882,6 +1882,26 @@ function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0){
    arr.splice(arr.indexOf(n),1);batches[best.to][n.key].push(n);locations.set(n,best.to);
   }
   for(const [i,r] of best.changed)counts[i]=r;
+ }
+ // Three cards with a visual conflict split into 2+1. A fourth compatible
+ // character lets the local round balancer make 2+2. Never delay a prerequisite.
+ if(pictureBalance)for(let i=lockedThrough+1;i<batches.length;i++){
+  const target=batches[i].characters;
+  if(target.length!==3||target.length>=limit)continue;
+  const conflicts=(a,b)=>visualConflict(a.card,b.card);
+  const edges=target.flatMap((a,k)=>target.slice(k+1).filter(b=>conflicts(a,b)));
+  if(edges.length!==1)continue;
+  for(let j=i-1;j>=lockedThrough;j--){
+   const source=batches[j].characters;
+   if(source.length<3||source.some((a,k)=>source.slice(k+1).some(b=>conflicts(a,b))))continue;
+   const index=source.findIndex(n=>dependents.get(n).every(d=>locations.get(d)>=i)
+    &&target.every(m=>!conflicts(n,m)));
+   if(index<0)continue;
+   const [moved]=source.splice(index,1);
+   target.push(moved);
+   locations.set(moved,i);
+   break;
+  }
  }
 }
 
@@ -1974,7 +1994,7 @@ function packedCurriculumGroups(session){
   batches.push(batch);local.forEach(n=>assigned.add(n));
  }
  const locked=session.groupPlanLockedThrough||0;
- if(session.groupPlanVersion>=2)balanceCurriculumBatches(batches,nodes,keys,limit,locked);
+ if(session.groupPlanVersion>=2)balanceCurriculumBatches(batches,nodes,keys,limit,locked,session.pictureBalance===1);
  let batchNumber=0;
  for(let i=0;i<batches.length;i++){
   const batch=batches[i];

@@ -1131,3 +1131,6 @@ Rà 110 tranh ở 64 px. Tách thêm 31 cặp theo ảnh và kiểm tra 4 cặp 
 
 ### Phase 2 · 17/12/2026 · Chữ đơn và từ ghép
 Tách thêm 78 cặp theo tranh, thêm 7 đối chứng. Giữ nguyên ảnh. Mô phỏng 15 bài với 12 thẻ tối đa mỗi bàn, bàn thường 64 → 65 (vẫn 3 bàn đơn), cân bằng giữ 62 bàn.
+
+### Phase 2 · 17/12/2026 · Bàn nhận diện bài 13
+Phiên học đầy đủ mới chuyển một chữ không bị ràng buộc sang nhóm sau để chia 2+2 thay vì 2+1. Giữ nguyên cách xếp phiên cũ, nhóm đã khóa, ôn và tổng ôn.

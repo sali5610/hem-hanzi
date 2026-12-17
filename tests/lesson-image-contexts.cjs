@@ -315,3 +315,35 @@ assert(run(`(()=>{
  }
  return true;
 })()`));
+
+// Exercise the actual prerequisite-aware lesson planner, including restored layouts.
+const packedAudit=run(`(()=>{
+ let pages=0;
+ for(let lesson=1;lesson<=15;lesson++){
+  const session=makeSession(lessonContext(lesson));
+  const groups=groupsForSession(session);
+  const signature=g=>JSON.stringify(['characters','radicals'].map(k=>[g.batchNumbers[k],g[k].map(b=>b.map(c=>cardId(c)))]));
+  if(signature(groups)!==signature(groupsForSession(JSON.parse(JSON.stringify(session)))))throw Error('restore '+lesson);
+  for(const [node,loc] of groups.locations){
+   if(node.deps.some(d=>groups.locations.get(d).batch>loc.batch))throw Error('prerequisite '+lesson);
+  }
+  for(const k of ['characters','radicals']){
+   const pool=session.activities.find(a=>a.key===k)?.pool||[];
+   const flat=groups[k].flat();
+   if(flat.length!==pool.length||new Set(flat).size!==pool.length||pool.some(c=>!flat.includes(c)))throw Error('coverage '+lesson);
+   for(const b of groups[k]){
+    if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('picture board '+lesson+' '+k);
+    pages++;
+   }
+  }
+  const legacy={...session};
+  delete legacy.pictureBalance;
+  const old=groupsForSession(legacy);
+  if(lesson===13){
+   if(!old.characters.some(b=>b.length===1&&b[0].h==='茶'))throw Error('legacy layout');
+   if(signature(groupsForSession({...session,groupPlanLockedThrough:4}))!==signature(old))throw Error('locked donor');
+  }else if(signature(groups)!==signature(old))throw Error('unrelated lesson '+lesson);
+ }
+ return pages;
+})()`);
+console.log('Packed lesson recognition boards',packedAudit);

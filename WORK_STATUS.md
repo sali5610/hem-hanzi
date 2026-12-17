@@ -1192,3 +1192,7 @@ Base 0535490108c0ccbce989ead0805328107ec4a40a. Node 24 legacyStorage đạt 653 
 ### Phase 2 · 17/12/2026 · Chữ đơn và từ ghép
 Tách thêm 78 cặp theo tranh, thêm 7 đối chứng. Giữ nguyên ảnh. Mô phỏng 15 bài với 12 thẻ tối đa mỗi bàn, bàn thường 64 → 65 (vẫn 3 bàn đơn), cân bằng giữ 62 bàn.
 Base 97073cd4ba64d7c0e47bad403bb95d64fd00e979. Node 24 tests/lesson-image-contexts.cjs nguyên bản sau cập nhật đạt 653 ngữ cảnh, 538 WebP, hai chiều, phục hồi bàn và bảo toàn thẻ. Chưa chạy full QA hoặc PWA. Không release.
+
+### Phase 2 · 17/12/2026 · Bàn nhận diện bài 13
+Phiên học đầy đủ mới chuyển một chữ không bị ràng buộc sang nhóm sau để chia 2+2 thay vì 2+1. Giữ nguyên cách xếp phiên cũ, nhóm đã khóa, ôn và tổng ôn.
+Base d9c7c6dd3f063ff052c24f68461eb0e88418548e. Ba bàn đơn trong mô phỏng phẳng trước đó không phản ánh luồng học đầy đủ. makeSession và groupsForSession chỉ có 茶 bài 13 đứng riêng trước sửa. Node 24 tests/lesson-image-contexts.cjs PASS 653 ngữ cảnh, 538 WebP, 175 bàn nhận diện 15 bài, kiểm tra thứ tự phụ thuộc, không mất/lặp thẻ, lưu JSON, phiên cũ và khóa nhóm. Chưa chạy full QA hay PWA. Không release.
