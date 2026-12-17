@@ -123,19 +123,25 @@ def check(engine):
             (folder/'hold.html').write_text('<!doctype html><title>Old client</title>')
             hold=ctx.new_page()
             hold.goto(origin+'/hold.html')
-            assert hold.evaluate("!!navigator.serviceWorker.controller")
+            assert hold.evaluate("""()=>{
+              window.originalController=navigator.serviceWorker.controller;
+              window.changedController=false;
+              navigator.serviceWorker.addEventListener('controllerchange',()=>window.changedController=true);
+              return !!window.originalController;
+            }""")
             # Simulate next release on same HTTP origin. Old client must not
             # mix new shell assets before natural activation.
             html.write_text(html.read_text().replace('<title>Hẻm Hanzi</title>','<title>Hẻm Hanzi QA next</title>'))
             prepare(folder)
-            page.evaluate("async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}")
-            page.wait_for_function("async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting")
+            hold.evaluate("async()=>{window.registration=await navigator.serviceWorker.getRegistration();await window.registration.update()}")
+            hold.wait_for_function("!!window.registration.waiting && window.registration.waiting.state==='installed'")
             assert page.title()=='Hẻm Hanzi'
             page.reload()
             page.wait_for_function("appReady && !v2Gameplay.state().pending")
             assert page.title()=='Hẻm Hanzi'
             assert len(page.evaluate("async()=> (await caches.keys()).filter(k=>k.startsWith('hh-static-shell-v1-'))"))==2
-            assert hold.evaluate("async()=>!!(await navigator.serviceWorker.getRegistration()).waiting")
+            assert hold.evaluate("!window.changedController && navigator.serviceWorker.controller===window.originalController")
+            hold.wait_for_function("!!window.registration.waiting && window.registration.waiting.state==='installed'")
             hold.close()
             page.close()
             time.sleep(1)

@@ -1163,3 +1163,6 @@ Run 50124817634 trên 1a6c72c phát hiện ba test dùng mốc cắt hàm cũ ho
 
 ### 18/12/2026 · Kiểm tra cập nhật PWA
 Run 50126475922 trên 43f4fb6 lỗi đếm cache sau reload. Giữ một client thụ động qua reload để kiểm tra worker đang chờ trước khi đóng hết client. Thêm kiểm tra offline và giải mã đúng kích thước hai ảnh 小 và 觉得. Chỉ sửa kiểm thử, chưa release.
+
+### 18/12/2026 · Vòng đời worker
+Run 50128098719 kiểm tra được hai cache nhưng đọc waiting một lần trên tab khác không ổn định. Dùng cùng registration trên tab giữ phiên cũ để yêu cầu cập nhật và đợi installed trước và sau reload. Theo dõi controllerchange, giữ kiểm tra hai cache, phục hồi và dọn cache. Không thay runtime.
