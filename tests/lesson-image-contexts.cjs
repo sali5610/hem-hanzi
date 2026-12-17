@@ -101,6 +101,37 @@ for(const pair of ['上 火车','上 开','火车 开','坐 出租车','坐 车'
 
 // Explicit neighbours, not a transitive closure across shared props.
 const sceneChecks=[
+ ['part-4e00','l10-82f9-679c'],
+ ['l6-4e9b','l14-6709-4e9b'],
+ ['l6-4e9b','l10-8fd9-4e9b'],
+ ['l6-4e9b','l8-591a'],
+ ['l14-6709-4e9b','l10-8fd9-4e9b'],
+ ['l14-6709-4e9b','l8-591a'],
+ ['l10-8fd9-4e9b','l8-591a'],
+ ['l6-4e9b','l13-8fd9-4e2a'],
+ ['l10-8fd9-4e9b','l13-8fd9-4e2a'],
+ ['l10-8fd9-4e9b','l14-54ea-4e9b'],
+ ['l13-8fd9-4e2a','l7-91cc'],
+ ['modern-approved-general-counter','part-4e00'],
+ ['modern-approved-general-counter','l10-82f9-679c'],
+ ['modern-approved-really','l8-5927'],
+ ['modern-basket-big','modern-approved-scene-small'],
+ ['modern-review-extremely','l12-70ed'],
+ ['l12-51b7','part-6c14'],
+ ['l12-51b7','l12-96ea'],
+ ['part-6c14','l12-96ea'],
+ ['modern-feel','u592a'],
+ ['modern-feel','l6-597d-5403'],
+ ['u592a','l6-597d-5403'],
+ ['l7-665a-4e0a','part-665a'],
+ ['l7-665a-4e0a','l14-665a'],
+ ['part-90a3','modern-there'],
+ ['part-8fd9','l13-8fd9-4e2a'],
+ ['part-6ca1','l10-94b1'],
+ ['context-those-clothes','modern-garment-unit'],
+ ['u5f88','l12-70ed'],
+ ['u5f88','l12-5929-6c14'],
+ ['l5-4e00-4e9b','part-5c0f'],
  ['u4f60-597d','modern-approved-sorry'],
  ['u4f60-597d','modern-approved-okay'],
  ['u4f60-597d','modern-approved-scene-facing'],
@@ -208,7 +239,7 @@ const checkScene=run(`(()=>{
  }
 })()`);
 for(const [x,list] of sceneChecks)for(const y of list.split(' '))assert(checkScene(x,y,true),x+' '+y);
-for(const [x,y] of [['u60a8','modern-approved-okay'],['part-4ed6','part-5979'],['u4f60-597d','u518d-89c1'],['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
+for(const [x,y] of [['part-4e00','l10-6c34-679c'],['l12-51b7','l12-70ed'],['modern-basket-big','part-5c0f'],['l7-665a-4e0a','part-65e9'],['u60a8','modern-approved-okay'],['part-4ed6','part-5979'],['u4f60-597d','u518d-89c1'],['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
  assert(checkScene(x,y,false),x+' '+y);
 
 // Check all lesson inputs for dropped cards, duplicates, overflow or reintroduced conflicts.

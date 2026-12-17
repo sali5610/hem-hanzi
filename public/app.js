@@ -1135,6 +1135,29 @@ const visualFamilies = [
 // Index by resolved image, keeping unrelated senses and indirect neighbours separate.
 const pictureScenes=new Map();
 for(const names of [
+ // Quantity, weather and pointing cues at thumbnail size.
+ ['part-4e00','l10-82f9-679c'],
+ ['l6-4e9b','l14-6709-4e9b','l10-8fd9-4e9b','l8-591a'],
+ ['l6-4e9b','l13-8fd9-4e2a'],
+ ['l10-8fd9-4e9b','l13-8fd9-4e2a'],
+ ['l10-8fd9-4e9b','l14-54ea-4e9b'],
+ ['l13-8fd9-4e2a','l7-91cc'],
+ ['modern-approved-general-counter','part-4e00'],
+ ['modern-approved-general-counter','l10-82f9-679c'],
+ ['modern-approved-really','l8-5927'],
+ ['modern-basket-big','modern-approved-scene-small'],
+ ['modern-review-extremely','l12-70ed'],
+ ['l12-51b7','part-6c14','l12-96ea'],
+ ['modern-feel','u592a','l6-597d-5403'],
+ ['l7-665a-4e0a','part-665a'],
+ ['l7-665a-4e0a','l14-665a'],
+ ['part-90a3','modern-there'],
+ ['part-8fd9','l13-8fd9-4e2a'],
+ ['part-6ca1','l10-94b1'],
+ ['context-those-clothes','modern-garment-unit'],
+ ['u5f88','l12-70ed'],
+ ['u5f88','l12-5929-6c14'],
+ ['l5-4e00-4e9b','part-5c0f'],
  // Greetings, name tags, pointing and listening gestures at tile size.
  ['u4f60-597d','modern-approved-sorry'],
  ['u4f60-597d','modern-approved-okay'],

@@ -1125,3 +1125,6 @@ Rà 170 WebP ở 64 px. Tách thêm 95 cặp theo ảnh và tra cứu trực ti�
 
 ### Phase 2 · 17/12/2026 · Chào hỏi và cử chỉ
 Rà 66 WebP ở 64 px. Tách thêm 18 cặp theo tranh, gồm cảnh cúi chào, chỉ người, bảng tên và động tác nghe. Giữ 3 cặp đối chứng, gồm hai tranh chỉ riêng từng người. Base 4830835b447892501df06531a00e1b37265f3988. Node 24 legacyStorage đạt 653 ngữ cảnh, kiểm tra hai chiều, bàn chữ, bàn tranh thường và cân bằng, phiên lưu và bảo toàn thẻ 15 bài. Chỉ kiểm tra binary 66/538. Chưa full QA hoặc PWA. Không thay tranh.
+
+### Phase 2 · 17/12/2026 · Số lượng, thời tiết và cử chỉ
+Rà 110 tranh ở 64 px. Tách thêm 31 cặp theo ảnh và kiểm tra 4 cặp đối chứng. Giữ nguyên tranh và luật ghép chữ.
