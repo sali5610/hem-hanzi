@@ -53,7 +53,7 @@ with sync_playwright() as pw:
             expect(panel).to_contain_text(label)
             assert panel.evaluate('e=>e.clientWidth>0 && e.scrollWidth<=e.clientWidth+1')
             if kind == 'card':
-                expect(panel.locator('.advice-line')).to_have_count(6)
+                expect(panel.locator('.skill-state')).to_have_count(6)
             if kind == 'mistakes':
                 expect(panel.locator('a').first).to_have_attribute('href','#review/usage/intent')
             panel.locator(':scope > summary').click()

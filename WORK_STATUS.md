@@ -1284,3 +1284,6 @@ Base f64d650. Run node prototypes/check-transfer.cjs at root to generate Hem-Han
 15 optional items (11 substitutions absent as literal strings from hsk-data/context-data, not proof of first learner exposure). Reused six-role renderer and palette. Full 15-lesson simulated vocabulary only. See prototypes/TRANSFER.md.
 
 Aligned regression with f64d650 baseline divider CSS. Pattern checks and transfer assertions passed locally.
+
+### 18/12/2026 · QA chi tiết thẻ
+Kiểm tra đủ sáu hàng .skill-state trong trình duyệt. Không kích hoạt prototype Phase 6. Main 85fe377 không có thay đổi riêng về nội dung.
