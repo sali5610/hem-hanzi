@@ -111,12 +111,13 @@ with sync_playwright() as pw:
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#reviewdrawerpage [data-reading-group]')].every(b=>b.getBoundingClientRect().right<=innerWidth+1)"), (where, 'groups overflow')
             page.locator('#reviewdrawerpage #startreading').click()
             wrong = None
-            for i in range(3):
+            assert page.locator('#transfer-reader .transfer-text').count() == 1
+            for i in range(6):
                 d = page.locator('#transfer-reader')
                 text = d.locator('.transfer-text').inner_text()
                 right = page.evaluate("h=>transferBank().find(d=>d.h===h).a[0]", text)
-                # Answer the first two correctly and the last one wrong.
-                if i < 2:
+                # Answer the first five correctly and the last one wrong.
+                if i < 5:
                     d.locator('.options button', has_text=right).click()
                 else:
                     wrong = text

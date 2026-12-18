@@ -3137,7 +3137,7 @@ function transferEligible(d,limit){
  return d.keys.every(k=>k.key&&(k.w===d.target?!transferKnown(k,Infinity):transferKnown(k,limit)))
 }
 // Shop reading groups follow the due-review shape: per-sentence score, groups of 3, 70% top + 30% mean.
-const TRANSFER_GROUP_SIZE=3,TRANSFER_GROUPS_SHOWN=6
+const TRANSFER_GROUP_SIZE=6,TRANSFER_GROUPS_SHOWN=6
 function transferUrgentWords(d,now=Date.now()){
  return d.keys.filter(k=>k.w!==d.target&&k.key&&book[k.key]).filter(k=>{
   const item=book[k.key]
