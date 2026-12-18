@@ -1273,3 +1273,20 @@ npm run test:recall passed including both target orders and 14 to 9 items on a s
 
 ### 18/12/2026 · Chốt deploy Phase 5
 Full QA from f8691fb for read-only advice and Recall finish recovery. Preserve existing schedule, four tiers, authentication, D1, storage and disabled FSRS activation. No migration. Previous Worker version 8e3b411b-99ce-4ecf-820a-67a798b8c380.
+
+
+## 2026-12-18 — Chi tiết thẻ
+Căn vạch chủ–vị theo dòng chữ đầu tiên, bỏ phần Liên kết kiến thức lặp và dùng nhãn màu kèm ký hiệu theo kỹ năng. Mở từng hàng có chi tiết để xem lượt luyện. Giữ nguyên dữ liệu, lịch ôn và đồ thị liên kết.
+Local PASS study-examples.cjs và adaptive-learning.mjs. Chromium kiểm tra riêng câu 我家有三口人 ở 320/375/402/768px, tâm vạch trùng tâm ô 有. Kiểm tra mở chi tiết và bốn trạng thái ở vùng rộng 210px. Chưa kiểm tra iOS thật. Chưa deploy.
+
+### 18/12/2026 · Phase 6.1 — Đọc ngoài hẻm (prototype, chờ duyệt)
+Base f64d650. Run node prototypes/check-transfer.cjs at root to generate Hem-Hanzi-Phase6.html locally. No production entry, persistence, scheduler or release changes. Revert prototype commit to remove.
+15 optional items (11 substitutions absent as literal strings from hsk-data/context-data, not proof of first learner exposure). Reused six-role renderer and palette. Full 15-lesson simulated vocabulary only. See prototypes/TRANSFER.md.
+
+Aligned regression with f64d650 baseline divider CSS. Pattern checks and transfer assertions passed locally.
+
+### 18/12/2026 · QA chi tiết thẻ
+Kiểm tra đủ sáu hàng .skill-state trong trình duyệt. Không kích hoạt prototype Phase 6. Main 85fe377 không có thay đổi riêng về nội dung.
+
+### 18/12/2026 · PR 27
+Check first-line alignment and non-overlap across the browser matrix. Assert the redundant disclosure is absent on 女朋友 while retaining intermediate-word and graph checks.

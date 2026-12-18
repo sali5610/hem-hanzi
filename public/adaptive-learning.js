@@ -502,7 +502,17 @@ export function renderLearningAdvice(body,{kind,profiles,comparisons=[],targets=
     else if(r.evidence.some(e=>e.source==='self-rating'))notes.push('Có tự đánh giá');
     if(r.historyCompacted)notes.push('Chỉ tính lịch sử còn lưu');
    }
-   line(body,r.label+' · '+r.status,notes.join(' • '));
+   const [state,badge]=({
+    'Cần luyện thêm':['retry','!  Cần luyện'],
+    'Có bằng chứng luyện tập':['seen','✓  Đã luyện'],
+    'Không áp dụng':['off','—  Không áp dụng']
+   })[r.status]||['empty','○  Chưa đủ dữ liệu'];
+   const row=add(body,notes.length?'details':'div','');
+   row.className='skill-state skill-'+state;
+   const head=add(row,notes.length?'summary':'div','');
+   add(head,'strong',r.label);
+   add(head,'span',badge);
+   if(notes.length)add(row,'small',notes.join(' • '));
   }
   return;
  }

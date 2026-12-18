@@ -581,9 +581,15 @@ def check_pattern_geometry(browser, width, height, touch):
                 for(const e of row.querySelectorAll('.pattern-subject,.pattern-predicate'))if(getComputedStyle(e).borderTopWidth!=='0px')fail('unexpected outer border',e);
                 for(const d of row.querySelectorAll('.pattern-clause-divider')){
                     const p=d.parentElement,first=d.nextElementSibling;
-                    if(!p.matches('.pattern-predicate')||!first||getComputedStyle(d).position!=='absolute')fail('detached divider',d);
+                    if(!p.matches('.pattern-predicate')||!first||getComputedStyle(d).alignSelf!=='baseline')fail('detached divider',d);
                     else {
                         const a=d.getBoundingClientRect(),b=first.getBoundingClientRect();
+                        const token=first.matches('.pattern-example-slot')?first:first.querySelector('.pattern-example-slot');
+                        if(token){
+                            const t=token.getBoundingClientRect(),style=getComputedStyle(token);
+                            const center=t.top+parseFloat(style.paddingTop)+parseFloat(style.lineHeight)/2;
+                            if(a.width<1||a.height<1||Math.abs(a.y+a.height/2-center)>2)fail('divider misses first text line',p);
+                        }
                         if(a.right>b.left+1||a.top>b.bottom||a.bottom<b.top)fail('divider overlaps or misses first predicate item',p);
                     }
                 }

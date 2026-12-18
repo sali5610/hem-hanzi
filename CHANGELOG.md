@@ -1,4 +1,8 @@
 
+### 18/12/2026 · Phase 6.1 — Đọc ngoài hẻm (prototype, chờ duyệt)
+Base f64d650. Run node prototypes/check-transfer.cjs at root to generate Hem-Hanzi-Phase6.html locally. No production entry, persistence, scheduler or release changes. Revert prototype commit to remove.
+15 optional items (11 substitutions absent as literal strings from hsk-data/context-data, not proof of first learner exposure). Reused six-role renderer and palette. Full 15-lesson simulated vocabulary only. See prototypes/TRANSFER.md.
+
 ### 18/12/2026 · Phase 2 phát hành 08:46 ICT
 Nguồn 6b8c377de02e529a0125c8a55435cec6bf30b2ff, QA 50202267705 đạt 7/7, PR #25 main c6a0f742ef8878b495c0f43777a0edd3de5e3366 cùng nội dung. Yêu cầu ff4223a736aa678dd7eb644cba54c3b1b7ca5a4f, publish 50203837835 thành công. Worker 8e3b411b-99ce-4ecf-820a-67a798b8c380. Kiểm tra sau phát hành đạt cấu hình D1/OAuth, cổng truy cập và bắt đầu đăng nhập Google. Không đổi dữ liệu hay cờ. Chưa thử iPhone thật. Giao diện Phase 5.5 b2fe5f1 chỉ ở development.
 - Phase 5.2–5.4: tạo đề xuất luyện kỹ năng yếu, phân biệt sai thành phần/vị trí từ assemblyAttempts hiện có, gợi Bắt mạch theo ba dạng lỗi, giữ dependency/backlog và chỉ so tải ôn shadow. Thêm phân tích file tiến trình offline, đối chiếu FSRS theo thời gian, regression khôi phục/đồng bộ. Không bật FSRS, Storage V2, UI hay lịch mới.
@@ -1190,3 +1194,10 @@ Hiện trạng thái lưu, cho mở lại nếu chờ lâu hoặc tải lại kh
 
 ## 2026-12-18 — Phase 5.9
 - Thử nghiệm giảm phần luyện lặp trong nhóm có cả thẻ đủ và chưa đủ bằng chứng. Bảo toàn thẻ cần cho bài ghép khác. Thống kê riêng nhóm hỗn hợp trong báo cáo ngoại tuyến.
+
+
+## 2026-12-18 — Chi tiết thẻ
+Căn vạch chủ–vị theo dòng chữ đầu tiên, bỏ phần Liên kết kiến thức lặp và dùng nhãn màu kèm ký hiệu theo kỹ năng. Mở từng hàng có chi tiết để xem lượt luyện. Giữ nguyên dữ liệu, lịch ôn và đồ thị liên kết.
+
+### 18/12/2026 · PR 27
+Check first-line alignment and non-overlap across the browser matrix. Assert the redundant disclosure is absent on 女朋友 while retaining intermediate-word and graph checks.

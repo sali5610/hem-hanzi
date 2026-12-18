@@ -1,0 +1,66 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đọc ngoài hẻm · Hẻm Hanzi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6efdf;color:#392c24;font:16px/1.5 system-ui;--ink:#392c24;--rim:#d5bc94}
+main{max-width:550px;margin:auto;padding:20px 16px 48px}header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+header{border-bottom:1px solid #cbb79a;padding-bottom:14px}b,summary{color:#923729}h1,h2{font:700 28px Georgia;margin:15px 0}h2{font-size:21px}
+button,select{min-height:44px;max-width:100%;border:1px solid #d6c4aa;background:#fffaf0;color:inherit;padding:9px 13px;border-radius:12px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible{outline:2px solid #a94a31}button:disabled{opacity:.65;cursor:default}article{background:#fffcf4;border:1px solid #dbc9ad;padding:17px;border-radius:18px;box-shadow:0 4px 0 #e7d9c2;margin:14px 0}
+small{color:#765d4a}section{padding:18px 12px;margin:14px 0;text-align:center;font:500 29px/1.6 serif;background:#f2e5c9;border-radius:10px}
+.s0,.s5,.s10{background:#dcebdc;border-radius:19px 19px 1px 19px;margin-left:10%}.s2,.s13{border-top:10px solid #aa3929;background:repeating-linear-gradient(#fffdf6 0 45px,#e7d9c2 45px 46px)}
+.s8{background:#244e43;color:white;border:4px double white}.s9{border:2px dashed #ad865c;transform:rotate(-2deg)}.s4{border-block:4px double #ae764b;background:#fff6da}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{font-weight:600}.go{background:#963426;color:white;border:0;width:100%;margin-top:14px}
+details{margin:12px 0}summary{cursor:pointer;padding:10px 0}.hint{background:#f6ecd9;padding:10px;border-radius:9px}p{margin:10px 0}footer{font-size:14px;color:#765d4a}hr{border:0;border-top:1px solid #ded1bd}
+/*CSS*/
+</style><main><header><b>巷　Hẻm Hanzi</b><small>THỬ NGHIỆM　06</small></header><h1>Đọc ngoài hẻm</h1>
+<nav><select aria-label="Chọn tình huống" id="pick"></select><button onclick="report()">Kết quả</button></nav>
+<div id="view"></div><footer>Vốn từ giả lập · Đã học 15 bài. Mỗi lượt tùy chọn 3 mục. Kết quả chỉ giữ trong tab này.</footer></main>
+<script>
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;')
+/*JS*/
+const el=document.getElementById('view'),menu=document.getElementById('pick'),logs=[],states=[]
+menu.innerHTML=data.map((d,i)=>'<option value="'+i+'">'+(i+1)+' · '+d.scene+'</option>').join('')
+menu.onchange=()=>show(+menu.value)
+let i,r,d,steps=0
+function show(j){
+ window.speechSynthesis?.cancel()
+ i=j;menu.value=i;d=data[i];r=states[i]??={used:new Set(),answer:null,order:Math.random()<.5?[0,1]:[1,0]}
+ const done=r.answer!==null
+ el.innerHTML=`<article><nav><b>${d.scene}</b><small>${d.kind} · Bài ${d.id.split('/')[0]}</small></nav>
+ <section class="s${i}" lang="zh-CN">${d.h}</section>
+ <nav><button onclick="hint()">Gợi ý từng từ</button><button onclick="listen()">▷ Nghe thử</button><button onclick="analyse()">Phân tích</button></nav>
+ <div id="tips"></div><div id="analysis"></div>
+ <h2>${d.q}</h2><div class="grid">${r.order.map(k=>'<button '+(done?'disabled':'')+' onclick="answer('+k+')">'+d.a[k]+'</button>').join('')}</div>
+ ${done?'<p><b>'+(r.answer===0?'Đúng rồi':'Đáp án đúng · '+d.a[0])+'</b> · '+r.mode+'</p>':''}
+ ${done&&steps<3&&[1,2,6,12,13,14].includes(i)?'<button onclick="show('+ (i<12?({1:12,2:13,6:14})[i]:[1,2,6][i-12])+')">Đổi '+([1,12].includes(i)?'người thân':[2,13].includes(i)?'giờ học':'điểm đến')+'</button>':''}
+ <button class="go" onclick="next()">${done?'Tiếp tục':'Bỏ qua'}</button></article>`
+ if(done||r.used.has('Phân tích'))analyse()
+ window.scrollTo(0,0)
+}
+function hint(){
+ document.getElementById('tips').innerHTML='<p>Chọn phần cần xem</p>'+d.t.map(([w,c],j)=>c?`<button onclick="word(${j})">${w}</button>`:'').join('')+'<p id="word"></p>'+(i===11?'<button onclick="clue()">Xem thành phần</button>':'')
+}
+function clue(){r.used.add('Thành phần');document.getElementById('word').textContent='女 gợi nhóm nghĩa. 马 (mǎ) có thể gợi âm gần đúng. Thử đối chiếu với câu.'}
+function word(j){document.getElementById('word').innerHTML=`${d.t[j][0]}　<button onclick="reveal(${j},0)">Pinyin</button> <button onclick="reveal(${j},2)">Nghĩa</button><span id="bit"></span>`}
+function reveal(j,k){r.used.add(k?'Nghĩa':'Pinyin');document.getElementById('bit').textContent='　'+lex[d.t[j][0]][k]}
+function listen(){
+ const voice=window.speechSynthesis?.getVoices().find(v=>/^zh[-_]CN/i.test(v.lang)&&v.localService)
+ if(!voice){document.getElementById('tips').textContent='Máy chưa có giọng phổ thông cục bộ.';return}
+ const u=new SpeechSynthesisUtterance(d.h),state=r;u.lang='zh-CN';u.voice=voice;u.onstart=()=>state.used.add('Nghe');speechSynthesis.cancel();speechSynthesis.speak(u)
+}
+function analyse(){
+ if(r.answer===null)r.used.add('Phân tích')
+ document.getElementById('analysis').innerHTML=`<hr><div class="sentence-hanzi" lang="zh-CN">${renderAnnotatedHanzi(d.h,d.t)}</div><p>${d.t.filter(x=>x[1]).map(x=>lex[x[0]][0]).join(' ')}</p><strong>${d.m}</strong><p>${d.n}</p><details><summary>Từ loại và vai trò</summary>${d.t.map(([w,c,...ids])=>c?'<p>'+renderPatternSlot({category:c},w,0)+' '+lex[w].join(' · ')+'<br><small>'+Object.values(patternSyntaxRoles).filter((_,k)=>ids[k]).map(x=>x[0]).join(' · ')+'</small></p>':'').join('')}</details>`
+}
+function answer(k){
+ if(r.answer!==null)return
+ r.answer=k;r.mode=r.used.has('Phân tích')?'Đã xem lời giải':r.used.size?'Có gợi ý':'Tự đọc'
+ logs.push({id:i,fresh:d.fresh,mode:r.mode,correct:k===0,hints:[...r.used]});steps++;show(i)
+}
+function next(){if(steps>=3||i===data.length-1)return report();show(i+1)}
+function report(){
+ const fresh=logs.filter(x=>x.fresh)
+ el.innerHTML='<article><h2>Đọc câu mới</h2>'+['Tự đọc','Có gợi ý','Đã xem lời giải'].map(m=>{const a=fresh.filter(x=>x.mode===m);return '<p>'+m+' · '+(m==='Đã xem lời giải'?a.length+' lượt loại khỏi điểm':a.length?a.filter(x=>x.correct).length+'/'+a.length+' đúng':'chưa thử')+'</p>'}).join('')+'<hr>'+logs.map(x=>'<p>'+data[x.id].h+' '+(x.correct?'✓':'×')+'<br><small>'+(x.fresh?'Câu mới':data[x.id].kind)+' · '+(x.hints.join(', ')||x.mode)+'</small></p>').join('')+'<button class="go" onclick="resume()">Đọc tiếp</button></article>'
+}
+function resume(){steps=0;let j=data.findIndex((_,k)=>states[k]?.answer==null);show(j<0?0:j)}
+show(0)
+</script></html>

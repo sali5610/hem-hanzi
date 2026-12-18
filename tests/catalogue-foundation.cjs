@@ -258,7 +258,7 @@ const graphCheck=JSON.parse(run(`JSON.stringify((()=>{
  for(const [word,unit,reading] of [['早上','上','shang'],['晚上','上','shang'],['好玩儿','儿','r'],['饺子','子','zi'],['觉得','得','de']])
   check(knowledgeWordRows(hskCards.find(c=>c.h===word&&c.kind==='word')).some(r=>r[0]===unit&&r[1]===reading),'context reading '+word);
  const sample=hskCards.find(c=>c.h==='女朋友'&&c.kind==='word');
- check(knowledgeRelationsHTML(sample).includes('Liên kết kiến thức')&&knowledgeRelationsHTML(sample).includes('朋友'),'detail disclosure');
+ check(sample && !renderLesson(sample,null).includes('Liên kết kiến thức'),'duplicate disclosure removed');
  const groups=[{id:'shape',kind:'shape',words:[{h:'他'}]},{id:'usage',words:[{h:'她'}]}];
  check(knowledgeComparisonGroups([{h:'他'}],groups).map(x=>x.id).join()==='shape','comparison predicate');
  check(JSON.stringify(hskCards)===before,'source mutation');
