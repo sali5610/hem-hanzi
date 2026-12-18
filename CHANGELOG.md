@@ -1,3 +1,12 @@
+### 18/12/2026 · Phase 6.2 · Ra phố thử chữ chia nhóm theo ưu tiên
+Trong Tiệm thuốc bắc, Ra phố thử chữ là ngăn kéo riêng giống Ôn đến hẹn: các nhóm 6 câu, mỗi nhóm có % ưu tiên, câu và từ cần ôn. Câu đọc sai lần trước 100%; câu khác tối đa 99% (nền 30, +30 chưa đọc hoặc +15 từng cần gợi ý, tối đa +39 theo từ đến hạn ôn hoặc từ hay nhầm, −20 nếu vừa đọc trong 24 giờ). Nhóm = 70% câu cao nhất + 30% trung bình, tránh trùng câu mẫu và bối cảnh. Danh sách xếp lại sau mỗi lượt. Vẫn có nút Chọn theo cách luyện.
+
+### 18/12/2026 · Phase 6.2 · Mở rộng kho câu Ra phố thử chữ
+Kho câu tăng từ 30 lên 134 (mỗi bài 6–12 câu riêng, 125 câu mở được khi học hết). Từ thay thế chỉ lấy từ bài đó hoặc trước đó. Đoán chữ lạ có 9 câu, mỗi câu kèm manh mối riêng (thêm 爸爸, 猫, 喝, 医生, 看病, 药). Từ chưa có nghĩa viết tay lấy pinyin, từ loại và nghĩa từ đúng thẻ; 多 và 和 gắn nghĩa bài 8 và bài 9. Menu ghi số câu chưa đọc, và báo "Đã đọc hết, lượt này ôn lại câu cũ" khi hết câu mới.
+
+### 18/12/2026 · Phase 6.2 · Đọc ngoài hẻm thành hoạt động cuối của bài
+Trong trang bài, Đọc ngoài hẻm là mục 05 cuối "Hoạt động trong bài", chỉ mở khi đã hoàn thành bốn hoạt động trước (hoặc bài đã hoàn thành). Bỏ nút trùng trong Tài liệu học. Tủ thuốc và hộp hoàn thành bài giữ nguyên. Đổi tên thành "Ra phố thử chữ" cho hợp concept tiệm thuốc chữa quên chữ (cả bốn chỗ và nút cuối bài).
+
 ### 18/12/2026 · Phase 6.2 · Rà nội dung và kiểm thử trình duyệt
 Gợi ý nghĩa của 要 trong câu dự định bài 11 khớp nghĩa đã học (muốn, định làm). Sửa bản dịch 你不认识我. Phase 6 được kiểm tra trong CI: regression Node và trình duyệt Chromium/WebKit cho ba lối vào Đọc ngoài hẻm.
 

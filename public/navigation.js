@@ -643,7 +643,7 @@ async function mountLessonRoom(n,entries){
 function renderLessonPage(n){
  if(!unlockedLesson(n)){go('#learn',true);return}const l=hskLessons[n-1],existing=getSession('lesson-'+n),entries=hskCards.filter(d=>!d.support&&practisedIn(d,[n]));
  const menuSession=existing||makeSession(lessonContext(n));
- $('#lessonpage').innerHTML=`<a class="back-link" href="#learn">← Hẻm Hanzi</a><div class="hub-heading town-lesson-heading" style="--shop-art:url(assets/pho/shop-${n}.webp)"><span class="eyebrow">BÀI ${String(n).padStart(2,'0')} · ${completionText(n)}</span><h1>${l.name}</h1><p lang="zh">${l.title} <span>· ${l.pinyin}</span></p></div><div class="lesson-start"><button id="startlesson" class="primary">${existing&&!existing.finished?'Tiếp tục lượt đang dở':lessonComplete(n)?'Ôn lại bài này':lessonCount(n)?'Tiếp tục bài học':'Bắt đầu bài học'} →</button></div><section class="lesson-section lesson-progress" aria-label="Bộ thẻ bài ${n}">${lessonSetSummary(n)}</section><section class="activity-plan lesson-section lesson-activities" aria-labelledby="lesson-activities-heading"><h2 id="lesson-activities-heading">Hoạt động trong bài</h2>${[0,1,2].map(g=>`<div class="activity-group"><h3>${stages[g].name}</h3>${ACTIVITY_DEFS.filter(a=>a.group===g).map(a=>{if(menuSession?.groupedCurriculum)return groupPicker(menuSession,a);const count=targetsFor(n,a.key).length,done=activityComplete(n,a.key),prior=pendingLessonPrerequisite(n,a.key);return `<button class="activity-row" data-complete="${!!(done&&count)}" data-activity="${a.key}" ${count&&!prior?'':'disabled'}><span class="activity-marker ${done&&count?'done':''}">${done&&count?'✓':String(ACTIVITY_DEFS.indexOf(a)+1).padStart(2,'0')}</span><span class="activity-copy"><span class="activity-heading"><b>${a.name}</b><span class="activity-meta">${count?done?'Đã học':(a.key==='pairs'?count/2+' cặp':count+' mục'):'Bỏ qua'}</span></span><small>${count?(prior?'Mở sau khi hoàn thành '+prior.name:a.desc):'Bài này chưa có nội dung phù hợp'}</small></span></button>`}).join('')}</div>`).join('')}</section><section id="lesson-resources" class="lesson-section lesson-resources" aria-labelledby="lesson-resources-heading"><h2 id="lesson-resources-heading">Tài liệu học</h2>${renderLessonPatterns(l)}${transferEntry(n)}<details class="lesson-vocabulary"><summary>Nội dung bài · ${entries.length} mục từ</summary><div class="syllabus-words">${entries.map(d=>`<button class="${vocabularyTint(d).trim()}" data-syllabus="${cardId(d)}">${d.h}<small>${d.p}${(d.coverageId||d.supplemental||d.lesson!==n) ? ' · '+d.m : ''}</small></button>`).join('')}</div><p>Nguồn: 新HSK教程1 · trang ${l.pages} (PDF ${l.pdfPages}). Bộ thủ và chữ thành phần là bài luyện bổ trợ.</p></details></section>${n>1?`<a class="secondary-link" href="#review?mix=${n-1},${n}">Ôn trộn bài ${n-1} và ${n} →</a>`:''}`;
+ $('#lessonpage').innerHTML=`<a class="back-link" href="#learn">← Hẻm Hanzi</a><div class="hub-heading town-lesson-heading" style="--shop-art:url(assets/pho/shop-${n}.webp)"><span class="eyebrow">BÀI ${String(n).padStart(2,'0')} · ${completionText(n)}</span><h1>${l.name}</h1><p lang="zh">${l.title} <span>· ${l.pinyin}</span></p></div><div class="lesson-start"><button id="startlesson" class="primary">${existing&&!existing.finished?'Tiếp tục lượt đang dở':lessonComplete(n)?'Ôn lại bài này':lessonCount(n)?'Tiếp tục bài học':'Bắt đầu bài học'} →</button></div><section class="lesson-section lesson-progress" aria-label="Bộ thẻ bài ${n}">${lessonSetSummary(n)}</section><section class="activity-plan lesson-section lesson-activities" aria-labelledby="lesson-activities-heading"><h2 id="lesson-activities-heading">Hoạt động trong bài</h2>${[0,1,2].map(g=>`<div class="activity-group"><h3>${stages[g].name}</h3>${ACTIVITY_DEFS.filter(a=>a.group===g).map(a=>{if(menuSession?.groupedCurriculum)return groupPicker(menuSession,a);const count=targetsFor(n,a.key).length,done=activityComplete(n,a.key),prior=pendingLessonPrerequisite(n,a.key);return `<button class="activity-row" data-complete="${!!(done&&count)}" data-activity="${a.key}" ${count&&!prior?'':'disabled'}><span class="activity-marker ${done&&count?'done':''}">${done&&count?'✓':String(ACTIVITY_DEFS.indexOf(a)+1).padStart(2,'0')}</span><span class="activity-copy"><span class="activity-heading"><b>${a.name}</b><span class="activity-meta">${count?done?'Đã học':(a.key==='pairs'?count/2+' cặp':count+' mục'):'Bỏ qua'}</span></span><small>${count?(prior?'Mở sau khi hoàn thành '+prior.name:a.desc):'Bài này chưa có nội dung phù hợp'}</small></span></button>`}).join('')}</div>`).join('')}${transferActivity(n)}</section><section id="lesson-resources" class="lesson-section lesson-resources" aria-labelledby="lesson-resources-heading"><h2 id="lesson-resources-heading">Tài liệu học</h2>${renderLessonPatterns(l)}<details class="lesson-vocabulary"><summary>Nội dung bài · ${entries.length} mục từ</summary><div class="syllabus-words">${entries.map(d=>`<button class="${vocabularyTint(d).trim()}" data-syllabus="${cardId(d)}">${d.h}<small>${d.p}${(d.coverageId||d.supplemental||d.lesson!==n) ? ' · '+d.m : ''}</small></button>`).join('')}</div><p>Nguồn: 新HSK教程1 · trang ${l.pages} (PDF ${l.pdfPages}). Bộ thủ và chữ thành phần là bài luyện bổ trợ.</p></details></section>${n>1?`<a class="secondary-link" href="#review?mix=${n-1},${n}">Ôn trộn bài ${n-1} và ${n} →</a>`:''}`;
  $('#startlesson').onclick=()=>startLesson(n);document.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>startLesson(n,b.dataset.activity,Number(b.dataset.page)||0));bindSyllabus();mountLessonRoom(n,entries);document.querySelectorAll('[data-pattern-help]').forEach(bindPatternHelp);document.querySelectorAll('[data-pattern]').forEach(b=>b.onclick=()=>speak(b.dataset.pattern,b));
 }
 function bindSyllabus(){document.querySelectorAll('[data-syllabus]').forEach(b=>b.onclick=()=>{
@@ -1308,7 +1308,7 @@ function reviewDrawerKey(hash=location.hash){
  const [path,query]=hash.split('?');
  if(path==='#review' && new URLSearchParams(query||'').has('mix'))return 'mix';
  if(path==='#review/recall-challenge'&&smartDueRuntime()?.cumulative)return 'recall-challenge';
- return /^#review\/(due|mistakes|mix)$/.exec(path)?.[1]||'';
+ return /^#review\/(due|mistakes|mix|reading)$/.exec(path)?.[1]||'';
 }
 function renderReview(drawerKey=''){
  if(drawerKey==='recall-challenge'){smartChallengeDraft=smartChallengeDraft||restoreRecallDraft('cumulative');if(!renderSmartDuePreview())go('#learn',true);return;}
@@ -1330,10 +1330,11 @@ function renderReview(drawerKey=''){
  const drawer=(key,title,caption)=>
   `<a class="herb-drawer" href="#review/${key}"><span><b>${title}</b><small>${caption}</small></span></a>`;
  if(!drawerKey){
-  $('#reviewpage').innerHTML=`<header class="herb-sign"><h1>Tiệm thuốc bắc</h1><p>Chuyên trị quên Hán tự</p></header><div class="herb-jars" aria-hidden="true"></div><div class="herb-cabinet">${drawer('due','Ôn đến hẹn',dueCaption)}${drawer('mistakes','Chữ hay nhầm',mistakeCaption)}${drawer('mix','Tự bốc thuốc',recentMix?'Có lượt đang ôn':'Chọn bài')}${drawer('usage','Bắt mạch dùng từ','So sánh từ · Luyện tình huống')}${transferEntry()}</div>`;
+  $('#reviewpage').innerHTML=`<header class="herb-sign"><h1>Tiệm thuốc bắc</h1><p>Chuyên trị quên Hán tự</p></header><div class="herb-jars" aria-hidden="true"></div><div class="herb-cabinet">${drawer('due','Ôn đến hẹn',dueCaption)}${drawer('mistakes','Chữ hay nhầm',mistakeCaption)}${drawer('mix','Tự bốc thuốc',recentMix?'Có lượt đang ôn':'Chọn bài')}${drawer('usage','Bắt mạch dùng từ','So sánh từ · Luyện tình huống')}${drawer('reading','Ra phố thử chữ',transferDrawerCaption())}</div>`;
   return;
  }
  const page=$('#reviewdrawerpage');
+ if(drawerKey==='reading'){renderTransferDrawer(page);return;}
  const title={due:'Ôn đến hẹn',mistakes:'Chữ hay nhầm',mix:'Tự bốc thuốc'}[drawerKey];
  if(drawerKey==='due'||drawerKey==='mistakes'){
   const isDue=drawerKey==='due',enabled=isDue?!!(turn||dueCount):!!(resumeMistakes||tricky.length);
@@ -2982,13 +2983,122 @@ lex.很=['hěn','phó từ','rất'];lex.便宜=['piányi','tính từ','rẻ']
 add([4],'6/grammar-2-2','他坐出租车去超市。','饭店','Suy luận','Sắp đến giờ ăn. Anh ấy đi đâu?','Nhà hàng|Nhà sách','Anh ấy đi taxi đến nhà hàng.','饣 gợi nghĩa ăn uống. 反 (fǎn) gợi âm gần 饭 (fàn). 店 chỉ cửa hàng. Cần kiểm tra lại vì các dấu hiệu này không đảm bảo đáp án.')
 add([3],'6/grammar-1-1','我想买牛奶。','饺子','Quầy hàng','Cho gì vào giỏ?','Sủi cảo|Sữa bò','Tôi muốn mua sủi cảo.','买 đứng trước tên món cần mua.')
 add([1],'8/text-3-2','我妈妈也在医院工作。','哥哥','Công việc','Anh trai làm ở đâu?','Bệnh viện|Trường học','Anh trai tôi cũng làm việc ở bệnh viện.','在医院 cho biết nơi làm việc. 也 cho biết có người khác làm ở đó.')
-const senses={在:'在-8',家:'家-7',工作:'工作-8',坐:'坐',想:'想-6',看:'看-7',去:'去',点:'点-7',杯:'杯-13'}
-return rows.map(([id,base,swap,scene,q,answers,m,n],i)=>{
+// Content expansion 2026-12-18: same pattern examples, words only from the item lesson or earlier.
+const more=[
+[[1],'1/text-3-1','谢谢老师！','同学','Tin nhắn','Người nhắn cảm ơn ai?','Bạn học|Thầy cô','Cảm ơn bạn nhé!','谢谢 đứng trước người được cảm ơn. 同学 là bạn cùng lớp.'],
+[[0],'1/text-3-3','老师，再见！','同学','Tin nhắn','Người nhắn đang làm gì?','Chào tạm biệt bạn học|Cảm ơn bạn học','Bạn ơi, tạm biệt!','再见 là lời chào khi chia tay. Người được chào đứng trước dấu phẩy.'],
+[[0],'1/text-3-3','老师，再见！','大家','Lớp học','Lời này nói với ai?','Nhiều người|Một người','Tạm biệt mọi người!','大家 là mọi người. 再见 dùng khi chia tay.'],
+[[0],'1/text-1-1','小语，你好！','同学','Tin nhắn','Người viết chào ai?','Bạn học|Thầy giáo','Chào bạn!','你好 là lời chào. Người được chào đứng trước dấu phẩy.'],
+[[0,3],'2/text-2-1','我不是李文。','你 学生','Làm quen','Người nghe có phải học sinh không?','Không phải|Phải','Bạn không phải là học sinh.','不 đứng trước 是 để phủ định.'],
+[[3],'2/text-3-1','很高兴认识你！','大家','Làm quen','Người nói đang gặp ai?','Nhiều người mới|Một người quen cũ','Rất vui được làm quen với mọi người!','认识 + người: làm quen với ai. 大家 là mọi người.'],
+[[0],'2/text-3-2','老师也很高兴。','同学','Tin nhắn','Bạn học cảm thấy thế nào?','Vui|Buồn','Bạn học cũng rất vui.','也 đứng trước 很高兴: thêm một người cũng vui.'],
+[[0],'2/text-2-2','老师，对不起！','同学','Tin nhắn','Người nhắn đang làm gì?','Xin lỗi bạn học|Cảm ơn bạn học','Bạn ơi, xin lỗi nhé!','对不起 là lời xin lỗi. Người nghe đứng trước dấu phẩy.'],
+[[2],'2/grammar-1-1','我认识王老师。','你们','Làm quen','Người nói quen ai?','Các bạn|Thầy Vương','Tôi quen các bạn.','认识 + người: quen biết ai đó. 你们 chỉ nhiều người.'],
+[[2],'3/text-1-1','我是法国人。','泰国','Làm quen','Người này đến từ đâu?','Thái Lan|Pháp','Tôi là người Thái Lan.','Tên nước + 人 chỉ người của nước đó.'],
+[[0,2],'3/text-1-1','我是法国人。','她 中国','Tin nhắn','Cô ấy là người nước nào?','Trung Quốc|Thái Lan','Cô ấy là người Trung Quốc.','她 là cô ấy. 中国人 là người Trung Quốc.'],
+[[1],'3/text-2-1','你女朋友是哪国人？','男朋友','Tin nhắn','Người hỏi muốn biết điều gì?','Quốc tịch của bạn trai|Tên của bạn trai','Bạn trai bạn là người nước nào?','哪国人 hỏi quốc tịch.'],
+[[0],'3/grammar-3-1','你忙吗？','姐姐','Tin nhắn','Người nhắn hỏi chị gái điều gì?','Có bận không|Đang ở đâu','Chị có bận không?','吗 cuối câu biến câu kể thành câu hỏi có hoặc không.'],
+[[0],'3/grammar-3-1','我不忙。','我们','Tin nhắn','Nhóm này có thời gian không?','Có, họ không bận|Không, họ rất bận','Chúng tôi không bận.','不 đứng trước 忙 để phủ định.'],
+[[1],'3/grammar-2-1','我姐姐','男朋友','Nhãn đồ vật','Món đồ này của ai?','Bạn trai tôi|Chị gái tôi','Bạn trai tôi','Với người thân thiết, 我 có thể đứng ngay trước danh từ, không cần 的.'],
+[[4],'3/grammar-1-1','这是谁的老师？','姐姐','Gia đình','Người hỏi muốn biết gì?','Đây là chị gái của ai|Chị gái này tên gì','Đây là chị gái của ai?','谁的 hỏi người sở hữu hoặc quan hệ.'],
+[[2],'4/grammar-1-1','她没有妹妹。','哥哥','Gia đình','Cô ấy có anh trai không?','Không có|Có','Cô ấy không có anh trai.','没有 phủ định 有.'],
+[[2],'4/grammar-1-1','你有哥哥吗？','女儿','Tin nhắn','Người hỏi muốn biết gì?','Có con gái không|Con gái mấy tuổi','Bạn có con gái không?','有 … 吗 hỏi có hay không.'],
+[[1,3],'4/text-3-1','我儿子今年六岁。','女儿 八','Gia đình','Con gái bao nhiêu tuổi?','8|6','Con gái tôi năm nay tám tuổi.','Số + 岁 chỉ tuổi. 今年 là năm nay.'],
+[[4],'4/text-3-2','她有几个哥哥？','孩子','Gia đình','Người hỏi muốn biết gì?','Có mấy đứa con|Con bao nhiêu tuổi','Cô ấy có mấy đứa con?','几 hỏi số lượng nhỏ, đứng trước lượng từ 个.'],
+[[4],'4/grammar-3-1','我有一个妹妹，你呢？','哥哥','Tin nhắn','Vế sau hỏi người nghe điều gì?','Người nghe có anh trai không|Người nghe bao nhiêu tuổi','Tôi có một anh trai, còn bạn?','呢 hỏi lại đúng chuyện vừa nói.'],
+[[2],'4/text-1-1','我有三十个学生。','十','Công việc','Lớp này có bao nhiêu học sinh?','10|30','Tôi có mười học sinh.','Số + 个 + danh từ chỉ số lượng.'],
+[[0,2],'4/grammar-4-1','三个哥哥','两 妹妹','Gia đình','Có mấy em gái?','2|3','Hai em gái','两 đứng trước lượng từ, không dùng 二.'],
+[[1,3],'5/text-1-1','今天五月三号。','六 十','Lịch','Hôm nay là ngày nào?','10/6|6/10','Hôm nay là ngày 10 tháng 6.','Tiếng Trung nói tháng trước, ngày sau: 六月十号 là ngày 10 tháng 6.'],
+[[2],'5/grammar-2-1','今天星期一。','三','Lịch','Hôm nay là thứ mấy?','Thứ Tư|Thứ Ba','Hôm nay là thứ Tư.','星期一 là thứ Hai, nên 星期三 là thứ Tư.'],
+[[4],'5/grammar-3-1','我不会做饺子。','面条儿','Thực đơn','Món nào người này không biết làm?','🍜 Mì|🥟 Sủi cảo','Tôi không biết làm mì.','不会 phủ định kỹ năng.'],
+[[0],'5/text-3-1','你的新电脑真好看！','我','Tin nhắn','Người nhắn khen cái gì?','Máy tính mới của mình|Máy tính của bạn','Máy tính mới của tôi đẹp thật!','的 nối người sở hữu với đồ vật. 新 bổ nghĩa cho 电脑.'],
+[[0],'5/text-3-2','我也喜欢做饭。','妈妈','Gia đình','Mẹ thích làm gì?','Nấu ăn|Nghỉ ngơi','Mẹ cũng thích nấu ăn.','喜欢 + hành động: thích làm gì.'],
+[[0,3],'5/grammar-3-1','你会做面条儿吗？','哥哥 饺子','Tin nhắn','Người hỏi muốn biết gì?','Anh trai có biết làm sủi cảo không|Anh trai có thích sủi cảo không','Anh trai có biết làm sủi cảo không?','会 + hành động hỏi về kỹ năng.'],
+[[2],'5/grammar-2-1','我妹妹十二岁。','十','Gia đình','Em gái bao nhiêu tuổi?','10|12','Em gái tôi mười tuổi.','Nói tuổi có thể bỏ 是: người + số + 岁.'],
+[[5],'6/text-2-2','我想去超市买牛奶。','包子','Quầy hàng','Cho gì vào giỏ?','Bánh bao|Sữa bò','Tôi muốn đi siêu thị mua bánh bao.','去 + nơi + 买 + món: đến đâu để mua gì.'],
+[[0],'6/text-3-2','米饭非常好吃。','饺子','Thực đơn','Món nào được khen?','Sủi cảo|Cơm','Sủi cảo rất ngon.','非常 nhấn mạnh 好吃.'],
+[[4],'6/grammar-1-1','我不想吃米饭。','包子','Thực đơn','Món nào người này không muốn ăn?','Bánh bao|Cơm','Tôi không muốn ăn bánh bao.','不想 là không muốn.'],
+[[0],'6/text-3-1','你们去哪儿买东西？','我们','Tin nhắn','Nhóm này đang bàn chuyện gì?','Chỗ mua đồ|Giờ ăn tối','Chúng ta đi đâu mua đồ?','哪儿 hỏi nơi chốn, 买东西 là mua đồ.'],
+[[4],'6/grammar-2-1','我们去那边吃包子。','米饭','Sinh hoạt','Họ định ăn gì?','Cơm|Bánh bao','Chúng ta qua đằng kia ăn cơm.','去 + nơi + 吃 + món.'],
+[[0],'6/text-3-3','姐姐坐出租车去。','妈妈','Di chuyển','Mẹ đi bằng gì?','🚕 Taxi|🚶 Đi bộ','Mẹ đi bằng taxi.','坐 + phương tiện đứng trước 去.'],
+[[1,2],'7/text-1-2','我们下午三点见吧！','上午 十','Lịch','Hẹn gặp lúc mấy giờ?','10:00|15:00','Chúng ta gặp nhau lúc mười giờ sáng nhé!','吧 cuối câu là lời rủ. 上午 là buổi sáng.'],
+[[1],'7/text-2-1','你下午有事吗？','明天','Tin nhắn','Người hỏi muốn biết gì?','Ngày mai có bận không|Ngày mai đi đâu','Ngày mai bạn có việc gì không?','有事 là có việc bận.'],
+[[0],'7/text-2-3','明天去看电影吧！','晚上','Tin nhắn','Người nhắn rủ làm gì?','Buổi tối đi xem phim|Buổi tối đi ăn','Buổi tối đi xem phim nhé!','吧 cuối câu là lời rủ.'],
+[[2],'7/grammar-3-1','她下午四点下课。','五','Lịch','Cô ấy tan học lúc mấy giờ?','17:00|16:00','Cô ấy tan học lúc năm giờ chiều.','下午 cộng 五点 là 17:00.'],
+[[0],'7/grammar-3-1','明天我不上班。','今天','Lịch','Hôm nay người này có đi làm không?','Không|Có','Hôm nay tôi không đi làm.','不 đứng trước 上班.'],
+[[2],'7/text-2-2','我上午八点上课。','九','Lịch','Đặt nhắc giờ học lúc nào?','9:00|8:00','Tôi vào học lúc chín giờ sáng.','Thời gian đứng trước hành động.'],
+[[0],'7/grammar-1-1','十点半','九','Lịch','Mấy giờ?','9:30|9:15','Chín giờ rưỡi','半 sau 点 là rưỡi.'],
+[[0],'8/text-1-2','我没看见它。','妈妈','Tin nhắn','Mẹ có thấy nó không?','Không thấy|Thấy rồi','Mẹ không nhìn thấy nó.','没 đứng trước 看见: việc đã không xảy ra.'],
+[[2],'8/text-2-1','我们在医院前见吧。','书店','Tin nhắn','Hẹn gặp ở đâu?','Trước nhà sách|Trong bệnh viện','Chúng ta gặp nhau trước nhà sách nhé.','在 + nơi + 前: phía trước nơi đó.'],
+[[2],'8/text-2-2','你上午十点能到吗？','九','Tin nhắn','Người hỏi muốn bạn đến lúc nào?','9:00|10:00','Bạn có thể đến lúc chín giờ sáng không?','能到吗 hỏi có đến được không.'],
+[[2],'8/grammar-2-1','我在学校吃午饭。','家','Sinh hoạt','Người này ăn trưa ở đâu?','Ở nhà|Ở trường','Tôi ăn trưa ở nhà.','在 + nơi đứng trước hành động.'],
+[[3],'8/grammar-2-1','爸爸不在医院工作。','学校','Công việc','Bố có làm việc ở trường không?','Không|Có','Bố không làm việc ở trường.','不 đứng trước 在 để phủ định cả cụm.'],
+[[1],'8/grammar-3-1','我下午不能到。','明天','Tin nhắn','Ngày mai người này đến được không?','Không đến được|Đến được','Ngày mai tôi không đến được.','不能 là không thể.'],
+[[3],'8/grammar-3-1','你能去书店吗？','医院','Tin nhắn','Người hỏi nhờ đi đâu?','Bệnh viện|Nhà sách','Bạn có thể đến bệnh viện không?','能 + 去 + nơi: có thể đi đến đâu.'],
+[[0],'9/grammar-1-1','椅子上有两本书。','桌子','Sinh hoạt','Có gì trên bàn?','Hai quyển sách|Hai cái ghế','Trên bàn có hai quyển sách.','Nơi + 上 + 有: trên đó có gì.'],
+[[0],'9/grammar-1-1','桌子上没有书。','椅子','Sinh hoạt','Trên ghế có sách không?','Không có|Có','Trên ghế không có sách.','没有 phủ định 有.'],
+[[0],'9/text-2-1','这本书是谁的？','那','Nhãn đồ vật','Người hỏi muốn biết gì?','Cuốn sách là của ai|Cuốn sách tên gì','Cuốn sách kia là của ai?','那 là kia. 谁的 hỏi chủ sở hữu.'],
+[[1],'9/text-3-1','我白天在家读书。','晚上','Sinh hoạt','Buổi tối người này làm gì?','Đọc sách|Xem phim','Buổi tối tôi đọc sách ở nhà.','Thời gian, rồi nơi chốn, rồi hành động.'],
+[[2],'9/text-3-2','我和朋友读书。','姐姐','Sinh hoạt','Người này đọc sách cùng ai?','Chị gái|Bạn bè','Tôi đọc sách cùng chị gái.','和 + người: cùng ai làm việc gì.'],
+[[0],'9/grammar-2-1','我下午在家看电视。','哥哥','Gia đình','Buổi chiều anh trai làm gì?','Xem ti vi|Đọc sách','Buổi chiều anh trai xem ti vi ở nhà.','在家 cho biết nơi diễn ra hành động.'],
+[[3],'9/text-1-2','我们下午在学校外边见吧。','书店','Tin nhắn','Hẹn gặp ở đâu?','Bên ngoài nhà sách|Trong trường','Chiều nay chúng ta gặp nhau bên ngoài nhà sách nhé.','外边 là bên ngoài.'],
+[[2],'10/text-2-2','这个苹果很便宜。','杯子','Quầy hàng','Cái cốc giá thế nào?','Rẻ|Đắt','Cái cốc này rẻ.','很 nối chủ ngữ với tính từ 便宜.'],
+[[0],'10/text-3-1','那些衣服很贵。','这些','Quầy hàng','Những bộ quần áo này thế nào?','Đắt|Rẻ','Những bộ quần áo này đắt.','这些 là những … này, 那些 là những … kia.'],
+[[0],'10/grammar-2-1','这件衣服不贵。','那','Quầy hàng','Bộ quần áo kia giá thế nào?','Không đắt|Rất đắt','Bộ quần áo kia không đắt.','件 đếm quần áo. 不贵 là không đắt.'],
+[[2],'10/text-1-1','这个杯子多少钱？','电脑','Quầy hàng','Người mua hỏi gì?','Giá máy tính|Màu máy tính','Cái máy tính này bao nhiêu tiền?','多少钱 hỏi giá.'],
+[[0],'10/text-2-1','苹果多少钱一斤？','水果','Quầy trái cây','Người mua hỏi gì?','Giá một 斤|Trái cây có ngon không','Trái cây bao nhiêu tiền một cân?','多少钱一斤 hỏi giá theo cân.'],
+[[0],'10/grammar-2-1','这儿的水果真便宜！','那儿','Quầy trái cây','Ở đâu trái cây rẻ?','Chỗ kia|Chỗ này','Trái cây ở chỗ kia rẻ thật!','那儿 là chỗ kia. 真 nhấn mạnh cảm nhận.'],
+[[0],'10/text-3-2','你能穿这件吗？','妹妹','Quầy hàng','Người nói hỏi gì?','Em gái mặc được bộ này không|Bộ này giá bao nhiêu','Em gái mặc được bộ này không?','能 + 穿: có mặc được không.'],
+[[5],'11/text-1-1','你什么时候能到学校？','医院','Tin nhắn','Người hỏi muốn biết gì?','Khi nào đến được bệnh viện|Bệnh viện ở đâu','Khi nào bạn đến được bệnh viện?','什么时候 hỏi thời điểm.'],
+[[0],'11/grammar-2-1','她正在读书。','弟弟','Gia đình','Em trai đang làm gì?','Đọc sách|Ngủ','Em trai đang đọc sách.','正在 đứng trước hành động đang diễn ra.'],
+[[0],'11/grammar-1-1','你忙不忙？','姐姐','Tin nhắn','Người nhắn hỏi gì?','Chị có bận không|Chị đang ở đâu','Chị có bận không?','忙不忙 lặp khẳng định và phủ định để hỏi có hay không.'],
+[[4],'11/grammar-1-1','你是不是学生？','大学生','Làm quen','Người hỏi muốn biết gì?','Có phải sinh viên không|Học trường nào','Bạn có phải là sinh viên không?','是不是 hỏi phải hay không phải.'],
+[[1],'11/grammar-3-1','我今天不想开车。','明天','Di chuyển','Ngày mai người này muốn lái xe không?','Không muốn|Muốn','Ngày mai tôi không muốn lái xe.','不想 là không muốn.'],
+[[1],'11/grammar-3-1','你明天要做什么？','今天','Tin nhắn','Người hỏi muốn biết gì?','Hôm nay định làm gì|Hôm nay đi đâu','Hôm nay bạn định làm gì?','要 trước động từ diễn tả dự định.'],
+[[0,1],'11/text-3-2','他今天要去哪儿？','弟弟 明天','Gia đình','Người hỏi muốn biết gì?','Em trai định đi đâu|Em trai đi bằng gì','Ngày mai em trai định đi đâu?','要去 là định đi. 哪儿 hỏi nơi chốn.'],
+[[0],'12/text-2-2','妈妈生病了。','爸爸','Tin nhắn','Ai bị bệnh?','Bố|Mẹ','Bố bị bệnh rồi.','了 cuối câu báo một tình trạng mới.'],
+[[0],'12/text-1-2','我觉得有点儿冷。','妹妹','Sức khỏe','Em gái cảm thấy thế nào?','Hơi lạnh|Hơi nóng','Em gái thấy hơi lạnh.','有点儿 đứng trước trạng thái: hơi, có phần.'],
+[[0],'12/text-2-3','我去医院看病。','爸爸','Tin nhắn','Bố đến bệnh viện làm gì?','Khám bệnh|Đi làm','Bố đến bệnh viện khám bệnh.','去 + nơi + việc: đến đâu để làm gì.'],
+[[1],'12/grammar-2-1','天冷了。','热','Thời tiết','Thời tiết thay đổi thế nào?','Trời nóng lên|Trời lạnh đi','Trời nóng rồi.','了 cuối câu báo tình hình đã thay đổi.'],
+[[0],'12/text-2-1','你昨天怎么没来公司？','他','Công việc','Người nói hỏi điều gì?','Vì sao anh ấy không đến công ty|Anh ấy đến công ty lúc mấy giờ','Hôm qua sao anh ấy không đến công ty?','怎么 + 没 hỏi lý do việc không xảy ra.'],
+[[0],'12/grammar-2-1','他还没起床。','弟弟','Gia đình','Em trai dậy chưa?','Chưa dậy|Dậy rồi','Em trai vẫn chưa dậy.','还没 là vẫn chưa.'],
+[[5],'13/text-3-3','请给我一杯茶。','水','Thực đơn','Người này gọi gì?','Một ly nước|Một ly trà','Cho tôi một ly nước.','给 có hai tân ngữ: 我 nhận, 一杯水 là món được đưa.'],
+[[3],'13/text-2-3','请给我一个面包。','两','Quầy hàng','Lấy mấy cái bánh mì?','2|1','Cho tôi hai cái bánh mì.','两 đứng trước lượng từ 个.'],
+[[0],'13/text-2-1','先生，您喝什么？','女士','Thực đơn','Nhân viên hỏi gì?','Khách muốn uống gì|Khách muốn ăn gì','Thưa bà, bà uống gì ạ?','女士 là cách gọi lịch sự với phụ nữ.'],
+[[2],'13/text-1-2','你可以看一下。','问','Tin nhắn','Người nhắn khuyên làm gì?','Hỏi thử|Xem thử','Bạn có thể hỏi thử.','Động từ + 一下 làm hành động nhẹ nhàng, ngắn.'],
+[[0],'13/grammar-1-1','这里不可以吃饭。','那里','Biển hiệu','Ở đó không được làm gì?','Ăn uống|Gọi điện','Ở đó không được ăn.','不可以 là không được phép.'],
+[[2],'13/grammar-3-1','我给妈妈一个苹果。','妹妹','Gia đình','Ai nhận quả táo?','Em gái|Mẹ','Tôi cho em gái một quả táo.','给 + người nhận + món.'],
+[[3],'13/text-1-1','我可以问你两个问题吗？','您','Lớp học','Người nói muốn làm gì?','Hỏi hai câu|Trả lời hai câu','Em có thể hỏi thầy hai câu không?','您 là cách gọi lịch sự. 可以 … 吗 xin phép.'],
+[[5],'14/text-1-3','我买了一个杯子。','手机','Nhãn đồ vật','Người này đã mua gì?','Điện thoại|Cái cốc','Tôi đã mua một chiếc điện thoại.','了 sau 买 cho biết việc mua đã xong.'],
+[[0],'14/text-2-2','他们都会写汉字。','她们','Lớp học','Họ đều biết làm gì?','Viết chữ Hán|Nói tiếng Hán','Họ đều biết viết chữ Hán.','她们 chỉ nhóm toàn nữ. 都 là đều.'],
+[[3],'14/text-2-3','请不要看手机。','电视','Biển hiệu','Biển này yêu cầu gì?','Đừng xem ti vi|Đừng dùng điện thoại','Xin đừng xem ti vi.','不要 + hành động là lời yêu cầu đừng làm.'],
+[[4],'14/grammar-1-1','我昨天没看电影。','电视','Sinh hoạt','Hôm qua người này có xem ti vi không?','Không|Có','Hôm qua tôi không xem ti vi.','没 phủ định việc đã không xảy ra.'],
+[[4],'14/grammar-3-1','他们都不是老师。','医生','Công việc','Trong nhóm có ai là bác sĩ không?','Không ai|Tất cả','Họ đều không phải bác sĩ.','都不 là tất cả đều không.'],
+[[4],'14/grammar-3-1','他们不都是学生。','老师','Công việc','Câu này nói gì?','Không phải ai cũng là giáo viên|Không ai là giáo viên','Họ không phải ai cũng là giáo viên.','不都 là không phải tất cả. Khác với 都不.'],
+[[4],'14/text-2-2','我们都会说汉语。','中文','Làm quen','Mọi người đều biết làm gì?','Nói tiếng Trung|Viết tiếng Trung','Chúng tôi đều nói được tiếng Trung.','都 đứng trước 会 để nói tất cả đều biết.'],
+[[0],'15/text-2-3','北京很好玩儿。','中国','Di chuyển','Người nói nhận xét gì về Trung Quốc?','Đi chơi rất vui|Rất đắt','Trung Quốc rất vui.','好玩儿 là vui, thú vị khi đi chơi.'],
+[[0],'15/text-2-2','我明年想去西安。','妈妈','Di chuyển','Mẹ muốn đi đâu?','Tây An|Bắc Kinh','Năm sau mẹ muốn đi Tây An.','明年 chỉ thời gian. Địa danh đứng sau 去.'],
+[[3],'15/text-1-2','我爱吃包子，也爱吃饺子。','面条儿','Thực đơn','Người này thích món nào?','Mì và sủi cảo|Chỉ bánh bao','Tôi thích ăn mì, cũng thích ăn sủi cảo.','爱 + hành động: rất thích làm gì.'],
+[[4],'15/text-1-3','您多喝一点儿水。','茶','Tin nhắn','Người nói khuyên gì?','Uống thêm trà|Ăn thêm cơm','Ngài uống thêm chút trà nhé.','多 trước động từ là làm nhiều hơn, thêm.'],
+[[2],'15/text-3-3','我们在机场外边见吧！','学校','Tin nhắn','Hẹn gặp ở đâu?','Bên ngoài trường|Ở sân bay','Chúng ta gặp nhau bên ngoài trường nhé!','在 + nơi + 外边: bên ngoài nơi đó.'],
+[[3,8],'15/grammar-1-1','我想去北京，还想去西安。','西安 北京','Di chuyển','Người này muốn đi đâu?','Tây An và Bắc Kinh|Chỉ Bắc Kinh','Tôi muốn đi Tây An, còn muốn đi Bắc Kinh nữa.','还 nối thêm một mong muốn nữa.'],
+[[0],'15/text-1-3','大家多吃一点儿。','你们','Sinh hoạt','Người nói mời làm gì?','Ăn thêm|Uống thêm','Các bạn ăn thêm chút nữa nhé.','多吃一点儿 là ăn thêm một chút.'],
+// Đoán chữ lạ: the target is the only unlearned word; the clue names a component, not the answer.
+[[0],'3/grammar-3-1','我不忙。','爸爸','Suy luận','Ai không bận?','Bố|Chị gái','Bố không bận.','爸爸 là bố. Đọc cả câu để kiểm tra lại.','爸爸','父 gợi người cha, 巴 (bā) gợi âm. Âm có thể khác thanh.'],
+[[3],'5/text-3-2','我也喜欢它。','猫','Suy luận','Người này thích gì?','Một con vật|Một món ăn','Tôi cũng thích mèo.','猫 là con mèo.','猫','犭 gợi nhóm con vật, 苗 (miáo) gợi âm gần māo. Đây chỉ là manh mối.'],
+[[2],'6/grammar-1-1','我想买牛奶。','喝','Suy luận','Người này muốn làm gì với sữa?','Uống|Mua','Tôi muốn uống sữa.','喝 là uống.','喝','口 gợi việc dùng miệng, 曷 (hé) gợi âm gần hē. Đây chỉ là manh mối.'],
+[[0,4],'7/grammar-3-1','她下午四点下课。','医生 下班','Suy luận','Người tan làm lúc 16:00 làm nghề gì?','Chữa bệnh|Dạy học','Bác sĩ tan làm lúc bốn giờ chiều.','医生 là bác sĩ.','医生','医 gợi nghề y, chữa bệnh. 生 cũng có trong 学生. Ghép lại rồi kiểm tra nghĩa cả câu.'],
+[[3],'8/grammar-2-1','你在哪儿工作？','看病','Suy luận','Người hỏi muốn biết gì?','Bạn đi khám bệnh ở đâu|Bạn mua sách ở đâu','Bạn đi khám bệnh ở đâu?','看病 là đi khám bệnh.','看病','看 là xem. 疒 gợi chuyện ốm đau, 丙 (bǐng) gợi âm gần bìng. Đây chỉ là manh mối.'],
+[[4],'8/grammar-2-1','我在学校吃午饭。','药','Suy luận','Người này uống gì ở trường?','Thuốc|Cơm trưa','Tôi uống thuốc ở trường.','吃药 nghĩa là uống thuốc.','药','艹 gợi cây cỏ, thảo dược. 约 (yuē) gợi âm gần yào. Đây chỉ là manh mối.']
+]
+for(const [indices,...row] of more)add(indices,...row)
+const senses={多:'多-8',和:'和-9',在:'在-8',家:'家-7',工作:'工作-8',坐:'坐',想:'想-6',看:'看-7',去:'去',点:'点-7',杯:'杯-13'}
+return rows.map(([id,base,swap,scene,q,answers,m,n,guess,hint],i)=>{
  const lesson=Number(id.split('/')[0]),t=lessonPatternLexical[id][base].map(x=>x.slice())
  changes[i].forEach((pos,j)=>t[pos][0]=swap.split(' ')[j])
- const h=t.map(x=>x[0]).join(''), kind=base==='不客气！'?'Cụm giao tiếp cố định':['书店前','你买的书'].includes(base)?'Cụm từ':'Mẫu câu'
- const target=scene==='Suy luận'?(h.includes('妈妈')?'妈妈':'饭店'):''
- const clue=target==='妈妈'?'女 gợi nhóm nghĩa, 马 (mǎ) gợi âm. Âm có thể khác thanh.':'饣 gợi nhóm nghĩa, 反 (fǎn) gợi âm. Đây chỉ là manh mối.'
+ const h=t.map(x=>x[0]).join(''), kind=base==='不客气！'?'Cụm giao tiếp cố định':/[。！？]$/u.test(base)?'Mẫu câu':'Cụm từ'
+ const target=scene==='Suy luận'?guess||(h.includes('妈妈')?'妈妈':'饭店'):''
+ const clue=hint||(target==='妈妈'?'女 gợi nhóm nghĩa, 马 (mǎ) gợi âm. Âm có thể khác thanh.':'饣 gợi nhóm nghĩa, 反 (fǎn) gợi âm. Đây chỉ là manh mối.')
  const keys=t.filter(x=>x[1]).map(([w])=>{
   const sense=w==='要'?(lesson===10?'要-13':'要-11'):w==='了'?'了-'+lesson:senses[w]
   const card=hskCards.find(c=>!c.support&&c.h===w&&(!sense||cardId(c)===sense))
@@ -2996,7 +3106,9 @@ return rows.map(([id,base,swap,scene,q,answers,m,n],i)=>{
  })
  const mode=target?'Đoán chữ lạ':['Tin nhắn','Lịch','Thực đơn','Nhãn đồ vật','Biển chỉ đường','Biển hiệu','Quầy trái cây','Quầy hàng'].includes(scene)?'Đọc ngoài đời':'Đọc câu mới'
  // Glossary follows the reviewed sense: 要 in lesson 11 plans an action, it does not order goods.
- const plan=keys.find(k=>k.w==='要'&&k.key==='要-11'),gloss=plan?{...lex,要:['yào','động từ năng nguyện','muốn, định làm']}:lex
+ const plan=keys.find(k=>k.w==='要'&&k.key==='要-11'),gloss={...lex,...(plan?{要:['yào','động từ năng nguyện','muốn, định làm']}:{})}
+ // Words without a reviewed gloss read pinyin, word class and meaning from the exact card sense.
+ for(const k of keys)if(!gloss[k.w]){const c=hskCards.find(c=>cardId(c)===k.key);if(c)gloss[k.w]=[c.p,String(c.pos||'').toLowerCase(),c.m]}
  return {id,lesson,t,h,scene,q,a:answers.split('|'),m,n,kind,keys,target,clue,mode,lex:gloss,fresh:!!swap&&!target}
 })
 }
@@ -3023,6 +3135,78 @@ function transferEligible(d,limit){
  if(!d.lesson||d.lesson>limit||!studiedLesson(d.lesson))return false
  if(d.a.some(a=>[...a.matchAll(/[\p{Script=Han}]+/gu)].some(([w])=>!hskCards.some(c=>!c.support&&c.h===w&&transferKnown({key:cardId(c),at:c.lesson},limit)))))return false
  return d.keys.every(k=>k.key&&(k.w===d.target?!transferKnown(k,Infinity):transferKnown(k,limit)))
+}
+// Shop reading groups follow the due-review shape: per-sentence score, groups of 3, 70% top + 30% mean.
+const TRANSFER_GROUP_SIZE=6,TRANSFER_GROUPS_SHOWN=6
+function transferUrgentWords(d,now=Date.now()){
+ return d.keys.filter(k=>k.w!==d.target&&k.key&&book[k.key]).filter(k=>{
+  const item=book[k.key]
+  return item.needsReview||item.assemblyRetry||(item.nextReviewAt||0)<=now
+ })
+}
+function transferPriority(d,history,now=Date.now()){
+ const last=history[d.h],answered=last&&!last.seenOnly
+ if(answered&&!last.correct)return 100
+ let words=0
+ for(const k of transferUrgentWords(d,now)){
+  const item=book[k.key],card=hskCards.find(c=>cardId(c)===k.key)
+  words=Math.max(words,item.needsReview||item.assemblyRetry?1:card?(duePriority(card,now)-40)/59:0)
+ }
+ const read=!answered?30:last.hints.length?15:0,recent=answered&&now-last.at<86400000?20:0
+ return Math.max(1,Math.min(99,Math.round(30+read+39*words-recent)))
+}
+function transferGroups(pool,history,now=Date.now()){
+ const ranked=pool.map(d=>({d,p:transferPriority(d,history,now)}))
+  .sort((a,b)=>b.p-a.p||(history[a.d.h]?.at||0)-(history[b.d.h]?.at||0)||a.d.lesson-b.d.lesson)
+ const groups=[]
+ while(ranked.length){
+  const group=[ranked.shift()]
+  while(group.length<TRANSFER_GROUP_SIZE&&ranked.length){
+   const anchor=ranked[0].p
+   // Prefer a different pattern and scene when it is about as urgent.
+   const i=ranked.findIndex(x=>x.p>=anchor-10&&!group.some(g=>g.d.id===x.d.id||g.d.scene===x.d.scene))
+   group.push(ranked.splice(Math.max(0,i),1)[0])
+  }
+  const scores=group.map(x=>x.p)
+  groups.push({items:group.map(x=>x.d),error:scores.includes(100),
+   priority:Math.round(.7*Math.max(...scores)+.3*scores.reduce((a,b)=>a+b,0)/scores.length)})
+ }
+ return groups.sort((a,b)=>Number(b.error)-Number(a.error)||b.priority-a.priority)
+}
+function transferShopState(){
+ try{
+  const history=transferHistory(transferKey()),pool=transferBank().filter(d=>transferEligible(d,Infinity))
+  return {pool,history,groups:transferGroups(pool,history),unread:pool.filter(d=>!history[d.h]||history[d.h].seenOnly).length}
+ }catch(error){console.warn('Reading groups unavailable',error);return {pool:[],history:{},groups:[],unread:0}}
+}
+function transferDrawerCaption(state=transferShopState()){
+ if(!state.pool.length)return 'Học xong một bài để mở'
+ return (state.unread?state.unread+' câu chưa đọc':'Đã đọc hết, ôn lại câu cũ')+' · '+state.groups.length+' nhóm'
+}
+function transferGroupMarkup(group,index){
+ const urgent=[...new Map(group.items.flatMap(d=>transferUrgentWords(d)).map(k=>[k.w,k])).values()]
+  .sort((a,b)=>Number(!!(book[b.key].needsReview||book[b.key].assemblyRetry))-Number(!!(book[a.key].needsReview||book[a.key].assemblyRetry))||(book[a.key].nextReviewAt||0)-(book[b.key].nextReviewAt||0)).map(k=>k.w)
+ const fresh=group.items.filter(d=>d.fresh).length
+ return '<button type="button" class="activity-row group-choice due-group-row" data-reading-group="'+index+'"><span class="activity-copy"><span class="activity-heading"><b>Nhóm '+(index+1)+'</b><span class="activity-meta">'+group.priority+'% ưu tiên</span></span><small lang="zh-CN">'+group.items.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+group.items.length+' câu'+(group.error?' · Có câu từng đọc sai':'')+(fresh?' · '+fresh+' câu mới':'')+(urgent.length?' · Từ cần ôn: '+urgent.slice(0,5).map(escapeText).join(' ')+(urgent.length>5?' +'+(urgent.length-5):''):'')+'</small></span></button>'
+}
+function transferPriorityHelpMarkup(){
+ return `<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên câu đọc (%)</summary><div class="due-help-body">
+  <p class="due-help-note">Điểm xếp thứ tự đọc, không phải xác suất đọc đúng.</p>
+  <div class="due-help-section"><h3>Điểm ưu tiên nhóm</h3><p class="due-help-note">70% câu cấp thiết nhất · 30% điểm trung bình · ${TRANSFER_GROUP_SIZE} câu mỗi nhóm.</p></div>
+  <div class="due-help-section"><h3>Điểm từng câu</h3>
+   <div class="due-help-error"><span>Lần đọc trước sai <small>Nhóm được ưu tiên trước</small></span><strong>100%</strong></div>
+   <p class="due-help-note">Các câu khác tối đa 99%: điểm nền 30 · +30 chưa đọc hoặc +15 lần trước cần gợi ý · tối đa +39 khi câu có từ đến hạn ôn hoặc từ hay nhầm · −20 nếu vừa đọc trong 24 giờ.</p></div>
+ </div></details>`
+}
+function renderTransferDrawer(page){
+ const state=transferShopState(),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1><p>'+transferDrawerCaption(state)+'. Đọc câu mới bằng chữ đã học; câu có từ đến hạn ôn được đọc trước.</p><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+  +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
+  +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
+  +(state.pool.length?'<div class="lesson-vocabulary">'+transferEntry(0)+'</div>':'')+'</section>'
+ const open=i=>{if(!gameStorage.fenced&&shown[i])openTransfer(0,false,shown[i].items)}
+ page.querySelector('#startreading').onclick=()=>open(0)
+ page.querySelectorAll('[data-reading-group]').forEach(b=>b.onclick=()=>open(Number(b.dataset.readingGroup)))
 }
 function transferPlan(pool,history,mode){
  const choices=pool.filter(d=>!mode||(mode==='Đọc câu mới'?d.fresh:d.mode===mode))
@@ -3059,19 +3243,27 @@ function transferEvidence(card){
  const observations=transferBank().filter(d=>d.keys.some(k=>k.key===cardId(card))).map(d=>history[d.h]?.first).filter(v=>v&&Array.isArray(v.hints)&&!v.hints.includes('Phân tích'))
  if(!observations.length)return ''
  const solo=observations.filter(v=>!v.hints.length)
- return 'Đọc ngoài hẻm · Câu mới có từ này trên máy này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
+ return 'Ra phố thử chữ · Câu mới có từ này trên máy này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
 }
 function transferEntry(lesson=0,short=false){
  const attr='type="button" data-transfer="'+lesson+'"'
- if(short)return '<button '+attr+' data-short>Thử đọc câu mới</button>'
- if(lesson)return '<div class="lesson-vocabulary"><button '+attr+'>Đọc ngoài hẻm</button></div>'
- return '<button '+attr+' class="herb-drawer"><span><b>Đọc ngoài hẻm</b><small>Câu mới · Đọc ngoài đời · Đoán chữ</small></span></button>'
+ if(short)return '<button '+attr+' data-short>Ra phố thử chữ</button>'
+ return '<button '+attr+'>Chọn theo cách luyện · Đọc câu mới · Đọc ngoài đời · Đoán chữ lạ</button>'
+}
+function transferActivity(n){
+ // Last in-lesson step: opens only after every earlier activity is complete.
+ let pool=[],history={}
+ const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
+ try{if(!locked){pool=transferBank().filter(d=>transferEligible(d,n));history=transferHistory(transferKey())}}catch(error){console.warn('Reading entry unavailable',error)}
+ const read=pool.some(d=>d.lesson===n&&history[d.h]&&!history[d.h].seenOnly),open=!locked&&pool.length>0
+ const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Khỏi bệnh thì ra phố đọc câu thật bằng chữ vừa chữa':'Chưa có câu đọc phù hợp với từ đã học'
+ return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+read+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(read?'done':'')+'">'+(read?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0'))+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+(locked?'Chưa mở':read?'Đã đọc':pool.length+' câu')+'</span></span><small>'+note+'</small></span></button></div>'
 }
 document.addEventListener('click',event=>{
  const b=event.target.closest?.('[data-transfer]')
  if(b&&!gameStorage.fenced)openTransfer(Number(b.dataset.transfer),b.hasAttribute('data-short'))
 })
-function openTransfer(lesson,short){
+function openTransfer(lesson,short,items=null){
  const key=transferKey(),pool=transferBank().filter(d=>transferEligible(d,lesson||Infinity)).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
  panel.id='transfer-reader'
@@ -3080,7 +3272,7 @@ function openTransfer(lesson,short){
  const exit=()=>panel.close()
  const route=()=>exit()
  window.addEventListener('hashchange',route)
- panel.onclose=()=>{window.removeEventListener('hashchange',route);stopSpeech();panel.remove()}
+ panel.onclose=()=>{window.removeEventListener('hashchange',route);stopSpeech();panel.remove();if(reviewDrawerKey()==='reading')renderReview('reading')}
  function frame(title,html){
   panel.innerHTML='<header><b tabindex="-1" autofocus>'+title+'</b><button type="button" data-exit aria-label="Đóng">✕</button></header>'+html
   panel.querySelector('[data-exit]').onclick=exit
@@ -3091,10 +3283,16 @@ function openTransfer(lesson,short){
   b.type='button';b.textContent=label;b.onclick=fn;root.append(b);return b
  }
  function menu(){
-  frame('Đọc ngoài hẻm',pool.length?'<p>Chọn cách luyện · Tối đa 3 mục mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>')
+  frame('Ra phố thử chữ',pool.length?'<p>Chọn cách luyện · Tối đa 3 mục mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>')
   for(const mode of ['Đọc câu mới','Đọc ngoài đời','Đoán chữ lạ']){
    const options=transferPlan(pool,history,mode)
-   if(options.length)button(mode,()=>start(options)).className='transfer-mode'
+   if(options.length){
+    const b=button(mode,()=>start(options)),note=document.createElement('small')
+    const unread=pool.filter(d=>(mode==='Đọc câu mới'?d.fresh:d.mode===mode)&&(!history[d.h]||history[d.h].seenOnly)).length
+    b.className='transfer-mode'
+    note.textContent=unread?unread+' câu chưa đọc':'Đã đọc hết, lượt này ôn lại câu cũ'
+    b.append(note)
+   }
    else if(pool.length&&mode==='Đoán chữ lạ'){
     const info=document.createElement('small')
     info.textContent='Đoán chữ lạ · Chưa có câu chỉ chứa một từ chưa học.'
@@ -3182,10 +3380,10 @@ function openTransfer(lesson,short){
    const a=fresh.filter(x=>x.mode===mode)
    return '<p>'+mode+' · '+(mode==='Đã xem lời giải'?a.length+' lượt không tính điểm':a.length?a.filter(x=>x.correct).length+'/'+a.length+' đúng':'Chưa thử')+'</p>'
   }).join('')+'<hr>'+answers.map(a=>'<p>'+a.h+' '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc chỉ lưu trên máy này.':'Có kết quả chưa lưu được trên máy.')+'</small>')
-  if(!short)button('Chọn cách luyện',menu)
+  if(!short&&!items)button('Chọn cách luyện',menu)
   button('Xong',exit).className='primary'
  }
- if(short)start(transferPlan(pool,history,'Đọc câu mới'));else menu()
+ if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'));else menu()
  panel.showModal()
 }
 function renderTransferFinish(finishedLesson,lesson){

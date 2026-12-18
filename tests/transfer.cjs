@@ -14,11 +14,47 @@ assert.equal(run('transferBank().filter(d=>transferEligible(d,15)).length'),0)
 run(`for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}
  renderReview();renderLessonPage(6)`)
-assert(run("$('#reviewpage').innerHTML.includes('data-transfer=\"0\"')"))
+assert(run("$('#reviewpage').innerHTML.includes('href=\"#review/reading\"')&&!$('#reviewpage').innerHTML.includes('data-transfer=')"))
+assert.equal(run("reviewDrawerKey('#review/reading')"),'reading')
+// Shop reading is grouped like due review: priority per sentence from reading history and learned-word state.
+{
+ run(`renderReview('reading')`)
+ const html=run("$('#reviewdrawerpage').innerHTML")
+ assert(html.includes('data-reading-group="0"')&&html.includes('data-transfer="0"')&&html.includes('% ưu tiên')&&html.includes('Mức ưu tiên câu đọc'),html.slice(0,300))
+ run(`var pri={pool:transferBank().filter(d=>transferEligible(d,Infinity)),now:Date.now()}
+  for(const c of hskCards)if(!c.support)book[cardId(c)].nextReviewAt=pri.now+864e5
+  pri.a=pri.pool.find(d=>d.h==='我有两个妹妹。');pri.b=pri.pool.find(d=>d.h==='妈妈坐出租车去。')`)
+ assert.equal(run("transferPriority(pri.a,{},pri.now)"),60,'unread, no due words')
+ assert.equal(run("transferPriority(pri.a,{[pri.a.h]:{at:pri.now-2*864e5,hints:[],correct:true}},pri.now)"),30,'solved alone earlier')
+ assert.equal(run("transferPriority(pri.a,{[pri.a.h]:{at:pri.now-1000,hints:['Nghĩa'],correct:true}},pri.now)"),25,'hinted, just read')
+ assert.equal(run("transferPriority(pri.a,{[pri.a.h]:{at:pri.now,hints:[],correct:false}},pri.now)"),100,'wrong last time')
+ assert.equal(run("book['妹妹'].needsReview=true;transferPriority(pri.a,{},pri.now)"),99,'word marked tricky')
+ assert(run("book['妹妹'].needsReview=false;book['妹妹'].nextReviewAt=pri.now-864e5*30;transferPriority(pri.a,{},pri.now)>60"),'due word raises')
+ assert.equal(run("transferUrgentWords(pri.a,pri.now).map(k=>k.w).join()"),"妹妹")
+ const groups=run(`transferGroups(pri.pool,{[pri.b.h]:{at:pri.now,hints:[],correct:false}},pri.now)`)
+ assert(groups[0].error&&groups[0].items.some(d=>d.h==='妈妈坐出租车去。'))
+ assert(groups.every(g=>g.items.length<=6)&&groups.slice(0,-1).every(g=>g.items.length===6)&&groups.reduce((n,g)=>n+g.items.length,0)===run('pri.pool.length'))
+ assert(groups.slice(1).every((g,i)=>!g.error||groups[i].error)&&groups.filter(g=>!g.error).every((g,i,a)=>!i||a[i-1].priority>=g.priority))
+ assert(groups.filter(g=>g.items.length===6).every(g=>new Set(g.items.map(d=>d.id)).size>=4),'groups mix patterns')
+ run(`for(const c of hskCards)if(!c.support){book[cardId(c)]={...c,seen:1}}`)
+}
 assert(run("$('#lessonpage').innerHTML.includes('data-transfer=\"6\"')"))
+// The lesson entrance is the last in-lesson activity and stays locked until every earlier one is complete.
+{
+ const row=()=>{const html=run("$('#lessonpage').innerHTML"),acts=html.slice(html.indexOf('lesson-activities'),html.indexOf('id="lesson-resources"'))
+  assert(!html.slice(html.indexOf('id="lesson-resources"')).includes('data-transfer'),'resources keep no duplicate entrance')
+  assert(acts.lastIndexOf('data-activity=')<acts.indexOf('data-transfer="6"'),'reading row comes after every game')
+  return acts.slice(acts.lastIndexOf('<button',acts.indexOf('data-transfer="6"')),acts.indexOf('</button>',acts.indexOf('data-transfer="6"')))}
+ run("var keepActivityComplete=activityComplete;activityComplete=(n,k)=>k!=='words';renderLessonPage(6)")
+ assert(/disabled/.test(row())&&row().includes('Mở sau khi hoàn thành Ghép thành từ'),row())
+ run("activityComplete=()=>true;renderLessonPage(6)")
+ assert(!/disabled/.test(row())&&/\d+ câu/.test(row()),row())
+ run("activityComplete=keepActivityComplete;renderLessonPage(6)")
+}
 assert(run('hskLessons.every(l=>transferBank().some(d=>d.fresh&&d.lesson===l.id&&transferEligible(d,l.id)))'))
 assert(run('transferBank().every(d=>transferEligible(d,15)===!d.target)'))
-assert(run('transferBank().filter(d=>d.h.includes("出租车")).every(d=>!transferEligible(d,6)||d.target)'))
+assert(run('transferBank().filter(d=>d.h.includes("出租车")).every(d=>transferEligible(d,6)===(!d.target&&d.keys.every(k=>k.at<=6)&&d.a.every(a=>[...a.matchAll(/[\\p{Script=Han}]+/gu)].every(([w])=>hskCards.some(c=>!c.support&&c.h===w&&c.lesson<=6)))))'))
+assert(run('transferBank().some(d=>d.h.includes("出租车")&&transferEligible(d,6))&&transferBank().some(d=>d.h.includes("出租车")&&!transferEligible(d,6))'))
 assert(run(`delete book['在-8'];!transferEligible(transferBank().find(d=>d.h.includes('电视')),15)`))
 assert(run(`delete book['饭店-11'];transferBank().some(d=>d.target==='饭店'&&transferEligible(d,6))`))
 run(`const beforeReading=JSON.stringify([book,navigationData]), bank=transferBank(),key6=transferKey()
@@ -63,7 +99,7 @@ assert(other.run(`let entry=''
 assert(other.run(`navigationData.coverage[1]={characters:['test']}
  for(const c of hskCards.filter(c=>c.lesson===1))book[cardId(c)]={...c,seen:1}
  renderTransferFinish(false,1);entry===''`))
-assert(other.run(`renderTransferFinish(true,1);entry.includes('Thử đọc câu mới')&&entry.includes('data-short')`))
+assert(other.run(`renderTransferFinish(true,1);entry.includes('Ra phố thử chữ')&&entry.includes('data-short')`))
 assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1&&d.fresh)
  transferExposure(k,item);transferSave(k,item,[],true,false)
  !transferHistory(k)[item.h].first`))
@@ -73,4 +109,24 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const d of bank.filter(d=>d.lesson===11&&d.h.includes('要去')))assert.equal(d.lex['要'][2],'muốn, định làm',d.h)
  assert.equal(bank.find(d=>d.h==='我要三斤苹果。').lex['要'][2],'muốn lấy')
  assert.equal(bank.find(d=>d.h==='你不认识我。').m,'Bạn không quen tôi.')
+}
+// Content expansion 2026-12-18: every lesson has its own sentences, guesses carry their own clue, menu reports exhaustion.
+{
+ const bank=run('transferBank()')
+ for(let n=1;n<=15;n++)assert(bank.filter(d=>d.lesson===n).length>=6,'lesson '+n+' bank')
+ assert(bank.length>=130&&bank.filter(d=>d.mode==='Đoán chữ lạ').length>=9)
+ const drug=bank.find(d=>d.h==='我在学校吃药。')
+ assert.equal(drug.target,'药');assert(drug.clue.includes('艹')&&drug.keys.some(k=>k.w==='药'&&k.key))
+ assert.equal(bank.find(d=>d.h==='您多喝一点儿茶。').keys.find(k=>k.w==='多').key,'多-8')
+ assert(bank.filter(d=>!d.fresh&&!d.target).length<=12)
+ other.run(`function node6(){return {children:[],slots:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},
+  querySelector(k){return this.slots[k]??=node6()},showModal(){this.open=true},focus(){},remove(){},
+  close(){this.open=false;this.onclose?.()},set innerHTML(s){this.html=s;this.children=[];this.slots={}}}}
+ document.createElement=node6;var menuPanel;document.body.append=x=>menuPanel=x;window.removeEventListener=()=>{}
+ var modeNotes=()=>menuPanel.children.filter(b=>b.className==='transfer-mode').map(b=>b.textContent+':'+b.children[0].textContent)`)
+ other.run(`openTransfer(1,false)`)
+ assert(other.run(`modeNotes().length>0&&modeNotes().every(x=>/\\d+ câu chưa đọc$/.test(x))`),other.run('JSON.stringify(modeNotes())'))
+ other.run(`menuPanel.close();const readKey=transferKey();for(const d of transferBank().filter(d=>transferEligible(d,1)))transferSave(readKey,d,[],true,true);openTransfer(1,false)`)
+ assert(other.run(`modeNotes().length>0&&modeNotes().every(x=>x.endsWith('Đã đọc hết, lượt này ôn lại câu cũ'))`),other.run('JSON.stringify(modeNotes())'))
+ console.log('Transfer bank',bank.length,'items, every lesson ≥6, guesses with own clues, unread and exhausted notes')
 }

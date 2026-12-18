@@ -67,14 +67,15 @@ with sync_playwright() as pw:
             page.evaluate("""() => {
               window.speak=(text,button,_,done)=>done&&done('muted');
               for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1};
-              for(const l of hskLessons){navigationData.coverage[l.id]={characters:['fixture']};lessonState.done[l.id]={test:true}}
+              for(const l of hskLessons){navigationData.coverage[l.id]=Object.fromEntries(ACTIVITY_DEFS.map(a=>[a.key,targetsFor(l.id,a.key)]));lessonState.done[l.id]={test:true}}
             }""")
             before = page.evaluate(SNAPSHOT)
 
             # 1. Medicine-shop cabinet: menu, full real-life batch with hints, report.
-            page.evaluate("go('#review',true);renderReview()")
+            page.evaluate("go('#review/reading',true)")
+            page.wait_for_selector('#reviewdrawerpage [data-reading-group]')
             hash0 = page.evaluate('location.hash')
-            page.locator('#reviewpage [data-transfer="0"]').click()
+            page.locator('#reviewdrawerpage [data-transfer="0"]').click()
             check_fit(page, where + ' menu')
             # Every card is learned, so no sentence has exactly one unknown word: inference is explained, not offered.
             assert page.locator('#transfer-reader .transfer-mode').count() == 2, where
@@ -104,6 +105,32 @@ with sync_playwright() as pw:
             assert page.evaluate('location.hash') == hash0, where
             stored = page.evaluate("Object.keys(localStorage).filter(k=>k.includes('reading-v1'))")
             assert len(stored) == 1, (where, stored)
+
+            # 1b. Priority groups: the first group opens directly, has no mode menu, and the list re-ranks after close.
+            first = page.locator('#reviewdrawerpage [data-reading-group="0"] small').first.inner_text()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#reviewdrawerpage [data-reading-group]')].every(b=>b.getBoundingClientRect().right<=innerWidth+1)"), (where, 'groups overflow')
+            page.locator('#reviewdrawerpage #startreading').click()
+            wrong = None
+            assert page.locator('#transfer-reader .transfer-text').count() == 1
+            for i in range(6):
+                d = page.locator('#transfer-reader')
+                text = d.locator('.transfer-text').inner_text()
+                right = page.evaluate("h=>transferBank().find(d=>d.h===h).a[0]", text)
+                # Answer the first five correctly and the last one wrong.
+                if i < 5:
+                    d.locator('.options button', has_text=right).click()
+                else:
+                    wrong = text
+                    d.locator('.options button').filter(has_not_text=right).click()
+                check_fit(page, f'{where} group item {i}')
+                d.locator('.feedback .primary').click()
+            assert page.locator('#transfer-reader').get_by_role('button', name='Chọn cách luyện').count() == 0, where
+            page.locator('#transfer-reader .primary', has_text='Xong').click()
+            page.wait_for_function("!document.querySelector('#transfer-reader')")
+            page.wait_for_selector('#reviewdrawerpage [data-reading-group="0"]')
+            assert page.locator('#reviewdrawerpage [data-reading-group]').count() >= 1, where
+            top = page.locator('#reviewdrawerpage [data-reading-group="0"]').inner_text()
+            assert top != first and wrong in top and 'Có câu từng đọc sai' in top and '100% ưu tiên' in top, (where, top)
 
             # 2. Lesson resources entrance; Escape closes and leaves no dialog.
             page.evaluate("go('#lesson/6',true);renderLessonPage(6)")

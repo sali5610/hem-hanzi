@@ -1300,3 +1300,20 @@ PR #28 main 8d480f36680de48fae43d7326bc15adc45b41eff trùng nội dung 8310f3966
 ### 18/12/2026 · Phase 6.2 QA và rà nội dung · base cb41ae0
 Rà đủ 30 mục (chữ, pinyin, nghĩa, đáp án nhiễu, ghi chú). Sửa 2 lỗi: gợi ý Nghĩa của 要 trong 2 câu bài 11 (我明天要去超市, 我今天要去饭店) hiện "muốn lấy" mâu thuẫn với ghi chú dự định, nay theo nghĩa 要-11 "muốn, định làm"; dịch 你不认识我 thành "Bạn không quen tôi". Không đổi đáp án, điều kiện mở hay dữ liệu học.
 Thêm tests/transfer.cjs vào prebuild (trước đây CI không chạy) cùng assertion cho hai sửa đổi. Thêm tests/transfer-browser.py vào job button-browser: ba lối vào thật (tủ thuốc, tài liệu bài, hộp hoàn thành màn), gợi ý/nghe tắt tiếng/trả lời/kết quả, đóng bằng ✕, Esc, Xong và đổi route, hộp kết quả còn mở sau khi đóng, vừa khung không tràn ngang, không ghi book/navigationData/lessonState. Local PASS Chromium và WebKit 26 ở 320/375/390/430/820/1440px; prebuild, gated build, check-gated-cloudflare-build và standalone-built-entry PASS. Chưa thử iPhone thật; giọng đọc chưa nghe trên thiết bị.
+
+### 18/12/2026 · Phase 6.2 production · candidate 0df68c9
+QA 50298546475 7/7 trên 0df68c916bb5890e2c194f151fcdd626d819e2ab. PR #29 main cd1cc08 trùng nội dung candidate. Request 86c7bad, publish 50300946431 SUCCESS. Worker 11501573-0216-41bd-8efc-44425c58f9ce, rollback 4d19537a-8eb9-4972-9c5a-d8e9d8701ec2. PASS Worker/D1/OAuth, gates đóng, trang đăng nhập 200, cloud-save.js mang tag transfer-reading-1, navigation.js có bản dịch đã sửa. Chưa test iPhone thật; lần release sau ghim rollback 11501573.
+
+### 18/12/2026 · Đọc ngoài hẻm trong Hoạt động trong bài · base 237d0f0
+Theo yêu cầu người dùng: lối vào trang bài chuyển từ Tài liệu học sang mục cuối Hoạt động trong bài (transferActivity), khóa đến khi xong bốn hoạt động hoặc lessonComplete. Tag navigation/cloud-save transfer-activity-1. transfer.cjs kiểm vị trí, khóa và mở; transfer-browser.py fixture ghi đủ coverage; prebuild PASS, browser Chromium/WebKit PASS. Chưa QA GitHub, chưa deploy.
+Đổi tên Đọc ngoài hẻm → Ra phố thử chữ theo lựa chọn người dùng (hoạt động 05, ngăn tủ thuốc, tiêu đề hộp đọc, dòng bằng chứng trên thẻ, nút cuối bài). Khóa localStorage reading-v1 giữ nguyên. transfer.cjs và transfer-browser.py PASS.
+
+### 18/12/2026 · Mở rộng kho câu Ra phố thử chữ · base 1cc400e
+Người dùng báo tiệm thuốc chỉ có vài câu lặp lại (30 câu, 1–5 mỗi bài, chọn 3 câu xoay vòng không báo). Thêm 104 câu từ câu mẫu sẵn có của từng bài; validator kiểm key/lex/nghĩa, không trùng giáo trình, từ không muộn hơn bài. Đoán chữ lạ nhận target/clue theo từng dòng. Gloss dự phòng lấy từ thẻ đúng sense. Menu báo số câu chưa đọc/đã hết. transfer.cjs thêm kiểm kho ≥6 câu mỗi bài, manh mối, sense 多, ghi chú menu; prebuild PASS, transfer-browser Chromium/WebKit PASS. Nội dung do trợ lý soạn và tự rà, CHƯA có người bản xứ duyệt; audio chưa nghe. Chưa QA GitHub, chưa deploy.
+
+### 18/12/2026 · Nhóm ưu tiên cho Ra phố thử chữ · base c626124
+Theo yêu cầu người dùng: route #review/reading (renderTransferDrawer), transferPriority/transferGroups/transferUrgentWords theo mẫu duePriority/dueGroupPriority, không ghi SRS. openTransfer nhận batch có sẵn; đóng hộp đọc thì vẽ lại trang nhóm. Tiệm thuốc không còn nút data-transfer trực tiếp. transfer.cjs kiểm điểm từng trường hợp, thứ tự nhóm, kích thước, trộn câu mẫu; transfer-browser.py thêm luồng nhóm ưu tiên và xếp lại. prebuild PASS, browser Chromium/WebKit PASS. Chưa QA GitHub, chưa deploy.
+Nhóm đọc trong tiệm thuốc đổi từ 3 lên 6 câu theo yêu cầu người dùng; test cập nhật, prebuild và browser PASS.
+
+### 18/12/2026 · Yêu cầu release Phase 6.2 nhóm đọc · base 2399ba8
+Người dùng yêu cầu deploy. Gồm: Ra phố thử chữ là hoạt động 05 trong bài, đổi tên, kho 134 câu, nhóm ưu tiên 6 câu trong tiệm thuốc. Full QA chạy trên commit này; nội dung câu mới chưa có người bản xứ duyệt.

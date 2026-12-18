@@ -29,3 +29,9 @@ The original generator above is a historical preview. The live implementation is
 - Reviewed all 30 items. Fixed the 要 glossary in lesson-11 plan sentences (now 要-11 "muốn, định làm", previously the ordering sense) and the 你不认识我 translation. tests/transfer.cjs now runs in prebuild and asserts both.
 - tests/transfer-browser.py drives the real dialog from all three entrances in Chromium and WebKit at 320–1440 px: layout fit, hints, muted audio, answer lock, report, close paths and stacking above the results dialog, with no learning-data writes.
 - Still requires a physical iPhone PWA pass and native listening. Content review is by maintainer, not a native-speaker or recording sign-off.
+
+## 6.2 · Bank expansion (2026-12-18)
+134 items (from 30): every lesson has 6–12 own items built from its pattern examples, swaps limited to words from that lesson or earlier. 9 inference items with per-row target and clue. Missing glosses fall back to the exact card sense; 多→多-8, 和→和-9. Menu shows unread count per mode and an exhausted notice. Native-speaker review of the new items is still open.
+
+## 6.2 · Shop priority groups (2026-12-18)
+Shop entrance is a drawer (#review/reading) shaped like due review. Sentence score: last answer wrong = 100; else min(99, 30 + 30 unread / 15 last hinted + 39 × max word urgency (needsReview = 1, due = duePriority scale) − 20 if answered within 24 h). Groups of 6, 70% max + 30% mean, error groups first, prefer different pattern and scene. Local reading history only; no SRS writes.
