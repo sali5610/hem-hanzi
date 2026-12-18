@@ -1296,3 +1296,7 @@ Three approved entrances and local reading evidence. See prototypes/TRANSFER.md 
 
 ### 18/12/2026 · Production chi tiết thẻ
 PR #28 main 8d480f36680de48fae43d7326bc15adc45b41eff trùng nội dung 8310f3966736003346a58bb4b5048fe001a62d1e. QA 50253771789 7/7. Request 7b27dd4, publish 50255631548 SUCCESS. Worker 4d19537a-8eb9-4972-9c5a-d8e9d8701ec2, rollback 3ff293e5-ea53-4f82-8d36-1c14b3296acc. PASS Worker/D1/OAuth, live gate và Google login start. Chưa test iPhone thật. Development đã nhận main và giữ tích hợp Phase 6 riêng.
+
+### 18/12/2026 · Phase 6.2 QA và rà nội dung · base cb41ae0
+Rà đủ 30 mục (chữ, pinyin, nghĩa, đáp án nhiễu, ghi chú). Sửa 2 lỗi: gợi ý Nghĩa của 要 trong 2 câu bài 11 (我明天要去超市, 我今天要去饭店) hiện "muốn lấy" mâu thuẫn với ghi chú dự định, nay theo nghĩa 要-11 "muốn, định làm"; dịch 你不认识我 thành "Bạn không quen tôi". Không đổi đáp án, điều kiện mở hay dữ liệu học.
+Thêm tests/transfer.cjs vào prebuild (trước đây CI không chạy) cùng assertion cho hai sửa đổi. Thêm tests/transfer-browser.py vào job button-browser: ba lối vào thật (tủ thuốc, tài liệu bài, hộp hoàn thành màn), gợi ý/nghe tắt tiếng/trả lời/kết quả, đóng bằng ✕, Esc, Xong và đổi route, hộp kết quả còn mở sau khi đóng, vừa khung không tràn ngang, không ghi book/navigationData/lessonState. Local PASS Chromium và WebKit 26 ở 320/375/390/430/820/1440px; prebuild, gated build, check-gated-cloudflare-build và standalone-built-entry PASS. Chưa thử iPhone thật; giọng đọc chưa nghe trên thiết bị.

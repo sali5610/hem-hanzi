@@ -67,3 +67,10 @@ assert(other.run(`renderTransferFinish(true,1);entry.includes('Thử đọc câu
 assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1&&d.fresh)
  transferExposure(k,item);transferSave(k,item,[],true,false)
  !transferHistory(k)[item.h].first`))
+// Content review 2026-12-18: glossary sense matches the sentence, translation matches 认识.
+{
+ const bank=run('transferBank()')
+ for(const d of bank.filter(d=>d.lesson===11&&d.h.includes('要去')))assert.equal(d.lex['要'][2],'muốn, định làm',d.h)
+ assert.equal(bank.find(d=>d.h==='我要三斤苹果。').lex['要'][2],'muốn lấy')
+ assert.equal(bank.find(d=>d.h==='你不认识我。').m,'Bạn không quen tôi.')
+}

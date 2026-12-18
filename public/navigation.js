@@ -2966,7 +2966,7 @@ Object.assign(lex,{
 })
 function add(indices,...row){changes.push(indices);rows.push(row)}
 add([1],'1/text-3-1','谢谢老师！','你们','Tin nhắn','Lời này gửi cho ai?','Cả nhóm|Một thầy giáo','Cảm ơn các bạn!','你们 chỉ nhiều người đang nghe.')
-add([0,3],'2/grammar-1-1','我不认识你。','你 我','Làm quen','Hai người đã quen nhau chưa?','Chưa|Rồi','Bạn không biết tôi.','不 phủ định 认识. Người nghe là chủ ngữ.')
+add([0,3],'2/grammar-1-1','我不认识你。','你 我','Làm quen','Hai người đã quen nhau chưa?','Chưa|Rồi','Bạn không quen tôi.','不 phủ định 认识. Người nghe là chủ ngữ.')
 add([3],'5/text-2-1','我会做面条儿。','饺子','Thực đơn','Món nào người này biết làm?','🥟 Sủi cảo|🍜 Mì','Tôi biết làm sủi cảo.','会 trước 做 chỉ kỹ năng.')
 add([3],'6/grammar-1-1','我想买牛奶。','包子','Quầy hàng','Cho gì vào giỏ?','Bánh bao|Sữa bò','Tôi muốn mua bánh bao.','想 nói lên mong muốn, 买 là hành động.')
 add([1,4],'11/grammar-3-1','我今天要去饭店。','明天 超市','Lịch','Đặt lịch đi siêu thị khi nào?','Ngày mai|Hôm nay','Ngày mai tôi định đi siêu thị.','明天 đặt sau chủ ngữ. 要 ở đây diễn tả dự định.')
@@ -2995,7 +2995,9 @@ return rows.map(([id,base,swap,scene,q,answers,m,n],i)=>{
   return {w,key:card&&cardId(card),at:card?.lesson}
  })
  const mode=target?'Đoán chữ lạ':['Tin nhắn','Lịch','Thực đơn','Nhãn đồ vật','Biển chỉ đường','Biển hiệu','Quầy trái cây','Quầy hàng'].includes(scene)?'Đọc ngoài đời':'Đọc câu mới'
- return {id,lesson,t,h,scene,q,a:answers.split('|'),m,n,kind,keys,target,clue,mode,lex,fresh:!!swap&&!target}
+ // Glossary follows the reviewed sense: 要 in lesson 11 plans an action, it does not order goods.
+ const plan=keys.find(k=>k.w==='要'&&k.key==='要-11'),gloss=plan?{...lex,要:['yào','động từ năng nguyện','muốn, định làm']}:lex
+ return {id,lesson,t,h,scene,q,a:answers.split('|'),m,n,kind,keys,target,clue,mode,lex:gloss,fresh:!!swap&&!target}
 })
 }
 
