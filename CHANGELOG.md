@@ -1177,3 +1177,7 @@ Run 50128098719 kiểm tra được hai cache nhưng đọc waiting một lần 
 
 ## 2026-12-18 — Phase 5.6
 - Chi tiết thẻ hiển thị đúng loại lỗi đã ghi và tách riêng lần tự đánh giá gần nhất, kể cả khi chọn “Chưa nhớ”.
+
+## 2026-12-18 — Phase 5.7
+- Giữ riêng thẻ thuộc bàn ôn đã lưu trong phân tích ngoại tuyến. Báo cáo tách mẫu đủ điều kiện, mẫu bị loại và trường hợp chưa có lượt Recall xác minh được.
+- Thêm kiểm thử giao diện ba mục cá nhân hóa, độ rộng và tính toàn vẹn tiến trình.

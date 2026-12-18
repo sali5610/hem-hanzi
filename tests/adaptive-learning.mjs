@@ -290,3 +290,23 @@ assert.match(cardNote([wrongGlyph]),/Chọn nhầm chữ · Đã chọn 牛.*T�
 assert.match(cardNote([wrongGlyph,{...wrongGlyph,error:'tone-selection',selfRating:false}]),/Chọn sai thanh điệu.*Tự đánh giá gần nhất · Chưa nhớ/);
 assert.doesNotMatch(cardNote([{...wrongGlyph,error:null}]),/Lỗi gần nhất|Chưa nhớ/);
 console.log('Phase 5.6 exact recorded faults and independent self-ratings PASS');
+
+// A resumed legacy board may predate the explicit started marker.
+const restored=clone(reservedArchive),savedTurn=restored.data[nk].sessions[pendingSession.id];
+delete savedTurn.context.started;
+savedTurn.boards={'0:0':{tiles:[],selected:[],roundHits:[],roundHinted:[],activeWords:[],assemblyWords:[],assemblyPieces:[],assemblySlots:[]}};
+const savedBytes=JSON.stringify(restored);
+const resumed=analyzeArchive(restored,now);
+assert.equal(resumed.reservedCount,1);
+assert.equal(resumed.plan.plans.length,0);
+assert.equal(JSON.stringify(restored),savedBytes);
+savedTurn.finished=true;
+assert.equal(analyzeArchive(restored,now).reservedCount,0);
+savedTurn.finished=false;savedTurn.boards={};
+assert.equal(analyzeArchive(restored,now).reservedCount,0);
+assert.equal(summary.coverage.state,'no-verified-recall');
+const ratedCoverage=summarizeArchiveReport(reviewedReport).coverage;
+assert.equal(ratedCoverage.scored+ratedCoverage.excluded,1);
+assert.equal(ratedCoverage.activationApproved,false);
+assert.throws(()=>summarizeArchiveReport({...reviewedReport,recall:{events:[]}}),/Incomplete evaluation/);
+console.log('Phase 5.7 restored board reservation, read-only replay and sample accounting PASS');

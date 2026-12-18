@@ -31,7 +31,7 @@ export function analyzeArchive(archive,now=Date.now()){
  // Profiles are based on exact existing entries (including collected non-due
  // items); no generated/boot-migrated item supplies historical evidence.
  const entries=value('srsEligibleEntries()').filter(e=>Object.hasOwn(existing,e.id)).map(e=>({...e,item:clone(existing[e.id])}));
- const reserved=new Set(Object.values(navigation.sessions||{}).filter(s=>s.context?.dueBatch&&s.context.started&&!s.finished).flatMap(s=>s.context.reviewIds||[]));
+ const reserved=new Set(Object.values(navigation.sessions||{}).filter(s=>s.context?.dueBatch&&!s.finished&&(s.context.started||Object.keys(s.boards||{}).length)).flatMap(s=>s.context.reviewIds||[]));
  // Do NOT call currentDueTurn()/reconcileDueTurn(), which persist in-app.
  const due=value('dueReviewCards()').filter(c=>Object.hasOwn(existing,c.senseId||c.h)&&!reserved.has(c.senseId||c.h));
  const groups=value('planDueGroups('+json(due)+','+now+')');
@@ -65,8 +65,18 @@ export function summarizeArchiveReport(report){
   if(!r.applicable)continue;const s=skills[r.skill];s.applicable++;
   if(r.status==='Chưa đủ dữ liệu')s.insufficient++;else if(r.unresolved.length)s.practiceNeeded++;else s.observed++;
  }
+ // Keep coverage separate from prediction quality and from scheduler approval.
+ const scored=report.evaluation.rows.reduce((sum,row)=>sum+row.n,0);
+ const excluded=Object.values(report.evaluation.excluded).reduce((a,b)=>a+b,0);
+ if(scored+excluded!==report.recall.events.length)throw Error('Incomplete evaluation accounting');
+ const coverage={
+  state:scored?'descriptive-only':report.recall.events.length?'no-eligible-history':'no-verified-recall',
+  scored,excluded,profilesWithEvidence:report.profiles.filter(p=>p.rows.some(r=>r.evidence.length)).length,
+  profilesWithConflicts:report.profiles.filter(p=>p.rows.some(r=>r.historyConflict)).length,
+  activationApproved:false
+ };
  // Aggregate-only output avoids revealing vocabulary history or learner IDs.
- return {mode:report.mode,snapshotAt:report.snapshotAt,profiles:report.profiles.length,skills,
+ return {coverage,mode:report.mode,snapshotAt:report.snapshotAt,profiles:report.profiles.length,skills,
   verifiedRecallEvents:report.recall.events.length,unverifiedRecallEvents:report.recall.unknown.length,
   conflicts:report.recall.conflicts.length,rejectedReceipts:report.recall.rejected.length,
   mistakeTargets:report.mistakes.length,comparisonGroups:report.comparisons.groups.length,

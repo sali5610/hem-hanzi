@@ -1256,3 +1256,7 @@ Nguồn 6b8c377de02e529a0125c8a55435cec6bf30b2ff, QA 50202267705 đạt 7/7, PR 
 
 ## 2026-12-18 — Phase 5.6
 Base bdfb68b. Detail reads the recorded error independently of the response mode and last self-rating. npm run test:recall passed including raw position, component, glyph, tone, false rating and missing error fixtures. Revert this batch for UI rollback. No data writes or scheduler changes. Phase 6 still needs native visual checks and authorized real recall evaluation.
+
+## 2026-12-18 — Phase 5.7
+Base 6b19cb7. Offline analyzer now mirrors currentDueTurn eligibility for restored boards and accounts for every verified event. Repeated fixed-time offline replay produced identical reports and unchanged input hash. No personal data or learner metrics in Git. No scheduler, production or storage flag changes. Revert this batch to roll back the analyzer and test changes.
+QA passed npm run test:recall, portable-validation, cloud-save, save-codec, memory-srs, collection-dashboard, storage model/rebase/reconcile/recovery/migration/sync/D1/FSRS V2 in isolation. Chromium recall-browser passed including disposable account scenarios. Run python3 tests/adaptive-browser.py with Playwright and RECALL_BROWSER_EXECUTABLE to check styled panels at 320/390/820/1440 px with local fixtures. Assets and grading excluded. Native iOS and authenticated cross-device qualification still pending.

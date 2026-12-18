@@ -363,3 +363,6 @@ Base a0943776cc0d4425e51ce9d8825695cdae8516ad; reuse first-checked assemblyAttem
 
 ### Phase 5.6 — Kiểm tra bằng chứng hiển thị
 Đã kiểm tra cách hiển thị lỗi và tự đánh giá độc lập trên thẻ. Giữ nguyên điều kiện duyệt lịch ôn và kiểm chứng trên dữ liệu thật trước khi kích hoạt.
+
+### Phase 5.7 — Replay và QA giao diện
+Đã kiểm tra nhóm đang ôn có bàn lưu dù thiếu cờ started, báo cáo độ phủ dữ liệu và ba mục giao diện ở bốn chiều rộng. Phase 6 giữ lịch hiện hành. Còn thiếu mẫu Active Recall có lịch sử dự báo trước câu hỏi, kiểm chứng trên iPhone thật và phê duyệt riêng.
