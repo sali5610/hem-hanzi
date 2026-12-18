@@ -1270,3 +1270,6 @@ Base f4edb90. Added aggregate shadow workload diagnostics. At the same snapshot,
 ## 2026-12-18 — Phase 5.9
 Base cf46316. Offline mixed proposals expose fullReviewIds alongside recognition candidate targets within the original parent group. Preserve legacy work on missing pool adapter, overlapping targets, missing prerequisites, invalid plans or no net saving. No live scheduler or storage changes. Roll back by reverting this batch.
 npm run test:recall passed including both target orders and 14 to 9 items on a synthetic fixture only. Two offline archives retained their original hashes and workload. No observed learner saving yet. FSRS activation, native iOS and longitudinal qualification remain open.
+
+### 18/12/2026 · Chốt deploy Phase 5
+Full QA from f8691fb for read-only advice and Recall finish recovery. Preserve existing schedule, four tiers, authentication, D1, storage and disabled FSRS activation. No migration. Previous Worker version 8e3b411b-99ce-4ecf-820a-67a798b8c380.
