@@ -1287,3 +1287,6 @@ Aligned regression with f64d650 baseline divider CSS. Pattern checks and transfe
 
 ### 18/12/2026 · QA chi tiết thẻ
 Kiểm tra đủ sáu hàng .skill-state trong trình duyệt. Không kích hoạt prototype Phase 6. Main 85fe377 không có thay đổi riêng về nội dung.
+
+### 18/12/2026 · PR 27
+Check first-line alignment and non-overlap across the browser matrix. Assert the redundant disclosure is absent on 女朋友 while retaining intermediate-word and graph checks.

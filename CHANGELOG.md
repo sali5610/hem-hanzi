@@ -1198,3 +1198,6 @@ Hiện trạng thái lưu, cho mở lại nếu chờ lâu hoặc tải lại kh
 
 ## 2026-12-18 — Chi tiết thẻ
 Căn vạch chủ–vị theo dòng chữ đầu tiên, bỏ phần Liên kết kiến thức lặp và dùng nhãn màu kèm ký hiệu theo kỹ năng. Mở từng hàng có chi tiết để xem lượt luyện. Giữ nguyên dữ liệu, lịch ôn và đồ thị liên kết.
+
+### 18/12/2026 · PR 27
+Check first-line alignment and non-overlap across the browser matrix. Assert the redundant disclosure is absent on 女朋友 while retaining intermediate-word and graph checks.
