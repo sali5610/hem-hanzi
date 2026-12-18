@@ -28,7 +28,7 @@ for(const asset of assets){
 }
 console.log('Lesson image contexts and WebP containers',contexts.length,assets.size);
 
-for(const pair of ['小 猫','前边 猫','前边 小','觉得 下雨','觉得 雨','读 读书','说 说话','卖 售','哥 哥哥','弟 弟弟','蛋 鸡蛋','写 字','写 汉字','课 上课','班 课','班 上课']){
+for(const pair of ['小 猫','前边 猫','前边 小','读 读书','说 说话','卖 售','哥 哥哥','弟 弟弟','蛋 鸡蛋','写 字','写 汉字','课 上课','班 课','班 上课']){
  const rows=run(JSON.stringify(pair.split(' '))+'.map(h=>hskCards.find(c=>c.h===h))');
  assert.equal(run('recognitionBoards('+JSON.stringify(rows)+',12,true).length'),2,pair);
  assert.equal(run('recognitionBoards('+JSON.stringify(rows)+',12,false).length'),1,pair);
@@ -101,6 +101,111 @@ for(const pair of ['上 火车','上 开','火车 开','坐 出租车','坐 车'
 
 // Explicit neighbours, not a transitive closure across shared props.
 const sceneChecks=[
+ ['u5b66-751f','part-4e60'],
+ ['family-mother','l11-5f1f-5f1f'],
+ ['l6-8d85-5e02','l10-5546-5e97'],
+ ['modern-book-unit','l11-8bfb'],
+ ['l10-8863-670d','l10-7a7f'],
+ ['l10-7a7f','modern-approved-scene-opinion'],
+ ['l12-770b-75c5','modern-approved-scene-doctor'],
+ ['l13-670d-52a1-5458','l10-552e-8d27-5458'],
+ ['part-751f-student','u5b66-751f l9-5b66-4e60 part-4e60'],
+ ['modern-respect','u8c22-8c22'],
+ ['part-8c22','modern-approved-sorry'],
+ ['modern-approved-scene-breath','part-606f l12-51b7'],
+ ['modern-joy','l14-5c0f-5b66-751f u9ad8-5174'],
+ ['modern-china','u4e2d-56fd'],
+ ['part-6cd5','u6cd5-56fd'],
+ ['part-6cf0','u6cf0-56fd'],
+ ['part-54e5','l15-597d-73a9-513f'],
+ ['part-513f','part-7238'],
+ ['part-4eca','part-671f l4-4eca-5e74'],
+ ['part-671f','l4-4eca-5e74'],
+ ['part-606f','l12-51b7'],
+ ['part-997a','l5-997a-5b50'],
+ ['modern-suffix','l13-9e21-86cb part-86cb'],
+ ['modern-looks-good','modern-shape'],
+ ['part-770b','modern-noon'],
+ ['part-6b22','l9-73a9'],
+ ['part-8bdd','part-8bed l14-6c49-8bed'],
+ ['part-5e02','l6-8d85-5e02 l10-5546-5e97 modern-approved-scene-cheap'],
+ ['modern-approved-scene-belongings','l6-4e1c-897f'],
+ ['part-975e','u4e0d'],
+ ['modern-tastes-good','l6-597d-5403 part-996d l6-7c73-996d l8-996d'],
+ ['part-51fa','part-5916'],
+ ['modern-approved-scene-peaceful','l11-7761-89c9 part-89c9'],
+ ['part-65f6','part-949f l15-65f6-95f4'],
+ ['part-533b','l12-770b-75c5 modern-approved-scene-doctor'],
+ ['part-623f','part-95f4'],
+ ['part-95f4','l15-4f4f'],
+ ['part-75c5','l12-75c5 l12-751f-75c5'],
+ ['part-4e60','l14-5199 l14-6c49-5b57'],
+ ['part-8bfb','modern-book-unit'],
+ ['modern-sounds-good','l9-597d-542c'],
+ ['part-552e','part-5546 l10-552e-8d27-5458'],
+ ['part-5458','l13-670d-52a1-5458'],
+ ['modern-approved-scene-apple','l10-82f9-679c'],
+ ['part-5546','l10-552e-8d27-5458'],
+ ['part-8863','l10-7a7f'],
+ ['part-670d','modern-approved-scene-opinion'],
+ ['modern-understand','l11-77e5-9053'],
+ ['part-8d77','l11-8d77-5e8a'],
+ ['part-5e8a','l11-7761-89c9'],
+ ['part-6628','part-671f'],
+ ['part-670d-serve','l13-670d-52a1-5458'],
+ ['modern-title','l13-5973-58eb'],
+ ['part-9762-flour','l13-9762-5305'],
+ ['part-8bed','l14-6c49-8bed'],
+ ['modern-fun','part-73a9 l15-597d-73a9-513f'],
+ ['modern-approved-scene-west','part-5e38'],
+ ['part-4eac','l15-5317-4eac'],
+ ['part-95f4-interval','l15-65f6-95f4'],
+ ['part-4e00','l10-82f9-679c'],
+ ['l6-4e9b','l14-6709-4e9b'],
+ ['l6-4e9b','l10-8fd9-4e9b'],
+ ['l6-4e9b','l8-591a'],
+ ['l14-6709-4e9b','l10-8fd9-4e9b'],
+ ['l14-6709-4e9b','l8-591a'],
+ ['l10-8fd9-4e9b','l8-591a'],
+ ['l6-4e9b','l13-8fd9-4e2a'],
+ ['l10-8fd9-4e9b','l13-8fd9-4e2a'],
+ ['l10-8fd9-4e9b','l14-54ea-4e9b'],
+ ['l13-8fd9-4e2a','l7-91cc'],
+ ['modern-approved-general-counter','part-4e00'],
+ ['modern-approved-general-counter','l10-82f9-679c'],
+ ['modern-approved-really','l8-5927'],
+ ['modern-basket-big','modern-approved-scene-small'],
+ ['modern-review-extremely','l12-70ed'],
+ ['l12-51b7','part-6c14'],
+ ['l12-51b7','l12-96ea'],
+ ['part-6c14','l12-96ea'],
+ ['u592a','l6-597d-5403'],
+ ['l7-665a-4e0a','part-665a'],
+ ['l7-665a-4e0a','l14-665a'],
+ ['part-90a3','modern-there'],
+ ['part-8fd9','l13-8fd9-4e2a'],
+ ['part-6ca1','l10-94b1'],
+ ['context-those-clothes','modern-garment-unit'],
+ ['u5f88','l12-70ed'],
+ ['u5f88','l12-5929-6c14'],
+ ['modern-feel','l8-6f02-4eae l5-597d-770b l5-559c-6b22 u60f3 l6-60f3'],
+ ['u4f60-597d','modern-approved-sorry'],
+ ['u4f60-597d','modern-approved-okay'],
+ ['u4f60-597d','modern-approved-scene-facing'],
+ ['u4f60-597d','u8bf7-95ee'],
+ ['u60a8','modern-approved-sorry'],
+ ['u60a8','u4f60-597d'],
+ ['u4f60-4eec','u4f60'],
+ ['u518d-89c1','l7-89c1'],
+ ['u8bf7-95ee','modern-approved-okay'],
+ ['u8bf7-95ee','modern-approved-scene-facing'],
+ ['u540d-5b57','part-540d u6211'],
+ ['part-540d','u6211'],
+ ['modern-approved-okay','modern-approved-scene-facing'],
+ ['u5979','l4-4ed6'],
+ ['l14-542c','part-89c1-hear'],
+ ['part-542c','part-89c1-hear'],
+ ['context-that-book','l14-5979-4eec'],
  ['u5b66-751f','l9-5b66-4e60'], // 学生 → 学习
  ['u8001-5e08','u738b-8001-5e08 part-5e08 l7-8bfe l7-4e0a-8bfe context-class-ongoing'], // 老师 → 王老师 师 课 上课 班
  ['u8c22-8c22','modern-approved-welcome part-8c22'], // 谢谢 → 不客气 谢
@@ -191,7 +296,7 @@ const checkScene=run(`(()=>{
  }
 })()`);
 for(const [x,list] of sceneChecks)for(const y of list.split(' '))assert(checkScene(x,y,true),x+' '+y);
-for(const [x,y] of [['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
+for(const [x,y] of [['modern-feel','u592a'],['modern-feel','l6-597d-5403'],['l5-4e00-4e9b','part-5c0f'],['modern-approved-scene-apple','part-4e00'],['modern-am','modern-pm'],['part-670d-serve','l10-552e-8d27-5458'],['l6-597d-5403','l6-7c73-996d'],['modern-next','part-671f'],['modern-approved-scene-xian','u4e2d-56fd'],['part-5ba2','part-5bb6'],['part-4e00','l10-6c34-679c'],['l12-51b7','l12-70ed'],['modern-basket-big','part-5c0f'],['l7-665a-4e0a','part-65e9'],['u60a8','modern-approved-okay'],['part-4ed6','part-5979'],['u4f60-597d','u518d-89c1'],['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
  assert(checkScene(x,y,false),x+' '+y);
 
 // Check all lesson inputs for dropped cards, duplicates, overflow or reintroduced conflicts.
@@ -208,3 +313,127 @@ assert(run(`(()=>{
  }
  return true;
 })()`));
+
+// Exercise the actual prerequisite-aware lesson planner, including restored layouts.
+const packedAudit=run(`(()=>{
+ let pages=0;
+ for(let lesson=1;lesson<=15;lesson++){
+  const session=makeSession(lessonContext(lesson));
+  const groups=groupsForSession(session);
+  const signature=g=>JSON.stringify(['characters','radicals'].map(k=>[g.batchNumbers[k],g[k].map(b=>b.map(c=>cardId(c)))]));
+  if(signature(groups)!==signature(groupsForSession(JSON.parse(JSON.stringify(session)))))throw Error('restore '+lesson);
+  for(const [node,loc] of groups.locations){
+   if(node.deps.some(d=>groups.locations.get(d).batch>loc.batch))throw Error('prerequisite '+lesson);
+  }
+  for(const k of ['characters','radicals']){
+   const pool=session.activities.find(a=>a.key===k)?.pool||[];
+   const flat=groups[k].flat();
+   if(flat.length!==pool.length||new Set(flat).size!==pool.length||pool.some(c=>!flat.includes(c)))throw Error('coverage '+lesson);
+   for(const b of groups[k]){
+    if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('picture board '+lesson+' '+k);
+    pages++;
+   }
+  }
+  const legacy={...session};
+  delete legacy.pictureBalance;
+  const old=groupsForSession(legacy);
+  if(signature(groups)!==signature(old)&&!old.characters.some(b=>b.length===1))throw Error('unrelated lesson '+lesson);
+  const locked={...session,groupPlanLockedThrough:99};
+  if(signature(groupsForSession(locked))!==signature(groupsForSession({...locked,pictureBalance:0})))throw Error('locked lesson');
+ }
+ return pages;
+})()`);
+console.log('Packed lesson recognition boards',packedAudit);
+
+// All two-lesson selections, street gates and representative related-due plans.
+const mixedAudit=run(`(()=>{
+ let boards=0,changed=0;
+ const signature=g=>JSON.stringify(['characters','radicals'].map(k=>g[k].map(b=>b.map(c=>cardId(c)))));
+ function audit(ctx){
+  const s=makeSession(ctx),g=groupsForSession(s);
+  if(ctx.type==='mix'){
+   const legacy={...s};
+   if(ctx.ids.length>=3)legacy.pictureBalance=2;
+   else delete legacy.pictureBalance;
+   const before=groupsForSession(legacy);
+   if(signature(before)!==signature(g)){
+    changed++;
+    if(!before.characters.concat(before.radicals).some(b=>b.length===1))throw Error('unnecessary regrouping '+ctx.ids);
+    if(signature(groupsForSession(JSON.parse(JSON.stringify(s))))!==signature(g))throw Error('mix restore');
+    const lock=Math.max(...before.batchNumbers.characters);
+    if(signature(groupsForSession({...s,groupPlanLockedThrough:lock}))!==signature(groupsForSession({...legacy,groupPlanLockedThrough:lock})))throw Error('locked mix');
+   }
+  }
+  for(const [n,pos] of g.locations)if(n.deps.some(d=>g.locations.get(d).batch>pos.batch))throw Error('dependency '+ctx.ids);
+  for(const key of ['characters','radicals']){
+   const cards=s.activities.find(a=>a.key===key)?.pool||[];
+   const flat=g[key].flat(),seen=new Set(flat);
+   if(flat.length!==cards.length||seen.size!==cards.length||cards.some(c=>!seen.has(c)))throw Error('coverage '+ctx.ids);
+   for(const b of g[key]){
+    if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('board '+ctx.type+' '+ctx.ids);
+    boards++;
+   }
+  }
+ }
+ for(let i=1;i<=15;i++)for(let j=i+1;j<=15;j++)audit({type:'mix',ids:[i,j]});
+ for(let i=1;i<=15;i++)for(let j=i+1;j<=15;j++)for(let k=j+1;k<=15;k++)audit({type:'mix',ids:[i,j,k]});
+ for(let i=1;i<=15;i+=3){
+  const ids=[i,i+1,i+2];
+  audit({type:'challenge',ids});
+
+  audit({type:'review',dueBatch:true,relatedDue:2,ids:[],reviewIds:hskCards.filter(c=>ids.includes(c.lesson)&&!c.componentOnly).slice(0,12).map(cardId)});
+ }
+ return {boards,changed};
+})()`);
+assert(mixedAudit.changed>=4);
+console.log('Mixed, challenge and due recognition boards',mixedAudit);
+
+assert(run(`(()=>{
+ const pool=hskCards.filter(c=>!c.componentOnly).slice(0,16);
+ const pages=balancedReviewBoards(pool,16,'image');
+ const indices=pages.flatMap(p=>p.indices);
+ return pages.length>=2&&indices.length===pool.length&&new Set(indices).size===pool.length&&
+  pages.every(p=>p.indices.length<=12&&p.indices.every((a,i)=>p.indices.slice(i+1).every(b=>!visualConflict(pool[a],pool[b]))));
+})()`),'Retry pages respect the 12-card cap even with a larger requested limit');
+
+const retryAudit=run(`(()=>{
+ let checked=0,forced=0;
+ function verify(pool,pages){
+  const flat=pages.flatMap(p=>p.indices);
+  if(flat.length!==pool.length||new Set(flat).size!==pool.length||pool.some((_,i)=>!flat.includes(i)))throw Error('retry coverage');
+  for(const {indices} of pages)if(!indices.length||indices.length>12||indices.some((x,i)=>indices.slice(i+1).some(y=>visualConflict(pool[x],pool[y]))))throw Error('retry conflict');
+ }
+ for(let lesson=1;lesson<=15;lesson++){
+  const cards=makeSession(lessonContext(lesson)).activities.find(a=>a.key==='characters').pool;
+  for(let n=4;n<=12;n++)for(let i=0;i+n<=cards.length;i++){
+   const pool=cards.slice(i,i+n),pages=balancedReviewBoards(pool,12,'image');
+   verify(pool,pages);
+   checked++;
+   if(!pages.some(p=>p.indices.length===1))continue;
+   // Three mutually conflicting cards require three pages and at least six cards.
+   const triangle=pool.some((a,j)=>pool.slice(j+1).some((b,k)=>visualConflict(a,b)&&
+    pool.slice(j+k+2).some(c=>visualConflict(a,c)&&visualConflict(b,c))));
+   if(n>=6||!triangle)throw Error('avoidable singleton '+pool.map(c=>c.h).join(''));
+   forced++;
+  }
+ }
+ const cards=makeSession(lessonContext(2)).activities.find(a=>a.key==='characters').pool;
+ const subset=['起','没','关','系'].map(h=>cards.find(c=>c.h===h));
+ const plan=srsCandidatePlan(subset.map(card=>({card,id:cardId(card),rows:[{skill:'meaning'}]})));
+ const activity=plan.activities.find(a=>a.key==='characters');
+ verify(activity.pool,activity.plan);
+ if(activity.pool.length!==4||activity.plan.some(p=>p.indices.length!==2||p.skill!=='meaning'||p.prerequisiteIds.length))throw Error('adaptive picture plan');
+ return {checked,forced};
+})()`);
+console.log('Picture retry windows',retryAudit);
+for(const [lesson,h,asset,hash] of [
+ [11,'小','part-5c0f','a16e80f9b7c00baad0da8eff06b94e65e0bb54764e4c3ab1faba283b61be38b6'],
+ [12,'觉得','modern-feel','01013eced500a52d2303e326dbebc0b4ffd8b15ebae790e0fdd338b94ba9c04b']
+]){
+ const bytes=readFileSync(join(__dirname,'../public/assets/hsk',asset+'.webp'));
+ assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),hash);
+ const card=run('hskCards.find(c=>c.lesson==='+lesson+'&&c.h==='+JSON.stringify(h)+')');
+ for(const row of [card,{...card,image:'stale',componentImage:'stale'}])
+  for(const cls of ['','tile-art'])assert(run('art('+JSON.stringify(row)+','+JSON.stringify(cls)+','+(!cls)+')').includes(asset+'.webp?v=leaf-opinion-1'));
+}
+assert(run("hskCards.filter(c=>c.h==='小'&&[8,14,15].includes(c.lesson)).every(c=>cardImage(c)===(c.lesson===8?'hsk/l8-5c0f':'hsk/modern-approved-scene-small'))"));

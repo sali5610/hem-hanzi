@@ -15,7 +15,8 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "postinstall": "node scripts/prepare-fsrs.mjs",
-    "test:recall": "node tests/active-recall.mjs && node tests/smart-review.mjs && node tests/recall-commit.mjs && node tests/recall-grade.cjs && node tests/recall-preview.mjs && node tests/recall-catalogue.mjs && node tests/cumulative-recall.mjs && node tests/recall-evidence.mjs && node tests/recall-local-host.mjs && node tests/recall-checkpoint.mjs && node tests/recall-transfer.mjs && node tests/recall-account.mjs && node tests/cumulative-substitution.mjs && node tests/recall-planner-acceptance.mjs"
+    "test:recall": "node tests/active-recall.mjs && node tests/smart-review.mjs && node tests/recall-commit.mjs && node tests/recall-grade.cjs && node tests/recall-preview.mjs && node tests/recall-catalogue.mjs && node tests/cumulative-recall.mjs && node tests/recall-evidence.mjs && node tests/recall-local-host.mjs && node tests/recall-checkpoint.mjs && node tests/recall-transfer.mjs && node tests/recall-account.mjs && node tests/cumulative-substitution.mjs && node tests/recall-planner-acceptance.mjs && npm run test:adaptive",
+    "test:adaptive": "node tests/adaptive-learning.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

@@ -21,8 +21,8 @@ for(const setup of ['activeActivity().pool=activeActivity().pool.slice(0,3)','ac
 // A genuine new session must retain its component plan and partial board.
 const current=makeApp();
 current.run('startLesson(1);pick(0);savePlayState()');
-assert.equal(current.run('playSession.componentPlanVersion'),1);
-assert.equal(current.run('activeActivity().pool.some(d=>d.componentOnly)'),true);
+assert.equal(current.run('playSession.componentPlanVersion'),2);
+assert.equal(current.run('activeActivity().pool.every(d=>d.radical&&!d.componentOnly)'),true);
 assert.equal(current.run('selected.length'),1);
 const snapshot=current.run("JSON.stringify(getSession('lesson-1'))");
 const plan=current.run(boards);

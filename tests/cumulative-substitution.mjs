@@ -48,7 +48,10 @@ async function runSubstitutionTests(cumulative,client,server,mergeSave,createAcc
  const next=new Function('packedPositions','groupAvailable',selectSource+'\nreturn packedNextPosition;')(()=>positions,()=>true);
  const nearly=clone(good.session);for(const p of positions.filter(p=>p.index<2))nearly.boards[p.index+':'+p.page]={complete:true};
  assert.deepEqual(next(nearly),{index:2,page:1});
- const markerSource=nav.slice(nav.indexOf('function reconcileCumulativeMarker('),nav.indexOf('\nfor(const session of Object.values(navigationData.sessions))reconcileCumulativeMarker'));
+ const start=nav.indexOf('function reconcileCumulativeMarker(');
+ const end=nav.indexOf('\n}',start);
+ assert.ok(start>=0&&end>start,'Missing cumulative marker function');
+ const markerSource=nav.slice(start,end+2);
  let actual=boards,reset=0;
  const reconcile=new Function('cumulativeRecallBoards','cardId','setPackedStart',markerSource+'\nreturn reconcileCumulativeMarker;')(()=>actual,c=>c.senseId||c.h,()=>reset++);
  const restored=clone(good.session);reconcile(restored);assert.ok(restored.boards['2:0'].recallSubstituted);

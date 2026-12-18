@@ -1,3 +1,7 @@
+- Phase 5.2–5.4: tạo đề xuất luyện kỹ năng yếu, phân biệt sai thành phần/vị trí từ assemblyAttempts hiện có, gợi Bắt mạch theo ba dạng lỗi, giữ dependency/backlog và chỉ so tải ôn shadow. Thêm phân tích file tiến trình offline, đối chiếu FSRS theo thời gian, regression khôi phục/đồng bộ. Không bật FSRS, Storage V2, UI hay lịch mới.
+
+- Phase 5.1: thêm hồ sơ shadow 6 kỹ năng từ biên nhận Recall đã đối chiếu và lịch sử FSRS hiện có; phân biệt sai, gợi ý, bằng chứng và ngữ cảnh. Regression cục bộ PASS trên 1a6c72c; không đổi lịch, dữ liệu, UI hoặc cờ kích hoạt.
+
 - 2026-12-17 20:35 ICT · Published cdf76a9277e93523b50fdd391664b0f391c765bd · QA 50062615293 7/7, 22/22 extended suites, audio audit PASS. Request 4d53a13, publish 50065143434 SUCCESS. Version 14450f41-8be8-4c9f-8975-a56daff1643e. Worker/D1/OAuth bindings and live login gate verified. Native iPhone timeout, touch and 12-card real account verification pending.
 - 2026-12-17 · PWA và kiểm tra trí nhớ — giới hạn hover cho chuột, retry GET cả khi mất kết nối trong lúc đọc body, giữ pending khi POST timeout. Chỉ cho mở bản máy đã xác thực khi không có thay đổi đến hoặc giao dịch ôn chờ xác minh. Thử lại cùng mutation ôn sau khi kiểm tra revision, snapshot, tài khoản, epoch và biên nhận.
 - Maintenance release (2026-12-16): deploy đúng source `a5a01b4`, full QA 7/7 + 22/22, publish #49792455725 PASS, Worker version `821dcdf2-a66e-45bc-ad29-12475c04bfc1`. PR #22 merged; main `7bcc226` khớp 100% source đã publish. Giữ nguyên cờ tính năng tắt, D1, domain và dữ liệu học. Commit audio mới `216ef76` chỉ ở development, chưa deploy. Thiết bị thật/Recall backend/rollback vẫn chưa nghiệm thu.
@@ -1122,3 +1126,45 @@ Rà 47 tranh ở 64 px. Kiểm tra thêm 23 cặp hai chiều, tách cảnh tàu
 
 ### Phase 2 · 17/12/2026 · Gia đình, trường học, y tế, mua sắm và sinh hoạt
 Rà 170 WebP ở 64 px. Tách thêm 95 cặp theo ảnh và tra cứu trực tiếp từng cặp. Node 24 legacyStorage đạt 653 ngữ cảnh, 79 cặp cũ, 95 cặp mới và 3 đối chứng. Mô phỏng 15 bài với trần 12 thẻ không mất hoặc lặp thẻ. Số bàn thường giữ 64 (bàn đơn từ 4 còn 3), cân bằng giữ 62 (không có bàn dưới 3). Chưa chạy full QA hoặc PWA. Giữ nguyên tranh.
+
+### Phase 2 · 17/12/2026 · Chào hỏi và cử chỉ
+Rà 66 WebP ở 64 px. Tách thêm 18 cặp theo tranh, gồm cảnh cúi chào, chỉ người, bảng tên và động tác nghe. Giữ 3 cặp đối chứng, gồm hai tranh chỉ riêng từng người. Base 4830835b447892501df06531a00e1b37265f3988. Node 24 legacyStorage đạt 653 ngữ cảnh, kiểm tra hai chiều, bàn chữ, bàn tranh thường và cân bằng, phiên lưu và bảo toàn thẻ 15 bài. Chỉ kiểm tra binary 66/538. Chưa full QA hoặc PWA. Không thay tranh.
+
+### Phase 2 · 17/12/2026 · Số lượng, thời tiết và cử chỉ
+Rà 110 tranh ở 64 px. Tách thêm 31 cặp theo ảnh và kiểm tra 4 cặp đối chứng. Giữ nguyên tranh và luật ghép chữ.
+
+### Phase 2 · 17/12/2026 · Chữ đơn và từ ghép
+Tách thêm 78 cặp theo tranh, thêm 7 đối chứng. Giữ nguyên ảnh. Mô phỏng 15 bài với 12 thẻ tối đa mỗi bàn, bàn thường 64 → 65 (vẫn 3 bàn đơn), cân bằng giữ 62 bàn.
+
+### Phase 2 · 17/12/2026 · Bàn nhận diện bài 13
+Phiên học đầy đủ mới chuyển một chữ không bị ràng buộc sang nhóm sau để chia 2+2 thay vì 2+1. Giữ nguyên cách xếp phiên cũ, nhóm đã khóa, ôn và tổng ôn.
+
+### Phase 2 · 17/12/2026 · Trộn bài và luyện lại
+Cân bằng bàn nhận diện ở phiên trộn mới, giữ cách chia phiên cũ và nhóm khóa. Giới hạn lượt luyện lại thẻ sai ở 12 thẻ. Chỉ 6/105 tổ hợp hai bài đổi bố cục.
+
+### 17/12/2026 · Kiểm tra trí nhớ
+Hiện đúng/sai và đáp án trên thẻ. Ôn đến hẹn không tự mở game khi đã chọn đúng và Đã nhớ hết câu, kể cả khi còn lịch sửa lỗi ráp hoặc dùng gợi ý. Giữ việc luyện riêng và quy tắc SRS.
+
+### Phase 2 · 17/12/2026 · Luyện lại bằng tranh
+Khi lập bàn luyện lại và bàn nghĩa thích ứng mới, ghép thẻ lẻ vào bàn tương thích hoặc chuyển thẻ từ bàn còn ít nhất ba thẻ. Không thêm mục tiêu, đổi lịch hay bật tính năng.
+
+### 17/12/2026 · Game 1 chỉ dùng bộ thủ
+Bỏ thẻ hình dạng ngoài 214 bộ ở phiên mới và khi mở lại bàn cũ. Giữ 只 trong bài ráp 识. Chia bàn chữ Tổng ôn theo bài và ngữ cảnh để giữ khả năng kiểm tra trí nhớ, không tạo thêm bàn đơn.
+
+### Phase 2 · 18/12/2026 · Trộn ba bài
+Sửa bàn đơn ở tổ hợp 4–7–9, 6–8–12, 6–11–12 và 8–10–13. Phiên trộn mới từ ba bài giữ thứ tự phụ thuộc khi chuyển bộ và bài ráp đi cùng. Phiên cũ giữ quy tắc đã lưu.
+
+### 18/12/2026 · BOOT-RUNTIME-navigation sau lượt đúng hết
+Giữ biên nhận Recall không có bàn trong lịch sử, bỏ qua các bước chuyển đổi bàn khi khởi động. Hiển thị số thẻ vượt qua thay vì 0/0 bàn.
+
+### Phase 2 · 18/12/2026 · Hai tranh đã duyệt
+Thay 小 trong 小朋友 bài 11 bằng hai lá so kích thước và 觉得 bài 12 bằng cảnh nhận xét về chậu hoa. Giữ tranh 小 ở bài 8, 14, 15. Đổi phiên bản URL riêng, cập nhật cặp gây nhầm theo tranh mới.
+
+### 18/12/2026 · QA Phase 2
+Run 50124817634 trên 1a6c72c phát hiện ba test dùng mốc cắt hàm cũ hoặc kế hoạch thành phần v1. Sửa kiểm thử tổng ôn, khôi phục bộ thủ và đồng bộ tài khoản theo bộ thủ v2. Giữ kiểm tra Worker, không đổi runtime.
+
+### 18/12/2026 · Kiểm tra cập nhật PWA
+Run 50126475922 trên 43f4fb6 lỗi đếm cache sau reload. Giữ một client thụ động qua reload để kiểm tra worker đang chờ trước khi đóng hết client. Thêm kiểm tra offline và giải mã đúng kích thước hai ảnh 小 và 觉得. Chỉ sửa kiểm thử, chưa release.
+
+### 18/12/2026 · Vòng đời worker
+Run 50128098719 kiểm tra được hai cache nhưng đọc waiting một lần trên tab khác không ổn định. Dùng cùng registration trên tab giữ phiên cũ để yêu cầu cập nhật và đợi installed trước và sau reload. Theo dõi controllerchange, giữ kiểm tra hai cache, phục hồi và dọn cache. Không thay runtime.

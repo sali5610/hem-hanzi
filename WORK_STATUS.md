@@ -982,8 +982,6 @@ Release branch based on deployed main 20dc733. Only startup diagnostics/retry an
 ## 2026-12-13 — Isolated SYNC-WRITE-400 hotfix candidate
 User requested continued fix and deploy. Base main 18d5bb13182e46f7ba886e7738643485c9ecd448. Applied only seven scoped patches 0d387a0/f25e74b/cb9ebfc/b84ab22/cfac761/7e4e781/04f6b88; exact patch contexts matched main. Development scoped CI 49064834947 quick-check, button-browser and standalone-qa SUCCESS on ee09b2b; other jobs skipped. Freeze isolated candidate for seven-job full gate; production cause remains unconfirmed at field level and physical iPhone acceptance pending. No Phase 3, hosting, binding, database, feature gate or data changes.
 
-### PWA PORTABLE-VALUE root cause and targeted fix
-Production candidate 797b461 passed exact 7/7 full QA 49120927076 and guarded publish 49121064543; Cloudflare version af0292f3-9c87-49e4-af02-c5b79cf8604f; retained bindings and live gate/Google-start smoke passed. PR #17 merged e0946eaff4262ea10264640b55d76b96b11d148c, zero tree diff vs candidate. User's subsequent installed iPhone screenshot confirms remaining SYNC-WRITE-400-PORTABLE-VALUE. Reproduced actual srsObserve on legacy atomicActions (true even with FSRS scheduling off): observations key JSON.stringify([123,'round-1',3,'assembly']) rejected by previous validator's blanket quote ban. This is a deterministic app-generated incompatibility; user's exact payload remains private/unobserved. Dev runtime 735e9de/07494d1, test/cache through 264cb663: narrow structured identity exceptions for exact event keys and typed skill answer/failure keys only; decoded strings remain safe, arbitrary quotes/markup/executable URLs/prototype keys still rejected. No rewriting or dropping saved entries, schedules, receipts, feature flags, hosting or D1 changes. Isolated actual generator + validator parity, 10 checks PASS, added native test and actual browser shadow-memory sync round trip / server CAS regression; native QA pending. Same incident's authorized deploy continues via isolated release branch, excluding Phase 3. Physical iPhone acceptance remains open.
 ### Phase 3 release QA correction — 2026-12-14 ICT
 Run 49160444498 on 306a5b2: six of seven required jobs SUCCESS; extended-regression 21/22 suites PASS, only lesson-radical-resume failed (fixture called startLesson, now a versioned frozen component plan, but expected legacy migration to rebuild it). Full navigation-flow PASS all 15 lessons, partial restoration and review. Audio audit was skipped after test failure; unconditional artifact upload then failed. Runtime migration explicitly rebuilds only unversioned legacy lesson pools. Restore original migration assertions using an explicit legacy makeSession fixture, add positive frozen-plan and partial checkpoint reload assertions (7c44c6f). Keep mandatory audio audit running even when another regression fails; preserve artifact error on missing report (52a13d7). No runtime, data, hosting, flags, storage or learner changes. Local native execution unavailable (git ls-remote DNS failure); new assertions not yet certified. Freeze successor for same-SHA full release gate once; no reuse of earlier six PASS results. Sites/provider/device checks remain open.
 
@@ -1183,3 +1181,68 @@ Chốt deploy. Freeze 2465e58 with PWA/recall fixes and accumulated development 
 
 ### 2026-12-17 20:35 ICT · Published cdf76a9277e93523b50fdd391664b0f391c765bd · QA 50062615293 7/7, 22/22 extended suites, audio audit PASS. Request 4d53a13, publish 50065143434 SUCCESS. Version 14450f41-8be8-4c9f-8975-a56daff1643e. Worker/D1/OAuth bindings and live login gate verified. Native iPhone timeout, touch and 12-card real account verification pending.
 First request stopped before deploy at stale rollback pin. Prior release 49821648510 confirmed c52925bb-820f-47ed-960c-d7b71a093f44, matched live before publication. Pin current version for next release.
+
+### Phase 2 · 17/12/2026 · Chào hỏi và cử chỉ
+Rà 66 WebP ở 64 px. Tách thêm 18 cặp theo tranh, gồm cảnh cúi chào, chỉ người, bảng tên và động tác nghe. Giữ 3 cặp đối chứng, gồm hai tranh chỉ riêng từng người. Base 4830835b447892501df06531a00e1b37265f3988. Node 24 legacyStorage đạt 653 ngữ cảnh, kiểm tra hai chiều, bàn chữ, bàn tranh thường và cân bằng, phiên lưu và bảo toàn thẻ 15 bài. Chỉ kiểm tra binary 66/538. Chưa full QA hoặc PWA. Không thay tranh.
+
+### Phase 2 · 17/12/2026 · Số lượng, thời tiết và cử chỉ
+Rà 110 tranh ở 64 px. Tách thêm 31 cặp theo ảnh và kiểm tra 4 cặp đối chứng. Giữ nguyên tranh và luật ghép chữ.
+Base 0535490108c0ccbce989ead0805328107ec4a40a. Node 24 legacyStorage đạt 653 ngữ cảnh, hai chiều, phục hồi bàn và bảo toàn thẻ trên 15 bài. Mô phỏng thường 64 bàn (3 bàn đơn), cân bằng 62 bàn (không có bàn đơn). Kiểm tra container 174/538 WebP cục bộ. Chưa chạy full QA hoặc PWA. Không release.
+
+### Phase 2 · 17/12/2026 · Chữ đơn và từ ghép
+Tách thêm 78 cặp theo tranh, thêm 7 đối chứng. Giữ nguyên ảnh. Mô phỏng 15 bài với 12 thẻ tối đa mỗi bàn, bàn thường 64 → 65 (vẫn 3 bàn đơn), cân bằng giữ 62 bàn.
+Base 97073cd4ba64d7c0e47bad403bb95d64fd00e979. Node 24 tests/lesson-image-contexts.cjs nguyên bản sau cập nhật đạt 653 ngữ cảnh, 538 WebP, hai chiều, phục hồi bàn và bảo toàn thẻ. Chưa chạy full QA hoặc PWA. Không release.
+
+### Phase 2 · 17/12/2026 · Bàn nhận diện bài 13
+Phiên học đầy đủ mới chuyển một chữ không bị ràng buộc sang nhóm sau để chia 2+2 thay vì 2+1. Giữ nguyên cách xếp phiên cũ, nhóm đã khóa, ôn và tổng ôn.
+Base d9c7c6dd3f063ff052c24f68461eb0e88418548e. Ba bàn đơn trong mô phỏng phẳng trước đó không phản ánh luồng học đầy đủ. makeSession và groupsForSession chỉ có 茶 bài 13 đứng riêng trước sửa. Node 24 tests/lesson-image-contexts.cjs PASS 653 ngữ cảnh, 538 WebP, 175 bàn nhận diện 15 bài, kiểm tra thứ tự phụ thuộc, không mất/lặp thẻ, lưu JSON, phiên cũ và khóa nhóm. Chưa chạy full QA hay PWA. Không release.
+
+### Phase 2 · 17/12/2026 · Trộn bài và luyện lại
+Cân bằng bàn nhận diện ở phiên trộn mới, giữ cách chia phiên cũ và nhóm khóa. Giới hạn lượt luyện lại thẻ sai ở 12 thẻ. Chỉ 6/105 tổ hợp hai bài đổi bố cục.
+Base 12793d9bcc0ed7cb8ab7cb865f4d3c408fc3da15. Node 24 tests/lesson-image-contexts.cjs PASS 653 ngữ cảnh, 538 WebP, 175 bàn học, 2254 bàn trong 105 cặp bài, 5 nhóm trộn ba bài, 5 tổng ôn và 5 mẫu relatedDue. Kiểm tra phụ thuộc, giữ thẻ, xung đột tranh, khóa nhóm, khôi phục JSON và giới hạn khi luyện lại 16 thẻ. Chưa chạy full QA, PWA hoặc mọi tập ôn tùy chọn. Chưa release.
+
+### 17/12/2026 · Kiểm tra trí nhớ
+Hiện đúng/sai và đáp án trên thẻ. Ôn đến hẹn không tự mở game khi đã chọn đúng và Đã nhớ hết câu, kể cả khi còn lịch sửa lỗi ráp hoặc dùng gợi ý. Giữ việc luyện riêng và quy tắc SRS.
+Base bb086d8724364962ed3ee5f9cc6d1c965db978ce. Node 24 syntax, recall-preview (2/2 + lỗi ráp, phản hồi đúng/sai/bỏ qua), active-recall, smart-review đạt. Planner acceptance và dependency-batches chạy harness legacyStorage vì thiếu ts-fsrs. Chưa QA iPhone, chưa release.
+
+### Phase 2 · 17/12/2026 · Luyện lại bằng tranh
+Khi lập bàn luyện lại và bàn nghĩa thích ứng mới, ghép thẻ lẻ vào bàn tương thích hoặc chuyển thẻ từ bàn còn ít nhất ba thẻ. Không thêm mục tiêu, đổi lịch hay bật tính năng.
+Base 3611eba823635d4db9bfe2ad8079826774f7392f. Node 24 tests/lesson-image-contexts.cjs PASS 653 ngữ cảnh, 538 WebP, 2429 bàn, 3159 nhóm mô phỏng liên tiếp 4–12 chữ trong 15 bài. Nhóm có bàn đơn 158 → 8. Cả 8 có ba tranh xung đột từng đôi và dưới sáu thẻ. Kiểm tra riêng kế hoạch nghĩa thích ứng bài 2. Chưa full QA hoặc PWA. Không release.
+
+### 17/12/2026 · Game 1 chỉ dùng bộ thủ
+Bỏ thẻ hình dạng ngoài 214 bộ ở phiên mới và khi mở lại bàn cũ. Giữ 只 trong bài ráp 识. Chia bàn chữ Tổng ôn theo bài và ngữ cảnh để giữ khả năng kiểm tra trí nhớ, không tạo thêm bàn đơn.
+Base b716557fe8ebe77a7133c15c67752ba3b63f8b11. Node 24 syntax, recall-preview đạt. dependency-batches và recall-planner-acceptance đạt với harness legacyStorage do thiếu ts-fsrs. Chưa test iPhone hoặc release.
+
+### Phase 2 · 18/12/2026 · Trộn ba bài
+Sửa bàn đơn ở tổ hợp 4–7–9, 6–8–12, 6–11–12 và 8–10–13. Phiên trộn mới từ ba bài giữ thứ tự phụ thuộc khi chuyển bộ và bài ráp đi cùng. Phiên cũ giữ quy tắc đã lưu.
+Base 597846f. Node 24 tests/lesson-image-contexts.cjs PASS 151 bàn học, 11555 bàn trộn/tổng ôn/ôn mẫu, gồm 105 cặp và 455 bộ ba. 3159 nhóm luyện lại còn 8 trường hợp bắt buộc. Cập nhật kiểm thử theo componentPlanVersion 2. Chưa full QA, PWA hay kiểm hết tổ hợp từ bốn bài. Không release.
+
+### 18/12/2026 · BOOT-RUNTIME-navigation sau lượt đúng hết
+Giữ biên nhận Recall không có bàn trong lịch sử, bỏ qua các bước chuyển đổi bàn khi khởi động. Hiển thị số thẻ vượt qua thay vì 0/0 bàn.
+Base 09779d10cfd58d2a5e40048e0948733ca4fd40f5. Tái hiện TypeError đọc key với navigation.js main 4830835 và development. Node 24 syntax, recall-commit (3 lần mở lại, giữ receipt, lịch ôn và bài dở), recall-preview đạt. Planner và dependency-batches đạt với legacyStorage do thiếu ts-fsrs. Chưa thử PWA iPhone thật, chưa release.
+
+### Phase 2 · 18/12/2026 · Hai tranh đã duyệt
+Thay 小 trong 小朋友 bài 11 bằng hai lá so kích thước và 觉得 bài 12 bằng cảnh nhận xét về chậu hoa. Giữ tranh 小 ở bài 8, 14, 15. Đổi phiên bản URL riêng, cập nhật cặp gây nhầm theo tranh mới.
+Base 571e097ece4484bb217c99bff16af967299ad8ba. Kiểm tra 64 px, node --check public/app.js và tests/lesson-image-contexts.cjs đạt 653 ngữ cảnh, 538 WebP, 11706 bàn và 3159 nhóm thử lại. Kiểm tra SHA-256 cả hai ảnh và URL trên thẻ, bàn chơi, dữ liệu ảnh cũ. Chưa kiểm thử PWA hoặc full QA. Không release.
+
+### 18/12/2026 · Nghiệm thu Phase 2
+Nội dung từ ddb65dc3c17f824dfa31e79cef48c149cd99d5ef. Chạy full QA theo yêu cầu, kiểm tra thẻ ảnh, bố cục mobile và cache, chưa xác nhận thiết bị thật. Không merge hoặc deploy.
+
+### Phase 5.1 — isolated evidence and audit (2026-12-18 ICT)
+Base 1a6c72c1037ab1702a4aae82515aaaf92062d71f (initial audit 216ef76). Preserved all intervening changes, including existing authenticated Recall enablement; SRS_ACTIVE and STORAGE_V2_GAMEPLAY_ENABLED remain false. New public/adaptive-learning.js reuses exact canonical Recall validation, first response replay and existing canonical FSRS histories, six distinct skills, scoped observed errors and insufficient-data states. No app bootstrap/UI, persisted record, flag or schedule changes. Current scoped projection test PASS with pinned ts-fsrs. Prior memory-srs/14 Recall pass on 216ef76 plus local changes is historical. Comparison recommendations, workload, calibration and recovery next; actual learning data, devices and release acceptance still open. No deploy.
+
+### 18/12/2026 · QA Phase 2
+Run 50124817634 trên 1a6c72c phát hiện ba test dùng mốc cắt hàm cũ hoặc kế hoạch thành phần v1. Sửa kiểm thử tổng ôn, khôi phục bộ thủ và đồng bộ tài khoản theo bộ thủ v2. Giữ kiểm tra Worker, không đổi runtime.
+Base 311b3dc. Cumulative substitution và resume (legacyStorage) đạt cục bộ. Chạy lại full QA. Chưa thử iPhone thật, không release.
+
+### 18/12/2026 · Kiểm tra cập nhật PWA
+Run 50126475922 trên 43f4fb6 lỗi đếm cache sau reload. Giữ một client thụ động qua reload để kiểm tra worker đang chờ trước khi đóng hết client. Thêm kiểm tra offline và giải mã đúng kích thước hai ảnh 小 và 觉得. Chỉ sửa kiểm thử, chưa release.
+
+### 18/12/2026 · Vòng đời worker
+Run 50128098719 kiểm tra được hai cache nhưng đọc waiting một lần trên tab khác không ổn định. Dùng cùng registration trên tab giữ phiên cũ để yêu cầu cập nhật và đợi installed trước và sau reload. Theo dõi controllerchange, giữ kiểm tra hai cache, phục hồi và dọn cache. Không thay runtime.
+
+### Phase 5.2–5.4 — isolated adaptive plan and portable replay (2026-12-18 ICT)
+Base a0943776cc0d4425e51ce9d8825695cdae8516ad; predecessor 311b3dc. Preserve intervening QA and Phase 2/4 changes. Reuse assemblyAttempts checked position/piece outcome and shadow dedup, six-skill profile with source-specific faults, personal mistakes/shape-sound-usage links, legacy group score+deadline band prioritization, all due targets and prerequisites, proposed recognition-only plan (2 independent separated objective successes, non-due FSRS, no legacy repair/conflict, verified owned prerequisites); never activate. Added offline validated aggregate report and chrono assessment; exact archive bytes unchanged, two-device disjoint merge and order-independent recompute, reserved started due session and rollback by dropping unreferenced module. Synthetic 7 vs 2 practice items for qualifying target; not empirical reduction. Local actual Node 24 ts-fsrs 5.4.1 adaptive and Recall suites, memory-srs, context-practice, portable-validation, cloud-save, dependency-batches, storage-model/rebase/reconcile/recovery/fsrs V2 passed in isolated environment. Strictly preserve existing runtime, storage/schema, four collectible ranks, account Recall enabled, FSRS and V2 disabled. No learner-facing UI or schedule change, no live data access or deployment. Next: authorized real export/held-out evaluation, read-only UI design/verification, explicit activation approval and native/backend/rollback qualification. Phase 6 handoff documented; not formal Phase 5 exit.
+
+### 18/12/2026 · Chốt deploy Phase 2
+Full QA từ 093e9f1, gồm module Phase 5 chưa kích hoạt. Giữ hosting, D1, OAuth, tiến trình và cờ hiện tại. Không bật FSRS hoặc Storage V2.

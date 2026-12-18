@@ -91,31 +91,35 @@ def check(engine):
         assert page.evaluate("({session:playSession.id,token:roundToken,selected:JSON.stringify(selected)})")==state
         assert page.evaluate("Object.values(book['好'].memorySrs.assembly.observations).some(e=>e[1]==='synthetic-memory-round')")
         assert not errors,errors
-        # Real shape-only match in an isolated review fixture: native click,
-        # checkpoint sync, reload with pending detail, no SRS/recall mutation.
+        # Canonical radical match in an isolated review fixture: native click,
+        # checkpoint sync, reload with pending detail, no shape rewards or premature grading.
         page.evaluate("()=>go('#review')")
         page.wait_for_function("currentView==='review' && activePageRoute==='#review'")
         target=page.evaluate("""()=>{const d=cardFor('你'),s=makeSession({type:'review',selection:true,ids:[1],reviewIds:[cardId(d)],origin:'#review'}),g=groupsForSession(s);
-          s.index=s.activities.findIndex(a=>a.key==='radicals');s.page=2*g.radicals.findIndex(b=>b.some(x=>x.componentOnly))+1;
+          s.index=s.activities.findIndex(a=>a.key==='radicals');const board=g.radicals.findIndex(b=>b.some(x=>x.radical));
+          if(s.index<0||board<0||g.radicals.flat().some(x=>x.componentOnly))throw Error('Expected canonical radicals');
+          s.page=2*board+1;
           navigationData.sessions[s.id]=s;navPersist();go(sessionLink(s));return {id:s.id,index:s.index,page:s.page}}""")
-        page.wait_for_function("(s)=>currentView==='play'&&playSession?.id===s.id&&playSession.index===s.index&&playSession.page===s.page&&activePageRoute===location.hash&&mode===1&&tiles.some(t=>t.d.componentOnly)",arg=target)
-        pair=page.evaluate("""()=>{const first=tiles.findIndex(t=>t.d.componentOnly),second=tiles.findIndex((t,j)=>j!==first&&matchingTiles(tiles[first],t));
-          if(first<0||second<0)throw Error('No shape pair');return [first,second,JSON.stringify(book),roundToken]}""")
+        page.wait_for_function("(s)=>currentView==='play'&&playSession?.id===s.id&&playSession.index===s.index&&playSession.page===s.page&&activePageRoute===location.hash&&mode===1&&tiles.every(t=>t.d.radical&&!t.d.componentOnly)&&tiles.length>0",arg=target)
+        pair=page.evaluate("""()=>{const first=tiles.findIndex(t=>t.d.radical),second=tiles.findIndex((t,j)=>j!==first&&matchingTiles(tiles[first],t));
+          if(first<0||second<0)throw Error('No radical pair');return [first,second,cardId(tiles[first].d),roundToken]}""")
         page.locator('#board [data-i="'+str(pair[0])+'"]').click()
         assert page.evaluate("({selected,token:roundToken,fenced:gameStorage.fenced})")=={'selected':[pair[0]],'token':pair[3],'fenced':False}, (errors,page.locator('#app-loading-status').text_content())
         page.locator('#board [data-i="'+str(pair[1])+'"]').click()
         page.wait_for_function("document.querySelector('#detail').open")
-        assert page.locator('#review-grade').is_hidden()
-        assert page.locator('#detailbody').get_by_text('Nhận diện hình dạng',exact=True).is_visible()
-        assert page.evaluate("JSON.stringify(book)")==pair[2]
+        assert page.locator('#review-grade').is_visible()
+        assert page.evaluate("playSession.pendingGrade") == pair[2]
+        assert page.locator('#detailbody').get_by_text('Nhận diện hình dạng',exact=True).count()==0
+        assert page.evaluate("!playSession.recall?.answers?.[playSession.pendingGrade] && !Object.keys(book).some(k=>k.startsWith('shape-'))")
         state=page.evaluate("({id:playSession.id,token:roundToken,matched})")
         page.evaluate("async()=>{savePlayState();await sync();}")
         page.reload()
         boot()
         assert page.evaluate("({id:playSession.id,token:roundToken,matched})")==state
-        assert page.locator('#review-grade').is_hidden()
-        assert page.locator('#detailbody').get_by_text('Nhận diện hình dạng',exact=True).is_visible()
-        page.locator('#continue').click()
+        assert page.locator('#review-grade').is_visible()
+        assert page.evaluate("playSession.pendingGrade") == pair[2]
+        assert page.locator('#detailbody').get_by_text('Nhận diện hình dạng',exact=True).count()==0
+        page.locator('#grade-yes').click()
         assert page.evaluate("!playSession.pendingGrade && !Object.keys(book).some(k=>k.startsWith('shape-'))")
         assert not errors,errors
         # A script failure must block startup with a code, not proceed with

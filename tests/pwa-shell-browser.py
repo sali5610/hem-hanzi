@@ -59,7 +59,8 @@ def check(engine):
             }""")
             # Optional media: verify exact image and recorded speech bytes, then
             # exercise offline replay including Safari-style byte ranges.
-            media=['/assets/hsk/approved-today.webp','/assets/mandarin/4e00-4e0b.mp3','/assets/audio/warm-lane-48s.wav']
+            media=['/assets/hsk/approved-today.webp','/assets/mandarin/4e00-4e0b.mp3','/assets/audio/warm-lane-48s.wav',
+                   '/assets/hsk/part-5c0f.webp','/assets/hsk/modern-feel.webp']
             sizes=page.evaluate("""async paths=>Promise.all(paths.map(async p=>{
               const r=await fetch(p+'?v=qa');if(!r.ok)throw Error('media '+p);
               const b=await r.arrayBuffer();return b.byteLength;
@@ -73,6 +74,10 @@ def check(engine):
             page.evaluate("""async ({paths,sizes})=>{
               for(let i=0;i<paths.length;i++){
                 const r=await fetch(paths[i]+'?v=offline');if(!r.ok||(await r.arrayBuffer()).byteLength!==sizes[i])throw Error('offline media missing '+paths[i]);
+              }
+              for(const path of paths.slice(3)){
+                const img=new Image();img.src=path+'?v=leaf-opinion-1';await img.decode();
+                if(img.naturalWidth!==512||img.naturalHeight!==512)throw Error('offline image dimensions '+path);
               }
               const p=paths[1],range=await fetch(p,{headers:{Range:'bytes=0-15'}});
               if(range.status!==206||range.headers.get('Content-Range')!=='bytes 0-15/'+sizes[1]||(await range.arrayBuffer()).byteLength!==16)throw Error('offline range failed');
@@ -113,17 +118,31 @@ def check(engine):
             page.wait_for_function("async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting&&(await caches.keys()).filter(k=>k.startsWith('hh-static-shell-v1-')).length===1}")
             assert page.title()=='Hẻm Hanzi'
             css.write_bytes(original_css);html.write_text(original)
+            # Reload can momentarily leave zero controlled clients. Keep a passive
+            # document on the old worker without booting a second game session.
+            (folder/'hold.html').write_text('<!doctype html><title>Old client</title>')
+            hold=ctx.new_page()
+            hold.goto(origin+'/hold.html')
+            assert hold.evaluate("""()=>{
+              window.originalController=navigator.serviceWorker.controller;
+              window.changedController=false;
+              navigator.serviceWorker.addEventListener('controllerchange',()=>window.changedController=true);
+              return !!window.originalController;
+            }""")
             # Simulate next release on same HTTP origin. Old client must not
             # mix new shell assets before natural activation.
             html.write_text(html.read_text().replace('<title>Hẻm Hanzi</title>','<title>Hẻm Hanzi QA next</title>'))
             prepare(folder)
-            page.evaluate("async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}")
-            page.wait_for_function("async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting")
+            hold.evaluate("async()=>{window.registration=await navigator.serviceWorker.getRegistration();await window.registration.update()}")
+            hold.wait_for_function("!!window.registration.waiting && window.registration.waiting.state==='installed'")
             assert page.title()=='Hẻm Hanzi'
             page.reload()
             page.wait_for_function("appReady && !v2Gameplay.state().pending")
             assert page.title()=='Hẻm Hanzi'
             assert len(page.evaluate("async()=> (await caches.keys()).filter(k=>k.startsWith('hh-static-shell-v1-'))"))==2
+            assert hold.evaluate("!window.changedController && navigator.serviceWorker.controller===window.originalController")
+            hold.wait_for_function("!!window.registration.waiting && window.registration.waiting.state==='installed'")
+            hold.close()
             page.close()
             time.sleep(1)
             # New empty page in same profile; wait for old clients to leave.
