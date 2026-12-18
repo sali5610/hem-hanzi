@@ -1263,3 +1263,6 @@ QA passed npm run test:recall, portable-validation, cloud-save, save-codec, memo
 
 ## 2026-12-18 — Recall completion
 Base 324f241. Shared finish handler guards repeated clicks, offers reload-only recovery after 15s pending or 3s stalled navigation. Replace route before boot without hashchange. Preserve receipt fence. Local syntax and active-recall, smart-review, recall-account, recall-commit, recall-checkpoint passed including simulated 2/2. Native iPhone PWA cause unconfirmed. Verify slow network, reopen and due list on device. No release.
+
+## 2026-12-18 — Phase 5.8
+Base f4edb90. Added aggregate shadow workload diagnostics. At the same snapshot, all previous offline report fields matched exactly. No archive or personal results committed. Updated local and cumulative test hosts to assert one history replacement and preserve a newer route. npm run test:recall passed including simulated 2/2 completion and stalled reload. Chromium Recall scenarios passed with artwork absent from sparse checkout. Native PWA behavior remains unverified. Reverting this batch discards diagnostics without rewriting progress.

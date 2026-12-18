@@ -48,13 +48,20 @@ async function runLocalRecallHostTests(createHost,createProtocol,review,grade,na
  // Execute the exact navigation commit handler on a fresh fixture.
  let captured=null,reloaded=0,navigateDuringCommit=false;const location={hash:'',reload(){reloaded++}};
  const draft={turn,cards:new Map([['休',card]]),priority:70};
- const env={recallCheckpointBusy:false,smartDueDraft:draft,smartDueRuntime:()=>({review,protocol,localCommit:{readSnapshot:()=>before,commit:async d=>{captured=d;if(navigateDuringCommit)location.hash='#collection';return {status:'applied'}}}}),gameStorage:{fenced:false},SRS_ACTIVE:false,smartDueRecords:()=>[record],dueReviewCards:()=>[card],cardId:c=>c.h,Date:{now:()=>now+4},makeSession:()=>null,duePracticeCount:()=>0,setPackedStart:()=>{},NAV_KEY:keys[3],book,navigationData,applyLegacyDueGrade:grade,roundToken:'test',sessionLink:s=>'#play/'+s.id,location};
+ const replacements=[];
+ const history={state:{position:1},replaceState(state,title,url){
+  assert.equal(state,this.state);
+  replacements.push(url);
+  location.hash=url;
+ }};
+ const env={history,recallCheckpointBusy:false,smartDueDraft:draft,smartDueRuntime:()=>({review,protocol,localCommit:{readSnapshot:()=>before,commit:async d=>{captured=d;if(navigateDuringCommit)location.hash='#collection';return {status:'applied'}}}}),gameStorage:{fenced:false},SRS_ACTIVE:false,smartDueRecords:()=>[record],dueReviewCards:()=>[card],cardId:c=>c.h,Date:{now:()=>now+4},makeSession:()=>null,duePracticeCount:()=>0,setPackedStart:()=>{},NAV_KEY:keys[3],book,navigationData,applyLegacyDueGrade:grade,roundToken:'test',sessionLink:s=>'#play/'+s.id,location};
  const commit=new Function(...Object.keys(env),navSource+"\nreturn commitSmartDuePreview;")(...Object.values(env));
  assert.equal(await commit(draft),true);assert.equal(reloaded,1);assert.equal(location.hash,'#review/due');assert.equal(JSON.parse(captured.after[keys[0]]).休.tier,1);
  assert.equal(JSON.parse(captured.after[keys[3]]).sessions['screen-1'].screenReceipt.observations.length,1);assert.equal(book.休.tier,0);
  assert.equal(await commit({...draft}),false);
  navigateDuringCommit=true;location.hash='#review/due';
  assert.equal(await commit(draft),true);assert.equal(location.hash,'#collection','receipt recovery must not replace a newer route');assert.equal(reloaded,2);
+ assert.deepEqual(replacements,['#review/due'],'replace once before reload, never overwrite a later route');
  return 'local receipt and due commit handler passed';
 }
 console.log(await runLocalRecallHostTests(createHost,createRecallCommitProtocol,createSmartReview(recallEngine),grade,navSource,assert));

@@ -298,20 +298,27 @@ const unique=a=>new Set(a).size===a.length;
 function skillDecision(profile,forecast,now){
  const applicable=profile.rows.filter(r=>r.applicable&&scheduledSkills.includes(r.skill));
  if(profile.legacyRepair||!applicable.length)return {active:applicable.map(r=>r.skill),deferred:[],reason:'legacy-repair-or-unknown'};
- const deferred=[];
+ const deferred=[],checks=[];
  for(const row of applicable){
-  if(!['assembly','composition'].includes(row.skill)||row.historyAmbiguous||row.historyConflict||row.unresolved.length)continue;
+  if(!['assembly','composition'].includes(row.skill))continue;
+  const check={skill:row.skill,reason:'insufficient-successes'};
+  checks.push(check);
+  if(row.historyAmbiguous||row.historyConflict){check.reason='uncertain-history';continue;}
+  if(row.unresolved.length){check.reason='unresolved';continue;}
   const successes=row.evidence.filter(e=>e.objective&&e.outcome==='correct'&&!e.hint);
   const lastFailure=Math.max(-1,...row.evidence.filter(e=>e.outcome==='incorrect'||e.hint).map(e=>e.at));
   const recent=successes.filter(e=>e.at>lastFailure);
   // Proposal threshold (not empirically calibrated): two independent board
   // observations at least one day apart. Do not count compacted reps.
-  if(recent.length<2||recent.at(-1).at-recent[0].at<day)continue;
+  if(recent.length<2)continue;
+  if(recent.at(-1).at-recent[0].at<day){check.reason='under-one-day';continue;}
   const f=forecast(profile,row.skill);
-  if(!f||!time(f.due)||f.due<=now||f.historyConflict)continue;
+  if(!f||!time(f.due)||f.historyConflict){check.reason='unavailable-forecast';continue;}
+  if(f.due<=now){check.reason='already-due';continue;}
+  check.reason='eligible';
   deferred.push(row.skill);
  }
- return {active:applicable.map(r=>r.skill).filter(s=>!deferred.includes(s)),deferred,reason:deferred.length?'objective-evidence-and-shadow-not-due':'retain-required-skills'};
+ return {active:applicable.map(r=>r.skill).filter(s=>!deferred.includes(s)),deferred,checks,reason:deferred.length?'objective-evidence-and-shadow-not-due':'retain-required-skills'};
 }
 
 // Inputs are real relatedDue v2 groups from one detached snapshot. Reserve

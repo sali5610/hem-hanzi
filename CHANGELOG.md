@@ -1184,3 +1184,6 @@ Run 50128098719 kiểm tra được hai cache nhưng đọc waiting một lần 
 
 ## 2026-12-18 — Hoàn tất kiểm tra trí nhớ
 Hiện trạng thái lưu, cho mở lại nếu chờ lâu hoặc tải lại không phản hồi. Ôn đến hẹn và Tổng ôn không chấm lại từ nút khôi phục.
+
+## 2026-12-18 — Phase 5.8
+- Bổ sung thống kê nguyên nhân giữ bài ráp chữ và ghép từ trong báo cáo thử nghiệm. Cập nhật kiểm thử chuyển trang khi hoàn tất Ôn đến hẹn và Tổng ôn.

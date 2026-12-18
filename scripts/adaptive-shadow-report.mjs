@@ -75,8 +75,18 @@ export function summarizeArchiveReport(report){
   profilesWithConflicts:report.profiles.filter(p=>p.rows.some(r=>r.historyConflict)).length,
   activationApproved:false
  };
+ // Count cards and skill checks separately. Eligibility alone does not remove a task.
+ const decisions=report.plan.plans.flatMap(p=>p.decisions);
+ const skillChecks={};
+ for(const d of decisions)for(const c of d.checks||[]){
+  const counts=skillChecks[c.skill]??={};
+  counts[c.reason]=(counts[c.reason]||0)+1;
+ }
+ const workloadAudit={targets:decisions.length,skillChecks,
+  protectedTargets:decisions.filter(d=>!d.checks).length,
+  acceptedGroups:report.plan.plans.filter(p=>p.focusAccepted).length};
  // Aggregate-only output avoids revealing vocabulary history or learner IDs.
- return {coverage,mode:report.mode,snapshotAt:report.snapshotAt,profiles:report.profiles.length,skills,
+ return {coverage,workloadAudit,mode:report.mode,snapshotAt:report.snapshotAt,profiles:report.profiles.length,skills,
   verifiedRecallEvents:report.recall.events.length,unverifiedRecallEvents:report.recall.unknown.length,
   conflicts:report.recall.conflicts.length,rejectedReceipts:report.recall.rejected.length,
   mistakeTargets:report.mistakes.length,comparisonGroups:report.comparisons.groups.length,

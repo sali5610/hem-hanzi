@@ -310,3 +310,14 @@ assert.equal(ratedCoverage.scored+ratedCoverage.excluded,1);
 assert.equal(ratedCoverage.activationApproved,false);
 assert.throws(()=>summarizeArchiveReport({...reviewedReport,recall:{events:[]}}),/Incomplete evaluation/);
 console.log('Phase 5.7 restored board reservation, read-only replay and sample accounting PASS');
+
+// Explain retained work without relaxing the deferral rule or exposing IDs.
+const auditOf=overrides=>summarizeArchiveReport({...report,plan:planAdaptiveShadow({...config,...overrides})}).workloadAudit;
+assert.deepEqual(auditOf({}).skillChecks,{assembly:{eligible:1}});
+assert.deepEqual(auditOf({forecast:()=>({due:now})}).skillChecks,{assembly:{'already-due':1}});
+assert.deepEqual(auditOf({forecast:()=>null}).skillChecks,{assembly:{'unavailable-forecast':1}});
+assert.deepEqual(auditOf({profiles:unproven}).skillChecks,{assembly:{'insufficient-successes':1}});
+assert.deepEqual(auditOf({profiles:recentFailure}).skillChecks,{assembly:{unresolved:1}});
+assert.equal(auditOf({dependenciesComplete:()=>false}).acceptedGroups,0);
+assert.equal(auditOf({profiles:[]}).protectedTargets,1);
+console.log('Phase 5.8 aggregate deferral reasons and dependency guard PASS');

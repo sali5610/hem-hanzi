@@ -366,3 +366,6 @@ Base a0943776cc0d4425e51ce9d8825695cdae8516ad; reuse first-checked assemblyAttem
 
 ### Phase 5.7 — Replay và QA giao diện
 Đã kiểm tra nhóm đang ôn có bàn lưu dù thiếu cờ started, báo cáo độ phủ dữ liệu và ba mục giao diện ở bốn chiều rộng. Phase 6 giữ lịch hiện hành. Còn thiếu mẫu Active Recall có lịch sử dự báo trước câu hỏi, kiểm chứng trên iPhone thật và phê duyệt riêng.
+
+### Phase 5.8 — Kiểm tra điều kiện giảm luyện
+Báo cáo ngoại tuyến tách lý do giữ kỹ năng khỏi quyết định giảm cả nhóm. Phase 6 giữ nguyên ngưỡng, kiểm tra thêm mẫu mới theo thời gian và thử khôi phục trên iOS trước khi xin duyệt lịch.
