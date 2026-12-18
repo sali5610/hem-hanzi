@@ -1,3 +1,6 @@
+### 19/12/2026 · Lưu trữ · Dọn chi tiết bàn của lượt đã xong
+Khi mở app, các lượt đã xong từ hôm trước bỏ ảnh chụp từng bàn, giữ kết quả, phiếu recall và các thành phần đã gặp. Mỗi bài từ khoảng 140–180 KB còn khoảng 18 KB, mỗi lần lưu nhẹ hơn tương ứng. Lượt đang chơi, lượt trong ngày và lượt SRS thích ứng giữ nguyên.
+
 ### 18/12/2026 · Phase 3 · Thành phần ráp chữ đã được dạy trước
 Mọi thành phần thuộc 214 bộ thủ trong Ráp thành chữ đều có trong Nhận mặt bộ thủ ở cùng bài hoặc bài trước, kể cả 阝 theo vị trí và các dạng biến thể; thành phần ngoài 214 bộ thủ không tách học riêng. Bổ sung 氺 là dạng của 水 (chữ 泰). Thẻ nhanh sau khi ghép hiện cả dạng biến thể (人 亻, 言 讠, 阜 阝).
 

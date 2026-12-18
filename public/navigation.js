@@ -66,25 +66,30 @@ function assemblyShapeCard(h){
 }
 function knownAssemblyShapes(){
  const known=new Set(acquired().filter(d=>!d.radical&&!d.componentOnly&&/^\p{Script=Han}$/u.test(d.h)).map(d=>d.h));
- for(const s of Object.values(navigationData.sessions)){
-  if(!s.componentPlanVersion)continue;
-  const i=s.activities.findIndex(a=>a.key==='radicals');
-  if(i<0)continue;
-  const seen=new Map();
-  // Acknowledged matches remain evidence even if due reconciliation
-  // replaces the unfinished part of their original board.
-  const collect=(key,b)=>{
-   if(!key.startsWith(i+':')||!b||b.reviewSkipped||!['text','image'].includes(b.format))return;
-   const pending=b.pendingMatchPreview?.d||(b.pending==='match'?b.lastMatch?.d:null);
-   for(const d of b.roundHits||[])if(d.componentOnly&&cardId(d)!==(pending&&cardId(pending))&&
-    (b.complete||(b.tiles||[]).filter(t=>t.done&&t.d&&cardId(t.d)===cardId(d)).length>=2)){
-    const modes=seen.get(d.h)||new Set();modes.add(b.format);seen.set(d.h,modes);
-   }
-  };
-  for(const [key,b] of Object.entries(s.boards))collect(key,b);
-  for(const [key,history] of Object.entries(s.reviewReplacedBoards||{}))for(const b of history)collect(key,b);
-  for(const [h,modes] of seen)if(modes.has('text')&&modes.has('image'))known.add(h);
- }
+ for(const s of Object.values(navigationData.sessions))for(const h of sessionKnownShapes(s))known.add(h);
+ return known;
+}
+// Shapes acknowledged in both text and image format within one session; compacted sessions keep the result.
+function sessionKnownShapes(s){
+ if(s.compacted)return s.compacted.shapes||[];
+ const known=[];
+ if(!s.componentPlanVersion)return known;
+ const i=s.activities.findIndex(a=>a.key==='radicals');
+ if(i<0)return known;
+ const seen=new Map();
+ // Acknowledged matches remain evidence even if due reconciliation
+ // replaces the unfinished part of their original board.
+ const collect=(key,b)=>{
+  if(!key.startsWith(i+':')||!b||b.reviewSkipped||!['text','image'].includes(b.format))return;
+  const pending=b.pendingMatchPreview?.d||(b.pending==='match'?b.lastMatch?.d:null);
+  for(const d of b.roundHits||[])if(d.componentOnly&&cardId(d)!==(pending&&cardId(pending))&&
+   (b.complete||(b.tiles||[]).filter(t=>t.done&&t.d&&cardId(t.d)===cardId(d)).length>=2)){
+   const modes=seen.get(d.h)||new Set();modes.add(b.format);seen.set(d.h,modes);
+  }
+ };
+ for(const [key,b] of Object.entries(s.boards))collect(key,b);
+ for(const [key,history] of Object.entries(s.reviewReplacedBoards||{}))for(const b of history)collect(key,b);
+ for(const [h,modes] of seen)if(modes.has('text')&&modes.has('image'))known.push(h);
  return known;
 }
 function assemblyShapePrerequisites(tasks,known=knownAssemblyShapes()){
@@ -1904,6 +1909,26 @@ for(const session of playableSavedSessions()){
  session.balancedRounds=true;
  session.semanticBoards=true;
 }
+// Finished sessions from before today keep their results but drop board snapshots (~88% of their size).
+// Kept: context, activities, flags, completed, receipts, recall-substitution marks and acknowledged shapes.
+// Same-day sessions stay whole for "Đã ôn hôm nay"; adaptive sessions merge per board and are left alone.
+function compactFinishedSessions(now=Date.now()){
+ const today=new Date(now);today.setHours(0,0,0,0);
+ let changed=false;
+ for(const s of Object.values(navigationData.sessions)){
+  if(!s.finished||s.compacted||s.context?.adaptiveSrs||s.orderVersion!==5||!s.fullPieceBoards||!((s.updated||0)<today.getTime()))continue;
+  const boards=s.boards||{},keep=Object.fromEntries(Object.entries(boards).filter(([,b])=>b?.recallSubstituted));
+  const dropped=Object.keys(boards).length-Object.keys(keep).length;
+  if(!dropped&&!s.reviewReplacedBoards)continue;
+  const shapes=[...new Set(sessionKnownShapes(s))].sort();
+  s.boards=keep;delete s.reviewReplacedBoards;
+  s.compacted={version:1,boards:dropped,shapes};
+  changed=true;
+ }
+ if(changed)navPersist();
+ return changed;
+}
+compactFinishedSessions();
 const curriculumGroups=new WeakMap();
 // Pack a lesson from target words backwards, then study it from components forwards.
 // A batch ID is shared across all activities; page indices stay compact for checkpoints.
