@@ -1314,3 +1314,6 @@ Người dùng báo tiệm thuốc chỉ có vài câu lặp lại (30 câu, 1�
 ### 18/12/2026 · Nhóm ưu tiên cho Ra phố thử chữ · base c626124
 Theo yêu cầu người dùng: route #review/reading (renderTransferDrawer), transferPriority/transferGroups/transferUrgentWords theo mẫu duePriority/dueGroupPriority, không ghi SRS. openTransfer nhận batch có sẵn; đóng hộp đọc thì vẽ lại trang nhóm. Tiệm thuốc không còn nút data-transfer trực tiếp. transfer.cjs kiểm điểm từng trường hợp, thứ tự nhóm, kích thước, trộn câu mẫu; transfer-browser.py thêm luồng nhóm ưu tiên và xếp lại. prebuild PASS, browser Chromium/WebKit PASS. Chưa QA GitHub, chưa deploy.
 Nhóm đọc trong tiệm thuốc đổi từ 3 lên 6 câu theo yêu cầu người dùng; test cập nhật, prebuild và browser PASS.
+
+### 18/12/2026 · Yêu cầu release Phase 6.2 nhóm đọc · base 2399ba8
+Người dùng yêu cầu deploy. Gồm: Ra phố thử chữ là hoạt động 05 trong bài, đổi tên, kho 134 câu, nhóm ưu tiên 6 câu trong tiệm thuốc. Full QA chạy trên commit này; nội dung câu mới chưa có người bản xứ duyệt.
