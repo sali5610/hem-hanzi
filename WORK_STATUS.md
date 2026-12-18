@@ -1323,3 +1323,6 @@ QA 50309060687 7/7 trên d0f9a0f419a0c2b0920e487c3b8602db11b0775b (lần 2; lầ
 
 ### 18/12/2026 · Ra phố thử chữ trong bài + font · base 2d01c1a
 Người dùng báo: trong bài không nên giới hạn 3 câu; font phần đọc sai. Lối vào bài (data-transfer=n, gồm nút cuối bài) gọi openTransfer với transferLessonRun(n) = mọi câu đủ điều kiện của bài, thứ tự transferGroups. Font: chữ Hán trong nút và nội dung động thiếu lang nên rơi về font giao diện (iPhone sẽ là PingFang); thêm lang qua button() và transferZh(); .transfer-text dùng var(--hanzi-face) weight 400. transfer-browser.py kiểm font chữ Hán khớp câu đọc và số câu bài 6; prebuild PASS, browser Chromium/WebKit PASS. Chưa QA GitHub, chưa deploy.
+
+### 18/12/2026 · Phase 3 lỗ hổng thành phần · base b72ea33
+Theo quy tắc người dùng: thành phần ngoài 214 bộ thủ không cần học riêng. Audit 298 task: 472 phần là bộ thủ đều được dạy trước (gồm 阝→阜/邑 theo vị trí, 30 biến thể); 92 phần ngoài 214 được phép. Sửa dữ liệu: 氺 thêm vào dạng của 水. Thẻ nhanh hiện biến thể (radicalVariants dùng chung với studyGlyphs). Test assembly-prerequisites.cjs trong prebuild; prebuild PASS; button-browser chỉ còn 3 lỗi WebKit check_focus_policy cũ, giống base. Chưa QA GitHub, chưa deploy.

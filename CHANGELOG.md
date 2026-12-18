@@ -1,3 +1,6 @@
+### 18/12/2026 · Phase 3 · Thành phần ráp chữ đã được dạy trước
+Mọi thành phần thuộc 214 bộ thủ trong Ráp thành chữ đều có trong Nhận mặt bộ thủ ở cùng bài hoặc bài trước, kể cả 阝 theo vị trí và các dạng biến thể; thành phần ngoài 214 bộ thủ không tách học riêng. Bổ sung 氺 là dạng của 水 (chữ 泰). Thẻ nhanh sau khi ghép hiện cả dạng biến thể (人 亻, 言 讠, 阜 阝).
+
 ### 18/12/2026 · Phase 6.2 · Ra phố thử chữ trong bài không giới hạn 3 câu, sửa font chữ Hán
 Hoạt động 05 và nút cuối bài mở thẳng toàn bộ câu của bài đó (6–12 câu), xếp theo ưu tiên, không qua menu; dòng hoạt động ghi đúng số câu của bài. Mọi chữ Hán trong hộp đọc (nút đáp án, nút từ, dòng gợi ý, manh mối, câu hỏi, giải thích, phản hồi, kết quả) và trên trang nhóm được đánh dấu tiếng Trung nên dùng cùng font chữ Hán với app; câu đọc chính về nét thường như các phần khác.
 

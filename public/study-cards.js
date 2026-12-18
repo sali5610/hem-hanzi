@@ -18,10 +18,13 @@ const visualParts={
 喝:[['口','kǒu','miệng','Gợi nghĩa','meaning'],['曷','hé','gì; sao (văn cổ)','Gợi âm','sound']]
 };
 function compactTraditional(h,t){if(!t || h===t)return '';return `<span class="compact-traditional">Phồn thể: <span lang="zh-TW">${t}</span></span>`}
-function studyGlyphs(card){
+function radicalVariants(card){
  const radical = card.radical || card.kind === 'radical' || (!card.hsk && radicalMeta[card.h]);
- const forms = radical ? radicalInfo[radicalByForm.get(card.h) || card.h]?.[2] : [];
- const variants = [...new Set(forms)].filter(form => form !== card.h);
+ const forms = radical ? radicalInfo[radicalByForm.get(card.h) || card.h]?.[2] || [] : [];
+ return [...new Set(forms)].filter(form => form !== card.h);
+}
+function studyGlyphs(card){
+ const variants = radicalVariants(card);
  if(!variants.length)return `<strong lang="zh-CN">${card.h}</strong>`;
  return `<strong class="summary-glyphs" lang="zh-CN"><span>${card.h}</span>${variants.map(form => `<span>${form}</span>`).join('')}</strong>`;
 }
