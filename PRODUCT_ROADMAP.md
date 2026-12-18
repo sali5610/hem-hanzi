@@ -360,3 +360,6 @@ Base a0943776cc0d4425e51ce9d8825695cdae8516ad; reuse first-checked assemblyAttem
 
 ## Phase 5.5 — Gợi ý cá nhân trên development
 Ôn đến hẹn giải thích nhóm hiện tại. Chữ hay nhầm liên kết tới nhóm Bắt mạch phù hợp. Chi tiết thẻ đã học trong Bộ sưu tập hiển thị sáu kỹ năng. Phase 6 tiếp tục kiểm tra trên thiết bị và đánh giá dữ liệu active recall thực trước khi đề xuất thay đổi lịch. Cần duyệt riêng để kích hoạt.
+
+### Phase 5.6 — Kiểm tra bằng chứng hiển thị
+Đã kiểm tra cách hiển thị lỗi và tự đánh giá độc lập trên thẻ. Giữ nguyên điều kiện duyệt lịch ôn và kiểm chứng trên dữ liệu thật trước khi kích hoạt.

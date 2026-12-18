@@ -1253,3 +1253,6 @@ Recall/adaptive tests passed including the new view assertions. Isolated Chromiu
 
 ### 18/12/2026 · Phase 2 phát hành 08:46 ICT
 Nguồn 6b8c377de02e529a0125c8a55435cec6bf30b2ff, QA 50202267705 đạt 7/7, PR #25 main c6a0f742ef8878b495c0f43777a0edd3de5e3366 cùng nội dung. Yêu cầu ff4223a736aa678dd7eb644cba54c3b1b7ca5a4f, publish 50203837835 thành công. Worker 8e3b411b-99ce-4ecf-820a-67a798b8c380. Kiểm tra sau phát hành đạt cấu hình D1/OAuth, cổng truy cập và bắt đầu đăng nhập Google. Không đổi dữ liệu hay cờ. Chưa thử iPhone thật. Giao diện Phase 5.5 b2fe5f1 chỉ ở development.
+
+## 2026-12-18 — Phase 5.6
+Base bdfb68b. Detail reads the recorded error independently of the response mode and last self-rating. npm run test:recall passed including raw position, component, glyph, tone, false rating and missing error fixtures. Revert this batch for UI rollback. No data writes or scheduler changes. Phase 6 still needs native visual checks and authorized real recall evaluation.

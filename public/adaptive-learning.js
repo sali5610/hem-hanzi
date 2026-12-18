@@ -432,8 +432,10 @@ const observations={
  'position-selection':'Đặt sai vị trí','structure-selection':'Chọn sai cấu tạo','assistance-needed':'Đã dùng gợi ý'
 };
 function describeFault(e){
- const label=observations[e.kind]||(e.selfRating||e.source==='self-rating'?'Đã chọn “Chưa nhớ”':'Cần luyện thêm');
- return e.kind==='glyph-selection'&&e.selected?.length===1?label+' · Đã chọn '+e.selected[0]:label;
+ // Raw events store the observed fault in error. Aggregated lanes use kind.
+ const fault=e.error??e.kind;
+ const label=observations[fault]||(e.source==='self-rating'?'Đã chọn “Chưa nhớ”':'Cần luyện thêm');
+ return fault==='glyph-selection'&&e.selected?.length===1?label+' · Đã chọn '+e.selected[0]:label;
 }
 export function renderLearningAdvice(body,{kind,profiles,comparisons=[],targets=[],active=false,now}){
  const doc=body.ownerDocument;
@@ -463,7 +465,9 @@ export function renderLearningAdvice(body,{kind,profiles,comparisons=[],targets=
     const errors=r.evidence.filter(e=>e.error);
     if(errors.length)notes.push('Lỗi gần nhất · '+describeFault(errors.at(-1)));
     if(r.objectiveGood)notes.push('Tự ráp đúng × '+r.objectiveGood);
-    if(r.evidence.some(e=>e.selfRating||e.source==='self-rating'))notes.push('Có tự đánh giá');
+    const rating=r.evidence.findLast(e=>e.source==='recall-screen'&&typeof e.selfRating==='boolean');
+    if(rating)notes.push('Tự đánh giá gần nhất · '+(rating.selfRating?'Đã nhớ':'Chưa nhớ'));
+    else if(r.evidence.some(e=>e.source==='self-rating'))notes.push('Có tự đánh giá');
     if(r.historyCompacted)notes.push('Chỉ tính lịch sử còn lưu');
    }
    line(body,r.label+' · '+r.status,notes.join(' • '));

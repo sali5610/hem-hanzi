@@ -277,3 +277,16 @@ renderLearningAdvice(body,{kind:'due',targets:[rest],profiles:focusProfiles,acti
 assert.match(body.children[0].textContent,/Nhóm đang ôn/);
 assert.equal(JSON.stringify(focusProfiles),beforeAdvice);
 console.log('Phase 5.5 read-only six skills, comparison routes and active group PASS');
+
+// Raw evidence.kind describes how the question was answered, not the error.
+function cardNote(evidence){
+ renderLearningAdvice(body,{kind:'card',profiles:[{rows:[{...assemblyProfile,evidence}]}],now});
+ return body.children[0].children[1].textContent;
+}
+assert.match(cardNote(assemblyProfile.evidence),/Lỗi gần nhất · Chọn sai thành phần/);
+assert.match(cardNote(assemblyProfile.evidence.slice(0,1)),/Lỗi gần nhất · Đặt sai vị trí/);
+const wrongGlyph={source:'recall-screen',kind:'recognition-with-choices',error:'glyph-selection',selected:['牛'],selfRating:true};
+assert.match(cardNote([wrongGlyph]),/Chọn nhầm chữ · Đã chọn 牛.*Tự đánh giá gần nhất · Đã nhớ/);
+assert.match(cardNote([wrongGlyph,{...wrongGlyph,error:'tone-selection',selfRating:false}]),/Chọn sai thanh điệu.*Tự đánh giá gần nhất · Chưa nhớ/);
+assert.doesNotMatch(cardNote([{...wrongGlyph,error:null}]),/Lỗi gần nhất|Chưa nhớ/);
+console.log('Phase 5.6 exact recorded faults and independent self-ratings PASS');
