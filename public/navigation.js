@@ -1308,7 +1308,7 @@ function reviewDrawerKey(hash=location.hash){
  const [path,query]=hash.split('?');
  if(path==='#review' && new URLSearchParams(query||'').has('mix'))return 'mix';
  if(path==='#review/recall-challenge'&&smartDueRuntime()?.cumulative)return 'recall-challenge';
- return /^#review\/(due|mistakes|mix)$/.exec(path)?.[1]||'';
+ return /^#review\/(due|mistakes|mix|reading)$/.exec(path)?.[1]||'';
 }
 function renderReview(drawerKey=''){
  if(drawerKey==='recall-challenge'){smartChallengeDraft=smartChallengeDraft||restoreRecallDraft('cumulative');if(!renderSmartDuePreview())go('#learn',true);return;}
@@ -1330,10 +1330,11 @@ function renderReview(drawerKey=''){
  const drawer=(key,title,caption)=>
   `<a class="herb-drawer" href="#review/${key}"><span><b>${title}</b><small>${caption}</small></span></a>`;
  if(!drawerKey){
-  $('#reviewpage').innerHTML=`<header class="herb-sign"><h1>Tiệm thuốc bắc</h1><p>Chuyên trị quên Hán tự</p></header><div class="herb-jars" aria-hidden="true"></div><div class="herb-cabinet">${drawer('due','Ôn đến hẹn',dueCaption)}${drawer('mistakes','Chữ hay nhầm',mistakeCaption)}${drawer('mix','Tự bốc thuốc',recentMix?'Có lượt đang ôn':'Chọn bài')}${drawer('usage','Bắt mạch dùng từ','So sánh từ · Luyện tình huống')}${transferEntry()}</div>`;
+  $('#reviewpage').innerHTML=`<header class="herb-sign"><h1>Tiệm thuốc bắc</h1><p>Chuyên trị quên Hán tự</p></header><div class="herb-jars" aria-hidden="true"></div><div class="herb-cabinet">${drawer('due','Ôn đến hẹn',dueCaption)}${drawer('mistakes','Chữ hay nhầm',mistakeCaption)}${drawer('mix','Tự bốc thuốc',recentMix?'Có lượt đang ôn':'Chọn bài')}${drawer('usage','Bắt mạch dùng từ','So sánh từ · Luyện tình huống')}${drawer('reading','Ra phố thử chữ',transferDrawerCaption())}</div>`;
   return;
  }
  const page=$('#reviewdrawerpage');
+ if(drawerKey==='reading'){renderTransferDrawer(page);return;}
  const title={due:'Ôn đến hẹn',mistakes:'Chữ hay nhầm',mix:'Tự bốc thuốc'}[drawerKey];
  if(drawerKey==='due'||drawerKey==='mistakes'){
   const isDue=drawerKey==='due',enabled=isDue?!!(turn||dueCount):!!(resumeMistakes||tricky.length);
@@ -3135,6 +3136,78 @@ function transferEligible(d,limit){
  if(d.a.some(a=>[...a.matchAll(/[\p{Script=Han}]+/gu)].some(([w])=>!hskCards.some(c=>!c.support&&c.h===w&&transferKnown({key:cardId(c),at:c.lesson},limit)))))return false
  return d.keys.every(k=>k.key&&(k.w===d.target?!transferKnown(k,Infinity):transferKnown(k,limit)))
 }
+// Shop reading groups follow the due-review shape: per-sentence score, groups of 3, 70% top + 30% mean.
+const TRANSFER_GROUP_SIZE=3,TRANSFER_GROUPS_SHOWN=6
+function transferUrgentWords(d,now=Date.now()){
+ return d.keys.filter(k=>k.w!==d.target&&k.key&&book[k.key]).filter(k=>{
+  const item=book[k.key]
+  return item.needsReview||item.assemblyRetry||(item.nextReviewAt||0)<=now
+ })
+}
+function transferPriority(d,history,now=Date.now()){
+ const last=history[d.h],answered=last&&!last.seenOnly
+ if(answered&&!last.correct)return 100
+ let words=0
+ for(const k of transferUrgentWords(d,now)){
+  const item=book[k.key],card=hskCards.find(c=>cardId(c)===k.key)
+  words=Math.max(words,item.needsReview||item.assemblyRetry?1:card?(duePriority(card,now)-40)/59:0)
+ }
+ const read=!answered?30:last.hints.length?15:0,recent=answered&&now-last.at<86400000?20:0
+ return Math.max(1,Math.min(99,Math.round(30+read+39*words-recent)))
+}
+function transferGroups(pool,history,now=Date.now()){
+ const ranked=pool.map(d=>({d,p:transferPriority(d,history,now)}))
+  .sort((a,b)=>b.p-a.p||(history[a.d.h]?.at||0)-(history[b.d.h]?.at||0)||a.d.lesson-b.d.lesson)
+ const groups=[]
+ while(ranked.length){
+  const group=[ranked.shift()]
+  while(group.length<TRANSFER_GROUP_SIZE&&ranked.length){
+   const anchor=ranked[0].p
+   // Prefer a different pattern and scene when it is about as urgent.
+   const i=ranked.findIndex(x=>x.p>=anchor-10&&!group.some(g=>g.d.id===x.d.id||g.d.scene===x.d.scene))
+   group.push(ranked.splice(Math.max(0,i),1)[0])
+  }
+  const scores=group.map(x=>x.p)
+  groups.push({items:group.map(x=>x.d),error:scores.includes(100),
+   priority:Math.round(.7*Math.max(...scores)+.3*scores.reduce((a,b)=>a+b,0)/scores.length)})
+ }
+ return groups.sort((a,b)=>Number(b.error)-Number(a.error)||b.priority-a.priority)
+}
+function transferShopState(){
+ try{
+  const history=transferHistory(transferKey()),pool=transferBank().filter(d=>transferEligible(d,Infinity))
+  return {pool,history,groups:transferGroups(pool,history),unread:pool.filter(d=>!history[d.h]||history[d.h].seenOnly).length}
+ }catch(error){console.warn('Reading groups unavailable',error);return {pool:[],history:{},groups:[],unread:0}}
+}
+function transferDrawerCaption(state=transferShopState()){
+ if(!state.pool.length)return 'Học xong một bài để mở'
+ return (state.unread?state.unread+' câu chưa đọc':'Đã đọc hết, ôn lại câu cũ')+' · '+state.groups.length+' nhóm'
+}
+function transferGroupMarkup(group,index){
+ const urgent=[...new Map(group.items.flatMap(d=>transferUrgentWords(d)).map(k=>[k.w,k])).values()]
+  .sort((a,b)=>Number(!!(book[b.key].needsReview||book[b.key].assemblyRetry))-Number(!!(book[a.key].needsReview||book[a.key].assemblyRetry))||(book[a.key].nextReviewAt||0)-(book[b.key].nextReviewAt||0)).map(k=>k.w)
+ const fresh=group.items.filter(d=>d.fresh).length
+ return '<button type="button" class="activity-row group-choice due-group-row" data-reading-group="'+index+'"><span class="activity-copy"><span class="activity-heading"><b>Nhóm '+(index+1)+'</b><span class="activity-meta">'+group.priority+'% ưu tiên</span></span><small lang="zh-CN">'+group.items.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+group.items.length+' câu'+(group.error?' · Có câu từng đọc sai':'')+(fresh?' · '+fresh+' câu mới':'')+(urgent.length?' · Từ cần ôn: '+urgent.slice(0,5).map(escapeText).join(' ')+(urgent.length>5?' +'+(urgent.length-5):''):'')+'</small></span></button>'
+}
+function transferPriorityHelpMarkup(){
+ return `<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên câu đọc (%)</summary><div class="due-help-body">
+  <p class="due-help-note">Điểm xếp thứ tự đọc, không phải xác suất đọc đúng.</p>
+  <div class="due-help-section"><h3>Điểm ưu tiên nhóm</h3><p class="due-help-note">70% câu cấp thiết nhất · 30% điểm trung bình · ${TRANSFER_GROUP_SIZE} câu mỗi nhóm.</p></div>
+  <div class="due-help-section"><h3>Điểm từng câu</h3>
+   <div class="due-help-error"><span>Lần đọc trước sai <small>Nhóm được ưu tiên trước</small></span><strong>100%</strong></div>
+   <p class="due-help-note">Các câu khác tối đa 99%: điểm nền 30 · +30 chưa đọc hoặc +15 lần trước cần gợi ý · tối đa +39 khi câu có từ đến hạn ôn hoặc từ hay nhầm · −20 nếu vừa đọc trong 24 giờ.</p></div>
+ </div></details>`
+}
+function renderTransferDrawer(page){
+ const state=transferShopState(),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1><p>'+transferDrawerCaption(state)+'. Đọc câu mới bằng chữ đã học; câu có từ đến hạn ôn được đọc trước.</p><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+  +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
+  +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
+  +(state.pool.length?'<div class="lesson-vocabulary">'+transferEntry(0)+'</div>':'')+'</section>'
+ const open=i=>{if(!gameStorage.fenced&&shown[i])openTransfer(0,false,shown[i].items)}
+ page.querySelector('#startreading').onclick=()=>open(0)
+ page.querySelectorAll('[data-reading-group]').forEach(b=>b.onclick=()=>open(Number(b.dataset.readingGroup)))
+}
 function transferPlan(pool,history,mode){
  const choices=pool.filter(d=>!mode||(mode==='Đọc câu mới'?d.fresh:d.mode===mode))
  const weak=new Map()
@@ -3175,7 +3248,7 @@ function transferEvidence(card){
 function transferEntry(lesson=0,short=false){
  const attr='type="button" data-transfer="'+lesson+'"'
  if(short)return '<button '+attr+' data-short>Ra phố thử chữ</button>'
- return '<button '+attr+' class="herb-drawer"><span><b>Ra phố thử chữ</b><small>Câu mới · Đọc ngoài đời · Đoán chữ</small></span></button>'
+ return '<button '+attr+'>Chọn theo cách luyện · Đọc câu mới · Đọc ngoài đời · Đoán chữ lạ</button>'
 }
 function transferActivity(n){
  // Last in-lesson step: opens only after every earlier activity is complete.
@@ -3190,7 +3263,7 @@ document.addEventListener('click',event=>{
  const b=event.target.closest?.('[data-transfer]')
  if(b&&!gameStorage.fenced)openTransfer(Number(b.dataset.transfer),b.hasAttribute('data-short'))
 })
-function openTransfer(lesson,short){
+function openTransfer(lesson,short,items=null){
  const key=transferKey(),pool=transferBank().filter(d=>transferEligible(d,lesson||Infinity)).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
  panel.id='transfer-reader'
@@ -3199,7 +3272,7 @@ function openTransfer(lesson,short){
  const exit=()=>panel.close()
  const route=()=>exit()
  window.addEventListener('hashchange',route)
- panel.onclose=()=>{window.removeEventListener('hashchange',route);stopSpeech();panel.remove()}
+ panel.onclose=()=>{window.removeEventListener('hashchange',route);stopSpeech();panel.remove();if(reviewDrawerKey()==='reading')renderReview('reading')}
  function frame(title,html){
   panel.innerHTML='<header><b tabindex="-1" autofocus>'+title+'</b><button type="button" data-exit aria-label="Đóng">✕</button></header>'+html
   panel.querySelector('[data-exit]').onclick=exit
@@ -3307,10 +3380,10 @@ function openTransfer(lesson,short){
    const a=fresh.filter(x=>x.mode===mode)
    return '<p>'+mode+' · '+(mode==='Đã xem lời giải'?a.length+' lượt không tính điểm':a.length?a.filter(x=>x.correct).length+'/'+a.length+' đúng':'Chưa thử')+'</p>'
   }).join('')+'<hr>'+answers.map(a=>'<p>'+a.h+' '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc chỉ lưu trên máy này.':'Có kết quả chưa lưu được trên máy.')+'</small>')
-  if(!short)button('Chọn cách luyện',menu)
+  if(!short&&!items)button('Chọn cách luyện',menu)
   button('Xong',exit).className='primary'
  }
- if(short)start(transferPlan(pool,history,'Đọc câu mới'));else menu()
+ if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'));else menu()
  panel.showModal()
 }
 function renderTransferFinish(finishedLesson,lesson){

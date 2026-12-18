@@ -1310,3 +1310,6 @@ Theo yêu cầu người dùng: lối vào trang bài chuyển từ Tài liệu 
 
 ### 18/12/2026 · Mở rộng kho câu Ra phố thử chữ · base 1cc400e
 Người dùng báo tiệm thuốc chỉ có vài câu lặp lại (30 câu, 1–5 mỗi bài, chọn 3 câu xoay vòng không báo). Thêm 104 câu từ câu mẫu sẵn có của từng bài; validator kiểm key/lex/nghĩa, không trùng giáo trình, từ không muộn hơn bài. Đoán chữ lạ nhận target/clue theo từng dòng. Gloss dự phòng lấy từ thẻ đúng sense. Menu báo số câu chưa đọc/đã hết. transfer.cjs thêm kiểm kho ≥6 câu mỗi bài, manh mối, sense 多, ghi chú menu; prebuild PASS, transfer-browser Chromium/WebKit PASS. Nội dung do trợ lý soạn và tự rà, CHƯA có người bản xứ duyệt; audio chưa nghe. Chưa QA GitHub, chưa deploy.
+
+### 18/12/2026 · Nhóm ưu tiên cho Ra phố thử chữ · base c626124
+Theo yêu cầu người dùng: route #review/reading (renderTransferDrawer), transferPriority/transferGroups/transferUrgentWords theo mẫu duePriority/dueGroupPriority, không ghi SRS. openTransfer nhận batch có sẵn; đóng hộp đọc thì vẽ lại trang nhóm. Tiệm thuốc không còn nút data-transfer trực tiếp. transfer.cjs kiểm điểm từng trường hợp, thứ tự nhóm, kích thước, trộn câu mẫu; transfer-browser.py thêm luồng nhóm ưu tiên và xếp lại. prebuild PASS, browser Chromium/WebKit PASS. Chưa QA GitHub, chưa deploy.
