@@ -1317,3 +1317,6 @@ Nhóm đọc trong tiệm thuốc đổi từ 3 lên 6 câu theo yêu cầu ngư
 
 ### 18/12/2026 · Yêu cầu release Phase 6.2 nhóm đọc · base 2399ba8
 Người dùng yêu cầu deploy. Gồm: Ra phố thử chữ là hoạt động 05 trong bài, đổi tên, kho 134 câu, nhóm ưu tiên 6 câu trong tiệm thuốc. Full QA chạy trên commit này; nội dung câu mới chưa có người bản xứ duyệt.
+
+### 18/12/2026 · Phase 6.2 nhóm đọc production · candidate d0f9a0f
+QA 50309060687 7/7 trên d0f9a0f419a0c2b0920e487c3b8602db11b0775b (lần 2; lần 1 button-browser WebKit Recall fixture page.goto quá 4,5 s, route #review/due không dùng code đọc, đo transferShopState 3 ms). PR #30 main 44e1a26 trùng nội dung candidate. Request 2931415, publish SUCCESS. Worker 4e0d6aff-3c19-40a4-b375-5bfe06acd802, rollback 11501573-0216-41bd-8efc-44425c58f9ce. PASS Worker/D1/OAuth, gates đóng, live bundle và Google login start; trang đăng nhập 200, navigation.js có nhóm 6 câu và route #review/reading. Chưa test iPhone thật; nội dung câu mới chưa có người bản xứ duyệt. Lần release sau ghim rollback 4e0d6aff.
