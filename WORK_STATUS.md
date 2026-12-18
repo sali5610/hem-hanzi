@@ -1290,3 +1290,6 @@ Kiểm tra đủ sáu hàng .skill-state trong trình duyệt. Không kích ho�
 
 ### 18/12/2026 · PR 27
 Check first-line alignment and non-overlap across the browser matrix. Assert the redundant disclosure is absent on 女朋友 while retaining intermediate-word and graph checks.
+
+### 18/12/2026 · Phase 6.2 integrated · base 8310f3966736003346a58bb4b5048fe001a62d1e
+Three approved entrances and local reading evidence. See prototypes/TRANSFER.md for the implementation, measurement and Phase 7 handoff. 8 local suites passed (transfer, lesson-panels including pattern-highlights, context-practice, round-results, study-examples, game-audio, collection-dashboard, button-system). Harness used legacyStorage:true because ts-fsrs is unavailable locally. No browser, real device, FSRS activation, full CI, native speech sign-off or deploy. Revert this batch to disable entry points without touching learning data.

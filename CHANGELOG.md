@@ -1201,3 +1201,6 @@ Căn vạch chủ–vị theo dòng chữ đầu tiên, bỏ phần Liên kết 
 
 ### 18/12/2026 · PR 27
 Check first-line alignment and non-overlap across the browser matrix. Assert the redundant disclosure is absent on 女朋友 while retaining intermediate-word and graph checks.
+
+### 18/12/2026 · Phase 6.2 · Đọc ngoài hẻm
+Approved optional integration in the medicine shop, below lesson patterns and after finished lessons with eligible readings. 30 items, 24 new sentence strings across 15 lessons, 2 phrases, 1 fixed response, 3 inference exercises. Local evidence only, separated from SRS, account saves and required progression. See prototypes/TRANSFER.md for outstanding QA.
