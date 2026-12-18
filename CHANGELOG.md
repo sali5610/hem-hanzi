@@ -1,5 +1,5 @@
 ### 18/12/2026 · Phase 6.2 · Đọc ngoài hẻm thành hoạt động cuối của bài
-Trong trang bài, Đọc ngoài hẻm là mục 05 cuối "Hoạt động trong bài", chỉ mở khi đã hoàn thành bốn hoạt động trước (hoặc bài đã hoàn thành). Bỏ nút trùng trong Tài liệu học. Tủ thuốc và hộp hoàn thành bài giữ nguyên.
+Trong trang bài, Đọc ngoài hẻm là mục 05 cuối "Hoạt động trong bài", chỉ mở khi đã hoàn thành bốn hoạt động trước (hoặc bài đã hoàn thành). Bỏ nút trùng trong Tài liệu học. Tủ thuốc và hộp hoàn thành bài giữ nguyên. Đổi tên thành "Ra phố thử chữ" cho hợp concept tiệm thuốc chữa quên chữ (cả bốn chỗ và nút cuối bài).
 
 ### 18/12/2026 · Phase 6.2 · Rà nội dung và kiểm thử trình duyệt
 Gợi ý nghĩa của 要 trong câu dự định bài 11 khớp nghĩa đã học (muốn, định làm). Sửa bản dịch 你不认识我. Phase 6 được kiểm tra trong CI: regression Node và trình duyệt Chromium/WebKit cho ba lối vào Đọc ngoài hẻm.

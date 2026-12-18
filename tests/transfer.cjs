@@ -75,7 +75,7 @@ assert(other.run(`let entry=''
 assert(other.run(`navigationData.coverage[1]={characters:['test']}
  for(const c of hskCards.filter(c=>c.lesson===1))book[cardId(c)]={...c,seen:1}
  renderTransferFinish(false,1);entry===''`))
-assert(other.run(`renderTransferFinish(true,1);entry.includes('Thử đọc câu mới')&&entry.includes('data-short')`))
+assert(other.run(`renderTransferFinish(true,1);entry.includes('Ra phố thử chữ')&&entry.includes('data-short')`))
 assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1&&d.fresh)
  transferExposure(k,item);transferSave(k,item,[],true,false)
  !transferHistory(k)[item.h].first`))

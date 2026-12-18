@@ -3059,12 +3059,12 @@ function transferEvidence(card){
  const observations=transferBank().filter(d=>d.keys.some(k=>k.key===cardId(card))).map(d=>history[d.h]?.first).filter(v=>v&&Array.isArray(v.hints)&&!v.hints.includes('Phân tích'))
  if(!observations.length)return ''
  const solo=observations.filter(v=>!v.hints.length)
- return 'Đọc ngoài hẻm · Câu mới có từ này trên máy này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
+ return 'Ra phố thử chữ · Câu mới có từ này trên máy này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
 }
 function transferEntry(lesson=0,short=false){
  const attr='type="button" data-transfer="'+lesson+'"'
- if(short)return '<button '+attr+' data-short>Thử đọc câu mới</button>'
- return '<button '+attr+' class="herb-drawer"><span><b>Đọc ngoài hẻm</b><small>Câu mới · Đọc ngoài đời · Đoán chữ</small></span></button>'
+ if(short)return '<button '+attr+' data-short>Ra phố thử chữ</button>'
+ return '<button '+attr+' class="herb-drawer"><span><b>Ra phố thử chữ</b><small>Câu mới · Đọc ngoài đời · Đoán chữ</small></span></button>'
 }
 function transferActivity(n){
  // Last in-lesson step: opens only after every earlier activity is complete.
@@ -3072,8 +3072,8 @@ function transferActivity(n){
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
  try{if(!locked){pool=transferBank().filter(d=>transferEligible(d,n));history=transferHistory(transferKey())}}catch(error){console.warn('Reading entry unavailable',error)}
  const read=pool.some(d=>d.lesson===n&&history[d.h]&&!history[d.h].seenOnly),open=!locked&&pool.length>0
- const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Đọc câu mới ngoài đời bằng những từ đã học':'Chưa có câu đọc phù hợp với từ đã học'
- return '<div class="activity-group"><h3>Đọc ngoài hẻm</h3><button type="button" class="activity-row" data-complete="'+read+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(read?'done':'')+'">'+(read?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0'))+'</span><span class="activity-copy"><span class="activity-heading"><b>Đọc ngoài hẻm</b><span class="activity-meta">'+(locked?'Chưa mở':read?'Đã đọc':pool.length+' câu')+'</span></span><small>'+note+'</small></span></button></div>'
+ const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Khỏi bệnh thì ra phố đọc câu thật bằng chữ vừa chữa':'Chưa có câu đọc phù hợp với từ đã học'
+ return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+read+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(read?'done':'')+'">'+(read?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0'))+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+(locked?'Chưa mở':read?'Đã đọc':pool.length+' câu')+'</span></span><small>'+note+'</small></span></button></div>'
 }
 document.addEventListener('click',event=>{
  const b=event.target.closest?.('[data-transfer]')
@@ -3099,7 +3099,7 @@ function openTransfer(lesson,short){
   b.type='button';b.textContent=label;b.onclick=fn;root.append(b);return b
  }
  function menu(){
-  frame('Đọc ngoài hẻm',pool.length?'<p>Chọn cách luyện · Tối đa 3 mục mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>')
+  frame('Ra phố thử chữ',pool.length?'<p>Chọn cách luyện · Tối đa 3 mục mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>')
   for(const mode of ['Đọc câu mới','Đọc ngoài đời','Đoán chữ lạ']){
    const options=transferPlan(pool,history,mode)
    if(options.length)button(mode,()=>start(options)).className='transfer-mode'

@@ -1306,3 +1306,4 @@ QA 50298546475 7/7 trên 0df68c916bb5890e2c194f151fcdd626d819e2ab. PR #29 main c
 
 ### 18/12/2026 · Đọc ngoài hẻm trong Hoạt động trong bài · base 237d0f0
 Theo yêu cầu người dùng: lối vào trang bài chuyển từ Tài liệu học sang mục cuối Hoạt động trong bài (transferActivity), khóa đến khi xong bốn hoạt động hoặc lessonComplete. Tag navigation/cloud-save transfer-activity-1. transfer.cjs kiểm vị trí, khóa và mở; transfer-browser.py fixture ghi đủ coverage; prebuild PASS, browser Chromium/WebKit PASS. Chưa QA GitHub, chưa deploy.
+Đổi tên Đọc ngoài hẻm → Ra phố thử chữ theo lựa chọn người dùng (hoạt động 05, ngăn tủ thuốc, tiêu đề hộp đọc, dòng bằng chứng trên thẻ, nút cuối bài). Khóa localStorage reading-v1 giữ nguyên. transfer.cjs và transfer-browser.py PASS.
