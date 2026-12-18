@@ -9,8 +9,7 @@ const characters = Array.from(html.matchAll(/<summary><b lang="zh-CN">([^<]+)/g)
 assert.deepEqual(new Set(characters),new Set(['字','孩','好','学']));
 assert.equal(characters.length,new Set(characters).size,'radical examples must not repeat between the primary list and knowledge links');
 assert(!characters.includes('子'),'a radical is not an example of itself');
-const graphExamples=run("knowledgeRelationsHTML(lessonRadicalCards.get('子'),new Set(['字','孩','好','学']))");
-assert(!/<b lang="zh-CN">(?:子|字|孩|好|学)<\/b>/.test(graphExamples),'knowledge links must not repeat displayed examples or the radical itself');
+for(const detail of [html,run("renderLesson(cardFor('爸'),null)")])assert.doesNotMatch(detail,/knowledge-relations|Liên kết kiến thức/);
 for(const card of run('[...lessonRadicalCards.values()]')){
  const html=run('renderLesson('+JSON.stringify(card)+')');
  assert(html.includes('Chữ chứa bộ này') && html.includes('class="example-chip"'),card.h);

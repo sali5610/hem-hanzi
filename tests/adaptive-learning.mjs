@@ -269,8 +269,12 @@ const doc={createElement(tag){return {tag,ownerDocument:doc,children:[],append(n
 const body=doc.createElement('div'),beforeAdvice=JSON.stringify(focusProfiles);
 renderLearningAdvice(body,{kind:'card',profiles:focusProfiles,now});
 assert.equal(body.children.length,6);
-assert.ok(body.children.some(row=>row.children[0].textContent.includes('Chưa đủ dữ liệu')));
+assert.ok(body.children.some(row=>row.children[0].children[1].textContent.includes('Chưa đủ dữ liệu')));
 assert.ok(!JSON.stringify(body).includes('%'));
+for(const row of body.children){
+ assert.equal(row.tag,row.children.length===2?'details':'div');
+ assert.match(row.className,/^skill-state skill-(seen|retry|off|empty)$/);
+}
 renderLearningAdvice(body,{kind:'mistakes',profiles:[],comparisons:usage.groups,now});
 assert.deepEqual(body.children.map(n=>n.href),usage.groups.map(g=>'#review/usage/'+encodeURIComponent(g.groupId)));
 renderLearningAdvice(body,{kind:'due',targets:[rest],profiles:focusProfiles,active:true,now});

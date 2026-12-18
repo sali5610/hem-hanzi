@@ -1190,3 +1190,7 @@ Hiện trạng thái lưu, cho mở lại nếu chờ lâu hoặc tải lại kh
 
 ## 2026-12-18 — Phase 5.9
 - Thử nghiệm giảm phần luyện lặp trong nhóm có cả thẻ đủ và chưa đủ bằng chứng. Bảo toàn thẻ cần cho bài ghép khác. Thống kê riêng nhóm hỗn hợp trong báo cáo ngoại tuyến.
+
+
+## 2026-12-18 — Chi tiết thẻ
+Căn vạch chủ–vị theo dòng chữ đầu tiên, bỏ phần Liên kết kiến thức lặp và dùng nhãn màu kèm ký hiệu theo kỹ năng. Mở từng hàng có chi tiết để xem lượt luyện. Giữ nguyên dữ liệu, lịch ôn và đồ thị liên kết.
