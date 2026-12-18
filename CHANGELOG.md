@@ -1,3 +1,6 @@
+### 18/12/2026 · Phase 6.2 · Rà nội dung và kiểm thử trình duyệt
+Gợi ý nghĩa của 要 trong câu dự định bài 11 khớp nghĩa đã học (muốn, định làm). Sửa bản dịch 你不认识我. Phase 6 được kiểm tra trong CI: regression Node và trình duyệt Chromium/WebKit cho ba lối vào Đọc ngoài hẻm.
+
 
 ### 18/12/2026 · Phase 6.1 — Đọc ngoài hẻm (prototype, chờ duyệt)
 Base f64d650. Run node prototypes/check-transfer.cjs at root to generate Hem-Hanzi-Phase6.html locally. No production entry, persistence, scheduler or release changes. Revert prototype commit to remove.
@@ -1201,3 +1204,6 @@ Căn vạch chủ–vị theo dòng chữ đầu tiên, bỏ phần Liên kết 
 
 ### 18/12/2026 · PR 27
 Check first-line alignment and non-overlap across the browser matrix. Assert the redundant disclosure is absent on 女朋友 while retaining intermediate-word and graph checks.
+
+### 18/12/2026 · Phase 6.2 · Đọc ngoài hẻm
+Approved optional integration in the medicine shop, below lesson patterns and after finished lessons with eligible readings. 30 items, 24 new sentence strings across 15 lessons, 2 phrases, 1 fixed response, 3 inference exercises. Local evidence only, separated from SRS, account saves and required progression. See prototypes/TRANSFER.md for outstanding QA.

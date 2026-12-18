@@ -154,6 +154,8 @@ jobs:
       - run: python tests/authenticated-bootstrap-browser.py
       - if: ${{ (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'repair') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa repair]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]')))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]'))) }}
         run: python tests/progress-transfer-browser.py
+      - name: Phase 6 reading dialog across three entrances (Chromium + WebKit)
+        run: python tests/transfer-browser.py
 
   pwa-shell:
     if: ${{ ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))))) || ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]')))) }}

@@ -643,7 +643,7 @@ async function mountLessonRoom(n,entries){
 function renderLessonPage(n){
  if(!unlockedLesson(n)){go('#learn',true);return}const l=hskLessons[n-1],existing=getSession('lesson-'+n),entries=hskCards.filter(d=>!d.support&&practisedIn(d,[n]));
  const menuSession=existing||makeSession(lessonContext(n));
- $('#lessonpage').innerHTML=`<a class="back-link" href="#learn">← Hẻm Hanzi</a><div class="hub-heading town-lesson-heading" style="--shop-art:url(assets/pho/shop-${n}.webp)"><span class="eyebrow">BÀI ${String(n).padStart(2,'0')} · ${completionText(n)}</span><h1>${l.name}</h1><p lang="zh">${l.title} <span>· ${l.pinyin}</span></p></div><div class="lesson-start"><button id="startlesson" class="primary">${existing&&!existing.finished?'Tiếp tục lượt đang dở':lessonComplete(n)?'Ôn lại bài này':lessonCount(n)?'Tiếp tục bài học':'Bắt đầu bài học'} →</button></div><section class="lesson-section lesson-progress" aria-label="Bộ thẻ bài ${n}">${lessonSetSummary(n)}</section><section class="activity-plan lesson-section lesson-activities" aria-labelledby="lesson-activities-heading"><h2 id="lesson-activities-heading">Hoạt động trong bài</h2>${[0,1,2].map(g=>`<div class="activity-group"><h3>${stages[g].name}</h3>${ACTIVITY_DEFS.filter(a=>a.group===g).map(a=>{if(menuSession?.groupedCurriculum)return groupPicker(menuSession,a);const count=targetsFor(n,a.key).length,done=activityComplete(n,a.key),prior=pendingLessonPrerequisite(n,a.key);return `<button class="activity-row" data-complete="${!!(done&&count)}" data-activity="${a.key}" ${count&&!prior?'':'disabled'}><span class="activity-marker ${done&&count?'done':''}">${done&&count?'✓':String(ACTIVITY_DEFS.indexOf(a)+1).padStart(2,'0')}</span><span class="activity-copy"><span class="activity-heading"><b>${a.name}</b><span class="activity-meta">${count?done?'Đã học':(a.key==='pairs'?count/2+' cặp':count+' mục'):'Bỏ qua'}</span></span><small>${count?(prior?'Mở sau khi hoàn thành '+prior.name:a.desc):'Bài này chưa có nội dung phù hợp'}</small></span></button>`}).join('')}</div>`).join('')}</section><section id="lesson-resources" class="lesson-section lesson-resources" aria-labelledby="lesson-resources-heading"><h2 id="lesson-resources-heading">Tài liệu học</h2>${renderLessonPatterns(l)}<details class="lesson-vocabulary"><summary>Nội dung bài · ${entries.length} mục từ</summary><div class="syllabus-words">${entries.map(d=>`<button class="${vocabularyTint(d).trim()}" data-syllabus="${cardId(d)}">${d.h}<small>${d.p}${(d.coverageId||d.supplemental||d.lesson!==n) ? ' · '+d.m : ''}</small></button>`).join('')}</div><p>Nguồn: 新HSK教程1 · trang ${l.pages} (PDF ${l.pdfPages}). Bộ thủ và chữ thành phần là bài luyện bổ trợ.</p></details></section>${n>1?`<a class="secondary-link" href="#review?mix=${n-1},${n}">Ôn trộn bài ${n-1} và ${n} →</a>`:''}`;
+ $('#lessonpage').innerHTML=`<a class="back-link" href="#learn">← Hẻm Hanzi</a><div class="hub-heading town-lesson-heading" style="--shop-art:url(assets/pho/shop-${n}.webp)"><span class="eyebrow">BÀI ${String(n).padStart(2,'0')} · ${completionText(n)}</span><h1>${l.name}</h1><p lang="zh">${l.title} <span>· ${l.pinyin}</span></p></div><div class="lesson-start"><button id="startlesson" class="primary">${existing&&!existing.finished?'Tiếp tục lượt đang dở':lessonComplete(n)?'Ôn lại bài này':lessonCount(n)?'Tiếp tục bài học':'Bắt đầu bài học'} →</button></div><section class="lesson-section lesson-progress" aria-label="Bộ thẻ bài ${n}">${lessonSetSummary(n)}</section><section class="activity-plan lesson-section lesson-activities" aria-labelledby="lesson-activities-heading"><h2 id="lesson-activities-heading">Hoạt động trong bài</h2>${[0,1,2].map(g=>`<div class="activity-group"><h3>${stages[g].name}</h3>${ACTIVITY_DEFS.filter(a=>a.group===g).map(a=>{if(menuSession?.groupedCurriculum)return groupPicker(menuSession,a);const count=targetsFor(n,a.key).length,done=activityComplete(n,a.key),prior=pendingLessonPrerequisite(n,a.key);return `<button class="activity-row" data-complete="${!!(done&&count)}" data-activity="${a.key}" ${count&&!prior?'':'disabled'}><span class="activity-marker ${done&&count?'done':''}">${done&&count?'✓':String(ACTIVITY_DEFS.indexOf(a)+1).padStart(2,'0')}</span><span class="activity-copy"><span class="activity-heading"><b>${a.name}</b><span class="activity-meta">${count?done?'Đã học':(a.key==='pairs'?count/2+' cặp':count+' mục'):'Bỏ qua'}</span></span><small>${count?(prior?'Mở sau khi hoàn thành '+prior.name:a.desc):'Bài này chưa có nội dung phù hợp'}</small></span></button>`}).join('')}</div>`).join('')}</section><section id="lesson-resources" class="lesson-section lesson-resources" aria-labelledby="lesson-resources-heading"><h2 id="lesson-resources-heading">Tài liệu học</h2>${renderLessonPatterns(l)}${transferEntry(n)}<details class="lesson-vocabulary"><summary>Nội dung bài · ${entries.length} mục từ</summary><div class="syllabus-words">${entries.map(d=>`<button class="${vocabularyTint(d).trim()}" data-syllabus="${cardId(d)}">${d.h}<small>${d.p}${(d.coverageId||d.supplemental||d.lesson!==n) ? ' · '+d.m : ''}</small></button>`).join('')}</div><p>Nguồn: 新HSK教程1 · trang ${l.pages} (PDF ${l.pdfPages}). Bộ thủ và chữ thành phần là bài luyện bổ trợ.</p></details></section>${n>1?`<a class="secondary-link" href="#review?mix=${n-1},${n}">Ôn trộn bài ${n-1} và ${n} →</a>`:''}`;
  $('#startlesson').onclick=()=>startLesson(n);document.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>startLesson(n,b.dataset.activity,Number(b.dataset.page)||0));bindSyllabus();mountLessonRoom(n,entries);document.querySelectorAll('[data-pattern-help]').forEach(bindPatternHelp);document.querySelectorAll('[data-pattern]').forEach(b=>b.onclick=()=>speak(b.dataset.pattern,b));
 }
 function bindSyllabus(){document.querySelectorAll('[data-syllabus]').forEach(b=>b.onclick=()=>{
@@ -1330,7 +1330,7 @@ function renderReview(drawerKey=''){
  const drawer=(key,title,caption)=>
   `<a class="herb-drawer" href="#review/${key}"><span><b>${title}</b><small>${caption}</small></span></a>`;
  if(!drawerKey){
-  $('#reviewpage').innerHTML=`<header class="herb-sign"><h1>Tiệm thuốc bắc</h1><p>Chuyên trị quên Hán tự</p></header><div class="herb-jars" aria-hidden="true"></div><div class="herb-cabinet">${drawer('due','Ôn đến hẹn',dueCaption)}${drawer('mistakes','Chữ hay nhầm',mistakeCaption)}${drawer('mix','Tự bốc thuốc',recentMix?'Có lượt đang ôn':'Chọn bài')}${drawer('usage','Bắt mạch dùng từ','So sánh từ · Luyện tình huống')}</div>`;
+  $('#reviewpage').innerHTML=`<header class="herb-sign"><h1>Tiệm thuốc bắc</h1><p>Chuyên trị quên Hán tự</p></header><div class="herb-jars" aria-hidden="true"></div><div class="herb-cabinet">${drawer('due','Ôn đến hẹn',dueCaption)}${drawer('mistakes','Chữ hay nhầm',mistakeCaption)}${drawer('mix','Tự bốc thuốc',recentMix?'Có lượt đang ôn':'Chọn bài')}${drawer('usage','Bắt mạch dùng từ','So sánh từ · Luyện tình huống')}${transferEntry()}</div>`;
   return;
  }
  const page=$('#reviewdrawerpage');
@@ -2576,6 +2576,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  }
  const {type,lesson}=playSession.context;
  const finishedLesson=type==='lesson' && !next && lessonComplete(lesson);
+ renderTransferFinish(finishedLesson,lesson);
  const finishedBatch=!next && playSession.finished && (type!=='lesson'||finishedLesson);
  if(playSession.context.dueBatch&&!playSession.context.relatedDue&&a.key!=='characters'&&a.pool.length===1&&next){$('#nextstage').onclick();return}
  prepareCompletionCue(finishedBatch?'finish':'round',restored);
@@ -2874,8 +2875,327 @@ function attachLearningAdvice(root,kind,card=null){
     questionsFor:g=>g.kind==='sound'?soundQuestions(g,hskCards):g.questions,
     relatedGroupsFor:c=>knowledgeComparisonGroups([c],groups)}).groups:[];
    api.renderLearningAdvice(body,{kind,profiles,comparisons,targets,now,active:!!turn});
+   if(card){
+    const evidence=transferEvidence(card)
+    if(evidence){const line=document.createElement('p');line.textContent=evidence;body.append(line)}
+   }
   }catch{
    if(ticket===version&&panel.isConnected)body.textContent='Chưa tải được gợi ý. Đóng rồi mở lại để thử.';
   }
  };
+}
+
+// Optional transfer practice. Reuse reviewed token ranges, never infer syntax from slots.
+function transferBank(){
+const lex={}
+for(const line of `我 wǒ đại_từ tôi
+他 tā đại_từ anh_ấy
+她 tā đại_từ cô_ấy
+是 shì động_từ là
+老师 lǎoshī danh_từ giáo_viên
+学生 xuésheng danh_từ học_sinh
+有 yǒu động_từ có
+两 liǎng số_từ hai
+三 sān số_từ ba
+四 sì số_từ bốn
+五 wǔ số_từ năm
+六 liù số_từ sáu
+个 ge lượng_từ đơn_vị_đếm_người
+哥哥 gēge danh_từ anh_trai
+妹妹 mèimei danh_từ em_gái
+下午 xiàwǔ danh_từ_thời_gian buổi_chiều
+点 diǎn lượng_từ giờ
+上课 shàngkè động_từ vào_học
+下班 xiàbān động_từ tan_làm
+要 yào động_từ muốn_lấy
+斤 jīn lượng_từ nửa_ký
+苹果 píngguǒ danh_từ táo
+请 qǐng động_từ_lịch_sự vui_lòng
+给 gěi động_từ đưa_cho
+杯 bēi lượng_từ ly
+茶 chá danh_từ trà
+牛奶 niúnǎi danh_từ sữa_bò
+坐 zuò động_từ đi_bằng
+出租车 chūzūchē danh_từ taxi
+去 qù động_từ đi_đến
+学校 xuéxiào danh_từ trường_học
+医院 yīyuàn danh_từ bệnh_viện
+在 zài giới_từ ở
+家 jiā danh_từ nhà
+看 kàn động_từ xem
+书 shū danh_từ sách
+上午 shàngwǔ danh_từ_thời_gian buổi_sáng
+电视 diànshì danh_từ ti_vi
+书店 shūdiàn danh_từ nhà_sách
+前 qián danh_từ_phương_vị phía_trước
+你 nǐ đại_từ bạn
+买 mǎi động_từ mua
+的 de trợ_từ nối_phần_mô_tả_với_danh_từ
+不客气 bú_kèqi cụm_cố_định không_có_gì
+妈妈 māma danh_từ mẹ
+也 yě phó_từ cũng
+工作 gōngzuò động_từ làm_việc`.split('\n')){
+ const [h,...parts]=line.split(' ');lex[h]=parts.map(v=>v.replaceAll('_',' '))
+}
+// Pattern, source, replacements, layout, prompt, answers, translation, explanation.
+const rows=[
+['3/grammar-1-1','他是学生。','我 老师','Tin nhắn','Người nhắn làm nghề gì?','Dạy học|Đi học','Tôi là giáo viên.','是 nối người nói với nghề nghiệp.'],
+['4/grammar-1-1','我有两个孩子。','哥哥','Gia đình','Ai xuất hiện trong gia đình này?','Hai anh trai|Hai em gái','Tôi có hai anh trai.','两 đứng trước lượng từ 个. Đổi người thân ở cuối câu.'],
+['7/text-2-2','我下午两点上课。','三','Lịch','Đặt nhắc giờ học lúc nào?','15:00|14:00','Tôi vào học lúc ba giờ chiều.','下午 giúp chọn buổi, 三点 cho biết giờ.'],
+['10/text-2-1','我要两斤苹果。','三','Quầy trái cây','Chọn số lượng trên cân (斤).','3|2','Tôi lấy một ký rưỡi táo.','Một 斤 ở Trung Quốc đại lục bằng 500 g.'],
+['13/text-3-3','请给我两杯牛奶。','茶','Thực đơn','Chọn đúng dòng để gọi món.','茶 × 2|牛奶 × 2','Cho tôi hai ly trà.','给 có hai tân ngữ. 我 là người nhận, 两杯茶 là món được đưa.'],
+['7/text-3-1','我晚上七点下班。','下午 六','Tin nhắn','Mấy giờ người này xong việc?','18:00|16:00','Tôi tan làm lúc sáu giờ chiều.','下班 là kết thúc ca làm. Thời gian đứng trước hành động.'],
+['6/grammar-2-2','他坐出租车去超市。','医院','Biển chỉ đường','Tài xế cần rẽ hướng nào?','← 医院|学校 →','Anh ấy đi taxi đến bệnh viện.','坐出租车 cho biết phương tiện, sau 去 là điểm đến.'],
+['9/grammar-2-1','我下午在家看电视。','上午','Sinh hoạt','Chọn đồ cần dùng.','📺 Ti vi|📖 Sách','Buổi sáng tôi xem ti vi ở nhà.','在家 cho biết nơi diễn ra hành động. 看 đi với 电视 mang nghĩa xem.'],
+['8/grammar-1-1','书店前','','Biển hiệu','Đợi ở đâu?','Trước nhà sách|Trong nhà sách','Phía trước nhà sách','前 đứng sau địa điểm. Đây là cụm chỉ vị trí.'],
+['9/text-3-3','你买的书','','Nhãn đồ vật','Ai mua cuốn này?','Bạn|Tôi','Cuốn sách bạn mua','你买的 bổ nghĩa cho 书.'],
+['1/text-3-2','不客气！','','Tin nhắn','Tin trước đó có thể là gì?','谢谢！|再见！','Không có gì!','Lời đáp khi được cảm ơn. Giữ nguyên cả cụm.'],
+['8/text-3-2','我妈妈也在医院工作。','','Suy luận','Người thân nào cũng làm ở bệnh viện?','Mẹ|Anh trai','Mẹ tôi cũng làm việc ở bệnh viện.','女 gợi nghĩa liên quan đến nữ giới. 马 (mǎ) gợi âm gần mā, khác thanh. Cả câu cho biết nơi làm việc, riêng nơi làm chưa đủ để đoán quan hệ.'],
+['4/grammar-1-1','我有两个孩子。','妹妹','Gia đình','Ai xuất hiện trong gia đình này?','Hai em gái|Hai anh trai','Tôi có hai em gái.','Đổi danh từ cuối cụm số lượng.'],
+['7/text-2-2','我下午两点上课。','四','Lịch','Đặt nhắc giờ học lúc nào?','16:00|15:00','Tôi vào học lúc bốn giờ chiều.','四点 là bốn giờ.'],
+['6/grammar-2-2','他坐出租车去超市。','学校','Biển chỉ đường','Tài xế cần rẽ hướng nào?','学校 →|← 医院','Anh ấy đi taxi đến trường.','Điểm đến đứng sau 去.']
+]
+const changes=[[0,2],[4],[2],[2],[5],[1,2],[4],[1],[],[],[],[],[4],[2],[4]]
+Object.assign(lex,{
+ 你们:['nǐmen','đại từ','các bạn'],谢谢:['xièxie','động từ','cảm ơn'],不:['bù','phó từ','không'],认识:['rènshi','động từ','quen biết'],
+ 会:['huì','động từ năng nguyện','biết cách'],做:['zuò','động từ','làm'],饺子:['jiǎozi','danh từ','sủi cảo'],
+ 想:['xiǎng','động từ năng nguyện','muốn'],包子:['bāozi','danh từ','bánh bao'],今天:['jīntiān','danh từ thời gian','hôm nay'],
+ 明天:['míngtiān','danh từ thời gian','ngày mai'],饭店:['fàndiàn','danh từ','nhà hàng'],生病:['shēngbìng','động từ','bị bệnh'],
+ 了:['le','trợ từ','đánh dấu thay đổi hoặc hoàn thành'],昨天:['zuótiān','danh từ thời gian','hôm qua'],本:['běn','lượng từ','quyển'],
+ 今年:['jīnnián','danh từ thời gian','năm nay'],西安:['Xī’ān','danh từ riêng','Tây An'],超市:['chāoshì','danh từ','siêu thị']
+})
+function add(indices,...row){changes.push(indices);rows.push(row)}
+add([1],'1/text-3-1','谢谢老师！','你们','Tin nhắn','Lời này gửi cho ai?','Cả nhóm|Một thầy giáo','Cảm ơn các bạn!','你们 chỉ nhiều người đang nghe.')
+add([0,3],'2/grammar-1-1','我不认识你。','你 我','Làm quen','Hai người đã quen nhau chưa?','Chưa|Rồi','Bạn không quen tôi.','不 phủ định 认识. Người nghe là chủ ngữ.')
+add([3],'5/text-2-1','我会做面条儿。','饺子','Thực đơn','Món nào người này biết làm?','🥟 Sủi cảo|🍜 Mì','Tôi biết làm sủi cảo.','会 trước 做 chỉ kỹ năng.')
+add([3],'6/grammar-1-1','我想买牛奶。','包子','Quầy hàng','Cho gì vào giỏ?','Bánh bao|Sữa bò','Tôi muốn mua bánh bao.','想 nói lên mong muốn, 买 là hành động.')
+add([1,4],'11/grammar-3-1','我今天要去饭店。','明天 超市','Lịch','Đặt lịch đi siêu thị khi nào?','Ngày mai|Hôm nay','Ngày mai tôi định đi siêu thị.','明天 đặt sau chủ ngữ. 要 ở đây diễn tả dự định.')
+add([0],'12/text-2-2','我生病了。','妹妹','Tin nhắn','Ai cần nghỉ ngơi?','Em gái|Anh trai','Em gái bị bệnh rồi.','了 cuối câu báo một tình trạng mới.')
+add([4],'14/grammar-1-1','我昨天买了两本书。','三','Nhãn đồ vật','Gói hàng có mấy quyển?','3|2','Hôm qua tôi đã mua ba quyển sách.','了 sau 买 chỉ hành động đã hoàn thành. 本 đếm sách.')
+add([4],'15/text-2-2','我今年想去北京。','西安','Di chuyển','Chọn điểm đến.','Tây An|Bắc Kinh','Năm nay tôi muốn đi Tây An.','今年 chỉ thời gian. Địa danh đứng sau 去.')
+add([],'11/grammar-3-1','我今天要去饭店。','','Suy luận','Địa điểm nào hợp với giờ ăn?','Nhà hàng|Nhà sách','Hôm nay tôi định đến nhà hàng.','饣 gợi chuyện ăn uống. 反 (fǎn) gần âm 饭 (fàn) nhưng khác thanh. 店 gợi cửa hàng. Ghép các dấu hiệu rồi kiểm tra lại nghĩa.')
+add([0,2],'3/grammar-1-1','他是学生。','她 老师','Tin nhắn','Cô ấy làm nghề gì?','Dạy học|Lái xe','Cô ấy là giáo viên.','她 chỉ người được nhắc tới, 老师 chỉ nghề.')
+add([2],'7/text-3-1','我晚上七点下班。','六','Lịch','Khi nào tan làm?','18:00|19:00','Tôi tan làm lúc sáu giờ tối.','晚上 chỉ buổi tối.')
+lex.晚上=['wǎnshang','danh từ thời gian','buổi tối']
+add([0],'10/text-2-2','水果很便宜。','牛奶','Quầy hàng','Giá sữa thế nào?','Rẻ|Đắt','Sữa bò rẻ.','很 nối chủ ngữ với tính từ 便宜. Trong câu này không nhất thiết phải dịch thành “rất”.')
+lex.很=['hěn','phó từ','rất'];lex.便宜=['piányi','tính từ','rẻ']
+add([4],'6/grammar-2-2','他坐出租车去超市。','饭店','Suy luận','Sắp đến giờ ăn. Anh ấy đi đâu?','Nhà hàng|Nhà sách','Anh ấy đi taxi đến nhà hàng.','饣 gợi nghĩa ăn uống. 反 (fǎn) gợi âm gần 饭 (fàn). 店 chỉ cửa hàng. Cần kiểm tra lại vì các dấu hiệu này không đảm bảo đáp án.')
+add([3],'6/grammar-1-1','我想买牛奶。','饺子','Quầy hàng','Cho gì vào giỏ?','Sủi cảo|Sữa bò','Tôi muốn mua sủi cảo.','买 đứng trước tên món cần mua.')
+add([1],'8/text-3-2','我妈妈也在医院工作。','哥哥','Công việc','Anh trai làm ở đâu?','Bệnh viện|Trường học','Anh trai tôi cũng làm việc ở bệnh viện.','在医院 cho biết nơi làm việc. 也 cho biết có người khác làm ở đó.')
+const senses={在:'在-8',家:'家-7',工作:'工作-8',坐:'坐',想:'想-6',看:'看-7',去:'去',点:'点-7',杯:'杯-13'}
+return rows.map(([id,base,swap,scene,q,answers,m,n],i)=>{
+ const lesson=Number(id.split('/')[0]),t=lessonPatternLexical[id][base].map(x=>x.slice())
+ changes[i].forEach((pos,j)=>t[pos][0]=swap.split(' ')[j])
+ const h=t.map(x=>x[0]).join(''), kind=base==='不客气！'?'Cụm giao tiếp cố định':['书店前','你买的书'].includes(base)?'Cụm từ':'Mẫu câu'
+ const target=scene==='Suy luận'?(h.includes('妈妈')?'妈妈':'饭店'):''
+ const clue=target==='妈妈'?'女 gợi nhóm nghĩa, 马 (mǎ) gợi âm. Âm có thể khác thanh.':'饣 gợi nhóm nghĩa, 反 (fǎn) gợi âm. Đây chỉ là manh mối.'
+ const keys=t.filter(x=>x[1]).map(([w])=>{
+  const sense=w==='要'?(lesson===10?'要-13':'要-11'):w==='了'?'了-'+lesson:senses[w]
+  const card=hskCards.find(c=>!c.support&&c.h===w&&(!sense||cardId(c)===sense))
+  return {w,key:card&&cardId(card),at:card?.lesson}
+ })
+ const mode=target?'Đoán chữ lạ':['Tin nhắn','Lịch','Thực đơn','Nhãn đồ vật','Biển chỉ đường','Biển hiệu','Quầy trái cây','Quầy hàng'].includes(scene)?'Đọc ngoài đời':'Đọc câu mới'
+ // Glossary follows the reviewed sense: 要 in lesson 11 plans an action, it does not order goods.
+ const plan=keys.find(k=>k.w==='要'&&k.key==='要-11'),gloss=plan?{...lex,要:['yào','động từ năng nguyện','muốn, định làm']}:lex
+ return {id,lesson,t,h,scene,q,a:answers.split('|'),m,n,kind,keys,target,clue,mode,lex:gloss,fresh:!!swap&&!target}
+})
+}
+
+// Separate local observations. No SRS writes, no new synchronized save key.
+function transferKey(){
+ try{
+  if(gameStorage.fenced||typeof scoped!=='function'||resetting||upgradeBlocked||!activeLegacyScope()||generationChanged())return null
+  return scoped('reading-v1:'+activeEpoch)
+ }catch{return null}
+}
+function transferHistory(key){
+ if(!key)return {}
+ try{
+  const saved=JSON.parse(localStorage.getItem(key)||'{}')
+  return Object.fromEntries(Object.entries(saved).filter(([h,v])=>v&&typeof v==='object'&&Number.isFinite(v.at)&&Array.isArray(v.hints)))
+ }catch{return {}}
+}
+function transferKnown(k,limit){
+ const item=book[k.key]
+ return !!(k.key&&k.at<=limit&&(item?.seen>0||item?.cleanRounds>0))
+}
+function transferEligible(d,limit){
+ if(!d.lesson||d.lesson>limit||!studiedLesson(d.lesson))return false
+ if(d.a.some(a=>[...a.matchAll(/[\p{Script=Han}]+/gu)].some(([w])=>!hskCards.some(c=>!c.support&&c.h===w&&transferKnown({key:cardId(c),at:c.lesson},limit)))))return false
+ return d.keys.every(k=>k.key&&(k.w===d.target?!transferKnown(k,Infinity):transferKnown(k,limit)))
+}
+function transferPlan(pool,history,mode){
+ const choices=pool.filter(d=>!mode||(mode==='Đọc câu mới'?d.fresh:d.mode===mode))
+ const weak=new Map()
+ for(const d of pool){
+  const last=history[d.h]
+  if(last&&!last.seenOnly&&(!weak.has(d.id)||last.at>weak.get(d.id).at))weak.set(d.id,last)
+ }
+ const rank=d=>{
+  const prior=weak.get(d.id)
+  if(!history[d.h])return prior&&(!prior.correct||prior.hints.length)?0:1
+  return history[d.h].correct&&!history[d.h].hints.length?3:2
+ }
+ return choices.sort((a,b)=>rank(a)-rank(b)||(history[a.h]?.at||0)-(history[b.h]?.at||0)).slice(0,3)
+}
+function transferExposure(key,d){
+ if(!key||key!==transferKey())return false
+ const history=transferHistory(key)
+ if(history[d.h])return true
+ history[d.h]={at:Date.now(),hints:[],seenOnly:true}
+ try{localStorage.setItem(key,JSON.stringify(history));return true}catch{return false}
+}
+function transferSave(key,d,hints,correct,initial=false){
+ if(!key||key!==transferKey())return false
+ const history=transferHistory(key),old=history[d.h]
+ const first=(!old||(old.seenOnly&&initial))&&d.fresh,assisted=hints.length>0,graded=!hints.includes('Phân tích')
+ history[d.h]={at:Date.now(),correct,hints,first:old?.first||(first?{correct,hints}:null),
+ attempts:(old?.attempts||0)+1,independent:(old?.independent||0)+Number(!assisted),
+ assisted:(old?.assisted||0)+Number(assisted&&graded),solved:(old?.solved||0)+Number(correct&&!assisted)}
+ try{localStorage.setItem(key,JSON.stringify(history));return true}catch{return false}
+}
+function transferEvidence(card){
+ const history=transferHistory(transferKey())
+ const observations=transferBank().filter(d=>d.keys.some(k=>k.key===cardId(card))).map(d=>history[d.h]?.first).filter(v=>v&&Array.isArray(v.hints)&&!v.hints.includes('Phân tích'))
+ if(!observations.length)return ''
+ const solo=observations.filter(v=>!v.hints.length)
+ return 'Đọc ngoài hẻm · Câu mới có từ này trên máy này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
+}
+function transferEntry(lesson=0,short=false){
+ const attr='type="button" data-transfer="'+lesson+'"'
+ if(short)return '<button '+attr+' data-short>Thử đọc câu mới</button>'
+ if(lesson)return '<div class="lesson-vocabulary"><button '+attr+'>Đọc ngoài hẻm</button></div>'
+ return '<button '+attr+' class="herb-drawer"><span><b>Đọc ngoài hẻm</b><small>Câu mới · Đọc ngoài đời · Đoán chữ</small></span></button>'
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest?.('[data-transfer]')
+ if(b&&!gameStorage.fenced)openTransfer(Number(b.dataset.transfer),b.hasAttribute('data-short'))
+})
+function openTransfer(lesson,short){
+ const key=transferKey(),pool=transferBank().filter(d=>transferEligible(d,lesson||Infinity)).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
+ const panel=document.createElement('dialog')
+ panel.id='transfer-reader'
+ document.body.append(panel)
+ let batch=[],index=0,state,answers=[],saved=true,history=transferHistory(key)
+ const exit=()=>panel.close()
+ const route=()=>exit()
+ window.addEventListener('hashchange',route)
+ panel.onclose=()=>{window.removeEventListener('hashchange',route);stopSpeech();panel.remove()}
+ function frame(title,html){
+  panel.innerHTML='<header><b tabindex="-1" autofocus>'+title+'</b><button type="button" data-exit aria-label="Đóng">✕</button></header>'+html
+  panel.querySelector('[data-exit]').onclick=exit
+  panel.scrollTop=0
+ }
+ function button(label,fn,root=panel){
+  const b=document.createElement('button')
+  b.type='button';b.textContent=label;b.onclick=fn;root.append(b);return b
+ }
+ function menu(){
+  frame('Đọc ngoài hẻm',pool.length?'<p>Chọn cách luyện · Tối đa 3 mục mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>')
+  for(const mode of ['Đọc câu mới','Đọc ngoài đời','Đoán chữ lạ']){
+   const options=transferPlan(pool,history,mode)
+   if(options.length)button(mode,()=>start(options)).className='transfer-mode'
+   else if(pool.length&&mode==='Đoán chữ lạ'){
+    const info=document.createElement('small')
+    info.textContent='Đoán chữ lạ · Chưa có câu chỉ chứa một từ chưa học.'
+    panel.append(info)
+   }
+  }
+ }
+ function start(items){
+  batch=items;index=0;answers=[];saved=true
+  if(!items.length)return menu()
+  read()
+ }
+ function read(){
+  const d=batch[index]
+  const current=state={hints:new Set(),done:false}
+  const used=label=>{if(!current.done)current.hints.add(label)}
+  const prior=!!history[d.h]
+  if(!transferExposure(key,d))saved=false
+  history=transferHistory(key)
+  frame((index+1)+' / '+batch.length+' · '+d.scene,'<small>'+d.kind+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+d.q+'</h3><div class="options"></div><div class="feedback" aria-live="polite"></div>')
+  const at=x=>panel.querySelector('.'+x),tools=at('tools'),tips=at('tips'),detail=at('analysis'),result=at('feedback')
+  const words=d.t.filter(x=>x[1])
+  function analyse(){
+   used('Phân tích')
+   detail.innerHTML='<div class="sentence-hanzi" lang="zh-CN">'+renderAnnotatedHanzi(d.h,d.t)+'</div><p>'+words.map(([w])=>d.lex[w][0]).join(' ')+'</p><b>'+d.m+'</b><p>'+d.n+'</p><details><summary>Từ loại và vai trò</summary>'+words.map(([w,c,...ids])=>'<p class="sentence-hanzi">'+renderPatternSlot({category:c},w,0)+' '+d.lex[w].join(' · ')+'<br><small>'+Object.values(patternSyntaxRoles).filter((_,j)=>ids[j]).map(x=>x[0]).join(' · ')+'</small></p>').join('')+'</details>'
+  }
+  button('Gợi ý',()=>{
+   tips.replaceChildren()
+   const field=document.createElement('p')
+   for(const [w] of words)button(w,()=>{
+    field.textContent=w+' '
+    for(const [k,label] of [[0,'Pinyin'],[2,'Nghĩa']])button(label,()=>{used(label);field.textContent=w+' · '+d.lex[w][k]},field)
+   },tips)
+   if(d.target)button('Thành phần',()=>{used('Thành phần');field.textContent=d.clue},tips)
+   tips.append(field)
+  },tools)
+  const audio=button('Nghe',()=>{
+   const previous=current.hints.has('Nghe')
+   used('Nghe')
+   speak(d.h,audio,null,reason=>{
+    if(!previous&&reason==='muted'&&!current.done){
+     current.hints.delete('Nghe')
+     tips.textContent='Âm lượng giọng đọc đang tắt.'
+    }
+   })
+  },tools)
+  button('Phân tích',analyse,tools)
+  for(const k of Math.random()<.5?[0,1]:[1,0])button(d.a[k],()=>{
+   if(state!==current||current.done)return
+   if(key!==transferKey()||gameStorage.fenced){exit();return}
+   current.done=true
+   for(const b of at('options').children)b.disabled=true
+   const hints=[...current.hints],correct=k===0
+   const mode=hints.includes('Phân tích')?'Đã xem lời giải':hints.length?'Có gợi ý':'Tự đọc'
+   answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
+   if(!transferSave(key,d,hints,correct,!prior))saved=false
+   history=transferHistory(key)
+   result.textContent=(correct?'Đúng rồi! ':'Đáp án · '+d.a[0]+' · ')+mode
+   analyse();panel.querySelector('.transfer-skip').hidden=true
+   const next=button(index+1===batch.length?'Kết quả':'Tiếp tục',()=>{
+    if(state!==current)return
+    stopSpeech();state=null
+    if(++index<batch.length)read();else report()
+   },result)
+   next.className='primary';focusForKeyboard(next);next.scrollIntoView?.({block:'nearest'})
+   const variant=pool.find(x=>x.fresh&&x.id===d.id&&x.h!==d.h&&!answers.some(a=>a.h===x.h))
+   if(d.fresh&&variant&&index<2){
+    const label=({'4/grammar-1-1':'Đổi người thân','7/text-2-2':'Đổi giờ học','6/grammar-2-2':'Đổi điểm đến','6/grammar-1-1':'Đổi món','7/text-3-1':'Đổi giờ tan làm','3/grammar-1-1':'Đổi người nói'})[d.id]
+    if(label)button(label,()=>{
+     if(state!==current)return
+     stopSpeech();batch=batch.filter((x,j)=>j<=index||x.h!==variant.h)
+     batch.splice(index+1,0,variant);batch.length=Math.min(3,batch.length);index++;read()
+    },result)
+   }
+  },at('options'))
+  button('Bỏ qua',()=>{
+   if(current.done||state!==current)return
+   stopSpeech();state=null
+   if(++index<batch.length)read();else report()
+  },panel).className='transfer-skip'
+ }
+ function report(){
+  const fresh=answers.filter(a=>a.newText)
+  frame('Kết quả đọc', '<h3>Câu mới</h3>'+['Tự đọc','Có gợi ý','Đã xem lời giải'].map(mode=>{
+   const a=fresh.filter(x=>x.mode===mode)
+   return '<p>'+mode+' · '+(mode==='Đã xem lời giải'?a.length+' lượt không tính điểm':a.length?a.filter(x=>x.correct).length+'/'+a.length+' đúng':'Chưa thử')+'</p>'
+  }).join('')+'<hr>'+answers.map(a=>'<p>'+a.h+' '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc chỉ lưu trên máy này.':'Có kết quả chưa lưu được trên máy.')+'</small>')
+  if(!short)button('Chọn cách luyện',menu)
+  button('Xong',exit).className='primary'
+ }
+ if(short)start(transferPlan(pool,history,'Đọc câu mới'));else menu()
+ panel.showModal()
+}
+function renderTransferFinish(finishedLesson,lesson){
+ document.querySelector('#transfer-finish')?.remove?.()
+ if(!finishedLesson)return
+ try{
+  if(!transferBank().some(d=>d.fresh&&transferEligible(d,lesson)))return
+  $('#nextstage').insertAdjacentHTML?.('afterend',transferEntry(lesson,true).replace('<button ','<button id="transfer-finish" '))
+ }catch(error){
+  // Reading is optional. Never interrupt the original finish/continue handlers.
+  console.warn('Reading entry unavailable',error)
+ }
 }
