@@ -1338,3 +1338,6 @@ Người dùng yêu cầu deploy: Phase 6 trong bài không giới hạn 3 câu 
 
 ### 19/12/2026 · Production · candidate 51de422
 QA 50360209611 7/7 trên 51de4222800063844f6b7dbcef10008be18a8772 (extended-regression 23/30 phút với lesson-matrix và session-compaction). PR #31 main 29fa4e6 trùng nội dung. Request 2be9db5, publish 50364733930 SUCCESS. Worker 9a936e3d-8234-443e-89c5-7b5e1f854e7c, rollback 4e0d6aff-3c19-40a4-b375-5bfe06acd802. PASS Worker/D1/OAuth, gates đóng, live bundle và Google login start; trang đăng nhập 200; navigation.js có compactFinishedSessions, character-structures.js có 氺→水. Chưa test iPhone thật. Lần release sau ghim rollback 9a936e3d. Việc tiếp: extended-regression sát giới hạn, nên tách lesson-matrix thành job riêng.
+
+### 19/12/2026 · Tách job gameplay-matrix · base 272de15
+extended-regression chạy 23/30 phút ở QA 50360209611. Tách lesson-matrix và session-compaction sang job gameplay-matrix (cùng điều kiện full QA, timeout 30); extended-regression trở lại timeout 20. Gate publish bắt buộc thêm gameplay-matrix (8 job); AGENTS.md cập nhật 8/8. Job mới chưa chạy trên GitHub; sẽ được xác nhận ở full QA kế tiếp.
