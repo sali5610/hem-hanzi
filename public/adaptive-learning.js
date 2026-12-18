@@ -1,4 +1,4 @@
-/* Phase 5 — read-only evidence projection. Not loaded by the live app.
+/* Phase 5 — read-only evidence projection. Loaded on demand by the advice panels.
  * No writes, new storage keys, grades, schedules, tier changes or feature gates.
  * The caller supplies a detached, owner-qualified snapshot and the reviewed
  * catalogue. Never mix accounts or manufacture events from aggregate counters.
@@ -202,7 +202,7 @@ function summarize(row){
   }else if(e.outcome==='correct'&&!e.hint&&(!lanes.has(lane)||e.at>lanes.get(lane).at))lanes.delete(lane);
  }
  row.unresolved=[...lanes.values()].sort((a,b)=>b.at-a.at);
- if(row.applicable&&row.evidence.length)row.status=row.unresolved.length?'Cần luyện thêm':'Có bằng chứng luyện tập';
+ if(row.applicable&&(row.unresolved.length||row.supportedCorrect||row.objectiveGood||row.incorrect))row.status=row.unresolved.length?'Cần luyện thêm':'Có bằng chứng luyện tập';
  return row;
 }
 export function buildMemoryProfiles({entries,catalogue,navigation,now,canonicalHistory,partsFor}){
@@ -423,4 +423,76 @@ export function buildAdaptiveShadowReport(input){
  const plan=planAdaptiveShadow({...input,profiles:evidence.profiles});
  const evaluation=evaluateRecallForecasts({...input,profiles:evidence.profiles,recallEvents:evidence.recall.events});
  return {version:1,mode:'shadow-only',snapshotAt:input.now,...evidence,mistakes,comparisons,plan,evaluation};
+}
+
+const observations={
+ 'glyph-selection':'Chọn nhầm chữ','word-order':'Đảo thứ tự chữ','word-selection':'Chọn sai chữ khi ghép từ',
+ 'meaning-selection':'Chọn sai nghĩa','tone-selection':'Chọn sai thanh điệu','reading-selection':'Chọn sai âm đọc',
+ 'component-selection':'Chọn sai thành phần','component-order':'Đảo thứ tự thành phần',
+ 'position-selection':'Đặt sai vị trí','structure-selection':'Chọn sai cấu tạo','assistance-needed':'Đã dùng gợi ý'
+};
+function describeFault(e){
+ const label=observations[e.kind]||(e.selfRating||e.source==='self-rating'?'Đã chọn “Chưa nhớ”':'Cần luyện thêm');
+ return e.kind==='glyph-selection'&&e.selected?.length===1?label+' · Đã chọn '+e.selected[0]:label;
+}
+export function renderLearningAdvice(body,{kind,profiles,comparisons=[],targets=[],active=false,now}){
+ const doc=body.ownerDocument;
+ body.replaceChildren();
+ function add(parent,tag,text){
+  const el=doc.createElement(tag);el.textContent=text;parent.append(el);return el;
+ }
+ function line(parent,title,note){
+  const row=add(parent,'div','');row.className='advice-line';
+  add(row,'strong',title);add(row,'small',note);
+ }
+ function more(i,limit,total,title){
+  if(i!==limit)return null;
+  const rest=add(body,'details','');add(rest,'summary',title+' ('+(total-limit)+')');return rest;
+ }
+ if(kind==='card'){
+  const profile=profiles[0];
+  if(!profile){add(body,'span','Chưa đủ dữ liệu');return;}
+  for(const r of profile.rows){
+   const notes=[];
+   if(r.historyConflict)notes.push('Dữ liệu chưa nhất quán');
+   else if(r.historyAmbiguous)notes.push('Chưa tách được lịch sử theo nghĩa');
+   if(r.applicable){
+    if(r.supportedCorrect)notes.push('Đúng khi có lựa chọn × '+r.supportedCorrect);
+    if(r.assistedCorrect)notes.push('Đúng sau gợi ý × '+r.assistedCorrect);
+    if(r.skipped)notes.push('Bỏ qua × '+r.skipped);
+    const errors=r.evidence.filter(e=>e.error);
+    if(errors.length)notes.push('Lỗi gần nhất · '+describeFault(errors.at(-1)));
+    if(r.objectiveGood)notes.push('Tự ráp đúng × '+r.objectiveGood);
+    if(r.evidence.some(e=>e.selfRating||e.source==='self-rating'))notes.push('Có tự đánh giá');
+    if(r.historyCompacted)notes.push('Chỉ tính lịch sử còn lưu');
+   }
+   line(body,r.label+' · '+r.status,notes.join(' • '));
+  }
+  return;
+ }
+ const mistakes=mistakeRecommendations(profiles),lookup=new Map(profiles.map(p=>[p.id,p]));
+ let parent=body;
+ if(kind==='due'){
+  if(!targets.length){add(body,'span','Chưa có thẻ đến hẹn.');return;}
+  add(body,'span',(active?'Nhóm đang ôn':'Nhóm đầu tiên')+' · '+targets.length+' thẻ');
+ }
+ const rows=kind==='due'?targets.map(c=>({profile:lookup.get(idOf(c)),card:c,mistake:mistakes.find(m=>m.cardId===idOf(c))})):
+  mistakes.map(m=>({profile:lookup.get(m.cardId),card:lookup.get(m.cardId).card,mistake:m}));
+ for(const [i,{profile,card,mistake}] of rows.entries()){
+  parent=more(i,5,rows.length,'Xem thêm thẻ')||parent;
+  const weak=mistake?.skills.map(s=>SKILL_LABELS[s.skill]+' · '+describeFault(s.errors[0]))||[];
+  const late=profile?.legacyDue>0?Math.floor((now-profile.legacyDue)/day):0;
+  if(!weak.length)weak.push(mistake?'Chưa đủ dữ liệu để xác định lỗi':active?'Tiếp tục theo bàn đã lưu':'Ôn theo lịch hiện tại');
+  if(late>0)weak.push('Quá hạn '+late+' ngày');
+  line(parent,card.h+' · '+card.p,weak.join(' • '));
+ }
+ if(kind!=='mistakes')return;
+ if(!rows.length&&!comparisons.length)add(body,'span','Chưa có lỗi cần luyện từ các lượt đã lưu.');
+ parent=body;
+ for(const [i,g] of comparisons.entries()){
+  parent=more(i,4,comparisons.length,'Xem thêm nhóm Bắt mạch')||parent;
+  const label={shape:'So nét chữ',sound:'So âm chữ',usage:'Theo tình huống'}[g.kind];
+  const link=add(parent,'a',label+' · '+g.title);
+  link.href='#review/usage/'+encodeURIComponent(g.groupId);
+ }
 }

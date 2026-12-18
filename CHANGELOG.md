@@ -1168,3 +1168,6 @@ Run 50126475922 trên 43f4fb6 lỗi đếm cache sau reload. Giữ một client 
 
 ### 18/12/2026 · Vòng đời worker
 Run 50128098719 kiểm tra được hai cache nhưng đọc waiting một lần trên tab khác không ổn định. Dùng cùng registration trên tab giữ phiên cũ để yêu cầu cập nhật và đợi installed trước và sau reload. Theo dõi controllerchange, giữ kiểm tra hai cache, phục hồi và dọn cache. Không thay runtime.
+
+## 2026-12-18 — Phase 5.5
+- Thêm Gợi ý cho lượt ôn, Lỗi cần luyện và Trạng thái trí nhớ trên thẻ đã học. Phân biệt dữ liệu còn thiếu với kỹ năng không áp dụng. Giữ nguyên lịch ôn và phần thưởng.

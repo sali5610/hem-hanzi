@@ -1326,6 +1326,7 @@ function renderReview(drawerKey=''){
   const label=isDue?(turn?'Tiếp tục lượt ôn':'Bắt đầu lượt ôn'):(resumeMistakes?'Tiếp tục lượt ôn':'Bắt đầu ôn');
   const id=isDue?'startneeded':'startmistakes';
   page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>'+title+'</h1><p>'+caption+'</p><button class="primary" id="'+id+'" '+(enabled?'':'disabled')+'>'+label+'</button>'+(isDue&&!SRS_ACTIVE?dueGroupsMarkup(turn,due,duePlans):'')+'</section>';
+  attachLearningAdvice(page.querySelector('.usage-content'),drawerKey);
   if(isDue&&!SRS_ACTIVE){const groups=duePlans;page.querySelectorAll('[data-due-group]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.dueGroup);if(index===-1&&turn)startDueTurn();else if(index>=0&&!turn&&groups[index])startDueTurn(groups[index].map(cardId));});}
   $('#'+id).onclick=()=>{
    if(!enabled)return;
@@ -2670,7 +2671,14 @@ function renderRoute(){
 }
 function enterCollection(){go('#collection',false,true)}
 openCollection=function(filter='all'){bookFilter=filter;enterCollection()};closeCollection=function(){go('#learn')};startReview=function(){go('#review')};exitPractice=function(){go('#review')};
-let displayCard=showDetail;
+const displayStudyDetail=showDetail;
+let displayCard=function(d,pair=null){
+ displayStudyDetail(d,pair);
+ if(currentView==='collection'&&!pair&&!d.componentOnly){
+  const item=book[cardId(d)];
+  if(item?.seen>0||item?.cleanRounds>0)attachLearningAdvice($('#detailbody'),'card',d);
+ }
+};
 function resetGradeButtons(){
  $('#continue').hidden=false;
  $('#review-grade').hidden=true;
@@ -2818,3 +2826,41 @@ if(gameStorage.atomicActions){
 }
 // Throttle background checkpointing is unnecessary: writes only follow interactions.
 navPersist();updateGarden();renderRoute();
+
+// Read-only Phase 5 disclosures. Resolve the current owner’s in-memory state
+// only after opening. Never construct a session, reconcile or grade here.
+function attachLearningAdvice(root,kind,card=null){
+ if(SRS_ACTIVE||!root?.insertAdjacentElement||gameStorage.fenced)return;
+ const panel=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');
+ panel.className='learning-advice';
+ summary.textContent={card:'Trạng thái trí nhớ',due:'Gợi ý cho lượt ôn',mistakes:'Lỗi cần luyện'}[kind];
+ body.setAttribute('aria-live','polite');
+ panel.append(summary,body);
+ const plan=root.querySelector('.due-group-plan');
+ if(plan)plan.before(panel);else root.insertAdjacentElement('beforeend',panel);
+ let version=0;
+ panel.ontoggle=async()=>{
+  const ticket=++version;
+  if(!panel.open){body.replaceChildren();return;}
+  body.textContent='Đang xem lại các lượt luyện…';
+  try{
+   const api=await import('./adaptive-learning.js');
+   if(!panel.isConnected||!panel.open||ticket!==version||gameStorage.fenced)return;
+   const now=Date.now();
+   const turn=kind==='due'?dueGroups().filter(s=>!s.finished&&(s.context.started||Object.keys(s.boards).length)).sort((a,b)=>b.updated-a.updated)[0]:null;
+   const ids=turn?.context.reviewIds;
+   const entries=card?[{id:cardId(card),card,item:book[cardId(card)],skills:srsCardSkills(card)}]:srsEligibleEntries();
+   const targets=kind==='due'?(ids?ids.map(reviewCardFor).filter(Boolean):pendingDueGroups(null,dueReviewCards())[0]||[]):[];
+   const scoped=kind==='due'?entries.filter(e=>targets.some(c=>cardId(c)===e.id)):entries;
+   const {profiles}=api.buildMemoryProfiles({entries:scoped,catalogue:[...hskCards,...lessonRadicalCards.values()],navigation:navigationData,now,canonicalHistory:srsCanonicalHistory,
+    partsFor:c=>!c.radical&&[...c.h].length===1?characterPath([c]).tasks.find(t=>t.h===c.h&&playableAssemblyTask(t))?.parts:undefined});
+   const groups=typeof knowledgeGroups==='undefined'?[]:knowledgeGroups;
+   const comparisons=kind==='mistakes'?api.comparisonRecommendations({groups,profiles,usageMisses:navigationData.usageMisses,
+    questionsFor:g=>g.kind==='sound'?soundQuestions(g,hskCards):g.questions,
+    relatedGroupsFor:c=>knowledgeComparisonGroups([c],groups)}).groups:[];
+   api.renderLearningAdvice(body,{kind,profiles,comparisons,targets,now,active:!!turn});
+  }catch{
+   if(ticket===version&&panel.isConnected)body.textContent='Chưa tải được gợi ý. Đóng rồi mở lại để thử.';
+  }
+ };
+}

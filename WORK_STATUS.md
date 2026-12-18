@@ -1246,3 +1246,7 @@ Base a0943776cc0d4425e51ce9d8825695cdae8516ad; predecessor 311b3dc. Preserve int
 
 ### 18/12/2026 · Chốt deploy Phase 2
 Full QA từ 093e9f1, gồm module Phase 5 chưa kích hoạt. Giữ hosting, D1, OAuth, tiến trình và cờ hiện tại. Không bật FSRS hoặc Storage V2.
+
+## 2026-12-18 — Phase 5.5
+Base 093e9f1. Three collapsible read-only panels load the evidence module on demand. Existing session, legacy schedule and four reward tiers remain authoritative. SRS_ACTIVE stays false. No storage or migration changes. Roll back by reverting this UI commit without restoring or modifying saves.
+Recall/adaptive tests passed including the new view assertions. Isolated Chromium checked DOM content with synthetic data and without styles. Gallery paths checked against Git tree due to sparse checkout. Full visual QA, iPhone PWA, authenticated multi-device testing and real recall calibration remain open. Phase 6 must preserve the activation gates.

@@ -263,3 +263,17 @@ assert.equal(older.plans[0].ids[0],cardId(other),'no leapfrogging older due day'
 const priority=planAdaptiveShadow({...config,groups:[[other],[rest]],profiles:[otherProfile,weakProfile],legacyPriority:cards=>cardId(cards[0])===cardId(other)?60:50});
 assert.equal(priority.plans[0].ids[0],cardId(other),'no leapfrogging legacy priority');
 console.log('Phase 5 evidence prioritization within legacy bands only PASS');
+
+import {renderLearningAdvice} from '../public/adaptive-learning.js';
+const doc={createElement(tag){return {tag,ownerDocument:doc,children:[],append(node){this.children.push(node)},replaceChildren(){this.children=[]}}}};
+const body=doc.createElement('div'),beforeAdvice=JSON.stringify(focusProfiles);
+renderLearningAdvice(body,{kind:'card',profiles:focusProfiles,now});
+assert.equal(body.children.length,6);
+assert.ok(body.children.some(row=>row.children[0].textContent.includes('Chưa đủ dữ liệu')));
+assert.ok(!JSON.stringify(body).includes('%'));
+renderLearningAdvice(body,{kind:'mistakes',profiles:[],comparisons:usage.groups,now});
+assert.deepEqual(body.children.map(n=>n.href),usage.groups.map(g=>'#review/usage/'+encodeURIComponent(g.groupId)));
+renderLearningAdvice(body,{kind:'due',targets:[rest],profiles:focusProfiles,active:true,now});
+assert.match(body.children[0].textContent,/Nhóm đang ôn/);
+assert.equal(JSON.stringify(focusProfiles),beforeAdvice);
+console.log('Phase 5.5 read-only six skills, comparison routes and active group PASS');
