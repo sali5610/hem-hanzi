@@ -30,7 +30,8 @@ assert(run("$('#lessonpage').innerHTML.includes('data-transfer=\"6\"')"))
 }
 assert(run('hskLessons.every(l=>transferBank().some(d=>d.fresh&&d.lesson===l.id&&transferEligible(d,l.id)))'))
 assert(run('transferBank().every(d=>transferEligible(d,15)===!d.target)'))
-assert(run('transferBank().filter(d=>d.h.includes("出租车")).every(d=>!transferEligible(d,6)||d.target)'))
+assert(run('transferBank().filter(d=>d.h.includes("出租车")).every(d=>transferEligible(d,6)===(!d.target&&d.keys.every(k=>k.at<=6)&&d.a.every(a=>[...a.matchAll(/[\\p{Script=Han}]+/gu)].every(([w])=>hskCards.some(c=>!c.support&&c.h===w&&c.lesson<=6)))))'))
+assert(run('transferBank().some(d=>d.h.includes("出租车")&&transferEligible(d,6))&&transferBank().some(d=>d.h.includes("出租车")&&!transferEligible(d,6))'))
 assert(run(`delete book['在-8'];!transferEligible(transferBank().find(d=>d.h.includes('电视')),15)`))
 assert(run(`delete book['饭店-11'];transferBank().some(d=>d.target==='饭店'&&transferEligible(d,6))`))
 run(`const beforeReading=JSON.stringify([book,navigationData]), bank=transferBank(),key6=transferKey()
@@ -85,4 +86,24 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const d of bank.filter(d=>d.lesson===11&&d.h.includes('要去')))assert.equal(d.lex['要'][2],'muốn, định làm',d.h)
  assert.equal(bank.find(d=>d.h==='我要三斤苹果。').lex['要'][2],'muốn lấy')
  assert.equal(bank.find(d=>d.h==='你不认识我。').m,'Bạn không quen tôi.')
+}
+// Content expansion 2026-12-18: every lesson has its own sentences, guesses carry their own clue, menu reports exhaustion.
+{
+ const bank=run('transferBank()')
+ for(let n=1;n<=15;n++)assert(bank.filter(d=>d.lesson===n).length>=6,'lesson '+n+' bank')
+ assert(bank.length>=130&&bank.filter(d=>d.mode==='Đoán chữ lạ').length>=9)
+ const drug=bank.find(d=>d.h==='我在学校吃药。')
+ assert.equal(drug.target,'药');assert(drug.clue.includes('艹')&&drug.keys.some(k=>k.w==='药'&&k.key))
+ assert.equal(bank.find(d=>d.h==='您多喝一点儿茶。').keys.find(k=>k.w==='多').key,'多-8')
+ assert(bank.filter(d=>!d.fresh&&!d.target).length<=12)
+ other.run(`function node6(){return {children:[],slots:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},
+  querySelector(k){return this.slots[k]??=node6()},showModal(){this.open=true},focus(){},remove(){},
+  close(){this.open=false;this.onclose?.()},set innerHTML(s){this.html=s;this.children=[];this.slots={}}}}
+ document.createElement=node6;var menuPanel;document.body.append=x=>menuPanel=x;window.removeEventListener=()=>{}
+ var modeNotes=()=>menuPanel.children.filter(b=>b.className==='transfer-mode').map(b=>b.textContent+':'+b.children[0].textContent)`)
+ other.run(`openTransfer(1,false)`)
+ assert(other.run(`modeNotes().length>0&&modeNotes().every(x=>/\\d+ câu chưa đọc$/.test(x))`),other.run('JSON.stringify(modeNotes())'))
+ other.run(`menuPanel.close();const readKey=transferKey();for(const d of transferBank().filter(d=>transferEligible(d,1)))transferSave(readKey,d,[],true,true);openTransfer(1,false)`)
+ assert(other.run(`modeNotes().length>0&&modeNotes().every(x=>x.endsWith('Đã đọc hết, lượt này ôn lại câu cũ'))`),other.run('JSON.stringify(modeNotes())'))
+ console.log('Transfer bank',bank.length,'items, every lesson ≥6, guesses with own clues, unread and exhausted notes')
 }

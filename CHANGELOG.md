@@ -1,3 +1,6 @@
+### 18/12/2026 · Phase 6.2 · Mở rộng kho câu Ra phố thử chữ
+Kho câu tăng từ 30 lên 134 (mỗi bài 6–12 câu riêng, 125 câu mở được khi học hết). Từ thay thế chỉ lấy từ bài đó hoặc trước đó. Đoán chữ lạ có 9 câu, mỗi câu kèm manh mối riêng (thêm 爸爸, 猫, 喝, 医生, 看病, 药). Từ chưa có nghĩa viết tay lấy pinyin, từ loại và nghĩa từ đúng thẻ; 多 và 和 gắn nghĩa bài 8 và bài 9. Menu ghi số câu chưa đọc, và báo "Đã đọc hết, lượt này ôn lại câu cũ" khi hết câu mới.
+
 ### 18/12/2026 · Phase 6.2 · Đọc ngoài hẻm thành hoạt động cuối của bài
 Trong trang bài, Đọc ngoài hẻm là mục 05 cuối "Hoạt động trong bài", chỉ mở khi đã hoàn thành bốn hoạt động trước (hoặc bài đã hoàn thành). Bỏ nút trùng trong Tài liệu học. Tủ thuốc và hộp hoàn thành bài giữ nguyên. Đổi tên thành "Ra phố thử chữ" cho hợp concept tiệm thuốc chữa quên chữ (cả bốn chỗ và nút cuối bài).
 
