@@ -1082,7 +1082,7 @@ async function commitSmartDuePreview(draft){
  const result=await host.commit({transactionId:decision.sessionId,before,after,...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}: {})});
  // Reload even on conflict/partial write so the normal boot recovery owns
  // the next action, not the stale in-memory game objects.
- if(result.status==='applied'&&location.hash===origin)location.hash=staged.session.finished||!recallNeedsGame(decision)?'#review/due':sessionLink(staged.session);
+ if(result.status==='applied'&&location.hash===origin)history.replaceState(history.state,'',staged.session.finished||!recallNeedsGame(decision)?'#review/due':sessionLink(staged.session));
  location.reload();
  return true;
 }
@@ -1101,9 +1101,38 @@ async function commitCumulativeRecall(draft){
  const after={...before,[NAV_KEY]:JSON.stringify(staged.navigation)};
  const origin=location.hash;
  const result=await host.commit({transactionId:staged.session.id,before,after,checkpointKind:'cumulative',...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}:{})});
- if(result.status==='applied'&&location.hash===origin)location.hash=sessionLink(staged.session);
+ if(result.status==='applied'&&location.hash===origin)history.replaceState(history.state,'',sessionLink(staged.session));
  location.reload();
  return true;
+}
+// Keep the document fenced until boot reconciles the receipt. A slow
+// lock/network or an ignored reload must never expose a second grade.
+function bindRecallFinish(button,kind,draft,commit){
+ let started=false;
+ button.onclick=async()=>{
+  if(started||button.disabled||recallCheckpointBusy||!onRecallView(kind)||activeRecallDraft()!==draft)return;
+  started=true;
+  button.disabled=true;
+  button.textContent='Đang lưu kết quả…';
+  const recover=()=>{
+   button.textContent='Mở lại để kiểm tra kết quả';
+   button.onclick=()=>location.reload();
+   button.disabled=false;
+  };
+  const timer=setTimeout(recover,15000);
+  try{
+   const restarting=await commit(draft);
+   clearTimeout(timer);
+   if(restarting){
+    if(button.disabled){
+     button.textContent='Đang mở lại…';
+     setTimeout(recover,3000);
+    }
+    return;
+   }
+  }catch{clearTimeout(timer);}
+  recover();
+ };
 }
 function renderSmartDuePreview(){
  const runtime=smartDueRuntime(),draft=activeRecallDraft(),review=activeRecallReview();
@@ -1119,12 +1148,7 @@ function renderSmartDuePreview(){
    frame((decision?'<p role="status">'+decision.pass.length+'/'+decision.cardIds.length+' thẻ vượt qua</p><p>'+(decision.proposedReplacement?'Có thể thay một lượt nhận diện chữ–chữ.':'Giữ nguyên lượt nhận diện để luyện lại.')+'</p>':'<p role="status">Không đủ điều kiện thay lượt nhận diện.</p>')+'<p>'+(runtime.accountCommit||runtime.localCommit?'Không thay đổi cấp thẻ hay lịch ôn.':'Bản kiểm thử chưa thay lượt chơi hay ghi điểm.')+'</p><button class="primary" id="recall-close">Tiếp tục Tổng ôn</button>');
    if((runtime.accountCommit||runtime.localCommit)&&decision){
     const button=page.querySelector('#recall-close');
-    button.onclick=async()=>{
-     if(button.disabled||recallCheckpointBusy||!onRecallView('cumulative')||activeRecallDraft()!==draft)return;
-     button.disabled=true;
-     try{if(await commitCumulativeRecall(draft))return;}catch{}
-     button.textContent='Chưa lưu được · Mở lại để kiểm tra';button.onclick=()=>location.reload();button.disabled=false;
-    };
+    bindRecallFinish(button,'cumulative',draft,commitCumulativeRecall);
    }else bind('recall-close',()=>{if(!onRecallView('cumulative')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('cumulative',draft,()=>{
     if(smartChallengeDraft!==draft)return;
     smartChallengeDraft=null;
@@ -1139,17 +1163,8 @@ function renderSmartDuePreview(){
   if((runtime.accountCommit||runtime.localCommit)&&decision&&plan&&!decision.defer.length){
    const button=page.querySelector('#recall-close');
    button.textContent=plan.session&&recallNeedsGame(decision)?'Tiếp tục ôn':'Hoàn tất lượt ôn';
-   button.onclick=async()=>{
-    if(button.disabled||recallCheckpointBusy||!onRecallView('due')||activeRecallDraft()!==draft)return;
-    button.disabled=true;
-    try{
-     if(await commitSmartDuePreview(draft))return;
-     button.textContent='Chưa lưu được · Mở lại để kiểm tra';
-     button.onclick=()=>location.reload();
-    }catch{button.textContent='Chưa lưu được · Mở lại để kiểm tra';button.onclick=()=>location.reload();}
-    button.disabled=false;
-   };
-  }else bind('recall-close',()=>{if(!onRecallView('due')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('due',draft,()=>{
+   bindRecallFinish(button,'due',draft,commitSmartDuePreview);
+   }else bind('recall-close',()=>{if(!onRecallView('due')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('due',draft,()=>{
    if(smartDueDraft!==draft)return;
    smartDueDraft=null;
    if(onRecallView('due')){smartDueSelection=[];renderReview('due');}

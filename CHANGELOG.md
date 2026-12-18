@@ -1181,3 +1181,6 @@ Run 50128098719 kiểm tra được hai cache nhưng đọc waiting một lần 
 ## 2026-12-18 — Phase 5.7
 - Giữ riêng thẻ thuộc bàn ôn đã lưu trong phân tích ngoại tuyến. Báo cáo tách mẫu đủ điều kiện, mẫu bị loại và trường hợp chưa có lượt Recall xác minh được.
 - Thêm kiểm thử giao diện ba mục cá nhân hóa, độ rộng và tính toàn vẹn tiến trình.
+
+## 2026-12-18 — Hoàn tất kiểm tra trí nhớ
+Hiện trạng thái lưu, cho mở lại nếu chờ lâu hoặc tải lại không phản hồi. Ôn đến hẹn và Tổng ôn không chấm lại từ nút khôi phục.

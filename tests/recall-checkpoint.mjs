@@ -82,3 +82,44 @@ async function runCheckpointTests(createCheckpoint,engine,protocol,review,cumula
 }
 const review=createSmartReview(recallEngine);
 console.log(await runCheckpointTests(createCheckpoint,recallEngine,createRecallCommitProtocol(),review,createCumulativeRecall(recallEngine,review),source,assert));
+
+for(const mode of ['applied','slow','failed','stale']){
+ const button={},timers=new Map(),draft={cards:new Map(),turn:{},priority:70};
+ let writes=0,reloads=0,resolve;
+ const decision={pass:[1,2],observations:[{outcome:'correct'},{outcome:'correct'}],remediate:[],remediationIds:[],defer:[],sessionId:'two'};
+ const host={readSnapshot:()=>({'hanzi-garden-v1':'{}',nav:'{}'}),commit:()=>{
+  writes++;
+  if(mode==='failed')throw Error('offline');
+  return mode==='slow'?new Promise(done=>resolve=done):{status:'applied'};
+ }};
+ const runtime={accountCommit:host,review:{view:()=>({}),finalize:()=>decision,prepareRemediation:()=>({session:null,workload:0})},
+  protocol:{stageDecision:()=>({book:{},navigation:{},session:{finished:true}})}};
+ const page={querySelector:()=>button};
+ const env={smartDueRuntime:()=>runtime,activeRecallDraft:()=>draft,activeRecallReview:()=>runtime.review,reviewDrawerKey:()=>'due',
+  smartDueDraft:draft,smartDueSelection:[],smartDueRecords:()=>[],dueReviewCards:()=>[],makeSession:null,duePracticeCount:null,
+  gameStorage:{},SRS_ACTIVE:false,recallCheckpointBusy:false,onRecallView:()=>mode!=='stale',NAV_KEY:'nav',book:{},navigationData:{},
+  applyLegacyDueGrade:null,roundToken:'fixture',$:()=>page,herbBackLink:()=>'',
+  location:{hash:'#review/due',reload:()=>reloads++},history:{replaceState:(_,__,route)=>assert.equal(route,'#review/due')},
+  setTimeout:(fn,ms)=>{timers.set(ms,fn);return ms},clearTimeout:id=>timers.delete(id)};
+ new Function(...Object.keys(env),source.slice(source.indexOf('function recallNeedsGame('))+'\nrenderSmartDuePreview();')(...Object.values(env));
+ assert.match(page.innerHTML,/Đúng 2\/2/);
+ assert.equal(button.textContent,'Hoàn tất lượt ôn');
+ const click=button.onclick,pending=click();
+ await click();
+ assert.equal(writes,mode==='stale'?0:1);
+ if(mode==='stale')continue;
+ if(mode==='slow'){
+  timers.get(15000)();
+  assert.equal(button.disabled,false);
+  button.onclick();
+  resolve({status:'uncertain'});
+ }
+ await pending;
+ if(mode==='applied'){assert.equal(reloads,1);timers.get(3000)();}
+ assert.equal(button.disabled,false);
+ const before=reloads;
+ button.onclick();
+ assert.equal(reloads,before+1);
+ assert.equal(writes,1);
+}
+console.log('2/2 finish, stalled save/reload, failure and stale click passed');
