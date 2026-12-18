@@ -1326,3 +1326,6 @@ Người dùng báo: trong bài không nên giới hạn 3 câu; font phần đ�
 
 ### 18/12/2026 · Phase 3 lỗ hổng thành phần · base b72ea33
 Theo quy tắc người dùng: thành phần ngoài 214 bộ thủ không cần học riêng. Audit 298 task: 472 phần là bộ thủ đều được dạy trước (gồm 阝→阜/邑 theo vị trí, 30 biến thể); 92 phần ngoài 214 được phép. Sửa dữ liệu: 氺 thêm vào dạng của 水. Thẻ nhanh hiện biến thể (radicalVariants dùng chung với studyGlyphs). Test assembly-prerequisites.cjs trong prebuild; prebuild PASS; button-browser chỉ còn 3 lỗi WebKit check_focus_policy cũ, giống base. Chưa QA GitHub, chưa deploy.
+
+### 18/12/2026 · Phase 3 ma trận chơi 15 bài · base a2fbf1a
+tests/lesson-matrix.cjs: 15 bài theo thứ tự + ôn lại, ôn trộn, thử thách, ôn đến hẹn; 532 bàn, 3625 kiểm tra (kích thước bàn, mỗi ô khớp đúng một ô, đủ mảnh, bộ thủ đã dạy; nước sai không tính điểm; gợi ý; chọn dở rồi tải lại). PASS, không thấy lỗi handler. Chạy ~7 phút nên đặt trong extended-regression (timeout 20→30). Phát hiện: session đã xong vẫn nằm trong navigationData (~180 KB/bài, 965 KB sau 5 bài), mỗi nước đi ghi lại toàn bộ (~6 ms/nước trên desktop sau 5 bài), tiến dần tới giới hạn ~5 MB localStorage của Safari. Chưa sửa vì đổi dữ liệu đã lưu, cần người dùng duyệt.
