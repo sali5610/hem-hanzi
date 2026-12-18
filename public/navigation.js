@@ -3187,7 +3187,7 @@ function transferGroupMarkup(group,index){
  const urgent=[...new Map(group.items.flatMap(d=>transferUrgentWords(d)).map(k=>[k.w,k])).values()]
   .sort((a,b)=>Number(!!(book[b.key].needsReview||book[b.key].assemblyRetry))-Number(!!(book[a.key].needsReview||book[a.key].assemblyRetry))||(book[a.key].nextReviewAt||0)-(book[b.key].nextReviewAt||0)).map(k=>k.w)
  const fresh=group.items.filter(d=>d.fresh).length
- return '<button type="button" class="activity-row group-choice due-group-row" data-reading-group="'+index+'"><span class="activity-copy"><span class="activity-heading"><b>Nhóm '+(index+1)+'</b><span class="activity-meta">'+group.priority+'% ưu tiên</span></span><small lang="zh-CN">'+group.items.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+group.items.length+' câu'+(group.error?' · Có câu từng đọc sai':'')+(fresh?' · '+fresh+' câu mới':'')+(urgent.length?' · Từ cần ôn: '+urgent.slice(0,5).map(escapeText).join(' ')+(urgent.length>5?' +'+(urgent.length-5):''):'')+'</small></span></button>'
+ return '<button type="button" class="activity-row group-choice due-group-row" data-reading-group="'+index+'"><span class="activity-copy"><span class="activity-heading"><b>Nhóm '+(index+1)+'</b><span class="activity-meta">'+group.priority+'% ưu tiên</span></span><small lang="zh-CN">'+group.items.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+group.items.length+' câu'+(group.error?' · Có câu từng đọc sai':'')+(fresh?' · '+fresh+' câu mới':'')+(urgent.length?' · Từ cần ôn: <span lang="zh-CN">'+urgent.slice(0,5).map(escapeText).join(' ')+'</span>'+(urgent.length>5?' +'+(urgent.length-5):''):'')+'</small></span></button>'
 }
 function transferPriorityHelpMarkup(){
  return `<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên câu đọc (%)</summary><div class="due-help-body">
@@ -3208,6 +3208,8 @@ function renderTransferDrawer(page){
  page.querySelector('#startreading').onclick=()=>open(0)
  page.querySelectorAll('[data-reading-group]').forEach(b=>b.onclick=()=>open(Number(b.dataset.readingGroup)))
 }
+// Wrap Han runs so :lang(zh) gives them the same hanzi face as the rest of the app.
+function transferZh(text){return escapeText(String(text)).replace(/[\p{Script=Han}]+/gu,m=>'<span lang="zh-CN">'+m+'</span>')}
 function transferPlan(pool,history,mode){
  const choices=pool.filter(d=>!mode||(mode==='Đọc câu mới'?d.fresh:d.mode===mode))
  const weak=new Map()
@@ -3254,15 +3256,25 @@ function transferActivity(n){
  // Last in-lesson step: opens only after every earlier activity is complete.
  let pool=[],history={}
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
- try{if(!locked){pool=transferBank().filter(d=>transferEligible(d,n));history=transferHistory(transferKey())}}catch(error){console.warn('Reading entry unavailable',error)}
+ try{if(!locked){pool=transferLessonPool(n);history=transferHistory(transferKey())}}catch(error){console.warn('Reading entry unavailable',error)}
  const read=pool.some(d=>d.lesson===n&&history[d.h]&&!history[d.h].seenOnly),open=!locked&&pool.length>0
  const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Khỏi bệnh thì ra phố đọc câu thật bằng chữ vừa chữa':'Chưa có câu đọc phù hợp với từ đã học'
  return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+read+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(read?'done':'')+'">'+(read?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0'))+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+(locked?'Chưa mở':read?'Đã đọc':pool.length+' câu')+'</span></span><small>'+note+'</small></span></button></div>'
 }
 document.addEventListener('click',event=>{
  const b=event.target.closest?.('[data-transfer]')
- if(b&&!gameStorage.fenced)openTransfer(Number(b.dataset.transfer),b.hasAttribute('data-short'))
+ if(!b||gameStorage.fenced)return
+ const lesson=Number(b.dataset.transfer)
+ if(lesson)openTransfer(lesson,false,transferLessonRun(lesson));else openTransfer(0,b.hasAttribute('data-short'))
 })
+// Inside a lesson there is no 3-item cap: every eligible sentence of that lesson, most urgent first.
+function transferLessonPool(n){
+ const pool=transferBank().filter(d=>transferEligible(d,n)),own=pool.filter(d=>d.lesson===n)
+ return own.length?own:pool
+}
+function transferLessonRun(n){
+ return transferGroups(transferLessonPool(n),transferHistory(transferKey())).flatMap(g=>g.items)
+}
 function openTransfer(lesson,short,items=null){
  const key=transferKey(),pool=transferBank().filter(d=>transferEligible(d,lesson||Infinity)).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
@@ -3280,7 +3292,9 @@ function openTransfer(lesson,short,items=null){
  }
  function button(label,fn,root=panel){
   const b=document.createElement('button')
-  b.type='button';b.textContent=label;b.onclick=fn;root.append(b);return b
+  b.type='button';b.textContent=label;b.onclick=fn
+  if(/\p{Script=Han}/u.test(label)){if(/^[\p{Script=Han}\p{P}\p{S}\s\d]+$/u.test(label))b.lang='zh-CN';else b.innerHTML=transferZh(label)}
+  root.append(b);return b
  }
  function menu(){
   frame('Ra phố thử chữ',pool.length?'<p>Chọn cách luyện · Tối đa 3 mục mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>')
@@ -3312,21 +3326,22 @@ function openTransfer(lesson,short,items=null){
   const prior=!!history[d.h]
   if(!transferExposure(key,d))saved=false
   history=transferHistory(key)
-  frame((index+1)+' / '+batch.length+' · '+d.scene,'<small>'+d.kind+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+d.q+'</h3><div class="options"></div><div class="feedback" aria-live="polite"></div>')
+  frame((index+1)+' / '+batch.length+' · '+d.scene,'<small>'+d.kind+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div><div class="feedback" aria-live="polite"></div>')
   const at=x=>panel.querySelector('.'+x),tools=at('tools'),tips=at('tips'),detail=at('analysis'),result=at('feedback')
   const words=d.t.filter(x=>x[1])
   function analyse(){
    used('Phân tích')
-   detail.innerHTML='<div class="sentence-hanzi" lang="zh-CN">'+renderAnnotatedHanzi(d.h,d.t)+'</div><p>'+words.map(([w])=>d.lex[w][0]).join(' ')+'</p><b>'+d.m+'</b><p>'+d.n+'</p><details><summary>Từ loại và vai trò</summary>'+words.map(([w,c,...ids])=>'<p class="sentence-hanzi">'+renderPatternSlot({category:c},w,0)+' '+d.lex[w].join(' · ')+'<br><small>'+Object.values(patternSyntaxRoles).filter((_,j)=>ids[j]).map(x=>x[0]).join(' · ')+'</small></p>').join('')+'</details>'
+   detail.innerHTML='<div class="sentence-hanzi" lang="zh-CN">'+renderAnnotatedHanzi(d.h,d.t)+'</div><p>'+words.map(([w])=>d.lex[w][0]).join(' ')+'</p><b>'+d.m+'</b><p>'+transferZh(d.n)+'</p><details><summary>Từ loại và vai trò</summary>'+words.map(([w,c,...ids])=>'<p><span class="sentence-hanzi" lang="zh-CN">'+renderPatternSlot({category:c},w,0)+'</span> '+d.lex[w].join(' · ')+'<br><small>'+Object.values(patternSyntaxRoles).filter((_,j)=>ids[j]).map(x=>x[0]).join(' · ')+'</small></p>').join('')+'</details>'
   }
   button('Gợi ý',()=>{
    tips.replaceChildren()
    const field=document.createElement('p')
+   const show=(w,rest)=>{field.replaceChildren();const zh=document.createElement('span');zh.lang='zh-CN';zh.textContent=w;field.append(zh,rest?' · '+rest:' ')}
    for(const [w] of words)button(w,()=>{
-    field.textContent=w+' '
-    for(const [k,label] of [[0,'Pinyin'],[2,'Nghĩa']])button(label,()=>{used(label);field.textContent=w+' · '+d.lex[w][k]},field)
+    show(w)
+    for(const [k,label] of [[0,'Pinyin'],[2,'Nghĩa']])button(label,()=>{used(label);show(w,d.lex[w][k])},field)
    },tips)
-   if(d.target)button('Thành phần',()=>{used('Thành phần');field.textContent=d.clue},tips)
+   if(d.target)button('Thành phần',()=>{used('Thành phần');field.innerHTML=transferZh(d.clue)},tips)
    tips.append(field)
   },tools)
   const audio=button('Nghe',()=>{
@@ -3350,7 +3365,7 @@ function openTransfer(lesson,short,items=null){
    answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
    if(!transferSave(key,d,hints,correct,!prior))saved=false
    history=transferHistory(key)
-   result.textContent=(correct?'Đúng rồi! ':'Đáp án · '+d.a[0]+' · ')+mode
+   result.innerHTML=transferZh((correct?'Đúng rồi! ':'Đáp án · '+d.a[0]+' · ')+mode)
    analyse();panel.querySelector('.transfer-skip').hidden=true
    const next=button(index+1===batch.length?'Kết quả':'Tiếp tục',()=>{
     if(state!==current)return
@@ -3379,7 +3394,7 @@ function openTransfer(lesson,short,items=null){
   frame('Kết quả đọc', '<h3>Câu mới</h3>'+['Tự đọc','Có gợi ý','Đã xem lời giải'].map(mode=>{
    const a=fresh.filter(x=>x.mode===mode)
    return '<p>'+mode+' · '+(mode==='Đã xem lời giải'?a.length+' lượt không tính điểm':a.length?a.filter(x=>x.correct).length+'/'+a.length+' đúng':'Chưa thử')+'</p>'
-  }).join('')+'<hr>'+answers.map(a=>'<p>'+a.h+' '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc chỉ lưu trên máy này.':'Có kết quả chưa lưu được trên máy.')+'</small>')
+  }).join('')+'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc chỉ lưu trên máy này.':'Có kết quả chưa lưu được trên máy.')+'</small>')
   if(!short&&!items)button('Chọn cách luyện',menu)
   button('Xong',exit).className='primary'
  }

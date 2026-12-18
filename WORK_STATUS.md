@@ -1320,3 +1320,6 @@ Người dùng yêu cầu deploy. Gồm: Ra phố thử chữ là hoạt động
 
 ### 18/12/2026 · Phase 6.2 nhóm đọc production · candidate d0f9a0f
 QA 50309060687 7/7 trên d0f9a0f419a0c2b0920e487c3b8602db11b0775b (lần 2; lần 1 button-browser WebKit Recall fixture page.goto quá 4,5 s, route #review/due không dùng code đọc, đo transferShopState 3 ms). PR #30 main 44e1a26 trùng nội dung candidate. Request 2931415, publish SUCCESS. Worker 4e0d6aff-3c19-40a4-b375-5bfe06acd802, rollback 11501573-0216-41bd-8efc-44425c58f9ce. PASS Worker/D1/OAuth, gates đóng, live bundle và Google login start; trang đăng nhập 200, navigation.js có nhóm 6 câu và route #review/reading. Chưa test iPhone thật; nội dung câu mới chưa có người bản xứ duyệt. Lần release sau ghim rollback 4e0d6aff.
+
+### 18/12/2026 · Ra phố thử chữ trong bài + font · base 2d01c1a
+Người dùng báo: trong bài không nên giới hạn 3 câu; font phần đọc sai. Lối vào bài (data-transfer=n, gồm nút cuối bài) gọi openTransfer với transferLessonRun(n) = mọi câu đủ điều kiện của bài, thứ tự transferGroups. Font: chữ Hán trong nút và nội dung động thiếu lang nên rơi về font giao diện (iPhone sẽ là PingFang); thêm lang qua button() và transferZh(); .transfer-text dùng var(--hanzi-face) weight 400. transfer-browser.py kiểm font chữ Hán khớp câu đọc và số câu bài 6; prebuild PASS, browser Chromium/WebKit PASS. Chưa QA GitHub, chưa deploy.

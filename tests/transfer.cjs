@@ -130,3 +130,9 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  assert(other.run(`modeNotes().length>0&&modeNotes().every(x=>x.endsWith('Đã đọc hết, lượt này ôn lại câu cũ'))`),other.run('JSON.stringify(modeNotes())'))
  console.log('Transfer bank',bank.length,'items, every lesson ≥6, guesses with own clues, unread and exhausted notes')
 }
+// Lesson entrances run every eligible sentence of that lesson, most urgent first; Han text carries lang for the hanzi face.
+{
+ const run6=run('transferLessonRun(6).map(d=>d.h)'),own=run('transferBank().filter(d=>d.lesson===6&&transferEligible(d,6)).length')
+ assert(run6.length===own&&own>3,run6.length+' vs '+own)
+ assert.equal(run('transferZh("饣 gợi ăn, 反 (fǎn)")'),'<span lang="zh-CN">饣</span> gợi ăn, <span lang="zh-CN">反</span> (fǎn)')
+}

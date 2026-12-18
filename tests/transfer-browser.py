@@ -89,6 +89,10 @@ with sync_playwright() as pw:
                     d.locator('.tips button').first.click()
                     d.get_by_role('button', name='Nghĩa', exact=True).click()
                     assert ' · ' in d.locator('.tips p').inner_text(), where
+                    face = page.evaluate("""()=>{const f=e=>getComputedStyle(e).fontFamily,r=document.querySelector('#transfer-reader')
+                      const text=r.querySelector('.transfer-text'),han=[...r.querySelectorAll('.tips button,.options button,.tips p span,h3 span')].filter(e=>/\\p{Script=Han}/u.test(e.textContent)&&!e.querySelector('span'))
+                      return {main:f(text),weight:getComputedStyle(text).fontWeight,bad:han.filter(e=>f(e)!==f(text)).map(e=>e.textContent),count:han.length}}""")
+                    assert face['weight'] == '400' and face['count'] >= 2 and not face['bad'], (where, face)
                     d.get_by_role('button', name='Nghe', exact=True).click()
                     assert 'tắt' in d.locator('.tips').inner_text(), where
                 d.locator('.options button').first.click()
@@ -135,8 +139,12 @@ with sync_playwright() as pw:
             # 2. Lesson resources entrance; Escape closes and leaves no dialog.
             page.evaluate("go('#lesson/6',true);renderLessonPage(6)")
             page.locator('#lessonpage [data-transfer="6"]').click()
-            check_fit(page, where + ' lesson menu')
-            page.locator('#transfer-reader .transfer-mode').first.click()
+            check_fit(page, where + ' lesson run')
+            # No mode menu and no 3-item cap inside a lesson: the whole lesson run opens at once.
+            own = page.evaluate("transferLessonPool(6).length")
+            assert own > 3 and page.locator('#transfer-reader .transfer-mode').count() == 0, (where, own)
+            assert page.locator('#transfer-reader header b').inner_text().startswith('1 / ' + str(own)), where
+            assert str(own) + ' câu' in page.locator('#lessonpage [data-transfer="6"]').inner_text(), where
             assert page.locator('#transfer-reader .transfer-text').inner_text().strip(), where
             page.keyboard.press('Escape')
             page.wait_for_function("!document.querySelector('#transfer-reader')")  # close event is async

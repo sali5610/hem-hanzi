@@ -1,3 +1,6 @@
+### 18/12/2026 · Phase 6.2 · Ra phố thử chữ trong bài không giới hạn 3 câu, sửa font chữ Hán
+Hoạt động 05 và nút cuối bài mở thẳng toàn bộ câu của bài đó (6–12 câu), xếp theo ưu tiên, không qua menu; dòng hoạt động ghi đúng số câu của bài. Mọi chữ Hán trong hộp đọc (nút đáp án, nút từ, dòng gợi ý, manh mối, câu hỏi, giải thích, phản hồi, kết quả) và trên trang nhóm được đánh dấu tiếng Trung nên dùng cùng font chữ Hán với app; câu đọc chính về nét thường như các phần khác.
+
 ### 18/12/2026 · Phase 6.2 · Ra phố thử chữ chia nhóm theo ưu tiên
 Trong Tiệm thuốc bắc, Ra phố thử chữ là ngăn kéo riêng giống Ôn đến hẹn: các nhóm 6 câu, mỗi nhóm có % ưu tiên, câu và từ cần ôn. Câu đọc sai lần trước 100%; câu khác tối đa 99% (nền 30, +30 chưa đọc hoặc +15 từng cần gợi ý, tối đa +39 theo từ đến hạn ôn hoặc từ hay nhầm, −20 nếu vừa đọc trong 24 giờ). Nhóm = 70% câu cao nhất + 30% trung bình, tránh trùng câu mẫu và bối cảnh. Danh sách xếp lại sau mỗi lượt. Vẫn có nút Chọn theo cách luyện.
 
