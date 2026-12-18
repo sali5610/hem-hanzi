@@ -1278,3 +1278,9 @@ Full QA from f8691fb for read-only advice and Recall finish recovery. Preserve e
 ## 2026-12-18 — Chi tiết thẻ
 Căn vạch chủ–vị theo dòng chữ đầu tiên, bỏ phần Liên kết kiến thức lặp và dùng nhãn màu kèm ký hiệu theo kỹ năng. Mở từng hàng có chi tiết để xem lượt luyện. Giữ nguyên dữ liệu, lịch ôn và đồ thị liên kết.
 Local PASS study-examples.cjs và adaptive-learning.mjs. Chromium kiểm tra riêng câu 我家有三口人 ở 320/375/402/768px, tâm vạch trùng tâm ô 有. Kiểm tra mở chi tiết và bốn trạng thái ở vùng rộng 210px. Chưa kiểm tra iOS thật. Chưa deploy.
+
+### 18/12/2026 · Phase 6.1 — Đọc ngoài hẻm (prototype, chờ duyệt)
+Base f64d650. Run node prototypes/check-transfer.cjs at root to generate Hem-Hanzi-Phase6.html locally. No production entry, persistence, scheduler or release changes. Revert prototype commit to remove.
+15 optional items (11 substitutions absent as literal strings from hsk-data/context-data, not proof of first learner exposure). Reused six-role renderer and palette. Full 15-lesson simulated vocabulary only. See prototypes/TRANSFER.md.
+
+Aligned regression with f64d650 baseline divider CSS. Pattern checks and transfer assertions passed locally.
