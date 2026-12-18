@@ -1303,3 +1303,6 @@ Thêm tests/transfer.cjs vào prebuild (trước đây CI không chạy) cùng a
 
 ### 18/12/2026 · Phase 6.2 production · candidate 0df68c9
 QA 50298546475 7/7 trên 0df68c916bb5890e2c194f151fcdd626d819e2ab. PR #29 main cd1cc08 trùng nội dung candidate. Request 86c7bad, publish 50300946431 SUCCESS. Worker 11501573-0216-41bd-8efc-44425c58f9ce, rollback 4d19537a-8eb9-4972-9c5a-d8e9d8701ec2. PASS Worker/D1/OAuth, gates đóng, trang đăng nhập 200, cloud-save.js mang tag transfer-reading-1, navigation.js có bản dịch đã sửa. Chưa test iPhone thật; lần release sau ghim rollback 11501573.
+
+### 18/12/2026 · Đọc ngoài hẻm trong Hoạt động trong bài · base 237d0f0
+Theo yêu cầu người dùng: lối vào trang bài chuyển từ Tài liệu học sang mục cuối Hoạt động trong bài (transferActivity), khóa đến khi xong bốn hoạt động hoặc lessonComplete. Tag navigation/cloud-save transfer-activity-1. transfer.cjs kiểm vị trí, khóa và mở; transfer-browser.py fixture ghi đủ coverage; prebuild PASS, browser Chromium/WebKit PASS. Chưa QA GitHub, chưa deploy.

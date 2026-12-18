@@ -16,6 +16,18 @@ run(`for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
  renderReview();renderLessonPage(6)`)
 assert(run("$('#reviewpage').innerHTML.includes('data-transfer=\"0\"')"))
 assert(run("$('#lessonpage').innerHTML.includes('data-transfer=\"6\"')"))
+// The lesson entrance is the last in-lesson activity and stays locked until every earlier one is complete.
+{
+ const row=()=>{const html=run("$('#lessonpage').innerHTML"),acts=html.slice(html.indexOf('lesson-activities'),html.indexOf('id="lesson-resources"'))
+  assert(!html.slice(html.indexOf('id="lesson-resources"')).includes('data-transfer'),'resources keep no duplicate entrance')
+  assert(acts.lastIndexOf('data-activity=')<acts.indexOf('data-transfer="6"'),'reading row comes after every game')
+  return acts.slice(acts.lastIndexOf('<button',acts.indexOf('data-transfer="6"')),acts.indexOf('</button>',acts.indexOf('data-transfer="6"')))}
+ run("var keepActivityComplete=activityComplete;activityComplete=(n,k)=>k!=='words';renderLessonPage(6)")
+ assert(/disabled/.test(row())&&row().includes('Mở sau khi hoàn thành Ghép thành từ'),row())
+ run("activityComplete=()=>true;renderLessonPage(6)")
+ assert(!/disabled/.test(row())&&/\d+ câu/.test(row()),row())
+ run("activityComplete=keepActivityComplete;renderLessonPage(6)")
+}
 assert(run('hskLessons.every(l=>transferBank().some(d=>d.fresh&&d.lesson===l.id&&transferEligible(d,l.id)))'))
 assert(run('transferBank().every(d=>transferEligible(d,15)===!d.target)'))
 assert(run('transferBank().filter(d=>d.h.includes("出租车")).every(d=>!transferEligible(d,6)||d.target)'))

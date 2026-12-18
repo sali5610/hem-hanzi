@@ -67,7 +67,7 @@ with sync_playwright() as pw:
             page.evaluate("""() => {
               window.speak=(text,button,_,done)=>done&&done('muted');
               for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1};
-              for(const l of hskLessons){navigationData.coverage[l.id]={characters:['fixture']};lessonState.done[l.id]={test:true}}
+              for(const l of hskLessons){navigationData.coverage[l.id]=Object.fromEntries(ACTIVITY_DEFS.map(a=>[a.key,targetsFor(l.id,a.key)]));lessonState.done[l.id]={test:true}}
             }""")
             before = page.evaluate(SNAPSHOT)
 
