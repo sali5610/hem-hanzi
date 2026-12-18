@@ -1246,3 +1246,30 @@ Base a0943776cc0d4425e51ce9d8825695cdae8516ad; predecessor 311b3dc. Preserve int
 
 ### 18/12/2026 · Chốt deploy Phase 2
 Full QA từ 093e9f1, gồm module Phase 5 chưa kích hoạt. Giữ hosting, D1, OAuth, tiến trình và cờ hiện tại. Không bật FSRS hoặc Storage V2.
+
+## 2026-12-18 — Phase 5.5
+Base 093e9f1. Three collapsible read-only panels load the evidence module on demand. Existing session, legacy schedule and four reward tiers remain authoritative. SRS_ACTIVE stays false. No storage or migration changes. Roll back by reverting this UI commit without restoring or modifying saves.
+Recall/adaptive tests passed including the new view assertions. Isolated Chromium checked DOM content with synthetic data and without styles. Gallery paths checked against Git tree due to sparse checkout. Full visual QA, iPhone PWA, authenticated multi-device testing and real recall calibration remain open. Phase 6 must preserve the activation gates.
+
+### 18/12/2026 · Phase 2 phát hành 08:46 ICT
+Nguồn 6b8c377de02e529a0125c8a55435cec6bf30b2ff, QA 50202267705 đạt 7/7, PR #25 main c6a0f742ef8878b495c0f43777a0edd3de5e3366 cùng nội dung. Yêu cầu ff4223a736aa678dd7eb644cba54c3b1b7ca5a4f, publish 50203837835 thành công. Worker 8e3b411b-99ce-4ecf-820a-67a798b8c380. Kiểm tra sau phát hành đạt cấu hình D1/OAuth, cổng truy cập và bắt đầu đăng nhập Google. Không đổi dữ liệu hay cờ. Chưa thử iPhone thật. Giao diện Phase 5.5 b2fe5f1 chỉ ở development.
+
+## 2026-12-18 — Phase 5.6
+Base bdfb68b. Detail reads the recorded error independently of the response mode and last self-rating. npm run test:recall passed including raw position, component, glyph, tone, false rating and missing error fixtures. Revert this batch for UI rollback. No data writes or scheduler changes. Phase 6 still needs native visual checks and authorized real recall evaluation.
+
+## 2026-12-18 — Phase 5.7
+Base 6b19cb7. Offline analyzer now mirrors currentDueTurn eligibility for restored boards and accounts for every verified event. Repeated fixed-time offline replay produced identical reports and unchanged input hash. No personal data or learner metrics in Git. No scheduler, production or storage flag changes. Revert this batch to roll back the analyzer and test changes.
+QA passed npm run test:recall, portable-validation, cloud-save, save-codec, memory-srs, collection-dashboard, storage model/rebase/reconcile/recovery/migration/sync/D1/FSRS V2 in isolation. Chromium recall-browser passed including disposable account scenarios. Run python3 tests/adaptive-browser.py with Playwright and RECALL_BROWSER_EXECUTABLE to check styled panels at 320/390/820/1440 px with local fixtures. Assets and grading excluded. Native iOS and authenticated cross-device qualification still pending.
+
+## 2026-12-18 — Recall completion
+Base 324f241. Shared finish handler guards repeated clicks, offers reload-only recovery after 15s pending or 3s stalled navigation. Replace route before boot without hashchange. Preserve receipt fence. Local syntax and active-recall, smart-review, recall-account, recall-commit, recall-checkpoint passed including simulated 2/2. Native iPhone PWA cause unconfirmed. Verify slow network, reopen and due list on device. No release.
+
+## 2026-12-18 — Phase 5.8
+Base f4edb90. Added aggregate shadow workload diagnostics. At the same snapshot, all previous offline report fields matched exactly. No archive or personal results committed. Updated local and cumulative test hosts to assert one history replacement and preserve a newer route. npm run test:recall passed including simulated 2/2 completion and stalled reload. Chromium Recall scenarios passed with artwork absent from sparse checkout. Native PWA behavior remains unverified. Reverting this batch discards diagnostics without rewriting progress.
+
+## 2026-12-18 — Phase 5.9
+Base cf46316. Offline mixed proposals expose fullReviewIds alongside recognition candidate targets within the original parent group. Preserve legacy work on missing pool adapter, overlapping targets, missing prerequisites, invalid plans or no net saving. No live scheduler or storage changes. Roll back by reverting this batch.
+npm run test:recall passed including both target orders and 14 to 9 items on a synthetic fixture only. Two offline archives retained their original hashes and workload. No observed learner saving yet. FSRS activation, native iOS and longitudinal qualification remain open.
+
+### 18/12/2026 · Chốt deploy Phase 5
+Full QA from f8691fb for read-only advice and Recall finish recovery. Preserve existing schedule, four tiers, authentication, D1, storage and disabled FSRS activation. No migration. Previous Worker version 8e3b411b-99ce-4ecf-820a-67a798b8c380.

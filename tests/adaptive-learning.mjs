@@ -263,3 +263,92 @@ assert.equal(older.plans[0].ids[0],cardId(other),'no leapfrogging older due day'
 const priority=planAdaptiveShadow({...config,groups:[[other],[rest]],profiles:[otherProfile,weakProfile],legacyPriority:cards=>cardId(cards[0])===cardId(other)?60:50});
 assert.equal(priority.plans[0].ids[0],cardId(other),'no leapfrogging legacy priority');
 console.log('Phase 5 evidence prioritization within legacy bands only PASS');
+
+import {renderLearningAdvice} from '../public/adaptive-learning.js';
+const doc={createElement(tag){return {tag,ownerDocument:doc,children:[],append(node){this.children.push(node)},replaceChildren(){this.children=[]}}}};
+const body=doc.createElement('div'),beforeAdvice=JSON.stringify(focusProfiles);
+renderLearningAdvice(body,{kind:'card',profiles:focusProfiles,now});
+assert.equal(body.children.length,6);
+assert.ok(body.children.some(row=>row.children[0].textContent.includes('Chưa đủ dữ liệu')));
+assert.ok(!JSON.stringify(body).includes('%'));
+renderLearningAdvice(body,{kind:'mistakes',profiles:[],comparisons:usage.groups,now});
+assert.deepEqual(body.children.map(n=>n.href),usage.groups.map(g=>'#review/usage/'+encodeURIComponent(g.groupId)));
+renderLearningAdvice(body,{kind:'due',targets:[rest],profiles:focusProfiles,active:true,now});
+assert.match(body.children[0].textContent,/Nhóm đang ôn/);
+assert.equal(JSON.stringify(focusProfiles),beforeAdvice);
+console.log('Phase 5.5 read-only six skills, comparison routes and active group PASS');
+
+// Raw evidence.kind describes how the question was answered, not the error.
+function cardNote(evidence){
+ renderLearningAdvice(body,{kind:'card',profiles:[{rows:[{...assemblyProfile,evidence}]}],now});
+ return body.children[0].children[1].textContent;
+}
+assert.match(cardNote(assemblyProfile.evidence),/Lỗi gần nhất · Chọn sai thành phần/);
+assert.match(cardNote(assemblyProfile.evidence.slice(0,1)),/Lỗi gần nhất · Đặt sai vị trí/);
+const wrongGlyph={source:'recall-screen',kind:'recognition-with-choices',error:'glyph-selection',selected:['牛'],selfRating:true};
+assert.match(cardNote([wrongGlyph]),/Chọn nhầm chữ · Đã chọn 牛.*Tự đánh giá gần nhất · Đã nhớ/);
+assert.match(cardNote([wrongGlyph,{...wrongGlyph,error:'tone-selection',selfRating:false}]),/Chọn sai thanh điệu.*Tự đánh giá gần nhất · Chưa nhớ/);
+assert.doesNotMatch(cardNote([{...wrongGlyph,error:null}]),/Lỗi gần nhất|Chưa nhớ/);
+console.log('Phase 5.6 exact recorded faults and independent self-ratings PASS');
+
+// A resumed legacy board may predate the explicit started marker.
+const restored=clone(reservedArchive),savedTurn=restored.data[nk].sessions[pendingSession.id];
+delete savedTurn.context.started;
+savedTurn.boards={'0:0':{tiles:[],selected:[],roundHits:[],roundHinted:[],activeWords:[],assemblyWords:[],assemblyPieces:[],assemblySlots:[]}};
+const savedBytes=JSON.stringify(restored);
+const resumed=analyzeArchive(restored,now);
+assert.equal(resumed.reservedCount,1);
+assert.equal(resumed.plan.plans.length,0);
+assert.equal(JSON.stringify(restored),savedBytes);
+savedTurn.finished=true;
+assert.equal(analyzeArchive(restored,now).reservedCount,0);
+savedTurn.finished=false;savedTurn.boards={};
+assert.equal(analyzeArchive(restored,now).reservedCount,0);
+assert.equal(summary.coverage.state,'no-verified-recall');
+const ratedCoverage=summarizeArchiveReport(reviewedReport).coverage;
+assert.equal(ratedCoverage.scored+ratedCoverage.excluded,1);
+assert.equal(ratedCoverage.activationApproved,false);
+assert.throws(()=>summarizeArchiveReport({...reviewedReport,recall:{events:[]}}),/Incomplete evaluation/);
+console.log('Phase 5.7 restored board reservation, read-only replay and sample accounting PASS');
+
+// Explain retained work without relaxing the deferral rule or exposing IDs.
+const auditOf=overrides=>summarizeArchiveReport({...report,plan:planAdaptiveShadow({...config,...overrides})}).workloadAudit;
+assert.deepEqual(auditOf({}).skillChecks,{assembly:{eligible:1}});
+assert.deepEqual(auditOf({forecast:()=>({due:now})}).skillChecks,{assembly:{'already-due':1}});
+assert.deepEqual(auditOf({forecast:()=>null}).skillChecks,{assembly:{'unavailable-forecast':1}});
+assert.deepEqual(auditOf({profiles:unproven}).skillChecks,{assembly:{'insufficient-successes':1}});
+assert.deepEqual(auditOf({profiles:recentFailure}).skillChecks,{assembly:{unresolved:1}});
+assert.equal(auditOf({dependenciesComplete:()=>false}).acceptedGroups,0);
+assert.equal(auditOf({profiles:[]}).protectedTargets,1);
+console.log('Phase 5.8 aggregate deferral reasons and dependency guard PASS');
+
+// Mixed relatedDue group: preserve full work for the unproven target.
+const legacyPoolIds=cards=>JSON.parse(run('JSON.stringify(duePreviewSession('+JSON.stringify(cards)+').activities.flatMap(a=>a.pool.map(cardId)))'));
+const partner=distinct.find(c=>legacyWorkload([c])>0&&!legacyPoolIds([c]).includes(cardId(rest))&&legacyWorkload([rest,c])>legacyWorkload([c])+2);
+assert.ok(partner);
+const mixedConfig={...config,groups:[[rest,partner]],legacyPoolIds,dependenciesComplete:()=>true};
+const mixed=planAdaptiveShadow(mixedConfig);
+assert.equal(mixed.plans[0].mode,'candidate-mixed');
+assert.deepEqual(mixed.plans[0].fullReviewIds,[cardId(partner)]);
+assert.deepEqual(mixed.plans[0].candidate.targets.map(t=>t.id),[cardId(rest)]);
+assert.equal(mixed.proposedItems,legacyWorkload([partner])+2);
+assert.deepEqual(mixed.today,[[cardId(rest),cardId(partner)]]);
+for(const guard of [
+ {legacyPoolIds:undefined},{legacyPoolIds:()=>[]},
+ {legacyPoolIds:()=>[cardId(partner),cardId(rest)]},
+ {dependenciesComplete:cards=>cards.length>1},
+ {legacyWorkload:()=>12},{forecast:()=>({due:now})}
+]){
+ const protectedPlan=planAdaptiveShadow({...mixedConfig,...guard});
+ assert.equal(protectedPlan.itemsAvoided,0);
+ assert.deepEqual(protectedPlan.plans[0].fullReviewIds,mixed.today[0]);
+}
+console.log('Phase 5.9 mixed shadow, shared dependencies, cost and deadline guards PASS',mixed.legacyItems,mixed.proposedItems);
+const reversedMixed=planAdaptiveShadow({...mixedConfig,groups:[[partner,rest]],skillPlan:requests=>{
+ assert.deepEqual(requests.map(r=>r.id),[cardId(rest)]);
+ return skillPlan(requests);
+}});
+assert.equal(reversedMixed.proposedItems,mixed.proposedItems);
+assert.deepEqual(reversedMixed.plans[0].fullReviewIds,[cardId(partner)]);
+assert.deepEqual(reversedMixed.today,[[cardId(partner),cardId(rest)]]);
+assert.deepEqual(JSON.parse(run('JSON.stringify({book,navigationData})')),bare);

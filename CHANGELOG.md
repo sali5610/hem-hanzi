@@ -1,3 +1,6 @@
+
+### 18/12/2026 · Phase 2 phát hành 08:46 ICT
+Nguồn 6b8c377de02e529a0125c8a55435cec6bf30b2ff, QA 50202267705 đạt 7/7, PR #25 main c6a0f742ef8878b495c0f43777a0edd3de5e3366 cùng nội dung. Yêu cầu ff4223a736aa678dd7eb644cba54c3b1b7ca5a4f, publish 50203837835 thành công. Worker 8e3b411b-99ce-4ecf-820a-67a798b8c380. Kiểm tra sau phát hành đạt cấu hình D1/OAuth, cổng truy cập và bắt đầu đăng nhập Google. Không đổi dữ liệu hay cờ. Chưa thử iPhone thật. Giao diện Phase 5.5 b2fe5f1 chỉ ở development.
 - Phase 5.2–5.4: tạo đề xuất luyện kỹ năng yếu, phân biệt sai thành phần/vị trí từ assemblyAttempts hiện có, gợi Bắt mạch theo ba dạng lỗi, giữ dependency/backlog và chỉ so tải ôn shadow. Thêm phân tích file tiến trình offline, đối chiếu FSRS theo thời gian, regression khôi phục/đồng bộ. Không bật FSRS, Storage V2, UI hay lịch mới.
 
 - Phase 5.1: thêm hồ sơ shadow 6 kỹ năng từ biên nhận Recall đã đối chiếu và lịch sử FSRS hiện có; phân biệt sai, gợi ý, bằng chứng và ngữ cảnh. Regression cục bộ PASS trên 1a6c72c; không đổi lịch, dữ liệu, UI hoặc cờ kích hoạt.
@@ -1168,3 +1171,22 @@ Run 50126475922 trên 43f4fb6 lỗi đếm cache sau reload. Giữ một client 
 
 ### 18/12/2026 · Vòng đời worker
 Run 50128098719 kiểm tra được hai cache nhưng đọc waiting một lần trên tab khác không ổn định. Dùng cùng registration trên tab giữ phiên cũ để yêu cầu cập nhật và đợi installed trước và sau reload. Theo dõi controllerchange, giữ kiểm tra hai cache, phục hồi và dọn cache. Không thay runtime.
+
+## 2026-12-18 — Phase 5.5
+- Thêm Gợi ý cho lượt ôn, Lỗi cần luyện và Trạng thái trí nhớ trên thẻ đã học. Phân biệt dữ liệu còn thiếu với kỹ năng không áp dụng. Giữ nguyên lịch ôn và phần thưởng.
+
+## 2026-12-18 — Phase 5.6
+- Chi tiết thẻ hiển thị đúng loại lỗi đã ghi và tách riêng lần tự đánh giá gần nhất, kể cả khi chọn “Chưa nhớ”.
+
+## 2026-12-18 — Phase 5.7
+- Giữ riêng thẻ thuộc bàn ôn đã lưu trong phân tích ngoại tuyến. Báo cáo tách mẫu đủ điều kiện, mẫu bị loại và trường hợp chưa có lượt Recall xác minh được.
+- Thêm kiểm thử giao diện ba mục cá nhân hóa, độ rộng và tính toàn vẹn tiến trình.
+
+## 2026-12-18 — Hoàn tất kiểm tra trí nhớ
+Hiện trạng thái lưu, cho mở lại nếu chờ lâu hoặc tải lại không phản hồi. Ôn đến hẹn và Tổng ôn không chấm lại từ nút khôi phục.
+
+## 2026-12-18 — Phase 5.8
+- Bổ sung thống kê nguyên nhân giữ bài ráp chữ và ghép từ trong báo cáo thử nghiệm. Cập nhật kiểm thử chuyển trang khi hoàn tất Ôn đến hẹn và Tổng ôn.
+
+## 2026-12-18 — Phase 5.9
+- Thử nghiệm giảm phần luyện lặp trong nhóm có cả thẻ đủ và chưa đủ bằng chứng. Bảo toàn thẻ cần cho bài ghép khác. Thống kê riêng nhóm hỗn hợp trong báo cáo ngoại tuyến.

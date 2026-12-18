@@ -357,3 +357,18 @@ User authorized isolated Phase 5 implementation, not scheduling activation or re
 
 ### Phase 5.2–5.4 — personal focus and offline evaluation (2026-12-18 ICT)
 Base a0943776cc0d4425e51ce9d8825695cdae8516ad; reuse first-checked assemblyAttempts position/piece, exact Recall receipts and Bắt mạch question flags; conservative ranking and recognition-only candidate inside existing relatedDue group constraints, preserve all targets and prerequisites. Rebuild from validated portable archive without writes; chronological FSRS supported-choice evaluation, no calibration claim. Synthetic fixture 7→2 items for a qualifying target; same score/deadline band only, backlog kept. Local adaptive, Recall, pinned FSRS, context/portable/cloud-save/dependency, V2 pure model/rebase/reconcile/recovery/FSRS scope verified. See docs/phase5-adaptive-learning.md for thresholds, limitations and Phase 6 handoff. Real learner evidence, UI proposal, activated schedule approval, native device/backend and rollback acceptance OPEN. SRS_ACTIVE=false, Storage V2=false; account Recall existing enabled unchanged. No release.
+
+## Phase 5.5 — Gợi ý cá nhân trên development
+Ôn đến hẹn giải thích nhóm hiện tại. Chữ hay nhầm liên kết tới nhóm Bắt mạch phù hợp. Chi tiết thẻ đã học trong Bộ sưu tập hiển thị sáu kỹ năng. Phase 6 tiếp tục kiểm tra trên thiết bị và đánh giá dữ liệu active recall thực trước khi đề xuất thay đổi lịch. Cần duyệt riêng để kích hoạt.
+
+### Phase 5.6 — Kiểm tra bằng chứng hiển thị
+Đã kiểm tra cách hiển thị lỗi và tự đánh giá độc lập trên thẻ. Giữ nguyên điều kiện duyệt lịch ôn và kiểm chứng trên dữ liệu thật trước khi kích hoạt.
+
+### Phase 5.7 — Replay và QA giao diện
+Đã kiểm tra nhóm đang ôn có bàn lưu dù thiếu cờ started, báo cáo độ phủ dữ liệu và ba mục giao diện ở bốn chiều rộng. Phase 6 giữ lịch hiện hành. Còn thiếu mẫu Active Recall có lịch sử dự báo trước câu hỏi, kiểm chứng trên iPhone thật và phê duyệt riêng.
+
+### Phase 5.8 — Kiểm tra điều kiện giảm luyện
+Báo cáo ngoại tuyến tách lý do giữ kỹ năng khỏi quyết định giảm cả nhóm. Phase 6 giữ nguyên ngưỡng, kiểm tra thêm mẫu mới theo thời gian và thử khôi phục trên iOS trước khi xin duyệt lịch.
+
+### Phase 5.9 — Nhóm ôn hỗn hợp trong thử nghiệm
+Giữ thứ tự và ngân sách của nhóm. Chỉ đề xuất rút gọn phần nhận diện cho thẻ đủ bằng chứng khi phần luyện còn lại vẫn đủ thẻ và thành phần cần thiết. Phase 6 cần đo tác động trên mẫu mới trước khi xin duyệt.

@@ -1,4 +1,4 @@
-/* Phase 5 — read-only evidence projection. Not loaded by the live app.
+/* Phase 5 — read-only evidence projection. Loaded on demand by the advice panels.
  * No writes, new storage keys, grades, schedules, tier changes or feature gates.
  * The caller supplies a detached, owner-qualified snapshot and the reviewed
  * catalogue. Never mix accounts or manufacture events from aggregate counters.
@@ -202,7 +202,7 @@ function summarize(row){
   }else if(e.outcome==='correct'&&!e.hint&&(!lanes.has(lane)||e.at>lanes.get(lane).at))lanes.delete(lane);
  }
  row.unresolved=[...lanes.values()].sort((a,b)=>b.at-a.at);
- if(row.applicable&&row.evidence.length)row.status=row.unresolved.length?'Cần luyện thêm':'Có bằng chứng luyện tập';
+ if(row.applicable&&(row.unresolved.length||row.supportedCorrect||row.objectiveGood||row.incorrect))row.status=row.unresolved.length?'Cần luyện thêm':'Có bằng chứng luyện tập';
  return row;
 }
 export function buildMemoryProfiles({entries,catalogue,navigation,now,canonicalHistory,partsFor}){
@@ -298,27 +298,34 @@ const unique=a=>new Set(a).size===a.length;
 function skillDecision(profile,forecast,now){
  const applicable=profile.rows.filter(r=>r.applicable&&scheduledSkills.includes(r.skill));
  if(profile.legacyRepair||!applicable.length)return {active:applicable.map(r=>r.skill),deferred:[],reason:'legacy-repair-or-unknown'};
- const deferred=[];
+ const deferred=[],checks=[];
  for(const row of applicable){
-  if(!['assembly','composition'].includes(row.skill)||row.historyAmbiguous||row.historyConflict||row.unresolved.length)continue;
+  if(!['assembly','composition'].includes(row.skill))continue;
+  const check={skill:row.skill,reason:'insufficient-successes'};
+  checks.push(check);
+  if(row.historyAmbiguous||row.historyConflict){check.reason='uncertain-history';continue;}
+  if(row.unresolved.length){check.reason='unresolved';continue;}
   const successes=row.evidence.filter(e=>e.objective&&e.outcome==='correct'&&!e.hint);
   const lastFailure=Math.max(-1,...row.evidence.filter(e=>e.outcome==='incorrect'||e.hint).map(e=>e.at));
   const recent=successes.filter(e=>e.at>lastFailure);
   // Proposal threshold (not empirically calibrated): two independent board
   // observations at least one day apart. Do not count compacted reps.
-  if(recent.length<2||recent.at(-1).at-recent[0].at<day)continue;
+  if(recent.length<2)continue;
+  if(recent.at(-1).at-recent[0].at<day){check.reason='under-one-day';continue;}
   const f=forecast(profile,row.skill);
-  if(!f||!time(f.due)||f.due<=now||f.historyConflict)continue;
+  if(!f||!time(f.due)||f.historyConflict){check.reason='unavailable-forecast';continue;}
+  if(f.due<=now){check.reason='already-due';continue;}
+  check.reason='eligible';
   deferred.push(row.skill);
  }
- return {active:applicable.map(r=>r.skill).filter(s=>!deferred.includes(s)),deferred,reason:deferred.length?'objective-evidence-and-shadow-not-due':'retain-required-skills'};
+ return {active:applicable.map(r=>r.skill).filter(s=>!deferred.includes(s)),deferred,checks,reason:deferred.length?'objective-evidence-and-shadow-not-due':'retain-required-skills'};
 }
 
 // Inputs are real relatedDue v2 groups from one detached snapshot. Reserve
 // restored/ongoing groups before the caller runs its existing grouping.
 // Never reorder the legacy groups or drop any target; a budget exposes the
 // remainder as backlog, not a deadline change.
-export function planAdaptiveShadow({groups,profiles,now,legacyWorkload,skillPlan,forecast,dependenciesComplete=()=>false,legacyPriority=()=>null,budget=36}){
+export function planAdaptiveShadow({groups,profiles,now,legacyWorkload,skillPlan,forecast,legacyPoolIds,dependenciesComplete=()=>false,legacyPriority=()=>null,budget=36}){
  if(!time(now)||!Number.isSafeInteger(budget)||budget<1)throw Error('Invalid shadow budget/time');
  const byId=new Map(profiles.map(p=>[p.id,p]));
  const all=groups.flatMap(g=>g.map(idOf));
@@ -333,30 +340,55 @@ export function planAdaptiveShadow({groups,profiles,now,legacyWorkload,skillPlan
    return {id,...skillDecision(profile,forecast,now)};
   });
   let proposed=legacy,mode='legacy-full',candidate=null;
-  const canFocus=decisions.some(d=>d.deferred.length)&&decisions.every(d=>d.active.length&&d.active.every(s=>s==='face'||s==='meaning'));
-  if(canFocus&&dependenciesComplete(cards)){
+  // Keep the full relatedDue group as the budget and ordering unit. Only
+  // detach proven recognition targets when no retained board needs them.
+  const recognitionOnly=d=>d.reason!=="legacy-repair-or-unknown"&&d.active.length&&d.active.every(s=>s==='face'||s==='meaning');
+  let focused=[];
+  if(decisions.some(d=>d.deferred.length)&&dependenciesComplete(cards)){
+   if(decisions.every(recognitionOnly))focused=decisions;
+   else if(legacyPoolIds){
+    const eligible=decisions.filter(d=>d.deferred.length&&recognitionOnly(d));
+    const retained=cards.filter((_,i)=>!eligible.includes(decisions[i]));
+    if(eligible.length&&retained.length){
+     const required=new Set(legacyPoolIds(retained));
+     focused=eligible.filter(d=>!required.has(d.id));
+    }
+   }
+  }
+  const focusIds=focused.map(d=>d.id);
+  const focusCards=cards.filter(c=>focusIds.includes(idOf(c)));
+  const full=cards.filter(c=>!focusIds.includes(idOf(c)));
+  const fullIds=full.map(idOf);
+  const pool=focused.length&&full.length?new Set(legacyPoolIds(full)):null;
+  if(focused.length&&(!pool||(fullIds.every(id=>pool.has(id))&&focusIds.every(id=>!pool.has(id))&&dependenciesComplete(full)))){
    // Clone card payloads for the planner rather than exposing live profiles.
-   const requests=cards.map((card,i)=>({id:ids[i],card:JSON.parse(JSON.stringify(card)),rows:decisions[i].active.map(skill=>({skill}))}));
+   const requests=focusCards.map((card,i)=>({id:focusIds[i],card:JSON.parse(JSON.stringify(card)),rows:focused[i].active.map(skill=>({skill}))}));
    const plan=skillPlan(requests);
-   const targetSet=new Set(ids);
-   const expected=new Set(decisions.flatMap(d=>d.active.map(s=>JSON.stringify([d.id,s]))));
+   const targetSet=new Set(focusIds);
+   const expected=new Set(focused.flatMap(d=>d.active.map(s=>JSON.stringify([d.id,s]))));
    const seen=[];
-   const valid=plan&&Array.isArray(plan.targets)&&Array.isArray(plan.activities)&&planIds(plan).length===ids.length&&unique(planIds(plan))&&planIds(plan).every(id=>targetSet.has(id))&&
+   const valid=plan&&Array.isArray(plan.targets)&&Array.isArray(plan.activities)&&planIds(plan).length===focusIds.length&&unique(planIds(plan))&&planIds(plan).every(id=>targetSet.has(id))&&
     plan.activities.every(a=>Array.isArray(a.pool)&&Array.isArray(a.plan)&&a.plan.every(p=>Array.isArray(p.indices)&&p.indices.length>0&&p.indices.length<=12&&
      Array.isArray(p.prerequisiteIds)&&!p.prerequisiteIds.length&&p.indices.every(i=>{const id=idOf(a.pool[i]),key=JSON.stringify([id,p.skill]);seen.push(key);return expected.has(key);})) )&&
     unique(seen)&&seen.length===expected.size;
    if(valid){
     const count=plannedWork(plan);
-    if(count>0&&count<legacy&&count<=36){proposed=count;candidate=plan;mode='candidate-recognition-only';}
+    const retainedItems=full.length?legacyWorkload(full):0;
+    const total=count+retainedItems;
+    if(count>0&&Number.isSafeInteger(retainedItems)&&(!full.length||retainedItems>0)&&total<legacy&&total<=36){
+     proposed=total;
+     candidate=plan;
+     mode=full.length?'candidate-mixed':'candidate-recognition-only';
+    }
    }
   }
   const errors=ids.map(id=>mistakes.get(id)).filter(Boolean);
   const priority=legacyPriority(cards);
   const oldest=Math.min(...ids.map(id=>byId.get(id)?.legacyDue??Infinity));
   const band=Number.isFinite(priority)&&Number.isFinite(oldest)?JSON.stringify([priority,Math.floor(oldest/day)]):null;
-  plans.push({ids,mode,legacyItems:legacy,proposedItems:proposed,decisions,candidate,
+  plans.push({ids,mode,fullReviewIds:candidate?fullIds:ids,legacyItems:legacy,proposedItems:proposed,decisions,candidate,
    priorityBand:band,legacyPriority:priority,retainedFailures:errors.reduce((sum,e)=>sum+e.retainedFailures,0),
-   focusSkills:[...new Set(errors.flatMap(e=>e.skills.map(s=>s.skill)))],focusAccepted:mode==='candidate-recognition-only'});
+   focusSkills:[...new Set(errors.flatMap(e=>e.skills.map(s=>s.skill)))],focusAccepted:!!candidate});
  }
  // Only promote demonstrated weaknesses within a contiguous, identical
  // legacy-priority AND oldest-deadline day band. No leapfrogging older
@@ -423,4 +455,80 @@ export function buildAdaptiveShadowReport(input){
  const plan=planAdaptiveShadow({...input,profiles:evidence.profiles});
  const evaluation=evaluateRecallForecasts({...input,profiles:evidence.profiles,recallEvents:evidence.recall.events});
  return {version:1,mode:'shadow-only',snapshotAt:input.now,...evidence,mistakes,comparisons,plan,evaluation};
+}
+
+const observations={
+ 'glyph-selection':'Chọn nhầm chữ','word-order':'Đảo thứ tự chữ','word-selection':'Chọn sai chữ khi ghép từ',
+ 'meaning-selection':'Chọn sai nghĩa','tone-selection':'Chọn sai thanh điệu','reading-selection':'Chọn sai âm đọc',
+ 'component-selection':'Chọn sai thành phần','component-order':'Đảo thứ tự thành phần',
+ 'position-selection':'Đặt sai vị trí','structure-selection':'Chọn sai cấu tạo','assistance-needed':'Đã dùng gợi ý'
+};
+function describeFault(e){
+ // Raw events store the observed fault in error. Aggregated lanes use kind.
+ const fault=e.error??e.kind;
+ const label=observations[fault]||(e.source==='self-rating'?'Đã chọn “Chưa nhớ”':'Cần luyện thêm');
+ return fault==='glyph-selection'&&e.selected?.length===1?label+' · Đã chọn '+e.selected[0]:label;
+}
+export function renderLearningAdvice(body,{kind,profiles,comparisons=[],targets=[],active=false,now}){
+ const doc=body.ownerDocument;
+ body.replaceChildren();
+ function add(parent,tag,text){
+  const el=doc.createElement(tag);el.textContent=text;parent.append(el);return el;
+ }
+ function line(parent,title,note){
+  const row=add(parent,'div','');row.className='advice-line';
+  add(row,'strong',title);add(row,'small',note);
+ }
+ function more(i,limit,total,title){
+  if(i!==limit)return null;
+  const rest=add(body,'details','');add(rest,'summary',title+' ('+(total-limit)+')');return rest;
+ }
+ if(kind==='card'){
+  const profile=profiles[0];
+  if(!profile){add(body,'span','Chưa đủ dữ liệu');return;}
+  for(const r of profile.rows){
+   const notes=[];
+   if(r.historyConflict)notes.push('Dữ liệu chưa nhất quán');
+   else if(r.historyAmbiguous)notes.push('Chưa tách được lịch sử theo nghĩa');
+   if(r.applicable){
+    if(r.supportedCorrect)notes.push('Đúng khi có lựa chọn × '+r.supportedCorrect);
+    if(r.assistedCorrect)notes.push('Đúng sau gợi ý × '+r.assistedCorrect);
+    if(r.skipped)notes.push('Bỏ qua × '+r.skipped);
+    const errors=r.evidence.filter(e=>e.error);
+    if(errors.length)notes.push('Lỗi gần nhất · '+describeFault(errors.at(-1)));
+    if(r.objectiveGood)notes.push('Tự ráp đúng × '+r.objectiveGood);
+    const rating=r.evidence.findLast(e=>e.source==='recall-screen'&&typeof e.selfRating==='boolean');
+    if(rating)notes.push('Tự đánh giá gần nhất · '+(rating.selfRating?'Đã nhớ':'Chưa nhớ'));
+    else if(r.evidence.some(e=>e.source==='self-rating'))notes.push('Có tự đánh giá');
+    if(r.historyCompacted)notes.push('Chỉ tính lịch sử còn lưu');
+   }
+   line(body,r.label+' · '+r.status,notes.join(' • '));
+  }
+  return;
+ }
+ const mistakes=mistakeRecommendations(profiles),lookup=new Map(profiles.map(p=>[p.id,p]));
+ let parent=body;
+ if(kind==='due'){
+  if(!targets.length){add(body,'span','Chưa có thẻ đến hẹn.');return;}
+  add(body,'span',(active?'Nhóm đang ôn':'Nhóm đầu tiên')+' · '+targets.length+' thẻ');
+ }
+ const rows=kind==='due'?targets.map(c=>({profile:lookup.get(idOf(c)),card:c,mistake:mistakes.find(m=>m.cardId===idOf(c))})):
+  mistakes.map(m=>({profile:lookup.get(m.cardId),card:lookup.get(m.cardId).card,mistake:m}));
+ for(const [i,{profile,card,mistake}] of rows.entries()){
+  parent=more(i,5,rows.length,'Xem thêm thẻ')||parent;
+  const weak=mistake?.skills.map(s=>SKILL_LABELS[s.skill]+' · '+describeFault(s.errors[0]))||[];
+  const late=profile?.legacyDue>0?Math.floor((now-profile.legacyDue)/day):0;
+  if(!weak.length)weak.push(mistake?'Chưa đủ dữ liệu để xác định lỗi':active?'Tiếp tục theo bàn đã lưu':'Ôn theo lịch hiện tại');
+  if(late>0)weak.push('Quá hạn '+late+' ngày');
+  line(parent,card.h+' · '+card.p,weak.join(' • '));
+ }
+ if(kind!=='mistakes')return;
+ if(!rows.length&&!comparisons.length)add(body,'span','Chưa có lỗi cần luyện từ các lượt đã lưu.');
+ parent=body;
+ for(const [i,g] of comparisons.entries()){
+  parent=more(i,4,comparisons.length,'Xem thêm nhóm Bắt mạch')||parent;
+  const label={shape:'So nét chữ',sound:'So âm chữ',usage:'Theo tình huống'}[g.kind];
+  const link=add(parent,'a',label+' · '+g.title);
+  link.href='#review/usage/'+encodeURIComponent(g.groupId);
+ }
 }
