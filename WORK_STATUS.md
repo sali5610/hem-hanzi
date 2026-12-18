@@ -1293,3 +1293,6 @@ Check first-line alignment and non-overlap across the browser matrix. Assert the
 
 ### 18/12/2026 · Phase 6.2 integrated · base 8310f3966736003346a58bb4b5048fe001a62d1e
 Three approved entrances and local reading evidence. See prototypes/TRANSFER.md for the implementation, measurement and Phase 7 handoff. 8 local suites passed (transfer, lesson-panels including pattern-highlights, context-practice, round-results, study-examples, game-audio, collection-dashboard, button-system). Harness used legacyStorage:true because ts-fsrs is unavailable locally. No browser, real device, FSRS activation, full CI, native speech sign-off or deploy. Revert this batch to disable entry points without touching learning data.
+
+### 18/12/2026 · Production chi tiết thẻ
+PR #28 main 8d480f36680de48fae43d7326bc15adc45b41eff trùng nội dung 8310f3966736003346a58bb4b5048fe001a62d1e. QA 50253771789 7/7. Request 7b27dd4, publish 50255631548 SUCCESS. Worker 4d19537a-8eb9-4972-9c5a-d8e9d8701ec2, rollback 3ff293e5-ea53-4f82-8d36-1c14b3296acc. PASS Worker/D1/OAuth, live gate và Google login start. Chưa test iPhone thật. Development đã nhận main và giữ tích hợp Phase 6 riêng.
