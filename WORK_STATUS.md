@@ -1332,3 +1332,6 @@ tests/lesson-matrix.cjs: 15 bài theo thứ tự + ôn lại, ôn trộn, thử 
 
 ### 19/12/2026 · Dọn lượt đã xong · base db38649
 Người dùng duyệt thiết kế: compactFinishedSessions() chạy khi khởi động sau các bước chuyển đổi; sessionKnownShapes tách từ knownAssemblyShapes và đọc compacted.shapes. tests/session-compaction.cjs: 4 bài + 1 bài dở; dọn đúng lượt hôm qua, giữ hôm nay/dở/adaptive, giữ cờ recallSubstituted, shapes và book/coverage/lessonState.done không đổi, khởi động lần 2 không đổi, export hợp lệ, merge 3 phía đúng, chơi lại và bài mới chạy. Lesson 1 143 KB → 18 KB. prebuild PASS; navigation-flow, legacy-write-gameplay, cloud-save, lesson-entry, lesson-radical-resume, curriculum-groups, rewards-flow PASS. Chưa QA GitHub, chưa deploy; không hoàn tác được chi tiết bàn đã dọn.
+
+### 19/12/2026 · Yêu cầu release · base 861fa18
+Người dùng yêu cầu deploy: Phase 6 trong bài không giới hạn 3 câu + font chữ Hán, Phase 3 thành phần ráp chữ (氺, biến thể trên thẻ nhanh), ma trận 15 bài, dọn lượt đã xong. Full QA chạy trên commit này.
