@@ -541,7 +541,7 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #transfer-reader .options button,#transfer-reader .tools button{flex:1 1 auto}
 #transfer-reader .primary,#transfer-reader .transfer-mode{display:block;width:100%;margin-top:12px}#transfer-reader .transfer-mode small{display:block;margin-top:2px;font-size:12px;font-weight:400;opacity:.8}
 #transfer-reader .primary{background:var(--seal);color:#fffaf0}
-#transfer-reader .transfer-text{font:600 1.75rem/1.65 var(--hanzi-fallback),serif;text-align:center;background:#f5ead1;border-radius:12px;margin:14px 0;padding:20px 12px}
+#transfer-reader .transfer-text{font:400 1.75rem/1.65 var(--hanzi-face);text-align:center;background:#f5ead1;border-radius:12px;margin:14px 0;padding:20px 12px}
 #transfer-reader [data-scene="Tin nhắn"]{background:#dcebdc;margin-left:10%;border-radius:18px 18px 2px 18px}
 #transfer-reader [data-scene="Lịch"]{border-top:10px solid var(--seal);background:repeating-linear-gradient(#fffdf6 0 45px,#e7d9c2 45px 46px)}
 #transfer-reader [data-scene^="Biển"]{background:#244e43;color:white;border:4px double white}

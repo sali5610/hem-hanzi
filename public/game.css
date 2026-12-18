@@ -68,3 +68,4 @@ body:has(#complete[open]):not(:has(#detail[open])){overflow:auto}
 #board .tile { overflow:hidden; }
 #board .tile-face { min-width:0;pointer-events:none; }
 #board .tile-back { max-width:100%;min-width:0; }
+.quick-hanzi .quick-variants{font-size:.7em;opacity:.75;margin-left:.15em}

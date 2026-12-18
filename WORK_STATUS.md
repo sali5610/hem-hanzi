@@ -1317,3 +1317,21 @@ Nhóm đọc trong tiệm thuốc đổi từ 3 lên 6 câu theo yêu cầu ngư
 
 ### 18/12/2026 · Yêu cầu release Phase 6.2 nhóm đọc · base 2399ba8
 Người dùng yêu cầu deploy. Gồm: Ra phố thử chữ là hoạt động 05 trong bài, đổi tên, kho 134 câu, nhóm ưu tiên 6 câu trong tiệm thuốc. Full QA chạy trên commit này; nội dung câu mới chưa có người bản xứ duyệt.
+
+### 18/12/2026 · Phase 6.2 nhóm đọc production · candidate d0f9a0f
+QA 50309060687 7/7 trên d0f9a0f419a0c2b0920e487c3b8602db11b0775b (lần 2; lần 1 button-browser WebKit Recall fixture page.goto quá 4,5 s, route #review/due không dùng code đọc, đo transferShopState 3 ms). PR #30 main 44e1a26 trùng nội dung candidate. Request 2931415, publish SUCCESS. Worker 4e0d6aff-3c19-40a4-b375-5bfe06acd802, rollback 11501573-0216-41bd-8efc-44425c58f9ce. PASS Worker/D1/OAuth, gates đóng, live bundle và Google login start; trang đăng nhập 200, navigation.js có nhóm 6 câu và route #review/reading. Chưa test iPhone thật; nội dung câu mới chưa có người bản xứ duyệt. Lần release sau ghim rollback 4e0d6aff.
+
+### 18/12/2026 · Ra phố thử chữ trong bài + font · base 2d01c1a
+Người dùng báo: trong bài không nên giới hạn 3 câu; font phần đọc sai. Lối vào bài (data-transfer=n, gồm nút cuối bài) gọi openTransfer với transferLessonRun(n) = mọi câu đủ điều kiện của bài, thứ tự transferGroups. Font: chữ Hán trong nút và nội dung động thiếu lang nên rơi về font giao diện (iPhone sẽ là PingFang); thêm lang qua button() và transferZh(); .transfer-text dùng var(--hanzi-face) weight 400. transfer-browser.py kiểm font chữ Hán khớp câu đọc và số câu bài 6; prebuild PASS, browser Chromium/WebKit PASS. Chưa QA GitHub, chưa deploy.
+
+### 18/12/2026 · Phase 3 lỗ hổng thành phần · base b72ea33
+Theo quy tắc người dùng: thành phần ngoài 214 bộ thủ không cần học riêng. Audit 298 task: 472 phần là bộ thủ đều được dạy trước (gồm 阝→阜/邑 theo vị trí, 30 biến thể); 92 phần ngoài 214 được phép. Sửa dữ liệu: 氺 thêm vào dạng của 水. Thẻ nhanh hiện biến thể (radicalVariants dùng chung với studyGlyphs). Test assembly-prerequisites.cjs trong prebuild; prebuild PASS; button-browser chỉ còn 3 lỗi WebKit check_focus_policy cũ, giống base. Chưa QA GitHub, chưa deploy.
+
+### 18/12/2026 · Phase 3 ma trận chơi 15 bài · base a2fbf1a
+tests/lesson-matrix.cjs: 15 bài theo thứ tự + ôn lại, ôn trộn, thử thách, ôn đến hẹn; 532 bàn, 3625 kiểm tra (kích thước bàn, mỗi ô khớp đúng một ô, đủ mảnh, bộ thủ đã dạy; nước sai không tính điểm; gợi ý; chọn dở rồi tải lại). PASS, không thấy lỗi handler. Chạy ~7 phút nên đặt trong extended-regression (timeout 20→30). Phát hiện: session đã xong vẫn nằm trong navigationData (~180 KB/bài, 965 KB sau 5 bài), mỗi nước đi ghi lại toàn bộ (~6 ms/nước trên desktop sau 5 bài), tiến dần tới giới hạn ~5 MB localStorage của Safari. Chưa sửa vì đổi dữ liệu đã lưu, cần người dùng duyệt.
+
+### 19/12/2026 · Dọn lượt đã xong · base db38649
+Người dùng duyệt thiết kế: compactFinishedSessions() chạy khi khởi động sau các bước chuyển đổi; sessionKnownShapes tách từ knownAssemblyShapes và đọc compacted.shapes. tests/session-compaction.cjs: 4 bài + 1 bài dở; dọn đúng lượt hôm qua, giữ hôm nay/dở/adaptive, giữ cờ recallSubstituted, shapes và book/coverage/lessonState.done không đổi, khởi động lần 2 không đổi, export hợp lệ, merge 3 phía đúng, chơi lại và bài mới chạy. Lesson 1 143 KB → 18 KB. prebuild PASS; navigation-flow, legacy-write-gameplay, cloud-save, lesson-entry, lesson-radical-resume, curriculum-groups, rewards-flow PASS. Chưa QA GitHub, chưa deploy; không hoàn tác được chi tiết bàn đã dọn.
+
+### 19/12/2026 · Yêu cầu release · base 861fa18
+Người dùng yêu cầu deploy: Phase 6 trong bài không giới hạn 3 câu + font chữ Hán, Phase 3 thành phần ráp chữ (氺, biến thể trên thẻ nhanh), ma trận 15 bài, dọn lượt đã xong. Full QA chạy trên commit này.

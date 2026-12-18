@@ -3137,8 +3137,8 @@ for(const [forms,p,m,strokes,examples] of lessonRadicalIndex){
  radicalInfo[h] ||= [m,strokes,[...forms]];
  for(const form of forms)if(form!=='阝')radicalByForm.set(form,h);
 }
-// Unicode EquivalentUnifiedIdeograph and the variant of 八 recorded in Unihan.
-for(const [form,base] of [['⺊','卜'],['⺍','小'],['丷','八']]){
+// Unicode EquivalentUnifiedIdeograph, the variant of 八 recorded in Unihan, and 氺 as the lower form of 水 (泰).
+for(const [form,base] of [['⺊','卜'],['⺍','小'],['丷','八'],['氺','水']]){
  radicalByForm.set(form,base);
  const forms=radicalInfo[base][2];
  if(!forms.includes(form))forms.push(form);

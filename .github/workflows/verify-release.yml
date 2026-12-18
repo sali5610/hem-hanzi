@@ -199,7 +199,7 @@ jobs:
   extended-regression:
     if: ${{ (github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]')))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -211,7 +211,7 @@ jobs:
         shell: bash
         run: |
           failed=0
-          for suite in audio-recovery speech-quality paperwood-pilot storage-model-v2 catalogue-foundation card-art card-gallery card-recordings cloud-save legacy-write-gameplay collection-grouping component-practice curriculum-groups game-order han-viet hsk-flow lesson-entry lesson-radical-resume navigation-flow rewards-flow speech-playback textbook-index; do
+          for suite in audio-recovery speech-quality paperwood-pilot storage-model-v2 catalogue-foundation card-art card-gallery card-recordings cloud-save legacy-write-gameplay collection-grouping component-practice curriculum-groups game-order han-viet hsk-flow lesson-entry lesson-matrix lesson-radical-resume navigation-flow rewards-flow session-compaction speech-playback textbook-index; do
             echo "::group::tests/$suite.cjs"
             if node "tests/$suite.cjs"; then
               echo "PASS $suite"
