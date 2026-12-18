@@ -1266,3 +1266,7 @@ Base 324f241. Shared finish handler guards repeated clicks, offers reload-only r
 
 ## 2026-12-18 — Phase 5.8
 Base f4edb90. Added aggregate shadow workload diagnostics. At the same snapshot, all previous offline report fields matched exactly. No archive or personal results committed. Updated local and cumulative test hosts to assert one history replacement and preserve a newer route. npm run test:recall passed including simulated 2/2 completion and stalled reload. Chromium Recall scenarios passed with artwork absent from sparse checkout. Native PWA behavior remains unverified. Reverting this batch discards diagnostics without rewriting progress.
+
+## 2026-12-18 — Phase 5.9
+Base cf46316. Offline mixed proposals expose fullReviewIds alongside recognition candidate targets within the original parent group. Preserve legacy work on missing pool adapter, overlapping targets, missing prerequisites, invalid plans or no net saving. No live scheduler or storage changes. Roll back by reverting this batch.
+npm run test:recall passed including both target orders and 14 to 9 items on a synthetic fixture only. Two offline archives retained their original hashes and workload. No observed learner saving yet. FSRS activation, native iOS and longitudinal qualification remain open.

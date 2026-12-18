@@ -1187,3 +1187,6 @@ Hiện trạng thái lưu, cho mở lại nếu chờ lâu hoặc tải lại kh
 
 ## 2026-12-18 — Phase 5.8
 - Bổ sung thống kê nguyên nhân giữ bài ráp chữ và ghép từ trong báo cáo thử nghiệm. Cập nhật kiểm thử chuyển trang khi hoàn tất Ôn đến hẹn và Tổng ôn.
+
+## 2026-12-18 — Phase 5.9
+- Thử nghiệm giảm phần luyện lặp trong nhóm có cả thẻ đủ và chưa đủ bằng chứng. Bảo toàn thẻ cần cho bài ghép khác. Thống kê riêng nhóm hỗn hợp trong báo cáo ngoại tuyến.

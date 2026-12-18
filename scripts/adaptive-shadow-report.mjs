@@ -43,6 +43,7 @@ export function analyzeArchive(archive,now=Date.now()){
   if(h.base&&h.base[0]>now||[...(h.events||[]),...Object.values(h.observations||{})].some(e=>e[0]>now))return null;
   return predict(h,now);
  };
+ const legacyPoolIds=cards=>value('duePreviewSession('+json(cards)+').activities.flatMap(a=>a.pool.map(cardId))');
  const report=buildAdaptiveShadowReport({entries,catalogue,navigation,now,canonicalHistory,
   partsFor:c=>value('characterPath(['+json(c)+']).tasks.find(x=>x.h==='+json(c.h)+')?.parts||null')||undefined,
   groups,comparisonGroups, // relatedDue groups, distinct from comparison catalogue
@@ -50,9 +51,9 @@ export function analyzeArchive(archive,now=Date.now()){
   relatedGroupsFor:c=>value('knowledgeComparisonGroups(['+json(c)+'],shadowComparisonGroups)'),
   legacyWorkload:cards=>run('dueWorkload('+json(cards)+')'),
   legacyPriority:cards=>run('dueGroupPriority('+json(cards)+','+now+')'),
-  dependenciesComplete:cards=>{
+  legacyPoolIds,dependenciesComplete:cards=>{
    const targets=new Set(cards.map(c=>c.senseId||c.h));
-   const required=value('duePreviewSession('+json(cards)+').activities.flatMap(a=>a.pool.map(cardId))');
+   const required=legacyPoolIds(cards);
    return required.every(id=>targets.has(id)||existing[id]?.seen>0||existing[id]?.cleanRounds>0);
   },
   skillPlan:candidates=>value('srsCandidatePlan('+json(candidates)+')'),
@@ -84,6 +85,7 @@ export function summarizeArchiveReport(report){
  }
  const workloadAudit={targets:decisions.length,skillChecks,
   protectedTargets:decisions.filter(d=>!d.checks).length,
+  mixedGroups:report.plan.plans.filter(p=>p.mode==='candidate-mixed').length,
   acceptedGroups:report.plan.plans.filter(p=>p.focusAccepted).length};
  // Aggregate-only output avoids revealing vocabulary history or learner IDs.
  return {coverage,workloadAudit,mode:report.mode,snapshotAt:report.snapshotAt,profiles:report.profiles.length,skills,

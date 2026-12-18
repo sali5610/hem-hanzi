@@ -321,3 +321,34 @@ assert.deepEqual(auditOf({profiles:recentFailure}).skillChecks,{assembly:{unreso
 assert.equal(auditOf({dependenciesComplete:()=>false}).acceptedGroups,0);
 assert.equal(auditOf({profiles:[]}).protectedTargets,1);
 console.log('Phase 5.8 aggregate deferral reasons and dependency guard PASS');
+
+// Mixed relatedDue group: preserve full work for the unproven target.
+const legacyPoolIds=cards=>JSON.parse(run('JSON.stringify(duePreviewSession('+JSON.stringify(cards)+').activities.flatMap(a=>a.pool.map(cardId)))'));
+const partner=distinct.find(c=>legacyWorkload([c])>0&&!legacyPoolIds([c]).includes(cardId(rest))&&legacyWorkload([rest,c])>legacyWorkload([c])+2);
+assert.ok(partner);
+const mixedConfig={...config,groups:[[rest,partner]],legacyPoolIds,dependenciesComplete:()=>true};
+const mixed=planAdaptiveShadow(mixedConfig);
+assert.equal(mixed.plans[0].mode,'candidate-mixed');
+assert.deepEqual(mixed.plans[0].fullReviewIds,[cardId(partner)]);
+assert.deepEqual(mixed.plans[0].candidate.targets.map(t=>t.id),[cardId(rest)]);
+assert.equal(mixed.proposedItems,legacyWorkload([partner])+2);
+assert.deepEqual(mixed.today,[[cardId(rest),cardId(partner)]]);
+for(const guard of [
+ {legacyPoolIds:undefined},{legacyPoolIds:()=>[]},
+ {legacyPoolIds:()=>[cardId(partner),cardId(rest)]},
+ {dependenciesComplete:cards=>cards.length>1},
+ {legacyWorkload:()=>12},{forecast:()=>({due:now})}
+]){
+ const protectedPlan=planAdaptiveShadow({...mixedConfig,...guard});
+ assert.equal(protectedPlan.itemsAvoided,0);
+ assert.deepEqual(protectedPlan.plans[0].fullReviewIds,mixed.today[0]);
+}
+console.log('Phase 5.9 mixed shadow, shared dependencies, cost and deadline guards PASS',mixed.legacyItems,mixed.proposedItems);
+const reversedMixed=planAdaptiveShadow({...mixedConfig,groups:[[partner,rest]],skillPlan:requests=>{
+ assert.deepEqual(requests.map(r=>r.id),[cardId(rest)]);
+ return skillPlan(requests);
+}});
+assert.equal(reversedMixed.proposedItems,mixed.proposedItems);
+assert.deepEqual(reversedMixed.plans[0].fullReviewIds,[cardId(partner)]);
+assert.deepEqual(reversedMixed.today,[[cardId(partner),cardId(rest)]]);
+assert.deepEqual(JSON.parse(run('JSON.stringify({book,navigationData})')),bare);

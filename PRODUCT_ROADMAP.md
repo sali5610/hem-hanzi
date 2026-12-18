@@ -369,3 +369,6 @@ Base a0943776cc0d4425e51ce9d8825695cdae8516ad; reuse first-checked assemblyAttem
 
 ### Phase 5.8 — Kiểm tra điều kiện giảm luyện
 Báo cáo ngoại tuyến tách lý do giữ kỹ năng khỏi quyết định giảm cả nhóm. Phase 6 giữ nguyên ngưỡng, kiểm tra thêm mẫu mới theo thời gian và thử khôi phục trên iOS trước khi xin duyệt lịch.
+
+### Phase 5.9 — Nhóm ôn hỗn hợp trong thử nghiệm
+Giữ thứ tự và ngân sách của nhóm. Chỉ đề xuất rút gọn phần nhận diện cho thẻ đủ bằng chứng khi phần luyện còn lại vẫn đủ thẻ và thành phần cần thiết. Phase 6 cần đo tác động trên mẫu mới trước khi xin duyệt.

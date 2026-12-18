@@ -325,7 +325,7 @@ function skillDecision(profile,forecast,now){
 // restored/ongoing groups before the caller runs its existing grouping.
 // Never reorder the legacy groups or drop any target; a budget exposes the
 // remainder as backlog, not a deadline change.
-export function planAdaptiveShadow({groups,profiles,now,legacyWorkload,skillPlan,forecast,dependenciesComplete=()=>false,legacyPriority=()=>null,budget=36}){
+export function planAdaptiveShadow({groups,profiles,now,legacyWorkload,skillPlan,forecast,legacyPoolIds,dependenciesComplete=()=>false,legacyPriority=()=>null,budget=36}){
  if(!time(now)||!Number.isSafeInteger(budget)||budget<1)throw Error('Invalid shadow budget/time');
  const byId=new Map(profiles.map(p=>[p.id,p]));
  const all=groups.flatMap(g=>g.map(idOf));
@@ -340,30 +340,55 @@ export function planAdaptiveShadow({groups,profiles,now,legacyWorkload,skillPlan
    return {id,...skillDecision(profile,forecast,now)};
   });
   let proposed=legacy,mode='legacy-full',candidate=null;
-  const canFocus=decisions.some(d=>d.deferred.length)&&decisions.every(d=>d.active.length&&d.active.every(s=>s==='face'||s==='meaning'));
-  if(canFocus&&dependenciesComplete(cards)){
+  // Keep the full relatedDue group as the budget and ordering unit. Only
+  // detach proven recognition targets when no retained board needs them.
+  const recognitionOnly=d=>d.reason!=="legacy-repair-or-unknown"&&d.active.length&&d.active.every(s=>s==='face'||s==='meaning');
+  let focused=[];
+  if(decisions.some(d=>d.deferred.length)&&dependenciesComplete(cards)){
+   if(decisions.every(recognitionOnly))focused=decisions;
+   else if(legacyPoolIds){
+    const eligible=decisions.filter(d=>d.deferred.length&&recognitionOnly(d));
+    const retained=cards.filter((_,i)=>!eligible.includes(decisions[i]));
+    if(eligible.length&&retained.length){
+     const required=new Set(legacyPoolIds(retained));
+     focused=eligible.filter(d=>!required.has(d.id));
+    }
+   }
+  }
+  const focusIds=focused.map(d=>d.id);
+  const focusCards=cards.filter(c=>focusIds.includes(idOf(c)));
+  const full=cards.filter(c=>!focusIds.includes(idOf(c)));
+  const fullIds=full.map(idOf);
+  const pool=focused.length&&full.length?new Set(legacyPoolIds(full)):null;
+  if(focused.length&&(!pool||(fullIds.every(id=>pool.has(id))&&focusIds.every(id=>!pool.has(id))&&dependenciesComplete(full)))){
    // Clone card payloads for the planner rather than exposing live profiles.
-   const requests=cards.map((card,i)=>({id:ids[i],card:JSON.parse(JSON.stringify(card)),rows:decisions[i].active.map(skill=>({skill}))}));
+   const requests=focusCards.map((card,i)=>({id:focusIds[i],card:JSON.parse(JSON.stringify(card)),rows:focused[i].active.map(skill=>({skill}))}));
    const plan=skillPlan(requests);
-   const targetSet=new Set(ids);
-   const expected=new Set(decisions.flatMap(d=>d.active.map(s=>JSON.stringify([d.id,s]))));
+   const targetSet=new Set(focusIds);
+   const expected=new Set(focused.flatMap(d=>d.active.map(s=>JSON.stringify([d.id,s]))));
    const seen=[];
-   const valid=plan&&Array.isArray(plan.targets)&&Array.isArray(plan.activities)&&planIds(plan).length===ids.length&&unique(planIds(plan))&&planIds(plan).every(id=>targetSet.has(id))&&
+   const valid=plan&&Array.isArray(plan.targets)&&Array.isArray(plan.activities)&&planIds(plan).length===focusIds.length&&unique(planIds(plan))&&planIds(plan).every(id=>targetSet.has(id))&&
     plan.activities.every(a=>Array.isArray(a.pool)&&Array.isArray(a.plan)&&a.plan.every(p=>Array.isArray(p.indices)&&p.indices.length>0&&p.indices.length<=12&&
      Array.isArray(p.prerequisiteIds)&&!p.prerequisiteIds.length&&p.indices.every(i=>{const id=idOf(a.pool[i]),key=JSON.stringify([id,p.skill]);seen.push(key);return expected.has(key);})) )&&
     unique(seen)&&seen.length===expected.size;
    if(valid){
     const count=plannedWork(plan);
-    if(count>0&&count<legacy&&count<=36){proposed=count;candidate=plan;mode='candidate-recognition-only';}
+    const retainedItems=full.length?legacyWorkload(full):0;
+    const total=count+retainedItems;
+    if(count>0&&Number.isSafeInteger(retainedItems)&&(!full.length||retainedItems>0)&&total<legacy&&total<=36){
+     proposed=total;
+     candidate=plan;
+     mode=full.length?'candidate-mixed':'candidate-recognition-only';
+    }
    }
   }
   const errors=ids.map(id=>mistakes.get(id)).filter(Boolean);
   const priority=legacyPriority(cards);
   const oldest=Math.min(...ids.map(id=>byId.get(id)?.legacyDue??Infinity));
   const band=Number.isFinite(priority)&&Number.isFinite(oldest)?JSON.stringify([priority,Math.floor(oldest/day)]):null;
-  plans.push({ids,mode,legacyItems:legacy,proposedItems:proposed,decisions,candidate,
+  plans.push({ids,mode,fullReviewIds:candidate?fullIds:ids,legacyItems:legacy,proposedItems:proposed,decisions,candidate,
    priorityBand:band,legacyPriority:priority,retainedFailures:errors.reduce((sum,e)=>sum+e.retainedFailures,0),
-   focusSkills:[...new Set(errors.flatMap(e=>e.skills.map(s=>s.skill)))],focusAccepted:mode==='candidate-recognition-only'});
+   focusSkills:[...new Set(errors.flatMap(e=>e.skills.map(s=>s.skill)))],focusAccepted:!!candidate});
  }
  // Only promote demonstrated weaknesses within a contiguous, identical
  // legacy-priority AND oldest-deadline day band. No leapfrogging older
