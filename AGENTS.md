@@ -29,5 +29,5 @@ Giữ secrets ngoài Git. Không đưa database, bản lưu tiến độ hay d�
 
 ## Phạm vi nghiệm thu HSK1 (thay quy định bắt buộc stress 10k trong QA release ở trên)
 
-- Release HSK1 vẫn bắt buộc 7/7 full jobs cùng SHA, toàn bộ gameplay/FSRS/sync/migration/PWA/rollback regressions; storage-scale chạy toàn bộ D1 + native bootstrap/recovery/reset với catalogue làm chuẩn, tối thiểu 1000 thẻ giả lập, 100 thẻ có lịch sử dài. Không dùng partial hoặc skipped làm PASS.
+- Release HSK1 vẫn bắt buộc 8/8 full jobs cùng SHA (gồm gameplay-matrix: chơi 15 bài và dọn lượt đã xong), toàn bộ gameplay/FSRS/sync/migration/PWA/rollback regressions; storage-scale chạy toàn bộ D1 + native bootstrap/recovery/reset với catalogue làm chuẩn, tối thiểu 1000 thẻ giả lập, 100 thẻ có lịch sử dài. Không dùng partial hoặc skipped làm PASS.
 - Stress 10000 thẻ giữ nguyên toàn bộ assertion và chạy riêng bằng workflow Storage architecture stress khi cần xác nhận mở rộng; WebKit 10k reset chưa PASS, không coi HSK1 QA là xác nhận giới hạn lớn. Không kích hoạt cho scope vượt HSK1 hoặc tài khoản chưa kiểm tra budget/compatibility. Các điều kiện thiết bị thật, provider headroom, rollback và migration an toàn không được miễn. Giữ Storage V2/FSRS tắt đến khi có bằng chứng đủ điều kiện và người dùng chấp thuận release. Không tự thay hosting/D1/dữ liệu học.
