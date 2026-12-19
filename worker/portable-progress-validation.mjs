@@ -140,6 +140,7 @@ export function validateTransferData(data){
         transferAssert(transferObject(b),'BOARD');
         if(Object.hasOwn(b,'recallSubstituted')){transferAssert(b.recallSubstituted===true&&s.screenReceipt?.kind==='cumulative'&&validRecallReceipt(s,id),'RECALL');continue;}
         if(b.reviewSkipped&&!b.tiles)continue;
+        if(transferObject(s.compacted)&&b.complete===true&&Object.keys(b).every(k=>k==='complete'||k==='reviewSkipped'))continue;
         for(const key of ['tiles','selected','roundHits','roundHinted','activeWords','assemblyWords','assemblyPieces','assemblySlots'])transferAssert(Array.isArray(b[key]),'BOARD');
       }
     }

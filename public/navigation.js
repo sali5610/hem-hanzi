@@ -1782,8 +1782,9 @@ function isRecallReceiptOnly(s){
  return s.finished===true&&s.context?.dueBatch&&s.activities?.length===0&&
   s.screenReceipt?.kind!=='cumulative'&&s.screenReceipt?.remediation?.length===0;
 }
+// Compacted sessions are finished history: boot migrations and repairs leave them alone.
 function playableSavedSessions(){
- return Object.values(navigationData.sessions).filter(s=>!isRecallReceiptOnly(s));
+ return Object.values(navigationData.sessions).filter(s=>!isRecallReceiptOnly(s)&&!s.compacted);
 }
 for (const session of playableSavedSessions()) {
  for(const activity of session.activities)if(activity.plan)activity.missed ||= [];
@@ -1910,25 +1911,30 @@ for(const session of playableSavedSessions()){
  session.semanticBoards=true;
 }
 // Finished sessions from before today keep their results but drop board snapshots (~88% of their size).
+// Each board shrinks to its completion mark, so group progress, lesson menus and availability read as before.
 // Kept: context, activities, flags, completed, receipts, recall-substitution marks and acknowledged shapes.
 // Same-day sessions stay whole for "Đã ôn hôm nay"; adaptive sessions merge per board and are left alone.
+function compactBoardMark(b){return b?.recallSubstituted?b:b?.complete?(b.reviewSkipped?{complete:true,reviewSkipped:true}:{complete:true}):null}
 function compactFinishedSessions(now=Date.now()){
  const today=new Date(now);today.setHours(0,0,0,0);
  let changed=false;
  for(const s of Object.values(navigationData.sessions)){
+  // Version 1 dropped completion marks; a finished session had every page complete, so restore them.
+  if(s.compacted?.version===1&&s.finished){
+   s.activities.forEach((a,i)=>{for(let p=0;p<activityPages(a,s);p++)s.boards[i+':'+p]||={complete:true}});
+   s.compacted.version=2;changed=true;continue;
+  }
   if(!s.finished||s.compacted||s.context?.adaptiveSrs||s.orderVersion!==5||!s.fullPieceBoards||!((s.updated||0)<today.getTime()))continue;
-  const boards=s.boards||{},keep=Object.fromEntries(Object.entries(boards).filter(([,b])=>b?.recallSubstituted));
-  const dropped=Object.keys(boards).length-Object.keys(keep).length;
-  if(!dropped&&!s.reviewReplacedBoards)continue;
+  const boards=s.boards||{},keep={};
+  for(const [key,b] of Object.entries(boards)){const mark=compactBoardMark(b);if(mark)keep[key]=mark}
   const shapes=[...new Set(sessionKnownShapes(s))].sort();
   s.boards=keep;delete s.reviewReplacedBoards;
-  s.compacted={version:1,boards:dropped,shapes};
+  s.compacted={version:2,boards:Object.keys(boards).length,shapes};
   changed=true;
  }
  if(changed)navPersist();
  return changed;
 }
-compactFinishedSessions();
 const curriculumGroups=new WeakMap();
 // Pack a lesson from target words backwards, then study it from components forwards.
 // A batch ID is shared across all activities; page indices stay compact for checkpoints.
@@ -2479,6 +2485,8 @@ for(const session of playableSavedSessions()){
   if(cards.length)recordLessonCoverage(session.context.lesson,activity.key,cards);
  }
 }
+// Runs after every boot repair, including the coverage replay above.
+compactFinishedSessions();
 function switchRecognitionFormat(format){
  if(!playSession || !recognition(activeActivity().key) || queuedTransition)return;
  const a=activeActivity();

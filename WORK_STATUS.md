@@ -1341,3 +1341,6 @@ QA 50360209611 7/7 trên 51de4222800063844f6b7dbcef10008be18a8772 (extended-regr
 
 ### 19/12/2026 · Tách job gameplay-matrix · base 272de15
 extended-regression chạy 23/30 phút ở QA 50360209611. Tách lesson-matrix và session-compaction sang job gameplay-matrix (cùng điều kiện full QA, timeout 30); extended-regression trở lại timeout 20. Gate publish bắt buộc thêm gameplay-matrix (8 job); AGENTS.md cập nhật 8/8. Job mới chưa chạy trên GitHub; sẽ được xác nhận ở full QA kế tiếp.
+
+### 19/12/2026 · Sửa lỗi hiển thị sau khi dọn lượt · base c049134
+Lỗi trên production 9a936e3d: dọn v1 xoá cả dấu hoàn thành của bàn, nên bài đã xong từ hôm trước hiện "0 / 12 nhóm hoạt động" và menu nhóm như chưa học (dữ liệu học không mất). Sửa: v2 giữ dấu {complete:true} (và reviewSkipped) cho từng bàn; v1 được dựng lại dấu hoàn thành cho mọi trang khi khởi động; playableSavedSessions bỏ qua lượt đã dọn; bước dọn chạy sau vòng dựng lại độ phủ; validator xuất/nhập (cloud-save và Worker, giống nhau) chấp nhận dấu hoàn thành trong lượt đã dọn. session-compaction.cjs kiểm tra tiến độ, tiêu đề bài, menu hoạt động trước/sau và sửa v1. prebuild PASS; navigation-flow, lesson-entry, lesson-radical-resume, cloud-save, legacy-write-gameplay PASS. Chưa QA GitHub, chưa deploy. Thu gọn activities đề xuất bỏ (chơi lại nhóm của bài đã xong cần pool đầy đủ).
