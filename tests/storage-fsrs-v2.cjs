@@ -92,6 +92,6 @@ const t=1800000000000,day=86400000;
  assert(compareDue());
  c.book['水'].memorySrs={face:{base:null,events:[]}};
  assert(compareDue());
- assert.equal(run('SRS_ACTIVE'),false);
+ assert.equal(run('SRS_ACTIVE'),true);
  console.log('V2 FSRS retained observations PASS: 48 reviews, exact legacy preservation, stable records, roundtrip, concurrent replay, first failure precedence');
 })().catch(e=>{console.error(e);process.exitCode=1});

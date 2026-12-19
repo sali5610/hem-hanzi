@@ -90,9 +90,19 @@ vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf(
  ctx.document.hidden=true;lifecycle.visibilitychange();assert.equal(vm.runInContext('audioContext.state',ctx),'suspended');
  ctx.document.hidden=false;lifecycle.visibilitychange();assert.equal(vm.runInContext('audioContext.state',ctx),'running');
  assert.equal(await ctx.gameTone('tap'),true);
- vm.runInContext("audioContext.state='interrupted';audioContext.resume=()=>new Promise(()=>{})",ctx);
- assert.equal(await ctx.gameTone('tap'),true,'plain media fallback when resume is stuck');
- assert.equal(vm.runInContext('gameSounds.size',ctx),1);
+ // iOS can leave the context interrupted with a resume that never settles. The next tap closes it
+ // and plays the decoded cue on a fresh graph instead of staying silent until the app restarts.
+ vm.runInContext("var stuckContext=audioContext;stuckContext.close=()=>{stuckContext.closed=true;return Promise.resolve()};stuckContext.state='interrupted';stuckContext.resume=()=>new Promise(()=>{})",ctx);
+ const cues=fired.length;
+ assert.equal(await ctx.gameTone('tap'),true,'cue plays after an interruption');
+ assert.equal(vm.runInContext('audioContext!==stuckContext&&stuckContext.closed===true&&audioContext.state',ctx),'running','interrupted graph replaced by a fresh one');
+ assert.equal(fired.length,cues+1,'cue played on the new graph with its decoded buffer');
+ // A resume that silently never reaches running marks the graph stale; the following tap renews it.
+ vm.runInContext("var silent=audioContext;silent.close=()=>Promise.resolve();silent.state='suspended';silent.resume=()=>new Promise(()=>{});unlockAudio()",ctx);
+ await new Promise(r=>setTimeout(r,800));
+ assert.equal(vm.runInContext('audioGraphStale',ctx),true,'stuck resume marks the graph stale');
+ await ctx.gameTone('tap');
+ assert.equal(vm.runInContext('audioContext!==silent&&audioGraphStale===false',ctx),true,'next tap renews the stale graph');
  console.log('WebAudio preload, stale cue suppression and live gain PASS');
 })().catch(error=>{console.error(error);process.exitCode=1});
 

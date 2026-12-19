@@ -137,7 +137,7 @@ export function createRecallCommitProtocol(){
     }
     const evidence=observations.get(entry.observationId);
     if(entry.grade!==(remembered?'remembered':'forgotten')||!evidence||evidence.sessionId!==id||evidence.cardId!==entry.id||evidence.revision!==gradeRevision(item)||evidence.deadline!==(item.nextReviewAt??0)||evidence.qualified!==remembered)return null;
-    const changed=projectGrade(item,remembered,id,now,activeRound);
+    const changed=projectGrade(item,remembered,id,now,activeRound,evidence);
     if(remembered&&!changed)return null; // never exempt without a successful legacy grade
     if(changed)applied.push(entry.id);
     if(!remembered)answers[entry.id]='forgotten'; // don't re-grade this screening result in the games

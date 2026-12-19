@@ -661,9 +661,31 @@ function reviewableCards(){
  const eligible=studiedCards();
  return needsReview().filter(card=>eligible.has(coverageKey(card)));
 }
+// FSRS daily intake: at most SRS_DAILY_LIMIT distinct cards enter due review per local day.
+// Cards count once they start (screening or a turn); open mistakes come first, then lowest recall.
+const SRS_DAILY_LIMIT=60;
+function srsDay(now){const d=new Date(now);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function srsDailyLedger(now){const day=srsDay(now),ledger=navigationData.srsDaily;return ledger?.day===day&&ledger.ids&&typeof ledger.ids==='object'?ledger:{day,ids:{}}}
+function srsCappedCandidates(candidates,now){
+ const ledger=srsDailyLedger(now),mistake=e=>srsHasMistake(book[e.id]||e.item,e.card);
+ const ordered=[...candidates].sort((a,b)=>Number(mistake(b))-Number(mistake(a)));
+ let room=Math.max(0,SRS_DAILY_LIMIT-Object.keys(ledger.ids).length);
+ return ordered.filter(e=>ledger.ids[e.id]||(room>0&&room--));
+}
+// Admitted cards also take the FSRS deadline as their stored appointment, which the recall commit checks.
+function srsAdmit(ids,now=Date.now()){
+ const ledger=srsDailyLedger(now);
+ for(const id of ids){
+  ledger.ids[id]=1;
+  const item=book[id];
+  if(item){const due=srsCardStatus(item,reviewCardFor(id)||item,now).due;if(due<=now&&(item.nextReviewAt??0)>now)item.nextReviewAt=due;}
+ }
+ navigationData.srsDaily=ledger;
+ persist();navPersist();
+}
 function dueReviewCards(cards=reviewableCards()){
  const now=Date.now();
- if(SRS_ACTIVE){const allowed=new Set(cards.map(c=>srsIdentity(cardId(c),c)));return srsCandidateDue(now).filter(e=>allowed.has(srsIdentity(e.id,e.item||e.card))).map(e=>e.card);}
+ if(SRS_ACTIVE){const allowed=new Set(cards.map(c=>srsIdentity(cardId(c),c)));return srsCappedCandidates(srsCandidateDue(now).filter(e=>allowed.has(srsIdentity(e.id,e.item||e.card))),now).map(e=>e.card);}
  return cards.filter(card=>(book[cardId(card)]?.nextReviewAt||0)<=now);
 }
 function dueReviewBatch(cards){
@@ -868,7 +890,7 @@ function pendingDueGroups(turn=null,cards=dueReviewCards()){
  return planDueGroups(cards.filter(d=>!reserved.has(cardId(d))));
 }
 function nextDueCards(){
- if(SRS_ACTIVE)return srsCandidateDue().slice(0,REVIEW_BOARD_LIMIT).map(e=>e.card);
+ if(SRS_ACTIVE)return srsCappedCandidates(srsCandidateDue(),Date.now()).slice(0,REVIEW_BOARD_LIMIT).map(e=>e.card);
  return pendingDueGroups()[0]||[];
 }
 // Phase 4.3c — development preview, never writes a learner grade.
@@ -962,7 +984,7 @@ function activeRecallReview(){const runtime=smartDueRuntime(),kind=recallKind();
 function cumulativeRecallBoards(session){return packedPositions(session).filter(p=>session.activities[p.index]?.key==='characters'&&p.page%2===0).map(p=>({...p,cards:activityBoards(session.activities[p.index],session)[p.page/2]||[]}));}
 function startCumulativeRecallPreview(session){
  const runtime=smartDueRuntime();
- if(!runtime?.cumulative||SRS_ACTIVE||!session.context.ids.every(lessonComplete))return false;
+ if(!runtime?.cumulative||!session.context.ids.every(lessonComplete))return false;
  if(recallCheckpointBusy)return true;
  const saved=runtime.checkpoint?.read('cumulative');
  const restored=smartChallengeDraft||restoreRecallDraft('cumulative',saved);
@@ -992,7 +1014,7 @@ function smartDueRecords(cards){
 }
 function startSmartDuePreview(cards){
  const runtime=smartDueRuntime();
- if(!runtime||SRS_ACTIVE||currentDueTurn()||!cards.length)return false;
+ if(!runtime||currentDueTurn()||!cards.length)return false;
  if(recallCheckpointBusy)return true;
  const saved=runtime.checkpoint?.read('due');
  smartDueDraft=smartDueDraft||restoreRecallDraft('due',saved);
@@ -1069,7 +1091,7 @@ function recallSummary(decision,plan){
 }
 async function commitSmartDuePreview(draft){
  const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
- if(!host||draft!==smartDueDraft||gameStorage.fenced||SRS_ACTIVE||recallCheckpointBusy)return false;
+ if(!host||draft!==smartDueDraft||gameStorage.fenced||recallCheckpointBusy)return false;
  const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
  const now=Date.now(),decision=runtime.review.finalize(draft.turn,current,now);
  if(!decision||decision.defer.length)return false;
@@ -1080,7 +1102,7 @@ async function commitSmartDuePreview(draft){
  const bookKey='hanzi-garden-v1',navKey=NAV_KEY;
  // Never install a detached draft over newer or unsaved gameplay state.
  if(before[bookKey]===null||before[navKey]===null||JSON.stringify(JSON.parse(before[bookKey]))!==JSON.stringify(book)||JSON.stringify(JSON.parse(before[navKey]))!==JSON.stringify(navigationData))return false;
- const staged=runtime.protocol.stageDecision({decision,bookData:book,navData:navigationData,remediationSession:plan.session,projectGrade:applyLegacyDueGrade,now,activeRound:roundToken});
+ const staged=runtime.protocol.stageDecision({decision,bookData:book,navData:navigationData,remediationSession:plan.session,projectGrade:SRS_ACTIVE?applyFsrsDueGrade:applyLegacyDueGrade,now,activeRound:roundToken});
  if(!staged)return false;
  const after={...before,[bookKey]:JSON.stringify(staged.book),[navKey]:JSON.stringify(staged.navigation)};
  const origin=location.hash;
@@ -1093,7 +1115,7 @@ async function commitSmartDuePreview(draft){
 }
 async function commitCumulativeRecall(draft){
  const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
- if(!host||draft!==smartChallengeDraft||gameStorage.fenced||SRS_ACTIVE||recallCheckpointBusy||!draft.session.context.ids.every(lessonComplete))return false;
+ if(!host||draft!==smartChallengeDraft||gameStorage.fenced||recallCheckpointBusy||!draft.session.context.ids.every(lessonComplete))return false;
  const fresh=makeSession(draft.session.context,'all');
  if(!fresh||fresh.id!==draft.session.id||JSON.stringify(fresh.activities)!==JSON.stringify(draft.session.activities)||getSession(fresh.id))return false;
  const boards=cumulativeRecallBoards(fresh);
@@ -1104,6 +1126,13 @@ async function commitCumulativeRecall(draft){
  const staged=runtime.cumulative.stage({turn:draft.turn,session:fresh,boards,navData:navigationData,now:Date.now(),selectStart:setPackedStart});
  if(!staged)return false;
  const after={...before,[NAV_KEY]:JSON.stringify(staged.navigation)};
+ // Under FSRS every first-choice recall answer is also a memory observation, written in the same transaction.
+ if(SRS_ACTIVE){
+  const nextBook=JSON.parse(before['hanzi-garden-v1']),now=Date.now();
+  let changed=false;
+  for(const e of staged.session.screenReceipt?.observations||[])if(nextBook[e.cardId])changed=applyRecallObservation(nextBook[e.cardId],e,!!e.qualified,staged.session.id,now)||changed;
+  if(changed)after['hanzi-garden-v1']=JSON.stringify(nextBook);
+ }
  const origin=location.hash;
  const result=await host.commit({transactionId:staged.session.id,before,after,checkpointKind:'cumulative',...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}:{})});
  if(result.status==='applied'&&location.hash===origin)history.replaceState(history.state,'',sessionLink(staged.session));
@@ -1212,7 +1241,14 @@ function renderSmartDuePreview(){
 
 function startDueTurn(groupIds=null){
  let session=currentDueTurn();
- if(!session&&SRS_ACTIVE)return startAdaptiveDueTurn();
+ if(!session&&SRS_ACTIVE){
+  // Recall screening runs first under FSRS too; forgotten cards continue in the remediation games.
+  const candidates=srsCappedCandidates(srsCandidateDue(),Date.now()),chosen=candidates.slice(0,REVIEW_BOARD_LIMIT).map(e=>e.card);
+  if(!chosen.length){go('#review/due');return}
+  srsAdmit(chosen.map(cardId));
+  if(startSmartDuePreview(chosen))return;
+  return startAdaptiveDueTurn(candidates);
+ }
  if(!session){
   const groups=groupIds?[]:pendingDueGroups();
   const dueById=new Map(dueReviewCards().map(d=>[cardId(d),d]));
@@ -1495,9 +1531,10 @@ function makeAdaptiveDueSession(candidates=srsCandidateDue()){
   activities,orderVersion:5,groupedCurriculum:false,dualFormat:true,fullPieceBoards:true,balancedRounds:true,
   semanticBoards:true,index:0,page:0,format:'text',boards:{},completed:[],skillAnswers:{},finished:false,updated:now};
 }
-function startAdaptiveDueTurn(candidates=srsCandidateDue()){
+function startAdaptiveDueTurn(candidates=srsCappedCandidates(srsCandidateDue(),Date.now())){
  const session=makeAdaptiveDueSession(candidates);
  if(!session){go('#review/due');return null;}
+ srsAdmit([...new Set((session.context.skillTargets||[]).map(t=>t.id).concat(session.context.reviewIds||[]))]);
  navigationData.sessions[session.id]=session;
  navigationData.lastSession=session.id;
  navPersist();go(sessionLink(session));return session;

@@ -8,7 +8,7 @@ const run=s=>vm.runInContext(s,c);
 const t=1800000000000,day=86400000;
 assert.equal(run('srsEngine().parameters.w.length'),21,'FSRS-6 pinned model');
 assert.equal(run('SRS_TARGET'),0.90);
-assert.equal(run('SRS_ACTIVE'),false,'the shadow rollout gate must stay closed until integrated QA');
+assert.equal(run('SRS_ACTIVE'),true,'FSRS scheduling activated 2026-12-19 after evaluation on a real export');
 // Migration does not invent review history, D, S or R.
 const legacy={h:'想',tier:3,nextReviewAt:t+14*day,seen:20};
 const before=JSON.stringify(legacy);
@@ -473,6 +473,6 @@ console.log('Offline replay admission and bounded restore: same FSRS state, no m
  // A compressed experiment is not the production format. The gate stays
  // closed even if this fixture fits, until the chosen storage strategy is
  // verified including real-device offline and rollback behavior.
- assert.equal(g('SRS_ACTIVE'),false);
+ assert.equal(g('SRS_ACTIVE'),true);
 }
 console.log('Adaptive memory UI, merge, replay and representative full-save capacity audit.');

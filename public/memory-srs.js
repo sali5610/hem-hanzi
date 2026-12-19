@@ -10,7 +10,7 @@ const SRS_ALGORITHM='fsrs-6/ts-fsrs@5.4.1';
 const SRS_SKILLS=['face','meaning','assembly','composition'];
 const SRS_LABELS={face:'Nhận diện mặt chữ',meaning:'Ghi nhớ nghĩa',assembly:'Ráp cấu tạo chữ',composition:'Ghép từ'};
 const SRS_RATING={again:1,good:3};
-const SRS_ACTIVE=false; // activation requires integration QA; do not change in a release merge.
+const SRS_ACTIVE=true; // Phase 5 activation approved 2026-12-19: FSRS schedules due review, recall feeds FSRS, 60 cards per day.
 let memoryScheduler;
 const srsStateCache=new WeakMap();
 function srsEngine(){
@@ -204,13 +204,18 @@ function srsPrediction(history,now){
  const R=srsEngine().get_retrievability(srsUnpack(state),Math.max(now,state[9]||0),false);
  return {due:state[0],stability:state[1],difficulty:state[2],retrievability:R,reviews:state[5],lapses:state[6]};
 }
+// Unmeasured skills follow the card's live appointment. memoryLegacyDue is frozen at the first observation
+// (sometimes 0), so never let it pull a card earlier than its current legacy date.
+function srsFallbackDue(item){
+ const frozen=Number.isFinite(item.memoryLegacyDue)?item.memoryLegacyDue:0,live=Number.isFinite(item.nextReviewAt)?item.nextReviewAt:0;
+ return Math.max(frozen,live);
+}
 function srsProjection(item,skills,now=Date.now()){
  item=srsSharedItem(item);
  return srsProjectShared(item,skills,now);
 }
 function srsProjectShared(item,skills,now){
- const fallback=Number.isFinite(item.memoryLegacyDue)?item.memoryLegacyDue:
-  Number.isFinite(item.nextReviewAt)?item.nextReviewAt:0;
+ const fallback=srsFallbackDue(item);
  const rows=skills.map(skill=>({skill,...(srsPrediction(item.memorySrs?.[skill],now)||{due:fallback,retrievability:null,stability:null,difficulty:null,reviews:0,lapses:0}),historyConflict:!!item.memoryConflicts?.includes(skill)}));
  const due=rows.length?Math.min(...rows.map(row=>row.due)):fallback;
  const dueSkills=rows.filter(row=>row.due<=now).map(row=>row.skill);
@@ -231,7 +236,7 @@ function srsDueCandidates(entries,now){
  const candidates=[];
  for(const entry of srsUniqueEntries(entries)){
   const item=srsSharedItem(entry.item,entry.id);
-  const fallback=Number.isFinite(item.memoryLegacyDue)?item.memoryLegacyDue:Number.isFinite(item.nextReviewAt)?item.nextReviewAt:0;
+  const fallback=srsFallbackDue(item);
   // Index deadlines by cached immutable FSRS state; compute time-varying
   // recall probability only for due skills. No persisted derived data can
   // become stale after merge/reset; rebuilding is deterministic.

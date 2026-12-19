@@ -22,8 +22,9 @@ def check(engine,origin):
             return
         if p=='memory-srs.js':
             src=file.read_text()
-            assert 'const SRS_ACTIVE=false;' in src
-            route.fulfill(status=200,content_type='text/javascript',body=src.replace('const SRS_ACTIVE=false;','const SRS_ACTIVE=true;'))
+            # FSRS scheduling is active in the shipped source since 2026-12-19; Storage V2 is exercised on top of it.
+            assert 'const SRS_ACTIVE=true;' in src
+            route.fulfill(status=200,content_type='text/javascript',body=src)
             return
         if p=='cloud-save.js':
             src=file.read_text()

@@ -64,7 +64,7 @@ def check(engine):
         page.wait_for_function("document.getElementById('app-loading').hidden || !document.getElementById('app-loading-retry').hidden",timeout=60000)
         assert page.locator('#app-loading').is_hidden(),(engine.name,page.locator('#app-loading-status').text_content(),errors)
         assert page.evaluate("appReady && standaloneHosting && !v2Gameplay && !legacyFailure && scope===onlineOwner")
-        assert page.evaluate("!SRS_ACTIVE && !SMART_REVIEW_PREVIEW_ENABLED")
+        assert page.evaluate("SRS_ACTIVE && !SMART_REVIEW_PREVIEW_ENABLED")  # FSRS scheduling active since 2026-12-19; preview gate stays closed
         assert page.evaluate("SMART_REVIEW_ACCOUNT_ENABLED ? (!!smartReviewRuntime?.accountCommit && !!smartReviewRuntime?.checkpoint && !!smartReviewRuntime?.cumulative && !smartReviewRuntime?.localCommit) : !smartReviewRuntime"), (engine.name, errors)
         assert page.evaluate("book['好'].seen")==2
     try:

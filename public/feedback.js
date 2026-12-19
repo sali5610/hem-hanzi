@@ -54,6 +54,8 @@
   if(typeof speechAudioHooks!=='undefined'){
     speechAudioHooks.pauseMusic=pauseForSpeech;
     speechAudioHooks.resumeMusic=resumeAfterSpeech;
+    // After the audio graph is rebuilt or resumes, the old player is bound to a dead route.
+    speechAudioHooks.renewMusic=()=>{if(typeof mediaRouteUnavailable==='function'&&mediaRouteUnavailable(ambience))renewAmbience();if(!musicWasActive)play();};
   }
   function play() {
     if (!enabled || mixerLevels.music===0 || document.hidden || (typeof audioPageInactive!=='undefined'&&audioPageInactive) || activeSpeech || playPending) return;

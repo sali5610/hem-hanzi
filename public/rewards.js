@@ -201,6 +201,31 @@ function assemblyRetention(days){
  }
  return {days,total,correct};
 }
+// Recall questions are FSRS observations of the skill they test; reading is not a modeled skill.
+function recallFsrsSkill(evidence){
+ const m=evidence?.modality;
+ return m==='meaning-to-glyph'?(evidence.question?.ordered?'composition':'face'):m==='glyph-to-meaning'?'meaning':m==='assembly'?'assembly':null;
+}
+// Apply one first-choice recall answer to a (possibly detached) card under the FSRS schedule.
+function applyRecallObservation(item,evidence,remembered,sessionId,now){
+ const skill=recallFsrsSkill(evidence);
+ if(!skill||!srsRequiredSkills(item,true).includes(skill))return false;
+ const rating=remembered?SRS_RATING.good:SRS_RATING.again;
+ if(!srsRecordItem(item,skill,[now,String(sessionId).slice(0,96),rating,'recall'],item.nextReviewAt))return false;
+ // A passed screening exempts the card like the legacy grade did: unmeasured skills get the tier's next interval.
+ if(remembered)item.memoryLegacyDue=Math.max(item.memoryLegacyDue||0,now+(reviewIntervals[Math.min(3,item.tier||0)]||SRS_DAY));
+ srsApplyRewardProjection(item,rating,now);
+ return true;
+}
+// FSRS projection for the due-screening commit; same contract as applyLegacyDueGrade.
+function applyFsrsDueGrade(item,remembered,sessionId,now,activeRound,evidence){
+ if(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound)return false;
+ if(!applyRecallObservation(item,evidence,remembered,sessionId,now))return false;
+ if(!remembered){item.recallForgottenAt=now;item.wrong=(item.wrong||0)+1;}
+ item.recallSession=sessionId;
+ item.lastQualifiedAt=now;
+ return true;
+}
 // Shared legacy projection; callers may apply it to a detached draft.
 function applyLegacyDueGrade(item,remembered,sessionId,now,activeRound){
  if(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound)return false;

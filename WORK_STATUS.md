@@ -1347,3 +1347,18 @@ Lỗi trên production 9a936e3d: dọn v1 xoá cả dấu hoàn thành của bà
 
 ### 19/12/2026 · Yêu cầu release bản sửa hiển thị · base 5142d36
 Người dùng đồng ý deploy. Full QA 8 job (lần đầu có gameplay-matrix) chạy trên commit này.
+
+### 19/12/2026 · Production bản sửa hiển thị · candidate 60fe7ed
+QA 50472025316 8/8 (gameplay-matrix 14 phút, extended-regression 11 phút). PR #32 main 64addb2 trùng nội dung. Request 579c679, publish 50473413098 SUCCESS. Worker 015df664-4a70-4a4f-82c9-c032538975a6, rollback 9a936e3d-8234-443e-89c5-7b5e1f854e7c. PASS Worker/D1/OAuth, live bundle và Google login start; navigation.js có compactBoardMark, cloud-save session-compaction-2. Lần release sau ghim rollback 015df664.
+
+### 19/12/2026 · Kích hoạt FSRS · base ef35c03
+Người dùng duyệt bật lịch ôn mới, recall là một hệ thống với FSRS, giới hạn 60 thẻ/ngày. Đánh giá trên file export thật (chỉ trong /tmp, không commit). Đổi: SRS_ACTIVE=true; recall chạy dưới FSRS (applyFsrsDueGrade, applyRecallObservation, recall tích luỹ ghi book trong cùng giao dịch); srsCappedCandidates/srsAdmit/navigationData.srsDaily; srsFallbackDue. Test: srs-activation.cjs mới (prebuild); các test lịch cũ chạy adaptive:false; harness luôn nạp ts-fsrs. Kết quả: prebuild PASS, 25 bộ dài PASS (gồm lesson-matrix), transfer/progress-transfer/pwa-shell/adaptive-browser PASS, recall-browser PASS khi chạy riêng (1 lần page.goto timeout trong button-browser là chập chờn), button-browser chỉ còn 3 lỗi focus WebKit cũ. Mô phỏng export: hàng ôn hôm nay 60, không thẻ nào đến hạn epoch. Chưa QA GitHub, chưa deploy.
+
+### 19/12/2026 · Yêu cầu release kích hoạt FSRS · base f03d3b4
+Người dùng đồng ý deploy lịch ôn FSRS. Full QA 8 job trên commit này.
+
+### 19/12/2026 · Yêu cầu release FSRS + âm thanh · base 680765e
+QA 50475912987 bị huỷ: storage-e2e-v2-browser còn khẳng định SRS_ACTIVE=false (đã sửa 99636dc, chạy local PASS Chromium/WebKit). Gộp thêm: sửa âm thanh đột ngột tắt (tạo lại audio graph khi bị interrupted/resume treo, khôi phục nhạc nền; game-audio có 2 kịch bản mới) và 178 file một âm tiết khử ồn (người dùng nghe duyệt; 46 file còn lỗi giữ bản gốc chờ bản thu thay thế), cache voice-denoise-1. prebuild PASS, audio suites PASS, audit-mandarin-audio PASS. Full QA 8 job trên commit này.
+
+### 19/12/2026 · QA lại sau sửa gate test · base 25469a1
+QA 50476733102: lần 1 storage-e2e-v2 lost-response chập chờn (local PASS 4/4, lần 2 trên CI PASS); lần 2 lỗi thật ở authenticated-bootstrap-browser (khẳng định !SRS_ACTIVE) — đã sửa, local PASS Chromium/WebKit. Toàn bộ bước của job button-browser chạy local PASS. Full QA 8 job trên commit này.
