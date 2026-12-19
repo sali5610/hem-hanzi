@@ -573,7 +573,7 @@ function mediaRouteUnavailable(audio){const route=mediaGains.get(audio);return !
 function discardMedia(audio){try{audio.pause();}catch{}releaseSpeechMedia(audio);}
 // Reserve output headroom; never amplify quiet speech or alter its pitch.
 const SPEECH_PEAK_CEILING = Math.pow(10,-3/20);
-const speechAudioHooks = {pauseMusic:null,resumeMusic:null};
+const speechAudioHooks = {pauseMusic:null,resumeMusic:null,renewMusic:null};
 let speechMusicResumeTimer=null, audioPageInactive=false;
 // Correct the measured DC bias without changing timing, tone, or source MP3.
 // A first-order 20 Hz DC blocker is far below Mandarin's pitch range.
@@ -649,7 +649,7 @@ function releaseSpeechMedia(audio){
 }
 let audioContext = null, effectGain = null, currentCue = null;
 const cueBuffers = new Map();
-let audioResumePending=null;
+let audioResumePending=null,audioGraphStale=false;
 function ensureAudioGraph(){
  if(audioContext&&audioContext.state!=='closed')return;
  const Context=window.AudioContext||window.webkitAudioContext;
@@ -659,7 +659,10 @@ function ensureAudioGraph(){
   gain.gain.value=mixerLevels.effects;gain.connect(context.destination);
   audioContext=context;effectGain=gain;audioResumePending=null;
   context.onstatechange=()=>{
-   if(audioContext!==context||context.state==='running')return;
+   if(audioContext!==context)return;
+   // Music routed through the graph does not restart by itself after an iOS interruption ends.
+   if(context.state==='running'){speechAudioHooks.renewMusic?.();return;}
+   if(context.state==='interrupted')audioGraphStale=true;
    // A source interrupted mid-word must not be replayed from the beginning.
    if(activeSpeech?.source||activeSpeech?.audio&&mediaRouteUnavailable(activeSpeech.audio))stopSpeech('interrupted');
    stopGameSounds();
@@ -672,8 +675,23 @@ function reapAbandonedSpeech(){
   stopSpeech('interrupted');
  }
 }
+// iOS can leave a context interrupted or silently suspended after a call, Siri, a notification or a route
+// change. Closing it and building a fresh graph inside the next tap is the only reliable recovery.
+function renewAudioGraph(){
+ const Context=window.AudioContext||window.webkitAudioContext;
+ if(!Context)return;
+ const old=audioContext;
+ if(activeSpeech?.source||activeSpeech?.audio&&mediaGains.has(activeSpeech.audio))stopSpeech('interrupted');
+ stopGameSounds();
+ // Decoded cue buffers are not bound to a context, so the first tap after renewal still has its sound.
+ audioContext=null;effectGain=null;audioResumePending=null;audioGraphStale=false;
+ try{old?.close?.()?.catch?.(()=>{});}catch{}
+ ensureAudioGraph();
+ speechAudioHooks.renewMusic?.();
+}
 function unlockAudio() {
  if(document.hidden||audioPageInactive)return;
+ if(audioContext&&(audioGraphStale||audioContext.state==='interrupted'))renewAudioGraph();
  ensureAudioGraph();
  try{const session=window.navigator?.audioSession;if(session&&session.type!=='playback')session.type='playback';}catch{}
  const context=audioContext;
@@ -682,7 +700,8 @@ function unlockAudio() {
  const clear=()=>{if(audioResumePending===attempt)audioResumePending=null;};
  try{Promise.resolve(context.resume()).catch(()=>{}).finally(clear);}catch{clear();}
  // A late completion from an old resume attempt must not clear a newer one.
- setTimeout(clear,750);
+ // A resume that never reaches running marks the graph stale; the next tap rebuilds it.
+ setTimeout(()=>{if(audioContext===context&&context.state!=='running'&&!document.hidden&&!audioPageInactive)audioGraphStale=true;clear();},750);
 }
 function audioForeground(){
  if(document.hidden)return;
@@ -885,7 +904,7 @@ function recordingKey(card) {
 const preparedRecordings = new Map();
 const RECORDING_LOAD_LIMIT=2500, MEDIA_START_LIMIT=3500, MEDIA_TOTAL_LIMIT=20000;
 function recordingURL(key) {
- return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-volume-1';
+ return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-denoise-1';
 }
 function recordingBuffer(key) {
  if (!audioContext?.decodeAudioData || audioContext.state==='closed' || typeof fetch !== 'function') return null;
