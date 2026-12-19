@@ -73,7 +73,7 @@ assert.equal(observedRecallError({outcome:'incorrect',modality:'glyph-to-reading
 assert.equal(observedRecallError({outcome:'incorrect',modality:'glyph-to-reading'},rest,{expected:['nǚ'],selected:['nǔ']}),'reading-selection');
 assert.equal(observedRecallError({outcome:'incorrect',modality:'structure'},rest,{expected:['亻 + 木'],selected:['木 + 亻']}),'component-order');
 assert.equal(observedRecallError({outcome:'incorrect',modality:'structure'},rest,{expected:['亻 + 木'],selected:['亻 + 本']}),'component-selection');
-assert.equal(run('SRS_ACTIVE'),false);
+assert.equal(run('SRS_ACTIVE'),true);
 console.log('Phase 5.1: real catalogue, verified receipts, six independent skill rows, shared context, chronology, hints, order/reading, read-only roundtrip PASS');
 
 // Phase 5.2 — exercise the actual comparison content and relatedDue v2
@@ -173,7 +173,7 @@ assert.equal(report.evaluation.rows.length,0);
 const imported=clone({entries:fullInputs.entries,navigation:fullInputs.navigation,catalogue:fullInputs.catalogue,groups:fullInputs.groups});
 assert.deepEqual(buildAdaptiveShadowReport({...fullInputs,...imported}),report);
 assert.deepEqual(JSON.parse(run('JSON.stringify({book,navigationData})')),bare);
-assert.equal(run('SRS_ACTIVE'),false);
+assert.equal(run('SRS_ACTIVE'),true);
 console.log('Phase 5.2/5.3: comparison types, relatedDue actual grouping and workload, gold/overdue/lapse/backlog, actual FSRS chronology, deterministic recompute PASS',JSON.stringify({legacy:plan.legacyItems,candidate:plan.proposedItems,backlogGroups:backlog.backlog.length,forecastSamples:evaluation.rows[0].n}));
 
 // Phase 5.4 — validate detached portable archive and aggregate-only offline

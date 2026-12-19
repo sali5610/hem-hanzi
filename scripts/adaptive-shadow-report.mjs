@@ -18,10 +18,10 @@ export function analyzeArchive(archive,now=Date.now()){
  // The existing harness provides a disposable in-memory localStorage and
  // actual catalogue/game functions. Any legacy boot migration stays inside
  // that copy. Raw archive evidence and original schedule remain untouched.
- const app=makeApp(new Map(Object.entries(raw).map(([k,v])=>[k,json(v)])),'#learn',null,{now});
+ const app=makeApp(new Map(Object.entries(raw).map(([k,v])=>[k,json(v)])),'#learn',null,{now,adaptive:false});
  const run=app.run;
  const value=code=>JSON.parse(run('JSON.stringify('+code+')'));
- if(run('SRS_ACTIVE')!==false)throw Error('Requires closed FSRS activation gate');
+ if(run('SRS_ACTIVE')!==false)throw Error('Shadow report must run the legacy scheduler');
  run(read('context-data.js'));
  run(read('context-practice.js').split('const renderUsagePage =')[0]);
  run('var shadowComparisonGroups=[...usageGroups,...buildSoundGroups(hskCards)];registerKnowledgeComparisonGroups(shadowComparisonGroups)');

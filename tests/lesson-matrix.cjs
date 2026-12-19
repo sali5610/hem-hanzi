@@ -124,8 +124,9 @@ for(const [label,ctx] of [['mix',"{type:'mix',ids:[13,14,15],origin:'#review'}"]
 }
 
 // Due review: make a handful of studied cards due, start the first planned group and play it through.
-run(`for(const c of hskCards.filter(c=>c.lesson<=2&&!c.support).slice(0,6))book[cardId(c)].nextReviewAt=1;navPersist()`)
-run("go('#review/due');startDueTurn(pendingDueGroups()[0].map(cardId))")
+// Legacy: make a handful of cards due and start the first planned group. FSRS: let time pass until cards are due.
+if(run('SRS_ACTIVE')){run('var shifted=Date.now()+90*864e5;Date.now=()=>shifted');run("go('#review/due');startDueTurn()")}
+else{run(`for(const c of hskCards.filter(c=>c.lesson<=2&&!c.support).slice(0,6))book[cardId(c)].nextReviewAt=1;navPersist()`);run("go('#review/due');startDueTurn(pendingDueGroups()[0].map(cardId))")}
 ok(run("playSession.context.type")==='review','due turn started')
 playUntil('due','playSession.finished')
 

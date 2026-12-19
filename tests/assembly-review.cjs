@@ -1,5 +1,7 @@
 const assert=require('node:assert/strict');
-const {makeApp}=require('./game-harness.cjs');
+// Legacy tier and group rules stay covered: they are the rollback path after FSRS activation.
+const {makeApp:harnessApp}=require('./game-harness.cjs');
+const makeApp=(existing,initial,legacy,options={})=>harnessApp(existing,initial,legacy,{adaptive:false,...options});
 for(const initialTier of [0,1,2,3]){
  let app=makeApp();
  let run=app.run;

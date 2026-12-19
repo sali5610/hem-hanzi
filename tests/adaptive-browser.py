@@ -34,6 +34,10 @@ with sync_playwright() as pw:
         for name in scripts:
             if name == 'fsrs-vendor':
                 continue  # Shadow grading is outside this display-only test.
+            if name == 'memory-srs':
+                # Learning advice explains legacy due groups; keep it covered as the rollback path after FSRS activation.
+                page.add_script_tag(content=(root / 'memory-srs.js').read_text().replace('const SRS_ACTIVE=true', 'const SRS_ACTIVE=false'))
+                continue
             page.add_script_tag(path=root / (name + '.js'))
         page.evaluate("""() => {
           lessonState.done[1]={test:true};lessonState.done[2]={test:true};

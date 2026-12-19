@@ -1,3 +1,6 @@
+### 19/12/2026 · Phase 5 · Bật lịch ôn FSRS
+Lịch ôn dựa trên khả năng ghi nhớ từng kỹ năng (FSRS, mục tiêu 90%). Câu hỏi recall vẫn chạy trước mỗi lượt ôn đến hẹn và kết quả ghi thẳng vào FSRS; recall tích luỹ cũng vậy. Mỗi ngày tối đa 60 thẻ vào hàng ôn, thẻ có lỗi chưa sửa lên trước. Sửa lỗi thẻ chưa đo kỹ năng bị tính đến hạn quá sớm.
+
 ### 19/12/2026 · Lưu trữ · Dọn chi tiết bàn của lượt đã xong
 Khi mở app, các lượt đã xong từ hôm trước bỏ ảnh chụp từng bàn, giữ kết quả, phiếu recall và các thành phần đã gặp. Mỗi bài từ khoảng 140–180 KB còn khoảng 18 KB, mỗi lần lưu nhẹ hơn tương ứng. Lượt đang chơi, lượt trong ngày và lượt SRS thích ứng giữ nguyên.
 

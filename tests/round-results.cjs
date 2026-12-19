@@ -1,5 +1,7 @@
 const assert=require('node:assert/strict');
-const {makeApp}=require('./game-harness.cjs');
+// Legacy tier and group rules stay covered: they are the rollback path after FSRS activation.
+const {makeApp:harnessApp}=require('./game-harness.cjs');
+const makeApp=(existing,initial,legacy,options={})=>harnessApp(existing,initial,legacy,{adaptive:false,...options});
 // Time travel must remain local to one app and use one clock for timestamps and calendar dates.
 {
  const hostNow=Date.now;

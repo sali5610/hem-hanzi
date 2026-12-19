@@ -1,5 +1,7 @@
 const assert=require('node:assert/strict');
-const {makeApp}=require('./game-harness.cjs');
+// Legacy tier rules stay covered: they are the rollback path after FSRS activation.
+const {makeApp:harnessApp}=require('./game-harness.cjs');
+const makeApp=(existing,initial,legacy,options={})=>harnessApp(existing,initial,legacy,{adaptive:false,...options});
 const app=makeApp(),run=app.run;
 run('Date.now=()=>1800000000000;book={};roundToken="r0";record(cardFor("好"),true)');
 assert.equal(run('book["好"].tier'),0);
