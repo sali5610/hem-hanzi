@@ -51,6 +51,8 @@ function sentenceExampleRowsHTML(rows){
 }
 sentencesHTML=function(rows,{expandable=false}={}){
  rows=uniqueStudyExamples(rows);
+ // The first four sentences are visible on the card: count them as pattern exposure.
+ if(typeof notePatternSeen==='function')notePatternSeen(rows.slice(0,4).flatMap(([h])=>patternIdsFor(h)),'card');
  if(!expandable||rows.length<=4)return '<h3>Câu ví dụ</h3>'+sentenceExampleRowsHTML(rows);
  // Keep a short reader on mobile; every remaining sentence is rendered
  // and its audio button is bound by the existing shared handler.

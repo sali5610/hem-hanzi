@@ -589,6 +589,20 @@ function renderAnnotatedHanzi(h,tokens){
 function renderPatternExampleHanzi(h,pattern){
  return renderAnnotatedHanzi(h,pattern.exampleLexical?.[h]);
 }
+// Pattern exposure is measured, not inferred from lesson completion: the first time a learner opens the lesson's
+// pattern panel, plays a pattern example or sees it as a card example sentence. Strongest source wins.
+const patternIdsByText=new Map();
+function patternIdsFor(h){
+ if(!patternIdsByText.size)for(const [id,examples] of Object.entries(lessonPatternLexical))for(const base of Object.keys(examples))(patternIdsByText.get(base)||patternIdsByText.set(base,[]).get(base)).push(id);
+ return patternIdsByText.get(h)||[];
+}
+function notePatternSeen(ids,via){
+ const rank={card:1,panel:2,audio:3},seen=navigationData.patternSeen||={},now=Date.now();
+ let changed=false;
+ for(const id of ids){const old=seen[id];if(!old){seen[id]={at:now,via};changed=true}else if(rank[via]>rank[old.via]){seen[id]={...old,via};changed=true}}
+ if(changed&&!gameStorage.fenced)navPersist();
+ return changed;
+}
 function renderLessonPatterns(lesson){
  const groups=lesson.patternGroups||[];
  if(!groups.length)return '';
@@ -649,7 +663,7 @@ function renderLessonPage(n){
  if(!unlockedLesson(n)){go('#learn',true);return}const l=hskLessons[n-1],existing=getSession('lesson-'+n),entries=hskCards.filter(d=>!d.support&&practisedIn(d,[n]));
  const menuSession=existing||makeSession(lessonContext(n));
  $('#lessonpage').innerHTML=`<a class="back-link" href="#learn">← Hẻm Hanzi</a><div class="hub-heading town-lesson-heading" style="--shop-art:url(assets/pho/shop-${n}.webp)"><span class="eyebrow">BÀI ${String(n).padStart(2,'0')} · ${completionText(n)}</span><h1>${l.name}</h1><p lang="zh">${l.title} <span>· ${l.pinyin}</span></p></div><div class="lesson-start"><button id="startlesson" class="primary">${existing&&!existing.finished?'Tiếp tục lượt đang dở':lessonComplete(n)?'Ôn lại bài này':lessonCount(n)?'Tiếp tục bài học':'Bắt đầu bài học'} →</button></div><section class="lesson-section lesson-progress" aria-label="Bộ thẻ bài ${n}">${lessonSetSummary(n)}</section><section class="activity-plan lesson-section lesson-activities" aria-labelledby="lesson-activities-heading"><h2 id="lesson-activities-heading">Hoạt động trong bài</h2>${[0,1,2].map(g=>`<div class="activity-group"><h3>${stages[g].name}</h3>${ACTIVITY_DEFS.filter(a=>a.group===g).map(a=>{if(menuSession?.groupedCurriculum)return groupPicker(menuSession,a);const count=targetsFor(n,a.key).length,done=activityComplete(n,a.key),prior=pendingLessonPrerequisite(n,a.key);return `<button class="activity-row" data-complete="${!!(done&&count)}" data-activity="${a.key}" ${count&&!prior?'':'disabled'}><span class="activity-marker ${done&&count?'done':''}">${done&&count?'✓':String(ACTIVITY_DEFS.indexOf(a)+1).padStart(2,'0')}</span><span class="activity-copy"><span class="activity-heading"><b>${a.name}</b><span class="activity-meta">${count?done?'Đã học':(a.key==='pairs'?count/2+' cặp':count+' mục'):'Bỏ qua'}</span></span><small>${count?(prior?'Mở sau khi hoàn thành '+prior.name:a.desc):'Bài này chưa có nội dung phù hợp'}</small></span></button>`}).join('')}</div>`).join('')}${transferActivity(n)}</section><section id="lesson-resources" class="lesson-section lesson-resources" aria-labelledby="lesson-resources-heading"><h2 id="lesson-resources-heading">Tài liệu học</h2>${renderLessonPatterns(l)}<details class="lesson-vocabulary"><summary>Nội dung bài · ${entries.length} mục từ</summary><div class="syllabus-words">${entries.map(d=>`<button class="${vocabularyTint(d).trim()}" data-syllabus="${cardId(d)}">${d.h}<small>${d.p}${(d.coverageId||d.supplemental||d.lesson!==n) ? ' · '+d.m : ''}</small></button>`).join('')}</div><p>Nguồn: 新HSK教程1 · trang ${l.pages} (PDF ${l.pdfPages}). Bộ thủ và chữ thành phần là bài luyện bổ trợ.</p></details></section>${n>1?`<a class="secondary-link" href="#review?mix=${n-1},${n}">Ôn trộn bài ${n-1} và ${n} →</a>`:''}`;
- $('#startlesson').onclick=()=>startLesson(n);document.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>startLesson(n,b.dataset.activity,Number(b.dataset.page)||0));bindSyllabus();mountLessonRoom(n,entries);document.querySelectorAll('[data-pattern-help]').forEach(bindPatternHelp);document.querySelectorAll('[data-pattern]').forEach(b=>b.onclick=()=>speak(b.dataset.pattern,b));
+ $('#startlesson').onclick=()=>startLesson(n);document.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>startLesson(n,b.dataset.activity,Number(b.dataset.page)||0));bindSyllabus();mountLessonRoom(n,entries);document.querySelectorAll('[data-pattern-help]').forEach(bindPatternHelp);document.querySelectorAll('[data-pattern]').forEach(b=>b.onclick=()=>{notePatternSeen(patternIdsFor(b.dataset.pattern),'audio');speak(b.dataset.pattern,b)});document.querySelector('#lessonpage .lesson-pattern-section')?.addEventListener('toggle',e=>{if(e.target.open)notePatternSeen(Object.keys(lessonPatternLexical).filter(id=>id.startsWith(n+'/')),'panel')});
 }
 function bindSyllabus(){document.querySelectorAll('[data-syllabus]').forEach(b=>b.onclick=()=>{
  const id=b.dataset.syllabus;
@@ -2524,6 +2538,7 @@ for(const session of playableSavedSessions()){
 }
 // Runs after every boot repair, including the coverage replay above.
 compactFinishedSessions();
+migrateReadingHistory();
 function switchRecognitionFormat(format){
  if(!playSession || !recognition(activeActivity().key) || queuedTransition)return;
  const a=activeActivity();
@@ -3190,12 +3205,28 @@ function transferKey(){
   return scoped('reading-v1:'+activeEpoch)
  }catch{return null}
 }
+// Reading history lives in navigationData so it syncs across devices, travels in exports and resets with progress.
+// The key stays a write guard: no write when the player, epoch or reset state changed since it was taken.
 function transferHistory(key){
  if(!key)return {}
- try{
-  const saved=JSON.parse(localStorage.getItem(key)||'{}')
-  return Object.fromEntries(Object.entries(saved).filter(([h,v])=>v&&typeof v==='object'&&Number.isFinite(v.at)&&Array.isArray(v.hints)))
- }catch{return {}}
+ const saved=navigationData.reading
+ if(!saved||typeof saved!=='object')return {}
+ return Object.fromEntries(Object.entries(saved).filter(([h,v])=>v&&typeof v==='object'&&Number.isFinite(v.at)&&Array.isArray(v.hints)))
+}
+function transferWrite(history){
+ try{navigationData.reading=history;navPersist();return true}catch{return false}
+}
+// One-time move of this device's local-only history (reading-v1) into the synced record; newer entries win.
+function migrateReadingHistory(){
+ const key=transferKey();
+ if(!key)return false;
+ let local;try{local=JSON.parse(localStorage.getItem(key)||'null')}catch{local=null}
+ if(!local||typeof local!=='object'){try{localStorage.removeItem(key)}catch{}return false}
+ const merged={...transferHistory(key)};
+ for(const [h,v] of Object.entries(local))if(v&&typeof v==='object'&&Number.isFinite(v.at)&&Array.isArray(v.hints)&&!(merged[h]?.at>=v.at))merged[h]=v;
+ if(!transferWrite(merged))return false;
+ try{localStorage.removeItem(key)}catch{}
+ return true;
 }
 function transferKnown(k,limit){
  const item=book[k.key]
@@ -3299,16 +3330,18 @@ function transferExposure(key,d){
  const history=transferHistory(key)
  if(history[d.h])return true
  history[d.h]={at:Date.now(),hints:[],seenOnly:true}
- try{localStorage.setItem(key,JSON.stringify(history));return true}catch{return false}
+ return transferWrite(history)
 }
 function transferSave(key,d,hints,correct,initial=false){
  if(!key||key!==transferKey())return false
  const history=transferHistory(key),old=history[d.h]
  const first=(!old||(old.seenOnly&&initial))&&d.fresh,assisted=hints.length>0,graded=!hints.includes('Phân tích')
- history[d.h]={at:Date.now(),correct,hints,first:old?.first||(first?{correct,hints}:null),
+ // 'lesson' = only the lesson was studied; otherwise the measured source that showed this pattern before the answer.
+ const exposure=navigationData.patternSeen?.[d.id]?.via||'lesson'
+ history[d.h]={at:Date.now(),correct,hints,exposure,first:old?.first||(first?{correct,hints,exposure}:null),
  attempts:(old?.attempts||0)+1,independent:(old?.independent||0)+Number(!assisted),
  assisted:(old?.assisted||0)+Number(assisted&&graded),solved:(old?.solved||0)+Number(correct&&!assisted)}
- try{localStorage.setItem(key,JSON.stringify(history));return true}catch{return false}
+ return transferWrite(history)
 }
 function transferEvidence(card){
  const history=transferHistory(transferKey())
@@ -3396,7 +3429,7 @@ function openTransfer(lesson,short,items=null){
   const prior=!!history[d.h]
   if(!transferExposure(key,d))saved=false
   history=transferHistory(key)
-  frame((index+1)+' / '+batch.length+' · '+d.scene,'<small>'+d.kind+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div><div class="feedback" aria-live="polite"></div>')
+  frame((index+1)+' / '+batch.length+' · '+d.scene,'<small>'+d.kind+(navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div><div class="feedback" aria-live="polite"></div>')
   const at=x=>panel.querySelector('.'+x),tools=at('tools'),tips=at('tips'),detail=at('analysis'),result=at('feedback')
   const words=d.t.filter(x=>x[1])
   function analyse(){

@@ -57,7 +57,7 @@ assert(run('transferBank().filter(d=>d.h.includes("出租车")).every(d=>transfe
 assert(run('transferBank().some(d=>d.h.includes("出租车")&&transferEligible(d,6))&&transferBank().some(d=>d.h.includes("出租车")&&!transferEligible(d,6))'))
 assert(run(`delete book['在-8'];!transferEligible(transferBank().find(d=>d.h.includes('电视')),15)`))
 assert(run(`delete book['饭店-11'];transferBank().some(d=>d.target==='饭店'&&transferEligible(d,6))`))
-run(`const beforeReading=JSON.stringify([book,navigationData]), bank=transferBank(),key6=transferKey()
+run(`const beforeReading=JSON.stringify([book,{...navigationData,reading:undefined}]), bank=transferBank(),key6=transferKey()
  const fam=bank.find(d=>d.h==='我有两个哥哥。')
  transferSave(key6,fam,['Pinyin'],false)`)
 assert.equal(run(`transferPlan(bank,transferHistory(key6),'Đọc câu mới')[0].h`),'我有两个妹妹。')
@@ -88,7 +88,7 @@ assert.equal(run("transferHistory(key6)['我有两个妹妹。'].assisted"),1)
 run(`click6(region6('feedback'),'Tiếp tục');click6(region6('tools'),'Phân tích')
  region6('options').children[0].onclick();submit6();panel6.close()`)
 assert(run("Object.values(transferHistory(key6)).some(v=>v.hints.includes('Phân tích')&&!v.independent&&!v.assisted)"))
-assert(run('beforeReading===JSON.stringify([book,navigationData])'))
+assert(run('beforeReading===JSON.stringify([book,{...navigationData,reading:undefined}])'))
 assert(run("localStorage.setItem('hanzi-active-player','other');!transferSave(key6,fam,[],true)"))
 assert(run("localStorage.removeItem('hanzi-active-player');localStorage.setItem(scoped('reset-epoch'),'new');!transferSave(key6,fam,[],true)"))
 console.log('Transfer OK',catalogue.length,'items',catalogue.filter(x=>x.fresh).length,'new strings, 15 lessons, hints, modal, no grade writes, scope/reset')
@@ -135,4 +135,39 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  const run6=run('transferLessonRun(6).map(d=>d.h)'),own=run('transferBank().filter(d=>d.lesson===6&&transferEligible(d,6)).length')
  assert(run6.length===own&&own>3,run6.length+' vs '+own)
  assert.equal(run('transferZh("饣 gợi ăn, 反 (fǎn)")'),'<span lang="zh-CN">饣</span> gợi ăn, <span lang="zh-CN">反</span> (fǎn)')
+}
+// Reading history syncs: it lives in navigationData.reading, merges per sentence and migrates the old device-only key once.
+{
+ const app2=makeApp(undefined,undefined,null,{legacyStorage:true})
+ app2.run(`for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1};for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}`)
+ const k=app2.run('transferKey()')
+ assert(k&&app2.run(`var d1=transferBank().find(d=>transferEligible(d,15));transferSave(transferKey(),d1,[],true,true)`))
+ assert(app2.run('!!navigationData.reading[d1.h]&&navigationData.reading[d1.h].solved===1'),'saved in navigationData')
+ assert.equal(app2.run(`localStorage.getItem(transferKey())`),null,'no device-only copy written')
+ // Old local-only history moves into the synced record; newer synced entries are not overwritten.
+ app2.run(`var d2=transferBank().filter(d=>transferEligible(d,15))[1];localStorage.setItem(transferKey(),JSON.stringify({[d2.h]:{at:5,hints:[],correct:false},[d1.h]:{at:1,hints:['Nghĩa'],correct:false}}))`)
+ assert(app2.run('migrateReadingHistory()'))
+ assert(app2.run('navigationData.reading[d2.h].at===5&&navigationData.reading[d1.h].solved===1&&localStorage.getItem(transferKey())===null'),'migration merges and removes the old key')
+ // Two devices answering different sentences merge both.
+ const vm=require('node:vm'),mergeSave=vm.runInNewContext(fs.readFileSync('public/save-merge.js','utf8')+'\nmergeSave;')
+ const N='hanzi-match-navigation-v1',base={[N]:{version:1,coverage:{},sessions:{},unlocked:1}}
+ const a={[N]:{...base[N],reading:{'甲':{at:1,hints:[],correct:true}}}},b={[N]:{...base[N],reading:{'乙':{at:2,hints:[],correct:false}}}}
+ const m=mergeSave(base,a,b)[N].reading
+ assert(m['甲']&&m['乙'],'per-sentence merge keeps both devices')
+ console.log('Reading history sync: navigationData record, migration of device-only key, two-device merge')
+}
+// Pattern exposure is measured: card example sentences, the lesson pattern panel and pattern audio; strongest source wins.
+{
+ const app3=makeApp(undefined,undefined,null,{legacyStorage:true})
+ app3.run(`for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1};for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}`)
+ const id='6/grammar-2-2'
+ assert(app3.run(`patternIdsFor('他坐出租车去超市。').includes('${id}')`))
+ assert(app3.run(`!navigationData.patternSeen?.['${id}']`))
+ app3.run(`sentencesHTML([['他坐出租车去超市。','tā zuò chūzūchē qù chāoshì','Anh ấy đi taxi đến siêu thị.']])`)
+ assert.equal(app3.run(`navigationData.patternSeen['${id}'].via`),'card','visible card sentence counts')
+ app3.run(`notePatternSeen(['${id}'],'audio');notePatternSeen(['${id}'],'panel')`)
+ assert.equal(app3.run(`navigationData.patternSeen['${id}'].via`),'audio','stronger source kept')
+ const tagged=app3.run(`(()=>{const d=transferBank().find(x=>x.id==='${id}'&&transferEligible(x,15)),other=transferBank().find(x=>x.id!=='${id}'&&!navigationData.patternSeen?.[x.id]&&transferEligible(x,15));transferSave(transferKey(),d,[],true,true);transferSave(transferKey(),other,[],true,true);return JSON.stringify([navigationData.reading[d.h].exposure,navigationData.reading[d.h].first.exposure,navigationData.reading[other.h].exposure])})()`)
+ assert.equal(tagged,JSON.stringify(['audio','audio','lesson']),'answers record pattern exposure at answer time')
+ console.log('Pattern exposure: card, panel and audio sources, strongest kept, answers tagged')
 }

@@ -1,3 +1,6 @@
+### 19/12/2026 · Phase 6 · Đồng bộ kết quả đọc, đo mẫu câu đã gặp; âm thanh có giấy phép
+Kết quả Ra phố thử chữ đồng bộ giữa các thiết bị và đi kèm file tiến trình. App ghi lại khi bạn thật sự gặp một mẫu câu (mở Mẫu câu trong bài, nghe câu mẫu, hoặc thấy câu ví dụ trên thẻ) và hiện nhãn Mẫu đã gặp / chưa gặp khi đọc. 38 âm tiết bị rè được thay bằng bản thu có giấy phép mở; nguồn ghi trong Cài đặt › Nguồn âm thanh.
+
 ### 19/12/2026 · Phase 5 · Bật lịch ôn FSRS
 Lịch ôn dựa trên khả năng ghi nhớ từng kỹ năng (FSRS, mục tiêu 90%). Câu hỏi recall vẫn chạy trước mỗi lượt ôn đến hẹn và kết quả ghi thẳng vào FSRS; recall tích luỹ cũng vậy. Mỗi ngày tối đa 60 thẻ vào hàng ôn, thẻ có lỗi chưa sửa lên trước. Sửa lỗi thẻ chưa đo kỹ năng bị tính đến hạn quá sớm.
 
