@@ -1356,3 +1356,6 @@ Người dùng duyệt bật lịch ôn mới, recall là một hệ thống v�
 
 ### 19/12/2026 · Yêu cầu release kích hoạt FSRS · base f03d3b4
 Người dùng đồng ý deploy lịch ôn FSRS. Full QA 8 job trên commit này.
+
+### 19/12/2026 · Yêu cầu release FSRS + âm thanh · base 680765e
+QA 50475912987 bị huỷ: storage-e2e-v2-browser còn khẳng định SRS_ACTIVE=false (đã sửa 99636dc, chạy local PASS Chromium/WebKit). Gộp thêm: sửa âm thanh đột ngột tắt (tạo lại audio graph khi bị interrupted/resume treo, khôi phục nhạc nền; game-audio có 2 kịch bản mới) và 178 file một âm tiết khử ồn (người dùng nghe duyệt; 46 file còn lỗi giữ bản gốc chờ bản thu thay thế), cache voice-denoise-1. prebuild PASS, audio suites PASS, audit-mandarin-audio PASS. Full QA 8 job trên commit này.
