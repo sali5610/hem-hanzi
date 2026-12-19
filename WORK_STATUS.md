@@ -1353,3 +1353,6 @@ QA 50472025316 8/8 (gameplay-matrix 14 phút, extended-regression 11 phút). PR 
 
 ### 19/12/2026 · Kích hoạt FSRS · base ef35c03
 Người dùng duyệt bật lịch ôn mới, recall là một hệ thống với FSRS, giới hạn 60 thẻ/ngày. Đánh giá trên file export thật (chỉ trong /tmp, không commit). Đổi: SRS_ACTIVE=true; recall chạy dưới FSRS (applyFsrsDueGrade, applyRecallObservation, recall tích luỹ ghi book trong cùng giao dịch); srsCappedCandidates/srsAdmit/navigationData.srsDaily; srsFallbackDue. Test: srs-activation.cjs mới (prebuild); các test lịch cũ chạy adaptive:false; harness luôn nạp ts-fsrs. Kết quả: prebuild PASS, 25 bộ dài PASS (gồm lesson-matrix), transfer/progress-transfer/pwa-shell/adaptive-browser PASS, recall-browser PASS khi chạy riêng (1 lần page.goto timeout trong button-browser là chập chờn), button-browser chỉ còn 3 lỗi focus WebKit cũ. Mô phỏng export: hàng ôn hôm nay 60, không thẻ nào đến hạn epoch. Chưa QA GitHub, chưa deploy.
+
+### 19/12/2026 · Yêu cầu release kích hoạt FSRS · base f03d3b4
+Người dùng đồng ý deploy lịch ôn FSRS. Full QA 8 job trên commit này.
