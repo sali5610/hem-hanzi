@@ -1359,3 +1359,6 @@ Người dùng đồng ý deploy lịch ôn FSRS. Full QA 8 job trên commit nà
 
 ### 19/12/2026 · Yêu cầu release FSRS + âm thanh · base 680765e
 QA 50475912987 bị huỷ: storage-e2e-v2-browser còn khẳng định SRS_ACTIVE=false (đã sửa 99636dc, chạy local PASS Chromium/WebKit). Gộp thêm: sửa âm thanh đột ngột tắt (tạo lại audio graph khi bị interrupted/resume treo, khôi phục nhạc nền; game-audio có 2 kịch bản mới) và 178 file một âm tiết khử ồn (người dùng nghe duyệt; 46 file còn lỗi giữ bản gốc chờ bản thu thay thế), cache voice-denoise-1. prebuild PASS, audio suites PASS, audit-mandarin-audio PASS. Full QA 8 job trên commit này.
+
+### 19/12/2026 · QA lại sau sửa gate test · base 25469a1
+QA 50476733102: lần 1 storage-e2e-v2 lost-response chập chờn (local PASS 4/4, lần 2 trên CI PASS); lần 2 lỗi thật ở authenticated-bootstrap-browser (khẳng định !SRS_ACTIVE) — đã sửa, local PASS Chromium/WebKit. Toàn bộ bước của job button-browser chạy local PASS. Full QA 8 job trên commit này.
