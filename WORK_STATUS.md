@@ -1347,3 +1347,6 @@ Lỗi trên production 9a936e3d: dọn v1 xoá cả dấu hoàn thành của bà
 
 ### 19/12/2026 · Yêu cầu release bản sửa hiển thị · base 5142d36
 Người dùng đồng ý deploy. Full QA 8 job (lần đầu có gameplay-matrix) chạy trên commit này.
+
+### 19/12/2026 · Production bản sửa hiển thị · candidate 60fe7ed
+QA 50472025316 8/8 (gameplay-matrix 14 phút, extended-regression 11 phút). PR #32 main 64addb2 trùng nội dung. Request 579c679, publish 50473413098 SUCCESS. Worker 015df664-4a70-4a4f-82c9-c032538975a6, rollback 9a936e3d-8234-443e-89c5-7b5e1f854e7c. PASS Worker/D1/OAuth, live bundle và Google login start; navigation.js có compactBoardMark, cloud-save session-compaction-2. Lần release sau ghim rollback 015df664.
