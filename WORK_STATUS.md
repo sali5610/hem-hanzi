@@ -1344,3 +1344,6 @@ extended-regression chạy 23/30 phút ở QA 50360209611. Tách lesson-matrix v
 
 ### 19/12/2026 · Sửa lỗi hiển thị sau khi dọn lượt · base c049134
 Lỗi trên production 9a936e3d: dọn v1 xoá cả dấu hoàn thành của bàn, nên bài đã xong từ hôm trước hiện "0 / 12 nhóm hoạt động" và menu nhóm như chưa học (dữ liệu học không mất). Sửa: v2 giữ dấu {complete:true} (và reviewSkipped) cho từng bàn; v1 được dựng lại dấu hoàn thành cho mọi trang khi khởi động; playableSavedSessions bỏ qua lượt đã dọn; bước dọn chạy sau vòng dựng lại độ phủ; validator xuất/nhập (cloud-save và Worker, giống nhau) chấp nhận dấu hoàn thành trong lượt đã dọn. session-compaction.cjs kiểm tra tiến độ, tiêu đề bài, menu hoạt động trước/sau và sửa v1. prebuild PASS; navigation-flow, lesson-entry, lesson-radical-resume, cloud-save, legacy-write-gameplay PASS. Chưa QA GitHub, chưa deploy. Thu gọn activities đề xuất bỏ (chơi lại nhóm của bài đã xong cần pool đầy đủ).
+
+### 19/12/2026 · Yêu cầu release bản sửa hiển thị · base 5142d36
+Người dùng đồng ý deploy. Full QA 8 job (lần đầu có gameplay-matrix) chạy trên commit này.
