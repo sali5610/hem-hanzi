@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish authorized compaction candidate 51de422'
+    if: github.event.head_commit.message == 'Publish authorized display fix candidate 60fe7ed'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require eight successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 51de4222800063844f6b7dbcef10008be18a8772
+          CANDIDATE: 60fe7ed6a6a5fc3bde3e4925c672f7e7bd4220eb
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish authorized compaction candidate 51de422'
+    if: github.event.head_commit.message == 'Publish authorized display fix candidate 60fe7ed'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 51de4222800063844f6b7dbcef10008be18a8772
+          ref: 60fe7ed6a6a5fc3bde3e4925c672f7e7bd4220eb
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -138,7 +138,7 @@ jobs:
           assert deployments, "No active deployment found"
           versions=deployments[0]["versions"]
           assert len(versions)==1 and versions[0]["percentage"]==100, "Unexpected traffic split"
-          assert versions[0]["version_id"]=="4e0d6aff-3c19-40a4-b375-5bfe06acd802", "Live version changed; recheck rollback target before release"
+          assert versions[0]["version_id"]=="9a936e3d-8234-443e-89c5-7b5e1f854e7c", "Live version changed; recheck rollback target before release"
           print("PASS: retained known rollback target",versions[0]["version_id"])
           PY
 
