@@ -1362,3 +1362,6 @@ QA 50475912987 bị huỷ: storage-e2e-v2-browser còn khẳng định SRS_ACTIV
 
 ### 19/12/2026 · QA lại sau sửa gate test · base 25469a1
 QA 50476733102: lần 1 storage-e2e-v2 lost-response chập chờn (local PASS 4/4, lần 2 trên CI PASS); lần 2 lỗi thật ở authenticated-bootstrap-browser (khẳng định !SRS_ACTIVE) — đã sửa, local PASS Chromium/WebKit. Toàn bộ bước của job button-browser chạy local PASS. Full QA 8 job trên commit này.
+
+### 19/12/2026 · Production FSRS + âm thanh · candidate 56fa9cf
+QA 50478837895 8/8. PR #33 main 8079377 trùng nội dung. Request 706e606, publish 50479893548 SUCCESS. Worker ddffef69-24ff-47d1-a4b1-7462755f526d, rollback 015df664-4a70-4a4f-82c9-c032538975a6. PASS Worker/D1/OAuth, live bundle và Google login start; live memory-srs SRS_ACTIVE=true, app.js có renewAudioGraph và voice-denoise-1, file âm thanh phục vụ 200. Chưa thử iPhone (âm thanh sau gián đoạn, hàng ôn 60 thẻ, recall dưới FSRS). Lần release sau ghim rollback ddffef69. Còn: 46 âm tiết và 29 file cắt/ghép chờ bản thu có giấy phép; Phase 6 đồng bộ kết quả đọc và đo mẫu câu.
