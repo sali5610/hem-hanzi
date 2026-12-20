@@ -904,7 +904,7 @@ function recordingKey(card) {
 const preparedRecordings = new Map();
 const RECORDING_LOAD_LIMIT=2500, MEDIA_START_LIMIT=3500, MEDIA_TOTAL_LIMIT=20000;
 function recordingURL(key) {
- return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-licensed-2';
+ return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-licensed-3';
 }
 function recordingBuffer(key) {
  if (!audioContext?.decodeAudioData || audioContext.state==='closed' || typeof fetch !== 'function') return null;
