@@ -1434,3 +1434,5 @@ Bổ sung sau commit b40e11e: session-compaction.cjs local Node 22 PASS (59.6s; 
 
 ### 21/12/2026 · Yêu cầu release các cập nhật mới · base fd10e2e
 Người dùng yêu cầu QA và deploy các commit mới trên development (efd56f1 e85960d 86b81ee 4bd5906 f55e6ac b40e11e fd10e2e). Full QA 8 job trên commit này.
+
+QA 50665830182 8/8 trên fb046f3 (lần đầu button-browser lỗi chập chờn ở check_drawer_back chromium 1440x900; chạy lại job lỗi trên cùng SHA thì PASS, chạy cục bộ 30 lần đều PASS). Trước đó QA 50661327513 trên 19eb018 lỗi check_pattern_geometry vì fixture không nạp supplementalSentenceTokens (efd56f1); đã sửa test. PR #37 main c790bd2 trùng nội dung. Request b79b600, publish 50669743268 SUCCESS. Worker 25721e49-9130-4060-b73f-0e68aa1bb3b3, rollback 30e6ddeb-7e93-4b75-8051-b5a8e4cd94ee. PASS trang gốc 200, Google login start 302; live study-cards.js có supplementalSentenceTokens, navigation.js có srsCappedCandidates. Gồm 7 commit của phiên song song (efd56f1 e85960d 86b81ee 4bd5906 f55e6ac b40e11e fd10e2e). Lần release sau ghim rollback 25721e49.
