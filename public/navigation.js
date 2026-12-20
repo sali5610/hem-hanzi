@@ -1155,7 +1155,7 @@ async function commitCumulativeRecall(draft){
 }
 // Keep the document fenced until boot reconciles the receipt. A slow
 // lock/network or an ignored reload must never expose a second grade.
-function bindRecallFinish(button,kind,draft,commit){
+function bindRecallFinish(button,kind,draft,commit,close){
  let started=false;
  button.onclick=async()=>{
   if(started||button.disabled||recallCheckpointBusy||!onRecallView(kind)||activeRecallDraft()!==draft)return;
@@ -1178,6 +1178,8 @@ function bindRecallFinish(button,kind,draft,commit){
     }
     return;
    }
+   // Refused before any write: reloading would restore the same screen, so let the learner leave.
+   if(close){button.textContent='Không lưu được · Đóng';button.onclick=close;button.disabled=false;return;}
   }catch{clearTimeout(timer);}
   recover();
  };
@@ -1211,7 +1213,7 @@ function renderSmartDuePreview(){
   if((runtime.accountCommit||runtime.localCommit)&&decision&&plan&&!decision.defer.length){
    const button=page.querySelector('#recall-close');
    button.textContent=plan.session&&recallNeedsGame(decision)?'Tiếp tục ôn':'Hoàn tất lượt ôn';
-   bindRecallFinish(button,'due',draft,commitSmartDuePreview);
+   bindRecallFinish(button,'due',draft,commitSmartDuePreview,()=>{if(!onRecallView('due')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('due',draft,()=>{if(smartDueDraft!==draft)return;smartDueDraft=null;if(onRecallView('due')){smartDueSelection=[];renderReview('due');}});});
    }else bind('recall-close',()=>{if(!onRecallView('due')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('due',draft,()=>{
    if(smartDueDraft!==draft)return;
    smartDueDraft=null;

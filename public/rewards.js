@@ -204,7 +204,7 @@ function assemblyRetention(days){
 // Recall questions are FSRS observations of the skill they test; reading is not a modeled skill.
 function recallFsrsSkill(evidence){
  const m=evidence?.modality;
- return m==='meaning-to-glyph'?(evidence.question?.ordered?'composition':'face'):m==='glyph-to-meaning'?'meaning':m==='assembly'?'assembly':null;
+ return m==='meaning-to-glyph'?(evidence.question?.ordered?'composition':'face'):m==='glyph-to-meaning'?'meaning':m==='assembly'||m==='structure'?'assembly':null;
 }
 // Apply one first-choice recall answer to a (possibly detached) card under the FSRS schedule.
 function applyRecallObservation(item,evidence,remembered,sessionId,now){
@@ -220,7 +220,11 @@ function applyRecallObservation(item,evidence,remembered,sessionId,now){
 // FSRS projection for the due-screening commit; same contract as applyLegacyDueGrade.
 function applyFsrsDueGrade(item,remembered,sessionId,now,activeRound,evidence){
  if(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound)return false;
- if(!applyRecallObservation(item,evidence,remembered,sessionId,now))return false;
+ // Reading is not an FSRS skill: the answer still counts as this card's review, without a memory observation.
+ if(!applyRecallObservation(item,evidence,remembered,sessionId,now)){
+  if(recallFsrsSkill(evidence))return false;
+  if(remembered){item.memoryLegacyDue=Math.max(item.memoryLegacyDue||0,now+(reviewIntervals[Math.min(3,item.tier||0)]||SRS_DAY));item.nextReviewAt=srsCardStatus(item,item,now).due;}
+ }
  if(!remembered){item.recallForgottenAt=now;item.wrong=(item.wrong||0)+1;}
  item.recallSession=sessionId;
  item.lastQualifiedAt=now;

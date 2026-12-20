@@ -1391,3 +1391,12 @@ Người dùng dừng việc âm thanh. Đã duyệt và có trong repo: 178 fil
 
 ### 20/12/2026 · Sửa test theo commit của phiên kia · QA lại
 QA 50625236077 button-browser lỗi do commit của phiên kia: (1) f48aada thêm quan hệ pronunciation-practice nhưng fixture so sánh và đoạn mã trích trong button-browser chưa theo; (2) ff8130d cho readCloudResponse luôn vào nhánh standalone khi standaloneHosting=true, trang test tài khoản Recall thiếu #reset-progress nên lần đọc ném lỗi và không có POST (bisect: e0c8e05 PASS, ff8130d lỗi). Đã sửa test (không đổi runtime). Local: button-browser chỉ 3 lỗi focus WebKit cũ, account host PASS; authenticated-bootstrap, storage-local/sync/gameplay/e2e, progress-transfer, transfer PASS; prebuild PASS. Full QA 8 job trên commit này.
+
+### 20/12/2026 · Production âm thanh đã duyệt + Phase 6 · candidate 8333187
+QA 50627841072 8/8. PR #34 main 47f0bbd trùng nội dung. Request 42d63fb, publish 50629589442 SUCCESS. Worker f9e72d20-6423-4f38-a219-fccfbe7f4386, rollback ddffef69-24ff-47d1-a4b1-7462755f526d. PASS Worker/D1/OAuth, live bundle và Google login start; live app.js voice-licensed-3, navigation.js có migrateReadingHistory, file âm thanh 200. Gồm 5 commit của phiên song song (e0c8e05 ff8130d 08be2ad f48aada 2f03901). Lần release sau ghim rollback f9e72d20. Âm thanh còn lại: docs/audio-status.md.
+
+### 20/12/2026 · Sửa kẹt "Mở lại để kiểm tra kết quả" · base ee60f5f
+Lỗi production f9e72d20 (do kích hoạt FSRS): câu recall "cách đọc" trả lời đúng không có kỹ năng FSRS nên applyFsrsDueGrade trả false; stageDecision coi đúng mà không chấm là lỗi và từ chối cả lượt; nút khôi phục chỉ reload nên khôi phục lại cùng màn hình (vòng lặp). Sửa: câu đọc đúng vẫn chấm thẻ (dời lịch kỹ năng chưa đo, không ghi FSRS); structure → assembly; khi lưu bị từ chối sạch (chưa ghi gì) nút thành "Không lưu được · Đóng" và đóng checkpoint; lỗi ném (mất mạng) vẫn reload để đối soát. srs-activation.cjs thêm 2 kịch bản; prebuild, recall-checkpoint, recall-browser PASS. Chưa QA GitHub, chưa deploy.
+
+### 20/12/2026 · Yêu cầu release sửa vòng lặp recall · base 6bb5e88
+Người dùng đồng ý deploy. Full QA 8 job trên commit này.

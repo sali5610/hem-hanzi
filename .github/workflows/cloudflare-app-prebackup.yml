@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish authorized FSRS candidate 56fa9cf'
+    if: github.event.head_commit.message == 'Publish authorized audio and Phase 6 candidate 8333187'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require eight successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 56fa9cf0097b38643d56a250ce4687ad01f5e8a3
+          CANDIDATE: 833318755dd978713583badd536b2b4a2e5258dc
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish authorized FSRS candidate 56fa9cf'
+    if: github.event.head_commit.message == 'Publish authorized audio and Phase 6 candidate 8333187'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 56fa9cf0097b38643d56a250ce4687ad01f5e8a3
+          ref: 833318755dd978713583badd536b2b4a2e5258dc
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -138,7 +138,7 @@ jobs:
           assert deployments, "No active deployment found"
           versions=deployments[0]["versions"]
           assert len(versions)==1 and versions[0]["percentage"]==100, "Unexpected traffic split"
-          assert versions[0]["version_id"]=="015df664-4a70-4a4f-82c9-c032538975a6", "Live version changed; recheck rollback target before release"
+          assert versions[0]["version_id"]=="ddffef69-24ff-47d1-a4b1-7462755f526d", "Live version changed; recheck rollback target before release"
           print("PASS: retained known rollback target",versions[0]["version_id"])
           PY
 

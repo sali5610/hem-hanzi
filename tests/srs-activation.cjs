@@ -50,7 +50,13 @@ assert.equal(run("r.recallSession"),'due-screen-1')
 run(`var w=${JSON.stringify(card)};w.nextReviewAt=now-day`)
 assert.equal(run("applyFsrsDueGrade(w,false,'due-screen-2',now,0,{modality:'meaning-to-glyph',question:{ordered:false}})"),true)
 assert(run(`w.wrong===${(card.wrong||0)+1}&&w.recallForgottenAt===now&&!!w.memorySrs.face`),'forgotten recall records a face lapse')
-assert.equal(run("applyFsrsDueGrade({...w},true,'due-screen-3',now,0,{modality:'glyph-to-reading',question:{}})"),false,'reading is not an FSRS skill')
+// A remembered reading answer still grades the card (no FSRS observation); refusing it made the commit loop.
+run(`var rd=${JSON.stringify(card)};rd.nextReviewAt=now-day`)
+assert.equal(run("applyFsrsDueGrade(rd,true,'due-screen-3',now,0,{modality:'glyph-to-reading',question:{}})"),true,'reading answer grades the card')
+assert(run("rd.recallSession==='due-screen-3'&&!rd.memorySrs?.reading&&rd.nextReviewAt===srsCardStatus(rd,rd,now).due"),'reading pass is saved and follows the FSRS appointment')
+run(`var fresh=${JSON.stringify(card)};delete fresh.memorySrs;delete fresh.memoryLegacyDue;fresh.nextReviewAt=now-day`)
+assert.equal(run("applyFsrsDueGrade(fresh,true,'due-screen-4',now,0,{modality:'glyph-to-reading',question:{}})"),true)
+assert(run('fresh.nextReviewAt>now'),'with no measured skill due, a reading pass moves the card out of today')
 assert.equal(run("recallFsrsSkill({modality:'meaning-to-glyph',question:{ordered:true}})"),'composition')
 
 // 5. Rollback: the legacy scheduler reads FSRS-written cards without errors and with finite appointments.
