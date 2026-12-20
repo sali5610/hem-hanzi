@@ -1388,3 +1388,6 @@ Nguyên nhân: renderLesson gộp tất cả nhóm kind=sound, kể cả 3 nhóm
 
 ### 20/12/2026 · Âm thanh: dừng, bàn giao · release các phần đã duyệt
 Người dùng dừng việc âm thanh. Đã duyệt và có trong repo: 178 file khử ồn (đã deploy), 38 + 19 bản thu có giấy phép (đã chuyển lại để không bị cắt), mục Nguồn âm thanh. Còn 19 mục cần bản thu mới; Kokoro và MeloTTS đã thử, sai thanh, không dùng. Xem docs/audio-status.md trước khi làm tiếp phần âm thanh. Release này gồm cả 4 commit của sali5610 trên development (e0c8e05 ff8130d 08be2ad f48aada) và Phase 6 đồng bộ đọc/đo mẫu câu. Full QA 8 job trên commit này.
+
+### 20/12/2026 · Sửa test theo commit của phiên kia · QA lại
+QA 50625236077 button-browser lỗi do commit của phiên kia: (1) f48aada thêm quan hệ pronunciation-practice nhưng fixture so sánh và đoạn mã trích trong button-browser chưa theo; (2) ff8130d cho readCloudResponse luôn vào nhánh standalone khi standaloneHosting=true, trang test tài khoản Recall thiếu #reset-progress nên lần đọc ném lỗi và không có POST (bisect: e0c8e05 PASS, ff8130d lỗi). Đã sửa test (không đổi runtime). Local: button-browser chỉ 3 lỗi focus WebKit cũ, account host PASS; authenticated-bootstrap, storage-local/sync/gameplay/e2e, progress-transfer, transfer PASS; prebuild PASS. Full QA 8 job trên commit này.
