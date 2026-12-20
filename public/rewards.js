@@ -28,11 +28,13 @@ function srsHasMistake(item,card=item){
  if(!item)return false;
  const projection=srsCardStatus(item,card);
  item=srsSharedItem(item);
+ const repair=!!item.assemblyRetry&&projection.rows.some(row=>row.skill==='assembly');
+ if(repair)return true; // explicit failed assembly may exist even if an early FSRS rating was rejected
  return projection.rows.some(row=>{
   const state=srsFold(item.memorySrs?.[row.skill]);
   return state?(state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning)&&
    srsCanonicalHistory(item.memorySrs[row.skill]).events.at(-1)?.[2]===SRS_RATING.again:
-   !!(item.needsReview||item.assemblyRetry);
+   !!item.needsReview;
  });
 }
 function srsApplyRewardProjection(item,rating,now=Date.now()){
@@ -219,7 +221,8 @@ function applyRecallObservation(item,evidence,remembered,sessionId,now){
 }
 // FSRS projection for the due-screening commit; same contract as applyLegacyDueGrade.
 function applyFsrsDueGrade(item,remembered,sessionId,now,activeRound,evidence){
- if(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound)return false;
+ const canRepair=typeof srsCardSkills==='function'?srsCardSkills(item).includes('assembly'):srsRequiredSkills(item).includes('assembly');
+ if(canRepair&&(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound))return false;
  // Reading is not an FSRS skill: the answer still counts as this card's review, without a memory observation.
  if(!applyRecallObservation(item,evidence,remembered,sessionId,now)){
   if(recallFsrsSkill(evidence))return false;

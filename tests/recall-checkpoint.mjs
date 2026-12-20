@@ -96,7 +96,7 @@ for(const mode of ['applied','slow','failed','stale']){
   protocol:{stageDecision:()=>({book:{},navigation:{},session:{finished:true}})}};
  const page={querySelector:()=>button};
  const env={smartDueRuntime:()=>runtime,activeRecallDraft:()=>draft,activeRecallReview:()=>runtime.review,reviewDrawerKey:()=>'due',
-  smartDueDraft:draft,smartDueSelection:[],smartDueRecords:()=>[],dueReviewCards:()=>[],makeSession:null,duePracticeCount:null,
+  smartDueDraft:draft,smartDueSelection:[],smartDueRecords:()=>[],recallDueCards:()=>[],dueReviewCards:()=>[],makeSession:null,duePracticeCount:null,
   gameStorage:{},SRS_ACTIVE:false,recallCheckpointBusy:false,onRecallView:()=>mode!=='stale',NAV_KEY:'nav',book:{},navigationData:{},
   applyLegacyDueGrade:null,roundToken:'fixture',$:()=>page,herbBackLink:()=>'',
   location:{hash:'#review/due',reload:()=>reloads++},history:{replaceState:(_,__,route)=>assert.equal(route,'#review/due')},

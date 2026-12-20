@@ -700,13 +700,18 @@ function srsCappedCandidates(candidates,now){
  let room=Math.max(0,SRS_DAILY_LIMIT-Object.keys(ledger.ids).length);
  return ordered.filter(e=>ledger.ids[e.id]||(room>0&&room--));
 }
+// Project the appointment without writing until a real turn has been accepted.
+function srsAdmissionDue(item,id,now){
+ const due=srsCardStatus(item,reviewCardFor(id)||item,now).due;
+ return due<=now&&(item.nextReviewAt??0)>now?due:item.nextReviewAt;
+}
 // Admitted cards also take the FSRS deadline as their stored appointment, which the recall commit checks.
 function srsAdmit(ids,now=Date.now()){
  const ledger=srsDailyLedger(now);
  for(const id of ids){
   ledger.ids[id]=1;
   const item=book[id];
-  if(item){const due=srsCardStatus(item,reviewCardFor(id)||item,now).due;if(due<=now&&(item.nextReviewAt??0)>now)item.nextReviewAt=due;}
+  if(item){const due=srsAdmissionDue(item,id,now);if(due!==item.nextReviewAt)item.nextReviewAt=due;}
  }
  navigationData.srsDaily=ledger;
  persist();navPersist();
@@ -917,8 +922,16 @@ function pendingDueGroups(turn=null,cards=dueReviewCards()){
  const reserved=new Set(turn?.context.reviewIds||[]);
  return planDueGroups(cards.filter(d=>!reserved.has(cardId(d))));
 }
+function srsBoundedDueCandidates(candidates){
+ const chosen=[];
+ for(const entry of candidates){
+  if(chosen.length>=REVIEW_BOARD_LIMIT)break;
+  if(!chosen.length||dueWorkload([...chosen.map(e=>e.card),entry.card])<=DUE_WORK_LIMIT)chosen.push(entry);
+ }
+ return chosen;
+}
 function nextDueCards(){
- if(SRS_ACTIVE)return srsCappedCandidates(srsCandidateDue(),Date.now()).slice(0,REVIEW_BOARD_LIMIT).map(e=>e.card);
+ if(SRS_ACTIVE)return srsBoundedDueCandidates(srsCappedCandidates(srsCandidateDue(),Date.now())).map(e=>e.card);
  return pendingDueGroups()[0]||[];
 }
 // Phase 4.3c — development preview, never writes a learner grade.
@@ -948,10 +961,13 @@ function closeRecallCheckpoint(kind,draft,apply){
  if(!storage){apply();return;}
  if(recallCheckpointBusy)return;
  recallCheckpointBusy=true;
+ let settled=false;
+ const stall=setTimeout(()=>{if(!settled)location.reload();},8000);
  storage.write(kind,draft.checkpointRaw??null,null).then(saved=>{
+  settled=true;clearTimeout(stall);
   if(!saved){location.reload();return;}
   recallCheckpointBusy=false;apply();
- }).catch(()=>location.reload());
+ }).catch(()=>{settled=true;clearTimeout(stall);location.reload();});
 }
 function restoreRecallDraft(kind,saved){
  try{return readRecallDraft(kind,saved)}catch{return null;}
@@ -966,7 +982,7 @@ function readRecallDraft(kind,saved){
  let cards,session;
  if(kind==='due'){
   if(!Number.isFinite(p.priority)||navigationData.sessions[t.sessionId]||currentDueTurn()||runtime.protocol.mergeCheckpoint(t,t).status!=='merged')return null;
-  cards=dueReviewCards().filter(c=>t.items.some(i=>i.id===cardId(c)));
+  cards=recallDueCards().filter(c=>t.items.some(i=>i.id===cardId(c)));
   const records=smartDueRecords(cards);
   if(records.length!==t.items.length||t.items.some(i=>!records.some(r=>cardId(r.card)===i.id&&r.revision===i.revision&&r.dueAt===i.dueAt&&r.tier===i.tier&&r.repairRequired===i.repairRequired)))return null;
  }else{
@@ -1035,27 +1051,47 @@ function startCumulativeRecallPreview(session){
 function smartDueRuntime(){
  return typeof smartReviewRuntime!=='undefined'?smartReviewRuntime:null;
 }
-function smartDueRecords(cards){
+// A previously started screening must remain resumable even after midnight
+// or a concurrent admission fills today's intake. It is not a new admission.
+function recallDueCards(){
+ return SRS_ACTIVE?srsCandidateDue().map(e=>e.card):dueReviewCards();
+}
+// Screening must assess a skill that is actually due. A correct answer to
+// a different, early FSRS skill cannot be accepted as a spaced repetition.
+function srsRecallModalities(item,card,now){
+ const projection=srsCardStatus(item,card,now),due=new Set(projection.dueSkills);
+ const modes=[];
+ if(due.has([...card.h].length>1?'composition':'face'))modes.push('meaning-to-glyph');
+ if(due.has('meaning'))modes.push('glyph-to-meaning');
+ if(due.has('assembly'))modes.push('structure');
+ // Reading has no FSRS skill; preserve its legacy use for unmeasured due cards.
+ if(projection.rows.some(row=>due.has(row.skill)&&row.retrievability===null))modes.push('glyph-to-reading');
+ return modes;
+}
+function smartDueRecords(cards,admitAt=null){
  const runtime=smartDueRuntime();
  if(!runtime)return [];
  return cards.flatMap(card=>{
-  const id=cardId(card),item=book[id];
-  if(!item)return [];
+  const id=cardId(card),stored=book[id];
+  if(!stored)return [];
+  const item=admitAt===null?stored:{...stored,nextReviewAt:srsAdmissionDue(stored,id,admitAt)};
   const task=!card.radical&&[...card.h].length===1?characterPath([card]).tasks.find(t=>t.h===card.h&&playableAssemblyTask(t)):null;
-  return [{card:{...card,senseId:id},tier:item.tier||0,dueAt:item.nextReviewAt??0,revision:runtime.protocol.gradeRevision(item),repairRequired:!!item.assemblyRetry,parts:task?.parts}];
+  return [{card:{...card,senseId:id},tier:item.tier||0,dueAt:item.nextReviewAt??0,revision:runtime.protocol.gradeRevision(item),repairRequired:!!item.assemblyRetry&&(!SRS_ACTIVE||!!task),parts:task?.parts,...(SRS_ACTIVE?{allowedModalities:srsRecallModalities(item,card,admitAt??Date.now())}:{})}];
  });
 }
 function startSmartDuePreview(cards){
  const runtime=smartDueRuntime();
- if(!runtime||currentDueTurn()||!cards.length)return false;
+ if(!runtime||currentDueTurn())return false;
  if(recallCheckpointBusy)return true;
  const saved=runtime.checkpoint?.read('due');
  smartDueDraft=smartDueDraft||restoreRecallDraft('due',saved);
  if(smartDueDraft){if(onRecallView('due'))renderSmartDuePreview();else go('#review/due');return true;}
- const records=smartDueRecords(cards);
+ if(!cards.length)return false;
+ const now=Date.now(),records=smartDueRecords(cards,SRS_ACTIVE?now:null);
  if(records.length!==cards.length)return false;
- const turn=runtime.review.begin({sessionId:'due-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),records,now:Date.now()});
+ const turn=runtime.review.begin({sessionId:'due-screen-'+now+'-'+Math.random().toString(36).slice(2,8),records,now});
  if(!turn||!turn.items.some(i=>i.question))return false;
+ if(SRS_ACTIVE)srsAdmit(cards.map(cardId),now);
  smartDueDraft={turn,cards:new Map(cards.map(c=>[cardId(c),c])),priority:dueGroupPriority(cards)};
  const draft=smartDueDraft,origin=location.hash;draft.checkpointRaw=saved?.raw??null;draft.selection=[];
  saveRecallCheckpoint('due',draft,turn,[],()=>{
@@ -1127,7 +1163,7 @@ function recallSummary(decision,plan){
 async function commitSmartDuePreview(draft){
  const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
  if(!host||draft!==smartDueDraft||gameStorage.fenced||recallCheckpointBusy)return false;
- const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
+ const current=smartDueRecords(recallDueCards().filter(c=>draft.cards.has(cardId(c))));
  const now=Date.now(),decision=runtime.review.finalize(draft.turn,current,now);
  if(!decision||decision.defer.length)return false;
  const plan=runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
@@ -1216,18 +1252,19 @@ function renderSmartDuePreview(){
  if(!q){
   if(cumulative){
    const decision=review.finalize(draft.turn,draft.session,cumulativeRecallBoards(draft.session));
-   frame((decision?'<p role="status">'+decision.pass.length+'/'+decision.cardIds.length+' thẻ vượt qua</p><p>'+(decision.proposedReplacement?'Có thể thay một lượt nhận diện chữ–chữ.':'Giữ nguyên lượt nhận diện để luyện lại.')+'</p>':'<p role="status">Không đủ điều kiện thay lượt nhận diện.</p>')+'<p>'+(runtime.accountCommit||runtime.localCommit?'Không thay đổi cấp thẻ hay lịch ôn.':'Bản kiểm thử chưa thay lượt chơi hay ghi điểm.')+'</p><button class="primary" id="recall-close">Tiếp tục Tổng ôn</button>');
-   if((runtime.accountCommit||runtime.localCommit)&&decision){
-    const button=page.querySelector('#recall-close');
-    bindRecallFinish(button,'cumulative',draft,commitCumulativeRecall);
-   }else bind('recall-close',()=>{if(!onRecallView('cumulative')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('cumulative',draft,()=>{
+   frame((decision?'<p role="status">'+decision.pass.length+'/'+decision.cardIds.length+' thẻ vượt qua</p><p>'+(decision.proposedReplacement?'Có thể thay một lượt nhận diện chữ–chữ.':'Giữ nguyên lượt nhận diện để luyện lại.')+'</p>':'<p role="status">Không đủ điều kiện thay lượt nhận diện.</p>')+'<p>'+(runtime.accountCommit||runtime.localCommit?(SRS_ACTIVE?'Kết quả kiểm tra được dùng để cập nhật trí nhớ.':'Không thay đổi cấp thẻ hay lịch ôn.'):'Bản kiểm thử chưa thay lượt chơi hay ghi điểm.')+'</p><button class="primary" id="recall-close">Tiếp tục Tổng ôn</button>');
+   const close=()=>{if(!onRecallView('cumulative')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('cumulative',draft,()=>{
     if(smartChallengeDraft!==draft)return;
     smartChallengeDraft=null;
     if(onRecallView('cumulative')){smartDueSelection=[];startContext(draft.session.context,'all',true);}
-   });});
+   });};
+   if((runtime.accountCommit||runtime.localCommit)&&decision){
+    const button=page.querySelector('#recall-close');
+    bindRecallFinish(button,'cumulative',draft,commitCumulativeRecall,close);
+   }else bind('recall-close',close);
    return true;
   }
-  const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
+  const current=smartDueRecords(recallDueCards().filter(c=>draft.cards.has(cardId(c))));
   const decision=runtime.review.finalize(draft.turn,current,Date.now());
   const plan=decision&&runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
   frame(decision&&plan?recallSummary(decision,plan)+'<button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
@@ -1281,15 +1318,12 @@ function startDueTurn(groupIds=null){
  if(!session&&SRS_ACTIVE){
   // Recall screening runs first under FSRS too; forgotten cards continue in the remediation games.
   // Keep the screening inside the same workload budget as a due group, so its remediation turn can be built.
-  const candidates=srsCappedCandidates(srsCandidateDue(),Date.now()),chosen=[];
-  for(const e of candidates){
-   if(chosen.length>=REVIEW_BOARD_LIMIT)break;
-   if(!chosen.length||dueWorkload([...chosen,e.card])<=DUE_WORK_LIMIT)chosen.push(e.card);
-  }
-  if(!chosen.length){go('#review/due');return}
-  srsAdmit(chosen.map(cardId));
-  if(startSmartDuePreview(chosen))return;
-  return startAdaptiveDueTurn(candidates);
+  // Resume before choosing or charging any unrelated cards.
+  if(startSmartDuePreview([]))return;
+  const selected=srsBoundedDueCandidates(srsCappedCandidates(srsCandidateDue(),Date.now()));
+  if(!selected.length){go('#review/due');return}
+  if(startSmartDuePreview(selected.map(e=>e.card)))return;
+  return startAdaptiveDueTurn(selected);
  }
  if(!session){
   const groups=groupIds?[]:pendingDueGroups();
@@ -1455,7 +1489,7 @@ function renderReview(drawerKey=''){
 // is intentionally separate from makeSession until the session/reward/merge
 // activation gate has passed integrated QA. It uses real curriculum IDs.
 function srsCardSkills(card){
- return srsRequiredSkills(card,!card.radical&&[...card.h].length===1&&characterPath([card]).tasks.length>0);
+ return srsRequiredSkills(card,!card.radical&&[...card.h].length===1&&characterPath([card]).tasks.some(playableAssemblyTask));
 }
 function srsEligibleEntries(cards=acquired()){
  const eligible=studiedCards();
@@ -1501,7 +1535,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
  function addAssembly(card,prerequisite){
   const path=characterPath([card]);
   path.pieces.forEach(needRadical);
-  for(const task of path.tasks)put('assembly',task,'assembly',prerequisite);
+  for(const task of path.tasks.filter(playableAssemblyTask))put('assembly',task,'assembly',prerequisite);
  }
  function needCharacter(card){
   if(!card||owned(card))return;
@@ -2528,7 +2562,7 @@ function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.componentPlanVersion===1)groupsForSession(s);if(s.boards[boardKey(s)]?.retiredShape){const next=packedNextPosition(s);if(!next){go(s.context.origin||'#learn',true);return}s.index=next.index;s.page=next.page;}if(s.boards[boardKey(s)]?.recallSubstituted){const next=packedNextPosition(s);if(!next){go('#learn',true);return;}s.index=next.index;s.page=next.page;}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.compacted&&s.finished){playSession=null;go(s.context.origin||(s.context.type==='lesson'?'#lesson/'+s.context.lesson:'#review'),true);return}if(s.componentPlanVersion===1)groupsForSession(s);if(s.boards[boardKey(s)]?.retiredShape){const next=packedNextPosition(s);if(!next){go(s.context.origin||'#learn',true);return}s.index=next.index;s.page=next.page;}if(s.boards[boardKey(s)]?.recallSubstituted){const next=packedNextPosition(s);if(!next){go('#learn',true);return;}s.index=next.index;s.page=next.page;}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
 init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){

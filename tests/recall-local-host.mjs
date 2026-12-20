@@ -54,7 +54,7 @@ async function runLocalRecallHostTests(createHost,createProtocol,review,grade,na
   replacements.push(url);
   location.hash=url;
  }};
- const env={history,recallCheckpointBusy:false,smartDueDraft:draft,smartDueRuntime:()=>({review,protocol,localCommit:{readSnapshot:()=>before,commit:async d=>{captured=d;if(navigateDuringCommit)location.hash='#collection';return {status:'applied'}}}}),gameStorage:{fenced:false},SRS_ACTIVE:false,smartDueRecords:()=>[record],dueReviewCards:()=>[card],cardId:c=>c.h,Date:{now:()=>now+4},makeSession:()=>null,duePracticeCount:()=>0,setPackedStart:()=>{},NAV_KEY:keys[3],book,navigationData,applyLegacyDueGrade:grade,roundToken:'test',sessionLink:s=>'#play/'+s.id,location};
+ const env={history,recallCheckpointBusy:false,smartDueDraft:draft,smartDueRuntime:()=>({review,protocol,localCommit:{readSnapshot:()=>before,commit:async d=>{captured=d;if(navigateDuringCommit)location.hash='#collection';return {status:'applied'}}}}),gameStorage:{fenced:false},SRS_ACTIVE:false,smartDueRecords:()=>[record],recallDueCards:()=>[card],dueReviewCards:()=>[card],cardId:c=>c.h,Date:{now:()=>now+4},makeSession:()=>null,duePracticeCount:()=>0,setPackedStart:()=>{},NAV_KEY:keys[3],book,navigationData,applyLegacyDueGrade:grade,roundToken:'test',sessionLink:s=>'#play/'+s.id,location};
  const commit=new Function(...Object.keys(env),navSource+"\nreturn commitSmartDuePreview;")(...Object.values(env));
  assert.equal(await commit(draft),true);assert.equal(reloaded,1);assert.equal(location.hash,'#review/due');assert.equal(JSON.parse(captured.after[keys[0]]).休.tier,1);
  assert.equal(JSON.parse(captured.after[keys[3]]).sessions['screen-1'].screenReceipt.observations.length,1);assert.equal(book.休.tier,0);

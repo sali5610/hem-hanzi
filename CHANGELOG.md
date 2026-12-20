@@ -1,3 +1,6 @@
+### 21/12/2026 · Audit flow ôn tập
+Chọn nhóm đúng hạn mức 12 thẻ/36 mục luyện (trừ mục đơn vượt giới hạn), chỉ tính thẻ thực sự mở vào giới hạn 60/ngày, mở lại Recall đang dở không tiêu thêm lượt và đồng bộ hạn mức không kéo IDs ngày trước vào ngày mới. Khi chỉ một kỹ năng đến hạn, chọn câu Recall phù hợp kỹ năng đó để điểm đúng không bị từ chối do ôn quá sớm. Không tạo game ráp từ mảnh một nét không hợp lệ; giữ lỗi ráp thật trong Chữ hay nhầm. Tổng ôn có đường thoát an toàn khi từ chối lưu trước khi ghi; mở lại URL lượt đã rút gọn không crash hoặc chấm lại. Bump cache các module liên quan; không thay hosting, dữ liệu hay tiến trình.
+
 ### 21/12/2026 · Minh họa số đếm
 Thay 14 hình số đếm bài 4 bằng chữ số Ả Rập nét cọ lớn trên nền giấy đã duyệt: 0–10, 100, 1000 và 2 kèm hai bát cho 两. Cả thẻ chữ đơn và chữ thành phần 一 ở các bài khác, thẻ đã lưu và bàn ôn dùng cùng ảnh. Tách 二/两 trong bàn ghép chữ–hình vì cùng giá trị 2; giữ nguyên quy tắc chấm, bộ thủ, các từ lượng ước chừng và tiến trình.
 
