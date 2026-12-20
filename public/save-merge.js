@@ -101,6 +101,13 @@ function mergeSave(base, local, remote, path=[]) {
   if(path.length===0)guardRecallMerge(base,local,remote);
   if (local === undefined || sameSave(local,base)) return remote;
   if (remote === undefined || sameSave(remote,base) || sameSave(local,remote)) return local;
+  // Daily intake is a dated set, not a generic recursively merged map.
+  // On midnight rollover, never carry yesterday's admissions into today.
+  if(path[0]==='hanzi-match-navigation-v1'&&path[1]==='srsDaily'&&path.length===2&&local?.day&&remote?.day){
+    const dateKey=day=>String(day).split('-').reduce((n,v)=>n*100+Number(v),0);
+    if(local.day!==remote.day)return dateKey(local.day)>dateKey(remote.day)?local:remote;
+    return {day:local.day,ids:Object.fromEntries([...new Set([...Object.keys(local.ids||{}),...Object.keys(remote.ids||{})])].sort().map(id=>[id,1]))};
+  }
   if(path[0]==='hanzi-garden-v1'&&path[2]==='memorySrs'&&path.length===4)return mergeSrsHistory(local,remote);
   if(path[0]==='hanzi-garden-v1'&&path.at(-1)==='memoryLegacyDue'&&Number.isFinite(local)&&Number.isFinite(remote))return Math.min(local,remote);
   if (path[1]==='sessions' && path.length===3){

@@ -556,7 +556,9 @@ def check_pattern_geometry(browser, width, height, touch):
     cards = (root / 'study-cards.js').read_text()
     card_start = cards.index('function sentenceExampleEscape')
     card_end = cards.index('sentencesHTML=function',card_start)
-    page.add_script_tag(content="""const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const compactTraditional=()=>'';\n"""+data[first:last]+nav[start:end]+cards[card_start:card_end])
+    token_start = cards.index('const supplementalSentenceTokens')
+    token_end = cards.index('\n};\n', token_start)+4
+    page.add_script_tag(content="""const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const compactTraditional=()=>'';\n"""+data[first:last]+nav[start:end]+cards[card_start:card_end]+cards[token_start:token_end])
     page.evaluate("""()=>{
         const host=document.querySelector('#pattern-fixture');
         host.innerHTML=lessonPatternGroups.map((gs,i)=>{

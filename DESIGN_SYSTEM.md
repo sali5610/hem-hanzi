@@ -59,7 +59,7 @@ Thẻ vừa ghép là bản tóm tắt chung cho mọi game (tranh, chữ, pinyi
 
 
 ## SRS trạng thái trí nhớ (chỉ khi kích hoạt FSRS)
-Chi tiết thẻ đã thu thập có mục Trạng thái trí nhớ với hàng tên kỹ năng, xác suất nhớ ước tính, thanh tiến độ, độ bền và thời điểm ôn. Kỹ năng chưa đo hiện Chưa đủ dữ liệu và lịch hẹn cũ, không vẽ tỷ lệ giả. Dùng nền giấy và màu xanh hiện có; không thêm cấp/màu thẻ, không đổi dashboard. Không hiện panel trong popup sau ghép hoặc thẻ chưa thu thập; xem chi tiết không chấm SRS.
+Chi tiết thẻ đã thu thập có mục Trạng thái trí nhớ nằm cuối vùng nội dung cuộn, sau toàn bộ phần học và trước các nút hành động cố định. Mặc định thu gọn mỗi lần mở thẻ; tiêu đề là hàng chạm tối thiểu 44px, cùng lề với nội dung. Khi mở, hiển thị hàng tên kỹ năng, xác suất nhớ ước tính, thanh tiến độ, độ bền và thời điểm ôn. Kỹ năng chưa đo hiện Chưa đủ dữ liệu và lịch hẹn cũ, không vẽ tỷ lệ giả. Dùng nền giấy và màu xanh hiện có; không thêm cấp/màu thẻ, không đổi dashboard. Không hiện panel trong popup sau ghép hoặc thẻ chưa thu thập; xem chi tiết không chấm SRS.
 
 Bắt mạch dùng từ thêm chip So âm chữ và mục Đồng âm / Khác thanh & gần âm theo cùng page, dialog, bộ lọc, nút, bố cục đáp án/feedback hiện có. Câu nghe không hiện pinyin đích trước khi chọn; bảng so sánh thu gọn, không thêm game chính.
 
@@ -113,3 +113,5 @@ Mẫu câu: khi wrap, vạch chủ–vị neo vào dòng đầu của vị ngữ
 P3.5: phản hồi Game 3 dùng status hiện có, không thêm panel đáp án hoặc lặp lời giải. Game 2 giữ reveal, nút Mở thẻ và quick card; cả hai hành động mở cùng kết quả đã ráp, giữ grade và checkpoint. Khi đổi mảnh/chữ tiếp theo, status phản ánh trạng thái hiện tại.
 
 Ôn đến hẹn — chú giải Mức ưu tiên SRS: giữ disclosure hiện có, thay đoạn dài bằng thanh 70/30 của nhóm, thanh phân bổ điểm thẻ thường (40/20/39), hàng lỗi chưa sửa 100% và hai số giới hạn mục luyện/thẻ. Dùng tông giấy/nâu, nhãn trực tiếp và thông tin không lệ thuộc màu; nêu rõ đây là ưu tiên xếp lịch, không phải xác suất nhớ. Giữ mọi quy tắc và ngoại lệ đã có.
+
+Typography: font đọc tiếng Việt dùng font Latin ưu tiên và system-ui trước fallback Hán tự. Danh sách chữ Hán ở hàng nhóm hoạt động học/ôn dùng lang="zh-CN" để áp --hanzi-face. Ra phố thử chữ trong bài học dùng mô tả vận dụng chữ đã học; giữ ngữ cảnh tiệm thuốc ở màn ôn, không đổi trạng thái hoặc luồng.

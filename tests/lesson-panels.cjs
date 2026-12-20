@@ -27,11 +27,17 @@ console.log('Lesson panels: component quiz removed across all lessons; context p
 
 assert.ok(read('context-practice.js').includes("document.querySelector('#lesson-resources').insertAdjacentHTML"));
 assert.ok(read('town-theme.css').includes('#lessonpage .lesson-activities .group-picker + .group-picker { border-top:0; }'));
+// Latin UI text must not fall back to a CJK face before the device's UI font.
+// Hanzi lists use an explicit language marker, independent of that fallback.
+const readingFace=read('town-theme.css').match(/--reading-face:([^;]+)/)[1];
+assert(readingFace.indexOf('system-ui')>=0&&readingFace.indexOf('system-ui')<readingFace.indexOf('var(--hanzi-fallback)'));
+assert.match(read('style.css'),/:lang\(zh\)\s*\{\s*font-family:\s*var\(--hanzi-face\)/);
+
 
 for(const [done,ready,status] of [[true,true,'Đã học'],[false,true,'12 mục'],[false,false,'Chưa mở'],[false,true,'Còn 8 mục']]){
  const html=run('groupChoiceHTML({key:"radicals"},0,2,[{h:"言"},{h:"身"}],'+JSON.stringify(status)+','+done+','+ready+')');
  assert.match(html,new RegExp('data-complete="'+done+'"'));
- assert.ok(html.includes('<span class="activity-heading"><b>Nhóm 2</b><span class="activity-meta">'+status+'</span></span><small>言 · 身</small>'));
+ assert.ok(html.includes('<span class="activity-heading"><b>Nhóm 2</b><span class="activity-meta">'+status+'</span></span><small lang="zh-CN">言 · 身</small>'));
  assert.equal(html.includes('disabled'),!ready);
 }
 

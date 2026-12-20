@@ -75,6 +75,11 @@ assert.equal(pick1(mergeSave(cBase,cLocal,cBase)),JSON.stringify(s1),'local comp
 assert.equal(pick1(mergeSave(cBase,cBase,cLocal)),JSON.stringify(s1),'remote compaction wins over untouched local')
 const replay=JSON.parse(JSON.stringify(cBase));replay[NAV].sessions['lesson-1'].updated=Date.now();replay[NAV].sessions['lesson-1'].finished=false
 assert.equal(mergeSave(cBase,cLocal,replay)[NAV].sessions['lesson-1'].finished,false,'newer remote replay wins')
+// A bookmarked old #play route cannot restore a completion-only snapshot or create a new grade.
+const afterCompactionBook=app.storage.get('hanzi-garden-v1')
+assert.doesNotThrow(()=>run("go(sessionLink(getSession('lesson-1')))"))
+assert(run("currentView!=='play'"),'compacted session returns to its origin')
+assert.equal(app.storage.get('hanzi-garden-v1'),afterCompactionBook,'stale route does not regrade')
 // Replay and later lessons still work after compaction.
 run("go('#learn');startLesson(1)");assert.equal(run("playSession.id"),'lesson-1');assert(run('total()>0'))
 run("go('#learn')");playLesson(6);assert(run('lessonComplete(6)'))

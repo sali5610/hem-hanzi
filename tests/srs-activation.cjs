@@ -38,6 +38,11 @@ run("go('#review/due');startDueTurn()")
 assert(run("playSession&&playSession.context.adaptiveSrs&&playSession.context.dueBatch"),'FSRS due turn started')
 const admitted=run('Object.keys(navigationData.srsDaily.ids).length')
 assert(admitted>0&&admitted<=60,'targets admitted: '+admitted)
+assert(run('Object.keys(navigationData.srsDaily.ids).sort().join()===playSession.context.reviewIds.slice().sort().join()'),'fallback charges only actual game targets')
+assert(run('playSession.context.reviewIds.length===1||dueWorkload(playSession.context.reviewIds.map(reviewCardFor))<=DUE_WORK_LIMIT'),'fallback uses the same workload budget')
+assert(run(`hskCards.filter(c=>!c.radical&&characterPath([c]).tasks.some(t=>!playableAssemblyTask(t))).length>0`),'fixture includes prohibited stroke tasks')
+assert(run(`hskCards.filter(c=>!c.radical&&[...c.h].length===1).every(c=>srsCardSkills(c).includes('assembly')===characterPath([c]).tasks.some(playableAssemblyTask))`),'scheduler and assembly game agree for the whole catalogue')
+assert(run(`srsCandidatePlan(hskCards.filter(c=>!c.radical&&characterPath([c]).tasks.some(t=>!playableAssemblyTask(t))).map(card=>({id:cardId(card),card,rows:srsCardSkills(card).map(skill=>({skill}))}))).activities.filter(a=>a.key==='assembly').every(a=>a.pool.every(playableAssemblyTask))`),'no forbidden assembly task in adaptive plan')
 assert(run('Object.keys(navigationData.srsDaily.ids).every(id=>!book[id]||book[id].nextReviewAt<=now+60000||srsCardStatus(book[id],book[id],now).due>now)'),'admitted due cards carry their FSRS deadline')
 
 // 4. Recall answers are FSRS observations of the tested skill; reading is not modeled.
@@ -59,6 +64,15 @@ assert.equal(run("applyFsrsDueGrade(fresh,true,'due-screen-4',now,0,{modality:'g
 assert(run('fresh.nextReviewAt>now'),'with no measured skill due, a reading pass moves the card out of today')
 assert.equal(run("recallFsrsSkill({modality:'meaning-to-glyph',question:{ordered:true}})"),'composition')
 
+// A true repair flag must remain visible even after all skills have measured history.
+run(`var repairCard=hskCards.find(c=>!c.radical&&srsCardSkills(c).includes('assembly')),repairItem={...repairCard,seen:1,tier:0,nextReviewAt:now-day,upgradeTimes:[]};
+ for(const skill of srsCardSkills(repairCard))srsRecordItem(repairItem,skill,[now,'repair-'+skill,3,'game'],repairItem.nextReviewAt);
+ repairItem.assemblyRetry=true`)
+assert(run('srsHasMistake(repairItem,repairCard)'),'open repair remains in Chữ hay nhầm after all skills measured')
+run('repairItem.assemblyRetry=false')
+assert(!run('srsHasMistake(repairItem,repairCard)'),'resolved repair no longer flagged')
+run(`var invalidCard=hskCards.find(c=>!c.radical&&[...c.h].length===1&&characterPath([c]).tasks.some(t=>!playableAssemblyTask(t))),invalidItem={...invalidCard,seen:1,tier:0,nextReviewAt:now-day,upgradeTimes:[],assemblyRetry:true}`)
+assert(run("applyFsrsDueGrade(invalidItem,true,'old-invalid-repair',now,0,{modality:'glyph-to-meaning',question:{}})"),'old impossible repair flag must not block a valid recall grade')
 // 5. Rollback: the legacy scheduler reads FSRS-written cards without errors and with finite appointments.
 app.run('persist();navPersist()')
 const legacyApp=makeApp(app.storage,'#review/due',null,{adaptive:false})
@@ -75,4 +89,12 @@ const fsrsWrite={[K]:{[id]:JSON.parse(run('JSON.stringify(r)'))}}
 const merged=mergeSave(base,legacyWrite,fsrsWrite)[K][id]
 assert(merged.memorySrs?.meaning,'FSRS history survives a concurrent legacy write')
 assert(Number.isFinite(merged.nextReviewAt))
+// Date rollover merge: only today's IDs count, equal days combine distinct admissions.
+const nav='hanzi-match-navigation-v1',ledger=(day,ids)=>({[nav]:{srsDaily:{day,ids:Object.fromEntries(ids.map(id=>[id,1]))}}});
+for(const [left,right] of [[ledger('2026-9-30',['yesterday']),ledger('2026-10-1',['today'])],[ledger('2026-12-9',['yesterday']),ledger('2026-12-10',['today'])]]){
+ const base=ledger('2026-9-29',['base']);
+ for(const [a,b] of [[left,right],[right,left]])assert.equal(JSON.stringify(mergeSave(base,a,b)[nav].srsDaily),JSON.stringify(right[nav].srsDaily),'rollover must not union past admissions');
+}
+const a=ledger('2026-12-10',['a','b']),b=ledger('2026-12-10',['b','c']);
+assert.equal(JSON.stringify(mergeSave({},a,b)[nav].srsDaily.ids),JSON.stringify({a:1,b:1,c:1}),'same day unions actual IDs once');
 console.log('SRS activation OK: fallback, 60/day intake, admission, recall → FSRS, rollback and mixed-device merge')

@@ -10,7 +10,7 @@ export function createSmartReview(engine){
  function begin({sessionId,records,now,rng=Math.random}){
   if(!validId(sessionId)||!Number.isFinite(now)||!Array.isArray(records)||!records.length||records.length>12||records.some(r=>!eligible(r,now))||new Set(records.map(r=>idOf(r.card))).size!==records.length)return null;
   const items=records.map((r,i)=>{
-   const id=idOf(r.card),modes=engine.available(r.card,r.parts);
+   const id=idOf(r.card),modes=engine.available(r.card,r.parts).filter(m=>!Array.isArray(r.allowedModalities)||r.allowedModalities.includes(m));
    // Rotate by existing tier + explicit previous completed screening count
    // when supplied; never infer a review history that was not observed.
    const prior=Number.isSafeInteger(r.completedScreens)&&r.completedScreens>=0?r.completedScreens:0;
@@ -53,7 +53,7 @@ export function createSmartReview(engine){
    // A legacy acquisition ID may have multiple reviewed lesson contexts.
    // Never grade a question that no longer matches the current exact card,
    // even when the SRS revision and deadline are unchanged.
-   if(i.question.sessionId!==turn.sessionId||i.question.context!=='due'||!engine.validateFrozenQuestion(latest.card,i.question,latest.parts)){defer.push(i.id);continue;}
+   if(i.question.sessionId!==turn.sessionId||i.question.context!=='due'||(Array.isArray(latest.allowedModalities)&&!latest.allowedModalities.includes(i.question.modality))||!engine.validateFrozenQuestion(latest.card,i.question,latest.parts)){defer.push(i.id);continue;}
    const result=engine.result(i.question,i.state);
    if(!result)return null;
    const observation={...result,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),deadline:i.dueAt,revision:i.revision,startedAt:turn.createdAt,answeredAt:i.state.answeredAt??null,ratedAt:i.state.ratedAt??null};

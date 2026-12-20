@@ -70,10 +70,17 @@ const reviewedPartSenses={
   面:['mì; bột mì'],家:['nhà, gia đình']
  };
 // Approved concept art is shared across lessons and legacy card snapshots.
-const sharedCharacterArt=Object.freeze({'学':'hsk/modern-classroom-learning'});
+const sharedCharacterArt=Object.freeze({
+ '学':'hsk/modern-classroom-learning',
+ // Approved numeral glyphs, not pictures of quantities to count at thumbnail size.
+ '零':'hsk/numeral-brush-0','一':'hsk/numeral-brush-1','二':'hsk/numeral-brush-2',
+ '三':'hsk/numeral-brush-3','四':'hsk/numeral-brush-4','五':'hsk/numeral-brush-5',
+ '六':'hsk/numeral-brush-6','七':'hsk/numeral-brush-7','八':'hsk/numeral-brush-8',
+ '九':'hsk/numeral-brush-9','十':'hsk/numeral-brush-10','百':'hsk/numeral-brush-100',
+ '千':'hsk/numeral-brush-1000','两':'hsk/numeral-brush-2-classifier'
+});
 function wordPartImage(d){
  if(sharedCharacterArt[d.h])return sharedCharacterArt[d.h];
- if(d.h==='一' && d.m==='một')return 'hsk/part-4e00';
  const host=lessonExampleWord(d);
  const hostAsset=host && vocabularyArt.get(cardId(host));
  const exact=d.componentImage && 'hsk/'+d.componentImage;
@@ -101,7 +108,6 @@ function cardImage(card) {
  if(sharedCharacterArt[d.h])return sharedCharacterArt[d.h];
  if(d.wordComponent)return wordPartImage(d);
  if(d.support && prerequisiteArt[d.h])return 'hsk/'+prerequisiteArt[d.h];
- if(d.h==='一' && d.m==='một')return 'hsk/part-4e00';
  const exact=d.support ? d.componentImage : d.image;
  if(exact)return 'hsk/'+exact;
  const basic=componentArt.get(cardId(d)) || illustrations[d.h] || componentArt.get(d.h);
@@ -1234,13 +1240,12 @@ for(const names of [
  ['part-4eac','l15-5317-4eac'],
  ['part-95f4-interval','l15-65f6-95f4'],
  // Quantity, weather and pointing cues at thumbnail size.
- ['part-4e00','l10-82f9-679c'],
+ ['numeral-brush-2','numeral-brush-2-classifier'],
  ['l6-4e9b','l14-6709-4e9b','l10-8fd9-4e9b','l8-591a'],
  ['l6-4e9b','l13-8fd9-4e2a'],
  ['l10-8fd9-4e9b','l13-8fd9-4e2a'],
  ['l10-8fd9-4e9b','l14-54ea-4e9b'],
  ['l13-8fd9-4e2a','l7-91cc'],
- ['modern-approved-general-counter','part-4e00'],
  ['modern-approved-general-counter','l10-82f9-679c'],
  ['modern-approved-really','l8-5927'],
  ['modern-basket-big','modern-approved-scene-small'],

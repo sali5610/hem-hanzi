@@ -142,3 +142,29 @@ console.log('Study examples passed: repeated lessons, components, pronunciations
  assert.match(single, /<details class="lesson-sources">/);
  assert.match(single, /<details class="more-sentence-examples">/);
  }
+
+// All shared examples start plain. Only the requested line changes.
+{
+ const examples=run(`[...new Set([...Array.from(cardSentenceIndex.values()).flat().map(x=>x.row||x),...hskSentences,...Object.values(radicalLessons).flatMap(x=>x.sentences),...Object.values(wordLessons).flatMap(x=>x.sentences),...Object.values(characterSentences).flat()].map(r=>r[0]))]`);
+ const render=run('sentenceExampleRowsHTML');
+ for(const h of examples){
+  const html=render([[h,'','',h]]);
+  assert(html.includes('lang="zh-CN">'+h+'</div>'),h);
+  assert(html.includes('class="sentence-toggle"')&&html.includes('aria-pressed="false"'),h);
+  assert.equal(html.match(/<template>(.*?)<\/template>/)[1].replace(/<[^>]*>/g,''),h);
+ }
+ assert(!render([['未收录的例句。','','','']]).includes('sentence-toggle'));
+ const toggle=run('toggleSentenceStructure');
+ function fixture(h){
+  let pressed='false',content=h;
+  const line={get textContent(){return content.replace(/<[^>]*>/g,'')},set textContent(v){content=v},replaceChildren(v){content=v}};
+  const button={closest:()=>({querySelector:()=>line}),nextElementSibling:{content:{cloneNode:()=>render([[h,'','',h]]).match(/<template>(.*?)<\/template>/)[1]}},getAttribute:()=>pressed,setAttribute:(k,v)=>pressed=v};
+  return ()=>{toggle(button);return [pressed,content]};
+ }
+ const a=fixture('这是我爸爸和妈妈。'),b=fixture('爸爸下班了。');
+ assert.match(a()[1],/pattern-object/);
+ assert.match(b()[1],/pattern-clause-divider/);
+ assert.deepEqual(a(),['false','这是我爸爸和妈妈。']);
+ assert.deepEqual(b(),['false','爸爸下班了。']);
+ console.log('Sentence toggle coverage:',examples.length);
+}

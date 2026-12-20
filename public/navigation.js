@@ -487,7 +487,7 @@ function pendingLessonPrerequisite(n,key){
  return ACTIVITY_DEFS.slice(0,index).find(activity=>!activityComplete(n,activity.key));
 }
 function groupChoiceHTML(activity,page,number,cards,status,done,ready){
- return `<button class="activity-row group-choice" data-complete="${!!done}" data-activity="${activity.key}" ${ready?'':'disabled'} data-page="${page}"><span class="activity-copy"><span class="activity-heading"><b>Nhóm ${number}</b><span class="activity-meta">${status}</span></span><small>${cards.map(d=>d.h).join(' · ')}</small></span></button>`;
+ return `<button class="activity-row group-choice" data-complete="${!!done}" data-activity="${activity.key}" ${ready?'':'disabled'} data-page="${page}"><span class="activity-copy"><span class="activity-heading"><b>Nhóm ${number}</b><span class="activity-meta">${status}</span></span><small lang="zh-CN">${cards.map(d=>d.h).join(' · ')}</small></span></button>`;
 }
 function lessonGroupChoices(session,activity){
  const index=session.activities.findIndex(a=>a.key===activity.key);
@@ -603,10 +603,24 @@ function notePatternSeen(ids,via){
  if(changed&&!gameStorage.fenced)navPersist();
  return changed;
 }
+function sentenceStructureControl(h, tokens){
+ const markup=renderAnnotatedHanzi(h,tokens);
+ if(markup===escapeText(h))return '';
+ return `<button type="button" class="sentence-toggle" aria-label="Cấu trúc câu · ${escapeText(h)}" aria-pressed="false" title="Cấu trúc câu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4H3v16h4m10-16h4v16h-4M8 9h8m-8 6h5"/></svg></button><template>${markup}</template>`;
+}
+function toggleSentenceStructure(button){
+ const line=button.closest('.sentence-example')?.querySelector('.sentence-hanzi');
+ const frame=button.nextElementSibling?.content;
+ if(!line||!frame)return;
+ const open=button.getAttribute('aria-pressed')==='true';
+ if(open)line.textContent=line.textContent;
+ else line.replaceChildren(frame.cloneNode(true));
+ button.setAttribute('aria-pressed',String(!open));
+}
 function renderLessonPatterns(lesson){
  const groups=lesson.patternGroups||[];
  if(!groups.length)return '';
- const example=([h,p,m],pattern)=>`<article class="sentence-example"><div class="sentence-hanzi" lang="zh-CN">${renderPatternExampleHanzi(h,pattern)}</div><p class="example-pinyin">${escapeText(p)}</p><p>${escapeText(m)}</p><button type="button" data-pattern="${escapeText(h)}">${pattern.kind==='phrase'?'Nghe cụm từ':pattern.kind==='expression'?'Nghe':'Nghe câu'}</button></article>`;
+ const example=([h,p,m],pattern)=>`<article class="sentence-example"><div class="sentence-hanzi" lang="zh-CN">${escapeText(h)}</div><p class="example-pinyin">${escapeText(p)}</p><p>${escapeText(m)}</p><span class="sentence-actions">${sentenceStructureControl(h,pattern.exampleLexical?.[h])}<button type="button" data-pattern="${escapeText(h)}">${pattern.kind==='phrase'?'Nghe cụm từ':pattern.kind==='expression'?'Nghe' :'Nghe câu'}</button></span></article>`;
  return `<details class="lesson-vocabulary lesson-pattern-section"><summary>Mẫu câu trong bài<button type="button" class="pattern-help-button" data-pattern-help aria-label="Hướng dẫn học mẫu câu" aria-controls="pattern-help" aria-expanded="false" title="Hướng dẫn học mẫu câu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1 .8-1.6 1.3-1.6 2.6M12 16.5h.01"/></svg></button></summary><p id="pattern-help" class="pattern-help" hidden><span class="pattern-help-heading">Màu nền · Nhóm từ vựng</span><span class="pattern-help-legend">${Object.entries({time:'Thời gian',people:'Người & đại từ',verb:'Động từ',noun:'Danh từ & địa điểm',number:'Số từ',measure:'Lượng từ',adjective:'Tính từ & trạng thái',grammar:'Từ ngữ pháp'}).map(([category,label])=>renderPatternSlot({category},label)).join('')}</span><span class="pattern-help-heading">Vạch chủ–vị và màu viền</span><span class="pattern-help-legend pattern-help-clause"><span class="pattern-slot" data-category="neutral">Chủ ngữ</span>${patternClauseDivider}<span class="pattern-slot" data-category="neutral">Vị ngữ</span></span><span>Vạch đứng ngăn chủ ngữ và vị ngữ khi cả hai xuất hiện liền nhau. Chủ ngữ là phần được nói đến; vị ngữ là điều được nói về chủ ngữ.</span><span class="pattern-help-roles">${Object.entries(patternSyntaxRoles).filter(([role])=>role!=='subject'&&role!=='predicate').map(([role,[label,description]])=>`<span class="pattern-help-role"><span class="pattern-slot pattern-formula-${role}" data-category="neutral">${label}</span><span>${description}</span></span>`).join('')}</span><span>Bốn màu viền bao cả cụm tân ngữ, trạng ngữ, định ngữ và bổ ngữ; có thể lồng nhau. Mỗi từ giữ màu nền riêng. Cùng một từ có thể đổi vai trò theo câu. Không phải câu nào cũng có đủ sáu vai trò; thành phần trong ngoặc có thể lược khi phù hợp.</span></p><div class="lesson-pattern-groups">${[...groups].sort((a,b)=>Number(b.kind==='grammar')-Number(a.kind==='grammar')).map(group=>`<section class="sentence-pattern-group" data-pattern-group="${escapeText(group.id)}"><h3>${group.kind==='dialogue'?'Hội thoại '+group.id.slice(5):'Ngữ pháp '+group.id.slice(8)} · ${escapeText(group.title)}</h3><p>${escapeText(group.note)}</p>${group.structures.map(pattern=>`<article class="pattern-card" data-structure="${escapeText(pattern.id)}" data-pattern-kind="${escapeText(pattern.kind||'sentence')}"><h4>${escapeText(pattern.title)}</h4>${pattern.kind==='expression'?'':`<div class="pattern-forms">${pattern.forms.map(renderPatternFormula).join('')}</div>`}${pattern.note?`<p>${escapeText(pattern.note)}</p>`:''}<div class="sentence-examples">${(pattern.kind==='phrase'?pattern.phraseExamples:pattern.exampleIndices.map(i=>group.examples[i])).map(row=>example(row,pattern)).join('')}</div></article>`).join('')}</section>`).join('')}</div></details>`;
 }
 function bindPatternHelp(button){
@@ -686,13 +700,18 @@ function srsCappedCandidates(candidates,now){
  let room=Math.max(0,SRS_DAILY_LIMIT-Object.keys(ledger.ids).length);
  return ordered.filter(e=>ledger.ids[e.id]||(room>0&&room--));
 }
+// Project the appointment without writing until a real turn has been accepted.
+function srsAdmissionDue(item,id,now){
+ const due=srsCardStatus(item,reviewCardFor(id)||item,now).due;
+ return due<=now&&(item.nextReviewAt??0)>now?due:item.nextReviewAt;
+}
 // Admitted cards also take the FSRS deadline as their stored appointment, which the recall commit checks.
 function srsAdmit(ids,now=Date.now()){
  const ledger=srsDailyLedger(now);
  for(const id of ids){
   ledger.ids[id]=1;
   const item=book[id];
-  if(item){const due=srsCardStatus(item,reviewCardFor(id)||item,now).due;if(due<=now&&(item.nextReviewAt??0)>now)item.nextReviewAt=due;}
+  if(item){const due=srsAdmissionDue(item,id,now);if(due!==item.nextReviewAt)item.nextReviewAt=due;}
  }
  navigationData.srsDaily=ledger;
  persist();navPersist();
@@ -903,8 +922,16 @@ function pendingDueGroups(turn=null,cards=dueReviewCards()){
  const reserved=new Set(turn?.context.reviewIds||[]);
  return planDueGroups(cards.filter(d=>!reserved.has(cardId(d))));
 }
+function srsBoundedDueCandidates(candidates){
+ const chosen=[];
+ for(const entry of candidates){
+  if(chosen.length>=REVIEW_BOARD_LIMIT)break;
+  if(!chosen.length||dueWorkload([...chosen.map(e=>e.card),entry.card])<=DUE_WORK_LIMIT)chosen.push(entry);
+ }
+ return chosen;
+}
 function nextDueCards(){
- if(SRS_ACTIVE)return srsCappedCandidates(srsCandidateDue(),Date.now()).slice(0,REVIEW_BOARD_LIMIT).map(e=>e.card);
+ if(SRS_ACTIVE)return srsBoundedDueCandidates(srsCappedCandidates(srsCandidateDue(),Date.now())).map(e=>e.card);
  return pendingDueGroups()[0]||[];
 }
 // Phase 4.3c — development preview, never writes a learner grade.
@@ -934,10 +961,13 @@ function closeRecallCheckpoint(kind,draft,apply){
  if(!storage){apply();return;}
  if(recallCheckpointBusy)return;
  recallCheckpointBusy=true;
+ let settled=false;
+ const stall=setTimeout(()=>{if(!settled)location.reload();},8000);
  storage.write(kind,draft.checkpointRaw??null,null).then(saved=>{
+  settled=true;clearTimeout(stall);
   if(!saved){location.reload();return;}
   recallCheckpointBusy=false;apply();
- }).catch(()=>location.reload());
+ }).catch(()=>{settled=true;clearTimeout(stall);location.reload();});
 }
 function restoreRecallDraft(kind,saved){
  try{return readRecallDraft(kind,saved)}catch{return null;}
@@ -952,7 +982,7 @@ function readRecallDraft(kind,saved){
  let cards,session;
  if(kind==='due'){
   if(!Number.isFinite(p.priority)||navigationData.sessions[t.sessionId]||currentDueTurn()||runtime.protocol.mergeCheckpoint(t,t).status!=='merged')return null;
-  cards=dueReviewCards().filter(c=>t.items.some(i=>i.id===cardId(c)));
+  cards=recallDueCards().filter(c=>t.items.some(i=>i.id===cardId(c)));
   const records=smartDueRecords(cards);
   if(records.length!==t.items.length||t.items.some(i=>!records.some(r=>cardId(r.card)===i.id&&r.revision===i.revision&&r.dueAt===i.dueAt&&r.tier===i.tier&&r.repairRequired===i.repairRequired)))return null;
  }else{
@@ -1021,27 +1051,47 @@ function startCumulativeRecallPreview(session){
 function smartDueRuntime(){
  return typeof smartReviewRuntime!=='undefined'?smartReviewRuntime:null;
 }
-function smartDueRecords(cards){
+// A previously started screening must remain resumable even after midnight
+// or a concurrent admission fills today's intake. It is not a new admission.
+function recallDueCards(){
+ return SRS_ACTIVE?srsCandidateDue().map(e=>e.card):dueReviewCards();
+}
+// Screening must assess a skill that is actually due. A correct answer to
+// a different, early FSRS skill cannot be accepted as a spaced repetition.
+function srsRecallModalities(item,card,now){
+ const projection=srsCardStatus(item,card,now),due=new Set(projection.dueSkills);
+ const modes=[];
+ if(due.has([...card.h].length>1?'composition':'face'))modes.push('meaning-to-glyph');
+ if(due.has('meaning'))modes.push('glyph-to-meaning');
+ if(due.has('assembly'))modes.push('structure');
+ // Reading has no FSRS skill; preserve its legacy use for unmeasured due cards.
+ if(projection.rows.some(row=>due.has(row.skill)&&row.retrievability===null))modes.push('glyph-to-reading');
+ return modes;
+}
+function smartDueRecords(cards,admitAt=null){
  const runtime=smartDueRuntime();
  if(!runtime)return [];
  return cards.flatMap(card=>{
-  const id=cardId(card),item=book[id];
-  if(!item)return [];
+  const id=cardId(card),stored=book[id];
+  if(!stored)return [];
+  const item=admitAt===null?stored:{...stored,nextReviewAt:srsAdmissionDue(stored,id,admitAt)};
   const task=!card.radical&&[...card.h].length===1?characterPath([card]).tasks.find(t=>t.h===card.h&&playableAssemblyTask(t)):null;
-  return [{card:{...card,senseId:id},tier:item.tier||0,dueAt:item.nextReviewAt??0,revision:runtime.protocol.gradeRevision(item),repairRequired:!!item.assemblyRetry,parts:task?.parts}];
+  return [{card:{...card,senseId:id},tier:item.tier||0,dueAt:item.nextReviewAt??0,revision:runtime.protocol.gradeRevision(item),repairRequired:!!item.assemblyRetry&&(!SRS_ACTIVE||!!task),parts:task?.parts,...(SRS_ACTIVE?{allowedModalities:srsRecallModalities(item,card,admitAt??Date.now())}:{})}];
  });
 }
 function startSmartDuePreview(cards){
  const runtime=smartDueRuntime();
- if(!runtime||currentDueTurn()||!cards.length)return false;
+ if(!runtime||currentDueTurn())return false;
  if(recallCheckpointBusy)return true;
  const saved=runtime.checkpoint?.read('due');
  smartDueDraft=smartDueDraft||restoreRecallDraft('due',saved);
  if(smartDueDraft){if(onRecallView('due'))renderSmartDuePreview();else go('#review/due');return true;}
- const records=smartDueRecords(cards);
+ if(!cards.length)return false;
+ const now=Date.now(),records=smartDueRecords(cards,SRS_ACTIVE?now:null);
  if(records.length!==cards.length)return false;
- const turn=runtime.review.begin({sessionId:'due-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),records,now:Date.now()});
+ const turn=runtime.review.begin({sessionId:'due-screen-'+now+'-'+Math.random().toString(36).slice(2,8),records,now});
  if(!turn||!turn.items.some(i=>i.question))return false;
+ if(SRS_ACTIVE)srsAdmit(cards.map(cardId),now);
  smartDueDraft={turn,cards:new Map(cards.map(c=>[cardId(c),c])),priority:dueGroupPriority(cards)};
  const draft=smartDueDraft,origin=location.hash;draft.checkpointRaw=saved?.raw??null;draft.selection=[];
  saveRecallCheckpoint('due',draft,turn,[],()=>{
@@ -1113,7 +1163,7 @@ function recallSummary(decision,plan){
 async function commitSmartDuePreview(draft){
  const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
  if(!host||draft!==smartDueDraft||gameStorage.fenced||recallCheckpointBusy)return false;
- const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
+ const current=smartDueRecords(recallDueCards().filter(c=>draft.cards.has(cardId(c))));
  const now=Date.now(),decision=runtime.review.finalize(draft.turn,current,now);
  if(!decision||decision.defer.length)return false;
  const plan=runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
@@ -1202,18 +1252,19 @@ function renderSmartDuePreview(){
  if(!q){
   if(cumulative){
    const decision=review.finalize(draft.turn,draft.session,cumulativeRecallBoards(draft.session));
-   frame((decision?'<p role="status">'+decision.pass.length+'/'+decision.cardIds.length+' thẻ vượt qua</p><p>'+(decision.proposedReplacement?'Có thể thay một lượt nhận diện chữ–chữ.':'Giữ nguyên lượt nhận diện để luyện lại.')+'</p>':'<p role="status">Không đủ điều kiện thay lượt nhận diện.</p>')+'<p>'+(runtime.accountCommit||runtime.localCommit?'Không thay đổi cấp thẻ hay lịch ôn.':'Bản kiểm thử chưa thay lượt chơi hay ghi điểm.')+'</p><button class="primary" id="recall-close">Tiếp tục Tổng ôn</button>');
-   if((runtime.accountCommit||runtime.localCommit)&&decision){
-    const button=page.querySelector('#recall-close');
-    bindRecallFinish(button,'cumulative',draft,commitCumulativeRecall);
-   }else bind('recall-close',()=>{if(!onRecallView('cumulative')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('cumulative',draft,()=>{
+   frame((decision?'<p role="status">'+decision.pass.length+'/'+decision.cardIds.length+' thẻ vượt qua</p><p>'+(decision.proposedReplacement?'Có thể thay một lượt nhận diện chữ–chữ.':'Giữ nguyên lượt nhận diện để luyện lại.')+'</p>':'<p role="status">Không đủ điều kiện thay lượt nhận diện.</p>')+'<p>'+(runtime.accountCommit||runtime.localCommit?(SRS_ACTIVE?'Kết quả kiểm tra được dùng để cập nhật trí nhớ.':'Không thay đổi cấp thẻ hay lịch ôn.'):'Bản kiểm thử chưa thay lượt chơi hay ghi điểm.')+'</p><button class="primary" id="recall-close">Tiếp tục Tổng ôn</button>');
+   const close=()=>{if(!onRecallView('cumulative')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('cumulative',draft,()=>{
     if(smartChallengeDraft!==draft)return;
     smartChallengeDraft=null;
     if(onRecallView('cumulative')){smartDueSelection=[];startContext(draft.session.context,'all',true);}
-   });});
+   });};
+   if((runtime.accountCommit||runtime.localCommit)&&decision){
+    const button=page.querySelector('#recall-close');
+    bindRecallFinish(button,'cumulative',draft,commitCumulativeRecall,close);
+   }else bind('recall-close',close);
    return true;
   }
-  const current=smartDueRecords(dueReviewCards().filter(c=>draft.cards.has(cardId(c))));
+  const current=smartDueRecords(recallDueCards().filter(c=>draft.cards.has(cardId(c))));
   const decision=runtime.review.finalize(draft.turn,current,Date.now());
   const plan=decision&&runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
   frame(decision&&plan?recallSummary(decision,plan)+'<button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
@@ -1267,15 +1318,12 @@ function startDueTurn(groupIds=null){
  if(!session&&SRS_ACTIVE){
   // Recall screening runs first under FSRS too; forgotten cards continue in the remediation games.
   // Keep the screening inside the same workload budget as a due group, so its remediation turn can be built.
-  const candidates=srsCappedCandidates(srsCandidateDue(),Date.now()),chosen=[];
-  for(const e of candidates){
-   if(chosen.length>=REVIEW_BOARD_LIMIT)break;
-   if(!chosen.length||dueWorkload([...chosen,e.card])<=DUE_WORK_LIMIT)chosen.push(e.card);
-  }
-  if(!chosen.length){go('#review/due');return}
-  srsAdmit(chosen.map(cardId));
-  if(startSmartDuePreview(chosen))return;
-  return startAdaptiveDueTurn(candidates);
+  // Resume before choosing or charging any unrelated cards.
+  if(startSmartDuePreview([]))return;
+  const selected=srsBoundedDueCandidates(srsCappedCandidates(srsCandidateDue(),Date.now()));
+  if(!selected.length){go('#review/due');return}
+  if(startSmartDuePreview(selected.map(e=>e.card)))return;
+  return startAdaptiveDueTurn(selected);
  }
  if(!session){
   const groups=groupIds?[]:pendingDueGroups();
@@ -1311,7 +1359,7 @@ function dueGroupMarkup(cards,label,index,session=null,disabled=false){
  const workload=session?duePracticeCount(session):dueWorkload(cards);
  const progress=session?dueSessionProgress(session):{done:0,total:0,percent:0};
  const summary=isRecallReceiptOnly(session||{})?session.screenReceipt.pass.length+' thẻ vượt qua · 100% hoàn thành':session?progress.done+'/'+progress.total+' bàn · '+progress.percent+'% hoàn thành':cards.length+' thẻ đến hạn';
- return '<button class="activity-row group-choice due-group-row" data-due-group="'+index+'" '+(disabled?'disabled':'')+'><span class="activity-copy"><span class="activity-heading"><b>'+label+'</b><span class="activity-meta">'+(session?summary:priority+'% ưu tiên')+'</span></span><small>'+cards.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+(session?cards.length+' thẻ · '+priority+'% ưu tiên · '+workload+' mục luyện':summary+' · '+workload+' mục luyện')+'</small></span></button>';
+ return '<button class="activity-row group-choice due-group-row" data-due-group="'+index+'" '+(disabled?'disabled':'')+'><span class="activity-copy"><span class="activity-heading"><b>'+label+'</b><span class="activity-meta">'+(session?summary:priority+'% ưu tiên')+'</span></span><small lang="zh-CN">'+cards.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+(session?cards.length+' thẻ · '+priority+'% ưu tiên · '+workload+' mục luyện':summary+' · '+workload+' mục luyện')+'</small></span></button>';
 }
 function duePriorityHelpMarkup(){
  return `<details class="lesson-vocabulary due-priority-help">
@@ -1441,7 +1489,7 @@ function renderReview(drawerKey=''){
 // is intentionally separate from makeSession until the session/reward/merge
 // activation gate has passed integrated QA. It uses real curriculum IDs.
 function srsCardSkills(card){
- return srsRequiredSkills(card,!card.radical&&[...card.h].length===1&&characterPath([card]).tasks.length>0);
+ return srsRequiredSkills(card,!card.radical&&[...card.h].length===1&&characterPath([card]).tasks.some(playableAssemblyTask));
 }
 function srsEligibleEntries(cards=acquired()){
  const eligible=studiedCards();
@@ -1487,7 +1535,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
  function addAssembly(card,prerequisite){
   const path=characterPath([card]);
   path.pieces.forEach(needRadical);
-  for(const task of path.tasks)put('assembly',task,'assembly',prerequisite);
+  for(const task of path.tasks.filter(playableAssemblyTask))put('assembly',task,'assembly',prerequisite);
  }
  function needCharacter(card){
   if(!card||owned(card))return;
@@ -2514,7 +2562,7 @@ function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.componentPlanVersion===1)groupsForSession(s);if(s.boards[boardKey(s)]?.retiredShape){const next=packedNextPosition(s);if(!next){go(s.context.origin||'#learn',true);return}s.index=next.index;s.page=next.page;}if(s.boards[boardKey(s)]?.recallSubstituted){const next=packedNextPosition(s);if(!next){go('#learn',true);return;}s.index=next.index;s.page=next.page;}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.compacted&&s.finished){playSession=null;go(s.context.origin||(s.context.type==='lesson'?'#lesson/'+s.context.lesson:'#review'),true);return}if(s.componentPlanVersion===1)groupsForSession(s);if(s.boards[boardKey(s)]?.retiredShape){const next=packedNextPosition(s);if(!next){go(s.context.origin||'#learn',true);return}s.index=next.index;s.page=next.page;}if(s.boards[boardKey(s)]?.recallSubstituted){const next=packedNextPosition(s);if(!next){go('#learn',true);return;}s.index=next.index;s.page=next.page;}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
 init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){
@@ -2790,6 +2838,11 @@ openCollection=function(filter='all'){bookFilter=filter;enterCollection()};close
 const displayStudyDetail=showDetail;
 let displayCard=function(d,pair=null){
  displayStudyDetail(d,pair);
+ // Put memory last in the scrolling reader, not in its header or fixed actions.
+ if(SRS_ACTIVE&&currentView!=='play'&&!pair&&!d.componentOnly){
+  const memory=srsMemoryPanel(d);
+  if(memory)$('#detailbody').insertAdjacentHTML('beforeend',memory);
+ }
  if(currentView==='collection'&&!pair&&!d.componentOnly){
   const item=book[cardId(d)];
   if(item?.seen>0||item?.cleanRounds>0)attachLearningAdvice($('#detailbody'),'card',d);
@@ -3375,7 +3428,7 @@ function transferActivity(n){
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
  try{if(!locked){pool=transferLessonPool(n);history=transferHistory(transferKey())}}catch(error){console.warn('Reading entry unavailable',error)}
  const read=pool.some(d=>d.lesson===n&&history[d.h]&&!history[d.h].seenOnly),open=!locked&&pool.length>0
- const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Khỏi bệnh thì ra phố đọc câu thật bằng chữ vừa chữa':'Chưa có câu đọc phù hợp với từ đã học'
+ const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
  return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+read+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(read?'done':'')+'">'+(read?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0'))+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+(locked?'Chưa mở':read?'Đã đọc':pool.length+' câu')+'</span></span><small>'+note+'</small></span></button></div>'
 }
 document.addEventListener('click',event=>{
@@ -3529,3 +3582,8 @@ function renderTransferFinish(finishedLesson,lesson){
   console.warn('Reading entry unavailable',error)
  }
 }
+
+document.addEventListener('click', event=>{
+ const button=event.target.closest?.('button.sentence-toggle');
+ if(button)toggleSentenceStructure(button);
+});

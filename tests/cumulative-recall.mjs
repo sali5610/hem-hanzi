@@ -66,7 +66,7 @@ function runCumulativeTests(cumulative,assert){
 }
 console.log(runCumulativeTests(createCumulativeRecall(recallEngine,createSmartReview(recallEngine)),assert));
 
-function runCumulativePreviewTest(source,runtime,assert){
+async function runCumulativePreviewTest(source,runtime,assert,forceRefusal=false){
  const cards=[{h:'休',p:'xiū',m:'nghỉ',lesson:1},{h:'好',p:'hǎo',m:'tốt; khỏe',lesson:2}];
  const book=Object.fromEntries(cards.map(c=>[c.h,{tier:0,seen:1,nextReviewAt:9999999999999}]));
  const session={id:'challenge-1-2-3-all',context:{type:'challenge',ids:[1,2,3]},groupedCurriculum:true,boards:{},completed:[],activities:[{key:'radicals',pool:cards},{key:'assembly',pool:cards},{key:'characters',pool:cards},{key:'words',pool:cards}],finished:false};
@@ -76,7 +76,7 @@ function runCumulativePreviewTest(source,runtime,assert){
  const page={get innerHTML(){return html},set innerHTML(v){html=v;nodes.clear();options=[...v.matchAll(/data-recall-option="([^"]+)"[^>]*>([^<]*)<\/button>/g)].map(m=>({dataset:{recallOption:m[1]},label:m[2]}))},querySelector(s){return get(s)},querySelectorAll(s){return s==='[data-recall-option]'?options:[]}};
  const detail=el(),gradeNo=el(),gradeYes=el(),cont=el(),grade=el();
  const $=s=>({'#reviewdrawerpage':page,'#detail':detail,'#grade-no':gradeNo,'#grade-yes':gradeYes,'#continue':cont,'#review-grade':grade}[s]||get(s));
- const env={location:{get hash(){return route}},smartReviewRuntime:runtime,SRS_ACTIVE:false,book,cardId:c=>c.senseId||c.h,lessonComplete:()=>allStudied,packedPositions:()=>[{index:0,page:0},{index:2,page:0},{index:2,page:1},{index:3,page:0}],activityBoards:()=>[cards],currentView:'review',reviewDrawerKey:()=>route==='#review/recall-challenge'?'recall-challenge':'',go:s=>route=s,$,herbBackLink:()=>'',escapeText:String,displayCard:c=>{seen.push(c.h);detail.open=true},resetGradeButtons:()=>{cont.hidden=false;grade.hidden=true},reapAbandonedSpeech:()=>{},startContext:(...args)=>started.push(args)};
+ const env={location:{get hash(){return route},reload(){throw Error('must not reload on pre-write refusal')}},smartReviewRuntime:runtime,SRS_ACTIVE:false,gameStorage:{fenced:false},getSession:()=>forceRefusal?session:null,makeSession:()=>session,book,cardId:c=>c.senseId||c.h,lessonComplete:()=>allStudied,packedPositions:()=>[{index:0,page:0},{index:2,page:0},{index:2,page:1},{index:3,page:0}],activityBoards:()=>[cards],currentView:'review',reviewDrawerKey:()=>route==='#review/recall-challenge'?'recall-challenge':'',go:s=>route=s,$,herbBackLink:()=>'',escapeText:String,displayCard:c=>{seen.push(c.h);detail.open=true},resetGradeButtons:()=>{cont.hidden=false;grade.hidden=true},reapAbandonedSpeech:()=>{},startContext:(...args)=>started.push(args)};
  const ui=new Function(...Object.keys(env),source+"\nreturn {startCumulativeRecallPreview,renderSmartDuePreview,getDraft:()=>smartChallengeDraft};")(...Object.values(env));
  allStudied=false;assert.equal(ui.startCumulativeRecallPreview(session),false);allStudied=true;
  assert.equal(ui.startCumulativeRecallPreview(session),true);assert.equal(route,'#review/recall-challenge');assert.equal(ui.renderSmartDuePreview(),true);
@@ -84,11 +84,20 @@ function runCumulativePreviewTest(source,runtime,assert){
  get('#recall-options').onclick();options.find(o=>o.label==='休').onclick();assert.equal(seen[0],'休');gradeYes.onclick();
  get('#recall-options').onclick();options.find(o=>o.label==='好').onclick();gradeYes.onclick();
  assert.ok(html.includes('2/2 thẻ vượt qua'));assert.ok(html.includes('Có thể thay một lượt nhận diện'));assert.equal(JSON.stringify([book,session]),initial);
- get('#recall-close').onclick();assert.equal(ui.getDraft(),null);assert.deepEqual(started,[[session.context,'all',true]]);
+ await get('#recall-close').onclick();
+ if(forceRefusal){
+  assert.equal(get('#recall-close').textContent,'Không lưu được · Đóng');
+  assert.equal(get('#recall-close').disabled,false);
+  assert(ui.getDraft(),'retains draft until user chooses to leave');
+  get('#recall-close').onclick();
+ }
+ assert.equal(ui.getDraft(),null);assert.deepEqual(started,[[session.context,'all',true]]);
  assert.equal(JSON.stringify([book,session]),initial);assert.equal(ui.renderSmartDuePreview(),false);
  return 'cumulative preview flow and no grade mutation passed';
 }
 const nav=fs.readFileSync(new URL('../public/navigation.js',import.meta.url),'utf8');
 const source=nav.slice(nav.indexOf('// Phase 4.3c'),nav.indexOf('function startDueTurn(groupIds=null)'));
 const review=createSmartReview(recallEngine);
-console.log(runCumulativePreviewTest(source,{review,protocol:createRecallCommitProtocol(),cumulative:createCumulativeRecall(recallEngine,review)},assert));
+console.log(await runCumulativePreviewTest(source,{review,protocol:createRecallCommitProtocol(),cumulative:createCumulativeRecall(recallEngine,review)},assert));
+console.log(await runCumulativePreviewTest(source,{review,protocol:createRecallCommitProtocol(),cumulative:createCumulativeRecall(recallEngine,review),localCommit:{readSnapshot:()=>{throw Error('refusal must occur before write')}}},assert,true));
+console.log('Cumulative pre-write refusal can close safely and resume normal games');

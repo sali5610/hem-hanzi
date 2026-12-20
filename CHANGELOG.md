@@ -1,3 +1,21 @@
+### 21/12/2026 · QA Pipeline v2
+Tối ưu test harness Node 22 với VM context riêng (intrinsics/JSON cùng realm) để giảm overhead khi serialize checkpoint lớn; không sửa runtime hoặc tắt persistence. Hai job dài nhất chạy các file test độc lập song song tối đa 2 tiến trình, cache npm và ghi thời gian từng suite. Giữ đủ 8 gate full, 22 suite extended, matrix 15 bài tuần tự, compaction, audit âm thanh và cả hai engine browser; thêm regression isolation/restore. QA thường vẫn gom theo batch, không tự kích hoạt runner hoặc release.
+
+### 21/12/2026 · Audit flow ôn tập
+Chọn nhóm đúng hạn mức 12 thẻ/36 mục luyện (trừ mục đơn vượt giới hạn), chỉ tính thẻ thực sự mở vào giới hạn 60/ngày, mở lại Recall đang dở không tiêu thêm lượt và đồng bộ hạn mức không kéo IDs ngày trước vào ngày mới. Khi chỉ một kỹ năng đến hạn, chọn câu Recall phù hợp kỹ năng đó để điểm đúng không bị từ chối do ôn quá sớm. Không tạo game ráp từ mảnh một nét không hợp lệ; giữ lỗi ráp thật trong Chữ hay nhầm. Tổng ôn có đường thoát an toàn khi từ chối lưu trước khi ghi; mở lại URL lượt đã rút gọn không crash hoặc chấm lại. Bump cache các module liên quan; không thay hosting, dữ liệu hay tiến trình.
+
+### 21/12/2026 · Minh họa số đếm
+Thay 14 hình số đếm bài 4 bằng chữ số Ả Rập nét cọ lớn trên nền giấy đã duyệt: 0–10, 100, 1000 và 2 kèm hai bát cho 两. Cả thẻ chữ đơn và chữ thành phần 一 ở các bài khác, thẻ đã lưu và bàn ôn dùng cùng ảnh. Tách 二/两 trong bàn ghép chữ–hình vì cùng giá trị 2; giữ nguyên quy tắc chấm, bộ thủ, các từ lượng ước chừng và tiến trình.
+
+### 21/12/2026 · Thu gọn trạng thái trí nhớ trên thẻ
+Chuyển Trạng thái trí nhớ xuống cuối nội dung thẻ, mặc định đóng; chạm tiêu đề để xem từng kỹ năng, lịch ôn và độ bền. Giữ cấp thẻ ở đầu, nút chấm nhớ cố định và popup sau ghép gọn như cũ. Không đổi cách tính FSRS.
+
+### 21/12/2026 · Bài học · Ra phố thử chữ và font giao diện
+Mô tả hoạt động đọc dùng ngữ cảnh học thay vì chữa bệnh. Sửa thứ tự fallback font tiếng Việt và đánh dấu riêng chữ Hán trong hàng nhóm học/ôn, giữ nguyên luồng và tiến trình; chưa phát hành.
+
+### 21/12/2026 · Bật khung cấu trúc từng câu
+Câu ví dụ trên thẻ và trong Mẫu câu mở ở dạng chữ thường. Nút cạnh nút nghe bật/tắt màu từ loại và khung riêng từng câu. Bổ sung 308 mục có chú giải.
+
 ### 20/12/2026 · Ôn tập · Giảm tải mở lại app và lưu tiến trình
 Giảm tải Worker khi mở lại Hẻm Hanzi sau lượt Recall: không đọc/giải mã cả bản lưu chỉ để trả HTML; API vẫn xác thực và đọc tiến trình trước khi mở game. Tối ưu kiểm tra toàn bộ bản lưu và bộ mã hóa không đổi định dạng; lỗi đồng bộ ở app tài khoản không tự rơi về khách. Giữ điểm, lịch FSRS, checkpoint và các điều kiện đồng bộ; chưa phát hành.
 

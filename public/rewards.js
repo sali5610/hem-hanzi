@@ -28,11 +28,13 @@ function srsHasMistake(item,card=item){
  if(!item)return false;
  const projection=srsCardStatus(item,card);
  item=srsSharedItem(item);
+ const repair=!!item.assemblyRetry&&projection.rows.some(row=>row.skill==='assembly');
+ if(repair)return true; // explicit failed assembly may exist even if an early FSRS rating was rejected
  return projection.rows.some(row=>{
   const state=srsFold(item.memorySrs?.[row.skill]);
   return state?(state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning)&&
    srsCanonicalHistory(item.memorySrs[row.skill]).events.at(-1)?.[2]===SRS_RATING.again:
-   !!(item.needsReview||item.assemblyRetry);
+   !!item.needsReview;
  });
 }
 function srsApplyRewardProjection(item,rating,now=Date.now()){
@@ -219,7 +221,8 @@ function applyRecallObservation(item,evidence,remembered,sessionId,now){
 }
 // FSRS projection for the due-screening commit; same contract as applyLegacyDueGrade.
 function applyFsrsDueGrade(item,remembered,sessionId,now,activeRound,evidence){
- if(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound)return false;
+ const canRepair=typeof srsCardSkills==='function'?srsCardSkills(item).includes('assembly'):srsRequiredSkills(item).includes('assembly');
+ if(canRepair&&(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound))return false;
  // Reading is not an FSRS skill: the answer still counts as this card's review, without a memory observation.
  if(!applyRecallObservation(item,evidence,remembered,sessionId,now)){
   if(recallFsrsSkill(evidence))return false;
@@ -273,8 +276,8 @@ function srsMemoryPanel(card,now=Date.now()){
    (measured&&!row.historyConflict?'<progress max="100" value="'+value+'" aria-label="'+label+': khả năng nhớ ước tính '+value+'%"></progress>':'')+
    '<small>'+srsWaitLabel(row.due,now)+(row.historyConflict?' · Lịch sử cũ có mốc khác nhau':measured?' · Độ bền '+(row.stability<1?Math.max(1,Math.round(row.stability*24))+' giờ':Math.round(row.stability*10)/10+' ngày'):' · Giữ lịch hẹn cũ')+'</small></div>';
  }).join('');
- return '<section class="study-memory" aria-label="Trạng thái trí nhớ"><h3>Trạng thái trí nhớ</h3><p>Khả năng nhớ ước tính · Mục tiêu '+Math.round(SRS_TARGET*100)+'%</p>'+rows+
-  '<p class="memory-note">Lịch ôn theo từng kỹ năng, độc lập với cấp thẻ.'+(status.complete?'':' Kỹ năng chưa được đánh giá vẫn giữ lịch hẹn cũ.')+'</p></section>';
+ return '<details class="study-memory"><summary>Trạng thái trí nhớ</summary><div class="memory-content"><p>Khả năng nhớ ước tính · Mục tiêu '+Math.round(SRS_TARGET*100)+'%</p>'+rows+
+  '<p class="memory-note">Lịch ôn theo từng kỹ năng, độc lập với cấp thẻ.'+(status.complete?'':' Kỹ năng chưa được đánh giá vẫn giữ lịch hẹn cũ.')+'</p></div></details>';
 }
 function reviewLabel(d){
  if(SRS_ACTIVE){
@@ -342,4 +345,4 @@ function dailyRewards(){
 function tierOrnaments(d){const t=d.tier||0;return `<span class="tier-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="tier-medallion" aria-hidden="true">${['I','II','III','IV'][t]}</span>`}
 function tierCaption(d){return `<small>${reviewLabel(d)}</small>`}
 const tierStudyHeader=studyHeader;
-studyHeader=function(d,pair){const cards=(pair||[d]).map(x=>book[cardId(x)]).filter(x=>x&&(x.seen>0||x.cleanRounds>0));return tierStudyHeader(d,pair)+(cards.length?`<div class="study-collectible">${cards.map(x=>`<div class="study-tier tier-${x.tier||0}"><span class="study-tier-seal" aria-hidden="true">${['I','II','III','IV'][x.tier||0]}</span><span><b>${pair?x.h+' · ':''}Cấp ${(x.tier||0)+1}</b><small>${reviewLabel(x)}</small></span></div>`).join('')}</div>`:'')+(SRS_ACTIVE&&typeof currentView!=='undefined'&&currentView!=='play'&&!pair?srsMemoryPanel(d):'')};
+studyHeader=function(d,pair){const cards=(pair||[d]).map(x=>book[cardId(x)]).filter(x=>x&&(x.seen>0||x.cleanRounds>0));return tierStudyHeader(d,pair)+(cards.length?`<div class="study-collectible">${cards.map(x=>`<div class="study-tier tier-${x.tier||0}"><span class="study-tier-seal" aria-hidden="true">${['I','II','III','IV'][x.tier||0]}</span><span><b>${pair?x.h+' · ':''}Cấp ${(x.tier||0)+1}</b><small>${reviewLabel(x)}</small></span></div>`).join('')}</div>`:'')};

@@ -160,7 +160,7 @@ const sceneChecks=[
  ['modern-approved-scene-west','part-5e38'],
  ['part-4eac','l15-5317-4eac'],
  ['part-95f4-interval','l15-65f6-95f4'],
- ['part-4e00','l10-82f9-679c'],
+ ['numeral-brush-2','numeral-brush-2-classifier'],
  ['l6-4e9b','l14-6709-4e9b'],
  ['l6-4e9b','l10-8fd9-4e9b'],
  ['l6-4e9b','l8-591a'],
@@ -171,7 +171,6 @@ const sceneChecks=[
  ['l10-8fd9-4e9b','l13-8fd9-4e2a'],
  ['l10-8fd9-4e9b','l14-54ea-4e9b'],
  ['l13-8fd9-4e2a','l7-91cc'],
- ['modern-approved-general-counter','part-4e00'],
  ['modern-approved-general-counter','l10-82f9-679c'],
  ['modern-approved-really','l8-5927'],
  ['modern-basket-big','modern-approved-scene-small'],
@@ -296,7 +295,7 @@ const checkScene=run(`(()=>{
  }
 })()`);
 for(const [x,list] of sceneChecks)for(const y of list.split(' '))assert(checkScene(x,y,true),x+' '+y);
-for(const [x,y] of [['modern-feel','u592a'],['modern-feel','l6-597d-5403'],['l5-4e00-4e9b','part-5c0f'],['modern-approved-scene-apple','part-4e00'],['modern-am','modern-pm'],['part-670d-serve','l10-552e-8d27-5458'],['l6-597d-5403','l6-7c73-996d'],['modern-next','part-671f'],['modern-approved-scene-xian','u4e2d-56fd'],['part-5ba2','part-5bb6'],['part-4e00','l10-6c34-679c'],['l12-51b7','l12-70ed'],['modern-basket-big','part-5c0f'],['l7-665a-4e0a','part-65e9'],['u60a8','modern-approved-okay'],['part-4ed6','part-5979'],['u4f60-597d','u518d-89c1'],['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
+for(const [x,y] of [['numeral-brush-1','l10-82f9-679c'],['modern-approved-general-counter','numeral-brush-1'],['modern-feel','u592a'],['modern-feel','l6-597d-5403'],['l5-4e00-4e9b','part-5c0f'],['modern-approved-scene-apple','numeral-brush-1'],['modern-am','modern-pm'],['part-670d-serve','l10-552e-8d27-5458'],['l6-597d-5403','l6-7c73-996d'],['modern-next','part-671f'],['modern-approved-scene-xian','u4e2d-56fd'],['part-5ba2','part-5bb6'],['numeral-brush-1','l10-6c34-679c'],['l12-51b7','l12-70ed'],['modern-basket-big','part-5c0f'],['l7-665a-4e0a','part-65e9'],['u60a8','modern-approved-okay'],['part-4ed6','part-5979'],['u4f60-597d','u518d-89c1'],['l4-5bb6','l10-5546-5e97'],['part-770b','l12-770b-75c5'],['l11-8d77-5e8a','l8-623f-95f4']])
  assert(checkScene(x,y,false),x+' '+y);
 
 // Check all lesson inputs for dropped cards, duplicates, overflow or reintroduced conflicts.
