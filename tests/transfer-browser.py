@@ -143,7 +143,19 @@ with sync_playwright() as pw:
             # Opening the lesson pattern panel is measured pattern exposure.
             page.locator('#lessonpage .lesson-pattern-section > summary').click()
             page.wait_for_function("Object.keys(navigationData.patternSeen||{}).some(id=>id.startsWith('6/'))")
-            page.locator('#lessonpage [data-transfer="6"]').click()
+            row = page.locator('#lessonpage [data-transfer="6"]')
+            assert row.locator('small').inner_text() == 'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.', where
+            fonts = page.evaluate("""() => {
+              const row=document.querySelector('#lessonpage [data-transfer="6"]');
+              const style=e=>getComputedStyle(e).fontFamily;
+              const face=style(row.querySelector('small'));
+              const han=document.querySelector('#lessonpage [lang="zh"]');
+              return {face, heading:style(row.querySelector('b')),meta:style(row.querySelector('.activity-meta')), han:style(han)};
+            }""")
+            assert fonts['face'] == fonts['heading'] == fonts['meta'], (where, fonts)
+            assert fonts['face'].index('system-ui') < fonts['face'].index('LXGW WenKai Screen'), (where, fonts)
+            assert fonts['han'].startswith('"LXGW WenKai Screen"'), (where, fonts)
+            row.click()
             check_fit(page, where + ' lesson run')
             # No mode menu and no 3-item cap inside a lesson: the whole lesson run opens at once.
             own = page.evaluate("transferLessonPool(6).length")

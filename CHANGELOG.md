@@ -1,3 +1,6 @@
+### 21/12/2026 · Bài học · Ra phố thử chữ và font giao diện
+Mô tả hoạt động đọc dùng ngữ cảnh học thay vì chữa bệnh. Sửa thứ tự fallback font tiếng Việt và đánh dấu riêng chữ Hán trong hàng nhóm học/ôn, giữ nguyên luồng và tiến trình; chưa phát hành.
+
 ### 21/12/2026 · Bật khung cấu trúc từng câu
 Câu ví dụ trên thẻ và trong Mẫu câu mở ở dạng chữ thường. Nút cạnh nút nghe bật/tắt màu từ loại và khung riêng từng câu. Bổ sung 308 mục có chú giải.
 

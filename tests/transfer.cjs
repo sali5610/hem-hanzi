@@ -49,6 +49,17 @@ assert(run("$('#lessonpage').innerHTML.includes('data-transfer=\"6\"')"))
  assert(/disabled/.test(row())&&row().includes('Mở sau khi hoàn thành Ghép thành từ'),row())
  run("activityComplete=()=>true;renderLessonPage(6)")
  assert(!/disabled/.test(row())&&/\d+ câu/.test(row()),row())
+ const lessonCopy='Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.'
+ assert(row().includes(lessonCopy),row())
+ assert(run(`hskLessons.every(l=>transferActivity(l.id).includes(${JSON.stringify(lessonCopy)}))`),'copy is shared across every lesson')
+ run(`var copyPool=transferLessonPool,copyHistory=transferHistory;
+  transferHistory=()=>Object.fromEntries(transferLessonPool(6).map(d=>[d.h,{correct:true}]));
+  renderLessonPage(6)`)
+ assert(row().includes('Đã đọc')&&row().includes(lessonCopy)&&!row().includes('disabled'),row())
+ run('transferHistory=copyHistory;transferLessonPool=()=>[];renderLessonPage(6)')
+ assert(row().includes('Chưa có câu đọc phù hợp với từ đã học')&&row().includes('disabled'),row())
+ run('transferLessonPool=copyPool')
+
  run("activityComplete=keepActivityComplete;renderLessonPage(6)")
 }
 assert(run('hskLessons.every(l=>transferBank().some(d=>d.fresh&&d.lesson===l.id&&transferEligible(d,l.id)))'))

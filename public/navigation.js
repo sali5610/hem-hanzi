@@ -487,7 +487,7 @@ function pendingLessonPrerequisite(n,key){
  return ACTIVITY_DEFS.slice(0,index).find(activity=>!activityComplete(n,activity.key));
 }
 function groupChoiceHTML(activity,page,number,cards,status,done,ready){
- return `<button class="activity-row group-choice" data-complete="${!!done}" data-activity="${activity.key}" ${ready?'':'disabled'} data-page="${page}"><span class="activity-copy"><span class="activity-heading"><b>Nhóm ${number}</b><span class="activity-meta">${status}</span></span><small>${cards.map(d=>d.h).join(' · ')}</small></span></button>`;
+ return `<button class="activity-row group-choice" data-complete="${!!done}" data-activity="${activity.key}" ${ready?'':'disabled'} data-page="${page}"><span class="activity-copy"><span class="activity-heading"><b>Nhóm ${number}</b><span class="activity-meta">${status}</span></span><small lang="zh-CN">${cards.map(d=>d.h).join(' · ')}</small></span></button>`;
 }
 function lessonGroupChoices(session,activity){
  const index=session.activities.findIndex(a=>a.key===activity.key);
@@ -1325,7 +1325,7 @@ function dueGroupMarkup(cards,label,index,session=null,disabled=false){
  const workload=session?duePracticeCount(session):dueWorkload(cards);
  const progress=session?dueSessionProgress(session):{done:0,total:0,percent:0};
  const summary=isRecallReceiptOnly(session||{})?session.screenReceipt.pass.length+' thẻ vượt qua · 100% hoàn thành':session?progress.done+'/'+progress.total+' bàn · '+progress.percent+'% hoàn thành':cards.length+' thẻ đến hạn';
- return '<button class="activity-row group-choice due-group-row" data-due-group="'+index+'" '+(disabled?'disabled':'')+'><span class="activity-copy"><span class="activity-heading"><b>'+label+'</b><span class="activity-meta">'+(session?summary:priority+'% ưu tiên')+'</span></span><small>'+cards.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+(session?cards.length+' thẻ · '+priority+'% ưu tiên · '+workload+' mục luyện':summary+' · '+workload+' mục luyện')+'</small></span></button>';
+ return '<button class="activity-row group-choice due-group-row" data-due-group="'+index+'" '+(disabled?'disabled':'')+'><span class="activity-copy"><span class="activity-heading"><b>'+label+'</b><span class="activity-meta">'+(session?summary:priority+'% ưu tiên')+'</span></span><small lang="zh-CN">'+cards.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+(session?cards.length+' thẻ · '+priority+'% ưu tiên · '+workload+' mục luyện':summary+' · '+workload+' mục luyện')+'</small></span></button>';
 }
 function duePriorityHelpMarkup(){
  return `<details class="lesson-vocabulary due-priority-help">
@@ -3389,7 +3389,7 @@ function transferActivity(n){
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
  try{if(!locked){pool=transferLessonPool(n);history=transferHistory(transferKey())}}catch(error){console.warn('Reading entry unavailable',error)}
  const read=pool.some(d=>d.lesson===n&&history[d.h]&&!history[d.h].seenOnly),open=!locked&&pool.length>0
- const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Khỏi bệnh thì ra phố đọc câu thật bằng chữ vừa chữa':'Chưa có câu đọc phù hợp với từ đã học'
+ const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
  return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+read+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(read?'done':'')+'">'+(read?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0'))+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+(locked?'Chưa mở':read?'Đã đọc':pool.length+' câu')+'</span></span><small>'+note+'</small></span></button></div>'
 }
 document.addEventListener('click',event=>{
