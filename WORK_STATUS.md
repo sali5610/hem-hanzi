@@ -1385,3 +1385,6 @@ Nguyên nhân: renderLesson gộp tất cả nhóm kind=sound, kể cả 3 nhóm
 
 ### 20/12/2026 · Chiết tự ngắn toàn danh mục
 316/316 mục có lời giải và mẹo riêng. Thay 231 mục lấy câu đầu, bổ sung 66 mẹo, chọn dạng chữ theo ngữ cảnh. Giữ lời giải mở rộng, 194 ghi chú từ ghép và logic ráp. Cache short-origin-2. Local character-structures, assembly-review, catalogue-foundation PASS trên 08be2ad + patch, tích hợp lên f48aada giữ sound-contrast-1. Chưa chạy lại full QA/iPhone sau tích hợp. Không deploy.
+
+### 20/12/2026 · Âm thanh: dừng, bàn giao · release các phần đã duyệt
+Người dùng dừng việc âm thanh. Đã duyệt và có trong repo: 178 file khử ồn (đã deploy), 38 + 19 bản thu có giấy phép (đã chuyển lại để không bị cắt), mục Nguồn âm thanh. Còn 19 mục cần bản thu mới; Kokoro và MeloTTS đã thử, sai thanh, không dùng. Xem docs/audio-status.md trước khi làm tiếp phần âm thanh. Release này gồm cả 4 commit của sali5610 trên development (e0c8e05 ff8130d 08be2ad f48aada) và Phase 6 đồng bộ đọc/đo mẫu câu. Full QA 8 job trên commit này.
