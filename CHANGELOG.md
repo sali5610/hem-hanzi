@@ -1,3 +1,6 @@
+### 20/12/2026 · Ôn tập · Giảm tải mở lại app và lưu tiến trình
+Giảm tải Worker khi mở lại Hẻm Hanzi sau lượt Recall: không đọc/giải mã cả bản lưu chỉ để trả HTML; API vẫn xác thực và đọc tiến trình trước khi mở game. Tối ưu kiểm tra toàn bộ bản lưu và bộ mã hóa không đổi định dạng; lỗi đồng bộ ở app tài khoản không tự rơi về khách. Giữ điểm, lịch FSRS, checkpoint và các điều kiện đồng bộ; chưa phát hành.
+
 ### 19/12/2026 · Phase 6 · Đồng bộ kết quả đọc, đo mẫu câu đã gặp; âm thanh có giấy phép
 Kết quả Ra phố thử chữ đồng bộ giữa các thiết bị và đi kèm file tiến trình. App ghi lại khi bạn thật sự gặp một mẫu câu (mở Mẫu câu trong bài, nghe câu mẫu, hoặc thấy câu ví dụ trên thẻ) và hiện nhãn Mẫu đã gặp / chưa gặp khi đọc. 38 âm tiết bị rè được thay bằng bản thu có giấy phép mở; nguồn ghi trong Cài đặt › Nguồn âm thanh.
 

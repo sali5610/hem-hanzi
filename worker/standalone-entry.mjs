@@ -14,9 +14,10 @@ export async function standaloneEntry(req,env){
         if(env.HH_PORTABLE_PROGRESS==="1"){
           if(!portableProgressEnabled(env))return page("Chưa mở được tiến trình.",true,503);
           try{
-            const context=await standaloneProgressContext(req,env);
-            if(!context.error)return null;
-            if(context.error!==401)return page("Chưa đọc được tiến trình. Dữ liệu vẫn được giữ nguyên.",true,503);
+            // The portable shell is inert until /api/progress authenticates
+            // and verifies the save. Do not load/decompress the entire D1 row
+            // just to serve HTML (especially on the reload after Recall).
+            if(await verifiedStandaloneSession(req,env))return null;
           }catch{return page("Chưa đọc được tiến trình. Dữ liệu vẫn được giữ nguyên.",true,503)}
           return loginPage();
         }

@@ -33,3 +33,33 @@ const nav={'hanzi-match-navigation-v1':{version:1,coverage:{},sessions:{s:sessio
 assert.equal(check(nav),nav);
 session.skillAnswers[answer]='<img>';assert.throws(()=>check(nav),/invalid-transfer:VALUE/);
 console.log('Structured memory identity regression PASS');
+
+// Representative synthetic HSK1 history: repeated snapshot fields, FSRS
+// observations and all four partitions. Validation must not mutate the
+// archive, cache unsafe path-bound identities, or relax any value checks.
+const cards={},sessions={};
+for(let i=0;i<855;i++){
+ const h='字'+i,events=Object.fromEntries(Array.from({length:5},(_,j)=>{
+  const event=[123+j,'round-'+i+'-'+j,3,'face'];return [JSON.stringify(event),event];
+ }));
+ cards[h]={h,p:'zì',m:'chữ',seen:5,wrong:0,tier:1,memorySrs:{face:{base:null,events:[],observations:events}}};
+}
+for(let i=0;i<5;i++){
+ const id='review-'+i,pool=Object.values(cards).slice(i*12,i*12+12);
+ const board={tiles:pool.flatMap(card=>[{word:card,matched:true},{word:card,matched:false}]),selected:[],roundHits:[],roundHinted:[],activeWords:pool,assemblyWords:[],assemblyPieces:[],assemblySlots:[]};
+ sessions[id]={id,context:{type:'review'},activities:[{key:'characters',pool}],boards:Object.fromEntries(Array.from({length:8},(_,j)=>['0:'+j,board])),completed:[],index:0,page:0};
+}
+const large=JSON.parse(JSON.stringify({'hanzi-garden-v1':cards,'hanzi-garden-progress-v2':{completed:{}},'hanzi-match-hsk-v1':{done:{},selected:[]},'hanzi-match-navigation-v1':{version:1,coverage:{},sessions,unlocked:1}}));
+const wire=JSON.stringify(large);
+assert(Buffer.byteLength(wire)>1_000_000);
+assert.equal(check(large),large);
+assert.equal(JSON.stringify(large),wire);
+const last=large['hanzi-match-navigation-v1'].sessions['review-4'].boards['0:7'];
+for(const value of ['<img>','javascript:alert(1)','x"x','x'+String.fromCharCode(1)]){
+ last.bad=value;assert.throws(()=>check(large),/invalid-transfer:VALUE/);delete last.bad;
+}
+last.bad=JSON.parse('{"constructor":true}');assert.throws(()=>check(large),/invalid-transfer:VALUE/);delete last.bad;
+let deep={};for(let i=0;i<65;i++)deep={a:deep};last.bad=deep;
+assert.throws(()=>check(large),/invalid-transfer:VALUE/);delete last.bad;
+assert.equal(JSON.stringify(check(large)),wire);
+console.log('Large portable history, depth, unsafe fields and path-bound memory validation PASS ('+Buffer.byteLength(wire)+' bytes)');

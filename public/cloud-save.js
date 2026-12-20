@@ -7,7 +7,7 @@ const SMART_REVIEW_PREVIEW_ENABLED=false;
 const SMART_REVIEW_ACCOUNT_ENABLED=true;
 let smartReviewRuntime=null,recallCommitInFlight=false;
 let v2Gameplay=null;
-let standaloneHosting=false;
+let standaloneHosting=document.documentElement?.dataset?.hhHosting==='standalone';
 let localPreview=false;
 let upgradeBlocked=false;
 let scope=store.getItem('hanzi-active-player') || 'guest';
@@ -355,7 +355,7 @@ async function readCloud(){
   }
 }
 async function readCloudResponse(r){
-  if(r.headers.get('X-HH-Hosting')==='standalone'){
+  if(standaloneHosting||r.headers.get('X-HH-Hosting')==='standalone'){
     standaloneHosting=true;
     document.querySelector('#signin-save').href='/auth/google/start';
     document.querySelector('#reset-progress').hidden=true;
@@ -892,16 +892,33 @@ function validateTransferData(data){
     return true;
   }
 
-  function walk(value,depth=0,path=[]){
+  // Full validation remains mandatory, but avoid allocating a new path and
+  // running the same regexes on each repeated card/snapshot field. Only safe
+  // ordinary strings are memoized; path-bound identities are always checked.
+  const path=[];
+  const safeStrings=new Set();
+  function safeString(value){
+    if(safeStrings.has(value))return true;
+    const safe=!/[<>"\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)&&!/(?:javascript|vbscript|data)\s*:/i.test(value);
+    if(safe&&safeStrings.size<8192&&value.length<=256)safeStrings.add(value);
+    return safe;
+  }
+  function walk(value,depth=0){
     transferAssert(depth<=64,'VALUE');
     if(typeof value==='string'){
-      transferAssert(recallReceiptString(value,path)||!/[<>"\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)&&!/(?:javascript|vbscript|data)\s*:/i.test(value),'VALUE');
+      transferAssert(safeString(value)||recallReceiptString(value,path),'VALUE');
     }else if(typeof value==='number')transferAssert(Number.isFinite(value),'VALUE');
-    else if(Array.isArray(value))for(const [index,entry] of value.entries())walk(entry,depth+1,[...path,index]);
-    else if(transferObject(value))for(const [key,entry] of Object.entries(value)){
-      transferAssert(!['__proto__','prototype','constructor'].includes(key),'VALUE');
-      if(!encodedIdentity(key,entry,path))walk(key,depth+1);
-      walk(entry,depth+1,[...path,key]);
+    else if(Array.isArray(value)){
+      for(let index=0;index<value.length;index++){
+        path.push(index);walk(value[index],depth+1);path.pop();
+      }
+    }else if(transferObject(value)){
+      for(const key of Object.keys(value)){
+        transferAssert(key!=='__proto__'&&key!=='prototype'&&key!=='constructor','VALUE');
+        const entry=value[key];
+        transferAssert(safeString(key)||encodedIdentity(key,entry,path),'VALUE');
+        path.push(key);walk(entry,depth+1);path.pop();
+      }
     }else transferAssert(value===null||typeof value==='boolean','VALUE');
   }
   walk(data);
@@ -930,13 +947,14 @@ function validateTransferData(data){
     transferAssert(nav.version===1&&transferObject(nav.coverage)&&transferObject(nav.sessions)&&transferInt(nav.unlocked)&&nav.unlocked>=1,'NAV');
     for(const [id,s] of Object.entries(nav.sessions)){
       transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&transferInt(s.page),'SESSION');
-      if(Object.hasOwn(s,'screenReceipt'))transferAssert(validRecallReceipt(s,id),'RECALL');
+      const hasReceipt=Object.hasOwn(s,'screenReceipt');
+      if(hasReceipt)transferAssert(validRecallReceipt(s,id),'RECALL');
       const receiptOnly=s.activities.length===0&&s.screenReceipt&&s.screenReceipt.kind!=='cumulative'&&s.finished===true&&s.index===0&&s.page===0&&s.completed.length===0&&Object.keys(s.boards).length===0&&s.screenReceipt.remediation.length===0;
       transferAssert(receiptOnly||s.activities.length>0&&s.index<s.activities.length,'SESSION');
       for(const a of s.activities)transferAssert(transferObject(a)&&['radicals','assembly','characters','words','pairs'].includes(a.key)&&Array.isArray(a.pool),'ACTIVITY');
       for(const b of Object.values(s.boards)){
         transferAssert(transferObject(b),'BOARD');
-        if(Object.hasOwn(b,'recallSubstituted')){transferAssert(b.recallSubstituted===true&&s.screenReceipt?.kind==='cumulative'&&validRecallReceipt(s,id),'RECALL');continue;}
+        if(Object.hasOwn(b,'recallSubstituted')){transferAssert(b.recallSubstituted===true&&hasReceipt&&s.screenReceipt?.kind==='cumulative','RECALL');continue;}
         if(b.reviewSkipped&&!b.tiles)continue;
         if(transferObject(s.compacted)&&b.complete===true&&Object.keys(b).every(k=>k==='complete'||k==='reviewSkipped'))continue;
         for(const key of ['tiles','selected','roundHits','roundHinted','activeWords','assemblyWords','assemblyPieces','assemblySlots'])transferAssert(Array.isArray(b[key]),'BOARD');
