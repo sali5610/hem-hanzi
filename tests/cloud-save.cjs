@@ -7,10 +7,10 @@ assert.match(definitionSource,/function setupProgressTransfer\(/,'transfer defin
 assert.doesNotThrow(()=>new vm.Script(definitionSource));
 assert.throws(()=>cloudSaveBeforeBoot('const callback=async()=>{}'),/exactly one/);
 assert.throws(()=>cloudSaveBeforeBoot('(async()=>{\n})()\n(async()=>{\n})()'),/exactly one/);
-function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}={}){
+function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,standaloneShell=false}={}){
  const memory=sharedMemory??new Map([['hanzi-active-player','player'],['hanzi-user:player:'+key,JSON.stringify({xp:local})],['hanzi-user:player:baseline',JSON.stringify({[key]:{xp:base}})]]);
  const ui={};let reloads=0,writes=0;
- const ctx={console,Blob,File,AbortController,crypto:require('node:crypto').webcrypto,location:{hash,reload(){reloads++}},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{querySelector:s=>s==='dialog[open]'?null:(ui[s]??={})},setTimeout:()=>1,clearTimeout(){},fetch:async(url,opts)=>{
+ const ctx={console,Blob,File,AbortController,crypto:require('node:crypto').webcrypto,location:{hash,reload(){reloads++}},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{documentElement:{dataset:standaloneShell?{hhHosting:'standalone'}:{}},querySelector:s=>s==='dialog[open]'?null:(ui[s]??={})},setTimeout:()=>1,clearTimeout(){},fetch:async(url,opts)=>{
   if(opts.method==='POST'){writes++;if(post)return post(ctx);return {ok:true,status:200}}
   return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:remote}},receipts:{}})};
  }};
@@ -682,6 +682,21 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory}
   assert.equal(script.src,'hsk.js?v=v1&retry=xyz');
   assert.equal(JSON.stringify([...t.memory]),before);
   assert.equal(t.writes(),0);
+ }
+ // A Cloudflare-generated 1102/503 or 401 can omit application headers.
+ // A marked account shell must not treat these as a guest bootstrap.
+ for(const status of [401,500,503]){
+  const t=setup({standaloneShell:true,local:15,remote:20});
+  let reads=0;
+  t.ctx.fetch=async()=>{reads++;return {ok:false,status,headers:{get:()=>null},json:async()=>{throw Error('must not parse gateway HTML')}}};
+  assert.equal(t.run('standaloneHosting'),true);
+  await assert.rejects(t.run('sync(true)'),new RegExp('read:'+status));
+  assert.equal(t.xp(),15);
+  assert.equal(t.memory.get('hanzi-active-player'),'player');
+  assert.equal(t.writes(),0);
+  assert.equal(t.reloads(),0);
+  assert.equal(reads,status===503?2:1);
+  assert.equal(t.run('bootFailureCode(Error("read:'+status+'"),"SYNC")'),'SYNC-READ-'+status);
  }
  t=setup();
  assert.equal(t.run("bootFailureCode(Error('read:503'),'SYNC')"),'SYNC-READ-503');

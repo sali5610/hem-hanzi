@@ -30,7 +30,7 @@ def local(route):
     route.abort()
 
 
-SNAPSHOT = "JSON.stringify([book,navigationData,lessonState])"
+SNAPSHOT = "JSON.stringify([book,{...navigationData,reading:undefined,patternSeen:undefined},lessonState])"
 FIT = """() => {
   const d=document.querySelector('#transfer-reader'), r=d.getBoundingClientRect();
   const bad=[...d.querySelectorAll('button,section,h3,p')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.left<r.left-1||b.right>r.right+1)});
@@ -107,8 +107,10 @@ with sync_playwright() as pw:
             page.locator('#transfer-reader .primary', has_text='Xong').click()
             page.wait_for_function("!document.querySelector('#transfer-reader')")  # close event is async
             assert page.evaluate('location.hash') == hash0, where
-            stored = page.evaluate("Object.keys(localStorage).filter(k=>k.includes('reading-v1'))")
-            assert len(stored) == 1, (where, stored)
+            # Reading history is synced in navigationData.reading, not a device-only key.
+            assert page.evaluate("Object.keys(localStorage).filter(k=>k.includes('reading-v1')).length") == 0, where
+            stored = page.evaluate("Object.keys(navigationData.reading||{})")
+            assert len(stored) == 3, (where, stored)
 
             # 1b. Priority groups: the first group opens directly, has no mode menu, and the list re-ranks after close.
             first = page.locator('#reviewdrawerpage [data-reading-group="0"] small').first.inner_text()
@@ -138,12 +140,16 @@ with sync_playwright() as pw:
 
             # 2. Lesson resources entrance; Escape closes and leaves no dialog.
             page.evaluate("go('#lesson/6',true);renderLessonPage(6)")
+            # Opening the lesson pattern panel is measured pattern exposure.
+            page.locator('#lessonpage .lesson-pattern-section > summary').click()
+            page.wait_for_function("Object.keys(navigationData.patternSeen||{}).some(id=>id.startsWith('6/'))")
             page.locator('#lessonpage [data-transfer="6"]').click()
             check_fit(page, where + ' lesson run')
             # No mode menu and no 3-item cap inside a lesson: the whole lesson run opens at once.
             own = page.evaluate("transferLessonPool(6).length")
             assert own > 3 and page.locator('#transfer-reader .transfer-mode').count() == 0, (where, own)
             assert page.locator('#transfer-reader header b').inner_text().startswith('1 / ' + str(own)), where
+            assert 'Mẫu đã gặp' in page.locator('#transfer-reader small').first.inner_text() or 'Mẫu chưa gặp trực tiếp' in page.locator('#transfer-reader small').first.inner_text(), where
             assert str(own) + ' câu' in page.locator('#lessonpage [data-transfer="6"]').inner_text(), where
             assert page.locator('#transfer-reader .transfer-text').inner_text().strip(), where
             page.keyboard.press('Escape')

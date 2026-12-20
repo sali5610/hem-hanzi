@@ -1,3 +1,9 @@
+### 20/12/2026 · Ôn tập · Giảm tải mở lại app và lưu tiến trình
+Giảm tải Worker khi mở lại Hẻm Hanzi sau lượt Recall: không đọc/giải mã cả bản lưu chỉ để trả HTML; API vẫn xác thực và đọc tiến trình trước khi mở game. Tối ưu kiểm tra toàn bộ bản lưu và bộ mã hóa không đổi định dạng; lỗi đồng bộ ở app tài khoản không tự rơi về khách. Giữ điểm, lịch FSRS, checkpoint và các điều kiện đồng bộ; chưa phát hành.
+
+### 19/12/2026 · Phase 6 · Đồng bộ kết quả đọc, đo mẫu câu đã gặp; âm thanh có giấy phép
+Kết quả Ra phố thử chữ đồng bộ giữa các thiết bị và đi kèm file tiến trình. App ghi lại khi bạn thật sự gặp một mẫu câu (mở Mẫu câu trong bài, nghe câu mẫu, hoặc thấy câu ví dụ trên thẻ) và hiện nhãn Mẫu đã gặp / chưa gặp khi đọc. 38 âm tiết bị rè được thay bằng bản thu có giấy phép mở; nguồn ghi trong Cài đặt › Nguồn âm thanh.
+
 ### 19/12/2026 · Phase 5 · Bật lịch ôn FSRS
 Lịch ôn dựa trên khả năng ghi nhớ từng kỹ năng (FSRS, mục tiêu 90%). Câu hỏi recall vẫn chạy trước mỗi lượt ôn đến hẹn và kết quả ghi thẳng vào FSRS; recall tích luỹ cũng vậy. Mỗi ngày tối đa 60 thẻ vào hàng ôn, thẻ có lỗi chưa sửa lên trước. Sửa lỗi thẻ chưa đo kỹ năng bị tính đến hạn quá sớm.
 
@@ -1228,3 +1234,17 @@ Check first-line alignment and non-overlap across the browser matrix. Assert the
 
 ### 18/12/2026 · Phase 6.2 · Đọc ngoài hẻm
 Approved optional integration in the medicine shop, below lesson patterns and after finished lessons with eligible readings. 30 items, 24 new sentence strings across 15 lessons, 2 phrases, 1 fixed response, 3 inference exercises. Local evidence only, separated from SRS, account saves and required progression. See prototypes/TRANSFER.md for outstanding QA.
+
+### 20/12/2026 · Thành phần chữ và phản hồi ráp
+- Xóa cụm ghi chú nội bộ “tên chữ thành phần” khỏi 27 giải nghĩa; bổ sung 12 diễn giải của ô gợi nghĩa/gợi âm từng để trống, sửa 号 / 丂 và 怎 / 乍 theo vai trò thực tế.
+- 那 có ba lá IDS nhận hình nhưng hai vùng cấu tạo; phản hồi ráp nhóm bên trái theo 冄 dạng cổ và bên phải 阝 (邑). Không gán nghĩa “dao + hai”, không đổi mảnh ráp hay lượt lưu. Áp dụng nguyên tắc phân biệt các mảnh hình với phần từ nguyên trong phản hồi ráp chung; biến thể bộ chỉ nhận vai trò khi xác định được bộ và vị trí.
+- Cache boot component-clarity-1. Bổ sung regression toàn catalogue và 15 bài, trường hợp ráp sai/đúng và resume 那. Không đổi tiến trình/hosting/database; chưa deploy.
+
+### 20/12/2026 · Chiết tự ngắn
+Rút gọn phần đọc mặc định trên thẻ, trong từ ghép và khi ráp đúng. Đặt nhãn gợi âm cổ trên ô, tách mẹo nhớ ở các ví dụ đã biên soạn và thu gọn lời giải đầy đủ. Giữ nguyên mảnh ráp, âm thanh và tiến trình.
+
+### 20/12/2026 · So âm chữ — tách luyện quy tắc phát âm
+Sửa lỗi cả nhóm 51 từ âm nhẹ bị liệt kê dưới “Dễ nhầm âm đọc”. Thẻ chỉ so các nhóm đồng âm, khác thanh và gần âm khớp trực tiếp; âm nhẹ/biến thanh giữ CTA luyện nghe riêng và tên nhóm, menu hiện số từ thay vì danh sách dài. Tách quan hệ đồ thị, giữ đủ 98 nhóm/427 câu luyện, ID câu, màu từ loại và chấm điểm hiện có. Cache sound-contrast-1. Không đổi SRS hoặc tiến trình.
+
+### 20/12/2026 · Chiết tự ngắn toàn danh mục
+316/316 mục có lời giải và mẹo riêng. Thay 231 mục lấy câu đầu, bổ sung 66 mẹo, chọn dạng chữ theo ngữ cảnh. Giữ lời giải mở rộng, 194 ghi chú từ ghép và logic ráp. Cache short-origin-2. Local character-structures, assembly-review, catalogue-foundation PASS trên 08be2ad + patch, tích hợp lên f48aada giữ sound-contrast-1. Chưa chạy lại full QA/iPhone sau tích hợp. Không deploy.

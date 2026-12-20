@@ -27,6 +27,7 @@ async function readBounded(stream: ReadableStream<Uint8Array>, limit: number): P
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
+  if (chunks.length === 1) return chunks[0];
   const bytes = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
@@ -38,6 +39,8 @@ export async function readSaveRequest(request: Request): Promise<unknown> {
   return JSON.parse(decoder.decode(await readBounded(request.body, SAVE_DECODED_LIMIT + 4096)));
 }
 function encodeBase64(bytes: Uint8Array): string {
+  const native = (bytes as Uint8Array & {toBase64?: () => string}).toBase64;
+  if (typeof native === "function") return native.call(bytes);
   let binary = "";
   // Avoid overflowing the stack on large saves.
   for (let i = 0; i < bytes.length; i += 8192)
@@ -45,30 +48,37 @@ function encodeBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 function decodeBase64(value: string): Uint8Array {
+  const native = (Uint8Array as typeof Uint8Array & {fromBase64?: (s: string) => Uint8Array}).fromBase64;
+  if (typeof native === "function") return native.call(Uint8Array, value);
   const binary = atob(value);
   return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
 export async function encodeSavePayload(data: Record<string, unknown>): Promise<string> {
   if (!isSaveObject(data)) throw new Error("Invalid save object");
   const raw = JSON.stringify(data);
+  // Every UTF-16 code unit uses at most three UTF-8 bytes. Avoid allocating
+  // and encoding a second full copy when this conservative bound already fits.
+  if (raw.length * 3 <= SAVE_STORED_LIMIT) return raw;
+  if (raw.length > SAVE_DECODED_LIMIT) throw new SaveCapacityError("Save exceeds decoded byte limit");
   const bytes = encoder.encode(raw);
   if (bytes.byteLength > SAVE_DECODED_LIMIT) throw new SaveCapacityError("Save exceeds decoded byte limit");
   // Retain legacy JSON whenever it already fits. Only oversized rows use
   // compression; clients and small existing rows keep their old contract.
   if (bytes.byteLength <= SAVE_STORED_LIMIT) return raw;
   const compressed = await readBounded(
-    new Response(raw).body!.pipeThrough(new CompressionStream("gzip")),
+    new Response(bytes.buffer as ArrayBuffer).body!.pipeThrough(new CompressionStream("gzip")),
     SAVE_STORED_LIMIT
   );
   // An array distinguishes storage envelopes from every valid legacy save
   // object; never accept an envelope from a client as a save object.
   const envelope = JSON.stringify([FORMAT, bytes.byteLength, encodeBase64(compressed)]);
-  if (encoder.encode(envelope).byteLength > SAVE_STORED_LIMIT)
+  // The envelope contains only ASCII (format, integer and base64).
+  if (envelope.length > SAVE_STORED_LIMIT)
     throw new SaveCapacityError("Compressed save exceeds stored byte limit");
   return envelope;
 }
 export async function decodeSavePayload(payload: string): Promise<Record<string, unknown>> {
-  if (encoder.encode(payload).byteLength > SAVE_STORED_LIMIT)
+  if (payload.length > SAVE_STORED_LIMIT || (payload.length * 3 > SAVE_STORED_LIMIT && encoder.encode(payload).byteLength > SAVE_STORED_LIMIT))
     throw new SaveCapacityError("Stored save exceeds byte limit");
   const stored: unknown = JSON.parse(payload);
   if (isSaveObject(stored)) return stored;

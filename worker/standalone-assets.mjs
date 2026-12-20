@@ -11,7 +11,14 @@ export async function serveStandaloneAsset(request,env){
     headers.set("Cache-Control","private, no-store");
     headers.set("X-HH-Shell","direct-v1");
     if(response.status>=300&&response.status<400)return new Response("Unexpected shell redirect",{status:502,headers});
-    return new Response(response.body,{status:response.status,headers});
+    const shellResponse=new Response(response.body,{status:response.status,headers});
+    // Identify this authenticated shell even if a gateway/resource-limit
+    // response to /api/progress lacks our normal X-HH-Hosting header.
+    // Streaming rewrite avoids loading the HTML into another large buffer.
+    if(request.method==="GET"&&response.ok&&response.body){
+      return new HTMLRewriter().on("html",{element(element){element.setAttribute("data-hh-hosting","standalone");}}).transform(shellResponse);
+    }
+    return shellResponse;
   }
   return response;
 }

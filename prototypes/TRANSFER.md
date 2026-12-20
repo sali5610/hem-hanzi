@@ -35,3 +35,6 @@ The original generator above is a historical preview. The live implementation is
 
 ## 6.2 · Shop priority groups (2026-12-18)
 Shop entrance is a drawer (#review/reading) shaped like due review. Sentence score: last answer wrong = 100; else min(99, 30 + 30 unread / 15 last hinted + 39 × max word urgency (needsReview = 1, due = duePriority scale) − 20 if answered within 24 h). Groups of 6, 70% max + 30% mean, error groups first, prefer different pattern and scene. Local reading history only; no SRS writes.
+
+## 6.2 · Sync and exposure (2026-12-19)
+History in navigationData.reading (synced; legacy key migrated once). Exposure in navigationData.patternSeen with sources card < panel < audio; answers carry exposure. No eligibility gate.

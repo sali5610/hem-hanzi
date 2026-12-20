@@ -40,7 +40,7 @@ try{
  const guest=await get("/",false);
  assert.equal(guest.status,200);assert.match(await guest.text(),/class="google-login"/);
  const fresh=await get("/");
- assert.equal(fresh.status,200);assert.match(await fresh.text(),/id="app-loading"/);
+ assert.equal(fresh.status,200);const shell=await fresh.text();assert.match(shell,/id="app-loading"/);assert.match(shell,/<html[^>]*data-hh-hosting="standalone"/);
  const empty=await (await get("/api/progress")).json();assert.equal(empty.revision,0);assert.deepEqual(empty.data,{});
  assert.equal((await get("/login.css",false)).status,200);
  const archive={format:"hem-hanzi-progress",version:1,data:{"hanzi-garden-v1":{"好":{h:"好",p:"hǎo",m:"tốt",tier:1,seen:2,wrong:0,upgradeTimes:[{tier:1,at:123}]}}}};
@@ -49,7 +49,7 @@ try{
  assert.equal((await upload()).status,409);
  for(const path of ["/","/index.html"]){
    const page=await get(path);assert.equal(page.status,200);assert.equal(page.headers.get("X-HH-Shell"),"direct-v1");assert.equal(page.headers.get("Cache-Control"),"private, no-store");
-   assert.match(await page.text(),/id="app-loading"/);
+   const shell=await page.text();assert.match(shell,/id="app-loading"/);assert.match(shell,/<html[^>]*data-hh-hosting="standalone"/);
  }
  assert.equal(served.filter(p=>p==="/index.html").length,3);
  const save=await get("/api/progress");
@@ -61,5 +61,15 @@ try{
  assert.equal((await get("/api/progress",true,"POST")).status,403);
  assert.equal((await get("/api/progress",true,"DELETE")).status,405);
  assert.equal((await db.prepare("SELECT count(*) AS n FROM player_saves").first()).n,1);
+ // Corruption remains fail-closed at the API; the document contains no
+ // learner data and can still display the app's recoverable sync error.
+ await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind("broken-json",(await (await get("/api/progress")).json()).owner).run();
+ const recoveryShell=await get("/");
+ assert.equal(recoveryShell.status,200);
+ assert.match(await recoveryShell.text(),/<html[^>]*data-hh-hosting="standalone"/);
+ const failedRead=await get("/api/progress");
+ assert.equal(failedRead.status,500);
+ assert.equal(failedRead.headers.get("X-HH-Hosting"),"standalone");
+
  console.log("PASS: built Worker authenticated HTML, direct asset routing, scripts/audio and isolated portable import API");
 }finally{await mf.dispose()}

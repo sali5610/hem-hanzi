@@ -80,6 +80,15 @@ const portable={...closed,HH_PORTABLE_PROGRESS:"1"};
 const validData={"hanzi-garden-v1":{"好":{h:"好",p:"hǎo",m:"tốt",tier:1,upgradeTimes:[{tier:1,at:123}],seen:4,wrong:0}}};
 const archive={format:"hem-hanzi-progress",version:1,data:validData};
 const requestImport=(body=archive,headers={},config=portable)=>standaloneProgress(new Request(origin+"/api/progress/import",{method:"POST",headers:{cookie,origin,"content-type":"application/json",...headers},body:JSON.stringify(body)}),config);
+// Portable HTML must not load the save row, even when a large saved
+// history would otherwise require decompression on every Recall reload.
+let shellSaveReads=0;
+const shellDb={prepare(sql){
+ if(sql.includes("player_saves")){shellSaveReads++;throw Error("unexpected shell progress read")}
+ return db.prepare(sql);
+}};
+for(const path of ["/","/index.html"])assert.equal(await standaloneEntry(new Request(origin+path,{headers:{cookie}}),{...portable,HH_AUTH_DB:shellDb}),null);
+assert.equal(shellSaveReads,0);
 assert.equal(await standaloneEntry(new Request(origin+"/",{headers:{cookie}}),portable),null);
 const login=await standaloneEntry(new Request(origin+"/"),portable);
 assert.match(await login.text(),/class="google-login"/);

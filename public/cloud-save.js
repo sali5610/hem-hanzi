@@ -7,7 +7,7 @@ const SMART_REVIEW_PREVIEW_ENABLED=false;
 const SMART_REVIEW_ACCOUNT_ENABLED=true;
 let smartReviewRuntime=null,recallCommitInFlight=false;
 let v2Gameplay=null;
-let standaloneHosting=false;
+let standaloneHosting=document.documentElement?.dataset?.hhHosting==='standalone';
 let localPreview=false;
 let upgradeBlocked=false;
 let scope=store.getItem('hanzi-active-player') || 'guest';
@@ -355,7 +355,7 @@ async function readCloud(){
   }
 }
 async function readCloudResponse(r){
-  if(r.headers.get('X-HH-Hosting')==='standalone'){
+  if(standaloneHosting||r.headers.get('X-HH-Hosting')==='standalone'){
     standaloneHosting=true;
     document.querySelector('#signin-save').href='/auth/google/start';
     document.querySelector('#reset-progress').hidden=true;
@@ -892,16 +892,33 @@ function validateTransferData(data){
     return true;
   }
 
-  function walk(value,depth=0,path=[]){
+  // Full validation remains mandatory, but avoid allocating a new path and
+  // running the same regexes on each repeated card/snapshot field. Only safe
+  // ordinary strings are memoized; path-bound identities are always checked.
+  const path=[];
+  const safeStrings=new Set();
+  function safeString(value){
+    if(safeStrings.has(value))return true;
+    const safe=!/[<>"\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)&&!/(?:javascript|vbscript|data)\s*:/i.test(value);
+    if(safe&&safeStrings.size<8192&&value.length<=256)safeStrings.add(value);
+    return safe;
+  }
+  function walk(value,depth=0){
     transferAssert(depth<=64,'VALUE');
     if(typeof value==='string'){
-      transferAssert(recallReceiptString(value,path)||!/[<>"\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)&&!/(?:javascript|vbscript|data)\s*:/i.test(value),'VALUE');
+      transferAssert(safeString(value)||recallReceiptString(value,path),'VALUE');
     }else if(typeof value==='number')transferAssert(Number.isFinite(value),'VALUE');
-    else if(Array.isArray(value))for(const [index,entry] of value.entries())walk(entry,depth+1,[...path,index]);
-    else if(transferObject(value))for(const [key,entry] of Object.entries(value)){
-      transferAssert(!['__proto__','prototype','constructor'].includes(key),'VALUE');
-      if(!encodedIdentity(key,entry,path))walk(key,depth+1);
-      walk(entry,depth+1,[...path,key]);
+    else if(Array.isArray(value)){
+      for(let index=0;index<value.length;index++){
+        path.push(index);walk(value[index],depth+1);path.pop();
+      }
+    }else if(transferObject(value)){
+      for(const key of Object.keys(value)){
+        transferAssert(key!=='__proto__'&&key!=='prototype'&&key!=='constructor','VALUE');
+        const entry=value[key];
+        transferAssert(safeString(key)||encodedIdentity(key,entry,path),'VALUE');
+        path.push(key);walk(entry,depth+1);path.pop();
+      }
     }else transferAssert(value===null||typeof value==='boolean','VALUE');
   }
   walk(data);
@@ -930,13 +947,14 @@ function validateTransferData(data){
     transferAssert(nav.version===1&&transferObject(nav.coverage)&&transferObject(nav.sessions)&&transferInt(nav.unlocked)&&nav.unlocked>=1,'NAV');
     for(const [id,s] of Object.entries(nav.sessions)){
       transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&transferInt(s.page),'SESSION');
-      if(Object.hasOwn(s,'screenReceipt'))transferAssert(validRecallReceipt(s,id),'RECALL');
+      const hasReceipt=Object.hasOwn(s,'screenReceipt');
+      if(hasReceipt)transferAssert(validRecallReceipt(s,id),'RECALL');
       const receiptOnly=s.activities.length===0&&s.screenReceipt&&s.screenReceipt.kind!=='cumulative'&&s.finished===true&&s.index===0&&s.page===0&&s.completed.length===0&&Object.keys(s.boards).length===0&&s.screenReceipt.remediation.length===0;
       transferAssert(receiptOnly||s.activities.length>0&&s.index<s.activities.length,'SESSION');
       for(const a of s.activities)transferAssert(transferObject(a)&&['radicals','assembly','characters','words','pairs'].includes(a.key)&&Array.isArray(a.pool),'ACTIVITY');
       for(const b of Object.values(s.boards)){
         transferAssert(transferObject(b),'BOARD');
-        if(Object.hasOwn(b,'recallSubstituted')){transferAssert(b.recallSubstituted===true&&s.screenReceipt?.kind==='cumulative'&&validRecallReceipt(s,id),'RECALL');continue;}
+        if(Object.hasOwn(b,'recallSubstituted')){transferAssert(b.recallSubstituted===true&&hasReceipt&&s.screenReceipt?.kind==='cumulative','RECALL');continue;}
         if(b.reviewSkipped&&!b.tiles)continue;
         if(transferObject(s.compacted)&&b.complete===true&&Object.keys(b).every(k=>k==='complete'||k==='reviewSkipped'))continue;
         for(const key of ['tiles','selected','roundHits','roundHinted','activeWords','assemblyWords','assemblyPieces','assemblySlots'])transferAssert(Array.isArray(b[key]),'BOARD');
@@ -1296,7 +1314,7 @@ let bootStage='INIT';
   }
   const memoryRegistry=v2Gameplay?(await import('./storage-legacy-registry.mjs')).legacyIdentityRegistry():null;
   for(const src of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback']){
-    const version = ['navigation','memory-srs','rewards'].includes(src)?'srs-activation-1':['app','study-cards','character-structures'].includes(src)?'assembly-variants-1':['navigation','rewards'].includes(src)?'active-recall-live-1':['app','navigation','hsk','hsk-data'].includes(src)?'core-gameplay-3-6b':src==='hsk'?'knowledge-radical-dedup-2-8c':src==='character-structures'?'knowledge-origin-historical-2-7e':['hsk','character-structures','context-practice','navigation'].includes(src)?'knowledge-graph-2-6b':src==='hsk-data'?'knowledge-partitive-2-8':src==='compound-notes'?'knowledge-partitive-2-8':src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src==='han-viet'?'han-viet-context-2-8b' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
+    const version = ['hsk','context-practice'].includes(src)?'sound-contrast-1':src==='character-structures'?'short-origin-2':['app','character-structures'].includes(src)?'component-clarity-1':['navigation','study-cards'].includes(src)?'reading-sync-1':['memory-srs','rewards'].includes(src)?'srs-activation-1':['app','study-cards','character-structures'].includes(src)?'assembly-variants-1':['navigation','rewards'].includes(src)?'active-recall-live-1':['app','navigation','hsk','hsk-data'].includes(src)?'core-gameplay-3-6b':src==='hsk'?'knowledge-radical-dedup-2-8c':src==='character-structures'?'knowledge-origin-historical-2-7e':['hsk','character-structures','context-practice','navigation'].includes(src)?'knowledge-graph-2-6b':src==='hsk-data'?'knowledge-partitive-2-8':src==='compound-notes'?'knowledge-partitive-2-8':src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src==='han-viet'?'han-viet-context-2-8b' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
     bootStage='BOOT-'+src;
     const retryToken=new URLSearchParams(location.search||'').get('hhRetry')||'';
     await loadBootScript(src,version,/^[a-z0-9]{1,20}$/.test(retryToken)?retryToken:'');

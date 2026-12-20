@@ -1037,16 +1037,21 @@
       "parts": [
         {
           "glyph": "口",
-          "kind": "meaning"
+          "kind": "meaning",
+          "pinyin": "kǒu",
+          "meaning": "miệng"
         },
         {
           "glyph": "丂",
-          "kind": "meaning"
+          "kind": "meaning",
+          "pinyin": "kǎo",
+          "meaning": "hình hơi muốn thoát ra theo Thuyết Văn; gợi tiếng kêu"
         }
       ],
       "note": "Ở trên là 口 (miệng), bên dưới là 丂, hình gợi luồng hơi phát ra. Hai phần diễn tả tiếng kêu lớn, còn nghe thấy trong cách đọc háo (gào). Trong 手机号, chữ này đọc hào và có nghĩa là số.",
       "sources": [
-        "https://chazici.cn/zidian/号"
+        "https://chazici.cn/zidian/号",
+        "https://zdic.net/hans/丂"
       ]
     },
     "知": {
@@ -2260,21 +2265,22 @@
       "form": "𨙻 (tiểu triện)",
       "parts": [
         {
+          "glyph": "冄",
+          "pinyin": "rǎn",
+          "kind": "sound",
+          "meaning": "phần trái ở dạng cổ, gợi âm của 那 trước đây"
+        },
+        {
           "glyph": "邑",
           "pinyin": "yì",
           "kind": "meaning",
           "meaning": "thành ấp, nay viết 阝 bên phải"
-        },
-        {
-          "glyph": "冄",
-          "pinyin": "rǎn",
-          "kind": "sound",
-          "meaning": "phần trái trong dạng cổ"
         }
       ],
-      "note": "Trong một tên đất cổ, 邑 chỉ thành ấp và 冄 gợi âm. Dấu vết dễ nhận nhất là 阝 bên phải 那. Khi nói 那里 (ở đó), thử chỉ về một nơi xa để nhớ cách dùng 那 ngày nay.",
+      "note": "那 vốn ghi tên một vùng đất cổ: 冄 ở dạng cổ gợi âm, 邑 gợi nơi chốn (nay viết 阝 bên phải). Phần trái ngày nay trông như 刀 đan với 二; đây chỉ là cách nhận hình, không phải nghĩa “dao” cộng “hai”. Khi nói 那里 (ở đó), hãy chỉ về một nơi xa để nhớ nghĩa hiện nay.",
       "sources": [
-        "https://www.zdic.net/hans/那"
+        "https://www.zdic.net/hans/那",
+        "https://dict.variants.moe.edu.tw/dictView.jsp?ID=-46272"
       ]
     },
     "对": {
