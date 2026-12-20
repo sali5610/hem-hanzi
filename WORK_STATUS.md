@@ -1397,3 +1397,6 @@ QA 50627841072 8/8. PR #34 main 47f0bbd trùng nội dung. Request 42d63fb, publ
 
 ### 20/12/2026 · Sửa kẹt "Mở lại để kiểm tra kết quả" · base ee60f5f
 Lỗi production f9e72d20 (do kích hoạt FSRS): câu recall "cách đọc" trả lời đúng không có kỹ năng FSRS nên applyFsrsDueGrade trả false; stageDecision coi đúng mà không chấm là lỗi và từ chối cả lượt; nút khôi phục chỉ reload nên khôi phục lại cùng màn hình (vòng lặp). Sửa: câu đọc đúng vẫn chấm thẻ (dời lịch kỹ năng chưa đo, không ghi FSRS); structure → assembly; khi lưu bị từ chối sạch (chưa ghi gì) nút thành "Không lưu được · Đóng" và đóng checkpoint; lỗi ném (mất mạng) vẫn reload để đối soát. srs-activation.cjs thêm 2 kịch bản; prebuild, recall-checkpoint, recall-browser PASS. Chưa QA GitHub, chưa deploy.
+
+### 20/12/2026 · Yêu cầu release sửa vòng lặp recall · base 6bb5e88
+Người dùng đồng ý deploy. Full QA 8 job trên commit này.
