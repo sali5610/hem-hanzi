@@ -1394,3 +1394,6 @@ QA 50625236077 button-browser lỗi do commit của phiên kia: (1) f48aada thê
 
 ### 20/12/2026 · Production âm thanh đã duyệt + Phase 6 · candidate 8333187
 QA 50627841072 8/8. PR #34 main 47f0bbd trùng nội dung. Request 42d63fb, publish 50629589442 SUCCESS. Worker f9e72d20-6423-4f38-a219-fccfbe7f4386, rollback ddffef69-24ff-47d1-a4b1-7462755f526d. PASS Worker/D1/OAuth, live bundle và Google login start; live app.js voice-licensed-3, navigation.js có migrateReadingHistory, file âm thanh 200. Gồm 5 commit của phiên song song (e0c8e05 ff8130d 08be2ad f48aada 2f03901). Lần release sau ghim rollback f9e72d20. Âm thanh còn lại: docs/audio-status.md.
+
+### 20/12/2026 · Sửa kẹt "Mở lại để kiểm tra kết quả" · base ee60f5f
+Lỗi production f9e72d20 (do kích hoạt FSRS): câu recall "cách đọc" trả lời đúng không có kỹ năng FSRS nên applyFsrsDueGrade trả false; stageDecision coi đúng mà không chấm là lỗi và từ chối cả lượt; nút khôi phục chỉ reload nên khôi phục lại cùng màn hình (vòng lặp). Sửa: câu đọc đúng vẫn chấm thẻ (dời lịch kỹ năng chưa đo, không ghi FSRS); structure → assembly; khi lưu bị từ chối sạch (chưa ghi gì) nút thành "Không lưu được · Đóng" và đóng checkpoint; lỗi ném (mất mạng) vẫn reload để đối soát. srs-activation.cjs thêm 2 kịch bản; prebuild, recall-checkpoint, recall-browser PASS. Chưa QA GitHub, chưa deploy.
