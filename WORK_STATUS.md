@@ -1400,3 +1400,6 @@ Lỗi production f9e72d20 (do kích hoạt FSRS): câu recall "cách đọc" tr�
 
 ### 20/12/2026 · Yêu cầu release sửa vòng lặp recall · base 6bb5e88
 Người dùng đồng ý deploy. Full QA 8 job trên commit này.
+
+### 20/12/2026 · Production sửa vòng lặp recall · candidate c51de7d
+QA 50635234063 8/8. PR #35 main 9f7c523 trùng nội dung. Request 408d8d8, publish 50636477083 SUCCESS. Worker a355bc67-aaa1-47c4-834d-f8e9e3f17abb, rollback f9e72d20-6423-4f38-a219-fccfbe7f4386. PASS Worker/D1/OAuth, live bundle và Google login start; live rewards.js có bản sửa câu đọc. Lần release sau ghim rollback a355bc67.
