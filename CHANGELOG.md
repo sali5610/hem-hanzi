@@ -1,3 +1,6 @@
+### 21/12/2026 · Thu gọn trạng thái trí nhớ trên thẻ
+Chuyển Trạng thái trí nhớ xuống cuối nội dung thẻ, mặc định đóng; chạm tiêu đề để xem từng kỹ năng, lịch ôn và độ bền. Giữ cấp thẻ ở đầu, nút chấm nhớ cố định và popup sau ghép gọn như cũ. Không đổi cách tính FSRS.
+
 ### 21/12/2026 · Bài học · Ra phố thử chữ và font giao diện
 Mô tả hoạt động đọc dùng ngữ cảnh học thay vì chữa bệnh. Sửa thứ tự fallback font tiếng Việt và đánh dấu riêng chữ Hán trong hàng nhóm học/ôn, giữ nguyên luồng và tiến trình; chưa phát hành.
 

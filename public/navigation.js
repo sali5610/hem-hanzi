@@ -2804,6 +2804,11 @@ openCollection=function(filter='all'){bookFilter=filter;enterCollection()};close
 const displayStudyDetail=showDetail;
 let displayCard=function(d,pair=null){
  displayStudyDetail(d,pair);
+ // Put memory last in the scrolling reader, not in its header or fixed actions.
+ if(SRS_ACTIVE&&currentView!=='play'&&!pair&&!d.componentOnly){
+  const memory=srsMemoryPanel(d);
+  if(memory)$('#detailbody').insertAdjacentHTML('beforeend',memory);
+ }
  if(currentView==='collection'&&!pair&&!d.componentOnly){
   const item=book[cardId(d)];
   if(item?.seen>0||item?.cleanRounds>0)attachLearningAdvice($('#detailbody'),'card',d);

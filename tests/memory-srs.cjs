@@ -359,7 +359,7 @@ console.log('Adaptive dates and ranks: activation test path, legacy preservation
  g("{const card=cardFor('你好'),now=Date.now();book['你好']={...card,seen:4,tier:3,memoryVersion:1,upgradeTimes:[],nextReviewAt:now+SRS_DAY};srsRecordItem(book['你好'],'face',[now-SRS_DAY,'measured-face',3,'self-rating'],now+SRS_DAY);}");
  const before=g("JSON.stringify(book)");
  const html=g("srsMemoryPanel(cardFor('你好'))");
- assert.match(html,/Trạng thái trí nhớ/);
+ assert.match(html,/^<details class="study-memory"><summary>Trạng thái trí nhớ<\/summary>/,'native disclosure defaults to closed');
  assert.match(html,/Nhận diện mặt chữ/);
  assert.match(html,/Ghi nhớ nghĩa/);
  assert.match(html,/Ghép từ/);
@@ -369,10 +369,21 @@ console.log('Adaptive dates and ranks: activation test path, legacy preservation
  assert.match(html,/Mục tiêu 90%/);
  assert.equal(g("srsMemoryPanel(cardFor('好'))"),'');
  assert.equal(g("JSON.stringify(book)"),before);
- g("go('#collection');showDetail(cardFor('你好'))");
- assert.match(g("$('#detailbody').innerHTML"),/class="study-memory"/);
- g("currentView='play'");
+ // The same reader serves collection, lesson and recall reveal. Its memory
+ // disclosure comes after all study content, outside the header and actions.
  assert.doesNotMatch(g("studyHeader(cardFor('你好'),null)"),/class="study-memory"/);
+ for(const route of ['#collection','#lesson/1','#review']){
+  g("$('#detail').close();go("+JSON.stringify(route)+");displayCard(cardFor('你好'))");
+  const body=g("$('#detailbody').innerHTML");
+  assert.equal((body.match(/class="study-memory"/g)||[]).length,1,route);
+  assert.ok(body.indexOf('class="lesson-notes')<body.indexOf('class="study-memory"')&&body.includes('class="lesson-notes'),route);
+  assert.match(body,/<details class="study-memory"><summary>Trạng thái trí nhớ<\/summary>[\s\S]*<\/details>$/,route);
+ }
+ assert.equal(g("JSON.stringify(book)"),before,'opening the reader does not grade or write memory');
+ g("$('#detail').close();displayCard(cardFor('好'))");
+ assert.doesNotMatch(g("$('#detailbody').innerHTML"),/class="study-memory"/,'uncollected');
+ g("$('#detail').close();currentView='play';displayCard(cardFor('你好'))");
+ assert.doesNotMatch(g("$('#detailbody').innerHTML"),/class="study-memory"/,'matched-game card stays compact');
 }
 // Two devices on the same plan preserve independent completed pages and
 // first-attempt failures; a board snapshot must retain its own override.
