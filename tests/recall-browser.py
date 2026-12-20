@@ -138,7 +138,8 @@ const source=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path+' 
  window.accountResult={checks:result};
 })().catch(error=>window.accountResult={error:String(error.stack||error)});
 """
-account_html = '<!doctype html><meta charset="utf-8"><a id="signin-save"></a><script type="module" src="/__recall_account.js"></script>'
+# Standalone reads (ff8130d) update the sign-in link and hide the reset button, as on the real page.
+account_html = '<!doctype html><meta charset="utf-8"><a id="signin-save"></a><button id="reset-progress"></button><script type="module" src="/__recall_account.js"></script>'
 
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *_):
