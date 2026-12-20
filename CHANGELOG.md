@@ -1242,3 +1242,6 @@ Approved optional integration in the medicine shop, below lesson patterns and af
 
 ### 20/12/2026 · Chiết tự ngắn
 Rút gọn phần đọc mặc định trên thẻ, trong từ ghép và khi ráp đúng. Đặt nhãn gợi âm cổ trên ô, tách mẹo nhớ ở các ví dụ đã biên soạn và thu gọn lời giải đầy đủ. Giữ nguyên mảnh ráp, âm thanh và tiến trình.
+
+### 20/12/2026 · So âm chữ — tách luyện quy tắc phát âm
+Sửa lỗi cả nhóm 51 từ âm nhẹ bị liệt kê dưới “Dễ nhầm âm đọc”. Thẻ chỉ so các nhóm đồng âm, khác thanh và gần âm khớp trực tiếp; âm nhẹ/biến thanh giữ CTA luyện nghe riêng và tên nhóm, menu hiện số từ thay vì danh sách dài. Tách quan hệ đồ thị, giữ đủ 98 nhóm/427 câu luyện, ID câu, màu từ loại và chấm điểm hiện có. Cache sound-contrast-1. Không đổi SRS hoặc tiến trình.

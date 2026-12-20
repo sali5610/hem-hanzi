@@ -228,6 +228,7 @@ const renderUsagePage = (function () {
   return distinct.map(c=>`<small class="usage-sense${vocabularyTint(c)}">${esc(c.pos)} · ${esc(wordCategories[c.category]||'')}${distinct.length>1?' · '+esc(c.m):''}</small>`).join('');
  }
  function label(group) {
+  if(knowledgeComparisonRelation(group)==='pronunciation-practice')return group.words.length+' từ luyện nghe';
   if (group.kind === 'sound') return [...new Map(group.words.map(word=>[word.h+' · '+word.p,word])).values()].map(word=>comparisonTerm(word)).join(' / ');
   if (group.kind === 'shape') return group.words.map(word => '<span lang="zh-CN">'+esc(word.h)+'</span>').join(' / ');
   return group.words.map(word => comparisonTerm(word)).join(' / ');
@@ -504,11 +505,14 @@ const renderUsagePage = (function () {
   const related = knowledgeComparisonGroups(cards,allGroups);
   const sections = new Map();
   for(const group of related){
-   const kind=group.kind||'usage';
+   const kind=knowledgeComparisonRelation(group)==='pronunciation-practice'?'pronunciation':group.kind||'usage';
    if(!sections.has(kind))sections.set(kind,[]);
    sections.get(kind).push(group);
   }
   return html + [...sections].map(([kind,groups])=>{
+   // A shared pronunciation rule does not make every item in its drill a
+   // sound-alike. Preserve the drill links without flooding the card.
+   if(kind==='pronunciation')return `<section class="usage-entry"><h3>Luyện phát âm</h3><p>${groups.map(group=>esc(group.title)).join(' / ')}</p><button type="button" data-open-usage="${groups.map(group=>esc(group.id)).join(' ')}">Luyện nghe</button></section>`;
    const words=[...new Map(groups.flatMap(group=>group.words).map(word=>[kind==='shape'?word.h:word.h+'|'+word.p,word])).values()];
    const title=kind==='sound'?'Dễ nhầm âm đọc':kind==='shape'?'Dễ nhầm mặt chữ':'Dễ nhầm cách dùng';
    const action=kind==='sound'?'So âm chữ':kind==='shape'?'Phân biệt nét chữ':'So cách dùng & luyện tình huống';

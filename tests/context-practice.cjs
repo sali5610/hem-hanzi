@@ -732,6 +732,58 @@ assert.equal((tong.match(/<h3>Dễ nhầm mặt chữ<\/h3>/g)||[]).length,1);
 assert(tong.includes('回')&&tong.includes('问')&&tong.includes('间')&&tong.includes('司'));
 console.log('Comparison entries grouped for every character and radical; original IDs preserved.');
 
+
+// A rule drill is not a sound-alike set: verify the actual shared card reader
+// across the catalogue, including neutral-tone controls and mixed groups.
+const contrastGroups=sg.filter(g=>['same','tone'].includes(g.soundMode));
+const ruleGroups=sg.filter(g=>['sandhi','prosody'].includes(g.soundMode));
+const sectionFor=(html,title)=>html.match(new RegExp('<section class="usage-entry"><h3>'+title+'</h3>(.*?)</section>','s'))?.[1]||'';
+const idsFor=section=>section.match(/data-open-usage="([^"]+)"/)?.[1].split(' ')||[];
+const termsFor=section=>[...section.matchAll(/<span class="usage-term[^"]*" lang="zh-CN">([^<]+)<\/span>/g)].map(m=>m[1]);
+let comparedCards=0,ruleCards=0;
+for(const card of app.run('[...hskCards,...lessonRadicalCards.values()]')){
+ const source=JSON.stringify(card),html=app.run('renderLesson('+source+')');
+ const readings=app.run('soundCardReadings('+source+')');
+ const expected=groups=>groups.filter(g=>!card.radical&&g.words.some(w=>w.h===card.h&&readings.includes(w.p)));
+ const contrasts=expected(contrastGroups),rules=expected(ruleGroups);
+ const contrast=sectionFor(html,'Dễ nhầm âm đọc'),rule=sectionFor(html,'Luyện phát âm');
+ assert.deepEqual(idsFor(contrast),contrasts.map(g=>g.id),card.h+' contrast IDs');
+ assert.deepEqual(idsFor(rule),rules.map(g=>g.id),card.h+' rule IDs');
+ assert.deepEqual(termsFor(contrast),[...new Set(contrasts.flatMap(g=>g.words.map(w=>w.h+' · '+w.p)))],card.h+' sound-alikes');
+ assert.equal(termsFor(rule).length,0,card.h+' rule list must not dump other vocabulary');
+ assert(!rule||rules.every(g=>rule.includes(g.title)),card.h+' practice labels');
+ assert.equal((html.match(/<h3>Luyện phát âm<\/h3>/g)||[]).length,rules.length?1:0);
+ if(contrasts.length)comparedCards++;
+ if(rules.length)ruleCards++;
+}
+for(const h of ['不客气','什么','名字','没关系','女朋友','爸爸','妈妈','早上','牛奶','学生','你好']){
+ const html=app.run('renderLesson(hskCards.find(c=>c.h==='+JSON.stringify(h)+'))');
+ assert.equal(sectionFor(html,'Dễ nhầm âm đọc'),'',h);
+ assert(sectionFor(html,'Luyện phát âm'),h);
+}
+const pluralHtml=app.run('renderLesson(hskCards.find(c=>c.h==="他们"))');
+const pluralContrast=sectionFor(pluralHtml,'Dễ nhầm âm đọc');
+assert(termsFor(pluralContrast).includes('她们 · tāmen')&&termsFor(pluralContrast).includes('它们 · tāmen'));
+assert(!pluralContrast.includes('不客气')&&!pluralContrast.includes('妈妈'));
+assert(idsFor(sectionFor(pluralHtml,'Luyện phát âm')).includes('sound-neutral-tone'));
+const pairedHtml=app.run("(()=>{const a=hskCards.find(c=>c.h==='他们'),b=hskCards.find(c=>c.h==='妈妈');return renderLesson(a,[a,b]);})()");
+assert.deepEqual(termsFor(sectionFor(pairedHtml,'Dễ nhầm âm đọc')),termsFor(pluralContrast));
+assert.equal((pairedHtml.match(/<h3>Luyện phát âm<\/h3>/g)||[]).length,1);
+const politeSoundIds=idsFor(sectionFor(app.run('renderLesson(hskCards.find(c=>c.h==="不客气"))'),'Luyện phát âm'));
+assert.deepEqual(politeSoundIds,['sound-neutral-tone','sound-yi-bu']);
+app.run('openUsageClick({target:{closest:()=>({dataset:{openUsage:'+JSON.stringify(politeSoundIds.join(' '))+'}})}})');
+const politeMenu=app.run('cardUsageDialog.innerHTML');
+assert(politeMenu.includes('data-usage-group="sound-neutral-tone"')&&politeMenu.includes('data-usage-group="sound-yi-bu"'));
+assert(!politeMenu.includes('data-usage-group="sound-third-tone-sandhi"')&&!politeMenu.includes('不客气'));
+
+assert(app.run("knowledgeCatalogue().edges.filter(e=>e.type==='pronunciation-practice').every(e=>['sandhi','prosody'].includes(knowledgeCatalogue().get(e.to).soundMode))"));
+assert(app.run("knowledgeCatalogue().edges.filter(e=>e.type==='confusable-with').every(e=>!['sandhi','prosody'].includes(knowledgeCatalogue().get(e.to).soundMode))"));
+assert(app.run("knowledgeCatalogue().edges.some(e=>e.type==='pronunciation-practice')"));
+app.run('renderUsagePage("#review/usage")');selectFilter('sound');
+const neutralMenu=menu().match(/<a href="#review\/usage\/sound-neutral-tone"[^>]*>(.*?)<\/a>/s)?.[1]||'';
+assert(neutralMenu.includes('51 từ luyện nghe')&&!neutralMenu.includes('不客气'));
+console.log('Sound comparison separation: '+comparedCards+' contrast cards, '+ruleCards+' pronunciation-practice cards; direct groups, exact terms, preserved exercises and no rule-list spillover.');
+
 // Open the actual combined shape action, no second group picker, and preserve original question IDs.
 const tongShapeIds=[...tong.matchAll(/data-open-usage="([^"]+)"/g)].map(m=>m[1]).find(ids=>ids.split(' ').every(id=>id.startsWith('shape-')));
 assert(tongShapeIds.split(' ').length>1);

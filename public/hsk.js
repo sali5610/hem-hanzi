@@ -1165,12 +1165,12 @@ function buildKnowledgeCatalogue(){
    }
   }
  }
- // Comparison groups are hyperedges: preserve authored group IDs, kind and
- // exact matching predicates instead of conflating glyphs or making new senses.
+ // Comparison groups are hyperedges: preserve IDs, exact matching predicates
+ // and the distinction between contrasting readings and practising a sound rule.
  for(const group of knowledgeGroups){
   const key=node(knowledgeNamespace+'comparison:'+group.id,{kind:'comparison',h:group.title||group.id,groupId:group.id,comparisonKind:group.kind||'usage',soundMode:group.soundMode||''});
   for(const n of [...nodes.values()].filter(n=>n.kind==='context'||n.kind==='radical')){
-   if(knowledgeComparisonMatches(n.card,group))link(n.id,key,'confusable-with',{kind:group.kind||'usage'});
+   if(knowledgeComparisonMatches(n.card,group))link(n.id,key,knowledgeComparisonRelation(group),{kind:group.kind||'usage'});
   }
  }
  const frozenNodes=Object.freeze([...nodes.values()]),frozenEdges=Object.freeze(edges);
@@ -1202,6 +1202,10 @@ function knowledgeCardNode(card){
 }
 // Shared comparison relation adapter: keeps the authored practice predicates
 // and distinct shape/usage/sound semantics intact.
+// Sandhi/neutral-tone drills share a rule, not a mutually confusable sound.
+function knowledgeComparisonRelation(group){
+ return group.kind==='sound'&&['sandhi','prosody'].includes(group.soundMode)?'pronunciation-practice':'confusable-with';
+}
 function knowledgeComparisonMatches(entry,group){
  return group.kind==='sound'
   ?group.words.some(word=>soundCardMatch(word,entry))
@@ -1215,7 +1219,8 @@ function knowledgeComparisonGroups(cards,groups){
   // Legacy cards or projected snapshots with different readings retain
   // their original predicate; a glyph match must not change their sense.
   if(!n||n.card?.p!==card.p||n.card?.exampleWord!==card.exampleWord){unresolved.push(card);continue;}
-  for(const x of graph.neighbours(n.id,'confusable-with'))ids.add(x.node.groupId);
+  for(const relation of ['confusable-with','pronunciation-practice'])
+   for(const x of graph.neighbours(n.id,relation))ids.add(x.node.groupId);
  }
  const registered=new Set(knowledgeGroups.map(g=>g.id));
  return groups.filter(group=>registered.has(group.id)
