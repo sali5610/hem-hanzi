@@ -919,10 +919,15 @@ function saveRecallCheckpoint(kind,draft,turn,selection,apply){
  if(recallCheckpointBusy)return;
  recallCheckpointBusy=true;
  const payload={turn,selection:selection.slice(),...(kind==='due'?{priority:draft.priority}:{context:draft.session.context})};
+ // iOS can stall IndexedDB/locks after backgrounding; a hung write would leave every button dead.
+ // Past the deadline, reload so boot restores the last confirmed checkpoint.
+ let settled=false;
+ const stall=setTimeout(()=>{if(!settled)location.reload();},8000);
  storage.write(kind,draft.checkpointRaw??null,payload).then(saved=>{
+  settled=true;clearTimeout(stall);
   if(!saved){location.reload();return;}
   draft.checkpointRaw=saved.raw;recallCheckpointBusy=false;apply();
- }).catch(()=>location.reload());
+ }).catch(()=>{settled=true;clearTimeout(stall);location.reload();});
 }
 function closeRecallCheckpoint(kind,draft,apply){
  const storage=smartDueRuntime()?.checkpoint;
@@ -1083,6 +1088,8 @@ function smartDueReveal(entry,expectedDraft){
  };
  $('#grade-no').onclick=()=>rate(false);
  $('#grade-yes').onclick=()=>rate(true);
+ // Opening the card reads it aloud, like a match in the games.
+ if(typeof mixerLevels!=='undefined'&&mixerLevels.speech>0)speakCards([card]);
 }
 // A correct recognition with a pending assembly repair is still correct.
 // Keep the separate SRS work available without forcing a game on close.
@@ -1259,7 +1266,12 @@ function startDueTurn(groupIds=null){
  let session=currentDueTurn();
  if(!session&&SRS_ACTIVE){
   // Recall screening runs first under FSRS too; forgotten cards continue in the remediation games.
-  const candidates=srsCappedCandidates(srsCandidateDue(),Date.now()),chosen=candidates.slice(0,REVIEW_BOARD_LIMIT).map(e=>e.card);
+  // Keep the screening inside the same workload budget as a due group, so its remediation turn can be built.
+  const candidates=srsCappedCandidates(srsCandidateDue(),Date.now()),chosen=[];
+  for(const e of candidates){
+   if(chosen.length>=REVIEW_BOARD_LIMIT)break;
+   if(!chosen.length||dueWorkload([...chosen,e.card])<=DUE_WORK_LIMIT)chosen.push(e.card);
+  }
   if(!chosen.length){go('#review/due');return}
   srsAdmit(chosen.map(cardId));
   if(startSmartDuePreview(chosen))return;

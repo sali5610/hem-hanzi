@@ -1403,3 +1403,6 @@ Người dùng đồng ý deploy. Full QA 8 job trên commit này.
 
 ### 20/12/2026 · Production sửa vòng lặp recall · candidate c51de7d
 QA 50635234063 8/8. PR #35 main 9f7c523 trùng nội dung. Request 408d8d8, publish 50636477083 SUCCESS. Worker a355bc67-aaa1-47c4-834d-f8e9e3f17abb, rollback f9e72d20-6423-4f38-a219-fccfbe7f4386. PASS Worker/D1/OAuth, live bundle và Google login start; live rewards.js có bản sửa câu đọc. Lần release sau ghim rollback a355bc67.
+
+### 20/12/2026 · Sửa "Không lưu được" sau 12 thẻ, nút chấm đơ, tự đọc khi mở thẻ · release
+Nguyên nhân: nhánh FSRS chọn 12 thẻ đầu cho kiểm tra trí nhớ mà không giới hạn workload; khi phải ôn lại nhiều thẻ, lượt ôn lại vượt DUE_WORK_LIMIT=36 nên prepareRemediation trả null và commit bị từ chối. Sửa: chọn thẻ tham lam trong ngân sách 36 mục như nhóm ôn cũ. Nút Đã nhớ/Chưa nhớ đơ khi ghi checkpoint bị treo (IndexedDB/khoá trên iOS): thêm hạn 8 giây rồi tải lại để khôi phục checkpoint gần nhất. Mở thẻ trong kiểm tra trí nhớ tự đọc phát âm. tests/srs-recall-screening.mjs mới (prebuild; lỗi khi bỏ bản sửa). Dựng lại lỗi trên file export thật trong /tmp. prebuild, recall-browser, transfer-browser PASS. Người dùng yêu cầu tự QA và deploy. Full QA 8 job trên commit này.
