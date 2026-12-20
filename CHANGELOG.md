@@ -1239,3 +1239,6 @@ Approved optional integration in the medicine shop, below lesson patterns and af
 - Xóa cụm ghi chú nội bộ “tên chữ thành phần” khỏi 27 giải nghĩa; bổ sung 12 diễn giải của ô gợi nghĩa/gợi âm từng để trống, sửa 号 / 丂 và 怎 / 乍 theo vai trò thực tế.
 - 那 có ba lá IDS nhận hình nhưng hai vùng cấu tạo; phản hồi ráp nhóm bên trái theo 冄 dạng cổ và bên phải 阝 (邑). Không gán nghĩa “dao + hai”, không đổi mảnh ráp hay lượt lưu. Áp dụng nguyên tắc phân biệt các mảnh hình với phần từ nguyên trong phản hồi ráp chung; biến thể bộ chỉ nhận vai trò khi xác định được bộ và vị trí.
 - Cache boot component-clarity-1. Bổ sung regression toàn catalogue và 15 bài, trường hợp ráp sai/đúng và resume 那. Không đổi tiến trình/hosting/database; chưa deploy.
+
+### 20/12/2026 · Chiết tự ngắn
+Rút gọn phần đọc mặc định trên thẻ, trong từ ghép và khi ráp đúng. Đặt nhãn gợi âm cổ trên ô, tách mẹo nhớ ở các ví dụ đã biên soạn và thu gọn lời giải đầy đủ. Giữ nguyên mảnh ráp, âm thanh và tiến trình.

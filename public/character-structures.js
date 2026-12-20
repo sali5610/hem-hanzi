@@ -2471,7 +2471,7 @@ const contextualComponentGlosses={
  森:{'木 + 木':{meaning:'hai cây nằm cạnh nhau; cùng 木 phía trên gợi nhiều cây mọc dày'}},
  图:{冬:{kind:'component',pinyin:'',meaning:'phần bên trong của dạng giản thể, không mang nghĩa “mùa đông”'}}
 };
-function characterComponentHTML(node,character){
+function characterComponentHTML(node,character,context=null){
  const contextual=contextualComponentGlosses[character]?.[node?.glyph||structureLabel(node)];
  if(contextual)node={...node,...contextual};
  const glyph=node?.glyph;
@@ -2483,7 +2483,17 @@ function characterComponentHTML(node,character){
  const radical=lessonRadicalCards.get(radicalByForm.get(glyph));
  const pinyin=node?.pinyin ?? (earReading || info?.[0] || shapeReadings[glyph] || card?.p || radical?.p || characterStructures[glyph]?.pinyin?.join(' / ') || '');
  const meaning=node?.meaning ?? (notionComponentMeaning(character,glyph) || card?.m || info?.[1] || radical?.m || '');
- return '<div class="structure-part '+role.kind+'">'+(role.label?'<span class="part-role">'+role.label+'</span>':'')+'<div class="part-identity"><b lang="zh-CN">'+structureLabel(node)+'</b>'+(pinyin?'<span class="part-pinyin">'+structureText(pinyin)+'</span>':'')+'</div>'+(meaning?'<p>'+structureText(meaning)+'</p>':'')+(node?.note?'<p class="component-history">'+structureText(node.note)+'</p>':'')+componentSoundHTML(character,glyph,role,pinyin,node)+'</div>';
+ const compact=(meaning||'').replace(/^đứng riêng: /i,'').replace(/; trong [^;]+$/u,'').replace(/; gợi tiếng kêu$/u,'').replace(/\.$/,'');
+ const soundRole=['sound','both'].includes(role.kind);
+ const present=!soundRole?null:context?.h===character?context.p:context?.h&&[...context.h].length>1?
+  (typeof knowledgeWordRows==='function'?knowledgeWordRows(context):null)?.find(r=>r[0]===character)?.[1]:null;
+ const target=soundRole&&(present||cardFor(character)?.p||characterStructures[character]?.pinyin?.[0]);
+ const reading=node?.sound?.pinyin||pinyin;
+ const plain=t=>t.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g,'').toLowerCase();
+ const oldSound=soundRole&&reading&&target&&/^[a-zü]+$/.test(plain(reading))&&/^[a-zü]+$/.test(plain(target))&&plain(reading)!==plain(target);
+ const label=oldSound?(role.kind==='both'?'Gợi nghĩa & âm cổ':'Gợi âm cổ'):role.label;
+ const gloss=({那:{冄:'dạng cổ của phần bên trái',邑:'thành ấp',阝:'thành ấp (邑)'},号:{丂:'hình hơi muốn thoát ra'},机:{几:'dạng giản thể của 幾'},她:{也:'cũng'}})[character]?.[glyph]||compact;
+ return '<div class="structure-part '+role.kind+'">'+(label?'<span class="part-role">'+label+'</span>':'')+'<div class="part-identity"><b lang="zh-CN">'+structureLabel(node)+'</b>'+(pinyin?'<span class="part-pinyin">'+structureText(pinyin)+'</span>':'')+'</div>'+(gloss?'<p>'+structureText(gloss)+'</p>':'')+(node?.note?'<p class="component-history">'+structureText(node.note)+'</p>':'')+componentSoundHTML(character,glyph,role,pinyin,node)+'</div>';
 }
 const reviewedCharacterOrigins={
  生:{type:'Tượng hình 象形',note:'Dạng chữ cổ mô tả cây non mọc lên khỏi mặt đất; từ đó có nghĩa sinh ra, sinh trưởng.',url:'https://www.zdic.net/hans/生',whole:true},
@@ -2517,6 +2527,113 @@ function characterOriginHTML(h){
 function structureCreditHTML(){
  return '<p class="structure-credit"><a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Dữ liệu cấu tạo · Make Me a Hanzi</a> · <a href="/licenses/makemeahanzi-LGPL.txt" target="_blank" rel="noopener">LGPL-3.0+</a> · <a href="/character-structure-data.js" target="_blank" rel="noopener">Dữ liệu dùng trong app</a></p>';
 }
+const shortOrigins={
+ 真:['Nhìn nét ngang dài gần đáy 真 và hai nét xòe ra bên dưới.'],
+ 欢:['Trong 欢迎, 欢 diễn tả niềm vui khi đón ai đó.'],
+ 现:['王 bên trái là dạng của 玉 (ngọc). Trong 现在, cả từ nghĩa là bây giờ.'],
+ 唱:['Chữ 口 bên trái gợi việc mở miệng hát.'],
+ 样:['木 nằm bên trái 羊. Trong 一样, cả từ nghĩa là giống nhau.'],
+ 候:['亻 gợi hình người đang chờ trong 等候.'],
+ 可:['Phần trông giống 丁 ngày nay từng được viết khác trong chữ cổ.'],
+ 题:['页 bên phải là dạng giản thể của 頁 (đầu). Trong 问题, 题 chỉ điều được hỏi.'],
+ 都:['Nhìn 阝 bên phải để nhận ra bộ 邑, như trong 首都 (thủ đô).'],
+ 接:['扌 gợi bàn tay đưa ra đón hoặc nhận.'],
+ 很:['彳 đứng bên trái 艮. Trong 很好, 很 chỉ mức độ.'],
+ 站:['立 nghĩa là đứng. Trong 车站, 站 chỉ nơi xe dừng đón khách.'],
+ 馆:['饣 gợi chuyện ăn uống, như trong 饭馆 (quán ăn).'],
+ 您:['您 có 你 ở trên và 心 ở dưới.','Đặt người đối diện 你 trong lòng 心 để nhớ cách gọi kính trọng.'],
+ 的:['Nhìn 白 bên trái và 勺 bên phải để nhận ra 的 trong 我的 (của tôi).'],
+ 这:['辶 ôm lấy 文 từ phía dưới.','Chỉ vào vật ngay đây để nhớ 这 (này).'],
+ 国:['Khung 囗 bao trọn 玉 trong chữ giản thể 国.'],
+ 还:['Trong chữ giản thể 还, 辶 bao lấy 不 từ phía dưới.'],
+ 和:['Nhìn 禾 bên trái và 口 bên phải để nhận ra 和 trong 我和你 (tôi và bạn).'],
+ 点:['Bốn chấm 灬 nằm dưới 占. Trong 三点, 点 chỉ giờ.'],
+ 千:['Nét phẩy trên 十 giúp phân biệt 千 (nghìn) với 十 (mười).'],
+ 钟:['钅 gợi kim loại dùng để đúc chuông.'],
+ 床:['木 gợi gỗ dùng làm giường.'],
+ 个:['Trong 一个人, 个 đứng giữa số 一 và danh từ 人 để đếm người.'],
+ 给:['纟 ở bên trái là dạng viết gọn của 糸 (sợi tơ).'],
+ 块:['土 gợi một cục đất, từ đó có nghĩa khối hoặc miếng.'],
+ 务:['Nhìn 力 ở dưới để nhận ra 务 trong 服务 (phục vụ).'],
+ 常:['Phần dưới 常 là 巾. Trong 常常, chữ được lặp lại để nói “thường xuyên”.'],
+ 视:['见 ở bên phải gợi việc nhìn, như trong 电视 (ti vi).'],
+ 课:['讠 gợi lời nói trong lúc giảng bài.'],
+ 叫:['口 gợi việc mở miệng gọi ai đó.'],
+ 么:['Trong 什么 và 怎么, 么 là âm nhẹ ở cuối từ.'],
+ 哪:['Thêm 口 bên trái 那 (kia) để viết 哪 (nào).'],
+ 吧:['口 gợi lời nói. 吧 cuối câu có thể biến lời nói thành lời rủ rê.'],
+ 边:['辶 nằm bên dưới và bên trái 力. Trong 那边, 边 nghĩa là phía.'],
+ 鸡:['鸟 ở bên phải cho biết gà thuộc nhóm chim.'],
+ 奶:['女 ở bên trái. Hai chữ 奶 đứng cạnh nhau trong 奶奶 nghĩa là bà nội.'],
+ 包:['Hình bên ngoài 勹 ôm lấy phần bên trong, gợi động tác bao bọc.'],
+ 是:['日 nằm trên cùng. Phần dưới trông gần giống 正 nhưng có đuôi kéo dài.'],
+ 容:['宀 gợi một mái nhà có khoảng trống bên trong để chứa đồ.'],
+
+ 好:['女 đứng cạnh 子 gợi hình người phụ nữ bên đứa trẻ. Một cách hiểu là tình thân gợi điều tốt đẹp.','Mẹ ôm con vào lòng. Mọi chuyện đều tốt đẹp.'],
+ 们:['Thêm 们 sau đại từ để chỉ cả nhóm.','Một người 亻 đứng trước cửa 门 đợi cả nhóm.'],
+ 你:['亻 chỉ người. 尔 từng dùng để gọi người đối diện.','Nhìn người đứng bên trái 亻 và chỉ sang bạn ở bên phải.'],
+ 怎:['怎 dùng để hỏi cách làm, như 怎么做？ (Làm thế nào?).','Trong lòng 心 còn thắc mắc, mình hỏi “Làm sao?”'],
+ 那:['Bên trái, 刀 và 二 đan thành một khối. Bên phải, 阝 là dạng viết của 邑.','Chỉ về phía xa và nói 那里 (ở kia).'],
+ 号:['Miệng 口 và hơi thở 丂 gợi tiếng kêu.','Nhìn số đứng trước 号 trên lịch để biết ngày.'],
+ 明:['Mặt trời 日 và mặt trăng 月 cùng tỏa sáng.','Ngày có nắng, đêm có trăng, lúc nào cũng sáng.'],
+ 休:['Người 亻 tựa vào cây 木 để nghỉ.'],
+ 看:['Bàn tay 手 che phía trên mắt 目 để nhìn xa.'],
+ 林:['Hai cây 木 đứng cạnh nhau thành rừng.'],
+ 森:['Ba cây 木 mọc sát nhau gợi rừng rậm.'],
+ 家:['Dưới mái nhà 宀 có con lợn 豕, gợi cảnh sinh hoạt của một gia đình xưa.'],
+ 字:['Hình đứa trẻ 子 dưới mái nhà 宀 từng gợi việc nuôi dạy con.','Dưới mái nhà, đứa trẻ tập viết chữ.'],
+ 问:['Miệng 口 mở ra để hỏi.','Đứng trước cửa 门, mở miệng 口 hỏi đường.'],
+ 妈:['女 chỉ người nữ. 妈 là cách gọi mẹ.','Nhìn 女 bên trái để phân biệt 妈 (mẹ) với 马 (ngựa).'],
+ 爸:['父 ở trên cho biết đây là cách gọi cha.'],
+ 作:['亻 chỉ người thực hiện hành động.','Tìm 亻 bên trái 乍 trong 工作 (làm việc).'],
+ 昨:['日 chỉ ngày. 昨天 là hôm qua.','Cùng có 乍, bên trái là 日 thì nhớ đến ngày hôm qua.'],
+ 机:['木 gợi những dụng cụ bằng gỗ ngày xưa.','Máy cầm trong tay 手 là 手机 (điện thoại).'],
+ 识:['讠 gợi lời nói. 识 trong 认识 mang nghĩa nhận biết.'],
+ 期:['月 gợi cách tính thời gian theo tháng.'],
+ 茶:['艹 trên đầu cho biết trà là một loài cây.'],
+ 坐:['Hai dáng người 人 ở trên mặt đất 土 gợi tư thế ngồi.'],
+ 亮:['Nhìn từ trên xuống, 亮 có 亠, 口, 冖 rồi đến 几.','Nhớ phần chân 几 để phân biệt 亮 với 京.'],
+ 班:['Một lưỡi dao 刂 chia miếng ngọc làm hai, gợi ý chia thành nhóm.'],
+ 喝:['口 chỉ miệng, bộ phận dùng để uống.'],
+ 吃:['口 chỉ miệng, bộ phận dùng để ăn.'],
+ 请:['讠 gợi lời nói dùng khi mời hoặc nhờ ai đó.'],
+ 妹:['女 gợi người nữ trong gia đình. 妹 là em gái.'],
+ 姐:['女 gợi người nữ trong gia đình. 姐 là chị gái.'],
+ 语:['讠 gợi lời nói và ngôn ngữ.'],
+ 说:['讠 gợi hoạt động nói.'],
+ 忙:['忄 là dạng đứng của 心, gợi trạng thái trong lòng.'],
+ 想:['心 ở dưới gợi điều đang nghĩ trong lòng.'],
+ 住:['亻 là người đang ở một nơi.'],
+ 她:['女 bên trái cho biết người được nhắc đến là nữ.'],
+ 他:['亻 bên trái chỉ người.','Cùng đọc tā, 他 có 亻 còn 她 có 女.'],
+ 河:['氵 chỉ nước, gợi dòng sông.'],
+ 海:['氵 chỉ nước. 海 là biển.'],
+ 钱:['钅 chỉ kim loại từng dùng để đúc tiền.'],
+ 认:['讠 gợi lời nói.','Gặp người 人 quen, mình lên tiếng 讠 chào.'],
+ 电:['Hình xưa của 申 gợi tia chớp giữa trời mưa 雨.'],
+ 脑:['Bên trái 脑 trông giống 月 nhưng bắt nguồn từ 肉, chỉ một bộ phận cơ thể.'],
+ 学:['子 ở dưới là đứa trẻ đang học.'],
+ 爱:['Chữ phồn thể 愛 có 心 ở giữa, gợi tình cảm.','Tìm 友 (bạn) ở dưới chữ giản thể 爱.']
+};
+function conciseOriginHTML(h,review,card,parts){
+ const full=reviewedMeaningNote(h,review,card);
+ const original=full?'<p class="structure-note">'+structureText(full)+'</p>':structureExplanationHTML(h,parts);
+ const context=card?.exampleWord||card?.h;
+ let [line,tip]=shortOrigins[h]||[];
+ if(h==='号'&&(card?.m?.includes('điện thoại')||context?.includes('手机号')))tip='手机号 là số điện thoại. Nhìn 号 ở cuối để nhớ nghĩa “số”.';
+ if(h==='那'&&card?.category==='grammar')tip='Sau khi nghe một việc, dùng 那 để nói “vậy thì…”.';
+ if(h==='机'&&context==='飞机')tip='飞 là bay. 飞机 là máy bay.';
+ if(h==='家'&&card?.category==='measure')tip='一家商店 là một cửa hàng.';
+ if(!line){
+  const source=learnerReadingNotes[review?.form]||learnerReadingNotes[h]||review?.note||'';
+  const first=source.match(/^[^.!?。！？]+[.!?。！？](?:[”’])?(?=\s|$)/u)?.[0];
+  if(first&&first.length<=145&&!/gợi âm|phần thanh|âm cổ|âm đọc|thanh điệu|^Nhưng |^Còn |\[|[“][^”]*$|[(][^)]*$/iu.test(first))line=first;
+ }
+ const highlight=t=>structureText(t).replace(/\p{Script=Han}+/gu,x=>'<strong lang="zh-CN">'+x+'</strong>');
+ const preview=(line?'<p class="structure-note">'+highlight(line)+'</p>':'')+
+  (tip?'<p class="origin-tip"><strong>Mẹo nhớ</strong> · '+highlight(tip)+'</p>':'');
+ return preview+(full===line?'':'<details class="nested-components origin-more"><summary>Xem giải thích đầy đủ</summary>'+original+'</details>');
+}
 function characterStructureHTML(h,context=null){
  const analysis=knowledgeOriginAnalysis(h,context);
  const review=analysis?.review||characterReview(h,context),entry=characterStructures[h],type=analysis?.type??characterLiushu(h,context);
@@ -2525,13 +2642,13 @@ function characterStructureHTML(h,context=null){
  const nodes=review?.parts || (h==='是'?[{glyph:'日'},{glyph:'正'}]:
   whole?[{glyph:h}]:hskAssembly[h]?hskAssembly[h].parts.map(glyph=>({glyph})):
   tree?.children||[{glyph:h}]);
- const parts=nodes.map(node=>characterComponentHTML(node,h)).join('');
+ const parts=nodes.map(node=>characterComponentHTML(node,h,context)).join('');
  const diagram='<div class="structure-card compact-structure"><div class="structure-branches">'+parts+'</div></div>';
  const hasSound=nodes.some(n=>['sound','both'].includes(n.kind||componentRole(h,n.glyph).kind));
  return '<section class="character-analysis" data-character-analysis="'+h+'"><h3 class="components-title">Thành phần</h3>'+
   (type?'<span class="liushu-badge '+liushuKinds[type]+'">'+structureText(type)+'</span>':'<small>Lục thư · [Chưa xác minh]</small>')+
   (review?.form&&review.form!==h?'<p class="analysis-form">Cấu tạo của '+structureText(review.form)+' → '+structureText(h)+'</p>':'')+
-  diagram+(reviewedMeaningNote(h,review,context)?'<p class="structure-note">'+structureText(reviewedMeaningNote(h,review,context))+'</p>':structureExplanationHTML(h,nodes.map(node=>node.glyph).filter(Boolean)))+
+  diagram+conciseOriginHTML(h,review,context,nodes.map(node=>node.glyph).filter(Boolean))+
   nestedComponentsHTML(h)+'</section>';
 }
 function wordCharacterStructuresHTML(word,context=null){
@@ -2594,10 +2711,10 @@ function assemblyResultHTML(task,card){
  const grouping=assemblyRegionReviews[task.h];
  const grouped=review&&grouping&&task.parts.length===grouping.leaves.length&&task.parts.every((glyph,i)=>glyph===grouping.leaves[i]);
  const rows=grouped?grouping.regions.map(region=>({i:region.start,label:region.label,node:region.node(review,task)})):task.parts.map((glyph,i)=>({i,label:labels[i]||'Vị trí '+(i+1),node:assemblyReviewedNode(task,i,review)}));
- const parts=rows.map(({i,label,node})=>'<div class="assembly-solved-slot" data-solved-slot="'+i+'"><small>'+structureText(label)+'</small>'+characterComponentHTML(node,task.h)+'</div>');
+ const parts=rows.map(({i,label,node})=>'<div class="assembly-solved-slot" data-solved-slot="'+i+'"><small>'+structureText(label)+'</small>'+characterComponentHTML(node,task.h,card)+'</div>');
  const resultLayout=grouped?'horizontal':task.layout;
  const resultParts=grouped?parts.join(''):assemblySlotLayout(task,parts);
- const note=reviewedMeaningNote(task.h,review,card)?'<p class="structure-note">'+structureText(reviewedMeaningNote(task.h,review,card))+'</p>':structureExplanationHTML(task.h,task.parts);
+ const note=conciseOriginHTML(task.h,review,card,task.parts);
  return '<section class="assembly-result" aria-label="Cấu tạo chữ đã ráp đúng"><header aria-live="polite"><span>Ráp đúng</span><strong lang="zh-CN">'+structureText(task.h)+'</strong>'+(type?'<span class="liushu-badge '+liushuKinds[type]+'">'+structureText(type)+'</span>':'<small>Lục thư · [Chưa xác minh]</small>')+'</header><div class="assembly-target solved '+resultLayout+'">'+resultParts+'</div>'+note+'<button type="button" id="nextassembly" class="primary">Mở thẻ</button></section>';
 }
 

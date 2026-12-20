@@ -38,13 +38,13 @@ for(const [h,expected] of [
  ['妈',['Gợi nghĩa','Gợi âm']]
 ]){
  const html=run('characterStructureHTML('+JSON.stringify(h)+')');
- const labels=Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1]);
+ const labels=Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1].replace(/ âm cổ$/,' âm'));
  assert.deepEqual(labels,expected,h);
 }
 for(const card of cards){
  const html=run('renderLesson('+JSON.stringify(card)+')');
  for(const [,label] of html.matchAll(/class="part-role">([^<]+)/g)){
-  assert(['Gợi nghĩa','Gợi âm','Gợi nghĩa & âm','Hình thể hiện nay','Hình chữ','Mô phỏng hình dáng','Dấu chỉ ý','Chữ được mượn','Liên hệ nghĩa'].includes(label),card.h+': '+label);
+  assert(['Gợi nghĩa','Gợi âm','Gợi âm cổ','Gợi nghĩa & âm cổ','Gợi nghĩa & âm','Hình thể hiện nay','Hình chữ','Mô phỏng hình dáng','Dấu chỉ ý','Chữ được mượn','Liên hệ nghĩa'].includes(label),card.h+': '+label);
  }
 }
 assert.equal(run("componentRole('的','白').label"),'Gợi nghĩa');
@@ -52,7 +52,7 @@ console.log('Character structures passed for every card, repeated characters, ID
 
 for(const [h,labels] of [['你',['Gợi nghĩa','Gợi âm']],['什',['Gợi nghĩa','Gợi nghĩa & âm']],['是',['Hình thể hiện nay','Gợi âm']]]){
  const html=run('characterStructureHTML('+JSON.stringify(h)+')');
- assert.deepEqual(Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1]),labels);
+ assert.deepEqual(Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1].replace(/ âm cổ$/,' âm')),labels);
  assert.equal((html.match(/class="liushu-badge /g)||[]).length,1);
  assert(!html.includes('nguồn gốc'));
 }
@@ -74,7 +74,7 @@ assert.equal(run('playedComponent.cards[0].p'),'ěr');
 
 for(const h of ['您','他','住','机','租','现']){
  const html=run('characterStructureHTML('+JSON.stringify(h)+')');
- const roles=Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1]);
+ const roles=Array.from(html.matchAll(/class="part-role">([^<]+)/g),m=>m[1].replace(/ âm cổ$/,' âm'));
  assert(roles.includes('Gợi nghĩa'),h);
  assert(roles.includes('Gợi âm'),h);
  assert(!roles.includes('Hình thể hiện nay'),h);
@@ -324,7 +324,7 @@ const naCard=run("characterStructureHTML('那')");
 assert.match(naCard,/không phải nghĩa “dao” cộng “hai”/);
 const zenHtml=run("characterStructureHTML('怎')");
 assert.match(zenHtml,/chợt, vừa mới/);
-assert.match(zenHtml,/gợi âm cổ, không gợi nghĩa/);
+assert.match(zenHtml,/Gợi âm cổ/);
 const haoHtml=run("characterStructureHTML('号')");
 assert.match(haoHtml,/hình hơi muốn thoát ra/);
 assert.match(haoHtml,/kǎo/);
@@ -341,3 +341,14 @@ for(const [h,phrase] of [['同','vật đựng'],['法','con thú xử án'],['�
  assert(run('characterStructureHTML('+JSON.stringify(h)+')').includes(phrase),h);
 }
 console.log('Component clarity: full catalogue and lesson assembly renders, source roles, grouped overlap, and rare-shape glosses passed.');
+const front=html=>html.split('<details class="nested-components origin-more">')[0];
+for(const h of ['好','们','你','怎','那','号']){
+ const q=JSON.stringify(h);
+ const compact=front(run('characterStructureHTML('+q+')'));
+ assert(compact.includes('Mẹo nhớ'),h);
+ assert(!compact.includes('gợi âm cổ, không gợi nghĩa'),h);
+}
+assert(front(zenHtml).includes('Gợi âm cổ'));
+assert(!front(run("characterStructureHTML('们')")).includes('Gợi âm cổ'));
+assert(front(run("wordCharacterStructuresHTML('怎么')")).includes('Gợi âm cổ'));
+assert(front(naSolved).includes('Gợi âm cổ'));
