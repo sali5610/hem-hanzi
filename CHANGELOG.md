@@ -1245,3 +1245,6 @@ Rút gọn phần đọc mặc định trên thẻ, trong từ ghép và khi rá
 
 ### 20/12/2026 · So âm chữ — tách luyện quy tắc phát âm
 Sửa lỗi cả nhóm 51 từ âm nhẹ bị liệt kê dưới “Dễ nhầm âm đọc”. Thẻ chỉ so các nhóm đồng âm, khác thanh và gần âm khớp trực tiếp; âm nhẹ/biến thanh giữ CTA luyện nghe riêng và tên nhóm, menu hiện số từ thay vì danh sách dài. Tách quan hệ đồ thị, giữ đủ 98 nhóm/427 câu luyện, ID câu, màu từ loại và chấm điểm hiện có. Cache sound-contrast-1. Không đổi SRS hoặc tiến trình.
+
+### 20/12/2026 · Chiết tự ngắn toàn danh mục
+316/316 mục có lời giải và mẹo riêng. Thay 231 mục lấy câu đầu, bổ sung 66 mẹo, chọn dạng chữ theo ngữ cảnh. Giữ lời giải mở rộng, 194 ghi chú từ ghép và logic ráp. Cache short-origin-2. Local character-structures, assembly-review, catalogue-foundation PASS trên 08be2ad + patch, tích hợp lên f48aada giữ sound-contrast-1. Chưa chạy lại full QA/iPhone sau tích hợp. Không deploy.

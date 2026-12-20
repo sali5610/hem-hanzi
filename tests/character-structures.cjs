@@ -352,3 +352,13 @@ assert(front(zenHtml).includes('Gợi âm cổ'));
 assert(!front(run("characterStructureHTML('们')")).includes('Gợi âm cổ'));
 assert(front(run("wordCharacterStructuresHTML('怎么')")).includes('Gợi âm cổ'));
 assert(front(naSolved).includes('Gợi âm cổ'));
+for(const h of run('Object.keys(learnerReadingNotes)')){
+ const pair=run('shortOrigins['+JSON.stringify(h)+']');
+ assert(pair?.length===2&&pair.every(t=>t.trim()&&t.length<=150),h);
+ assert(front(run('characterStructureHTML('+JSON.stringify(h)+')')).includes('origin-tip'),h);
+}
+assert(front(run("characterStructureHTML('面',{h:'面包',traditional:'麵包'})")).includes('lúa mì'));
+assert(front(run("characterStructureHTML('面',{h:'前面',traditional:'前面'})")).includes('khuôn mặt'));
+assert(run('hskCards.filter(c=>c.h.length>1).every(c=>compoundStudyNotes[c.h]?.every(Boolean))'));
+assert(run("hskLessons.every(l=>lessonPath([l.id]).tasks.every(t=>assemblyResultHTML(t,assemblyCard(t)).includes('origin-tip')))"));
+console.log('All short origins, mnemonics, compound notes and solved tasks covered.');
