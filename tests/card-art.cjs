@@ -8,7 +8,7 @@ for (const [glyph, html, asset] of cards) {
  assert.ok(fs.existsSync(path.join(__dirname, '../public/assets', asset + '.webp')), glyph);
 }
 assert.equal(run("cardImage({h:'面条',kind:'word',support:true,hsk:true,lesson:5})"), 'hsk/l5-9762-6761-513f');
-assert.ok(cards.filter(([h,,a])=>h==='一' && !a.startsWith('radicals/')).every(([,,a])=>a==='hsk/part-4e00'));
+assert.ok(cards.filter(([h,,a])=>h==='一' && !a.startsWith('radicals/')).every(([,,a])=>a==='hsk/numeral-brush-1'));
 console.log(cards.length + ' card illustrations resolved');
 assert.equal(run("cardImage(hskCards.find(c=>c.h==='哪些'))"), 'hsk/l14-54ea-4e9b');
 assert.equal(run("cardImage(hskCards.find(c=>c.h==='汉字'))"), 'hsk/l14-6c49-5b57');

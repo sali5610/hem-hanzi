@@ -1,3 +1,6 @@
+### 21/12/2026 · Minh họa số đếm
+Thay 14 hình số đếm bài 4 bằng chữ số Ả Rập nét cọ lớn trên nền giấy đã duyệt: 0–10, 100, 1000 và 2 kèm hai bát cho 两. Cả thẻ chữ đơn và chữ thành phần 一 ở các bài khác, thẻ đã lưu và bàn ôn dùng cùng ảnh. Tách 二/两 trong bàn ghép chữ–hình vì cùng giá trị 2; giữ nguyên quy tắc chấm, bộ thủ, các từ lượng ước chừng và tiến trình.
+
 ### 21/12/2026 · Thu gọn trạng thái trí nhớ trên thẻ
 Chuyển Trạng thái trí nhớ xuống cuối nội dung thẻ, mặc định đóng; chạm tiêu đề để xem từng kỹ năng, lịch ôn và độ bền. Giữ cấp thẻ ở đầu, nút chấm nhớ cố định và popup sau ghép gọn như cũ. Không đổi cách tính FSRS.
 

@@ -50,3 +50,77 @@ for(const [lesson,glyph,word,scene,sha] of [
  }
 }
 console.log('Approved scene crops: all three reviewed assets, game/detail cache versions and restored cards verified.');
+
+// 14 user-approved painted numeral assets remain legible at thumbnail size.
+// Pin each exact crop and test every lesson / legacy context, not just reported 五 and 两.
+const numeralAssets=[
+ ['零','0','f267d256dbd643ad2f0f60b83118f5a70f7210de'],
+ ['一','1','7f939d80b18f8ac5fef826b5c35e7aafb861ccb4'],
+ ['二','2','917e471603616472a5db3f3ca0a0e175ba56089b'],
+ ['三','3','c26b2ed379c7cafe5d915879d53ac41d12051248'],
+ ['四','4','c309bedb313c5bb38200fb4d1004669b550ac970'],
+ ['五','5','4cad0b1e971ae4254c2764a2799bac463bbd71ae'],
+ ['六','6','57ff5f2955589d423f6d5347150aa16f769a6720'],
+ ['七','7','cc124f39e7539a6acdce62134726fdcbfc6b75bb'],
+ ['八','8','8e339574b2fd6f8f851badcdb391793cb67246a8'],
+ ['九','9','44fd57516895bbab91cfb34f00c4857860cce234'],
+ ['十','10','43910387567737506d244cd2b751721210e7b0dc'],
+ ['百','100','b08bbe96f955e5310cc7647783e06f228e6a4cf5'],
+ ['千','1000','e06852b9280aec3f53e0265408fdb613030a87b5'],
+ ['两','2-classifier','75273eeafd69530135111d52a512d5f9cf9bbe77']
+];
+let numeralContexts=0;
+for(const [glyph,number,hash] of numeralAssets){
+ const asset='hsk/numeral-brush-'+number;
+ const bytes=readFileSync(join(__dirname,'../public/assets',asset+'.webp'));
+ assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),hash,glyph);
+ const rows=run('hskCards.filter(c=>c.h==='+JSON.stringify(glyph)+' && c.category==="number")');
+ assert(rows.length,glyph);
+ for(const row of rows){
+  numeralContexts++;
+  for(const snapshot of [row,{...row,image:'stale-old-numeral',componentImage:'stale-part'}, {h:row.h,p:row.p,m:row.m,kind:row.kind,lesson:99,image:'stale-image'}]){
+   const json=JSON.stringify(snapshot);
+   assert.equal(run('cardImage('+json+')'),asset,glyph);
+   for(const cls of ['', 'tile-art','prompt-art'])assert(run('art('+json+','+JSON.stringify(cls)+')').includes(asset+'.webp?'),glyph);
+   if(snapshot.wordComponent)assert.equal(run('wordPartImage('+json+')'),asset,glyph);
+   for(const context of run('cardContexts('+json+')'))assert.equal(run('cardImage('+JSON.stringify(context)+')'),asset,glyph);
+  }
+ }
+}
+assert(numeralContexts>=17);
+for(const [glyph,number] of [['一',1],['二',7],['八',12],['十',24]]){
+ assert.equal(run('cardImage('+JSON.stringify({h:glyph,radical:true,kind:'radical'})+')'),'radicals/'+number);
+}
+for(const [glyph,asset] of [['半','hsk/l7-534a'],['一半','hsk/l13-4e00-534a'],['一些','hsk/l5-4e00-4e9b'],['一点儿','hsk/l12-4e00-70b9-513f'],['几','hsk/l15-51e0']]){
+ assert.equal(run('cardImage(hskCards.find(c=>c.h==='+JSON.stringify(glyph)+' && c.category==="number"))'),asset,glyph);
+}
+assert(run(`(()=>{
+ const pair=['二','两'].map(h=>hskCards.find(c=>c.h===h && c.category==='number'));
+ const original=tiles;
+ try{
+  if(recognitionBoards(pair,12,false).length!==1)return false;
+  if(recognitionBoards(pair,12,true).length!==2)return false;
+  tiles=pair.map((d,key)=>({d:{...d,image:'stale'},image:true,key}));
+  return tiles.every(t=>boardArt(t).includes('radical-clue')) &&
+    boardArt(tiles[0])!==boardArt(tiles[1]);
+ }finally{tiles=original}
+})()`),'same numeric value must not be an ambiguous image match on a new or restored board');
+assert(run("!visualConflict(hskCards.find(c=>c.h==='一'&&c.category==='number'),hskCards.find(c=>c.h==='苹果'))"));
+assert(run("!visualConflict(hskCards.find(c=>c.h==='五'),hskCards.find(c=>c.h==='六'))"));
+console.log('Approved numeral artwork: 14 exact assets, '+numeralContexts+' catalog contexts; galleries, old snapshots, both matching modes and radical images verified.');
+
+// Resume an actual old review checkpoint, preserving the matching and grade.
+const oldNumeralReview=makeApp();
+oldNumeralReview.run(`
+ startContext({type:'review',ids:[4],reviewIds:['五'],origin:'#review'},'characters');
+ const oldNumeralBoard=playSession.boards[boardKey()];
+ for(const tile of oldNumeralBoard.tiles)tile.d.image='u4e94';
+ navPersist();
+`);
+const restoredNumeralReview=makeApp(oldNumeralReview.storage,oldNumeralReview.run('location.hash'));
+assert(restoredNumeralReview.run("tiles.every(tile=>cardImage(tile.d)==='hsk/numeral-brush-5')"));
+restoredNumeralReview.run('pick(0);pick(1)');
+restoredNumeralReview.advance(480);
+assert.match(restoredNumeralReview.run("$('#detailbody').innerHTML"),/numeral-brush-5\.webp/);
+assert.equal(restoredNumeralReview.run('playSession.pendingGrade'),'五');
+console.log('Old 五 review checkpoint resumes and opens the current numeral, without losing grading.');
