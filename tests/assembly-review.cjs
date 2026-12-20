@@ -144,3 +144,27 @@ console.log('Solved assembly frames show roles/meanings, survive reload and adva
  const task=characterPath([cardFor('好')]).tasks[0];
  for(let i=0;i<10;i++)if(assemblyDistractors(task).some(h=>singleStrokeAssemblyForms.has(h)))throw Error('Stroke distractor');})()`);
 }
+
+// The three modern IDS positions of 那 remain playable, including saved
+// positions and retry grading. The solved teaching frame has two regions.
+{
+ let app=makeApp(),run=app.run;
+ run("startContext({type:'review',ids:[9],reviewIds:['那-9'],origin:'#review'},'assembly')");
+ assert.equal(run("assemblyWords[0].h"),'那');
+ assert.equal(run("assemblyWords[0].parts.join('')"),'刀二阝');
+ run("assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id).reverse();checkAssembly()");
+ assert.equal(run('matched'),0);
+ run("assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id);checkAssembly()");
+ assert.equal(run('matched'),1);
+ assert.equal(run("($('#board').innerHTML.match(/data-solved-slot=/g)||[]).length"),2);
+ app=makeApp(app.storage,run('location.hash'));run=app.run;
+ assert.equal(run('assemblyRevealed'),true);
+ assert.equal(run("assemblyWords[0].parts.join('')"),'刀二阝');
+ assert.equal(run("($('#board').innerHTML.match(/data-solved-slot=/g)||[]).length"),2);
+ assert(run("$('#board').innerHTML.includes('không phải nghĩa “dao” cộng “hai”')"));
+ run("$('#nextassembly').click()");
+ assert.equal(run("$('#detail').open"),true);
+ run("$('#grade-yes').onclick()");
+ assert.equal(run("$('#round-actions').hidden"),false);
+}
+console.log('Three-position IDS puzzle resumes with two source-reviewed teaching regions.');

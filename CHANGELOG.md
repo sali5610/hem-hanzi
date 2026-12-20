@@ -1231,3 +1231,8 @@ Check first-line alignment and non-overlap across the browser matrix. Assert the
 
 ### 18/12/2026 · Phase 6.2 · Đọc ngoài hẻm
 Approved optional integration in the medicine shop, below lesson patterns and after finished lessons with eligible readings. 30 items, 24 new sentence strings across 15 lessons, 2 phrases, 1 fixed response, 3 inference exercises. Local evidence only, separated from SRS, account saves and required progression. See prototypes/TRANSFER.md for outstanding QA.
+
+### 20/12/2026 · Thành phần chữ và phản hồi ráp
+- Xóa cụm ghi chú nội bộ “tên chữ thành phần” khỏi 27 giải nghĩa; bổ sung 12 diễn giải của ô gợi nghĩa/gợi âm từng để trống, sửa 号 / 丂 và 怎 / 乍 theo vai trò thực tế.
+- 那 có ba lá IDS nhận hình nhưng hai vùng cấu tạo; phản hồi ráp nhóm bên trái theo 冄 dạng cổ và bên phải 阝 (邑). Không gán nghĩa “dao + hai”, không đổi mảnh ráp hay lượt lưu. Áp dụng nguyên tắc phân biệt các mảnh hình với phần từ nguyên trong phản hồi ráp chung; biến thể bộ chỉ nhận vai trò khi xác định được bộ và vị trí.
+- Cache boot component-clarity-1. Bổ sung regression toàn catalogue và 15 bài, trường hợp ráp sai/đúng và resume 那. Không đổi tiến trình/hosting/database; chưa deploy.

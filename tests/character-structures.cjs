@@ -291,3 +291,53 @@ assert(run("wordCharacterStructuresHTML('没关系')").includes('Cấu tạo c�
 assert(run("wordCharacterStructuresHTML('没关系',hskCards.find(c=>c.h==='没关系'))").includes('Cấu tạo của 係'));
 assert(!run("characterStructureHTML('系',{h:'系统',traditional:'系統'})").includes('Cấu tạo của 係'));
 for(const h of '少服真对系外正')assert(!run('characterStructureHTML("'+h+'")').includes('data-component-sound='),h);
+
+// Component explanations are learner-facing, never editorial dictionary placeholders.
+assert(run("Object.values(notionHanzi).every(d=>!/(?:tên chữ thành phần|tên thành phần chữ)/i.test(d.components||''))"));
+function assertSemanticGlosses(html,h){
+ for(const [,role,identity,body] of html.matchAll(/<div class="structure-part ([^"]+)">([\s\S]*?)<\/div>([\s\S]*?)<\/div>/g)){
+  if(['meaning','sound','both'].includes(role))assert(body.includes('<p>'),h+' missing gloss for '+identity);
+ }
+}
+for(const card of cards){
+ if(card.radical)continue;
+ const html=run('renderLesson('+JSON.stringify(card)+')');
+ assert(!/tên chữ thành phần/i.test(html),card.h);
+ assertSemanticGlosses(html,card.h);
+}
+const tasks=run("hskLessons.flatMap(l=>lessonPath([l.id]).tasks)");
+for(const task of tasks){
+ const html=run('assemblyResultHTML('+JSON.stringify(task)+',assemblyCard('+JSON.stringify(task)+'))');
+ assert(!/tên chữ thành phần|undefined/i.test(html),task.h);
+ assertSemanticGlosses(html,task.h);
+}
+const naTask=run("characterPath([cardFor('那')]).tasks[0]");
+assert.deepEqual([...naTask.parts],['刀','二','阝']); // modern IDS and persisted gameplay
+const naSolved=run('assemblyResultHTML('+JSON.stringify(naTask)+",cardFor('那'))");
+assert.equal((naSolved.match(/class="assembly-solved-slot"/g)||[]).length,2); // historical regions, not three independent meanings
+assert.match(naSolved, /Trái · Dạng cổ/);
+assert.match(naSolved, /data-component-sound="冄"/);
+assert.match(naSolved, /Gợi nghĩa.*?阝/);
+assert.match(naSolved, /không phải nghĩa “dao” cộng “hai”/);
+assert(!naSolved.includes('>dāo<')&&!naSolved.includes('>èr<'));
+const naCard=run("characterStructureHTML('那')");
+assert.match(naCard,/không phải nghĩa “dao” cộng “hai”/);
+const zenHtml=run("characterStructureHTML('怎')");
+assert.match(zenHtml,/chợt, vừa mới/);
+assert.match(zenHtml,/gợi âm cổ, không gợi nghĩa/);
+const haoHtml=run("characterStructureHTML('号')");
+assert.match(haoHtml,/hình hơi muốn thoát ra/);
+assert.match(haoHtml,/kǎo/);
+assert(!haoHtml.includes('data-component-sound="丂"'));
+const shiTask=run("characterPath([cardFor('识')]).tasks[0]");
+const shiSolved=run('assemblyResultHTML('+JSON.stringify(shiTask)+",cardFor('识'))");
+assert.match(shiSolved,/Gợi nghĩa.*?讠/);
+assert(!shiSolved.includes('data-component-sound="只"'));
+assert(!shiSolved.includes('>zhǐ<'));
+const dongTask=run("characterPath([cardFor('东')]).tasks[0]");
+const dongSolved=run('assemblyResultHTML('+JSON.stringify(dongTask)+",cardFor('东'))");
+assert(!dongSolved.includes('>qī<')&&!dongSolved.includes('>bảy<'));
+for(const [h,phrase] of [['同','vật đựng'],['法','con thú xử án'],['脑','phần gợi âm của 腦'],['坐','hai dáng người'],['贵','khối nét phía trên'],['候','gợi âm hóu'],['司','nét móc bao'],['茶','dấu vết của 余'],['海','mỗi, từng'],['森','hai cây nằm cạnh nhau'],['图','không mang nghĩa “mùa đông”']]){
+ assert(run('characterStructureHTML('+JSON.stringify(h)+')').includes(phrase),h);
+}
+console.log('Component clarity: full catalogue and lesson assembly renders, source roles, grouped overlap, and rare-shape glosses passed.');
