@@ -1,3 +1,6 @@
+### 21/12/2026 · Bật khung cấu trúc từng câu
+Câu ví dụ trên thẻ và trong Mẫu câu mở ở dạng chữ thường. Nút cạnh nút nghe bật/tắt màu từ loại và khung riêng từng câu. Bổ sung 308 mục có chú giải.
+
 ### 20/12/2026 · Ôn tập · Giảm tải mở lại app và lưu tiến trình
 Giảm tải Worker khi mở lại Hẻm Hanzi sau lượt Recall: không đọc/giải mã cả bản lưu chỉ để trả HTML; API vẫn xác thực và đọc tiến trình trước khi mở game. Tối ưu kiểm tra toàn bộ bản lưu và bộ mã hóa không đổi định dạng; lỗi đồng bộ ở app tài khoản không tự rơi về khách. Giữ điểm, lịch FSRS, checkpoint và các điều kiện đồng bộ; chưa phát hành.
 

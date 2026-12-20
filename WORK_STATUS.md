@@ -1409,3 +1409,7 @@ Nguyên nhân: nhánh FSRS chọn 12 thẻ đầu cho kiểm tra trí nhớ mà 
 
 ### 20/12/2026 · Production sửa kiểm tra trí nhớ FSRS · candidate 230a6f4
 QA 50641999182 8/8. PR #36 main 614a556 trùng nội dung. Request 05a9b5b, publish 50643769558 SUCCESS. Worker 30e6ddeb-7e93-4b75-8051-b5a8e4cd94ee, rollback a355bc67-aaa1-47c4-834d-f8e9e3f17abb. PASS Worker/D1/OAuth, live bundle và Google login start; live navigation.js có chọn thẻ theo ngân sách workload. Lần release sau ghim rollback 30e6ddeb. Ghi chú quy trình: trong zsh viết "${SHA}:refs/heads/…" (không phải $SHA:refs…), vì :r là bộ biến đổi biến — đây là lý do lệnh đẩy nhánh release thất bại lần đầu.
+
+
+### 21/12/2026 · Sentence structure toggles
+Shared card and lesson examples default to plain text. Independent 44px controls restore exact text on collapse. Supplementary exact-key tokens follow lesson role order. Keep explicit transfer analysis and masked exercises separate. Local checks covered 584 distinct example strings, lesson panels, pattern highlights and button contracts. Study suite ran before latest navigation reconciliation, focused checks repeated after it. Chromium binary unavailable, iOS layout pending. Development only.

@@ -314,3 +314,17 @@ body {
 /* Identical review action bounds, with role color retained. */
 :root body #detail #review-grade:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
 :root body #detail #review-grade > :is(#grade-no, #grade-yes) { box-sizing: border-box; width: 100%; min-width: 0; height: var(--button-height); min-height: var(--button-height); margin: 0; padding: var(--button-pad); border-width: 1px; box-shadow: none; line-height: 1.4; }
+
+.sentence-example .sentence-actions {
+ display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;
+}
+body .sentence-example .sentence-actions button.sentence-toggle {
+ display:inline-grid!important; place-items:center;
+ width:44px!important; min-width:44px!important; height:44px!important;
+ padding:0!important; flex:0 0 44px!important;
+ border:1px solid var(--rim)!important; border-radius:9px 4px!important;
+ background:var(--sheet)!important; color:var(--ink)!important;
+}
+body .sentence-example .sentence-actions button.sentence-toggle[aria-pressed="true"] {
+ background:var(--seal)!important; color:white!important; border-color:var(--seal)!important;
+}
