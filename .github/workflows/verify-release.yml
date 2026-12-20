@@ -205,23 +205,35 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
       - name: Install pinned runtime dependencies for the SRS oracle
-        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-      - name: Run remaining standalone regression suites
-        shell: bash
-        run: |
-          failed=0
-          for suite in audio-recovery speech-quality paperwood-pilot storage-model-v2 catalogue-foundation card-art card-gallery card-recordings cloud-save legacy-write-gameplay collection-grouping component-practice curriculum-groups game-order han-viet hsk-flow lesson-entry lesson-radical-resume navigation-flow rewards-flow speech-playback textbook-index; do
-            echo "::group::tests/$suite.cjs"
-            if node "tests/$suite.cjs"; then
-              echo "PASS $suite"
-            else
-              echo "::error::FAIL $suite"
-              failed=1
-            fi
-            echo "::endgroup::"
-          done
-          exit "$failed"
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund --prefer-offline
+      - name: Run remaining standalone regression suites (two isolated workers)
+        # Each file remains a separate Node process. TAP/spec reports duration and fails if any suite fails.
+        run: >-
+          node --test --test-concurrency=2 --test-reporter=spec
+          tests/navigation-flow.cjs
+          tests/audio-recovery.cjs
+          tests/speech-quality.cjs
+          tests/paperwood-pilot.cjs
+          tests/storage-model-v2.cjs
+          tests/catalogue-foundation.cjs
+          tests/card-art.cjs
+          tests/card-gallery.cjs
+          tests/card-recordings.cjs
+          tests/cloud-save.cjs
+          tests/legacy-write-gameplay.cjs
+          tests/collection-grouping.cjs
+          tests/component-practice.cjs
+          tests/curriculum-groups.cjs
+          tests/game-order.cjs
+          tests/han-viet.cjs
+          tests/hsk-flow.cjs
+          tests/lesson-entry.cjs
+          tests/lesson-radical-resume.cjs
+          tests/rewards-flow.cjs
+          tests/speech-playback.cjs
+          tests/textbook-index.cjs
       - name: Audit all committed Mandarin recordings
         if: ${{ !cancelled() }}
         run: |
@@ -243,13 +255,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
       - name: Install pinned runtime dependencies for the SRS oracle
-        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-      - name: All 15 lessons through real handlers, replay, mix, challenge and due
-        run: node tests/lesson-matrix.cjs
-      - name: Finished-session compaction keeps results, receipts and shape evidence
-        if: ${{ !cancelled() }}
-        run: node tests/session-compaction.cjs
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund --prefer-offline
+      - name: Full lesson matrix and independent finished-session compaction
+        # Preserve the complete sequential 15-lesson matrix; only independent test files overlap.
+        run: >-
+          node --test --test-concurrency=2 --test-reporter=spec
+          tests/lesson-matrix.cjs tests/session-compaction.cjs tests/qa-harness-isolation.cjs
   standalone-qa:
     if: ${{ ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && (((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) || ((github.event_name == 'workflow_dispatch' && inputs.suite == 'auth') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa auth]'))))) || ((github.ref == 'refs/heads/development' || (github.ref == 'refs/heads/release/pwa-bootstrap-hotfix' && github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'device') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa device]')))) }}
     runs-on: ubuntu-latest

@@ -1,3 +1,6 @@
+### 21/12/2026 · QA Pipeline v2
+Tối ưu test harness Node 22 với VM context riêng (intrinsics/JSON cùng realm) để giảm overhead khi serialize checkpoint lớn; không sửa runtime hoặc tắt persistence. Hai job dài nhất chạy các file test độc lập song song tối đa 2 tiến trình, cache npm và ghi thời gian từng suite. Giữ đủ 8 gate full, 22 suite extended, matrix 15 bài tuần tự, compaction, audit âm thanh và cả hai engine browser; thêm regression isolation/restore. QA thường vẫn gom theo batch, không tự kích hoạt runner hoặc release.
+
 ### 21/12/2026 · Audit flow ôn tập
 Chọn nhóm đúng hạn mức 12 thẻ/36 mục luyện (trừ mục đơn vượt giới hạn), chỉ tính thẻ thực sự mở vào giới hạn 60/ngày, mở lại Recall đang dở không tiêu thêm lượt và đồng bộ hạn mức không kéo IDs ngày trước vào ngày mới. Khi chỉ một kỹ năng đến hạn, chọn câu Recall phù hợp kỹ năng đó để điểm đúng không bị từ chối do ôn quá sớm. Không tạo game ráp từ mảnh một nét không hợp lệ; giữ lỗi ráp thật trong Chữ hay nhầm. Tổng ôn có đường thoát an toàn khi từ chối lưu trước khi ghi; mở lại URL lượt đã rút gọn không crash hoặc chấm lại. Bump cache các module liên quan; không thay hosting, dữ liệu hay tiến trình.
 
