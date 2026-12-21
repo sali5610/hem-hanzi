@@ -1503,3 +1503,4 @@ Base 4bd8277. Node syntax and isolated rendering checks passed for sound, shape,
 
 ## 2026-12-22 — Reading expansion
 Base 51e3d7c. Each upper level has 132 texts (78 typed, 54 choice). Local transfer, asset hashes and isolated staging fixture 132/132 passed. Live Pages verification pending. No production changes.
+Deep link fix on 6ba332c. Reproduced startup TDZ on live preview, initialized difficulty and group constants before route dispatch. Cold-start regression passed.

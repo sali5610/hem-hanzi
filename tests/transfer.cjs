@@ -211,3 +211,5 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
   assert.equal(x('readingPool('+level+',1).length'),0)
  }
 }
+const deepReading=makeApp(undefined,'#review/reading',null,{legacyStorage:true})
+assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficulty')"))

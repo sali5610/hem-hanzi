@@ -1,3 +1,6 @@
+const TRANSFER_GROUP_SIZE=6,TRANSFER_GROUPS_SHOWN=6
+const readingLevels=['Dễ','Trung bình','Khó']
+let readingLevel=0
 /* Navigation, activity coverage and durable play sessions. No server is required. */
 const ACTIVITY_DEFS=[
  {key:'radicals',name:'Nhận mặt bộ thủ',group:0,stage:0,desc:'Nhớ hình dáng các bộ xuất hiện trong bài'},
@@ -3553,7 +3556,6 @@ function transferEligible(d,limit){
  return d.keys.every(k=>k.key&&(k.w===d.target?!transferKnown(k,Infinity):transferKnown(k,limit)))
 }
 // Shop reading groups follow the due-review shape: per-sentence score, groups of 3, 70% top + 30% mean.
-const TRANSFER_GROUP_SIZE=6,TRANSFER_GROUPS_SHOWN=6
 function transferUrgentWords(d,now=Date.now()){
  return d.keys.filter(k=>k.w!==d.target&&k.key&&book[k.key]).filter(k=>{
   const item=book[k.key]
@@ -3595,8 +3597,6 @@ function transferGroups(pool,history,now=Date.now()){
  }
  return groups.sort((a,b)=>Number(b.error)-Number(a.error)||b.priority-a.priority)
 }
-const readingLevels=['Dễ','Trung bình','Khó']
-let readingLevel=0
 // Spaces mark reviewed word boundaries. Reuse the original card sense and token category.
 // Stable combinations keep history keyed by the same text across sessions.
 // Each family varies the facts being tested as well as the people involved.
