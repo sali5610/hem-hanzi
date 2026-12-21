@@ -1522,3 +1522,5 @@ Button-browser 50862623811 failed legacy preview on both engines (end-of-screen 
 
 ### 22/12/2026 · Warm-boot browser QA timing
 Run 50864099140: build and Recall interaction/browser matrix PASS both engines. Authenticated bootstrap assertion expected rejected POST status immediately upon UI readiness. Warm bootstrap deliberately renders the validated local snapshot first, queues the upload via schedule (550 ms). Wait for actual WRITE-400-PORTABLE-BOARD status and sync idle; retain assertion of rejected request, local XP, unchanged server, visible retry and verified recovery. Python syntax PASS; actual hosted browser verification pending. No runtime changes. Exact-SHA full gate required.
+
+QA 50865079270 8/8 trên 92af77f (15 commit: FSRS due batching, Recall chỉ lỗi quan sát, 3 cấp đọc 240 biến thể, component dùng chung, staging GitHub Pages). Main đã merge qua PR #41 (91b028d) trùng nội dung. Publish 50869660508 SUCCESS. Worker dc5deda3-7390-44d6-8450-e04b4cbe064d, rollback c24a4665-2067-4eff-91a0-0556c5704b26. PASS trang gốc 200, Google login start 302, live navigation.js?v=<hash mới> immutable. Lần release sau ghim rollback dc5deda3.
