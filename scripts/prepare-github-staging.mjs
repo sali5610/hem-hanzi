@@ -7,9 +7,9 @@ const cloud=resolve(out,'cloud-save.js');
 let code=readFileSync(cloud,'utf8');
 function one(from,to){if(code.split(from).length!==2)throw Error('Staging source contract changed: '+from);code=code.replace(from,to)}
 one('const SMART_REVIEW_PREVIEW_ENABLED=false;','const SMART_REVIEW_PREVIEW_ENABLED=true;');
-one('let localPreview=false;','let localPreview=true;');
+one('let localPreview=false;',"let localPreview=true;const stagingPrefix=new URLSearchParams(location.search).get('fixture')==='queue'?'hanzi-hem-hanzi-staging-queue-v1:':'hanzi-hem-hanzi-staging-v2:';");
 one("if(!await bootLegacySync())return;","status('STAGING · Chỉ lưu tiến trình thử trên thiết bị này');");
-code=code.replaceAll('hanzi-cloudflare-preview-v1:','hanzi-hem-hanzi-staging-v2:').replaceAll("'hanzi-active-player'","'hanzi-staging-active-player'").replaceAll("'hanzi-device'","'hanzi-staging-device'");
+code=code.replaceAll("'hanzi-cloudflare-preview-v1:'",'stagingPrefix').replaceAll("'hanzi-active-player'","'hanzi-staging-active-player'").replaceAll("'hanzi-device'","'hanzi-staging-device'");
 
 // Seed once per isolated staging profile, even when opening the plain URL.
  // Use the real lesson pools/coverage and skill-specific FSRS observations.

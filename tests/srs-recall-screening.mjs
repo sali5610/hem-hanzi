@@ -134,83 +134,51 @@ for(const scenario of ['all-correct','mixed','repair','unsupported','hint','sing
  const pages=session.activities.flatMap(a=>a.plan?.flatMap(p=>p.indices.map(i=>[a.pool[i].senseId||a.pool[i].h,p.skill]))||[]);
  const expected=scenario==='mixed'?[['你好','composition']]:scenario==='repair'||scenario==='hint'?[['好','assembly']]:scenario==='unsupported'?[['你好','face']]:scenario==='singleton-recognition'?[['好','meaning']]:[];
  assert.deepEqual(pages,expected,scenario+' only the failed or unresolved skill; no learned constituent boards');
- assert.equal(session.finished,scenario==='all-correct'||scenario==='singleton-recognition');
- if(scenario==='all-correct'){
-  assert.equal(route,'#review/due');assert.equal(session.screenReceipt.pass.length,2);
- }else if(scenario==='mixed'){
-  assert.equal(route,'#play/'+id);assert.equal(session.screenReceipt.pass[0],'好');
- }else if(scenario==='repair'){
-  assert.equal(route,'#review/due','correct recognition does not launch another game automatically');
-  assert.equal(afterBook['好'].assemblyRetry,true,'actual repair still pending');
-  assert.equal(afterBook['好'].memorySrs.meaning.events.at(-1)[2],3,'independent recognition is not a lapse');
+ assert.equal(session.finished,true,'screens always close their game source');
+ assert.equal(route,'#review/due','never auto-launch a game after one screen');
+ if(scenario==='all-correct')assert.equal(session.screenReceipt.pass.length,2);
+ else{
+  assert.equal(session.context.recallBatchQueued,true);
+  assert(session.reviewClosed&&Object.values(session.boards).every(b=>b.reviewSkipped),'receipt plan archived without game grade');
  }
- // Real serialized reload: the failed skill was just rated Again, so FSRS
- // can schedule it in the future. The immediate repair remains resumable.
+ if(scenario==='mixed')assert.equal(session.screenReceipt.pass[0],'好');
+ if(scenario==='repair'){
+  assert.equal(afterBook['好'].assemblyRetry,true,'actual independent repair remains pending');
+  assert.equal(afterBook['好'].memorySrs.meaning.events.at(-1)[2],3,'correct recognition is not a lapse');
+ }
  const storage=new Map(app.storage);
  for(const key of keys)storage.set(key,committed.after[key]);
  const restored=makeApp(storage,'#review/due',null,{adaptive:true}),rr=restored.run;
- if(scenario==='singleton-recognition'){
-  assert.equal(route,'#review/due','do not open a trivial one-pair board');
-  assert.equal(session.context.recallDeferredRecognition,true);
-  assert(session.reviewClosed&&Object.values(session.boards).every(b=>b.reviewSkipped),'explicitly skipped game, not a grade');
-  assert.equal(rr('currentDueTurn()'),undefined,'deferred recognition does not block the next screening');
-  assert.equal(afterBook['好'].memorySrs.meaning.events.at(-1)[2],1,'lapse is retained');
-  rr('Date.now=()=>'+(Date.now()+864e5));
-  assert(rr("srsCandidateDue().some(e=>e.id==='好'&&e.rows.some(row=>row.skill==='meaning'))"),'deferred skill returns at its actual next appointment');
- }else if(scenario==='all-correct')assert.equal(rr('currentDueTurn()'),undefined);
- else{
-  assert.equal(rr('currentDueTurn()?.id'),id,scenario+' keeps immediate repair after reload');
-  assert.equal(rr('JSON.stringify(currentDueTurn().context.skillTargets)'),JSON.stringify(expected.map(([id,skill])=>({id,skills:[skill]}))));
-  assert.equal(rr('duePracticeCount(currentDueTurn())'),1,'count actual planned skill tasks, not dual formats');
-  // Start the real game. A restart must retain the saved board position and
-  // skill, not fall back to the full legacy path.
-  rr('startDueTurn();savePlayState()');
-  assert.equal(rr('srsSessionSkill()'),expected[0][1]);
-  const snap=makeApp(restored.storage,'#review/due',null,{adaptive:true});
-  assert.equal(snap.run('currentDueTurn()?.id'),id);
-  assert.equal(snap.run('currentDueTurn().activities.length'),1);
-  const play=snap.run;play('startDueTurn()');
-  const learnedBefore=play("JSON.stringify(book['好'])");
-  if(scenario==='mixed'){
-   // A later independent successful review supersedes only this skill.
-   const other=makeApp(storage,'#review/due',null,{adaptive:true});
-   other.run(`Date.now=()=>${Date.now()+864e5};const item=book['你好'];srsRecordItem(item,'composition',[Date.now(),'external-repair',3,'game'],item.nextReviewAt);srsApplyRewardProjection(item,3,Date.now());persist()`);
-   assert.equal(other.run('currentDueTurn()'),undefined,'new independent review closes superseded repair');
-   play("for(const h of wordTiles(activeWords[wordIndex]))pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)))");
-  }else if(scenario==='repair'||scenario==='hint'){
-   play(`{const used=new Set();assemblySlots=assemblyWords[assemblyIndex].parts.map(h=>{const piece=assemblyPieces.find(p=>p.h===h&&!used.has(p.id));used.add(piece.id);return piece.id});checkAssembly();continueAssembly()}`);
-  }else play('pick(0);pick(1)');
-  snap.flush();play("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
-  assert.equal(play('playSession.finished'),true,scenario+' only one game is needed');
-  if(scenario==='mixed')assert.equal(play("JSON.stringify(book['好'])"),learnedBefore,'passed constituent not graded by compound repair');
-  if(scenario==='repair')assert.equal(play("book['好'].assemblyRetry"),false,'actual independent assembly clears repair');
-  const final=makeApp(snap.storage,'#review/due',null,{adaptive:true});
-  assert.equal(final.run('currentDueTurn()'),undefined,'finished game is not replayed after restart');
-  assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>snap.storage.get(k)).map(k=>[k,JSON.parse(snap.storage.get(k))]))),scenario+' finished adaptive receipt passes server validation');
-  if(scenario==='mixed'){
-   const navKey=keys[3];
-   play(`navigationData.sessions[${JSON.stringify(id)}].updated=Date.now()-2*864e5;navPersist()`);
-   const before=Object.fromEntries(keys.filter(k=>snap.storage.get(k)).map(k=>[k,JSON.parse(snap.storage.get(k))]));
-   assert(play('compactFinishedSessions()'),'finished adaptive rendering snapshots compact');
-   const after=Object.fromEntries(keys.filter(k=>snap.storage.get(k)).map(k=>[k,JSON.parse(snap.storage.get(k))]));
-   const compacted=after[navKey].sessions[id];
-   assert(compacted.compacted&&Object.values(compacted.boards).every(b=>b.complete&&!b.tiles));
-   for(const k of ['activities','screenReceipt','skillAnswers','skillFailures','context','completed'])assert.deepEqual(compacted[k],before[navKey].sessions[id][k],k+' preserved');
-   assert.deepEqual(after[keys[0]],before[keys[0]],'every card and FSRS event preserved');
-   assert(JSON.stringify(after).length<JSON.stringify(before).length);
-   assert.doesNotThrow(()=>validateTransferData(after));
-   const merge=vm.runInNewContext(fs.readFileSync('public/save-merge.js','utf8')+'\nmergeSave');
-   // Concurrent changes outside the immutable plan require the board merge.
-   const other=JSON.parse(JSON.stringify(before));other[navKey].sessions[id].updated++;
-   for(const result of [merge({},after,other),merge({},other,after)]){
-    assert(result[navKey].sessions[id].compacted,'old client does not restore big tile cache');
-    assert.doesNotThrow(()=>validateTransferData(result));
-   }
-  }
-
+ assert.equal(rr('currentDueTurn()'),undefined,'queued receipt does not block screening after reload');
+ const queued=JSON.parse(rr('JSON.stringify(queuedRecallErrors().map(e=>[e.id,e.skill]))'));
+ assert.deepEqual(queued,scenario==='mixed'?[['你好','composition']]:scenario==='singleton-recognition'?[['好','meaning']]:[],scenario+' queues only observed forgotten skills');
+ assert.equal(rr('queuedRecallBatch().length'),0,'not enough failed cards to open a game');
+ if(scenario==='singleton-recognition')assert.equal(afterBook['好'].memorySrs.meaning.events.at(-1)[2],1,'lapse retained');
+ if(scenario==='mixed'||scenario==='singleton-recognition'){
+  const [target,skill]=queued[0];
+  rr(`Date.now=()=>${Date.now()+864e5};const item=book[${JSON.stringify(target)}];srsRecordItem(item,${JSON.stringify(skill)},[Date.now(),'external-repair',3,'game'],item.nextReviewAt);srsApplyRewardProjection(item,3,Date.now());persist()`);
+  assert.equal(rr('queuedRecallErrors().length'),0,'new independent review supersedes the old error');
  }
+ if(scenario==='mixed'){
+  rr(`navigationData.sessions[${JSON.stringify(id)}].updated=Date.now()-2*864e5;navPersist()`);
+  const before=Object.fromEntries(keys.filter(k=>restored.storage.get(k)).map(k=>[k,JSON.parse(restored.storage.get(k))]));
+  assert(rr('compactFinishedSessions()'),'archived receipt compacts');
+  const after=Object.fromEntries(keys.filter(k=>restored.storage.get(k)).map(k=>[k,JSON.parse(restored.storage.get(k))]));
+  const compacted=after[keys[3]].sessions[id];
+  assert(compacted.compacted&&Object.values(compacted.boards).every(b=>b.complete&&!b.tiles));
+  for(const k of ['activities','screenReceipt','skillAnswers','skillFailures','context','completed'])assert.deepEqual(compacted[k],before[keys[3]].sessions[id][k],k+' preserved');
+  assert.deepEqual(after[keys[0]],before[keys[0]],'every card and FSRS event preserved');
+  assert.doesNotThrow(()=>validateTransferData(after));
+  const merge=vm.runInNewContext(fs.readFileSync('public/save-merge.js','utf8')+'\nmergeSave');
+  const other=JSON.parse(JSON.stringify(before));other[keys[3]].sessions[id].updated++;
+  for(const result of [merge({},after,other),merge({},other,after)]){
+   assert(result[keys[3]].sessions[id].compacted,'old client cannot restore compacted receipt board');
+   assert.doesNotThrow(()=>validateTransferData(result));
+  }
+ }
+
 }
-console.log('Targeted screening remediation: all pass, mixed compound, independent assembly repair, unsupported, hint and serialized resume');
+console.log('Targeted screening receipts: all pass, mixed compound, independent repair, unsupported, hint, singleton and serialized queue');
 
 
 // A large due drawer shares one candidate scan and keeps the same daily

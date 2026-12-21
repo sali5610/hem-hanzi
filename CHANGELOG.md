@@ -1291,3 +1291,6 @@ Thay tám âm đơn và chín cụm bằng MP3 tổng hợp trọn lượt, bỏ
 
 ## 2026-12-22 — Staging progress fixture
 Mở staging lần đầu tự nạp tiến trình giả lập 8 bài, 60 thẻ đến hẹn theo kỹ năng và các thành phần đã học; namespace staging v2 riêng để không vướng bản mẫu cũ. Reload giữ nguyên tiến trình test. Không thay runtime production.
+
+## 2026-12-22 — Recall wrong-only batch queue
+Tách thẻ sinh được câu hỏi khỏi unsupported; không tự đưa thẻ chưa kiểm tra hoặc đã nhớ vào bàn lỗi. Lưu receipt qua từng lượt rồi gom lỗi theo kỹ năng/dạng game 6–12 thẻ, nhỏ hơn chỉ khi chủ động chọn phần còn lại 2–5 và đã hết câu kiểm tra. Không mở game 2 tile. Nguồn receipt được giữ; reload, grade và giải quyết lỗi độc lập giữ lịch FSRS. Link staging fixture=queue sử dụng profile độc lập để kiểm thử lại.
