@@ -43,7 +43,7 @@ reset = nav[nav.index('function resetGradeButtons()'):nav.index('const displayMa
 back = nav[nav.index('function herbBackLink('):nav.index('function renderReview(')]
 fixture = f'''<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{styles}
 <body class="review-theme screen-hub"><main><nav id="fixture-nav"><a href="#review/due" id="to-due">Đến hẹn</a> <a href="#review/mistakes" id="to-mistakes">Hay nhầm</a> <a href="#learn" id="to-learn">Học</a> <a href="#collection" id="to-collection">Bộ sưu tập</a></nav>
-<section id="reviewdrawerpage" class="hub-page"></section>{detail}</main><script type="module" src="/__recall_fixture.js"></script></body></html>'''
+<p id="appnotice" role="status"></p><section id="reviewdrawerpage" class="hub-page"></section>{detail}</main><script type="module" src="/__recall_fixture.js"></script></body></html>'''
 
 script = """
 import {recallEngine} from '/active-recall.js';
@@ -225,6 +225,11 @@ def check(browser, url, width, height, touch):
     expect(page.locator('#detailbody')).to_contain_text('休')
     stale=other.locator('[data-recall-option]').filter(has_text=re.compile('^休$'))
     (stale.tap() if touch else stale.click())
+    # A refused stale write keeps the screen and offers an explicit reopen instead of reloading itself.
+    retry=other.locator('#appnotice button')
+    expect(retry).to_have_text('Mở lại để kiểm tra')
+    (retry.tap() if touch else retry.click())
+    other.wait_for_function('!!window.fixture')
     expect(other.locator('#detail')).to_be_visible()
     assert other.evaluate("fixture.saved('due').turn.items[0].state.outcome")=='incorrect'
     assert saved()['turn']['items'][0]['state']['outcome']=='incorrect'

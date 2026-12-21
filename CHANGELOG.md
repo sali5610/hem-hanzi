@@ -1,3 +1,12 @@
+### 21/12/2026 · Ổn định Ôn đến hẹn và đồng bộ PWA
+Tách khóa lưu checkpoint Recall/Cumulative khỏi khóa HTTP sync, vẫn giữ cùng khóa khi xác nhận receipt cuối lượt. Không tự tải lại khi checkpoint chậm hoặc kết quả ghi chưa xác minh; cho thử lưu lại trước khi có receipt, mở lại để đối chiếu khi kết quả chưa rõ. Không cài bản sync mới giữa câu ôn, kiểm tra lại điều kiện trước khi ghi. Giới hạn chờ khóa khi bootstrap, cho kết nối lại ngay trong shell hiện tại khi lỗi mạng tạm thời, không bỏ xác thực. Giảm tính lặp ứng viên FSRS, đọc lại JSON lịch sử và dựng ảnh bộ sưu tập đang ẩn; giữ toàn bộ luật chọn thẻ/chấm/khôi phục.
+
+### 21/12/2026 · Footer Cài đặt
+Cố định nút Đóng ở đáy dialog, tách vùng nội dung cuộn riêng; giữ lề, màu nút, giới hạn viewport/safe area và toàn bộ chức năng hiện tại. Không cần cuộn hết nội dung hay nguồn âm thanh để đóng.
+
+### 21/12/2026 · Ôn đúng kỹ năng sau Kiểm tra trí nhớ
+Thay planner gọi cả chuỗi game bằng plan FSRS theo kỹ năng cần chữa. Không kéo các thẻ đã nhớ/đã thu thập vào bàn tiền đề; vẫn dùng làm mảnh ráp, giữ tiền đề mới và lỗi ráp thật. Nhận diện đúng có lỗi ráp tồn đọng không bị chấm sai nhận diện. Giữ lượt chữa lỗi sau reload dù lịch relearning vừa được dời, đối chiếu kỹ năng được ôn độc lập ở luồng khác, không nhân đôi điểm khi luyện sớm. Đếm mục thực trong plan, giữ giới hạn 12/36/60, không đổi checkpoint cũ hay luồng học khác. Chưa deploy.
+
 ### 21/12/2026 · QA Pipeline v2
 Tối ưu test harness Node 22 với VM context riêng (intrinsics/JSON cùng realm) để giảm overhead khi serialize checkpoint lớn; không sửa runtime hoặc tắt persistence. Hai job dài nhất chạy các file test độc lập song song tối đa 2 tiến trình, cache npm và ghi thời gian từng suite. Giữ đủ 8 gate full, 22 suite extended, matrix 15 bài tuần tự, compaction, audit âm thanh và cả hai engine browser; thêm regression isolation/restore. QA thường vẫn gom theo batch, không tự kích hoạt runner hoặc release.
 
@@ -1266,3 +1275,12 @@ Sửa lỗi cả nhóm 51 từ âm nhẹ bị liệt kê dưới “Dễ nhầm 
 
 ### 20/12/2026 · Chiết tự ngắn toàn danh mục
 316/316 mục có lời giải và mẹo riêng. Thay 231 mục lấy câu đầu, bổ sung 66 mẹo, chọn dạng chữ theo ngữ cảnh. Giữ lời giải mở rộng, 194 ghi chú từ ghép và logic ráp. Cache short-origin-2. Local character-structures, assembly-review, catalogue-foundation PASS trên 08be2ad + patch, tích hợp lên f48aada giữ sound-contrast-1. Chưa chạy lại full QA/iPhone sau tích hợp. Không deploy.
+
+## 2026-12-21 — Phát âm
+Ưu tiên giọng Phổ thông cục bộ cho 9 âm đơn và 9 từ/cụm còn ghép. Dùng lại MP3 khi thiếu giọng hoặc lỗi trước khi bắt đầu đọc.
+
+## 2026-12-21 — Bản thu jí và yǔ
+Thay hai MP3 bằng bản thu trọn âm tiết, cập nhật nguồn, cache voice-licensed-4 và kiểm tra ưu tiên bản thu.
+
+## 2026-12-21 — 17 file phát âm
+Thay tám âm đơn và chín cụm bằng MP3 tổng hợp trọn lượt, bỏ chuyển sang giọng thiết bị ở 16 mục, cập nhật cache và nguồn âm thanh.

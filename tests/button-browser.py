@@ -155,7 +155,32 @@ def check_settings(browser, width, height, touch):
         assert page.evaluate("progress.audioPreferences.speech") == 0.8
         music.uncheck()
         assert page.evaluate("progress.audioPreferences.musicEnabled") is False
-        page.locator('#settings-close').click()
+        # Account settings and the long credits disclosure can outgrow the
+        # dialog. Only the content scrolls; the actual Close button keeps
+        # its position, its full width and its usual action in both themes.
+        content = dialog.locator('.settings-body')
+        footer = dialog.locator('.settings-footer')
+        close = footer.locator('#settings-close')
+        page.locator('#progress-transfer').evaluate('(e)=>e.hidden=false')
+        page.locator('#account-settings').evaluate('(e)=>e.hidden=false')
+        page.locator('#audio-credits details').evaluate_all('(es)=>es.forEach(e=>e.open=true)')
+        content.evaluate('e=>e.scrollTop=0')
+        assert content.evaluate('e=>e.scrollHeight>e.clientHeight'), (width,height)
+        before = close.bounding_box()
+        panel = dialog.bounding_box()
+        content_box = content.bounding_box()
+        assert before['height']>=44 and before['y']>=content_box['y']+content_box['height']-1
+        assert before['y']+before['height']<=panel['y']+panel['height']-1
+        assert abs(before['x']-page.locator('#signout-save').bounding_box()['x'])<1
+        assert abs(before['width']-page.locator('#signout-save').bounding_box()['width'])<1
+        content.evaluate('e=>e.scrollTop=e.scrollHeight')
+        assert content.evaluate('e=>e.scrollTop>0&&e.scrollHeight-e.scrollTop-e.clientHeight<2')
+        assert dialog.evaluate('e=>e.scrollTop===0')
+        assert all(abs(close.bounding_box()[k]-before[k])<1 for k in ('x','y','width','height'))
+        # Clicking Close must not rely on Playwright scrolling it into view.
+        assert close.evaluate('e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e}')
+        if touch: close.tap()
+        else: close.click()
         assert not dialog.is_visible()
         assert page.locator('#board-probe').is_visible()
     page.close()

@@ -83,13 +83,15 @@ async function runCheckpointTests(createCheckpoint,engine,protocol,review,cumula
 const review=createSmartReview(recallEngine);
 console.log(await runCheckpointTests(createCheckpoint,recallEngine,createRecallCommitProtocol(),review,createCumulativeRecall(recallEngine,review),source,assert));
 
-for(const mode of ['applied','slow','failed','stale']){
+for(const mode of ['applied','slow','failed','stale','retry','uncertain']){
  const button={},timers=new Map(),draft={cards:new Map(),turn:{},priority:70};
  let writes=0,reloads=0,resolve;
  const decision={pass:[1,2],observations:[{outcome:'correct'},{outcome:'correct'}],remediate:[],remediationIds:[],defer:[],sessionId:'two'};
  const host={readSnapshot:()=>({'hanzi-garden-v1':'{}',nav:'{}'}),commit:()=>{
   writes++;
   if(mode==='failed')throw Error('offline');
+  if(mode==='retry'&&writes===1)return {status:'retry'};
+  if(mode==='uncertain')return {status:'uncertain'};
   return mode==='slow'?new Promise(done=>resolve=done):{status:'applied'};
  }};
  const runtime={accountCommit:host,review:{view:()=>({}),finalize:()=>decision,prepareRemediation:()=>({session:null,workload:0})},
@@ -115,6 +117,11 @@ for(const mode of ['applied','slow','failed','stale']){
   resolve({status:'uncertain'});
  }
  await pending;
+ if(mode==='retry'){
+  assert.equal(reloads,0);assert.equal(button.textContent,'Thử lưu lại');assert.equal(button.disabled,false);
+  await button.onclick();assert.equal(writes,2);assert.equal(reloads,1);continue;
+ }
+ if(mode==='uncertain')assert.equal(reloads,0,'uncertainty must not auto-reload into a network outage');
  if(mode==='applied'){assert.equal(reloads,1);timers.get(3000)();}
  assert.equal(button.disabled,false);
  const before=reloads;
@@ -123,3 +130,18 @@ for(const mode of ['applied','slow','failed','stale']){
  assert.equal(writes,1);
 }
 console.log('2/2 finish, stalled save/reload, failure and stale click passed');
+
+// A delayed local checkpoint must leave the old question visible, offer
+// manual recovery, and advance exactly once if the original write settles.
+{
+ const draft={checkpointRaw:'before'},notice={textContent:'',append(b){this.button=b}},timers=new Map();
+ let resolve,reloads=0,applied=0;
+ const env={smartDueRuntime:()=>({checkpoint:{write:()=>new Promise(r=>resolve=r)}}),$:()=>notice,document:{createElement:()=>({})},location:{reload:()=>reloads++},
+  setTimeout:(fn,ms)=>{timers.set(ms,fn);return ms},clearTimeout:id=>timers.delete(id)};
+ const run=new Function(...Object.keys(env),source.slice(source.indexOf('let recallCheckpointBusy'),source.indexOf('function restoreRecallDraft'))+';return {saveRecallCheckpoint,busy:()=>recallCheckpointBusy};')(...Object.values(env));
+ run.saveRecallCheckpoint('due',draft,{},[],()=>applied++);await Promise.resolve();timers.get(8000)();
+ assert.equal(applied,0);assert.equal(reloads,0);assert.equal(run.busy(),true);assert.equal(typeof notice.button.onclick,'function');
+ resolve({raw:'after'});await new Promise(r=>setImmediate(r));
+ assert.equal(applied,1);assert.equal(draft.checkpointRaw,'after');assert.equal(run.busy(),false);assert.equal(reloads,0);assert.equal(notice.textContent,'');
+ console.log('slow checkpoint: no automatic reload; original write advances exactly once');
+}

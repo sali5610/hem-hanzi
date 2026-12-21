@@ -14,7 +14,7 @@ async function runAccountTests(create,assert){
  const raw=data=>Object.fromEntries(keys.map(k=>[k,Object.hasOwn(data,k)?JSON.stringify(data[k]):null]));
  const draft=name=>({transactionId:name,before:raw(base),after:raw({[bk]:{休:{tier:1}},[nk]:{sessions:{[name]:{screenReceipt:{sessionId:name,pass:['休']}}}}})});
  let cloud={owner:id.owner,revision:7,receipts:{reset:id.epoch},data:clone(base)},record=null,local=raw(base),online=true,posts=0,mode='ok',serial=0;
- const host={keys,readCloud:async()=>{if(mode==='offline')throw Error('offline');return clone(cloud)},post:async r=>{
+ const host={keys,readCloud:async()=>{if(mode==='offline')throw Error('offline');if(mode==='preflight-network')throw new TypeError('offline');return clone(cloud)},post:async r=>{
   posts++;
   if(mode==='timeout-once'&&posts===1)throw Object.assign(Error(),{name:'AbortError'});
   if(mode==='timeout-always')throw new TypeError('network');
@@ -32,6 +32,7 @@ async function runAccountTests(create,assert){
  assert.equal(out.status,'applied');assert.equal(posts,1);assert.equal(cloud.revision,8);assert.ok(record);assert.deepEqual(local,raw(base));
  assert.equal((await create(host).recover(id,clone(cloud))).status,'applied');assert.equal(posts,1);
  assert.ok(await a.acknowledge(out.record,id));assert.equal(record,null);
+ reset();mode='preflight-network';out=await a.begin(id,draft('preflight'));assert.equal(out.status,'retry');assert.equal(posts,0);assert.equal(record,null);assert.deepEqual(local,raw(base));mode='ok';assert.equal((await a.begin(id,draft('preflight'))).status,'applied');assert.equal(posts,1);
  reset();mode='timeout-once';out=await a.begin(id,draft('retry'));assert.equal(out.status,'applied');assert.equal(posts,2);assert.equal(cloud.revision,8);assert.equal(record.mutation,cloud.receipts.device);
  reset();mode='timeout-always';out=await a.begin(id,draft('offline'));assert.equal(out.status,'uncertain');assert.equal(posts,2);assert.ok(record);assert.equal(cloud.revision,7);
  reset();mode='gateway-change';out=await a.begin(id,draft('race'));assert.equal(out.reason,'revision-changed');assert.equal(posts,1);

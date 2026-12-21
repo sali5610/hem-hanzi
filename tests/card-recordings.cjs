@@ -73,3 +73,18 @@ for (const [h,p,key] of [['靥','yè','ye4'],['靦','tiǎn','tian3']]) {
 
 run("stopSpeech();prepareRecording({h:'觉',p:'jiào'});speakCards([{h:'觉',p:'jiào'}]);const firstPlayer=activeSpeech.audio;stopSpeech();speakCards([{h:'觉',p:'jiào'}])");
 assert.equal(run("activeSpeech.audio !== firstPlayer && activeSpeech.audio.src === firstPlayer.src"),true);
+
+
+// Even with a local voice installed, all replacement keys must play full MP3s.
+const replacements='min2 shuai3 min3 zi1 shuang3 sen1 shi1 4e48 ji2 yu3'.split(' ');
+for(const word of '大兴机场 西安饭店 中学生 大学生 女朋友 男朋友 火车站 王老师 胡医生'.split(' ')){
+ replacements.push(Array.from(word,c=>c.codePointAt(0).toString(16)).join('-'));
+}
+const beforeBatch=run('played.length');
+run('playCardRecordings('+JSON.stringify(replacements)+')');
+for(const key of replacements){
+ assert.equal(run('played.at(-1)'),'assets/mandarin/'+key+'.mp3');
+ run('activeSpeech.audio.onended()');
+}
+assert.equal(run('activeSpeech'),null);
+assert.equal(run('played.length'),beforeBatch+replacements.length);

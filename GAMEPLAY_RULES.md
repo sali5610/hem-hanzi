@@ -53,3 +53,9 @@ P3.5: Game 3 phân biệt sai thứ tự khi đủ đúng mảnh (kể cả cụ
 P3.6: không lấy nét đơn làm mảnh nhiễu ngay cả khi bản lưu cũ chứa nét đó trong bộ sưu tập. Giữ ứng viên đã thu thập hợp lệ và cap 2/3.
 
 Phase 3 acceptance: phiên ráp chữ riêng mới cũng loại task bắt ráp nét lẻ, giữ nguyên reconstruction legacy và kế hoạch đã lưu. Ôn trộn lưu/tách bàn đang chơi trước khi tiến chỉ số resume.
+
+
+## Ôn đến hẹn FSRS — chữa đúng kỹ năng (21/12/2026)
+- Sau Kiểm tra trí nhớ, chỉ tạo bàn cho kỹ năng trả lời sai, bỏ qua, tự chấm Chưa nhớ hoặc dùng gợi ý; nếu thiếu câu phù hợp/kiểm tra âm đọc chưa có kỹ năng FSRS thì dùng các kỹ năng thực sự đến hạn. Kỹ năng đã xác nhận đúng không bị kéo vào bàn nhận diện để làm tiền đề; chữ/bộ đã thu thập vẫn có thể làm mảnh ráp. Chỉ giữ hoạt động tiền đề thật sự chưa thu thập.
+- Lỗi ráp chưa khắc phục vẫn cần ráp độc lập; không biến câu nhận diện đúng thành một lỗi nhận diện. Nếu tất cả câu vượt qua và không còn mục cần luyện, ghi receipt hoàn thành, không tạo bàn chơi. Lỗi ráp/gợi ý đúng giữ hành vi không tự nhảy vào game khi đóng kết quả; lượt cần chữa được lưu để tiếp tục. Kỹ năng khác còn đến hạn được đưa vào lịch theo FSRS, không suy ra đã nhớ tất cả từ một câu đúng.
+- Phiên mới dùng plan theo kỹ năng và đếm đúng mục từng bàn, giữ giới hạn 12 thẻ/36 mục (ngoại lệ một mục tiêu), tối đa 60 thẻ riêng biệt/ngày. Giữ bàn chữa lỗi sau reload kể cả khi lần chấm sai vừa đặt hẹn relearning trong tương lai; không tạo thêm điểm spaced repetition khi chữa sớm. Nếu có lần ôn độc lập mới hơn của chính kỹ năng đó thì đối chiếu và bỏ bàn không còn cần thiết. Không đổi pool/checkpoint lượt cũ, học mới, Tổng ôn, ôn thủ công hoặc legacy khi FSRS tắt.

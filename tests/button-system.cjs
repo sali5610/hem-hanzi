@@ -50,3 +50,17 @@ console.log('Focus policy: shared keyboard-only transfers and static modal ancho
 assert.match(css, /#review-grade:not\(\[hidden\]\).*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
 assert.match(css, /#review-grade > :is\(#grade-no, #grade-yes\).*height: var\(--button-height\).*box-shadow: none/);
 assert.match(read('public/style.css'), /--hanzi-fallback: "LXGW WenKai Screen"/);
+
+
+// Settings content and footer are separate siblings; the close action is
+// outside the scrolling region and closed native dialogs keep UA display.
+const settings = html.match(/<dialog id="settings-dialog"[\s\S]*?<\/dialog>/)[0];
+const settingsCss = read('public/feedback.css');
+assert.match(settings, /<div class="settings-body">[\s\S]*id="audio-credits"[\s\S]*<\/div>\s*<div class="settings-footer">\s*<button id="settings-close" type="button" class="primary">Đóng<\/button>\s*<\/div>\s*<\/dialog>/);
+assert.equal((settings.match(/id="settings-close"/g)||[]).length,1);
+assert.match(settingsCss, /#settings-dialog\s*\{[^}]*overflow: hidden;[^}]*padding: 0;/);
+assert.match(settingsCss, /#settings-dialog\[open\]\s*\{[^}]*display: flex;[^}]*flex-direction: column;/);
+assert.match(settingsCss, /#settings-dialog \.settings-body\s*\{[^}]*min-height: 0;[^}]*overflow-y: auto;/);
+assert.match(settingsCss, /#settings-dialog \.settings-footer\s*\{[^}]*flex: 0 0 auto;/);
+assert.match(settingsCss, /#settings-dialog #settings-close\s*\{[^}]*width: 100%;/);
+console.log('Settings fixed footer structure and shared button contract PASS');

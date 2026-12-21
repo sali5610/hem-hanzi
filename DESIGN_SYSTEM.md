@@ -19,7 +19,7 @@ Nguồn style chung: `public/buttons.css` (nạp cuối). Nút hành động ch�
 Nút Xem kết quả vẫn thuộc button contract khi class primary bị gỡ để chuyển vai trò; tất cả action dùng cùng danh sách selector cho hover/active/focus/disabled. Hàng hoạt động bị khoá có trạng thái disabled rõ, giữ hình học card. Menu lọc chọn dùng nền nâu nhưng giữ hình học menu và chấm màu từ loại.
 
 ## Cài đặt chung
-Nút bánh răng 44×44 ở vị trí điều khiển nhạc nền cũ (góc trên phải), dùng button contract. Mở dialog Cài đặt có nhóm Âm thanh; hai dòng Nhạc nền (nốt nhạc) và Âm trò chơi (loa), switch độc lập, lưu ngay. Không còn checkbox âm trò chơi trong toolbar. Các nhóm cài đặt tương lai thêm vào dialog này, không thêm nút nổi riêng. Giữ cơ chế phát âm thủ công và preference hiện có.
+Nút bánh răng 44×44 ở vị trí điều khiển nhạc nền cũ (góc trên phải), dùng button contract. Mở dialog Cài đặt có nhóm Âm thanh; hai dòng Nhạc nền (nốt nhạc) và Âm trò chơi (loa), switch độc lập, lưu ngay. Không còn checkbox âm trò chơi trong toolbar. Các nhóm cài đặt tương lai thêm vào dialog này, không thêm nút nổi riêng. Giữ cơ chế phát âm thủ công và preference hiện có. Nút Đóng luôn ở footer không cuộn của dialog, rộng cùng lề với nút nội dung; chỉ vùng nội dung Cài đặt cuộn dọc. Footer dùng nền giấy, giữ nút chính 44px trở lên và không che nội dung, kể cả khi mở Nguồn âm thanh.
 
 ## Âm thanh tương tác
 Nhạc nền 48s nguyên tác tổng hợp, nốt thưa, âm mềm, không chuông sắc; cue giấy/gỗ/chạm/chọn/đặt/hint/sai riêng. Âm hoàn thành bàn ngắn, fanfare riêng chỉ khi hoàn thành batch/bài, không lặp khi mở kết quả hoặc restore. Không chen ngang phát âm; giữ hai preference và âm giọng đọc hiện có.

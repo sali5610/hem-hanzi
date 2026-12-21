@@ -7,7 +7,7 @@ const read=name=>fs.readFileSync(new URL('../public/'+name,import.meta.url),'utf
 const cloud=read('cloud-save.js'),nav=read('navigation.js'),rewards=read('rewards.js');
 const createHost=new Function(cloud.slice(cloud.indexOf('function createLocalRecallHost('),cloud.indexOf('function localRecallHost('))+'\nreturn createLocalRecallHost;')();
 const grade=new Function('reviewIntervals',rewards.slice(rewards.indexOf('function applyLegacyDueGrade('),rewards.indexOf('function gradeDueRecall('))+'\nreturn applyLegacyDueGrade;')([1,3,7,14].map(x=>x*86400000));
-const navSource=nav.slice(nav.indexOf('async function commitSmartDuePreview('),nav.indexOf('function renderSmartDuePreview('));
+const navSource=nav.slice(nav.indexOf('function recallNeedsGame('),nav.indexOf('function renderSmartDuePreview('));
 async function runLocalRecallHostTests(createHost,createProtocol,review,grade,navSource,assert){
  const protocol=createProtocol(),keys=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'],prefix='hanzi-cloudflare-preview-v1:',receipt=prefix+'recall-commit-v1';
  const now=1_000_000_000,card={h:'休',p:'xiū',m:'nghỉ'},book={休:{tier:0,nextReviewAt:1}},navigationData={version:1,sessions:{},lastSession:null};
