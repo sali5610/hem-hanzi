@@ -1519,3 +1519,6 @@ Full QA 50862623811 on 44f38a2: build failed in last-card.cjs, navigation.js pla
 
 ### 22/12/2026 · Recall summary release QA follow-up
 Button-browser 50862623811 failed legacy preview on both engines (end-of-screen summary invoked FSRS-only helper and changed legacy output; stale revision note lost). Restore prior non-FSRS summary; FSRS retains wrong-only queue count and restores defer notice. Local summary both branches, staging fixture, wrong-only game/restore and portable validation, syntax and stamp 34 hashes PASS. Local Chromium executable was missing actual binary; browser rerun required on exact new SHA. Full QA marker after both fixes. No main merge/publish until all eight jobs pass.
+
+### 22/12/2026 · Warm-boot browser QA timing
+Run 50864099140: build and Recall interaction/browser matrix PASS both engines. Authenticated bootstrap assertion expected rejected POST status immediately upon UI readiness. Warm bootstrap deliberately renders the validated local snapshot first, queues the upload via schedule (550 ms). Wait for actual WRITE-400-PORTABLE-BOARD status and sync idle; retain assertion of rejected request, local XP, unchanged server, visible retry and verified recovery. Python syntax PASS; actual hosted browser verification pending. No runtime changes. Exact-SHA full gate required.
