@@ -61,7 +61,8 @@ def check(engine):
     page=context.new_page()
     page.on('pageerror',lambda e:errors.append(str(e)))
     def boot():
-        page.wait_for_function("document.getElementById('app-loading').hidden || !document.getElementById('app-loading-retry').hidden",timeout=60000)
+        # A disabled retry button means an in-shell retry is still syncing, not a settled failure.
+        page.wait_for_function("document.getElementById('app-loading').hidden || (!document.getElementById('app-loading-retry').hidden && !document.getElementById('app-loading-retry').disabled)",timeout=60000)
         assert page.locator('#app-loading').is_hidden(),(engine.name,page.locator('#app-loading-status').text_content(),errors)
         assert page.evaluate("appReady && standaloneHosting && !v2Gameplay && !legacyFailure && scope===onlineOwner")
         assert page.evaluate("SRS_ACTIVE && !SMART_REVIEW_PREVIEW_ENABLED")  # FSRS scheduling active since 2026-12-19; preview gate stays closed

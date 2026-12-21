@@ -320,7 +320,7 @@ async function checkOfflineIncomingRecovery(){
     return true;
   }catch(error){legacyFence(error);return false;}
 }
-async function installIncomingWithRecovery(data,baseline,owner,epoch,start){
+async function installIncomingWithRecovery(data,baseline,owner,epoch,start,explicit=false){
   const before=rawLegacySnapshot(),after=rawIncomingSnapshot(data);
   const record={version:1,owner,epoch,before,after,baseline};
   await writeMetadata(incomingInstallKey,record);
@@ -335,7 +335,8 @@ async function installIncomingWithRecovery(data,baseline,owner,epoch,start){
   if(!syncLegacyViewCurrent(start))return false;
   // The learner may have entered a game while writing recovery metadata.
   // No incoming partition has been installed yet; abandon this install.
-  if(!start&&!canRefresh()){await clearMetadata(incomingInstallKey);return false;}
+  // An import is requested from the open Settings dialog; only background sync must wait.
+  if(!start&&!explicit&&!canRefresh()){await clearMetadata(incomingInstallKey);return false;}
   const expected=new Map(saveKeys.map((key,i)=>[scoped(key),before[i]]));
   install(data,expected);
   await writeMetadata('baseline',baseline);
@@ -1071,7 +1072,7 @@ async function importPortableProgress(data){
     // newer local changes; ordinary sync will reconcile on reload.
     if(current()&&sameSave(snapshot(),before)){
       try{
-        if(!await installIncomingWithRecovery(imported,imported,owner,epoch,false))return {local:false};
+        if(!await installIncomingWithRecovery(imported,imported,owner,epoch,false,true))return {local:false};
         if(!activeLegacyScope()||generationChanged())return {local:false};
         await clearMetadata('pending');
       }catch(error){legacyFence(error);return {local:false};}

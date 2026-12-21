@@ -1459,3 +1459,6 @@ Regression Node 24: cloud-save (khóa HTTP treo, checkpoint vẫn lưu, nhập m
 
 ### 21/12/2026 · Yêu cầu release · base 0103b70295eadd9699fe8604eec7fd6e88b92703
 Release 6 commit mới (42220e2 ff6068e d3c08ea 3bc831b fe7194f 0103b70) theo yêu cầu người dùng; full QA tinh gọn [full qa], cần 8/8 trên đúng SHA. Lưu ý: 17 clip tổng hợp offline + ji2/yu3 chưa nghe duyệt trên iOS/PWA.
+
+### 21/12/2026 · Sửa nhập tiến trình sau fe7194f · base 76e38de
+fe7194f chặn cài incoming khi có dialog mở; nhập file luôn chạy trong dialog Cài đặt nên chỉ lưu server, không cài máy (progress-transfer-browser timeout; bisect fe7194f^ PASS, fe7194f FAIL). installIncomingWithRecovery nhận explicit=true cho import, sync nền vẫn chờ. Cache cloud-save import-install-1. Test boot chờ nút Thử lại bấm được (retry trong shell đang đồng bộ thì disabled). Local: progress-transfer, authenticated-bootstrap, transfer-browser, recall-browser PASS (Chromium+WebKit); cloud-save, portable-validation, standalone-import, transfer, recall-transfer PASS.
