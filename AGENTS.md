@@ -41,3 +41,7 @@ Giữ secrets ngoài Git. Không đưa database, bản lưu tiến độ hay d�
 
 ## Staging nhanh (21/12/2026)
 Khi sửa/bổ sung thông thường: commit development, chạy regression cục bộ phù hợp, không marker QA/full QA. Khi người dùng yêu cầu staging, fast-forward nhánh staging đến đúng commit development, chạy workflow GitHub staging (preview only) chỉ tạo/publish static artifact, không chạy release pipeline. Staging chỉ dùng local fixture/tiến trình test độc lập, tuyệt đối không nối Google auth/D1 production; không dùng kết quả staging để tuyên bố production sync PASS. Main và hosting production chỉ khi “Chốt deploy”, giữ 8/8 exact-SHA QA đầy đủ.
+
+## Nhất quán component UI
+Mọi thay đổi UI phải dùng lại component và biến thể đã duyệt cho cùng chức năng. Không tự tạo kiểu khác, dùng style mặc định của trình duyệt hoặc ghi đè cục bộ làm lệch thiết kế. Nếu chưa có biến thể phù hợp, hỏi Dung trước khi thêm kiểu mới.
+Trước khi sửa, đối chiếu DESIGN_SYSTEM.md và nơi đang dùng component tương ứng. Kiểm tra các trạng thái sau khi sửa và báo rõ phần chưa xác minh.

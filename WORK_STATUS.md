@@ -1508,3 +1508,7 @@ Deep link fix on 6ba332c. Reproduced startup TDZ on live preview, initialized di
 ### 22/12/2026 · Nút phụ luyện đọc và kiểm tra trí nhớ
 Dùng kiểu nút giấy chung cho mức độ, chọn kiểu đọc, Không nhớ và Gợi ý. Bỏ khung lồng, ghi rõ lượt đọc ngắn tối đa 3 câu ở mức Dễ.
 Base fa3fb33. Node syntax and isolated drawer checks (3 levels, short mode cap) passed. No browser visual verification. Staging only.
+
+### 22/12/2026 · Quy tắc dùng lại component
+Ghi rõ yêu cầu dùng component đã duyệt và xin duyệt trước khi thêm kiểu mới.
+Chỉ cập nhật tài liệu, không đổi giao diện hoặc logic.
