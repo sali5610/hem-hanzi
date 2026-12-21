@@ -1272,3 +1272,6 @@ Sửa lỗi cả nhóm 51 từ âm nhẹ bị liệt kê dưới “Dễ nhầm 
 
 ### 20/12/2026 · Chiết tự ngắn toàn danh mục
 316/316 mục có lời giải và mẹo riêng. Thay 231 mục lấy câu đầu, bổ sung 66 mẹo, chọn dạng chữ theo ngữ cảnh. Giữ lời giải mở rộng, 194 ghi chú từ ghép và logic ráp. Cache short-origin-2. Local character-structures, assembly-review, catalogue-foundation PASS trên 08be2ad + patch, tích hợp lên f48aada giữ sound-contrast-1. Chưa chạy lại full QA/iPhone sau tích hợp. Không deploy.
+
+## 2026-12-21 — Phát âm
+Ưu tiên giọng Phổ thông cục bộ cho 9 âm đơn và 9 từ/cụm còn ghép. Dùng lại MP3 khi thiếu giọng hoặc lỗi trước khi bắt đầu đọc.

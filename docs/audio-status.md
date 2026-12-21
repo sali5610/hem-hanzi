@@ -23,3 +23,6 @@ Read this before working on Mandarin audio. Nothing below lives outside the repo
 
 ## Recommended next step
 Generate the 19 items with a TTS whose output the user may redistribute (e.g. ChatGPT/OpenAI TTS under the user's account), or record them on a phone in a quiet room. Then convert to the format above (envelope trim, not a fixed-threshold silenceremove), match loudness to the current file, run `python3 scripts/audit-mandarin-audio.py` and `node tests/card-recordings.cjs`, bump the voice cache version, and add the source to the credits if it requires attribution.
+
+## 2026-12-21 playback mitigation
+18 keys prefer local mainland Mandarin synthesis when available. Single syllables use unambiguous sound prompts and phrases stay whole. Keep 4e48 recorded until an isolated neutral me is reviewed. All 19 files still need approved replacements. Remove the corresponding pendingVoiceText entry when replacing each source.

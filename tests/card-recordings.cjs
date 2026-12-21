@@ -41,13 +41,13 @@ for (const card of catalog) {
  const before=run('[played.length,synthesized.length]');
  // Check each catalog entry independently of any previous reading.
  run('stopSpeech(); speakCards(['+json+'])');
- if (run('recordedMandarin.has('+JSON.stringify(key)+')')) {
+ if (run('recordedMandarin.has('+JSON.stringify(key)+') && !pendingVoiceText.has('+JSON.stringify(key)+')')) {
   assert.equal(run('played.length'),before[0]+1);
   assert.equal(run('played.at(-1)'),'assets/mandarin/'+encodeURIComponent(key)+'.mp3');
   filesPlayed++;
  } else {
   assert.equal(run('synthesized.length'),before[1]+1);
-  assert.equal(run('synthesized.at(-1)'),card.h);
+  assert.equal(run('synthesized.at(-1)'),run('pendingVoiceText.get('+JSON.stringify(key)+')')??card.h);
  }
 }
 console.log(filesPlayed+' recordings and '+(catalog.length-filesPlayed)+' whole-card synthesis requests verified.');
@@ -73,3 +73,25 @@ for (const [h,p,key] of [['靥','yè','ye4'],['靦','tiǎn','tian3']]) {
 
 run("stopSpeech();prepareRecording({h:'觉',p:'jiào'});speakCards([{h:'觉',p:'jiào'}]);const firstPlayer=activeSpeech.audio;stopSpeech();speakCards([{h:'觉',p:'jiào'}])");
 assert.equal(run("activeSpeech.audio !== firstPlayer && activeSpeech.audio.src === firstPlayer.src"),true);
+
+// Check alternatives independently of the runtime table, including quiz-only keys.
+const targets={min2:'民',shuai3:'甩',ji2:'急',min3:'敏',zi1:'资',shuang3:'爽',sen1:'森',shi1:'诗',yu3:'雨'};
+for(const word of '大兴机场 西安饭店 中学生 大学生 女朋友 男朋友 火车站 王老师 胡医生'.split(' ')){
+ targets[Array.from(word,c=>c.codePointAt(0).toString(16)).join('-')]=word;
+}
+for(const [key,text] of Object.entries(targets)){
+ run("playCardRecordings(['"+key+"'])");
+ assert.equal(run('activeSpeech.utterance.text'),text);
+ run('activeSpeech.utterance.onend()');
+}
+run("playCardRecordings(['ni3','shi1','4e48']);activeSpeech.audio.onended()");
+assert.equal(run('activeSpeech.utterance.text'),'诗');
+run('activeSpeech.utterance.onend()');
+assert.equal(run('played.at(-1)'),'assets/mandarin/4e48.mp3');
+run("playCardRecordings(['shi1']);activeSpeech.utterance.onerror()");
+assert.equal(run('played.at(-1)'),'assets/mandarin/shi1.mp3');
+run("playCardRecordings(['shi1']);activeSpeech.utterance.onstart();activeSpeech.utterance.onerror()");
+assert.equal(run('activeSpeech'),null);
+run("window.speechSynthesis.getVoices=()=>[{lang:'zh-CN',localService:false}];playCardRecordings(['yu3'])");
+assert.equal(run('played.at(-1)'),'assets/mandarin/yu3.mp3');
+run('stopSpeech()');

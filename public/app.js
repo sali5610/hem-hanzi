@@ -938,9 +938,42 @@ function prepareRecording(card) {
  const key = recordingKey(card);
  if (recordedMandarin.has(key)) recordingBuffer(key);
 }
-function playCardRecordings(keys, button, onEnd, onInterrupt) {
+// Temporary alternatives for the unresolved cuts in docs/audio-status.md.
+// Neutral 么 must stay recorded (standalone synthesis can produce yāo).
+const pendingVoiceText = new Map(Object.entries({
+ min2:'民',shuai3:'甩',ji2:'急',min3:'敏',zi1:'资',shuang3:'爽',sen1:'森',shi1:'诗',yu3:'雨'
+}));
+for(const word of '大兴机场 西安饭店 中学生 大学生 女朋友 男朋友 火车站 王老师 胡医生'.split(' ')){
+ pendingVoiceText.set(Array.from(word,c=>c.codePointAt(0).toString(16)).join('-'),word);
+}
+function localMandarinVoice(){
+ try {
+  if(typeof SpeechSynthesisUtterance==='undefined')return null;
+  return window.speechSynthesis?.getVoices().find(v=>v.localService&&/^(zh|cmn)(-Hans)?-CN$/i.test(v.lang.replace(/_/g,'-')));
+ } catch {return null}
+}
+function playCardRecordings(keys, button, onEnd, onInterrupt, useLocal=true, reading=null) {
  if(document.hidden||audioPageInactive){onInterrupt?.('interrupted');return;}
  if(mixerLevels.speech===0){if(onInterrupt)onInterrupt('muted');else onEnd?.();return;}
+ const split=useLocal?keys.findIndex(key=>pendingVoiceText.has(key)):-1;
+ const voice=split>=0&&localMandarinVoice();
+ if(voice){
+  const resume=(offset)=>{
+   if(offset===keys.length){onEnd?.();return}
+   playCardRecordings(keys.slice(offset),button,onEnd,onInterrupt,true,reading);
+   if(activeSpeech&&reading)activeSpeech.cardReading=reading;
+  };
+  if(split>0)return playCardRecordings(keys.slice(0,split),button,()=>resume(split),onInterrupt,false);
+  let started=false;
+  const previousStatus=$('#status').textContent;
+  return speak(pendingVoiceText.get(keys[0]),button,()=>resume(1),reason=>{
+   if(reason!=='failed'||started){onInterrupt?.(reason);return}
+   $('#status').textContent=previousStatus;
+   if(button)button.textContent=button.dataset.speechLabel;
+   playCardRecordings([keys[0]],button,()=>resume(1),onInterrupt,false);
+   if(activeSpeech&&reading)activeSpeech.cardReading=reading;
+  },voice,()=>{started=true});
+ }
  stopSpeech();
  if (button) button.dataset.speechLabel ||= button.textContent;
  const request = {button,label:button?.dataset.speechLabel,onInterrupt,outputScale:SPEECH_PEAK_CEILING};
@@ -1073,13 +1106,13 @@ function speakCards(cards, button = null) {
   const group = groups[index];
   if (!group) return;
   const next = () => play(index + 1);
-  if (group.recorded) playCardRecordings(group.items, button, next);
+  if (group.recorded) playCardRecordings(group.items, button, next, null, true, reading);
   else speak(group.items.join('，'), button, next);
   if (activeSpeech) activeSpeech.cardReading = reading;
  }
  play(0);
 }
-function speak(h, button = null, onEnd = null, onInterrupt = null) {
+function speak(h, button = null, onEnd = null, onInterrupt = null, pinnedVoice=null, onStart=null) {
  if(document.hidden||audioPageInactive){onInterrupt?.('interrupted');return;}
  if(mixerLevels.speech===0){if(onInterrupt)onInterrupt('muted');else onEnd?.();return;}
  const synthesis = window.speechSynthesis;
@@ -1105,7 +1138,7 @@ function speak(h, button = null, onEnd = null, onInterrupt = null) {
   const preferred = mainland.length ? mainland : mandarin;
   if (voices.length && !preferred.length) {finish(true);return}
   const local = preferred.filter(v => v.localService);
-  const voice = googleChinaVoice(local) || local.find(v=>/CN|Hans/i.test(v.lang))
+  const voice = pinnedVoice || googleChinaVoice(local) || local.find(v=>/CN|Hans/i.test(v.lang))
    || local[0] || googleChinaVoice(preferred) || preferred[0];
   // For the standalone radical, use a common homophone so the system
   // voice reads mián instead of substituting the name of the radical.
@@ -1124,6 +1157,7 @@ function speak(h, button = null, onEnd = null, onInterrupt = null) {
   utterance.onstart = () => {
    if (activeSpeech !== request) return;
    clearTimeout(request.timer);
+   onStart?.();
    request.timer=setTimeout(failed,30000);
    if (button) button.textContent = 'Đang đọc…';
   };
