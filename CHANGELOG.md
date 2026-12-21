@@ -1,3 +1,6 @@
+### 21/12/2026 · Ôn đúng kỹ năng sau Kiểm tra trí nhớ
+Thay planner gọi cả chuỗi game bằng plan FSRS theo kỹ năng cần chữa. Không kéo các thẻ đã nhớ/đã thu thập vào bàn tiền đề; vẫn dùng làm mảnh ráp, giữ tiền đề mới và lỗi ráp thật. Nhận diện đúng có lỗi ráp tồn đọng không bị chấm sai nhận diện. Giữ lượt chữa lỗi sau reload dù lịch relearning vừa được dời, đối chiếu kỹ năng được ôn độc lập ở luồng khác, không nhân đôi điểm khi luyện sớm. Đếm mục thực trong plan, giữ giới hạn 12/36/60, không đổi checkpoint cũ hay luồng học khác. Chưa deploy.
+
 ### 21/12/2026 · QA Pipeline v2
 Tối ưu test harness Node 22 với VM context riêng (intrinsics/JSON cùng realm) để giảm overhead khi serialize checkpoint lớn; không sửa runtime hoặc tắt persistence. Hai job dài nhất chạy các file test độc lập song song tối đa 2 tiến trình, cache npm và ghi thời gian từng suite. Giữ đủ 8 gate full, 22 suite extended, matrix 15 bài tuần tự, compaction, audit âm thanh và cả hai engine browser; thêm regression isolation/restore. QA thường vẫn gom theo batch, không tự kích hoạt runner hoặc release.
 

@@ -222,7 +222,13 @@ function applyRecallObservation(item,evidence,remembered,sessionId,now){
 // FSRS projection for the due-screening commit; same contract as applyLegacyDueGrade.
 function applyFsrsDueGrade(item,remembered,sessionId,now,activeRound,evidence){
  const canRepair=typeof srsCardSkills==='function'?srsCardSkills(item).includes('assembly'):srsRequiredSkills(item).includes('assembly');
- if(canRepair&&(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound))return false;
+ const repair=canRepair&&(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound);
+ const skill=recallFsrsSkill(evidence);
+ // A repair prevents exemption from the actual assembly game, not a
+ // successful check of an independent skill. Keep the repair flag until
+ // an independent assembly succeeds; never record a false recognition lapse.
+ if(repair&&(!skill||skill==='assembly'))return false;
+ if(repair&&evidence?.outcome==='correct'&&evidence.selfRating&&evidence.support!=='hint')remembered=true;
  // Reading is not an FSRS skill: the answer still counts as this card's review, without a memory observation.
  if(!applyRecallObservation(item,evidence,remembered,sessionId,now)){
   if(recallFsrsSkill(evidence))return false;

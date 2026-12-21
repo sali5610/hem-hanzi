@@ -836,7 +836,8 @@ function dueAffinity(card){
 // item is played in both formats; assembly and composition each count once.
 const DUE_WORK_LIMIT=36;
 function duePracticeCount(session){
- return (session?.activities||[]).reduce((sum,a)=>sum+a.pool.length*(recognition(a.key)?2:1),0);
+ return (session?.activities||[]).reduce((sum,a)=>sum+(session.context?.adaptiveSrs&&Array.isArray(a.plan)
+  ?a.plan.reduce((n,page)=>n+page.indices.length,0):a.pool.length*(recognition(a.key)?2:1)),0);
 }
 function duePreviewSession(cards){
  return makeSession({type:'review',dueBatch:true,relatedDue:2,ids:[],reviewIds:cards.map(cardId),origin:'#review/due'});
@@ -926,7 +927,13 @@ function srsBoundedDueCandidates(candidates){
  const chosen=[];
  for(const entry of candidates){
   if(chosen.length>=REVIEW_BOARD_LIMIT)break;
-  if(!chosen.length||dueWorkload([...chosen.map(e=>e.card),entry.card])<=DUE_WORK_LIMIT)chosen.push(entry);
+  const next=[...chosen,entry];
+  // A failed screen can require its tested skill, an unsupported screen can
+  // require all due skills, and an unresolved assembly repair is independent.
+  // Reserve enough room for that worst case before admitting the screen.
+  const worst=next.map(e=>({...e,rows:srsRepairRows(e.card,e.rows)}));
+  if(!chosen.length||(dueWorkload(next.map(e=>e.card))<=DUE_WORK_LIMIT&&
+   duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan(worst).activities})<=DUE_WORK_LIMIT))chosen.push(entry);
  }
  return chosen;
 }
@@ -1149,6 +1156,31 @@ function recallNeedsGame(decision){
   return !evidence||evidence.outcome!=='correct'||!evidence.selfRating;
  });
 }
+// Construct only the failed skill(s), not the legacy full curriculum path.
+// The coordinator retains its existing receipt/transaction and target checks.
+function planRecallRemediation(runtime,decision,priority){
+ const planner=SRS_ACTIVE?ctx=>{
+  const now=Date.now(),observations=new Map(decision.observations.map(e=>[e.cardId,e]));
+  const candidates=decision.remediate.map(({id,reason})=>{
+   const card=reviewCardFor(id),item=book[id],e=observations.get(id);
+   if(!card||!item)return null;
+   const projection=srsCardStatus(item,card,now),skill=recallFsrsSkill(e);
+   const confirmed=e?.outcome==='correct'&&e.selfRating&&e.support!=='hint';
+   // Only actual due skills when a question is unavailable or tests reading
+   // (reading has no FSRS game skill). A correct, unassisted recognition is
+   // never repeated solely because the character has an unrelated repair.
+   const rows=projection.rows.filter(row=>reason==='unsupported'||!skill
+    ?projection.dueSkills.includes(row.skill)&&!confirmed
+    :row.skill===skill&&!confirmed);
+   return {id,card,rows:srsRepairRows(card,rows)};
+  });
+  if(candidates.some(c=>!c?.rows.length))return null;
+  const session=makeAdaptiveDueSession(candidates);
+  if(session)session.context.priorityPercent=ctx.priorityPercent;
+  return session;
+ }:makeSession;
+ return runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:priority},planner,duePracticeCount);
+}
 function recallSummary(decision,plan){
  const correct=decision.observations.filter(o=>o.outcome==='correct').length;
  const pending=decision.remediate.map(item=>{
@@ -1166,7 +1198,7 @@ async function commitSmartDuePreview(draft){
  const current=smartDueRecords(recallDueCards().filter(c=>draft.cards.has(cardId(c))));
  const now=Date.now(),decision=runtime.review.finalize(draft.turn,current,now);
  if(!decision||decision.defer.length)return false;
- const plan=runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
+ const plan=planRecallRemediation(runtime,decision,draft.priority);
  if(!plan)return false;
  if(plan.session)setPackedStart(plan.session);
  const before=host.readSnapshot();
@@ -1266,7 +1298,7 @@ function renderSmartDuePreview(){
   }
   const current=smartDueRecords(recallDueCards().filter(c=>draft.cards.has(cardId(c))));
   const decision=runtime.review.finalize(draft.turn,current,Date.now());
-  const plan=decision&&runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:draft.priority},makeSession,duePracticeCount);
+  const plan=decision&&planRecallRemediation(runtime,decision,draft.priority);
   frame(decision&&plan?recallSummary(decision,plan)+'<button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
   if((runtime.accountCommit||runtime.localCommit)&&decision&&plan&&!decision.defer.length){
    const button=page.querySelector('#recall-close');
@@ -1504,6 +1536,11 @@ function srsEligibleEntries(cards=acquired()){
 function srsCandidateDue(now=Date.now(),entries=srsEligibleEntries()){
  return srsDueCandidates(entries,now);
 }
+function srsRepairRows(card,rows){
+ const id=cardId(card);
+ return book[id]?.assemblyRetry&&srsCardSkills(card).includes('assembly')&&!rows.some(r=>r.skill==='assembly')
+  ?[...rows,{skill:'assembly'}]:rows;
+}
 function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT){
  if(!Number.isInteger(limit)||limit<1||limit>REVIEW_BOARD_LIMIT)throw Error('Invalid review board limit');
  // Limit unique due targets; prerequisite-only cards do not consume the
@@ -1608,7 +1645,7 @@ function makeAdaptiveDueSession(candidates=srsCandidateDue()){
   semanticBoards:true,index:0,page:0,format:'text',boards:{},completed:[],skillAnswers:{},finished:false,updated:now};
 }
 function startAdaptiveDueTurn(candidates=srsCappedCandidates(srsCandidateDue(),Date.now())){
- const session=makeAdaptiveDueSession(candidates);
+ const session=makeAdaptiveDueSession(candidates.map(e=>({...e,rows:srsRepairRows(e.card,e.rows)})));
  if(!session){go('#review/due');return null;}
  srsAdmit([...new Set((session.context.skillTargets||[]).map(t=>t.id).concat(session.context.reviewIds||[]))]);
  navigationData.sessions[session.id]=session;
@@ -1628,6 +1665,21 @@ function srsPendingOnBoard(session,index,page){
  const snap=session.boards[index+':'+page];
  return !!(snap?.pendingMatchPreview||snap?.pending==='match'||snap?.pending==='assembly-reveal'||
   (session.index===index&&session.page===page&&session.pendingGrade));
+}
+function srsPendingRecallRepair(session,id,skill,item){
+ const receipt=session.screenReceipt;
+ if(!receipt?.remediation?.includes(id))return false;
+ const evidence=receipt.observations?.find(e=>e.cardId===id);
+ if(!evidence)return false; // unsupported cards follow their actual due schedule
+ if(skill==='assembly'&&evidence.repairRequired&&item.assemblyRetry)return true;
+ if(recallFsrsSkill(evidence)!==skill||evidence.outcome==='correct'&&evidence.selfRating&&evidence.support!=='hint')return false;
+ // The screening itself may have scheduled relearning a few minutes ahead.
+ // Keep its one immediate repair game, unless a later independent review
+ // of this specific skill has replaced the screen's evidence.
+ const history=srsCanonicalHistory(srsSharedItem(item,id)?.memorySrs?.[skill]);
+ const later=event=>event[0]>=(evidence.ratedAt??evidence.startedAt)&&
+  event[1]!==session.id&&!event[1].startsWith(session.id+':');
+ return !history.events.some(later)&&!(history.base&&later(history.base));
 }
 function reconcileAdaptiveTurn(session,now=Date.now()){
  if(!session.context.adaptiveSrs||session.finished)return false;
@@ -1656,7 +1708,7 @@ function reconcileAdaptiveTurn(session,now=Date.now()){
     if(srsSessionObservation(session,target.id,row.skill,i,p)||
        srsPendingOnBoard(session,i,p)){own=true;break;}
    }
-   if(row.due<=now||own)rows.push(row);
+   if(row.due<=now||own||row.skill==='assembly'&&item.assemblyRetry||srsPendingRecallRepair(session,target.id,row.skill,item))rows.push(row);
   }
   const skills=target.skills.filter(skill=>answers[srsAnswerKey(target.id,skill)]||rows.some(r=>r.skill===skill));
   if(skills.length)remaining.push({id:target.id,skills});

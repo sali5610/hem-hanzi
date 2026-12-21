@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {recallEngine} from '../public/active-recall.js';
 import {createSmartReview} from '../public/smart-review.js';
 import {createRecallCommitProtocol} from '../public/recall-commit.js';
+import {validateTransferData} from '../worker/portable-progress-validation.mjs';
 const {makeApp}=createRequire(import.meta.url)('./game-harness.cjs');
 for(const scenario of ['skip','correct','hint']){
  const app=makeApp(undefined,'#review/due',null,{adaptive:true}),r=app.run,ctx=r('this');
@@ -80,3 +81,102 @@ console.log('FSRS due screening: bounded selection, no duplicate admission, resu
  }
 }
 console.log('Partial-skill screening selects the overdue skill and stages a real correct answer');
+
+// Targeted remediation: use the real bank, FSRS planner, grade protocol and
+// persisted app snapshots. A passed constituent must not reappear as a game
+// prerequisite for a failed compound; an actual assembly repair stays separate.
+for(const scenario of ['all-correct','mixed','repair','unsupported','hint']){
+ const app=makeApp(undefined,'#review/due',null,{adaptive:true}),r=app.run,ctx=r('this');
+ const specs=scenario==='mixed'?[['好','meaning'],['你好','composition']]:
+              scenario==='repair'?[['好','meaning']]:
+              scenario==='unsupported'?[['你好','face']]:
+              scenario==='hint'?[['好','assembly']]:[['好','meaning'],['你好','composition']];
+ r(`var now=Date.now(),day=864e5;
+  for(const c of [...hskCards,...lessonRadicalCards.values()])book[cardId(c)]={...c,seen:3,tier:1,memoryVersion:1,upgradeTimes:[],nextReviewAt:now+30*day};
+  for(let n=1;n<=15;n++){lessonState.done[n]={0:true,1:true,2:true};navigationData.coverage[n]=Object.fromEntries(ACTIVITY_DEFS.map(a=>[a.key,targetsFor(n,a.key)]))}
+  var specs=${JSON.stringify(specs)};
+  for(const [id,skill] of specs){const c=reviewCardFor(id),item=book[id];for(const k of srsCardSkills(c))srsRecordItem(item,k,[k===skill?now-20*day:now,'targeted-'+k,3,'game'],item.nextReviewAt);item.nextReviewAt=srsCardStatus(item,c,now).due;}
+  if(${scenario==='repair'})book['好'].assemblyRetry=true;
+  persist();navPersist();location.reload=()=>{};`);
+ const keys=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
+ let committed,route;
+ ctx.location.reload=()=>{};
+ ctx.history.replaceState=(_s,_t,url)=>{route=url;};
+ ctx.smartReviewRuntime={review:createSmartReview(recallEngine),protocol:createRecallCommitProtocol(),engine:recallEngine,
+  localCommit:{readSnapshot:()=>Object.fromEntries(keys.map(k=>[k,ctx.gameStorage.getItem(k)])),
+   commit:async d=>{committed=d;return {status:'applied'}}}};
+ // Unsupported word-face checks use the adaptive fallback; include a second
+ // supported target so the mixed screening genuinely has a fallback item.
+ if(scenario==='unsupported')r(`specs.push(['好','meaning']);const c=reviewCardFor('好'),item=book['好'];for(const k of srsCardSkills(c))srsRecordItem(item,k,[k==='meaning'?now-20*day:now,'targeted-'+k,3,'game'],item.nextReviewAt);item.nextReviewAt=srsCardStatus(item,c,now).due;persist();`);
+ assert(r('startSmartDuePreview(specs.map(([id])=>reviewCardFor(id)))'));
+ const id=r('smartDueDraft.turn.sessionId');
+ const review=ctx.smartReviewRuntime.review;
+ let turn=r('smartDueDraft.turn');
+ while(review.current(turn)){
+  const entry=review.current(turn),q=entry.question;
+  turn=review.advance(turn,q.questionId,{type:'show-options'});
+  if(scenario==='hint'){
+   assert(q.hint,'structure question has a hint');
+   turn=review.advance(turn,q.questionId,{type:'hint'});
+  }
+  const norm=s=>q.normalize==='glyph'?s.normalize('NFC').trim():q.normalize==='pinyin'?s.normalize('NFC').trim().toLowerCase().replace(/\s+/g,''):s.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
+  const remaining=q.options.slice(),ids=q.answer.map(answer=>remaining.splice(remaining.findIndex(o=>norm(o.label)===answer),1)[0].id);
+  if(scenario==='mixed'&&entry.id==='你好')ids[0]=remaining[0].id;
+  turn=review.advance(turn,q.questionId,{type:'submit',ids});
+  turn=review.advance(turn,q.questionId,{type:'rate',remembered:true});
+ }
+ r('smartDueDraft.turn='+JSON.stringify(turn));
+ assert.equal(await r('commitSmartDuePreview(smartDueDraft)'),true,scenario+' commits');
+ const afterBook=JSON.parse(committed.after[keys[0]]),afterNav=JSON.parse(committed.after[keys[3]]),session=afterNav.sessions[id];
+ assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>committed.after[k]!==null).map(k=>[k,JSON.parse(committed.after[k])]))),scenario+' server accepts receipt and adaptive plan');
+ const pages=session.activities.flatMap(a=>a.plan?.flatMap(p=>p.indices.map(i=>[a.pool[i].senseId||a.pool[i].h,p.skill]))||[]);
+ const expected=scenario==='mixed'?[['你好','composition']]:scenario==='repair'||scenario==='hint'?[['好','assembly']]:scenario==='unsupported'?[['你好','face']]:[];
+ assert.deepEqual(pages,expected,scenario+' only the failed or unresolved skill; no learned constituent boards');
+ assert.equal(session.finished,scenario==='all-correct');
+ if(scenario==='all-correct'){
+  assert.equal(route,'#review/due');assert.equal(session.screenReceipt.pass.length,2);
+ }else if(scenario==='mixed'){
+  assert.equal(route,'#play/'+id);assert.equal(session.screenReceipt.pass[0],'好');
+ }else if(scenario==='repair'){
+  assert.equal(route,'#review/due','correct recognition does not launch another game automatically');
+  assert.equal(afterBook['好'].assemblyRetry,true,'actual repair still pending');
+  assert.equal(afterBook['好'].memorySrs.meaning.events.at(-1)[2],3,'independent recognition is not a lapse');
+ }
+ // Real serialized reload: the failed skill was just rated Again, so FSRS
+ // can schedule it in the future. The immediate repair remains resumable.
+ const storage=new Map(app.storage);
+ for(const key of keys)storage.set(key,committed.after[key]);
+ const restored=makeApp(storage,'#review/due',null,{adaptive:true}),rr=restored.run;
+ if(scenario==='all-correct')assert.equal(rr('currentDueTurn()'),undefined);
+ else{
+  assert.equal(rr('currentDueTurn()?.id'),id,scenario+' keeps immediate repair after reload');
+  assert.equal(rr('JSON.stringify(currentDueTurn().context.skillTargets)'),JSON.stringify(expected.map(([id,skill])=>({id,skills:[skill]}))));
+  assert.equal(rr('duePracticeCount(currentDueTurn())'),1,'count actual planned skill tasks, not dual formats');
+  // Start the real game. A restart must retain the saved board position and
+  // skill, not fall back to the full legacy path.
+  rr('startDueTurn();savePlayState()');
+  assert.equal(rr('srsSessionSkill()'),expected[0][1]);
+  const snap=makeApp(restored.storage,'#review/due',null,{adaptive:true});
+  assert.equal(snap.run('currentDueTurn()?.id'),id);
+  assert.equal(snap.run('currentDueTurn().activities.length'),1);
+  const play=snap.run;play('startDueTurn()');
+  const learnedBefore=play("JSON.stringify(book['好'])");
+  if(scenario==='mixed'){
+   // A later independent successful review supersedes only this skill.
+   const other=makeApp(storage,'#review/due',null,{adaptive:true});
+   other.run(`Date.now=()=>${Date.now()+864e5};const item=book['你好'];srsRecordItem(item,'composition',[Date.now(),'external-repair',3,'game'],item.nextReviewAt);srsApplyRewardProjection(item,3,Date.now());persist()`);
+   assert.equal(other.run('currentDueTurn()'),undefined,'new independent review closes superseded repair');
+   play("for(const h of wordTiles(activeWords[wordIndex]))pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)))");
+  }else if(scenario==='repair'||scenario==='hint'){
+   play(`{const used=new Set();assemblySlots=assemblyWords[assemblyIndex].parts.map(h=>{const piece=assemblyPieces.find(p=>p.h===h&&!used.has(p.id));used.add(piece.id);return piece.id});checkAssembly();continueAssembly()}`);
+  }else play('pick(0);pick(1)');
+  snap.flush();play("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
+  assert.equal(play('playSession.finished'),true,scenario+' only one game is needed');
+  if(scenario==='mixed')assert.equal(play("JSON.stringify(book['好'])"),learnedBefore,'passed constituent not graded by compound repair');
+  if(scenario==='repair')assert.equal(play("book['好'].assemblyRetry"),false,'actual independent assembly clears repair');
+  const final=makeApp(snap.storage,'#review/due',null,{adaptive:true});
+  assert.equal(final.run('currentDueTurn()'),undefined,'finished game is not replayed after restart');
+  assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>snap.storage.get(k)).map(k=>[k,JSON.parse(snap.storage.get(k))]))),scenario+' finished adaptive receipt passes server validation');
+ }
+}
+console.log('Targeted screening remediation: all pass, mixed compound, independent assembly repair, unsupported, hint and serialized resume');
