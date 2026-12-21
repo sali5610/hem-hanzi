@@ -874,12 +874,6 @@ function planDueGroups(cards,now=Date.now()){
  const groups=[];
  while(ranked.length){
   const size=Math.ceil(ranked.length/Math.ceil(ranked.length/REVIEW_BOARD_LIMIT));
-  // Spread large families across remaining batches within the same priority.
-  if(ranked[0].d.id.startsWith('reading/')){
-   const counts=new Map()
-   for(const {d} of ranked)counts.set(d.id,(counts.get(d.id)||0)+1)
-   ranked.sort((a,b)=>b.p-a.p||counts.get(b.d.id)-counts.get(a.d.id))
-  }
   const group=[ranked.shift()];
   let workload=dueWorkload(group.map(x=>x.card));
   while(group.length<size&&ranked.length&&workload<=DUE_WORK_LIMIT){

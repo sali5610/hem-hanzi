@@ -213,3 +213,11 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
 }
 const deepReading=makeApp(undefined,'#review/reading',null,{legacyStorage:true})
 assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficulty')"))
+
+// Reading-family grouping and legacy SRS use distinct ranked row shapes.
+{
+ const app=makeApp(undefined,'#review/due',null,{adaptive:false})
+ const x=app.run
+ assert.equal(x("planDueGroups([cardFor('好'),cardFor('你好')]).flat().length"),2)
+ assert(x("planDueGroups([cardFor('好'),cardFor('你好')]).flat().every(c=>!!c.h)"))
+}

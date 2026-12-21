@@ -1,3 +1,6 @@
+### 22/12/2026 · Sửa crash Ôn đến hẹn phát hiện trong QA release
+Bỏ logic chia nhóm bài đọc chèn nhầm vào planner ôn cũ, giữ cách chia nhóm đọc và ôn độc lập. Thêm regression và cập nhật hash khởi động.
+
 ### 22/12/2026 · Quy tắc dùng lại component
 Ghi rõ yêu cầu dùng component đã duyệt và xin duyệt trước khi thêm kiểu mới.
 

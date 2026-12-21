@@ -1512,3 +1512,7 @@ Base fa3fb33. Node syntax and isolated drawer checks (3 levels, short mode cap) 
 ### 22/12/2026 · Quy tắc dùng lại component
 Ghi rõ yêu cầu dùng component đã duyệt và xin duyệt trước khi thêm kiểu mới.
 Chỉ cập nhật tài liệu, không đổi giao diện hoặc logic.
+
+
+### 22/12/2026 · Release QA: legacy due-group crash
+Full QA 50862623811 on 44f38a2: build failed in last-card.cjs, navigation.js planDueGroups read ranked[0].d.id although due rows contain card/priority/links. Reading-family code accidentally duplicated into legacy scheduler. Remove only duplicate in planDueGroups, preserve transferGroups and all scheduling behavior. Local last-card, round-results, transfer (add explicit legacy due grouping vs reading), navigation syntax and generated 34 asset hashes PASS. Other jobs on failed candidate not release evidence. No production change; new exact-SHA full QA required.
