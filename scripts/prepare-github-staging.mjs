@@ -9,20 +9,39 @@ function one(from,to){if(code.split(from).length!==2)throw Error('Staging source
 one('const SMART_REVIEW_PREVIEW_ENABLED=false;','const SMART_REVIEW_PREVIEW_ENABLED=true;');
 one('let localPreview=false;','let localPreview=true;');
 one("if(!await bootLegacySync())return;","status('STAGING · Chỉ lưu tiến trình thử trên thiết bị này');");
-code=code.replaceAll('hanzi-cloudflare-preview-v1:','hanzi-hem-hanzi-staging-v1:').replaceAll("'hanzi-active-player'","'hanzi-staging-active-player'").replaceAll("'hanzi-device'","'hanzi-staging-device'");
+code=code.replaceAll('hanzi-cloudflare-preview-v1:','hanzi-hem-hanzi-staging-v2:').replaceAll("'hanzi-active-player'","'hanzi-staging-active-player'").replaceAll("'hanzi-device'","'hanzi-staging-device'");
 
-one("  bootStage='FINALIZE';", `  if(new URLSearchParams(location.search).get('fixture')==='due'&&!Object.keys(book).length){
-    const now=Date.now();
-    for(const c of [...hskCards.filter(c=>c.lesson<=3),...lessonRadicalCards.values()])
-      book[cardId(c)]={...c,seen:3,tier:1,memoryVersion:1,upgradeTimes:[],nextReviewAt:now-864e5};
-    for(let n=1;n<=3;n++){
+// Seed once per isolated staging profile, even when opening the plain URL.
+ // Use the real lesson pools/coverage and skill-specific FSRS observations.
+one("  bootStage='FINALIZE';", `  if(!Object.keys(book).length){
+    const now=Date.now(),day=864e5,learnedUntil=8;
+    for(let n=1;n<=learnedUntil;n++){
       lessonState.done[n]={0:true,1:true,2:true};
       navigationData.coverage[n]=Object.fromEntries(ACTIVITY_DEFS.map(a=>[a.key,targetsFor(n,a.key)]));
+      for(const activity of ['radicals','characters','words']){
+        for(const c of poolFor(activity,lessonContext(n))){
+          if(c.componentOnly&&!c.radical)continue;
+          const id=cardId(c);
+          if(!book[id])book[id]={...c,seen:3,tier:2,memoryVersion:1,upgradeTimes:[],nextReviewAt:now+30*day};
+        }
+      }
     }
-    navigationData.unlocked=Math.max(navigationData.unlocked,4);
-    persist();navPersist();lessonSaved();
-    go('#review/due',true);
+    lessonState.current=learnedUntil+1;
+    navigationData.unlocked=Math.max(navigationData.unlocked,learnedUntil+1);
+    const entries=srsEligibleEntries();
+    const words=entries.filter(e=>e.skills.includes('composition')).slice(0,24);
+    const chars=entries.filter(e=>!e.card.radical&&[...e.card.h].length===1).slice(0,24);
+    const radicals=entries.filter(e=>e.card.radical).slice(0,12);
+    for(const [list,skill] of [[words,'composition'],[chars,'meaning'],[radicals,'face']]){
+      for(const {item,id} of list){
+        srsRecordItem(item,skill,[now-14*day,'staging-fixture-'+skill,3,'game'],item.nextReviewAt);
+      }
+    }
+    if(srsCandidateDue(now).length<24)throw Error('staging-fixture-missing-due');
+    gameStorage.runAction(()=>{persist();navPersist();lessonSaved()});
   }
+  if(new URLSearchParams(location.search).get('fixture')==='due'&&!location.hash)go('#review/due',true);
+  else renderRoute();
   bootStage='FINALIZE';`);
 writeFileSync(cloud,code);
 // Relative URLs for Pages' repository subpath.

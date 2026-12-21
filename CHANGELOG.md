@@ -1288,3 +1288,6 @@ Thay tám âm đơn và chín cụm bằng MP3 tổng hợp trọn lượt, bỏ
 
 ## 2026-12-21 — FSRS due batching and sync startup
 Đóng gói theo kỹ năng thực, tối đa 12 thẻ và 36 mục; không luyện lại bộ/chữ đã thu thập chỉ để ráp. Một lỗi nhận diện có Again thật không bắt ghép bàn 2 tile; lưu và chờ lượt kế tiếp. Thu gọn board cache FSRS đã xong, giữ dữ liệu học. Mở nhanh khi server đã xác thực và không có incoming; kết quả Recall exact local/confirmed được cài trong cùng shell; script preload sau GET, deadline script. Staging GitHub Pages tách riêng, không chạy QA release, không nối database production.
+
+## 2026-12-22 — Staging progress fixture
+Mở staging lần đầu tự nạp tiến trình giả lập 8 bài, 60 thẻ đến hẹn theo kỹ năng và các thành phần đã học; namespace staging v2 riêng để không vướng bản mẫu cũ. Reload giữ nguyên tiến trình test. Không thay runtime production.
