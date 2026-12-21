@@ -1,3 +1,6 @@
+### 22/12/2026 · Bắt mạch dùng từ
+Bỏ nút Các nhóm từ trong popup chi tiết và kết quả. Chỉnh cỡ chữ, khoảng cách và vùng bấm bảng so sánh. Giữ điều hướng trang riêng.
+
 ### 21/12/2026 · Ổn định Ôn đến hẹn và đồng bộ PWA
 Tách khóa lưu checkpoint Recall/Cumulative khỏi khóa HTTP sync, vẫn giữ cùng khóa khi xác nhận receipt cuối lượt. Không tự tải lại khi checkpoint chậm hoặc kết quả ghi chưa xác minh; cho thử lưu lại trước khi có receipt, mở lại để đối chiếu khi kết quả chưa rõ. Không cài bản sync mới giữa câu ôn, kiểm tra lại điều kiện trước khi ghi. Giới hạn chờ khóa khi bootstrap, cho kết nối lại ngay trong shell hiện tại khi lỗi mạng tạm thời, không bỏ xác thực. Giảm tính lặp ứng viên FSRS, đọc lại JSON lịch sử và dựng ảnh bộ sưu tập đang ẩn; giữ toàn bộ luật chọn thẻ/chấm/khôi phục.
 

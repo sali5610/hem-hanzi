@@ -198,3 +198,13 @@
   #reviewdrawerpage .due-task {padding:20px}
   #reviewdrawerpage .usage-content.due-review-overview {gap:14px}
 }
+
+/* Card comparison dialog */
+#usage-dialog .usage-head span{font-size:14px;line-height:1.4;font-weight:600;letter-spacing:normal}
+#usage-dialog .usage-content>h2{font-size:21px;line-height:1.35;margin:0 0 8px;overflow-wrap:anywhere}
+#usage-dialog .usage-content>p{font-size:16px;line-height:1.5;margin:0}
+#usage-dialog .usage-content>[data-usage-start]{display:block;width:100%;min-height:46px;margin:16px 0 0;font-size:16px}
+#usage-dialog .usage-content>[data-usage-start]:disabled+p{margin-top:8px}
+#usage-dialog .usage-content>details{margin-top:12px}
+#usage-dialog .usage-content>details>summary{cursor:pointer;font-size:15px;font-weight:600;line-height:24px;min-height:44px;box-sizing:border-box;padding:10px 0}
+#usage-dialog .usage-actions>button:last-child:nth-child(2){grid-column:1/-1}

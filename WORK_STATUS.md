@@ -1496,3 +1496,7 @@ Base ae99ea2b3c07677d7fa0c5928b61e22eb36fb887. New scoped FSRS Recall overview: 
 
 ## 2026-12-22 — Reading levels
 Base a8e3102. Original easy bank, 12 medium and 12 hard prompts filtered by learned vocabulary. Local transfer.cjs and 34 asset hashes passed. Browser and real iPhone IME unverified. Development only.
+
+### 22/12/2026 · Bắt mạch dùng từ
+Bỏ nút Các nhóm từ trong popup chi tiết và kết quả. Chỉnh cỡ chữ, khoảng cách và vùng bấm bảng so sánh. Giữ điều hướng trang riêng.
+Base 4bd8277. Node syntax and isolated rendering checks passed for sound, shape, usage and page vs dialog links. Browser layout pending (Chromium binary unavailable). Development only.

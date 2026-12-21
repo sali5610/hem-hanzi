@@ -265,12 +265,11 @@ const renderUsagePage = (function () {
    if(button&&typeof activeSpeech!=='undefined'&&activeSpeech?.button===button)stopSpeech();
   }
   if(inDialog)surface.addEventListener('close',endListening);
-  let menuFilter = 'all', menuScroll=0, comparisonScroll=0, cardGroupIds=null, mergedShape=null;
+  let menuFilter = 'all', comparisonScroll=0, cardGroupIds=null, mergedShape=null;
   const sourceGroup=q=>q.sourceGroupId?allGroups.find(g=>g.id===q.sourceGroupId):active;
   const menuURL = () => path + (lesson ? '?lesson=' + lesson : '');
   const heading = title => inDialog ? `<h2 tabindex="-1" autofocus>${esc(title)}</h2>` : `<h1 tabindex="-1">${esc(title)}</h1>`;
-  const backToGroups = () => inDialog
-   ? '<button type="button" data-usage-menu>Các nhóm từ</button>'
+  const backToGroups = () => inDialog ? ''
    : `<a href="${menuURL()}">Các nhóm từ</a>`;
   const isMenu = () => !active;
 
@@ -321,7 +320,7 @@ const renderUsagePage = (function () {
    active = group;
    if(group.kind==='sound'){
     const count=comparisonQuestions(group).length;
-    render((inDialog?backToGroups():'')+heading(group.title)
+    render(heading(group.title)
      +(group.soundMode==='prosody'?'<p>Nghe cả từ, chú ý âm tiết được hỏi. Chọn thanh hoặc âm nhẹ.</p>':group.soundMode==='sandhi'?'<p>Nghe cả từ và chọn thanh của âm đầu khi nói liền. Pinyin gốc không đổi.</p>':'<p>Cùng âm phải dựa vào nghĩa hoặc từ ghép; khác thanh nghe trước khi chọn.</p>')
      +'<button type="button" class="primary" data-usage-start'+(count?'':' disabled')+'>Luyện so âm</button>'
      +(count?'':'<p>Nhóm này chưa có câu luyện phù hợp. Vẫn có thể xem bảng so sánh.</p>')
@@ -329,7 +328,7 @@ const renderUsagePage = (function () {
     return;
    }
    const shape = group.kind === 'shape';
-   render((inDialog ? backToGroups() : '') + heading(shape ? 'Phân biệt nét chữ' : group.title)
+   render(heading(shape ? 'Phân biệt nét chữ' : group.title)
     + (shape ? '<button type="button" class="primary" data-usage-start>Luyện nhận mặt chữ</button><details><summary>Xem bảng so sánh</summary>'+comparison(group)+'</details>' : comparison(group)+'<button type="button" class="primary" data-usage-start>Luyện tình huống</button>'));
   }
 
@@ -367,10 +366,8 @@ const renderUsagePage = (function () {
     showMenu(false);
     focusForKeyboard(surface.querySelector('[data-usage-filter][aria-pressed="true"]'));
    }
-   else if (button.hasAttribute('data-usage-menu')) {showMenu();if(inDialog)surface.scrollTop=menuScroll;}
    else if (button.dataset.usageGroup) {
     const returning=active?.id===button.dataset.usageGroup;
-    if(inDialog&&!active)menuScroll=surface.scrollTop;
     const selected=mergedShape?.id===button.dataset.usageGroup?mergedShape:allGroups.find(group => group.id === button.dataset.usageGroup);
     if(!selected)return;
     showGroup(selected);
@@ -454,7 +451,7 @@ const renderUsagePage = (function () {
    cardGroupIds=inDialog&&relatedIds?.length>1?new Set(relatedIds):null;
    if(cardGroupIds)menuFilter='all';
    if (lesson !== lessonId) menuFilter = 'all';
-   if(inDialog){menuScroll=0;comparisonScroll=0;}
+   if(inDialog){comparisonScroll=0;}
    queue=null;answered=false;
    lesson = lessonId;
    const group = (inDialog ? allGroups : eligible(lesson)).find(group => group.id === groupId);
