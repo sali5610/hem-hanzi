@@ -1,6 +1,7 @@
 """Authenticated legacy bootstrap using real production JS and native browser storage.
 Synthetic API only: no real account, no production writes, no enabled V2 flags.
 """
+import re
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import mimetypes
@@ -50,6 +51,10 @@ def check(engine):
         file=ROOT/path
         if not file.is_file() or not file.resolve().is_relative_to(ROOT):
             route.fulfill(status=404,body='missing');return
+        if path=='index.html' and faults['script']:
+            # A changed file always ships with a new content hash in the shell.
+            html=re.sub(r'("hsk\.js":")[0-9a-f]+"',r'\1fault"',file.read_text())
+            route.fulfill(status=200,content_type='text/html',body=html);return
         if path=='hsk.js' and faults['script']:
             route.fulfill(status=200,content_type='text/javascript',body="throw Error('synthetic boot fault');");return
         if path=='cloud-save.js' and faults['recallOff']:

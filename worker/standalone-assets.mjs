@@ -1,3 +1,4 @@
+import { ASSET_VERSIONS } from "./asset-versions.mjs";
 // The learner is a static single-page app; bypass framework redirects and
 // Cloudflare's default index.html canonicalization after the auth/progress guard.
 export async function serveStandaloneAsset(request,env){
@@ -19,6 +20,14 @@ export async function serveStandaloneAsset(request,env){
       return new HTMLRewriter().on("html",{element(element){element.setAttribute("data-hh-hosting","standalone");}}).transform(shellResponse);
     }
     return shellResponse;
+  }
+  // A URL carrying the current content hash can never change meaning; let browsers keep it.
+  // Any other version keeps the asset binding's revalidating headers.
+  const file=url.pathname.slice(1);
+  if(request.method==="GET"&&response.status===200&&Object.hasOwn(ASSET_VERSIONS,file)&&url.searchParams.get("v")===ASSET_VERSIONS[file]){
+    const headers=new Headers(response.headers);
+    headers.set("Cache-Control","public, max-age=31536000, immutable");
+    return new Response(response.body,{status:response.status,headers});
   }
   return response;
 }
