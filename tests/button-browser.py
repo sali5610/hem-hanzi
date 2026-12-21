@@ -163,7 +163,7 @@ def check_settings(browser, width, height, touch):
         close = footer.locator('#settings-close')
         page.locator('#progress-transfer').evaluate('(e)=>e.hidden=false')
         page.locator('#account-settings').evaluate('(e)=>e.hidden=false')
-        page.locator('#audio-credits details').evaluate('(e)=>e.open=true')
+        page.locator('#audio-credits details').evaluate_all('(es)=>es.forEach(e=>e.open=true)')
         content.evaluate('e=>e.scrollTop=0')
         assert content.evaluate('e=>e.scrollHeight>e.clientHeight'), (width,height)
         before = close.bounding_box()
