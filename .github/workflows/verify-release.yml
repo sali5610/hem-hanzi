@@ -114,6 +114,11 @@ jobs:
           cache: npm
       - run: npm run install:ci
       - run: npm run build
+      - name: Verify isolated staging fixture and wrong-only accumulated Recall batches
+        run: |
+          node scripts/prepare-github-staging.mjs
+          node tests/staging-progress.cjs
+          node tests/recall-error-batches.mjs
       - name: Record exact candidate build checksums
         run: node scripts/qa-build-provenance.mjs dist qa-build-manifest.json
       - uses: actions/upload-artifact@v4
