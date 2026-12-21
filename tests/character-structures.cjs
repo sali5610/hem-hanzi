@@ -137,7 +137,10 @@ assert(run("componentMapFor('那').radicals.has('邑') && !componentMapFor('那'
 assert(run("componentMapFor('院').radicals.has('阜') && !componentMapFor('院').radicals.has('邑')"));
 assert(run("componentMapFor('脑').radicals.has('肉') && !componentMapFor('脑').radicals.has('月')"));
 assert(run("componentMapFor('期').radicals.has('月')"));
-assert(run("nestedComponentsHTML('谢').includes('身 + 寸')"));
+assert(run("componentMapFor('谢').branches.get('射').map(x=>x.glyph).join('+')==='身+寸'"));
+for(const h of ['桌','谢','那','院','脑','期','好'])assert(!run('characterStructureHTML('+JSON.stringify(h)+')').includes('Nhìn sâu vào từng phần'),h);
+assert(run("characterStructureHTML('桌')").includes('Xem giải thích đầy đủ'));
+assert(!run("wordCharacterStructuresHTML('桌子')").includes('Nhìn sâu vào từng phần'));
 
 for(const card of cards){
  for(const glyph of new Set(card.h)){

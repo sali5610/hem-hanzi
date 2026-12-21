@@ -2883,8 +2883,7 @@ function characterStructureHTML(h,context=null){
  return '<section class="character-analysis" data-character-analysis="'+h+'"><h3 class="components-title">Thành phần</h3>'+
   (type?'<span class="liushu-badge '+liushuKinds[type]+'">'+structureText(type)+'</span>':'<small>Lục thư · [Chưa xác minh]</small>')+
   (review?.form&&review.form!==h?'<p class="analysis-form">Cấu tạo của '+structureText(review.form)+' → '+structureText(h)+'</p>':'')+
-  diagram+conciseOriginHTML(h,review,context,nodes.map(node=>node.glyph).filter(Boolean))+
-  nestedComponentsHTML(h)+'</section>';
+  diagram+conciseOriginHTML(h,review,context,nodes.map(node=>node.glyph).filter(Boolean))+'</section>';
 }
 function wordCharacterStructuresHTML(word,context=null){
  return '<section class="word-origins"><h3>Cấu tạo và lục thư của từng chữ</h3>'+
@@ -3579,21 +3578,6 @@ function componentMapFor(h){
  const result={radicals,branches};
  componentPaths.set(h,result);
  return result;
-}
-function nestedComponentsHTML(h){
- const {branches}=componentMapFor(h);
- const rows=[];
- for(const [parent,parts] of branches){
-  const ambiguous=parts.some(p=>p.glyph==='阝'||p.glyph==='⺼');
-  if(parent===h && !ambiguous)continue;
-  const labels=parts.map(({glyph,radical})=>{
-   if(glyph==='阝' && radical)return glyph+' ('+radical+' · '+lessonRadicalCards.get(radical).m+')';
-   if(glyph==='⺼')return glyph+' (肉 · thịt)';
-   return glyph;
-  });
-  rows.push('<p><b>'+structureText(parent)+'</b> → '+structureText(labels.join(' + '))+'</p>');
- }
- return rows.length?'<details class="nested-components"><summary>Nhìn sâu vào từng phần</summary>'+rows.reverse().join('')+'</details>':'';
 }
 for(const lesson of hskLessons){
  const examples=new Map();

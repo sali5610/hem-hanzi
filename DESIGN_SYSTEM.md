@@ -115,3 +115,5 @@ P3.5: phản hồi Game 3 dùng status hiện có, không thêm panel đáp án 
 Ôn đến hẹn — chú giải Mức ưu tiên SRS: giữ disclosure hiện có, thay đoạn dài bằng thanh 70/30 của nhóm, thanh phân bổ điểm thẻ thường (40/20/39), hàng lỗi chưa sửa 100% và hai số giới hạn mục luyện/thẻ. Dùng tông giấy/nâu, nhãn trực tiếp và thông tin không lệ thuộc màu; nêu rõ đây là ưu tiên xếp lịch, không phải xác suất nhớ. Giữ mọi quy tắc và ngoại lệ đã có.
 
 Typography: font đọc tiếng Việt dùng font Latin ưu tiên và system-ui trước fallback Hán tự. Danh sách chữ Hán ở hàng nhóm hoạt động học/ôn dùng lang="zh-CN" để áp --hanzi-face. Ra phố thử chữ trong bài học dùng mô tả vận dụng chữ đã học; giữ ngữ cảnh tiệm thuốc ở màn ôn, không đổi trạng thái hoặc luồng.
+
+Thẻ chữ và cấu tạo chữ trong thẻ từ: bỏ disclosure “Nhìn sâu vào từng phần” toàn bộ renderer dùng chung. Giữ thành phần trực tiếp, lục thư, mẹo nhớ và “Xem giải thích đầy đủ”; giữ cây cấu tạo nội bộ cho gameplay.

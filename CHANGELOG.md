@@ -1294,3 +1294,6 @@ Mở staging lần đầu tự nạp tiến trình giả lập 8 bài, 60 thẻ 
 
 ## 2026-12-22 — Recall wrong-only batch queue
 Tách thẻ sinh được câu hỏi khỏi unsupported; không tự đưa thẻ chưa kiểm tra hoặc đã nhớ vào bàn lỗi. Lưu receipt qua từng lượt rồi gom lỗi theo kỹ năng/dạng game 6–12 thẻ, nhỏ hơn chỉ khi chủ động chọn phần còn lại 2–5 và đã hết câu kiểm tra. Không mở game 2 tile. Nguồn receipt được giữ; reload, grade và giải quyết lỗi độc lập giữ lịch FSRS. Link staging fixture=queue sử dụng profile độc lập để kiểm thử lại.
+
+## 2026-12-22 — Rút gọn thẻ cấu tạo
+Bỏ mục “Nhìn sâu vào từng phần” trên thẻ chữ/từ dùng renderer chung; giữ giải thích đầy đủ và cấu tạo nội bộ cho gameplay.
