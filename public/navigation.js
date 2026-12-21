@@ -3730,7 +3730,7 @@ function renderTransferDrawer(page){
  page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel)+'<p>'+transferDrawerCaption(state)+'. Đọc câu mới bằng chữ đã học; câu có từ đến hạn ôn được đọc trước.</p><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
   +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
-  +(state.pool.length&&!readingLevel?'<div class="lesson-vocabulary">'+transferEntry(0)+'</div>':'')+'</section>'
+  +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
  page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{readingLevel=Number(b.dataset.difficulty);renderTransferDrawer(page)})
  const open=i=>{if(!gameStorage.fenced&&shown[i])openTransfer(0,false,shown[i].items)}
  page.querySelector('#startreading').onclick=()=>open(0)
@@ -3780,7 +3780,7 @@ function transferEvidence(card){
 function transferEntry(lesson=0,short=false){
  const attr='type="button" data-transfer="'+lesson+'"'
  if(short)return '<button '+attr+' data-short>Ra phố thử chữ</button>'
- return '<button '+attr+'>Chọn theo cách luyện · Đọc câu mới · Đọc ngoài đời · Đoán chữ lạ</button>'
+ return '<button '+attr+'>Chọn kiểu đọc · Tối đa 3 câu</button>'
 }
 function transferActivity(n){
  // Last in-lesson step: opens only after every earlier activity is complete.
@@ -3840,7 +3840,7 @@ function openTransfer(lesson,short,items=null){
   })
  }
  function menu(){
-  frame('Ra phố thử chữ',readingTabs(level)+(pool.length?'<p>Chọn cách luyện · Tối đa 3 mục mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>'))
+  frame('Ra phố thử chữ',readingTabs(level)+(pool.length?'<p>Chọn kiểu đọc · Tối đa 3 câu mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>'))
   chooseLevel()
   for(const mode of ['Đọc câu mới','Đọc ngoài đời','Đoán chữ lạ']){
    const options=transferPlan(pool,history,mode)
@@ -3962,7 +3962,7 @@ function openTransfer(lesson,short,items=null){
    const a=fresh.filter(x=>x.mode===mode)
    return '<p>'+mode+' · '+(mode==='Đã xem lời giải'?a.length+' lượt không tính điểm':a.length?a.filter(x=>x.correct).length+'/'+a.length+' đúng':'Chưa thử')+'</p>'
   }).join('')+'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc chỉ lưu trên máy này.':'Có kết quả chưa lưu được trên máy.')+'</small>')
-  if(!short&&!items&&!level)button('Chọn cách luyện',menu)
+  if(!short&&!items&&!level)button('Chọn kiểu đọc',menu)
   button('Xong',exit).className='primary'
  }
  if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'));else menu()

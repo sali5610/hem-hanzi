@@ -1,3 +1,6 @@
+### 22/12/2026 · Nút phụ luyện đọc và kiểm tra trí nhớ
+Dùng kiểu nút giấy chung cho mức độ, chọn kiểu đọc, Không nhớ và Gợi ý. Bỏ khung lồng, ghi rõ lượt đọc ngắn tối đa 3 câu ở mức Dễ.
+
 ### 22/12/2026 · Bắt mạch dùng từ
 Bỏ nút Các nhóm từ trong popup chi tiết và kết quả. Chỉnh cỡ chữ, khoảng cách và vùng bấm bảng so sánh. Giữ điều hướng trang riêng.
 

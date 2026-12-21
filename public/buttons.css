@@ -26,7 +26,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ) {
@@ -58,7 +58,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(button.primary, .archive-dashboard-cta, #app-loading-retry, button[data-continue]) {
@@ -85,7 +85,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.match-type button, .lesson-tabs button, .archive-status button, .paired-word-picker button, .collection-filters button)[aria-pressed="true"] {
@@ -110,7 +110,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):not(:where(.usage-valid,.usage-invalid)) {
@@ -129,7 +129,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):hover:not(:disabled):not([aria-disabled="true"]):not(:where(.usage-valid,.usage-invalid)) {
@@ -145,7 +145,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):focus-visible {
@@ -162,7 +162,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):disabled:not(:where(.usage-valid,.usage-invalid)) {
@@ -183,7 +183,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):active:not(:disabled):not([aria-disabled="true"]):not(:where(.usage-valid,.usage-invalid)) {
@@ -218,7 +218,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(button.archive-icon-control, .card-context-controls button, button[data-usage-close], #open-settings) {
@@ -237,7 +237,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.card-context-controls button) { font-size: 24px; }
@@ -250,7 +250,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.paired-word-picker button) { font-size: 18px; }
@@ -263,7 +263,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.match-type button, .lesson-tabs button, .archive-status button, .mix-shortcuts button) {
@@ -281,7 +281,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.usage-menu button[data-usage-group]) { text-align: left; }
@@ -299,7 +299,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ) {
@@ -327,4 +327,12 @@ body .sentence-example .sentence-actions button.sentence-toggle {
 }
 body .sentence-example .sentence-actions button.sentence-toggle[aria-pressed="true"] {
  background:var(--seal)!important; color:white!important; border-color:var(--seal)!important;
+}
+
+:root body .reading-tabs { margin-block: 16px 12px; gap: 8px; }
+:root body .reading-tabs button[data-difficulty] {
+  flex: 1 1 0; min-width: 0; margin: 0; padding: 8px 2px;
+}
+:root body .usage-content > button[data-transfer] {
+  display: block; width: 100%; margin: 16px 0 0;
 }
