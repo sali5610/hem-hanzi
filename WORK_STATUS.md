@@ -1493,3 +1493,6 @@ Base 10d0c04ffced6fae9d9f9910786b961c4a3c7d30. Remove shared nested-components d
 
 ## 2026-12-22 — Due overview UX
 Base ae99ea2b3c07677d7fa0c5928b61e22eb36fb887. New scoped FSRS Recall overview: raw due total, real screen count and batch CTA, compatible failed-group meter and actual repair CTA, direct-game count/CTA separate. Ready error game receives sole primary; waiting 1/6 encourages continued screening; active/empty states use appropriate copy. Shared action button states and responsive styling, no scheduling changes. Legacy drawer untouched. Local recall-error-batches (waiting and ready real rendered markup, single primary and gameplay/reload), srs-recall-screening and asset versions PASS. No full QA or actual iPhone visual verification; staging only.
+
+## 2026-12-22 — Reading levels
+Base a8e3102. Original easy bank, 12 medium and 12 hard prompts filtered by learned vocabulary. Local transfer.cjs and 34 asset hashes passed. Browser and real iPhone IME unverified. Development only.

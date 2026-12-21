@@ -25,7 +25,7 @@ export const ASSET_VERSIONS={
  "mandarin-recordings.js": "631f76833a8e",
  "memory-srs.js": "e0180f285469",
  "navigation.css": "24fcfa53e892",
- "navigation.js": "e6948388884e",
+ "navigation.js": "4d9bc8595f90",
  "radical-notes.js": "1ec43400310a",
  "rewards.css": "4bb810a2931a",
  "rewards.js": "5396aced19a3",
@@ -33,5 +33,5 @@ export const ASSET_VERSIONS={
  "study-cards.css": "3308bdb5b0cd",
  "study-cards.js": "8c05d794f34e",
  "style.css": "3d941406a53d",
- "town-theme.css": "05dd8f282667"
+ "town-theme.css": "65eba93e2ccc"
 };

@@ -1300,3 +1300,6 @@ Bỏ mục “Nhìn sâu vào từng phần” trên thẻ chữ/từ dùng rend
 
 ## 2026-12-22 — UI Ôn đến hẹn
 Thay paragraph dài và nút cạnh tranh bằng header số thẻ đến hẹn, các card hành động, nút ghi đúng số thẻ của batch, meter 6 đoạn cho nhóm lỗi cùng dạng và một CTA chính theo trạng thái. Không đổi quy tắc Recall/FSRS, ngưỡng gom, checkpoint hay game.
+
+## 2026-12-22 — Ra phố thử chữ
+Chọn Dễ, Trung bình hoặc Khó. Thêm 24 tình huống đọc có trắc nghiệm và tự gõ. Chọn từ trong Gợi ý hiện ngay pinyin và nghĩa.

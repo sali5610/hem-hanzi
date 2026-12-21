@@ -551,3 +551,7 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #transfer-reader .tips button{margin-right:4px}
 #transfer-reader .options button:disabled{opacity:.7}
 #transfer-reader .transfer-skip[hidden]{display:none}
+#transfer-reader .options input{min-width:0;flex:1 1 140px;font:inherit;font-size:18px;padding:10px;border:1px solid #ad865c;border-radius:10px;background:#fffdf6}
+#transfer-reader .reading-tabs [data-difficulty],.usage-content [data-difficulty]{width:auto;flex:1;margin:0;min-height:44px;padding:6px}
+.reading-tabs{display:flex;gap:6px}
+.usage-content [data-difficulty][aria-pressed=true]{background:var(--seal);color:#fffaf0}

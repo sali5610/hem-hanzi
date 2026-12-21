@@ -92,7 +92,7 @@ const region6=k=>panel6.querySelector('.'+k)
 `)
 assert(run('panel6.open&&panel6.html.includes("我有两个妹妹。")'))
 run(`click6(region6('tools'),'Gợi ý');click6(region6('tips'),'我')
- click6(region6('tips').children.at(-1),'Pinyin')
+ if(region6('tips').children.at(-1).children.length!==1)throw Error('unexpected hint controls')
  const submit6=region6('options').children[0].onclick;submit6();submit6()`)
 assert.equal(run("transferHistory(key6)['我有两个妹妹。'].attempts"),1)
 assert.equal(run("transferHistory(key6)['我有两个妹妹。'].assisted"),1)
@@ -100,6 +100,19 @@ run(`click6(region6('feedback'),'Tiếp tục');click6(region6('tools'),'Phân t
  region6('options').children[0].onclick();submit6();panel6.close()`)
 assert(run("Object.values(transferHistory(key6)).some(v=>v.hints.includes('Phân tích')&&!v.independent&&!v.assisted)"))
 assert(run('beforeReading===JSON.stringify([book,{...navigationData,reading:undefined}])'))
+run(`readingLevel=2
+ const numeric=readingPool(2,Infinity).find(d=>d.accepted?.includes('5'))
+ openTransfer(0,false,[numeric])
+ const [field,check]=region6('options').children
+ field.value=' ！';field.oninput()
+ if(!check.disabled)throw Error('blank')
+ field.value=' ５。';field.oninput()
+ field.onkeydown({key:'Enter',isComposing:true})
+ check.onclick();check.onclick();panel6.close()`)
+assert(run('transferHistory(key6)[numeric.h].correct&&transferHistory(key6)[numeric.h].attempts===1'))
+run(`openTransfer(0,false,[numeric]);region6('options').children[0].value='六'
+ region6('options').children[1].onclick();panel6.close();readingLevel=0`)
+assert(run('transferHistory(key6)[numeric.h].correct===false'))
 assert(run("localStorage.setItem('hanzi-active-player','other');!transferSave(key6,fam,[],true)"))
 assert(run("localStorage.removeItem('hanzi-active-player');localStorage.setItem(scoped('reset-epoch'),'new');!transferSave(key6,fam,[],true)"))
 console.log('Transfer OK',catalogue.length,'items',catalogue.filter(x=>x.fresh).length,'new strings, 15 lessons, hints, modal, no grade writes, scope/reset')
@@ -181,4 +194,17 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  const tagged=app3.run(`(()=>{const d=transferBank().find(x=>x.id==='${id}'&&transferEligible(x,15)),other=transferBank().find(x=>x.id!=='${id}'&&!navigationData.patternSeen?.[x.id]&&transferEligible(x,15));transferSave(transferKey(),d,[],true,true);transferSave(transferKey(),other,[],true,true);return JSON.stringify([navigationData.reading[d.h].exposure,navigationData.reading[d.h].first.exposure,navigationData.reading[other.h].exposure])})()`)
  assert.equal(tagged,JSON.stringify(['audio','audio','lesson']),'answers record pattern exposure at answer time')
  console.log('Pattern exposure: card, panel and audio sources, strongest kept, answers tagged')
+}
+{
+ const x=makeApp(undefined,undefined,null,{legacyStorage:true}).run
+ x(`for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
+ for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}`)
+ for(const level of [1,2]){
+  const rows=x('readingPool('+level+',Infinity)')
+  assert.equal(rows.length,12,rows.map(r=>r.id).join(','))
+  assert.equal(new Set(rows.map(r=>r.h)).size,12)
+  assert(rows.every(r=>r.t.map(t=>t[0]).join('')===r.h&&r.keys.every(k=>r.lex[k.w].length===3)))
+  assert(rows.some(r=>r.typed)&&rows.some(r=>r.a.length===3))
+  assert.equal(x('readingPool('+level+',1).length'),0)
+ }
 }
