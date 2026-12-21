@@ -14,6 +14,7 @@ For learner-facing character origins, start from a recognizable scene, object or
 
 Đọc DESIGN_SYSTEM.md, GAMEPLAY_RULES.md, CONTENT_RULES.md và WORK_STATUS.md trước khi sửa. Giữ phạm vi đã duyệt. Chat lấy HEAD mới nhất của development, sửa source/assets/data, cập nhật trạng thái và changelog, rồi commit nếu phiên có quyền ghi. Bàn giao SHA gốc, SHA mới, thay đổi và phần cần QA. Nếu chỉ có quyền đọc, bàn giao patch cùng assets và SHA gốc cho phiên có quyền ghi.
 Work chỉ build, regression, QA và release theo batch khi được yêu cầu. Fetch lại hai nhánh, đối chiếu toàn bộ diff, tích hợp commit mới phát sinh và kiểm lại trước khi merge. Không force push hoặc ghi đè commit của Chat. Production dùng main. Chỉ khi có yêu cầu release mới merge bản đã QA vào main và deploy đúng SHA qua Sites hiện tại. Ghi lại SHA, version, kết quả smoke test. Không nối development với production.
+Phiên bản tải file khởi động là hash nội dung: sau khi sửa bất kỳ script boot, save-merge.js, cloud-save.js hay CSS trong index.html, chạy `node scripts/stamp-asset-versions.mjs` và commit cả public/index.html lẫn worker/asset-versions.mjs. Không sửa tay `?v=` của các file này; tests/asset-versions.cjs trong prebuild chặn hash cũ.
 Giữ secrets ngoài Git. Không đưa database, bản lưu tiến độ hay dữ liệu cá nhân vào source. Xem README.md cho môi trường build và .openai/hosting.json cho binding.
 
 ## Quy trình kiểm thử tiết kiệm quota (2026-12-12)
