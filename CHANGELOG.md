@@ -1275,3 +1275,6 @@ Sửa lỗi cả nhóm 51 từ âm nhẹ bị liệt kê dưới “Dễ nhầm 
 
 ## 2026-12-21 — Phát âm
 Ưu tiên giọng Phổ thông cục bộ cho 9 âm đơn và 9 từ/cụm còn ghép. Dùng lại MP3 khi thiếu giọng hoặc lỗi trước khi bắt đầu đọc.
+
+## 2026-12-21 — Bản thu jí và yǔ
+Thay hai MP3 bằng bản thu trọn âm tiết, cập nhật nguồn, cache voice-licensed-4 và kiểm tra ưu tiên bản thu.

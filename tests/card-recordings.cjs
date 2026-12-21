@@ -75,7 +75,7 @@ run("stopSpeech();prepareRecording({h:'觉',p:'jiào'});speakCards([{h:'觉',p:'
 assert.equal(run("activeSpeech.audio !== firstPlayer && activeSpeech.audio.src === firstPlayer.src"),true);
 
 // Check alternatives independently of the runtime table, including quiz-only keys.
-const targets={min2:'民',shuai3:'甩',ji2:'急',min3:'敏',zi1:'资',shuang3:'爽',sen1:'森',shi1:'诗',yu3:'雨'};
+const targets={min2:'民',shuai3:'甩',min3:'敏',zi1:'资',shuang3:'爽',sen1:'森',shi1:'诗'};
 for(const word of '大兴机场 西安饭店 中学生 大学生 女朋友 男朋友 火车站 王老师 胡医生'.split(' ')){
  targets[Array.from(word,c=>c.codePointAt(0).toString(16)).join('-')]=word;
 }
@@ -92,6 +92,10 @@ run("playCardRecordings(['shi1']);activeSpeech.utterance.onerror()");
 assert.equal(run('played.at(-1)'),'assets/mandarin/shi1.mp3');
 run("playCardRecordings(['shi1']);activeSpeech.utterance.onstart();activeSpeech.utterance.onerror()");
 assert.equal(run('activeSpeech'),null);
-run("window.speechSynthesis.getVoices=()=>[{lang:'zh-CN',localService:false}];playCardRecordings(['yu3'])");
-assert.equal(run('played.at(-1)'),'assets/mandarin/yu3.mp3');
+for(const key of ['ji2','yu3']){
+ run("playCardRecordings(['"+key+"'])");
+ assert.equal(run('played.at(-1)'),'assets/mandarin/'+key+'.mp3');
+}
+run("window.speechSynthesis.getVoices=()=>[{lang:'zh-CN',localService:false}];playCardRecordings(['shi1'])");
+assert.equal(run('played.at(-1)'),'assets/mandarin/shi1.mp3');
 run('stopSpeech()');

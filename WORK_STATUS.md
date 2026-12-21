@@ -1447,3 +1447,6 @@ Tách markup settings-body và settings-footer, flex column chỉ khi dialog ope
 
 ## 2026-12-21 — Audio (base ff6068e)
 public/app.js, tests/card-recordings.cjs, docs/audio-status.md. Local MP3 audit 697/697 decoded, 155 DC corrected during simulated playback, 409 quiet heads, zero safe skips. 653 HSK card routes checked with mock local voice (641 MP3 / 12 synthesis), 214 radicals with recording fallback. Pending real listening on iOS/PWA and all 19 replacement sources including 么. No release.
+
+## 2026-12-21 — Mandarin ji2 / yu3 (base d3c08ea)
+Replaced two assets, updated app.js, index credits, card-recordings and docs. 48 kHz mono 96 kbps, integrated -19.3/-22.2 LUFS, true peaks -7.9/-7.7 dBFS. 697/697 decoded. Local card-recordings, speech-playback, speech-quality, audio-recovery, game-audio, audio-settings, context-practice passed. Pending listening review, iOS/PWA and 17 sources. No deploy.

@@ -910,7 +910,7 @@ function recordingKey(card) {
 const preparedRecordings = new Map();
 const RECORDING_LOAD_LIMIT=2500, MEDIA_START_LIMIT=3500, MEDIA_TOTAL_LIMIT=20000;
 function recordingURL(key) {
- return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-licensed-3';
+ return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-licensed-4';
 }
 function recordingBuffer(key) {
  if (!audioContext?.decodeAudioData || audioContext.state==='closed' || typeof fetch !== 'function') return null;
@@ -941,7 +941,7 @@ function prepareRecording(card) {
 // Temporary alternatives for the unresolved cuts in docs/audio-status.md.
 // Neutral 么 must stay recorded (standalone synthesis can produce yāo).
 const pendingVoiceText = new Map(Object.entries({
- min2:'民',shuai3:'甩',ji2:'急',min3:'敏',zi1:'资',shuang3:'爽',sen1:'森',shi1:'诗',yu3:'雨'
+ min2:'民',shuai3:'甩',min3:'敏',zi1:'资',shuang3:'爽',sen1:'森',shi1:'诗'
 }));
 for(const word of '大兴机场 西安饭店 中学生 大学生 女朋友 男朋友 火车站 王老师 胡医生'.split(' ')){
  pendingVoiceText.set(Array.from(word,c=>c.codePointAt(0).toString(16)).join('-'),word);
