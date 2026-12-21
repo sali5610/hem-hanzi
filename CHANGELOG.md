@@ -1281,3 +1281,6 @@ Sửa lỗi cả nhóm 51 từ âm nhẹ bị liệt kê dưới “Dễ nhầm 
 
 ## 2026-12-21 — Bản thu jí và yǔ
 Thay hai MP3 bằng bản thu trọn âm tiết, cập nhật nguồn, cache voice-licensed-4 và kiểm tra ưu tiên bản thu.
+
+## 2026-12-21 — 17 file phát âm
+Thay tám âm đơn và chín cụm bằng MP3 tổng hợp trọn lượt, bỏ chuyển sang giọng thiết bị ở 16 mục, cập nhật cache và nguồn âm thanh.
