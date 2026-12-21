@@ -37,6 +37,10 @@ function mergeAdaptiveSession(base,local,remote){
   else if(b?.complete&&!b.reviewSkipped&&!(a?.complete&&!a.reviewSkipped))source=remote;
   else if(a?.complete&&!b?.complete)source=local;
   else if(b?.complete&&!a?.complete)source=remote;
+  // Finished boards have no remaining interaction state. Prefer their
+  // compact completion mark over an older device's duplicate tile snapshot.
+  else if(a?.complete&&b?.complete&&sameSave(ao,bo)&&!!a.reviewSkipped===!!b.reviewSkipped&&!!local.compacted!==!!remote.compacted)
+   source=local.compacted?local:remote;
   else if(sameSave(ao,bo)){
    const old=base?.boards?.[key];
    if(sameSave(a,old)&&!sameSave(b,old))source=remote;
@@ -57,6 +61,14 @@ function mergeAdaptiveSession(base,local,remote){
  out.context.reviewIds=out.context.skillTargets.map(t=>t.id);
  out.completed=out.activities.filter((activity,i)=>activity.plan?.every((_,p)=>out.boards[i+':'+p]?.complete)).map(a=>a.key);
  out.finished=out.completed.length===out.activities.length;
+ // The validator needs a compaction marker whenever a completed board is
+ // represented only by its mark. Never label an unfinished merged plan compacted.
+ if(out.finished&&(local.compacted||remote.compacted)){
+  const shapes=[...new Set([...(local.compacted?.shapes||[]),...(remote.compacted?.shapes||[])])].sort();
+  for(const [key,b] of Object.entries(out.boards))if(b.complete&&!b.recallSubstituted)out.boards[key]=b.reviewSkipped?{complete:true,reviewSkipped:true}:{complete:true};
+  out.compacted={version:2,boards:Object.keys(out.boards).length,shapes};
+  delete out.reviewReplacedBoards;
+ }else delete out.compacted;
  out.reviewClosed=out.finished&&!!(local.reviewClosed||remote.reviewClosed);
  const pos=out.index+':'+out.page;
  if(out.boards[pos]!==newer.boards?.[pos]||out.boards[pos]?.complete)delete out.pendingGrade;

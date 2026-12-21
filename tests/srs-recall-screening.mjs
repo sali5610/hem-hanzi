@@ -1,6 +1,8 @@
 // FSRS due screening end to end: pick cards within the due workload budget, answer every question,
 // then the remediation turn must be buildable and the commit must stage (no "Không lưu được").
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
 import {createRequire} from 'node:module';
 import {recallEngine} from '../public/active-recall.js';
 import {createSmartReview} from '../public/smart-review.js';
@@ -34,7 +36,7 @@ for(const scenario of ['skip','correct','hint']){
  assert.equal(r('smartDueDraft.turn.sessionId'),draftId,'checkpoint resumes even with a full new-day ledger');
  delete ctx.smartReviewRuntime.checkpoint;
 
- assert(r('[...smartDueDraft.cards.values()].length<=REVIEW_BOARD_LIMIT&&dueWorkload([...smartDueDraft.cards.values()])<=DUE_WORK_LIMIT'),'screening fits one due group');
+ assert(r('smartDueDraft.cards.size<=REVIEW_BOARD_LIMIT&&duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan([...smartDueDraft.cards.keys()].map(id=>{const card=reviewCardFor(id);return {id,card,rows:srsRepairRows(card,srsCardStatus(book[id],card,Date.now()).rows.filter(r=>srsCardStatus(book[id],card,Date.now()).dueSkills.includes(r.skill)))}})).activities})<=DUE_WORK_LIMIT'),'screening fits one due group');
  let guard=0;
  while(r('!!activeRecallReview().view(smartDueDraft.turn).question')&&guard++<400){
   const q=JSON.parse(r('JSON.stringify((({id,stage})=>({id,stage}))(activeRecallReview().view(smartDueDraft.turn).question))'));
@@ -85,10 +87,10 @@ console.log('Partial-skill screening selects the overdue skill and stages a real
 // Targeted remediation: use the real bank, FSRS planner, grade protocol and
 // persisted app snapshots. A passed constituent must not reappear as a game
 // prerequisite for a failed compound; an actual assembly repair stays separate.
-for(const scenario of ['all-correct','mixed','repair','unsupported','hint']){
+for(const scenario of ['all-correct','mixed','repair','unsupported','hint','singleton-recognition']){
  const app=makeApp(undefined,'#review/due',null,{adaptive:true}),r=app.run,ctx=r('this');
  const specs=scenario==='mixed'?[['好','meaning'],['你好','composition']]:
-              scenario==='repair'?[['好','meaning']]:
+              scenario==='repair'||scenario==='singleton-recognition'?[['好','meaning']]:
               scenario==='unsupported'?[['你好','face']]:
               scenario==='hint'?[['好','assembly']]:[['好','meaning'],['你好','composition']];
  r(`var now=Date.now(),day=864e5;
@@ -121,7 +123,7 @@ for(const scenario of ['all-correct','mixed','repair','unsupported','hint']){
   }
   const norm=s=>q.normalize==='glyph'?s.normalize('NFC').trim():q.normalize==='pinyin'?s.normalize('NFC').trim().toLowerCase().replace(/\s+/g,''):s.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
   const remaining=q.options.slice(),ids=q.answer.map(answer=>remaining.splice(remaining.findIndex(o=>norm(o.label)===answer),1)[0].id);
-  if(scenario==='mixed'&&entry.id==='你好')ids[0]=remaining[0].id;
+  if(scenario==='mixed'&&entry.id==='你好'||scenario==='singleton-recognition')ids[0]=remaining[0].id;
   turn=review.advance(turn,q.questionId,{type:'submit',ids});
   turn=review.advance(turn,q.questionId,{type:'rate',remembered:true});
  }
@@ -130,9 +132,9 @@ for(const scenario of ['all-correct','mixed','repair','unsupported','hint']){
  const afterBook=JSON.parse(committed.after[keys[0]]),afterNav=JSON.parse(committed.after[keys[3]]),session=afterNav.sessions[id];
  assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>committed.after[k]!==null).map(k=>[k,JSON.parse(committed.after[k])]))),scenario+' server accepts receipt and adaptive plan');
  const pages=session.activities.flatMap(a=>a.plan?.flatMap(p=>p.indices.map(i=>[a.pool[i].senseId||a.pool[i].h,p.skill]))||[]);
- const expected=scenario==='mixed'?[['你好','composition']]:scenario==='repair'||scenario==='hint'?[['好','assembly']]:scenario==='unsupported'?[['你好','face']]:[];
+ const expected=scenario==='mixed'?[['你好','composition']]:scenario==='repair'||scenario==='hint'?[['好','assembly']]:scenario==='unsupported'?[['你好','face']]:scenario==='singleton-recognition'?[['好','meaning']]:[];
  assert.deepEqual(pages,expected,scenario+' only the failed or unresolved skill; no learned constituent boards');
- assert.equal(session.finished,scenario==='all-correct');
+ assert.equal(session.finished,scenario==='all-correct'||scenario==='singleton-recognition');
  if(scenario==='all-correct'){
   assert.equal(route,'#review/due');assert.equal(session.screenReceipt.pass.length,2);
  }else if(scenario==='mixed'){
@@ -147,7 +149,15 @@ for(const scenario of ['all-correct','mixed','repair','unsupported','hint']){
  const storage=new Map(app.storage);
  for(const key of keys)storage.set(key,committed.after[key]);
  const restored=makeApp(storage,'#review/due',null,{adaptive:true}),rr=restored.run;
- if(scenario==='all-correct')assert.equal(rr('currentDueTurn()'),undefined);
+ if(scenario==='singleton-recognition'){
+  assert.equal(route,'#review/due','do not open a trivial one-pair board');
+  assert.equal(session.context.recallDeferredRecognition,true);
+  assert(session.reviewClosed&&Object.values(session.boards).every(b=>b.reviewSkipped),'explicitly skipped game, not a grade');
+  assert.equal(rr('currentDueTurn()'),undefined,'deferred recognition does not block the next screening');
+  assert.equal(afterBook['好'].memorySrs.meaning.events.at(-1)[2],1,'lapse is retained');
+  rr('Date.now=()=>'+(Date.now()+864e5));
+  assert(rr("srsCandidateDue().some(e=>e.id==='好'&&e.rows.some(row=>row.skill==='meaning'))"),'deferred skill returns at its actual next appointment');
+ }else if(scenario==='all-correct')assert.equal(rr('currentDueTurn()'),undefined);
  else{
   assert.equal(rr('currentDueTurn()?.id'),id,scenario+' keeps immediate repair after reload');
   assert.equal(rr('JSON.stringify(currentDueTurn().context.skillTargets)'),JSON.stringify(expected.map(([id,skill])=>({id,skills:[skill]}))));
@@ -177,6 +187,27 @@ for(const scenario of ['all-correct','mixed','repair','unsupported','hint']){
   const final=makeApp(snap.storage,'#review/due',null,{adaptive:true});
   assert.equal(final.run('currentDueTurn()'),undefined,'finished game is not replayed after restart');
   assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>snap.storage.get(k)).map(k=>[k,JSON.parse(snap.storage.get(k))]))),scenario+' finished adaptive receipt passes server validation');
+  if(scenario==='mixed'){
+   const navKey=keys[3];
+   play(`navigationData.sessions[${JSON.stringify(id)}].updated=Date.now()-2*864e5;navPersist()`);
+   const before=Object.fromEntries(keys.filter(k=>snap.storage.get(k)).map(k=>[k,JSON.parse(snap.storage.get(k))]));
+   assert(play('compactFinishedSessions()'),'finished adaptive rendering snapshots compact');
+   const after=Object.fromEntries(keys.filter(k=>snap.storage.get(k)).map(k=>[k,JSON.parse(snap.storage.get(k))]));
+   const compacted=after[navKey].sessions[id];
+   assert(compacted.compacted&&Object.values(compacted.boards).every(b=>b.complete&&!b.tiles));
+   for(const k of ['activities','screenReceipt','skillAnswers','skillFailures','context','completed'])assert.deepEqual(compacted[k],before[navKey].sessions[id][k],k+' preserved');
+   assert.deepEqual(after[keys[0]],before[keys[0]],'every card and FSRS event preserved');
+   assert(JSON.stringify(after).length<JSON.stringify(before).length);
+   assert.doesNotThrow(()=>validateTransferData(after));
+   const merge=vm.runInNewContext(fs.readFileSync('public/save-merge.js','utf8')+'\nmergeSave');
+   // Concurrent changes outside the immutable plan require the board merge.
+   const other=JSON.parse(JSON.stringify(before));other[navKey].sessions[id].updated++;
+   for(const result of [merge({},after,other),merge({},other,after)]){
+    assert(result[navKey].sessions[id].compacted,'old client does not restore big tile cache');
+    assert.doesNotThrow(()=>validateTransferData(result));
+   }
+  }
+
  }
 }
 console.log('Targeted screening remediation: all pass, mixed compound, independent assembly repair, unsupported, hint and serialized resume');
@@ -199,4 +230,19 @@ console.log('Targeted screening remediation: all pass, mixed compound, independe
  r(`var pile=$('#cardpile');pile.getClientRects=()=>[];pile.innerHTML='unchanged';updateGarden()`);
  assert.equal(r("pile.innerHTML"),'unchanged','hidden legacy image pile not rebuilt');
  console.log('Full HSK1 due drawer: one candidate scan, same group and daily count; hidden image pile skipped; render '+r('elapsed')+' ms in VM');
+}
+
+// With acquired prerequisites and twelve single-skill due cards, screen all twelve.
+// The obsolete curriculum budget can reject this group although it needs just twelve moves.
+{
+ const app=makeApp(undefined,'#review/due',null,{adaptive:true}),r=app.run;
+ r(`var fixture=hskCards.filter(c=>!c.radical&&c.h.length>1&&!c.support&&!wordPrerequisites(c).length).slice(0,50);
+ fixture=uniqueCards(fixture).slice(0,12);
+ for(const c of [...hskCards,...lessonRadicalCards.values()])book[cardId(c)]={...c,seen:3,tier:1,nextReviewAt:Date.now()+864e5};
+ var candidates=fixture.map(card=>({id:cardId(card),card,rows:[{skill:'composition'}]}));
+ var picked=srsBoundedDueCandidates(candidates);`);
+ assert.equal(r('picked.length'),12,'actual workload packs twelve due targets');
+ assert.equal(r('duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan(picked).activities})'),12);
+ assert(r("srsCandidatePlan(picked).activities.every(a=>a.key==='words')"),'owned parts are pieces, not relearning targets');
+ console.log('Twelve compound targets fit a single actual-skill group');
 }

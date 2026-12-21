@@ -11,7 +11,7 @@ let standaloneHosting=document.documentElement?.dataset?.hhHosting==='standalone
 let localPreview=false;
 let upgradeBlocked=false;
 let scope=store.getItem('hanzi-active-player') || 'guest';
-let onlineOwner=null, timer, running=false, queued=false, appReady=false;
+let onlineOwner=null, timer, running=false, queued=false, appReady=false, bootSyncPending=false;
 let syncWriteBlocked='';
 const safeWriteReason=reason=>/^(?:REQUEST-JSON|REQUEST-ENVELOPE|SAVE-PARTITIONS|PORTABLE-[A-Z]+)$/.test(reason||'')?reason:'';
 const device=store.getItem('hanzi-device') || crypto.randomUUID();
@@ -68,6 +68,7 @@ function canRefresh(){
 
 function schedule(){
   if(localPreview||signingOut||legacyFailure||syncWriteBlocked)return;
+  if(!appReady){bootSyncPending=true;return;}
   clearTimeout(timer);
   timer=setTimeout(()=>sync().catch(syncError),550);
 }
@@ -570,6 +571,16 @@ function commitRecallLocally(id,draft){
   return {status:'applied',local:true};
  });
 }
+function adoptLocalRecallResult(after,apply){
+ if(legacyFailure||upgradeBlocked||resetting||!activeLegacyScope()||generationChanged()||
+    saveKeys.some(k=>store.getItem(scoped(k))!==after[k]))return false;
+ // Update the live state only after the durable exact-snapshot check.
+ apply();
+ captureLegacyView();
+ recallCommitInFlight=false;
+ schedule();
+ return true;
+}
 function accountRecallHost(id){
  return {
   readSnapshot:()=>Object.fromEntries(saveKeys.map(k=>[k,store.getItem(scoped(k))])),
@@ -586,7 +597,24 @@ function accountRecallHost(id){
     if(!accountRecallIdentityCurrent(id)||!legacyViewCurrent())return {status:'conflict',reason:'account-unavailable'};
     if(!sameSave(baseline,snapshot()))return {status:'retry',reason:'local-not-synced'};
     const adapter=await accountRecallAdapter(id);
-    return adapter.begin(id,draft);
+    const result=await adapter.begin(id,draft);
+    // If the server confirmed precisely this staged snapshot, finish the
+    // existing journal/install protocol here instead of starting the whole
+    // application again. Other remote changes still require normal recovery.
+    if(result.status==='applied'&&accountRecallIdentityCurrent(id)&&legacyViewCurrent()&&
+       saveKeys.every(k=>store.getItem(scoped(k))===draft.before[k])&&
+       sameSave(rawIncomingSnapshot(result.cloud.data),saveKeys.map(k=>draft.after[k]))){
+      const checkpointKey=scoped('recall-checkpoint-v1:'+(draft.checkpointKind||'due'));
+      try{
+        if(store.getItem(checkpointKey)===draft.checkpointRaw&&
+           await installIncomingWithRecovery(result.cloud.data,result.cloud.data,id.owner,id.epoch,true)&&
+           await adapter.acknowledge(result.record,id)&&store.getItem(checkpointKey)===draft.checkpointRaw){
+          store.removeItem(checkpointKey);
+          if(store.getItem(checkpointKey)===null)return {status:'applied',local:true,confirmed:true};
+        }
+      }catch(error){legacyFence(error);return {status:'uncertain'};}
+    }
+    return result;
    });});
    if(result.status==='retry'&&result.reason!=='incoming-install'||result.status==='conflict'&&result.reason==='stale-base'){
     recallCommitInFlight=false;
@@ -740,6 +768,20 @@ async function sync(start=false){
       const replay=!!(pending?.id&&pending.local&&pending.revision===cloud.revision&&pending.epoch===epoch);
       const local=replay?pending.local:currentLocal;
       const merged=mergeSave(base,local,cloud.data);
+      // Warm, authenticated boot: there is no incoming state to install and
+      // no uncertain mutation to recover. Uploading an entire growing save
+      // must not be a prerequisite for opening the game.
+      if(start&&standaloneHosting&&scope===owner&&initialScope===owner&&initialMarker===owner&&
+         !pending&&!accountRecord&&!upgradeBlocked&&!legacyFailure&&sameSave(base,cloud.data)&&
+         sameSave(merged,currentLocal)&&!sameSave(merged,cloud.data)&&sameSave(snapshot(),currentLocal)){
+        let safe=false;
+        try{validateTransferData(currentLocal);safe=true;}catch{}
+        if(safe){
+          queued=true;
+          status('Đã lưu trên máy · Chờ đồng bộ');
+          return {owner,synced:false,backgroundWrite:true};
+        }
+      }
       if(!sameSave(merged,cloud.data)){
         const id=replay?pending.id:crypto.randomUUID();
         if(!replay)await writeMetadata('pending',{id,local,revision:cloud.revision,epoch});
@@ -1322,9 +1364,9 @@ function loadBootScript(src,version,retryToken=''){
     const script=document.createElement('script');
     const query=bootScriptQuery(version,retryToken);
     script.src=src+'.js'+query;
-    let done=false;
+    let done=false,deadline;
     const finish=error=>{
-      if(done)return;done=true;
+      if(done)return;done=true;clearTimeout(deadline);
       window.removeEventListener('error',onRuntimeError,true);
       script.onload=script.onerror=null;
       if(error)reject(error);else resolve();
@@ -1338,6 +1380,7 @@ function loadBootScript(src,version,retryToken=''){
     window.addEventListener('error',onRuntimeError,true);
     script.onload=()=>finish();
     script.onerror=()=>finish(Error('BOOT-LOAD-'+src));
+    deadline=setTimeout(()=>{script.remove();finish(Error('BOOT-LOAD-'+src));},20000);
     document.body.append(script);
   });
 }
@@ -1358,7 +1401,6 @@ function preloadBootScripts(){
 }
 let bootStage='INIT';
 (async()=>{
-  try{preloadBootScripts();}catch{}
   if(STORAGE_V2_GAMEPLAY_ENABLED){
     const {openLocalGameplayV2,progressStorageError}=await import('./storage-gameplay-v2.mjs');
     v2Gameplay=await openLocalGameplayV2({storage:store,device,confirmClaim:()=>confirm('Chuyển tiến trình khách trên thiết bị này vào tài khoản vừa đăng nhập?'),onState:state=>{
@@ -1388,6 +1430,9 @@ let bootStage='INIT';
     if(!await bootLegacySync())return;
     if(!localPreview&&!standaloneHosting)migrateLegacyMusic();
   }
+  // On constrained connections prioritize verified account/progress over
+  // the twenty script downloads; cache-hashed scripts still preload in parallel.
+  try{preloadBootScripts();}catch{}
   document.querySelector('#signin-save').hidden=localPreview||!!onlineOwner;
   if(!v2Gameplay){
     for(const type of ['click','keydown','input','change','submit','dragstart','drop'])document.addEventListener(type,event=>{
@@ -1466,6 +1511,7 @@ let bootStage='INIT';
   if(legacyFailure)showLegacyFailure();else {
     if(syncWriteBlocked)status('Đã lưu trên máy · Chờ đồng bộ');
     document.getElementById('app-loading').hidden = true;
+    if(bootSyncPending){bootSyncPending=false;schedule();}
   }
 })().catch(error => {
   console.error('Could not start Hẻm Hanzi', error);

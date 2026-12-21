@@ -410,7 +410,7 @@ def check_account(browser, url):
             page.goto(url+'/__recall_account?case='+case)
             page.wait_for_function('!!window.accountResult',timeout=30000)
             result=page.evaluate('window.accountResult')
-            assert result.get('checks')==8 and not errors,(browser.browser_type.name,case,result,errors)
+            assert result.get('checks')==9 and not errors,(browser.browser_type.name,case,result,errors)
             print(f'{browser.browser_type.name}: {result["checks"]} {case} account host/boot scenarios with native IndexedDB/Web Locks PASS',flush=True)
         finally:
             context.close()

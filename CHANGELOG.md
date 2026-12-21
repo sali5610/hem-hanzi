@@ -1284,3 +1284,7 @@ Thay hai MP3 bằng bản thu trọn âm tiết, cập nhật nguồn, cache voi
 
 ## 2026-12-21 — 17 file phát âm
 Thay tám âm đơn và chín cụm bằng MP3 tổng hợp trọn lượt, bỏ chuyển sang giọng thiết bị ở 16 mục, cập nhật cache và nguồn âm thanh.
+
+
+## 2026-12-21 — FSRS due batching and sync startup
+Đóng gói theo kỹ năng thực, tối đa 12 thẻ và 36 mục; không luyện lại bộ/chữ đã thu thập chỉ để ráp. Một lỗi nhận diện có Again thật không bắt ghép bàn 2 tile; lưu và chờ lượt kế tiếp. Thu gọn board cache FSRS đã xong, giữ dữ liệu học. Mở nhanh khi server đã xác thực và không có incoming; kết quả Recall exact local/confirmed được cài trong cùng shell; script preload sau GET, deadline script. Staging GitHub Pages tách riêng, không chạy QA release, không nối database production.

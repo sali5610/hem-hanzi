@@ -1,0 +1,42 @@
+name: GitHub staging (preview only)
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: hem-hanzi-github-staging
+  cancel-in-progress: true
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare pinned scheduler (no QA/build pipeline)
+        run: |
+          mkdir -p "$RUNNER_TEMP/staging-fsrs"
+          npm pack ts-fsrs@5.4.1 --pack-destination "$RUNNER_TEMP/staging-fsrs"
+          tar -xzf "$RUNNER_TEMP/staging-fsrs/ts-fsrs-5.4.1.tgz" -C "$RUNNER_TEMP/staging-fsrs"
+          printf '/* ts-fsrs@5.4.1, MIT. See fsrs-vendor.LICENSE.txt */\n' > public/fsrs-vendor.js
+          sed '/^\/\/# sourceMappingURL=/d' "$RUNNER_TEMP/staging-fsrs/package/dist/index.umd.js" >> public/fsrs-vendor.js
+          cp "$RUNNER_TEMP/staging-fsrs/package/LICENSE" public/fsrs-vendor.LICENSE.txt
+      - run: node scripts/prepare-github-staging.mjs
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: staging-public
+      - id: publish
+        uses: actions/deploy-pages@v4

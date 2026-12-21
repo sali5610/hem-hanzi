@@ -39,7 +39,7 @@ assert(run("playSession&&playSession.context.adaptiveSrs&&playSession.context.du
 const admitted=run('Object.keys(navigationData.srsDaily.ids).length')
 assert(admitted>0&&admitted<=60,'targets admitted: '+admitted)
 assert(run('Object.keys(navigationData.srsDaily.ids).sort().join()===playSession.context.reviewIds.slice().sort().join()'),'fallback charges only actual game targets')
-assert(run('playSession.context.reviewIds.length===1||dueWorkload(playSession.context.reviewIds.map(reviewCardFor))<=DUE_WORK_LIMIT'),'fallback uses the same workload budget')
+assert(run('playSession.context.reviewIds.length===1||duePracticeCount(playSession)<=DUE_WORK_LIMIT'),'fallback uses the same workload budget')
 assert(run(`hskCards.filter(c=>!c.radical&&characterPath([c]).tasks.some(t=>!playableAssemblyTask(t))).length>0`),'fixture includes prohibited stroke tasks')
 assert(run(`hskCards.filter(c=>!c.radical&&[...c.h].length===1).every(c=>srsCardSkills(c).includes('assembly')===characterPath([c]).tasks.some(playableAssemblyTask))`),'scheduler and assembly game agree for the whole catalogue')
 assert(run(`srsCandidatePlan(hskCards.filter(c=>!c.radical&&characterPath([c]).tasks.some(t=>!playableAssemblyTask(t))).map(card=>({id:cardId(card),card,rows:srsCardSkills(card).map(skill=>({skill}))}))).activities.filter(a=>a.key==='assembly').every(a=>a.pool.every(playableAssemblyTask))`),'no forbidden assembly task in adaptive plan')

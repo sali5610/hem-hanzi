@@ -314,6 +314,30 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,
   t=setup({local:15});reads=posts=0;t.ctx.fetch=async(_,o)=>o.method==='POST'?(posts++,unavailable):success(++reads===1?remote():{...remote(),receipts:{reset:'new-epoch'}});
   await assert.rejects(t.run('sync()'),/write:503/);assert.equal(posts,1);assert.equal(t.xp(),15);assert.equal(t.reloads(),0);
  }
+ // A locally committed receipt can be adopted without reloading only if
+ // every raw partition still matches the exact durable after snapshot.
+ {
+  const t=setup({remote:10,local:10});
+  t.run('captureLegacyView()');
+  const raw=t.run('accountRecallHost({owner:scope,epoch:activeEpoch}).readSnapshot()');
+  t.ctx.after=raw;let adopted=0;t.ctx.adopt=()=>adopted++;
+  t.memory.set('hanzi-user:player:'+key,JSON.stringify({xp:11}));
+  assert.equal(t.run('adoptLocalRecallResult(after,adopt)'),false);assert.equal(adopted,0);
+  t.ctx.after=t.run('accountRecallHost({owner:scope,epoch:activeEpoch}).readSnapshot()');
+  assert.equal(t.run('adoptLocalRecallResult(after,adopt)'),true);assert.equal(adopted,1);
+  assert.equal(t.run('legacyViewCurrent()'),true);assert.equal(t.reloads(),0);
+ }
+ // A verified warm boot no longer waits for a full save upload.
+ {
+  const warm=setup({local:15,remote:10,base:10,standaloneShell:true});
+  const result=await warm.run('sync(true)');
+  assert.equal(result.backgroundWrite,true);assert.equal(result.synced,false);
+  assert.equal(warm.xp(),15);assert.equal(warm.writes(),0);assert.equal(warm.reloads(),0);
+  assert.equal((await warm.run('sync()')).synced,true);assert.equal(warm.writes(),1);
+  const incoming=setup({local:15,remote:20,base:10,standaloneShell:true});
+  assert.equal((await incoming.run('sync(true)')).synced,true);assert.equal(incoming.xp(),25);
+  assert.equal(incoming.writes(),1,'incoming cloud state must still merge before boot');
+ }
  // Connection timeout recovery (native fetch AbortError and transport errors).
  // A retry must either acknowledge the original receipt or reuse its wire
  // identity; a late response cannot cause a second increment.
@@ -327,6 +351,8 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,
   await t.run('sync()');assert.equal(reads,2);assert.equal(posts,1);assert.equal(t.xp(),15);
   for(const incoming of [false,true]){
    const session=setup({local:15});let accepted=false;const attempts=[];
+   // Retain the cold-account startup recovery test (warm verified boot now defers upload).
+   session.run("scope='previous-account'");
    session.ctx.fetch=async(_,o)=>{
     if(o.method==='POST'){attempts.push(o.body);if(!accepted)throw timeout();return ok({})}
     const data=remote();if(incoming)data.data[key].xp=20;
@@ -623,6 +649,7 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,
  // startup write. Never acknowledge a rejected mutation or install its merge.
  for(const scenario of ['valid','invalid-local','missing-partition','read-failure','account-change','epoch-change']){
   t=setup({local:15,remote:10,base:10});let attempts=0,allow=false;
+  t.run("scope='previous-account'"); // cold account: retain the write-rejection boot contract
   const rawKey='hanzi-user:player:'+key;
   if(scenario==='invalid-local')t.memory.set(rawKey,JSON.stringify({xp:15,unsafe:'<img>'}));
   const before=t.memory.get(rawKey);

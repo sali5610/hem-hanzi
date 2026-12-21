@@ -932,8 +932,7 @@ function srsBoundedDueCandidates(candidates){
   // require all due skills, and an unresolved assembly repair is independent.
   // Reserve enough room for that worst case before admitting the screen.
   const worst=next.map(e=>({...e,rows:srsRepairRows(e.card,e.rows)}));
-  if(!chosen.length||(dueWorkload(next.map(e=>e.card))<=DUE_WORK_LIMIT&&
-   duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan(worst).activities})<=DUE_WORK_LIMIT))chosen.push(entry);
+  if(!chosen.length||duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan(worst).activities})<=DUE_WORK_LIMIT)chosen.push(entry);
  }
  return chosen;
 }
@@ -1183,6 +1182,18 @@ function planRecallRemediation(runtime,decision,priority){
  }:makeSession;
  return runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:priority},planner,duePracticeCount);
 }
+// A one-pair recognition board tests nothing beyond the screening answer.
+// An observed lapse is already recorded as Again; leave it to its real
+// relearning appointment, where it can be screened with the next batch.
+// Keep the receipt and original plan with explicit skipped-board marks.
+// Never defer assembly, composition or unsupported cards.
+function deferSingletonRecognition(decision,plan){
+ const s=plan?.session;
+ if(!SRS_ACTIVE||decision.remediationIds.length!==1||plan.workload!==1||!s?.context.adaptiveSrs)return false;
+ const id=decision.remediationIds[0],target=s.context.skillTargets?.[0],e=decision.observations.find(o=>o.cardId===id);
+ return target?.id===id&&target.skills.length===1&&['face','meaning'].includes(target.skills[0])&&
+  !!e&&!e.repairRequired&&recallFsrsSkill(e)===target.skills[0]&&!e.qualified;
+}
 function recallSummary(decision,plan){
  const correct=decision.observations.filter(o=>o.outcome==='correct').length;
  const pending=decision.remediate.map(item=>{
@@ -1192,7 +1203,8 @@ function recallSummary(decision,plan){
  const count=decision.remediationIds.length-pending.length;
  return '<p role="status">Đúng '+correct+'/'+decision.observations.length+' · '+decision.pass.length+' thẻ vượt qua · '+count+' thẻ cần ôn lại</p>'+
   (pending.length?'<p>'+pending.length+(count?' thẻ luyện kèm (':' thẻ để ôn riêng (')+[...new Set(pending)].join(', ')+').</p>':'')+
-  '<p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p>';
+  (deferSingletonRecognition(decision,plan)?'<p>1 thẻ chưa nhớ · Sẽ kiểm tra lại ở lượt ôn kế tiếp theo lịch trí nhớ.</p>':
+  '<p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p>');
 }
 async function commitSmartDuePreview(draft){
  const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
@@ -1209,6 +1221,17 @@ async function commitSmartDuePreview(draft){
  if(before[bookKey]===null||before[navKey]===null||JSON.stringify(JSON.parse(before[bookKey]))!==JSON.stringify(book)||JSON.stringify(JSON.parse(before[navKey]))!==JSON.stringify(navigationData))return false;
  const staged=runtime.protocol.stageDecision({decision,bookData:book,navData:navigationData,remediationSession:plan.session,projectGrade:SRS_ACTIVE?applyFsrsDueGrade:applyLegacyDueGrade,now,activeRound:roundToken});
  if(!staged)return false;
+ // Only defer after the actual FSRS lapse was accepted by the grade protocol.
+ const deferred=deferSingletonRecognition(decision,plan)&&staged.applied.includes(decision.remediationIds[0]);
+ if(deferred){
+  const session=staged.session;
+  session.context.recallDeferredRecognition=true;
+  // This is an intentionally skipped *game*, not a passed game or a second grade.
+  // The committed Again event is the durable queue until its FSRS appointment.
+  session.activities.forEach((a,i)=>a.plan.forEach((_,p)=>session.boards[i+':'+p]={complete:true,reviewSkipped:true}));
+  session.completed=session.activities.map(a=>a.key);
+  session.finished=session.reviewClosed=true;
+ }
  const after={...before,[bookKey]:JSON.stringify(staged.book),[navKey]:JSON.stringify(staged.navigation)};
  const origin=location.hash;
  const result=await host.commit({transactionId:decision.sessionId,before,after,...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}: {})});
@@ -1216,7 +1239,12 @@ async function commitSmartDuePreview(draft){
  // for normal boot recovery; do not auto-reload into the same network outage.
  if(result.status==='retry')return 'retry';
  if(result.status!=='applied')return 'recovery';
- if(result.status==='applied'&&location.hash===origin)history.replaceState(history.state,'',staged.session.finished||!recallNeedsGame(decision)?'#review/due':sessionLink(staged.session));
+ const route=staged.session.finished||deferred||!recallNeedsGame(decision)?'#review/due':sessionLink(staged.session);
+ if(result.local&&adoptLocalRecallResult(after,()=>{book=staged.book;navigationData=staged.navigation;smartDueDraft=null;smartDueSelection=[];})){
+  if(location.hash===origin)go(route,true);
+  return true;
+ }
+ if(location.hash===origin)history.replaceState(history.state,'',route);
  location.reload();
  return true;
 }
@@ -1244,6 +1272,10 @@ async function commitCumulativeRecall(draft){
  const result=await host.commit({transactionId:staged.session.id,before,after,checkpointKind:'cumulative',...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}:{})});
  if(result.status==='retry')return 'retry';
  if(result.status!=='applied')return 'recovery';
+ if(result.local&&adoptLocalRecallResult(after,()=>{book=JSON.parse(after['hanzi-garden-v1']);navigationData=staged.navigation;smartChallengeDraft=null;smartDueSelection=[];})){
+  if(location.hash===origin)go(sessionLink(staged.session),true);
+  return true;
+ }
  if(location.hash===origin)history.replaceState(history.state,'',sessionLink(staged.session));
  location.reload();
  return true;
@@ -1313,7 +1345,7 @@ function renderSmartDuePreview(){
   frame(decision&&plan?recallSummary(decision,plan)+'<button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
   if((runtime.accountCommit||runtime.localCommit)&&decision&&plan&&!decision.defer.length){
    const button=page.querySelector('#recall-close');
-   button.textContent=plan.session&&recallNeedsGame(decision)?'Tiếp tục ôn':'Hoàn tất lượt ôn';
+   button.textContent=plan.session&&!deferSingletonRecognition(decision,plan)&&recallNeedsGame(decision)?'Tiếp tục ôn':'Hoàn tất lượt ôn';
    bindRecallFinish(button,'due',draft,commitSmartDuePreview,()=>{if(!onRecallView('due')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('due',draft,()=>{if(smartDueDraft!==draft)return;smartDueDraft=null;if(onRecallView('due')){smartDueSelection=[];renderReview('due');}});});
    }else bind('recall-close',()=>{if(!onRecallView('due')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('due',draft,()=>{
    if(smartDueDraft!==draft)return;
@@ -1565,6 +1597,10 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
  const targets=selected.map(({id,rows})=>({id,skills:rows.map(r=>r.skill)}));
  const byId=new Map(),poolByKey=new Map();
  const owned=c=>{const entry=book[cardId(c)];return !!(entry?.seen>0||entry?.cleanRounds>0)};
+ const learned=acquired(),learnedGlyphs=new Set(learned.filter(c=>!c.radical&&!c.componentOnly&&[...c.h].length===1).map(c=>c.h));
+ const learnedRadicals=new Set(learned.filter(c=>c.radical).map(c=>radicalByForm.get(c.h)||c.h));
+ const learnedWords=new Set(learned.filter(c=>!c.radical&&!c.componentOnly&&[...c.h].length>1).map(c=>c.h));
+ const knownPiece=c=>owned(c)||(c.radical||c.kind==='radical'?learnedRadicals.has(radicalByForm.get(c.h)||c.h):learnedGlyphs.has(c.h));
  const targetSkills=new Map(targets.map(t=>[t.id,new Set(t.skills)]));
  function put(key,card,skill,prerequisite=false){
   if(!card)return;
@@ -1582,7 +1618,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   put(card.radical||card.kind==='radical'?'radicals':'characters',card,skill,prerequisite);
  }
  function needRadical(card){
-  if(owned(card))return;
+  if(knownPiece(card))return;
   addRecognition(card,'face',true);addRecognition(card,'meaning',true);
  }
  function addAssembly(card,prerequisite){
@@ -1591,7 +1627,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   for(const task of path.tasks.filter(playableAssemblyTask))put('assembly',task,'assembly',prerequisite);
  }
  function needCharacter(card){
-  if(!card||owned(card))return;
+  if(!card||knownPiece(card))return;
   if(card.radical||card.kind==='radical'){needRadical(card);return;}
   addAssembly(card,true);addRecognition(card,'face',true);addRecognition(card,'meaning',true);
  }
@@ -1605,7 +1641,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   if(visitedWords.has(id))return;
   visitedWords.add(id);
   for(const h of new Set([...card.h]))needCharacter(partCard(h,card));
-  for(const part of wordPrerequisites(card))if(!owned(part))addComposition(part,true);
+  for(const part of wordPrerequisites(card))if(!owned(part)&&!learnedWords.has(part.h))addComposition(part,true);
   put('words',card,'composition',prerequisite);
  }
  for(const {card,id} of selected){
@@ -1632,7 +1668,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
    const recognitionSkill=skill==='face'||skill==='meaning';
    // Keep prerequisite words shorter than the compound that needs them.
    if(skill==='composition')list=[...list].sort((a,b)=>a.card.h.length-b.card.h.length);
-   const boards=recognitionSkill?recognitionBoards(list.map(r=>r.card),limit,true,false):
+   const boards=recognitionSkill?recognitionBoards(list.map(r=>r.card),limit,skill==='meaning',true):
     Array.from({length:Math.ceil(list.length/limit)},(_,i)=>list.slice(i*limit,(i+1)*limit).map(r=>r.card));
    if(skill==='meaning')pairReviewPictures(boards,limit,card=>card);
    const rowMap=new Map(list.map(r=>[r.id,r]));
@@ -2094,7 +2130,8 @@ for(const session of playableSavedSessions()){
 // Finished sessions from before today keep their results but drop board snapshots (~88% of their size).
 // Each board shrinks to its completion mark, so group progress, lesson menus and availability read as before.
 // Kept: context, activities, flags, completed, receipts, recall-substitution marks and acknowledged shapes.
-// Same-day sessions stay whole for "Đã ôn hôm nay"; adaptive sessions merge per board and are left alone.
+// Same-day sessions stay whole for "Đã ôn hôm nay". Adaptive plans, skill
+// answers and immutable receipts are retained; only finished board render caches shrink.
 function compactBoardMark(b){return b?.recallSubstituted?b:b?.complete?(b.reviewSkipped?{complete:true,reviewSkipped:true}:{complete:true}):null}
 function compactFinishedSessions(now=Date.now()){
  const today=new Date(now);today.setHours(0,0,0,0);
@@ -2105,8 +2142,9 @@ function compactFinishedSessions(now=Date.now()){
    s.activities.forEach((a,i)=>{for(let p=0;p<activityPages(a,s);p++)s.boards[i+':'+p]||={complete:true}});
    s.compacted.version=2;changed=true;continue;
   }
-  if(!s.finished||s.compacted||s.context?.adaptiveSrs||s.orderVersion!==5||!s.fullPieceBoards||!((s.updated||0)<today.getTime()))continue;
+  if(!s.finished||s.compacted||s.orderVersion!==5||!s.fullPieceBoards||!((s.updated||0)<today.getTime()))continue;
   const boards=s.boards||{},keep={};
+  if(s.context?.adaptiveSrs&&!s.activities.every((a,i)=>a.plan?.every((_,p)=>boards[i+':'+p]?.complete)))continue;
   for(const [key,b] of Object.entries(boards)){const mark=compactBoardMark(b);if(mark)keep[key]=mark}
   const shapes=[...new Set(sessionKnownShapes(s))].sort();
   s.boards=keep;delete s.reviewReplacedBoards;
