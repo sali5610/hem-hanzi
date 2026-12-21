@@ -554,23 +554,44 @@ function accountRecallCheckpoint(id){
   available:()=>accountRecallIdentityCurrent(id)&&!recallCommitInFlight&&legacyViewCurrent()&&typeof navigator.locks?.request==='function',
   lock:withAccountCheckpointLock});
 }
+// The cloud-first path needs a fully synced copy. When sync is slow or blocked,
+// install the graded result locally in one guarded write and let ordinary sync
+// deliver it; the checkpoint is removed in the same write, so it cannot grade twice.
+function commitRecallLocally(id,draft){
+ return withAccountCheckpointLock(async()=>{
+  const checkpointKey=scoped('recall-checkpoint-v1:'+(draft.checkpointKind||'due'));
+  if(!accountRecallIdentityCurrent(id)||legacyFailure||!legacyViewCurrent()||typeof draft.checkpointRaw!=='string'||store.getItem(checkpointKey)!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
+  if(saveKeys.some(k=>store.getItem(scoped(k))!==draft.before[k]))return {status:'conflict',reason:'stale-local'};
+  if(saveKeys.some(k=>k!=='hanzi-garden-v1'&&k!=='hanzi-match-navigation-v1'&&draft.before[k]!==draft.after[k]))return {status:'conflict',reason:'unexpected-partition'};
+  const writes=new Map(saveKeys.map(k=>[scoped(k),draft.after[k]]));writes.set(checkpointKey,null);
+  const expected=new Map(saveKeys.map(k=>[scoped(k),draft.before[k]]));expected.set(checkpointKey,draft.checkpointRaw);
+  try{commitLegacyWrites(writes,false,expected,true);}catch{return {status:'recover-required'};}
+  status('Đã lưu trên máy · Chờ đồng bộ');
+  return {status:'applied',local:true};
+ });
+}
 function accountRecallHost(id){
  return {
   readSnapshot:()=>Object.fromEntries(saveKeys.map(k=>[k,store.getItem(scoped(k))])),
   async commit(draft){
    if(!SMART_REVIEW_ACCOUNT_ENABLED||!accountRecallIdentityCurrent(id)||!appReady||signingOut||recallCommitInFlight||!legacyViewCurrent()||typeof navigator.locks?.request!=='function')return {status:'conflict',reason:'account-unavailable'};
    // No receipt has been written: leave the finished screen available to retry.
-   if(running||syncWriteBlocked){if(!running)sync().catch(syncError);return {status:'retry',reason:'sync-pending'};}
+   if(running||syncWriteBlocked)return commitRecallLocally(id,draft);
    recallCommitInFlight=true;clearTimeout(timer);
    try{const result=await withLegacyReceiptLock(async()=>{return withAccountCheckpointLock(async()=>{
     if(!['due','cumulative'].includes(draft.checkpointKind||'due')||typeof draft.checkpointRaw!=='string'||!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||store.getItem(scoped('recall-checkpoint-v1:'+(draft.checkpointKind||'due')))!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
-    if(await readMetadata('pending',null)||await readMetadata(incomingInstallKey,null))return {status:'retry',reason:'sync-pending'};
+    if(await readMetadata(incomingInstallKey,null))return {status:'retry',reason:'incoming-install'};
+    if(await readMetadata('pending',null))return {status:'retry',reason:'sync-pending'};
     const baseline=await readMetadata('baseline',{});
     if(!accountRecallIdentityCurrent(id)||!legacyViewCurrent())return {status:'conflict',reason:'account-unavailable'};
     if(!sameSave(baseline,snapshot()))return {status:'retry',reason:'local-not-synced'};
     const adapter=await accountRecallAdapter(id);
     return adapter.begin(id,draft);
    });});
+   if(result.status==='retry'&&result.reason!=='incoming-install'||result.status==='conflict'&&result.reason==='stale-base'){
+    recallCommitInFlight=false;
+    return commitRecallLocally(id,draft);
+   }
    if(result.status==='retry'){
     recallCommitInFlight=false;
     // A previously scheduled admission write may not have run yet.
@@ -746,9 +767,13 @@ async function sync(start=false){
           if(!syncLegacyViewCurrent(start))return;
           if(checked.receipts?.[device]===id||checked.revision!==cloud.revision){cloud=checked;continue;}
           if(!sameSave(checked.data,cloud.data))throw Error('sync-revision-inconsistent');
-          try{r=await cloudRequest(request,35000);transportError=null;}catch(error){
+          // At startup a verified-unsent write is kept locally and retried in the background;
+          // a second long upload would hold the loading screen for up to 50 s on a slow PWA network.
+          if(!(start&&standaloneHosting&&transportError)){
+           try{r=await cloudRequest(request,35000);transportError=null;}catch(error){
             if(!transientSyncTransport(error))throw error;
             transportError=taggedSyncTransport(error,'write');
+           }
           }
           if(legacyFailure)return;
           if(!activeLegacyScope()||generationChanged()){location.reload();return}
@@ -1295,7 +1320,7 @@ async function bootLegacySync(){
 function loadBootScript(src,version,retryToken=''){
   return new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    const query='?v='+encodeURIComponent(version)+(retryToken?'&retry='+encodeURIComponent(retryToken):'');
+    const query=bootScriptQuery(version,retryToken);
     script.src=src+'.js'+query;
     let done=false;
     const finish=error=>{
@@ -1316,6 +1341,10 @@ function loadBootScript(src,version,retryToken=''){
     document.body.append(script);
   });
 }
+const BOOT_SCRIPTS=['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback'];
+function bootScriptVersion(src){return ['app','navigation'].includes(src)?'review-stability-1':src==='rewards'?'skill-repair-1':['hsk','context-practice'].includes(src)?'sound-contrast-1':src==='character-structures'?'short-origin-2':['app','character-structures'].includes(src)?'component-clarity-1':src==='navigation'?'lesson-reading-copy-1':src==='study-cards'?'reading-sync-1':['memory-srs','rewards'].includes(src)?'srs-recall-fix-1':['app','study-cards','character-structures'].includes(src)?'assembly-variants-1':['navigation','rewards'].includes(src)?'active-recall-live-1':['app','navigation','hsk','hsk-data'].includes(src)?'core-gameplay-3-6b':src==='hsk'?'knowledge-radical-dedup-2-8c':src==='character-structures'?'knowledge-origin-historical-2-7e':['hsk','character-structures','context-practice','navigation'].includes(src)?'knowledge-graph-2-6b':src==='hsk-data'?'knowledge-partitive-2-8':src==='compound-notes'?'knowledge-partitive-2-8':src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src==='han-viet'?'han-viet-context-2-8b' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';}
+function bootRetryToken(){const token=new URLSearchParams(location.search||'').get('hhRetry')||'';return /^[a-z0-9]{1,20}$/.test(token)?token:'';}
+function bootScriptQuery(version,retryToken){return '?v='+encodeURIComponent(version)+(retryToken?'&retry='+encodeURIComponent(retryToken):'');}
 let bootStage='INIT';
 (async()=>{
   if(STORAGE_V2_GAMEPLAY_ENABLED){
@@ -1370,11 +1399,10 @@ let bootStage='INIT';
     smartReviewRuntime={review,protocol,engine:recallEngine,cumulative:createCumulativeRecall(recallEngine,review),checkpoint:enableAccountRecall?accountRecallCheckpoint({owner:scope,epoch:activeEpoch}):typeof navigator.locks?.request==='function'?localRecallCheckpoint():null,accountCommit:enableAccountRecall?accountRecallHost({owner:scope,epoch:activeEpoch}):null,localCommit:!enableAccountRecall&&typeof navigator.locks?.request==='function'?(()=>{const host=localRecallHost(protocol);return {readSnapshot:host.readSnapshot,commit:draft=>commitLocalRecallDraft(host,draft)};})():null};
   }
   const memoryRegistry=v2Gameplay?(await import('./storage-legacy-registry.mjs')).legacyIdentityRegistry():null;
-  for(const src of ['compound-notes','learning','curriculum','study-cards','hsk-data','mandarin-recordings','context-data','app','hsk','radical-notes','character-structure-data','character-structures','fsrs-vendor','memory-srs','rewards','navigation','han-viet','card-gallery','context-practice','feedback']){
-    const version = ['app','navigation'].includes(src)?'review-stability-1':src==='rewards'?'skill-repair-1':['hsk','context-practice'].includes(src)?'sound-contrast-1':src==='character-structures'?'short-origin-2':['app','character-structures'].includes(src)?'component-clarity-1':src==='navigation'?'lesson-reading-copy-1':src==='study-cards'?'reading-sync-1':['memory-srs','rewards'].includes(src)?'srs-recall-fix-1':['app','study-cards','character-structures'].includes(src)?'assembly-variants-1':['navigation','rewards'].includes(src)?'active-recall-live-1':['app','navigation','hsk','hsk-data'].includes(src)?'core-gameplay-3-6b':src==='hsk'?'knowledge-radical-dedup-2-8c':src==='character-structures'?'knowledge-origin-historical-2-7e':['hsk','character-structures','context-practice','navigation'].includes(src)?'knowledge-graph-2-6b':src==='hsk-data'?'knowledge-partitive-2-8':src==='compound-notes'?'knowledge-partitive-2-8':src==='navigation'?'foundation-due-checkpoint-1':['app','feedback'].includes(src)?'foundation-audio-lifecycle-1':src==='context-practice'?'comparison-open-catalog-1':['app','feedback','navigation'].includes(src)?'audio-recovery-3':['hsk-data','navigation','study-cards'].includes(src)?'pattern-six-roles-1':['memory-srs','rewards','navigation'].includes(src)?'fsrs-canonical-v2-cache':['hsk-data','navigation'].includes(src)?'grammar-formulas-4-audio-1':['app','context-practice'].includes(src)?'sound-practice-7':['fsrs-vendor','memory-srs','rewards','navigation'].includes(src)?'fsrs-replay-1':src==='app'?'fsrs-schedule-1':src==='study-cards'?'sentence-disclosure-1':['hsk-data','hsk'].includes(src)?'card-sentences-1':src==='navigation'?'lesson-patterns-1':src==='rewards'?'collection-flat-1':['context-data','context-practice'].includes(src)?'shape-wrap-blade-1':src==='app'?'compact-match-card-1':['hsk-data','card-gallery'].includes(src)?'qa-legacy-you-1':['app','hsk-data'].includes(src)?'classroom-learning-all-1':src==='navigation'?'match-preview-restore-1':src==='navigation'?'balanced-groups-2':src==='context-practice'?'shape-recall-2':['compound-notes','hsk','app'].includes(src)?'compound-audit-3':['compound-notes','hsk'].includes(src)?'compound-explain-2':['app','navigation','context-practice'].includes(src)?'back-scroll-1':src==='app'?'quiz-clues-1':src==='navigation'?'due-radicals-1':src==='app'?'decoded-speech-1':['compound-notes','study-cards','hsk-data','hsk','app','card-gallery'].includes(src)?'compound-notes-1':['app','navigation','context-practice','card-gallery'].includes(src)?'focus-policy-1':['context-data','context-practice'].includes(src)?'usage-chip-label-1':['context-practice','context-data'].includes(src)?'usage-filters-1':src==='navigation'?'group-status-1':['context-practice','feedback'].includes(src)?'drawer-pages-1':src==='app'?'match-speech-1':src==='character-structures'?'connected-reveal-1':src==='rewards'?'collection-dashboard-1':src==='navigation'?'lesson-hierarchy-1':src==='context-practice'?'lesson-hierarchy-1':['app','card-gallery'].includes(src)?'audio-preload-1':['hsk','hsk-data','character-structures','radical-notes'].includes(src)?'radical-notes-1':['context-data','context-practice'].includes(src)?'usage-55':['app','navigation','character-structures','hsk'].includes(src)?'summary-position-2':src==='navigation'?'finish-spacing-1':['navigation','character-structures','app'].includes(src) ? 'full-pieces-2' : src === 'app' ? 'collection-filter-1' : ['study-cards','hsk','app'].includes(src) ? 'word-class-1' : src==='han-viet'?'han-viet-context-2-8b' : ['hsk-data','app','hsk','navigation','card-gallery','context-practice'].includes(src) ? 'word-class-1' : src === 'study-cards' ? 'radical-card-layout-1' : 'example-recordings-1';
+  for(const src of BOOT_SCRIPTS){
+    const version=bootScriptVersion(src);
     bootStage='BOOT-'+src;
-    const retryToken=new URLSearchParams(location.search||'').get('hhRetry')||'';
-    await loadBootScript(src,version,/^[a-z0-9]{1,20}$/.test(retryToken)?retryToken:'');
+    await loadBootScript(src,version,bootRetryToken());
     if(src==='memory-srs'&&memoryRegistry)srsSetIdentityRegistry(memoryRegistry);
   }
   bootStage='FINALIZE';
@@ -1418,9 +1446,11 @@ let bootStage='INIT';
     status('Đang đồng bộ…');sync().catch(syncError)
   };
   addEventListener('hashchange',()=>{if(canRefresh())schedule()});
-  addEventListener('online',schedule);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
-  setInterval(()=>{if(!document.hidden)schedule()},60000);
+  // A timed-out or offline write is held locally; retry it when the network may be back.
+  const resumeSync=()=>{if(/^WRITE-(?:TIMEOUT|NETWORK)$/.test(syncWriteBlocked)&&appReady&&!running&&!legacyFailure&&!signingOut)sync().catch(syncError);else schedule();};
+  addEventListener('online',resumeSync);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeSync()});
+  setInterval(()=>{if(!document.hidden)resumeSync()},60000);
   if(legacyFailure)showLegacyFailure();else {
     if(syncWriteBlocked)status('Đã lưu trên máy · Chờ đồng bộ');
     document.getElementById('app-loading').hidden = true;
