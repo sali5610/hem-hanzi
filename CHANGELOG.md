@@ -1,3 +1,6 @@
+### 21/12/2026 · Footer Cài đặt
+Cố định nút Đóng ở đáy dialog, tách vùng nội dung cuộn riêng; giữ lề, màu nút, giới hạn viewport/safe area và toàn bộ chức năng hiện tại. Không cần cuộn hết nội dung hay nguồn âm thanh để đóng.
+
 ### 21/12/2026 · Ôn đúng kỹ năng sau Kiểm tra trí nhớ
 Thay planner gọi cả chuỗi game bằng plan FSRS theo kỹ năng cần chữa. Không kéo các thẻ đã nhớ/đã thu thập vào bàn tiền đề; vẫn dùng làm mảnh ráp, giữ tiền đề mới và lỗi ráp thật. Nhận diện đúng có lỗi ráp tồn đọng không bị chấm sai nhận diện. Giữ lượt chữa lỗi sau reload dù lịch relearning vừa được dời, đối chiếu kỹ năng được ôn độc lập ở luồng khác, không nhân đôi điểm khi luyện sớm. Đếm mục thực trong plan, giữ giới hạn 12/36/60, không đổi checkpoint cũ hay luồng học khác. Chưa deploy.
 

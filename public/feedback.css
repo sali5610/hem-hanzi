@@ -32,12 +32,30 @@
   width: min(360px, calc(100% - 32px));
   max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   margin: auto;
-  overflow: auto;
-  padding: 20px;
+  overflow: hidden;
+  padding: 0;
   background: var(--sheet);
   border: 3px double var(--rim);
   color: var(--ink);
   border-radius: 16px 6px 16px 6px;
+}
+#settings-dialog[open] { display: flex; flex-direction: column; }
+#settings-dialog .settings-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 20px 20px 0;
+}
+#settings-dialog .settings-footer {
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  padding: 8px 20px 20px;
+  background: var(--sheet);
 }
 #settings-dialog h2 { margin: 0 0 18px; font-size: 24px; }
 .settings-group { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
