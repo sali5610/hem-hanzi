@@ -871,6 +871,12 @@ function planDueGroups(cards,now=Date.now()){
  const groups=[];
  while(ranked.length){
   const size=Math.ceil(ranked.length/Math.ceil(ranked.length/REVIEW_BOARD_LIMIT));
+  // Spread large families across remaining batches within the same priority.
+  if(ranked[0].d.id.startsWith('reading/')){
+   const counts=new Map()
+   for(const {d} of ranked)counts.set(d.id,(counts.get(d.id)||0)+1)
+   ranked.sort((a,b)=>b.p-a.p||counts.get(b.d.id)-counts.get(a.d.id))
+  }
   const group=[ranked.shift()];
   let workload=dueWorkload(group.map(x=>x.card));
   while(group.length<size&&ranked.length&&workload<=DUE_WORK_LIMIT){
@@ -3570,11 +3576,17 @@ function transferGroups(pool,history,now=Date.now()){
   .sort((a,b)=>b.p-a.p||(history[a.d.h]?.at||0)-(history[b.d.h]?.at||0)||a.d.lesson-b.d.lesson)
  const groups=[]
  while(ranked.length){
+  // Spread large families across remaining batches within the same priority.
+  if(ranked[0].d.id.startsWith('reading/')){
+   const counts=new Map()
+   for(const {d} of ranked)counts.set(d.id,(counts.get(d.id)||0)+1)
+   ranked.sort((a,b)=>b.p-a.p||counts.get(b.d.id)-counts.get(a.d.id))
+  }
   const group=[ranked.shift()]
   while(group.length<TRANSFER_GROUP_SIZE&&ranked.length){
    const anchor=ranked[0].p
    // Prefer a different pattern and scene when it is about as urgent.
-   const i=ranked.findIndex(x=>x.p>=anchor-10&&!group.some(g=>g.d.id===x.d.id||g.d.scene===x.d.scene))
+   const i=ranked.findIndex(x=>x.p>=anchor-10&&!group.some(g=>g.d.id===x.d.id||(!x.d.id.startsWith("reading/")&&g.d.scene===x.d.scene)))
    group.push(ranked.splice(Math.max(0,i),1)[0])
   }
   const scores=group.map(x=>x.p)
@@ -3586,6 +3598,53 @@ function transferGroups(pool,history,now=Date.now()){
 const readingLevels=['Dễ','Trung bình','Khó']
 let readingLevel=0
 // Spaces mark reviewed word boundaries. Reuse the original card sense and token category.
+// Stable combinations keep history keyed by the same text across sessions.
+// Each family varies the facts being tested as well as the people involved.
+function readingScenarios(level){
+ const rows=[]
+ const people=['姐姐','哥哥','妹妹','弟弟','妈妈','爸爸']
+ const names=['chị gái','anh trai','em gái','em trai','mẹ','ba']
+ const places=['学校','医院','书店','超市'],vn=['trường','bệnh viện','nhà sách','siêu thị']
+ const foods=['饺子','包子','面包','米饭'],foodVi=['sủi cảo','bánh bao','bánh mì','cơm']
+ const numbers='零一二三四五六七八九十'
+ const count=n=>n===2?'两':numbers[n]
+ const add=(...row)=>rows.push(row)
+ for(let i=0;i<12;i++){
+  const a=i%6,b=(a+1+Math.floor(i/6))%6,c=(a+3)%6
+  const [A,B,C]=[a,b,c].map(j=>people[j]),[x,y,z]=[a,b,c].map(j=>names[j])
+  const p=i%4,r=(p+1+Math.floor(i/4))%4,s=[0,1,2,3].find(j=>j!==p&&j!==r)
+  const P=places[p],R=places[r],S=places[s],u=vn[p],v=vn[r],w=vn[s]
+  const F=foods[p],G=foods[r],f=foodVi[p],g=foodVi[r]
+  const m=p+1,n=r+1,M=count(m),N=count(n),late=i%2===1
+  const who=late?B:A,person=late?y:x
+  const trio=[x,y,z].join('|')
+  const num=(topic,line,q,value,meaning,why)=>add(topic,line,q+' Gõ số.',numbers[value]+'|'+value,meaning,why,true)
+  if(level===1){
+   add('lịch đi',A+' 今天 去 '+P+' ， 明天 去 '+R+' 。',(late?'Ngày mai':'Hôm nay')+' đi đâu? Gõ địa điểm.',late?R:P,x+' hôm nay đi '+u+', ngày mai đi '+v+'.','今天 là hôm nay, 明天 là ngày mai.')
+   add('sở thích',A+' 喜欢 吃 '+F+' ， '+B+' 喜欢 吃 '+G+' 。',who+' thích ăn món gì?',[late?g:f,late?f:g,'Cả hai món'].join('|'),x+' thích ăn '+f+', '+y+' thích ăn '+g+'.','Đọc món sau 喜欢吃 của '+who+'.')
+   num('đơn hàng','请 给 我 '+M+' 杯 茶 ， '+N+' 杯 水 。','Khách gọi mấy ly '+(late?'nước lọc':'trà')+'?',late?n:m,'Cho tôi '+m+' ly trà và '+n+' ly nước.','茶 là trà, 水 là nước.')
+   add('nghề',A+' 是 老师 ， '+B+' 是 医生 。','Ai là '+(late?'bác sĩ':'giáo viên')+'? Gõ cách gọi trong câu.',who,x+' là giáo viên, '+y+' là bác sĩ.','老师 dạy học, 医生 khám bệnh.')
+   add('phương tiện',A+' 坐 出租车 去 '+P+' ， '+B+' 开车 去 '+R+' 。','Người '+(late?'lái xe':'đi taxi')+' đi đâu?',[late?v:u,late?u:v,w].join('|'),x+' đi taxi đến '+u+', '+y+' lái xe đến '+v+'.','坐出租车 là đi taxi, 开车 là lái xe.')
+   add('mua sắm',A+' 买 了 '+F+' ， 没 买 '+G+' 。','Món nào '+(late?'không được mua':'đã được mua')+'? Gõ tên món.',late?G:F,x+' đã mua '+f+', không mua '+g+'.','没买 phủ định hành động mua.')
+   add('đang làm',A+' 正在 读书 ， '+B+' 正在 看 电视 。',who+' đang làm gì?',late?'Xem ti vi|Đọc sách|Làm việc':'Đọc sách|Xem ti vi|Làm việc',x+' đang đọc sách, '+y+' đang xem ti vi.','正在 chỉ việc đang diễn ra.')
+   num('giờ tan làm',A+' 下午 '+M+' 点 下班 ， '+B+' 下午 '+N+' 点 下班 。',who+' tan làm lúc mấy giờ chiều?',late?n:m,x+' tan làm lúc '+m+' giờ chiều, '+y+' lúc '+n+' giờ chiều.','Ghép giờ đứng trước 下班 với đúng người.')
+   add('nơi gặp','上午 在 '+P+' 前 见 ， 下午 在 '+R+' 外边 见 。','Buổi '+(late?'chiều':'sáng')+' gặp ở đâu?',late?'Bên ngoài '+v+'|Trước '+u+'|Bên ngoài '+u:'Trước '+u+'|Bên ngoài '+v+'|Trước '+v,'Sáng gặp trước '+u+', chiều gặp bên ngoài '+v+'.','前 chỉ phía trước, 外边 chỉ bên ngoài.')
+   add('tặng sách',A+' 给 '+B+' '+M+' 本 书 。','Ai '+(late?'nhận':'tặng')+' sách? Gõ cách gọi trong câu.',who,x+' tặng '+y+' '+m+' quyển sách.','Người đứng sau 给 nhận sách.')
+  }else{
+   add('đổi điểm',A+' 想 去 '+P+' 。 '+B+' 不 想 去 '+P+' ， 想 去 '+R+' 。 '+A+' 和 '+B+' 去 了 '+R+' 。','Hai người cuối cùng đi đâu? Gõ địa điểm.',R,x+' muốn đi '+u+'. '+y+' muốn đi '+v+' thay vì '+u+'. Cả hai đã đi '+v+'.','想 chỉ mong muốn. 去了 cho biết chuyến đi đã diễn ra.')
+   add('chọn món',A+' 爱 吃 '+F+' ， 也 爱 吃 '+G+' 。 '+B+' 不 爱 吃 '+(late?F:G)+' ， 爱 吃 '+(late?G:F)+' 。','Nếu muốn chọn món cả hai đều thích, nên chọn gì?',late?g+'|'+f+'|Không có món chung':f+'|'+g+'|Không có món chung',x+' thích cả '+f+' và '+g+'. '+y+' không thích '+(late?f:g)+' nhưng thích '+(late?g:f)+'.','Loại món sau 不爱吃.')
+   num('gộp đơn',A+' 要 '+M+' 杯 茶 。 '+B+' 要 '+N+' 杯 茶 。 '+C+' 要 一 杯 水 。','Cần chuẩn bị tổng cộng mấy ly trà?',m+n,x+' gọi '+m+' ly trà, '+y+' gọi '+n+' ly trà, '+z+' gọi một ly nước.','Chỉ cộng trà của '+x+' và '+y+', bỏ ly nước.')
+   add('ca làm',A+' 下午 '+M+' 点 下班 。 '+B+' 下午 '+N+' 点 下班 。 '+C+' 下午 五 点 下班 。','Ai tan làm thứ hai? Gõ cách gọi trong đoạn.',m>n?A:B,x+' tan làm lúc '+m+' giờ chiều, '+y+' lúc '+n+' giờ chiều, '+z+' lúc 5 giờ chiều.','Trong hai người về trước 5 giờ, chọn người về muộn hơn.')
+   add('tìm người',A+' 在 '+P+' 工作 。 '+B+' 在 '+R+' 工作 。 '+C+' 也 在 '+R+' 工作 。','Ai làm khác nơi với hai người kia?',trio,x+' làm ở '+u+', '+y+' và '+z+' làm ở '+v+'.','也 cho biết '+z+' làm cùng nơi với '+y+'.')
+   add('chuyển quà',A+' 给 '+B+' 一 本 书 。 '+B+' 给 '+C+' 一 个 苹果 。','Ai vừa nhận sách vừa tặng trái cây? Gõ cách gọi trong đoạn.',B,x+' tặng '+y+' một quyển sách. '+y+' tặng '+z+' một quả táo.','Tìm người đứng sau 给 lần đầu và trước 给 lần sau.')
+   add('nghỉ làm',A+' 今天 不 上班 。 '+B+' 明天 不 上班 。 '+C+' 今天 也 不 上班 。','Chỉ ai được nói rõ là nghỉ ngày mai?',[y,x,z].join('|'),x+' nghỉ hôm nay, '+y+' nghỉ mai, '+z+' cũng nghỉ hôm nay.','也 nối hai người nghỉ hôm nay. Chỉ '+y+' được nhắc cùng 明天.')
+   num('chênh lệch',A+' 买 了 '+M+' 本 书 。 '+B+' 买 了 '+N+' 本 书 。 '+C+' 没 买 书 。','Hai người đã mua sách chênh nhau mấy quyển?',Math.abs(m-n),x+' mua '+m+' quyển, '+y+' mua '+n+' quyển, '+z+' không mua.','Lấy '+Math.max(m,n)+' trừ '+Math.min(m,n)+'.')
+   add('tuyến đi',A+' 昨天 去 了 '+P+' ， 今天 在 '+R+' 工作 ， 明天 想 去 '+S+' 。','Nơi nào mới chỉ nằm trong dự định?',[w,u,v].join('|'),x+' hôm qua đi '+u+', hôm nay làm ở '+v+', mai muốn đi '+w+'.','明天想去 đánh dấu dự định ngày mai.')
+   add('biết làm',A+' 会 做 '+F+' 。 '+B+' 不 会 做 '+F+' ， 会 做 '+G+' 。 '+C+' 也 会 做 '+F+' 。','Ai được nói rõ là biết làm '+g+' nhưng không biết làm '+f+'? Gõ cách gọi trong đoạn.',B,x+' biết làm '+f+'. '+y+' không biết làm '+f+' nhưng biết làm '+g+'. '+z+' cũng biết làm '+f+'.','Cần thỏa cả hai điều kiện 不会做 và 会做.')
+  }
+ }
+ return rows
+}
 function readingPool(level,limit){
  const bank=transferBank()
  if(!level)return bank.filter(d=>transferEligible(d,limit))
@@ -3620,7 +3679,7 @@ function readingPool(level,limit){
  ['kế hoạch','我 昨天 去 了 超市 。 今天 我 不 去 超市 ， 明天 我 想 去 书店 。','Điều nào chắc chắn đã xảy ra?','Hôm qua đi siêu thị|Hôm nay đi nhà sách|Đã đi cả hai nơi','Hôm qua tôi đã đi siêu thị. Hôm nay tôi không đi siêu thị, mai tôi muốn đi nhà sách.','了 xác nhận chuyến đi hôm qua. 想 chỉ ý muốn.'],
  ['điểm hẹn','我们 在 书店 前 见 吧 ！ 我 不 能 去 书店 。 我们 在 学校 外边 见 吧 ！','Nếu đồng ý với đề nghị cuối, sẽ gặp bên ngoài nơi nào? Gõ tên nơi đó.','学校','Gặp trước nhà sách nhé! Tôi không đi nhà sách được. Gặp ngoài trường nhé!','Địa điểm đầu bị từ chối. Lời hẹn sau dùng 学校外边.']
  ]
- return prompts.flatMap(([topic,line,q,answer,m,n,aliases])=>{
+ return prompts.concat(readingScenarios(level)).flatMap(([topic,line,q,answer,m,n,aliases])=>{
   const t=[],keys=[],lex={}
   for(const w of line.split(' ')){
    if(/^[，。！]$/u.test(w)){t.push([w,null,0]);continue}
@@ -3872,7 +3931,7 @@ function openTransfer(lesson,short,items=null){
   const options=at('options')
   if(d.typed){
    const input=document.createElement('input')
-   input.placeholder=d.accepted.includes('5')?'Nhập số':'Gõ chữ Hán'
+   input.placeholder=d.accepted.some(a=>/^[0-9]+$/.test(a))?'Nhập số':'Gõ chữ Hán'
    input.autocomplete='off';input.setAttribute?.('aria-label',d.q)
    options.append(input)
    const normalize=v=>v.normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')

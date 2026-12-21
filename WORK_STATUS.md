@@ -1500,3 +1500,6 @@ Base a8e3102. Original easy bank, 12 medium and 12 hard prompts filtered by lear
 ### 22/12/2026 · Bắt mạch dùng từ
 Bỏ nút Các nhóm từ trong popup chi tiết và kết quả. Chỉnh cỡ chữ, khoảng cách và vùng bấm bảng so sánh. Giữ điều hướng trang riêng.
 Base 4bd8277. Node syntax and isolated rendering checks passed for sound, shape, usage and page vs dialog links. Browser layout pending (Chromium binary unavailable). Development only.
+
+## 2026-12-22 — Reading expansion
+Base 51e3d7c. Each upper level has 132 texts (78 typed, 54 choice). Local transfer, asset hashes and isolated staging fixture 132/132 passed. Live Pages verification pending. No production changes.

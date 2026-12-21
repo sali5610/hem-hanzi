@@ -201,10 +201,13 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}`)
  for(const level of [1,2]){
   const rows=x('readingPool('+level+',Infinity)')
-  assert.equal(rows.length,12,rows.map(r=>r.id).join(','))
-  assert.equal(new Set(rows.map(r=>r.h)).size,12)
+  assert.equal(rows.length,132,rows.map(r=>r.id).join(','))
+  assert.equal(new Set(rows.map(r=>r.h)).size,132)
   assert(rows.every(r=>r.t.map(t=>t[0]).join('')===r.h&&r.keys.every(k=>r.lex[k.w].length===3)))
-  assert(rows.some(r=>r.typed)&&rows.some(r=>r.a.length===3))
+  assert.equal(rows.filter(r=>r.typed).length,78)
+  assert(rows.every(r=>r.typed?r.accepted.includes(r.a[0]):new Set(r.a).size===3))
+  assert.equal(new Set(rows.map(r=>r.id)).size,22)
+  assert(x('transferGroups(readingPool('+level+',Infinity),{}).every(g=>new Set(g.items.map(d=>d.id)).size===6)'))
   assert.equal(x('readingPool('+level+',1).length'),0)
  }
 }

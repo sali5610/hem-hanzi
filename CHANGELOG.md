@@ -1306,3 +1306,6 @@ Thay paragraph dài và nút cạnh tranh bằng header số thẻ đến hẹn,
 
 ## 2026-12-22 — Ra phố thử chữ
 Chọn Dễ, Trung bình hoặc Khó. Thêm 24 tình huống đọc có trắc nghiệm và tự gõ. Chọn từ trong Gợi ý hiện ngay pinyin và nghĩa.
+
+## 2026-12-22 — Mở rộng Ra phố thử chữ
+Thêm 120 biến thể ở mỗi mức Trung bình và Khó, ưu tiên chia đều mẫu khi cùng điểm. Staging có hồ sơ thử riêng ?fixture=reading cho 15 bài.

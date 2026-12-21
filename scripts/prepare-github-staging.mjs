@@ -7,14 +7,14 @@ const cloud=resolve(out,'cloud-save.js');
 let code=readFileSync(cloud,'utf8');
 function one(from,to){if(code.split(from).length!==2)throw Error('Staging source contract changed: '+from);code=code.replace(from,to)}
 one('const SMART_REVIEW_PREVIEW_ENABLED=false;','const SMART_REVIEW_PREVIEW_ENABLED=true;');
-one('let localPreview=false;',"let localPreview=true;const stagingPrefix=new URLSearchParams(location.search).get('fixture')==='queue'?'hanzi-hem-hanzi-staging-queue-v1:':'hanzi-hem-hanzi-staging-v2:';");
+one('let localPreview=false;',"let localPreview=true;const stagingPrefix=new URLSearchParams(location.search).get('fixture')==='reading'?'hanzi-hem-hanzi-staging-reading-v1:':new URLSearchParams(location.search).get('fixture')==='queue'?'hanzi-hem-hanzi-staging-queue-v1:':'hanzi-hem-hanzi-staging-v2:';");
 one("if(!await bootLegacySync())return;","status('STAGING · Chỉ lưu tiến trình thử trên thiết bị này');");
 code=code.replaceAll("'hanzi-cloudflare-preview-v1:'",'stagingPrefix').replaceAll("'hanzi-active-player'","'hanzi-staging-active-player'").replaceAll("'hanzi-device'","'hanzi-staging-device'");
 
 // Seed once per isolated staging profile, even when opening the plain URL.
  // Use the real lesson pools/coverage and skill-specific FSRS observations.
 one("  bootStage='FINALIZE';", `  if(!Object.keys(book).length){
-    const now=Date.now(),day=864e5,learnedUntil=8;
+    const now=Date.now(),day=864e5,learnedUntil=new URLSearchParams(location.search).get('fixture')==='reading'?15:8;
     for(let n=1;n<=learnedUntil;n++){
       lessonState.done[n]={0:true,1:true,2:true};
       navigationData.coverage[n]=Object.fromEntries(ACTIVITY_DEFS.map(a=>[a.key,targetsFor(n,a.key)]));
@@ -26,8 +26,8 @@ one("  bootStage='FINALIZE';", `  if(!Object.keys(book).length){
         }
       }
     }
-    lessonState.current=learnedUntil+1;
-    navigationData.unlocked=Math.max(navigationData.unlocked,learnedUntil+1);
+    lessonState.current=Math.min(15,learnedUntil+1);
+    navigationData.unlocked=Math.max(navigationData.unlocked,Math.min(15,learnedUntil+1));
     const entries=srsEligibleEntries();
     const words=entries.filter(e=>e.skills.includes('composition')).slice(0,24);
     const chars=entries.filter(e=>!e.card.radical&&[...e.card.h].length===1).slice(0,24);
