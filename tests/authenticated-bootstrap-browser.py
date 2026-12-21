@@ -143,8 +143,10 @@ def check(engine):
         assert len(posts)==n
         assert page.evaluate("(owner)=>JSON.parse(localStorage.getItem('hanzi-user:'+owner+':hanzi-garden-v1'))['好'].seen",OWNER)==2
         faults['sync']=False
+        page.evaluate("window.__sameBootDocument=1")
         page.locator('#app-loading-retry').click()
         boot()
+        assert page.evaluate("window.__sameBootDocument")==1, 'network retry must not navigate the shell'
         # A valid unsynced local change plus HTTP 400 must not trap the user
         # behind the startup overlay or overwrite the acknowledged baseline.
         faults['write']=True

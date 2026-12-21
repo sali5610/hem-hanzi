@@ -718,6 +718,69 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,
   assert.equal(retryUrl.searchParams.get('a'),'1');
   assert.match(retryUrl.searchParams.get('hhRetry'),/^[a-z0-9]{1,20}$/);
  }
+ // A slow ordinary HTTP sync must not monopolize the local screening CAS.
+ {
+  const t=setup({local:10,remote:10,hash:'#review/due',standaloneShell:true});
+  t.run("onlineOwner=scope;captureLegacyView()");
+  const held=new Map(),calls=[];
+  t.ctx.navigator={locks:{request:async(name,opts,fn)=>{
+   calls.push(name);
+   while(held.has(name))await held.get(name);
+   let release;const gate=new Promise(r=>release=r);held.set(name,gate);
+   try{return await fn();}finally{held.delete(name);release();}
+  }}};
+  let releaseRead,entered;
+  const started=new Promise(r=>entered=r);
+  t.ctx.fetch=async()=>{entered();await new Promise(r=>releaseRead=r);return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}})};};
+  const syncing=t.run('sync()');await started;
+  const checkpoint=await t.run("accountRecallCheckpoint({owner:scope,epoch:activeEpoch}).write('due',null,{turn:{sessionId:'fixture'}})");
+  assert(checkpoint&&checkpoint.raw,'local checkpoint saved while HTTP request still held');
+  assert.deepEqual(calls,['hem-hanzi-legacy-receipt','hem-hanzi-recall-checkpoint']);
+  assert.equal((await t.run("accountRecallHost({owner:scope,epoch:activeEpoch}).commit({})")).status,'retry');
+  assert.equal(t.run('recallCommitInFlight'),false);assert.equal(t.reloads(),0);assert.equal(t.writes(),0);
+  releaseRead();await syncing;
+ }
+ // The screening route is protected from an incoming install, including
+ // entering it while the metadata record is being written.
+ for(const late of [false,true]){
+  const t=setup({hash:'#review/due',local:10,remote:20});
+  t.ctx.activeRecallDraft=()=>late?null:{turn:{}};
+  if(late){
+   t.run("var oldMetadata=metadata;metadata=async(action,key,value)=>{const r=await oldMetadata(action,key,value);if(action==='put'&&key===incomingInstallKey)activeRecallDraft=()=>({turn:{}});return r;}");
+  }
+  await t.run('sync()');assert.equal(t.xp(),10);assert.equal(t.reloads(),0);
+  assert.equal(await t.run("readMetadata(incomingInstallKey,null)"),null);
+  t.ctx.activeRecallDraft=()=>null;if(late)t.run('metadata=oldMetadata');await t.run('sync()');assert.equal(t.xp(),20);assert.equal(t.reloads(),1);
+ }
+ // Startup waiting on a suspended tab's receipt lock is bounded before
+ // admission; aborting the wait never invokes the guarded callback or GET.
+ {
+  const t=setup({standaloneShell:true,local:10,remote:10});
+  let timer,reads=0;
+  t.ctx.setTimeout=(fn,delay)=>{assert.equal(delay,10000);timer=fn;return 1;};
+  t.ctx.navigator={locks:{request:(name,options,callback)=>new Promise((resolve,reject)=>{
+   assert.equal(name,'hem-hanzi-legacy-receipt');
+   options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true});
+  })}};
+  t.ctx.fetch=async()=>{reads++;throw Error('unexpected request')};
+  const sync=t.run('sync(true)');timer();
+  await assert.rejects(sync,e=>e.name==='AbortError');
+  assert.equal(t.run('running'),false);assert.equal(reads,0);assert.equal(t.writes(),0);
+ }
+ // Offline bootstrap retry stays in the authenticated shell; no cached
+ // account is authenticated and no storage is cleared or written on failure.
+ {
+  const t=setup({standaloneShell:true,local:10,remote:10,hash:'#review/due'});
+  const elements={};t.ctx.document.getElementById=id=>elements[id]??={};
+  let failed=true,reads=0,errors=[];
+  t.ctx.showAppLoadingError=code=>errors.push(code);
+  t.ctx.fetch=async()=>{reads++;if(failed)throw new TypeError('offline');return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}})};};
+  const boot=t.run('bootLegacySync()');
+  for(let i=0;i<100&&!elements['app-loading-retry']?.onclick;i++)await Promise.resolve();
+  assert.deepEqual(errors,['SYNC-READ-NETWORK']);assert.equal(reads,2);assert.equal(t.writes(),0);assert.equal(t.reloads(),0);assert.equal(t.xp(),10);
+  failed=false;elements['app-loading-retry'].onclick();assert.equal(await boot,true);
+  assert.equal(t.reloads(),0);assert.equal(reads,3);assert.equal(t.run('onlineOwner'),'player');
+ }
  console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

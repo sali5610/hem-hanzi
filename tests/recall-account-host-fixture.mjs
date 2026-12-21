@@ -62,7 +62,7 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   ${slice('async function metadata(action','async function metadataAt(').replace('return metadataAt(','return faultMetadata(')}
   ${slice('async function readMetadata(','// Phase 4.6b')}
   ${slice('function createLocalRecallCheckpoint(','function localRecallCheckpoint(')}
-  ${slice('const accountRecallKey=','async function sync(start').replace('return metadataAt(action,','return faultMetadata(action,').replace(" const {createAccountRecallCommit}=await import('./recall-account.js');",'')}
+  ${slice('const accountRecallKey=','async function sync(start').replace('return metadataAt(action,','return faultMetadata(action,').replace(" const {createAccountRecallCommit}=await import('./recall-account.js?v=review-stability-1');",'')}
   ${slice('async function sync(start','// Portable progress')}
   ${slice('const TRANSFER_LIMIT=','function emptyTransferTarget(')}
   return {host:accountRecallHost(${JSON.stringify(identity)}),sync,checkOfflineIncomingRecovery,readMetadata,writeMetadata,clearMetadata,accountRecallMetadata,checkpoint:accountRecallCheckpoint(${JSON.stringify(identity)}),snapshot,fenced:()=>legacyFailure?.error?.message||null,rawMetadata,captureLegacyView};

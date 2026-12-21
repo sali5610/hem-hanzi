@@ -10,7 +10,7 @@ const NAV_KEY='hanzi-match-navigation-v1';
 let navigationData={version:1,coverage:{},sessions:{},lastSession:null,unlocked:1},playSession=null,hydrating=false,currentView='',cardHistory=false,cardClosing=false;
 try{const saved=JSON.parse(gameStorage.getItem(NAV_KEY)||'null');if(saved?.version===1)navigationData=saved;else {for(let i=1;i<=3;i++)if(i===1||lessonState.done[i-1]&&[0,1,2].every(k=>lessonState.done[i-1][k]))navigationData.unlocked=i;}}catch{}
 navigationData.coverage||={};navigationData.sessions||={};navigationData.unlocked=Math.max(1,Math.min(hskLessons.length,navigationData.unlocked||1));
-function navPersist(){try{gameStorage.setItem(NAV_KEY,JSON.stringify(navigationData));$('#appnotice').textContent=''}catch(error){if(gameStorage.atomicActions)throw error;$('#appnotice').textContent='Chưa lưu được tiến độ trên thiết bị. Đừng đóng trang lúc đang chơi.'}}
+function navPersist(serialized){try{gameStorage.setItem(NAV_KEY,serialized??JSON.stringify(navigationData));$('#appnotice').textContent=''}catch(error){if(gameStorage.atomicActions)throw error;$('#appnotice').textContent='Chưa lưu được tiến độ trên thiết bị. Đừng đóng trang lúc đang chơi.'}}
 // Build the component and assembly boards from the same target characters.
 function characterPath(cards){
  const tasks=[],pieces=[],visited=new Set();
@@ -696,7 +696,7 @@ function srsDay(now){const d=new Date(now);return d.getFullYear()+'-'+(d.getMont
 function srsDailyLedger(now){const day=srsDay(now),ledger=navigationData.srsDaily;return ledger?.day===day&&ledger.ids&&typeof ledger.ids==='object'?ledger:{day,ids:{}}}
 function srsCappedCandidates(candidates,now){
  const ledger=srsDailyLedger(now),mistake=e=>srsHasMistake(book[e.id]||e.item,e.card);
- const ordered=[...candidates].sort((a,b)=>Number(mistake(b))-Number(mistake(a)));
+ const ordered=candidates.map(e=>({e,mistake:Number(mistake(e))})).sort((a,b)=>b.mistake-a.mistake).map(x=>x.e);
  let room=Math.max(0,SRS_DAILY_LIMIT-Object.keys(ledger.ids).length);
  return ordered.filter(e=>ledger.ids[e.id]||(room>0&&room--));
 }
@@ -947,34 +947,36 @@ let smartDueDraft=null,smartDueSelection=[],smartChallengeDraft=null;
 let recallCheckpointBusy=false;
 function recallKind(){const drawer=reviewDrawerKey();return drawer==='recall-challenge'?'cumulative':drawer==='due'?'due':null;}
 function onRecallView(kind){return currentView==='review'&&recallKind()===kind;}
-function saveRecallCheckpoint(kind,draft,turn,selection,apply){
+// Never reload automatically just because a lock or local write is slow.
+// The write may still settle; keep the last confirmed checkpoint and expose
+// explicit recovery rather than losing the active screen during a network outage.
+function recallCheckpointNotice(){
+ const notice=$('#appnotice');
+ notice.textContent='Chưa xác nhận được lượt lưu trên máy. ';
+ const retry=document.createElement('button');retry.type='button';retry.textContent='Mở lại để kiểm tra';
+ retry.onclick=()=>location.reload();notice.append(retry);
+}
+function writeRecallCheckpoint(kind,draft,payload,apply){
  const storage=smartDueRuntime()?.checkpoint;
  if(!storage){apply();return;}
  if(recallCheckpointBusy)return;
  recallCheckpointBusy=true;
- const payload={turn,selection:selection.slice(),...(kind==='due'?{priority:draft.priority}:{context:draft.session.context})};
- // iOS can stall IndexedDB/locks after backgrounding; a hung write would leave every button dead.
- // Past the deadline, reload so boot restores the last confirmed checkpoint.
- let settled=false;
- const stall=setTimeout(()=>{if(!settled)location.reload();},8000);
- storage.write(kind,draft.checkpointRaw??null,payload).then(saved=>{
-  settled=true;clearTimeout(stall);
-  if(!saved){location.reload();return;}
+ const stall=setTimeout(recallCheckpointNotice,8000);
+ let write;
+ try{write=storage.write(kind,draft.checkpointRaw??null,payload)}catch{clearTimeout(stall);recallCheckpointNotice();return;}
+ Promise.resolve(write).then(saved=>{
+  clearTimeout(stall);
+  if(!saved){recallCheckpointNotice();return;}
+  $('#appnotice').textContent='';
   draft.checkpointRaw=saved.raw;recallCheckpointBusy=false;apply();
- }).catch(()=>{settled=true;clearTimeout(stall);location.reload();});
+ }).catch(()=>{clearTimeout(stall);recallCheckpointNotice();});
+}
+function saveRecallCheckpoint(kind,draft,turn,selection,apply){
+ const payload={turn,selection:selection.slice(),...(kind==='due'?{priority:draft.priority}:{context:draft.session.context})};
+ writeRecallCheckpoint(kind,draft,payload,apply);
 }
 function closeRecallCheckpoint(kind,draft,apply){
- const storage=smartDueRuntime()?.checkpoint;
- if(!storage){apply();return;}
- if(recallCheckpointBusy)return;
- recallCheckpointBusy=true;
- let settled=false;
- const stall=setTimeout(()=>{if(!settled)location.reload();},8000);
- storage.write(kind,draft.checkpointRaw??null,null).then(saved=>{
-  settled=true;clearTimeout(stall);
-  if(!saved){location.reload();return;}
-  recallCheckpointBusy=false;apply();
- }).catch(()=>{settled=true;clearTimeout(stall);location.reload();});
+ writeRecallCheckpoint(kind,draft,null,apply);
 }
 function restoreRecallDraft(kind,saved){
  try{return readRecallDraft(kind,saved)}catch{return null;}
@@ -1210,8 +1212,10 @@ async function commitSmartDuePreview(draft){
  const after={...before,[bookKey]:JSON.stringify(staged.book),[navKey]:JSON.stringify(staged.navigation)};
  const origin=location.hash;
  const result=await host.commit({transactionId:decision.sessionId,before,after,...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}: {})});
- // Reload even on conflict/partial write so the normal boot recovery owns
- // the next action, not the stale in-memory game objects.
+ // Retry is safe only before a receipt exists. Other outcomes stay fenced
+ // for normal boot recovery; do not auto-reload into the same network outage.
+ if(result.status==='retry')return 'retry';
+ if(result.status!=='applied')return 'recovery';
  if(result.status==='applied'&&location.hash===origin)history.replaceState(history.state,'',staged.session.finished||!recallNeedsGame(decision)?'#review/due':sessionLink(staged.session));
  location.reload();
  return true;
@@ -1238,7 +1242,9 @@ async function commitCumulativeRecall(draft){
  }
  const origin=location.hash;
  const result=await host.commit({transactionId:staged.session.id,before,after,checkpointKind:'cumulative',...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}:{})});
- if(result.status==='applied'&&location.hash===origin)history.replaceState(history.state,'',sessionLink(staged.session));
+ if(result.status==='retry')return 'retry';
+ if(result.status!=='applied')return 'recovery';
+ if(location.hash===origin)history.replaceState(history.state,'',sessionLink(staged.session));
  location.reload();
  return true;
 }
@@ -1246,7 +1252,7 @@ async function commitCumulativeRecall(draft){
 // lock/network or an ignored reload must never expose a second grade.
 function bindRecallFinish(button,kind,draft,commit,close){
  let started=false;
- button.onclick=async()=>{
+ const finishClick=async()=>{
   if(started||button.disabled||recallCheckpointBusy||!onRecallView(kind)||activeRecallDraft()!==draft)return;
   started=true;
   button.disabled=true;
@@ -1260,6 +1266,10 @@ function bindRecallFinish(button,kind,draft,commit,close){
   try{
    const restarting=await commit(draft);
    clearTimeout(timer);
+   if(restarting==='retry'){
+    started=false;button.onclick=finishClick;button.disabled=false;button.textContent='Thử lưu lại';return;
+   }
+   if(restarting==='recovery'){ recover();return; }
    if(restarting){
     if(button.disabled){
      button.textContent='Đang mở lại…';
@@ -1272,6 +1282,7 @@ function bindRecallFinish(button,kind,draft,commit,close){
   }catch{clearTimeout(timer);}
   recover();
  };
+ button.onclick=finishClick;
 }
 function renderSmartDuePreview(){
  const runtime=smartDueRuntime(),draft=activeRecallDraft(),review=activeRecallReview();
@@ -1464,13 +1475,15 @@ function renderReview(drawerKey=''){
  if(drawerKey==='due'&&smartDueRuntime()){smartDueDraft=smartDueDraft||restoreRecallDraft('due');if(smartDueDraft&&renderSmartDuePreview())return;}
  const recentMix=Object.values(navigationData.sessions).filter(s=>s.context.mixBatch&&!s.finished)
   .sort((a,b)=>b.updated-a.updated)[0];
- const need=reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
- const turn=currentDueTurn(),due=dueReviewCards(need);
+ const now=Date.now(),eligible=SRS_ACTIVE?srsEligibleEntries():null;
+ const candidates=SRS_ACTIVE?srsCappedCandidates(srsCandidateDue(now,eligible),now):null;
+ const need=SRS_ACTIVE?eligible.filter(e=>srsHasMistake(e.item,e.card)).map(e=>e.card):reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
+ const turn=currentDueTurn(),due=SRS_ACTIVE?candidates.map(e=>e.card):dueReviewCards(need);
  const duePlans=SRS_ACTIVE?null:pendingDueGroups(turn,due);
- const count=turn?.context.reviewIds.length||(duePlans?duePlans[0]?.length||0:nextDueCards().length);
+ const count=turn?.context.reviewIds.length||(duePlans?duePlans[0]?.length||0:srsBoundedDueCandidates(candidates).length);
  const dueCount=due.length;
  const dueCaption=count?`${turn?'Tiếp tục':'Bắt đầu'} lượt ôn · ${count} từ · Còn ${dueCount} từ đến hạn chưa ôn`:'Đã ôn hết từ đến hạn';
- const tricky=need.filter(d=>SRS_ACTIVE?srsHasMistake(book[cardId(d)],d):book[cardId(d)]?.needsReview);
+ const tricky=SRS_ACTIVE?need:need.filter(d=>book[cardId(d)]?.needsReview);
  const mistakes=getSession('review-mistakes');
  const resumeMistakes=mistakes&&!mistakes.finished;
  const mistakeCount=resumeMistakes&&Array.isArray(mistakes.context.reviewIds)
@@ -1520,8 +1533,11 @@ function renderReview(drawerKey=''){
 // Phase 2a: build a side-effect-free, skill-specific candidate plan. This
 // is intentionally separate from makeSession until the session/reward/merge
 // activation gate has passed integrated QA. It uses real curriculum IDs.
+const srsAssemblyAvailability=new Map();
 function srsCardSkills(card){
- return srsRequiredSkills(card,!card.radical&&[...card.h].length===1&&characterPath([card]).tasks.some(playableAssemblyTask));
+ const single=!card.radical&&[...card.h].length===1;
+ if(single&&!srsAssemblyAvailability.has(card.h))srsAssemblyAvailability.set(card.h,characterPath([card]).tasks.some(playableAssemblyTask));
+ return srsRequiredSkills(card,single&&srsAssemblyAvailability.get(card.h));
 }
 function srsEligibleEntries(cards=acquired()){
  const eligible=studiedCards();
@@ -2596,17 +2612,25 @@ function dueGroupLabel(session){
  return session.context.adaptiveSrs?`Lượt ôn · ${session.context.reviewIds.length} thẻ · ${session.context.skillTargets.reduce((sum,t)=>sum+t.skills.length,0)} kỹ năng`:`Lượt ôn · ${session.context.reviewIds.length} từ`;
 }
 function captureBoard(){return {format:mode===1?'image':mode===0?'text':playSession.format,tiles,selected,matched,tries,wordIndex,hints,roundHits,roundHinted:[...roundHinted],lastMatch,roundToken,activeWords,assemblyWords,assemblyIndex,assemblyPieces,assemblySlots,chosenPiece,pendingMatchPreview,complete:total()>0&&matched===total()&&!pendingMatchPreview&&!queuedTransition&&!(mode===4&&assemblyRevealed),pending:mode===4&&assemblyRevealed?'assembly-reveal':queuedTransition?.kind||null,status:$('#status').textContent};}
+let checkpointComparison=null;
 function savePlayState(strict=false){
  if(gameStorage.fenced||hydrating||!playSession||!activeActivity()||currentView!=='play')return;
- const saved=JSON.parse(gameStorage.getItem(NAV_KEY)||'{}').sessions?.[playSession.id];
+ const raw=gameStorage.getItem(NAV_KEY);
+ const cached=checkpointComparison?.raw===raw&&checkpointComparison.id===playSession.id?checkpointComparison:null;
+ const saved=cached?null:JSON.parse(raw||'{}').sessions?.[playSession.id];
  playSession.boards[boardKey()]=JSON.parse(JSON.stringify(captureBoard()));
  navigationData.sessions[playSession.id]=playSession;navigationData.lastSession=playSession.id;
  // Session merge is last-modified-wins. Background/foreground and repeated
  // checkpoint calls must not make an unchanged older board look newer.
  const state=s=>{const {updated,...rest}=s;return JSON.stringify(rest)};
- if(!saved||state(saved)!==state(playSession))playSession.updated=Date.now();
- else playSession.updated=saved.updated;
- if(strict)gameStorage.setItem(NAV_KEY,JSON.stringify(navigationData));else navPersist();
+ const signature=state(playSession),previous=cached?.signature??(saved&&state(saved));
+ if(previous!==signature)playSession.updated=Date.now();
+ else playSession.updated=cached?cached.updated:saved.updated;
+ const serialized=JSON.stringify(navigationData);
+ if(strict)gameStorage.setItem(NAV_KEY,serialized);else navPersist(serialized);
+ // If an atomic action ultimately rolls back, the raw comparison invalidates
+ // this cache. Never compare a different session's or external tab's board.
+ checkpointComparison=gameStorage.getItem(NAV_KEY)===serialized?{raw:serialized,id:playSession.id,signature,updated:playSession.updated}:null;
 }
 function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(tile.d)}));selected=s.selected;matched=s.matched;tries=s.tries;wordIndex=s.wordIndex;hints=s.hints;roundHits=s.roundHits;roundHinted=new Set(s.roundHinted);lastMatch=s.lastMatch;pendingMatchPreview=s.pendingMatchPreview||(s.pending==='match'?lastMatch:null);roundToken=s.roundToken;activeWords=s.activeWords.map(currentCardContext);assemblyWords=s.assemblyWords.map(currentCardContext);assemblyIndex=s.assemblyIndex;assemblyPieces=s.assemblyPieces;assemblySlots=s.assemblySlots;chosenPiece=s.chosenPiece;assemblyRevealed=mode===4&&s.pending==='assembly-reveal';locked=assemblyRevealed;queuedTransition=null;
  // A checkpoint from an older version can contain a full selection before it was judged.

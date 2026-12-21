@@ -43,7 +43,13 @@ export function createAccountRecallCommit({keys,readCloud,post,readRecord,writeR
  return Object.freeze({
   async begin(id,draft){
    if(!current(id)||await readRecord()||!current(id))return {status:'conflict',reason:'pending-or-identity'};
-   const cloud=await readCloud();
+   // A failed preflight GET cannot have created a receipt or graded a card.
+   // Return a retryable result rather than force a reload into failed bootstrap.
+   let cloud;
+   try{cloud=await readCloud();}catch(error){
+    if(error?.name==='AbortError'||error?.name==='TypeError')return {status:'retry',reason:'preflight-network'};
+    throw error;
+   }
    if(!current(id)||!owns(cloud,id)||!same(project(cloud.data),draft.before)||!same(readSnapshot(),draft.before))return {status:'conflict',reason:'stale-base'};
    if(keys.some(k=>k!=='hanzi-garden-v1'&&k!=='hanzi-match-navigation-v1'&&draft.before[k]!==draft.after[k]))return {status:'conflict',reason:'unexpected-partition'};
    const data={...cloud.data};

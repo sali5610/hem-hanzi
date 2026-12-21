@@ -180,3 +180,23 @@ for(const scenario of ['all-correct','mixed','repair','unsupported','hint']){
  }
 }
 console.log('Targeted screening remediation: all pass, mixed compound, independent assembly repair, unsupported, hint and serialized resume');
+
+
+// A large due drawer shares one candidate scan and keeps the same daily
+// selection; the invisible legacy garden must not rebuild hundreds of images.
+{
+ const app=makeApp(undefined,'#review/due',null,{adaptive:true}),r=app.run;
+ r(`var now=Date.now();
+ for(const c of hskCards)book[cardId(c)]={...c,seen:3,tier:1,memoryVersion:1,upgradeTimes:[],nextReviewAt:now-864e5};
+ for(const l of hskLessons){lessonState.done[l.id]={0:true,1:true,2:true};navigationData.coverage[l.id]=Object.fromEntries(ACTIVITY_DEFS.map(a=>[a.key,targetsFor(l.id,a.key)]))}
+ persist();navPersist();var expectedDue=dueReviewCards(reviewableCards()).length,expectedNext=nextDueCards().length;
+ var originalCandidateScan=srsCandidateDue,scans=0;srsCandidateDue=(...args)=>{scans++;return originalCandidateScan(...args)};
+ var start=Date.now();renderReview('due');var elapsed=Date.now()-start;
+ `);
+ assert.equal(r('scans'),1,'one due candidate scan per drawer render');
+ assert(r("$('#reviewdrawerpage').innerHTML.includes('Còn '+expectedDue+' từ đến hạn chưa ôn')"));
+ assert(r("$('#reviewdrawerpage').innerHTML.includes('· '+expectedNext+' từ ·')"));
+ r(`var pile=$('#cardpile');pile.getClientRects=()=>[];pile.innerHTML='unchanged';updateGarden()`);
+ assert.equal(r("pile.innerHTML"),'unchanged','hidden legacy image pile not rebuilt');
+ console.log('Full HSK1 due drawer: one candidate scan, same group and daily count; hidden image pile skipped; render '+r('elapsed')+' ms in VM');
+}
