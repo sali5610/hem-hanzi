@@ -87,3 +87,8 @@ assert.equal(checkpoint.run('currentDueTurn().id'),gameId,'combined game resumes
 assert.equal(checkpoint.run('currentDueTurn().context.reviewIds.length'),chosen.length);
 assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>checkpoint.storage.get(k)).map(k=>[k,JSON.parse(checkpoint.storage.get(k))]))));
 console.log('Actual staging screens: 12 real questions, one mistake waits, '+chosen.length+' wrong-only cards form one game; reload and validator passed');
+
+// FSRS summary distinguishes observed failures, unsupported and stale revisions.
+const summaryDecision={observations:[{modality:'meaning-to-glyph',outcome:'incorrect',selfRating:false,cardId:'好'},{modality:'meaning-to-glyph',outcome:'correct',selfRating:true,support:'hint',cardId:'你'}],pass:[],remediate:[{id:'invalid',reason:'unsupported'}],remediationIds:['invalid'],defer:['part-么']};
+const summary=r('recallSummary('+JSON.stringify(summaryDecision)+',{workload:2})');
+assert(summary.includes('1 thẻ chưa nhớ')&&summary.includes('1 thẻ chưa có câu kiểm tra')&&summary.includes('1 thẻ đã đổi lịch'));

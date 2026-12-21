@@ -1,3 +1,6 @@
+### 22/12/2026 · Kết quả kiểm tra trí nhớ
+Giữ summary cũ cho luồng không FSRS; phục hồi cảnh báo thẻ đã đổi lịch trong FSRS, giữ thống kê lỗi gom riêng.
+
 ### 22/12/2026 · Sửa crash Ôn đến hẹn phát hiện trong QA release
 Bỏ logic chia nhóm bài đọc chèn nhầm vào planner ôn cũ, giữ cách chia nhóm đọc và ôn độc lập. Thêm regression và cập nhật hash khởi động.
 

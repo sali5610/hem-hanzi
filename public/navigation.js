@@ -1278,12 +1278,22 @@ function startQueuedRecallGame(minimum=RECALL_GAME_MIN){
 }
 function recallSummary(decision,plan){
  const correct=decision.observations.filter(o=>o.outcome==='correct').length;
+ if(!SRS_ACTIVE){
+ const pending=decision.remediate.map(item=>{
+  const e=decision.observations.find(o=>o.id===item.observationId);
+  return e?.outcome==='correct'&&e.selfRating?(e.repairRequired?'cần ráp lại':'đã dùng gợi ý'):null;
+ }).filter(Boolean);
+ const count=decision.remediationIds.length-pending.length;
+ return '<p role="status">Đúng '+correct+'/'+decision.observations.length+' · '+decision.pass.length+' thẻ vượt qua · '+count+' thẻ cần ôn lại</p>'+
+  (pending.length?'<p>'+pending.length+(count?' thẻ luyện kèm (':' thẻ để ôn riêng (')+[...new Set(pending)].join(', ')+').</p>':'')+
+  '<p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p>';
+ }
  const failed=decision.observations.filter(o=>recallFsrsSkill(o)&&!o.qualified&&(o.outcome!=='correct'||!o.selfRating)).length;
  const unsupported=decision.remediate.filter(x=>x.reason==='unsupported').length;
  return '<p role="status">Đúng '+correct+'/'+decision.observations.length+' · '+decision.pass.length+' thẻ vượt qua</p>'+
-  (SRS_ACTIVE?'<p>'+failed+' thẻ chưa nhớ sẽ được gom vào game luyện lỗi (tối thiểu '+RECALL_GAME_MIN+' thẻ cùng dạng).</p>'+
-   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':''):
-   '<p>'+decision.remediationIds.length+' thẻ cần luyện · '+plan.workload+' mục</p>');
+  '<p>'+failed+' thẻ chưa nhớ sẽ được gom vào game luyện lỗi (tối thiểu '+RECALL_GAME_MIN+' thẻ cùng dạng).</p>'+
+   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
+  (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại</p>':'');
 }
 async function commitSmartDuePreview(draft){
  const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
