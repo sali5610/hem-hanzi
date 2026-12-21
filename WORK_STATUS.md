@@ -1472,3 +1472,53 @@ QA 50820717649 8/8 trên 6cf647e (pwa-shell chạy lại sau lỗi hạ tầng a
 
 ### 21/12/2026 · Phiên bản file khởi động theo hash nội dung · base b921f167728474de2f4dfb7e9409ae1bdd772b78
 20 script boot, save-merge.js, cloud-save.js và 12 CSS mang ?v=<sha256 12 ký tự> do scripts/stamp-asset-versions.mjs ghi vào index.html (inline window.HH_ASSET_VERSIONS) và worker/asset-versions.mjs; bỏ biểu thức version viết tay trong cloud-save. Boot preload song song 20 script (thực thi vẫn tuần tự, lỗi script vẫn chặn boot). Worker chỉ trả Cache-Control immutable 1 năm khi v đúng hash hiện tại; URL cũ vẫn revalidate. tests/asset-versions.cjs trong prebuild chặn hash cũ; AGENTS.md có hướng dẫn. Test boot fault giả lập hash mới cho file lỗi (WebKit dùng lại preload cùng URL). Local: prebuild, cloud-save, authenticated-bootstrap, transfer, pwa-shell, storage-e2e, progress-transfer PASS; button-browser chỉ 3 lỗi WebKit focus cục bộ đã biết.
+
+QA 50826654147 8/8 trên df3cc8c. PR #40 main fb2e289 trùng nội dung. Publish 50828560495 SUCCESS. Worker c24a4665-2067-4eff-91a0-0556c5704b26, rollback 4ab86525-879a-414f-97f9-cc1351a03116. PASS trang gốc 200, Google login start 302; live app.js?v=<hash hiện tại> trả immutable 1 năm, ?v=cũ vẫn max-age=0 revalidate (đo bằng GET; HEAD giữ header gốc). Chưa đo thời gian mở trên iPhone/PWA thật. Lần release sau ghim rollback c24a4665.
+
+
+### 21/12/2026 · Root cause: nhóm FSRS + thời gian boot/sync · base 59446c06233d7190ace5a6f5dc35d4673d86060d
+Source: srsBoundedDueCandidates còn áp dueWorkload(makeSession all) lên nhóm FSRS nên tự cắt nhỏ dù plan kỹ năng thật vừa 12/36; prerequisite ownership xét ID riêng thay vì mặt chữ đã thu thập; singleton nhận diện tạo 2 tile; các phiên adaptive đã xong bị loại khỏi compaction; cold/warm boot vẫn GET+POST toàn bản lưu, các script preload tranh băng thông với GET và Recall luôn reload shell. Synthetic capacity audit cũ: 854 cards, 30 sessions, 110 boards, full JSON 3,037,871 bytes (không phải dung lượng tài khoản thật).
+Sửa: tính cap chỉ trên plan kỹ năng thật; reuse glyph/radical/subword đã thu thập, cân bàn nhận diện theo format; riêng một lỗi nhận diện có Again thật được ghi receipt và đóng bàn game reviewSkipped, chờ deadline FSRS để kiểm tra lại, không chấm game hay kéo thẻ đã nhớ. Chữ/từ ráp sai và unsupported vẫn luyện. Compaction chỉ thu cache board hoàn thành adaptive trước hôm nay; giữ lịch sử memory/answers/receipts/plans, merge compact marker an toàn. Warm authenticated boot khi baseline server khớp, không pending/receipt, không incoming và local được validate thì mở app trước, upload nền sau; ưu tiên GET trước preload; deadline tải script 20s. Recall commit local và exact confirmed server result được cài/ack/adopt trong cùng document, không reload nếu snapshot/owner/epoch/checkpoint khớp; lỗi/khác snapshot giữ recovery fence. Không bypass xác thực, sửa schema, hosting, domain, D1 hay dữ liệu học.
+Local Node 24 scoped PASS: asset-versions (34 files), cloud-save, srs-recall-screening (12 compound targets, singleton scheduled, actual receipt validation, serialized resume and adaptive compaction/merge), srs-activation, memory-srs, recall-account (18 actual host cases; lost response/IDB failure retained, same-document confirmed adopt), syntax JS/Python. No release QA/CI/full build or real iPhone/PWA/account timing; cannot conclude network/Worker timeout completely resolved without device/production evidence.
+User approved fast GitHub staging, no full QA on staging. Pages staging artifact only, source development remains production candidate. Staging uses isolated local preview with synthetic ?fixture=due, no production credentials/sync/D1; it cannot confirm production server timeout. Main release still requires 8/8 QA on explicit “Chốt deploy”. Workflow staging branch only; no full pipeline or production publish.
+
+## 2026-12-22 — Preloaded staging review fixture
+Base e6cccc1206923d6c3547f807a569e5b9d6acd164. GitHub Pages staging-only build: seed on plain URL for empty v2 fixture profile, real curriculum pools/coverage, FSRS skill-specific synthetic due evidence (24 words, 24 characters, 12 radicals), preserve existing v2 progress on reload. v1 staging namespace remains separate; no real account data access. Local generated artifact syntax and tests/staging-progress.cjs PASS (430 acquired, 60 due, first batch 12, 8 complete lessons and reload). Local browser unavailable, no full release QA, no production deployment.
+
+## 2026-12-22 — Wrong-only accumulated Recall batches
+Base a4f04e47761fda2bb288853b63c8739b869e14b9. User screenshot staging 9-item meaning game reproduced from selected 12: 4 actual questions and 8 unsupported exact-sense/choice-bank items, plus one wrong answer. Separate constructible modeled-skill questions from unsupported before admission; pick 12 actual questions where available, unsupported explicitly separate and never inferred as failed. Preserve frozen old screens, archive only unplayed old screen-generated game, keep real in-progress checkpoints. Every FSRS screening atomically commits grades and archives its remediation plan as skipped game; aggregate unresolved observed failed skills from persisted receipts, group by compatible format/card type, minimum 6 / max 12 and existing workload 36. Optional explicit remainder >=2 only when no screenable cards; no forced singleton game. Track source references on combined game; exclude already claimed and superseded observations, avoid duplicate merged-device claims. Correct answers and correct hints are not filler; independent assembly retry remains available through existing mistake schedule. Unsupported question breadth not rebuilt; separate explicit practice remains. Staging optional fixture=queue independent of v2 and production. Local generated fixture tests/recall-error-batches.mjs PASS: actual 12 questions, 1 mistake waits, six compatible mistakes only, 12 tiles, serialized resume, portable validation. Srs-recall-screening, recall-local-host, srs-activation, staging-progress, asset-version checks PASS scoped. Full QA/real iPhone/production sync not run; staging only.
+
+## 2026-12-22 — Remove nested component disclosure
+Base 10d0c04ffced6fae9d9f9910786b961c4a3c7d30. Remove shared nested-components disclosure only; preserve componentMapFor, direct structure, full explanation, examples and assembly logic. Updated old UI assertion to check internal nested graph and no disclosure across single and compound renderers. Local focused real renderer and asset versions PASS; no full QA or production deployment. Staging requested workflow only.
+
+## 2026-12-22 — Due overview UX
+Base ae99ea2b3c07677d7fa0c5928b61e22eb36fb887. New scoped FSRS Recall overview: raw due total, real screen count and batch CTA, compatible failed-group meter and actual repair CTA, direct-game count/CTA separate. Ready error game receives sole primary; waiting 1/6 encourages continued screening; active/empty states use appropriate copy. Shared action button states and responsive styling, no scheduling changes. Legacy drawer untouched. Local recall-error-batches (waiting and ready real rendered markup, single primary and gameplay/reload), srs-recall-screening and asset versions PASS. No full QA or actual iPhone visual verification; staging only.
+
+## 2026-12-22 — Reading levels
+Base a8e3102. Original easy bank, 12 medium and 12 hard prompts filtered by learned vocabulary. Local transfer.cjs and 34 asset hashes passed. Browser and real iPhone IME unverified. Development only.
+
+### 22/12/2026 · Bắt mạch dùng từ
+Bỏ nút Các nhóm từ trong popup chi tiết và kết quả. Chỉnh cỡ chữ, khoảng cách và vùng bấm bảng so sánh. Giữ điều hướng trang riêng.
+Base 4bd8277. Node syntax and isolated rendering checks passed for sound, shape, usage and page vs dialog links. Browser layout pending (Chromium binary unavailable). Development only.
+
+## 2026-12-22 — Reading expansion
+Base 51e3d7c. Each upper level has 132 texts (78 typed, 54 choice). Local transfer, asset hashes and isolated staging fixture 132/132 passed. Live Pages verification pending. No production changes.
+Deep link fix on 6ba332c. Reproduced startup TDZ on live preview, initialized difficulty and group constants before route dispatch. Cold-start regression passed.
+
+### 22/12/2026 · Nút phụ luyện đọc và kiểm tra trí nhớ
+Dùng kiểu nút giấy chung cho mức độ, chọn kiểu đọc, Không nhớ và Gợi ý. Bỏ khung lồng, ghi rõ lượt đọc ngắn tối đa 3 câu ở mức Dễ.
+Base fa3fb33. Node syntax and isolated drawer checks (3 levels, short mode cap) passed. No browser visual verification. Staging only.
+
+### 22/12/2026 · Quy tắc dùng lại component
+Ghi rõ yêu cầu dùng component đã duyệt và xin duyệt trước khi thêm kiểu mới.
+Chỉ cập nhật tài liệu, không đổi giao diện hoặc logic.
+
+
+### 22/12/2026 · Release QA: legacy due-group crash
+Full QA 50862623811 on 44f38a2: build failed in last-card.cjs, navigation.js planDueGroups read ranked[0].d.id although due rows contain card/priority/links. Reading-family code accidentally duplicated into legacy scheduler. Remove only duplicate in planDueGroups, preserve transferGroups and all scheduling behavior. Local last-card, round-results, transfer (add explicit legacy due grouping vs reading), navigation syntax and generated 34 asset hashes PASS. Other jobs on failed candidate not release evidence. No production change; new exact-SHA full QA required.
+
+### 22/12/2026 · Recall summary release QA follow-up
+Button-browser 50862623811 failed legacy preview on both engines (end-of-screen summary invoked FSRS-only helper and changed legacy output; stale revision note lost). Restore prior non-FSRS summary; FSRS retains wrong-only queue count and restores defer notice. Local summary both branches, staging fixture, wrong-only game/restore and portable validation, syntax and stamp 34 hashes PASS. Local Chromium executable was missing actual binary; browser rerun required on exact new SHA. Full QA marker after both fixes. No main merge/publish until all eight jobs pass.
+
+### 22/12/2026 · Warm-boot browser QA timing
+Run 50864099140: build and Recall interaction/browser matrix PASS both engines. Authenticated bootstrap assertion expected rejected POST status immediately upon UI readiness. Warm bootstrap deliberately renders the validated local snapshot first, queues the upload via schedule (550 ms). Wait for actual WRITE-400-PORTABLE-BOARD status and sync idle; retain assertion of rejected request, local XP, unchanged server, visible retry and verified recovery. Python syntax PASS; actual hosted browser verification pending. No runtime changes. Exact-SHA full gate required.

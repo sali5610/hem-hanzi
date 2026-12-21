@@ -87,7 +87,7 @@ with sync_playwright() as pw:
                 if i == 0:
                     d.get_by_role('button', name='Gợi ý', exact=True).click()
                     d.locator('.tips button').first.click()
-                    d.get_by_role('button', name='Nghĩa', exact=True).click()
+                    assert d.locator('.tips p button').count() == 0 and d.locator('.tips p').inner_text().count(' · ') == 2, where
                     assert ' · ' in d.locator('.tips p').inner_text(), where
                     face = page.evaluate("""()=>{const f=e=>getComputedStyle(e).fontFamily,r=document.querySelector('#transfer-reader')
                       const text=r.querySelector('.transfer-text'),han=[...r.querySelectorAll('.tips button,.options button,.tips p span,h3 span')].filter(e=>/\\p{Script=Han}/u.test(e.textContent)&&!e.querySelector('span'))

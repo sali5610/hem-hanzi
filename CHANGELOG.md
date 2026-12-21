@@ -1,3 +1,18 @@
+### 22/12/2026 · Kết quả kiểm tra trí nhớ
+Giữ summary cũ cho luồng không FSRS; phục hồi cảnh báo thẻ đã đổi lịch trong FSRS, giữ thống kê lỗi gom riêng.
+
+### 22/12/2026 · Sửa crash Ôn đến hẹn phát hiện trong QA release
+Bỏ logic chia nhóm bài đọc chèn nhầm vào planner ôn cũ, giữ cách chia nhóm đọc và ôn độc lập. Thêm regression và cập nhật hash khởi động.
+
+### 22/12/2026 · Quy tắc dùng lại component
+Ghi rõ yêu cầu dùng component đã duyệt và xin duyệt trước khi thêm kiểu mới.
+
+### 22/12/2026 · Nút phụ luyện đọc và kiểm tra trí nhớ
+Dùng kiểu nút giấy chung cho mức độ, chọn kiểu đọc, Không nhớ và Gợi ý. Bỏ khung lồng, ghi rõ lượt đọc ngắn tối đa 3 câu ở mức Dễ.
+
+### 22/12/2026 · Bắt mạch dùng từ
+Bỏ nút Các nhóm từ trong popup chi tiết và kết quả. Chỉnh cỡ chữ, khoảng cách và vùng bấm bảng so sánh. Giữ điều hướng trang riêng.
+
 ### 21/12/2026 · Ổn định Ôn đến hẹn và đồng bộ PWA
 Tách khóa lưu checkpoint Recall/Cumulative khỏi khóa HTTP sync, vẫn giữ cùng khóa khi xác nhận receipt cuối lượt. Không tự tải lại khi checkpoint chậm hoặc kết quả ghi chưa xác minh; cho thử lưu lại trước khi có receipt, mở lại để đối chiếu khi kết quả chưa rõ. Không cài bản sync mới giữa câu ôn, kiểm tra lại điều kiện trước khi ghi. Giới hạn chờ khóa khi bootstrap, cho kết nối lại ngay trong shell hiện tại khi lỗi mạng tạm thời, không bỏ xác thực. Giảm tính lặp ứng viên FSRS, đọc lại JSON lịch sử và dựng ảnh bộ sưu tập đang ẩn; giữ toàn bộ luật chọn thẻ/chấm/khôi phục.
 
@@ -1284,3 +1299,26 @@ Thay hai MP3 bằng bản thu trọn âm tiết, cập nhật nguồn, cache voi
 
 ## 2026-12-21 — 17 file phát âm
 Thay tám âm đơn và chín cụm bằng MP3 tổng hợp trọn lượt, bỏ chuyển sang giọng thiết bị ở 16 mục, cập nhật cache và nguồn âm thanh.
+
+
+## 2026-12-21 — FSRS due batching and sync startup
+Đóng gói theo kỹ năng thực, tối đa 12 thẻ và 36 mục; không luyện lại bộ/chữ đã thu thập chỉ để ráp. Một lỗi nhận diện có Again thật không bắt ghép bàn 2 tile; lưu và chờ lượt kế tiếp. Thu gọn board cache FSRS đã xong, giữ dữ liệu học. Mở nhanh khi server đã xác thực và không có incoming; kết quả Recall exact local/confirmed được cài trong cùng shell; script preload sau GET, deadline script. Staging GitHub Pages tách riêng, không chạy QA release, không nối database production.
+
+## 2026-12-22 — Staging progress fixture
+Mở staging lần đầu tự nạp tiến trình giả lập 8 bài, 60 thẻ đến hẹn theo kỹ năng và các thành phần đã học; namespace staging v2 riêng để không vướng bản mẫu cũ. Reload giữ nguyên tiến trình test. Không thay runtime production.
+
+## 2026-12-22 — Recall wrong-only batch queue
+Tách thẻ sinh được câu hỏi khỏi unsupported; không tự đưa thẻ chưa kiểm tra hoặc đã nhớ vào bàn lỗi. Lưu receipt qua từng lượt rồi gom lỗi theo kỹ năng/dạng game 6–12 thẻ, nhỏ hơn chỉ khi chủ động chọn phần còn lại 2–5 và đã hết câu kiểm tra. Không mở game 2 tile. Nguồn receipt được giữ; reload, grade và giải quyết lỗi độc lập giữ lịch FSRS. Link staging fixture=queue sử dụng profile độc lập để kiểm thử lại.
+
+## 2026-12-22 — Rút gọn thẻ cấu tạo
+Bỏ mục “Nhìn sâu vào từng phần” trên thẻ chữ/từ dùng renderer chung; giữ giải thích đầy đủ và cấu tạo nội bộ cho gameplay.
+
+## 2026-12-22 — UI Ôn đến hẹn
+Thay paragraph dài và nút cạnh tranh bằng header số thẻ đến hẹn, các card hành động, nút ghi đúng số thẻ của batch, meter 6 đoạn cho nhóm lỗi cùng dạng và một CTA chính theo trạng thái. Không đổi quy tắc Recall/FSRS, ngưỡng gom, checkpoint hay game.
+
+## 2026-12-22 — Ra phố thử chữ
+Chọn Dễ, Trung bình hoặc Khó. Thêm 24 tình huống đọc có trắc nghiệm và tự gõ. Chọn từ trong Gợi ý hiện ngay pinyin và nghĩa.
+
+## 2026-12-22 — Mở rộng Ra phố thử chữ
+Thêm 120 biến thể ở mỗi mức Trung bình và Khó, ưu tiên chia đều mẫu khi cùng điểm. Staging có hồ sơ thử riêng ?fixture=reading cho 15 bài.
+Sửa khởi tạo khi mở thẳng #review/reading.

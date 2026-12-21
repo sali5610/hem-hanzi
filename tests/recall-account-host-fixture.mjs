@@ -65,7 +65,7 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   ${slice('const accountRecallKey=','async function sync(start').replace('return metadataAt(action,','return faultMetadata(action,').replace(" const {createAccountRecallCommit}=await import('./recall-account.js?v=review-stability-1');",'')}
   ${slice('async function sync(start','// Portable progress')}
   ${slice('const TRANSFER_LIMIT=','function emptyTransferTarget(')}
-  return {host:accountRecallHost(${JSON.stringify(identity)}),sync,checkOfflineIncomingRecovery,readMetadata,writeMetadata,clearMetadata,accountRecallMetadata,checkpoint:accountRecallCheckpoint(${JSON.stringify(identity)}),snapshot,fenced:()=>legacyFailure?.error?.message||null,rawMetadata,captureLegacyView};
+  return {host:accountRecallHost(${JSON.stringify(identity)}),sync,checkOfflineIncomingRecovery,readMetadata,writeMetadata,clearMetadata,accountRecallMetadata,checkpoint:accountRecallCheckpoint(${JSON.stringify(identity)}),snapshot,fenced:()=>legacyFailure?.error?.message||null,rawMetadata,captureLegacyView,adoptLocalRecallResult};
  `);
  const environment=()=>build(store,navigator,document,makeLocation(()=>loads++),async(options,timeout,path,consume)=>{const response=await transport(options);return consume?consume(response):response},externalMetadata,(action,key,value)=>{
   if(failedAck&&action==='delete'&&key===accountKey){failedAck=false;throw Error('fixture ack interrupted')}
@@ -101,12 +101,20 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
  }
  // The actual install/ack order must survive either IDB boundary failure.
  for(const failure of ['baseline','ack']){
-  let env=await seed();equal((await env.host.commit(draft)).status,'applied');
-  env=environment();failBaseline=failure==='baseline';failedAck=failure==='ack';
-  let threw=false;try{await env.sync(true)}catch{threw=true}
-  assert(threw&&env.fenced(),'interrupted install fenced');assert(await pending(env),'unacknowledged receipt retained');
+  let env=await seed();failBaseline=failure==='baseline';failedAck=failure==='ack';
+  const interrupted=await env.host.commit(draft);
+  equal(interrupted.status,'uncertain','interrupted in-place install not reported as success');
+  assert(env.fenced(),'interrupted install fenced');assert(await pending(env),'unacknowledged receipt retained');
   equal(env.snapshot(),target,'local install already completed');
   equal(posts.length,1);env=environment();equal((await env.sync(true)).synced,true);await verifyInstalled(env,1);checks++;
+ }
+ // Confirmed exact cloud result installs and is adopted without boot or duplicate POST.
+ {
+  const env=await seed(),result=await env.host.commit(draft);
+  assert(result.status==='applied'&&result.local&&result.confirmed,'verified result installed in the same document');
+  let adopted=0;assert(env.adoptLocalRecallResult(draft.after,()=>adopted++),'exact local state adopted');
+  equal(adopted,1);equal(loads,0);equal(store.getItem(prefix+'recall-checkpoint-v1:due'),null);
+  await verifyInstalled(env,1);checks++;
  }
  // A stale checkpoint must not create a transaction.
  let env=await seed();equal((await env.host.commit({...draft,checkpointRaw:'stale'})).reason,'checkpoint-changed');equal(posts.length,0);equal(await pending(env),null);checks++;

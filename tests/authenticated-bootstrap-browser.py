@@ -159,6 +159,9 @@ def check(engine):
         page.evaluate("""()=>{const key=scoped('hanzi-garden-progress-v2');const p=JSON.parse(localStorage.getItem(key)||'{}');p.xp=123;localStorage.setItem(key,JSON.stringify(p));}""")
         page.reload()
         boot()
+        # Warm boot may display the verified local snapshot before the deferred
+        # upload. Wait for the actual rejection; do not accept a missing POST.
+        page.wait_for_function("syncWriteBlocked === 'WRITE-400-PORTABLE-BOARD' && !running",timeout=60000)
         assert page.evaluate("syncWriteBlocked")== 'WRITE-400-PORTABLE-BOARD'
         assert page.evaluate("JSON.parse(gameStorage.getItem('hanzi-garden-progress-v2')).xp")==123
         assert rejected

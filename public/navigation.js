@@ -1,3 +1,6 @@
+const TRANSFER_GROUP_SIZE=6,TRANSFER_GROUPS_SHOWN=6
+const readingLevels=['Dễ','Trung bình','Khó']
+let readingLevel=0
 /* Navigation, activity coverage and durable play sessions. No server is required. */
 const ACTIVITY_DEFS=[
  {key:'radicals',name:'Nhận mặt bộ thủ',group:0,stage:0,desc:'Nhớ hình dáng các bộ xuất hiện trong bài'},
@@ -754,6 +757,7 @@ function nextUnfinishedDuePosition(session){
 }
 function reconcileDueTurn(session){
  if(!session?.context.dueBatch||!session.context.started||session.finished)return false;
+ if(retireUnplayedRecallGame(session))return true;
  if(session.context.adaptiveSrs)return reconcileAdaptiveTurn(session);
  const now=Date.now(),answers=session.recall?.answers||{};
  const ids=session.context.reviewIds||[];
@@ -811,7 +815,15 @@ function reconcileDueTurn(session){
  navPersist();
  return true;
 }
+function retireUnplayedRecallGame(s){
+ if(!SRS_ACTIVE||!smartDueRuntime()||s.finished||!s.context.adaptiveSrs||!s.screenReceipt||s.screenReceipt.kind==='cumulative'||s.context.recallRepairSources)return false;
+ const played=Object.values(s.boards).some(b=>b.complete||b.pending||b.pendingMatchPreview||b.matched>0||b.tries>0||b.wordIndex>0||b.roundHits?.length||b.selected?.length||b.assemblySlots?.some(Boolean));
+ if(played||s.pendingGrade||Object.keys(s.skillAnswers||{}).length)return false;
+ closeRecallGameForQueue(s);navPersist();return true;
+}
 function currentDueTurn(){
+ // Retire only old unplayed screening-created boards. Actual in-progress
+ // gameplay is never overwritten; this also applies on direct play links.
  const sessions=dueGroups().filter(s=>!s.finished&&(Object.keys(s.boards).length||s.context.started))
   .sort((a,b)=>b.updated-a.updated);
  for(const session of sessions){reconcileDueTurn(session);if(!session.finished)return session;}
@@ -932,13 +944,14 @@ function srsBoundedDueCandidates(candidates){
   // require all due skills, and an unresolved assembly repair is independent.
   // Reserve enough room for that worst case before admitting the screen.
   const worst=next.map(e=>({...e,rows:srsRepairRows(e.card,e.rows)}));
-  if(!chosen.length||(dueWorkload(next.map(e=>e.card))<=DUE_WORK_LIMIT&&
-   duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan(worst).activities})<=DUE_WORK_LIMIT))chosen.push(entry);
+  if(!chosen.length||duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan(worst).activities})<=DUE_WORK_LIMIT)chosen.push(entry);
  }
  return chosen;
 }
 function nextDueCards(){
- if(SRS_ACTIVE)return srsBoundedDueCandidates(srsCappedCandidates(srsCandidateDue(),Date.now())).map(e=>e.card);
+ if(SRS_ACTIVE){const now=Date.now(),candidates=srsCappedCandidates(srsCandidateDue(now),now);
+  return srsBoundedDueCandidates(smartDueRuntime()?splitRecallCandidates(candidates,now).screenable:candidates).map(e=>e.card);
+ }
  return pendingDueGroups()[0]||[];
 }
 // Phase 4.3c — development preview, never writes a learner grade.
@@ -1088,6 +1101,23 @@ function smartDueRecords(cards,admitAt=null){
   return [{card:{...card,senseId:id},tier:item.tier||0,dueAt:item.nextReviewAt??0,revision:runtime.protocol.gradeRevision(item),repairRequired:!!item.assemblyRetry&&(!SRS_ACTIVE||!!task),parts:task?.parts,...(SRS_ACTIVE?{allowedModalities:srsRecallModalities(item,card,admitAt??Date.now())}:{})}];
  });
 }
+// Inspect actual constructible questions, not merely bank availability. Missing
+// options (including exact-sense drift) must never count as forgotten cards.
+function splitRecallCandidates(candidates,now=Date.now()){
+ const runtime=smartDueRuntime(),screenable=[],unsupported=[];
+ if(!runtime)return {screenable:candidates,unsupported};
+ for(const e of candidates){
+  const records=smartDueRecords([e.card],now);
+  if(SRS_ACTIVE)for(const r of records)r.allowedModalities=r.allowedModalities.filter(m=>m!=='glyph-to-reading');
+  const probe=records.length&&runtime.review.begin({sessionId:'due-probe',records,now,rng:()=>0});
+  (probe?.items?.[0]?.question?screenable:unsupported).push(e);
+ }
+ // Screen other cards before returning to a queued card at its actual next
+ // appointment. A partial queue cannot starve a card forever.
+ const queued=new Set(queuedRecallErrors(now).map(e=>e.id));
+ const fresh=screenable.filter(e=>!queued.has(e.id));
+ return {screenable:fresh.length?fresh:screenable,unsupported:unsupported.filter(e=>!queued.has(e.id))};
+}
 function startSmartDuePreview(cards){
  const runtime=smartDueRuntime();
  if(!runtime||currentDueTurn())return false;
@@ -1097,6 +1127,9 @@ function startSmartDuePreview(cards){
  if(smartDueDraft){if(onRecallView('due'))renderSmartDuePreview();else go('#review/due');return true;}
  if(!cards.length)return false;
  const now=Date.now(),records=smartDueRecords(cards,SRS_ACTIVE?now:null);
+ // New FSRS screens must actually test a modeled due skill; existing saved
+ // reading questions still validate against their original allowed set.
+ if(SRS_ACTIVE)for(const r of records)r.allowedModalities=r.allowedModalities.filter(m=>m!=='glyph-to-reading');
  if(records.length!==cards.length)return false;
  const turn=runtime.review.begin({sessionId:'due-screen-'+now+'-'+Math.random().toString(36).slice(2,8),records,now});
  if(!turn||!turn.items.some(i=>i.question))return false;
@@ -1183,8 +1216,69 @@ function planRecallRemediation(runtime,decision,priority){
  }:makeSession;
  return runtime.review.prepareRemediation(decision,{ids:[],priorityPercent:priority},planner,duePracticeCount);
 }
+// Screen and grade first, then combine actual failures from independent receipts.
+// A skipped source board is not a passed game and does not change SRS timing.
+const RECALL_GAME_MIN=6;
+function closeRecallGameForQueue(s){
+ s.context.recallBatchQueued=true;
+ s.activities.forEach((a,i)=>a.plan?.forEach((_,p)=>{s.boards[i+':'+p]={complete:true,reviewSkipped:true};}));
+ s.completed=s.activities.map(a=>a.key);
+ s.finished=s.reviewClosed=true;
+}
+function queuedRecallErrors(now=Date.now()){
+ const sessions=Object.values(navigationData.sessions),claimed=new Set();
+ for(const session of sessions)for(const ref of session.context?.recallRepairSources||[])claimed.add(ref.source+'|'+ref.id+'|'+ref.skill);
+ const pending=new Map();
+ for(const source of sessions){
+  if(!source.context?.recallBatchQueued&&!source.context?.recallDeferredRecognition)continue;
+  const receipt=source.screenReceipt;
+  if(!receipt||!source.finished)continue;
+  for(const e of receipt.observations||[]){
+   const id=e.cardId,skill=recallFsrsSkill(e),card=reviewCardFor(id),item=book[id];
+   // Unsupported entries have no observation. Correct answers, including
+   // correct hints and a correct recognition with independent repair, never
+   // become fillers for the forgotten-card game.
+   if(!receipt.remediation.includes(id)||!skill||!card||!item||e.qualified||e.outcome==='correct'&&e.selfRating)continue;
+   if(claimed.has(source.id+'|'+id+'|'+skill)||!srsPendingRecallRepair(source,id,skill,item))continue;
+   const key=srsAnswerKey(id,skill),at=e.ratedAt??e.startedAt;
+   if(pending.has(key)&&pending.get(key).at>=at)continue;
+   pending.set(key,{id,card,item,rows:[{skill}],source:source.id,skill,at});
+  }
+ }
+ return [...pending.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+}
+// A recognition group is compatible only within the same format and card type;
+// semantic collisions cannot create a one-card side board in the selected game.
+function queuedRecallBatch(errors=queuedRecallErrors(),minimum=RECALL_GAME_MIN){
+ const buckets=new Map(),choices=[];
+ for(const e of errors){
+  const key=e.skill+':'+(e.card.radical?'radical':'character');
+  if(!buckets.has(key))buckets.set(key,[]);
+  buckets.get(key).push(e);
+ }
+ for(const entries of buckets.values()){
+  const skill=entries[0].skill,recognitionSkill=['face','meaning'].includes(skill);
+  const compatible=recognitionSkill?recognitionBoards(entries.map(e=>e.card),REVIEW_BOARD_LIMIT,skill==='meaning',false).map(cards=>cards.map(c=>entries.find(e=>e.id===cardId(c)))):[entries];
+  for(const group of compatible){
+   const selected=srsBoundedDueCandidates(group);
+   if(selected.length>=minimum)choices.push(selected);
+  }
+ }
+ return choices.sort((a,b)=>b.length-a.length||a[0].at-b[0].at)[0]||[];
+}
+function startQueuedRecallGame(minimum=RECALL_GAME_MIN){
+ if(currentDueTurn()||smartDueDraft||recallCheckpointBusy)return false;
+ const chosen=queuedRecallBatch(queuedRecallErrors(),minimum);
+ if(!chosen.length)return false;
+ const session=makeAdaptiveDueSession(chosen);
+ if(!session)return false;
+ session.context.recallRepairSources=chosen.map(({source,id,skill})=>({source,id,skill}));
+ navigationData.sessions[session.id]=session;navigationData.lastSession=session.id;
+ navPersist();go(sessionLink(session));return true;
+}
 function recallSummary(decision,plan){
  const correct=decision.observations.filter(o=>o.outcome==='correct').length;
+ if(!SRS_ACTIVE){
  const pending=decision.remediate.map(item=>{
   const e=decision.observations.find(o=>o.id===item.observationId);
   return e?.outcome==='correct'&&e.selfRating?(e.repairRequired?'cần ráp lại':'đã dùng gợi ý'):null;
@@ -1193,6 +1287,13 @@ function recallSummary(decision,plan){
  return '<p role="status">Đúng '+correct+'/'+decision.observations.length+' · '+decision.pass.length+' thẻ vượt qua · '+count+' thẻ cần ôn lại</p>'+
   (pending.length?'<p>'+pending.length+(count?' thẻ luyện kèm (':' thẻ để ôn riêng (')+[...new Set(pending)].join(', ')+').</p>':'')+
   '<p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p>';
+ }
+ const failed=decision.observations.filter(o=>recallFsrsSkill(o)&&!o.qualified&&(o.outcome!=='correct'||!o.selfRating)).length;
+ const unsupported=decision.remediate.filter(x=>x.reason==='unsupported').length;
+ return '<p role="status">Đúng '+correct+'/'+decision.observations.length+' · '+decision.pass.length+' thẻ vượt qua</p>'+
+  '<p>'+failed+' thẻ chưa nhớ sẽ được gom vào game luyện lỗi (tối thiểu '+RECALL_GAME_MIN+' thẻ cùng dạng).</p>'+
+   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
+  (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại</p>':'');
 }
 async function commitSmartDuePreview(draft){
  const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
@@ -1209,6 +1310,10 @@ async function commitSmartDuePreview(draft){
  if(before[bookKey]===null||before[navKey]===null||JSON.stringify(JSON.parse(before[bookKey]))!==JSON.stringify(book)||JSON.stringify(JSON.parse(before[navKey]))!==JSON.stringify(navigationData))return false;
  const staged=runtime.protocol.stageDecision({decision,bookData:book,navData:navigationData,remediationSession:plan.session,projectGrade:SRS_ACTIVE?applyFsrsDueGrade:applyLegacyDueGrade,now,activeRound:roundToken});
  if(!staged)return false;
+ // Keep the actual, atomically accepted receipt and freeze the source
+ // game. Only real, still-unresolved errors can be claimed by a later batch.
+ const deferred=!!(SRS_ACTIVE&&plan.session);
+ if(deferred)closeRecallGameForQueue(staged.session);
  const after={...before,[bookKey]:JSON.stringify(staged.book),[navKey]:JSON.stringify(staged.navigation)};
  const origin=location.hash;
  const result=await host.commit({transactionId:decision.sessionId,before,after,...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}: {})});
@@ -1216,7 +1321,12 @@ async function commitSmartDuePreview(draft){
  // for normal boot recovery; do not auto-reload into the same network outage.
  if(result.status==='retry')return 'retry';
  if(result.status!=='applied')return 'recovery';
- if(result.status==='applied'&&location.hash===origin)history.replaceState(history.state,'',staged.session.finished||!recallNeedsGame(decision)?'#review/due':sessionLink(staged.session));
+ const route=staged.session.finished||deferred||!recallNeedsGame(decision)?'#review/due':sessionLink(staged.session);
+ if(result.local&&adoptLocalRecallResult(after,()=>{book=staged.book;navigationData=staged.navigation;smartDueDraft=null;smartDueSelection=[];})){
+  if(location.hash===origin)go(route,true);
+  return true;
+ }
+ if(location.hash===origin)history.replaceState(history.state,'',route);
  location.reload();
  return true;
 }
@@ -1244,6 +1354,10 @@ async function commitCumulativeRecall(draft){
  const result=await host.commit({transactionId:staged.session.id,before,after,checkpointKind:'cumulative',...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}:{})});
  if(result.status==='retry')return 'retry';
  if(result.status!=='applied')return 'recovery';
+ if(result.local&&adoptLocalRecallResult(after,()=>{book=JSON.parse(after['hanzi-garden-v1']);navigationData=staged.navigation;smartChallengeDraft=null;smartDueSelection=[];})){
+  if(location.hash===origin)go(sessionLink(staged.session),true);
+  return true;
+ }
  if(location.hash===origin)history.replaceState(history.state,'',sessionLink(staged.session));
  location.reload();
  return true;
@@ -1313,7 +1427,7 @@ function renderSmartDuePreview(){
   frame(decision&&plan?recallSummary(decision,plan)+'<button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
   if((runtime.accountCommit||runtime.localCommit)&&decision&&plan&&!decision.defer.length){
    const button=page.querySelector('#recall-close');
-   button.textContent=plan.session&&recallNeedsGame(decision)?'Tiếp tục ôn':'Hoàn tất lượt ôn';
+   button.textContent=!SRS_ACTIVE&&plan.session&&recallNeedsGame(decision)?'Tiếp tục ôn':'Hoàn tất lượt ôn';
    bindRecallFinish(button,'due',draft,commitSmartDuePreview,()=>{if(!onRecallView('due')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('due',draft,()=>{if(smartDueDraft!==draft)return;smartDueDraft=null;if(onRecallView('due')){smartDueSelection=[];renderReview('due');}});});
    }else bind('recall-close',()=>{if(!onRecallView('due')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('due',draft,()=>{
    if(smartDueDraft!==draft)return;
@@ -1363,9 +1477,12 @@ function startDueTurn(groupIds=null){
   // Keep the screening inside the same workload budget as a due group, so its remediation turn can be built.
   // Resume before choosing or charging any unrelated cards.
   if(startSmartDuePreview([]))return;
-  const selected=srsBoundedDueCandidates(srsCappedCandidates(srsCandidateDue(),Date.now()));
+  const now=Date.now(),candidates=srsCappedCandidates(srsCandidateDue(now),now);
+  const selected=srsBoundedDueCandidates(smartDueRuntime()?splitRecallCandidates(candidates,now).screenable:candidates);
   if(!selected.length){go('#review/due');return}
   if(startSmartDuePreview(selected.map(e=>e.card)))return;
+  // The explicit unsupported-review action is separate from screening.
+  if(smartDueRuntime()){go('#review/due');return}
   return startAdaptiveDueTurn(selected);
  }
  if(!session){
@@ -1470,6 +1587,40 @@ function reviewDrawerKey(hash=location.hash){
  if(path==='#review/recall-challenge'&&smartDueRuntime()?.cumulative)return 'recall-challenge';
  return /^#review\/(due|mistakes|mix|reading)$/.exec(path)?.[1]||'';
 }
+// A learner should see the next action, not implementation terminology.
+// Counts are real per-flow counts, and queue progress is the largest compatible
+// group, not the total number of errors across different skills.
+function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,batch}){
+ const knownErrors=new Set(errors.map(e=>e.id)).size;
+ const ready=practiceBatch.length;
+ const best=ready||queuedRecallBatch(errors,1).length;
+ const direct=split.unsupported.length;
+ const directCount=srsBoundedDueCandidates(split.unsupported).length;
+ const checkCount=split.screenable.length;
+ const button=(id,label,primary)=>'<button type="button" id="'+id+'" class="due-review-action'+(primary?' primary':'')+'">'+label+'</button>';
+ const header='<header class="due-overview-heading"><h1>Ôn đến hẹn</h1><p><strong>'+dueCount+'</strong> thẻ đến hẹn</p></header>';
+ const section=(kind,title,meta,body)=>'<section class="due-task due-task-'+kind+'"><div class="due-task-heading"><h2>'+title+'</h2>'+meta+'</div>'+body+'</section>';
+ const countTag=n=>'<span class="due-task-count">'+n+' thẻ</span>';
+ if(turn)return '<section class="usage-content due-review-overview">'+header+
+  section('active','Lượt ôn đang dở',countTag(count),'<p>Tiếp tục từ bàn game đang chơi.</p>'+button('startneeded','Tiếp tục lượt ôn',true))+'</section>';
+ if(!checkCount&&!knownErrors&&!direct)return '<section class="usage-content due-review-overview">'+header+
+  section('empty','Đã ôn hết thẻ đến hẹn','','<p>Quay lại khi có thẻ cần ôn tiếp.</p>')+'</section>';
+ const screen=section('check','Kiểm tra trí nhớ',countTag(checkCount),
+  checkCount?'<p>Thẻ nhớ không phải chơi lại. Thẻ quên được gom để luyện.</p>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready):
+  '<p>Đã kiểm tra hết thẻ có bài kiểm tra.</p>');
+ const meter=Array.from({length:RECALL_GAME_MIN},(_,i)=>'<span'+(i<best?' class="filled"':'')+'></span>').join('');
+ const queueBody=ready?
+  '<p>'+ (batch.length?'Đã đủ nhóm để luyện.':'Có thể luyện phần còn lại hoặc chờ thêm thẻ quên.')+'</p>'+
+   button('start-recall-errors','Luyện '+ready+' thẻ quên',true):
+  knownErrors?'<div class="due-queue-meter" role="progressbar" aria-label="Số thẻ cùng dạng đã gom" aria-valuemin="0" aria-valuemax="'+RECALL_GAME_MIN+'" aria-valuenow="'+Math.min(best,RECALL_GAME_MIN)+'">'+meter+'</div>'+
+   '<p class="due-queue-caption"><strong>'+best+'/'+RECALL_GAME_MIN+'</strong> thẻ cùng dạng · Chờ gom thêm</p><p>Tiếp tục kiểm tra trí nhớ để gom đủ nhóm; chưa cần chơi game.</p>':
+  '<p>Chưa có thẻ quên cần luyện lại.</p>';
+ const repair=section('repair','Luyện thẻ quên',countTag(knownErrors),queueBody);
+ const other=direct?section('direct','Ôn bằng game',countTag(direct),
+  '<p>Chưa có bài kiểm tra trí nhớ riêng cho các thẻ này. Có thể ôn bằng game.</p>'+
+  button('start-unsupported-due','Ôn '+directCount+' thẻ bằng game',!ready&&!checkCount)):'';
+ return '<section class="usage-content due-review-overview">'+header+(ready?repair+screen:screen+repair)+other+'</section>';
+}
 function renderReview(drawerKey=''){
  if(drawerKey==='recall-challenge'){smartChallengeDraft=smartChallengeDraft||restoreRecallDraft('cumulative');if(!renderSmartDuePreview())go('#learn',true);return;}
  if(drawerKey==='due'&&smartDueRuntime()){smartDueDraft=smartDueDraft||restoreRecallDraft('due');if(smartDueDraft&&renderSmartDuePreview())return;}
@@ -1479,10 +1630,15 @@ function renderReview(drawerKey=''){
  const candidates=SRS_ACTIVE?srsCappedCandidates(srsCandidateDue(now,eligible),now):null;
  const need=SRS_ACTIVE?eligible.filter(e=>srsHasMistake(e.item,e.card)).map(e=>e.card):reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
  const turn=currentDueTurn(),due=SRS_ACTIVE?candidates.map(e=>e.card):dueReviewCards(need);
+ const queueEnabled=SRS_ACTIVE&&!!smartDueRuntime(),split=queueEnabled?splitRecallCandidates(candidates,now):null;
+ const errors=queueEnabled?queuedRecallErrors(now):[],batch=queueEnabled?queuedRecallBatch(errors):[];
+ const remainder=queueEnabled&&!split.screenable.length&&!batch.length?queuedRecallBatch(errors,2):[];
+ const practiceBatch=batch.length?batch:remainder;
  const duePlans=SRS_ACTIVE?null:pendingDueGroups(turn,due);
- const count=turn?.context.reviewIds.length||(duePlans?duePlans[0]?.length||0:srsBoundedDueCandidates(candidates).length);
+ const count=turn?.context.reviewIds.length||(duePlans?duePlans[0]?.length||0:srsBoundedDueCandidates(split?split.screenable:candidates).length);
  const dueCount=due.length;
- const dueCaption=count?`${turn?'Tiếp tục':'Bắt đầu'} lượt ôn · ${count} từ · Còn ${dueCount} từ đến hạn chưa ôn`:'Đã ôn hết từ đến hạn';
+ const dueCaption=queueEnabled?(turn?'Có lượt ôn đang dở':practiceBatch.length?`${practiceBatch.length} thẻ quên sẵn sàng luyện`:dueCount?`${dueCount} thẻ đến hẹn`:errors.length?'Chờ gom thêm thẻ quên':'Đã ôn hết thẻ đến hẹn'):
+  count?`${turn?'Tiếp tục':'Bắt đầu'} lượt ôn · ${count} từ · Còn ${dueCount} từ đến hạn chưa ôn`:'Đã ôn hết từ đến hạn';
  const tricky=SRS_ACTIVE?need:need.filter(d=>book[cardId(d)]?.needsReview);
  const mistakes=getSession('review-mistakes');
  const resumeMistakes=mistakes&&!mistakes.finished;
@@ -1499,14 +1655,22 @@ function renderReview(drawerKey=''){
  if(drawerKey==='reading'){renderTransferDrawer(page);return;}
  const title={due:'Ôn đến hẹn',mistakes:'Chữ hay nhầm',mix:'Tự bốc thuốc'}[drawerKey];
  if(drawerKey==='due'||drawerKey==='mistakes'){
-  const isDue=drawerKey==='due',enabled=isDue?!!(turn||dueCount):!!(resumeMistakes||tricky.length);
+  const isDue=drawerKey==='due',enabled=isDue?!!(turn||(queueEnabled?count:dueCount)):!!(resumeMistakes||tricky.length);
   const caption=isDue?dueCaption:mistakeCaption;
-  const label=isDue?(turn?'Tiếp tục lượt ôn':'Bắt đầu lượt ôn'):(resumeMistakes?'Tiếp tục lượt ôn':'Bắt đầu ôn');
+  const label=isDue?(turn?'Tiếp tục lượt ôn':queueEnabled?'Kiểm tra trí nhớ':'Bắt đầu lượt ôn'):(resumeMistakes?'Tiếp tục lượt ôn':'Bắt đầu ôn');
   const id=isDue?'startneeded':'startmistakes';
-  page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>'+title+'</h1><p>'+caption+'</p><button class="primary" id="'+id+'" '+(enabled?'':'disabled')+'>'+label+'</button>'+(isDue&&!SRS_ACTIVE?dueGroupsMarkup(turn,due,duePlans):'')+'</section>';
+  page.innerHTML=herbBackLink()+(isDue&&queueEnabled?dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,batch}):
+   '<section class="usage-content"><h1>'+title+'</h1><p>'+caption+'</p><button class="primary" id="'+id+'" '+(enabled?'':'disabled')+'>'+label+'</button>'+(isDue&&!SRS_ACTIVE?dueGroupsMarkup(turn,due,duePlans):'')+'</section>');
   attachLearningAdvice(page.querySelector('.usage-content'),drawerKey);
+  if(isDue&&queueEnabled&&!turn){
+   const repairButton=page.querySelector('#start-recall-errors');
+   if(repairButton)repairButton.onclick=()=>gameStorage.runAction(()=>startQueuedRecallGame(batch.length?RECALL_GAME_MIN:2));
+   const unsupportedButton=page.querySelector('#start-unsupported-due');
+   if(unsupportedButton)unsupportedButton.onclick=()=>gameStorage.runAction(()=>{if(currentDueTurn()||smartDueDraft||recallCheckpointBusy)return;const at=Date.now(),fresh=splitRecallCandidates(srsCappedCandidates(srsCandidateDue(at),at),at);const selected=srsBoundedDueCandidates(fresh.unsupported);if(selected.length)startAdaptiveDueTurn(selected);});
+  }
   if(isDue&&!SRS_ACTIVE){const groups=duePlans;page.querySelectorAll('[data-due-group]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.dueGroup);if(index===-1&&turn)startDueTurn();else if(index>=0&&!turn&&groups[index])startDueTurn(groups[index].map(cardId));});}
-  $('#'+id).onclick=()=>{
+  const startButton=$('#'+id);
+  if(startButton)startButton.onclick=()=>{
    if(!enabled)return;
    if(isDue)startDueTurn(!turn&&duePlans?.[0]?duePlans[0].map(cardId):null);
    else if(resumeMistakes){mistakes.context.origin='#review/mistakes';navPersist();go(sessionLink(mistakes));}
@@ -1565,6 +1729,10 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
  const targets=selected.map(({id,rows})=>({id,skills:rows.map(r=>r.skill)}));
  const byId=new Map(),poolByKey=new Map();
  const owned=c=>{const entry=book[cardId(c)];return !!(entry?.seen>0||entry?.cleanRounds>0)};
+ const learned=acquired(),learnedGlyphs=new Set(learned.filter(c=>!c.radical&&!c.componentOnly&&[...c.h].length===1).map(c=>c.h));
+ const learnedRadicals=new Set(learned.filter(c=>c.radical).map(c=>radicalByForm.get(c.h)||c.h));
+ const learnedWords=new Set(learned.filter(c=>!c.radical&&!c.componentOnly&&[...c.h].length>1).map(c=>c.h));
+ const knownPiece=c=>owned(c)||(c.radical||c.kind==='radical'?learnedRadicals.has(radicalByForm.get(c.h)||c.h):learnedGlyphs.has(c.h));
  const targetSkills=new Map(targets.map(t=>[t.id,new Set(t.skills)]));
  function put(key,card,skill,prerequisite=false){
   if(!card)return;
@@ -1582,7 +1750,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   put(card.radical||card.kind==='radical'?'radicals':'characters',card,skill,prerequisite);
  }
  function needRadical(card){
-  if(owned(card))return;
+  if(knownPiece(card))return;
   addRecognition(card,'face',true);addRecognition(card,'meaning',true);
  }
  function addAssembly(card,prerequisite){
@@ -1591,7 +1759,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   for(const task of path.tasks.filter(playableAssemblyTask))put('assembly',task,'assembly',prerequisite);
  }
  function needCharacter(card){
-  if(!card||owned(card))return;
+  if(!card||knownPiece(card))return;
   if(card.radical||card.kind==='radical'){needRadical(card);return;}
   addAssembly(card,true);addRecognition(card,'face',true);addRecognition(card,'meaning',true);
  }
@@ -1605,7 +1773,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   if(visitedWords.has(id))return;
   visitedWords.add(id);
   for(const h of new Set([...card.h]))needCharacter(partCard(h,card));
-  for(const part of wordPrerequisites(card))if(!owned(part))addComposition(part,true);
+  for(const part of wordPrerequisites(card))if(!owned(part)&&!learnedWords.has(part.h))addComposition(part,true);
   put('words',card,'composition',prerequisite);
  }
  for(const {card,id} of selected){
@@ -1632,7 +1800,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
    const recognitionSkill=skill==='face'||skill==='meaning';
    // Keep prerequisite words shorter than the compound that needs them.
    if(skill==='composition')list=[...list].sort((a,b)=>a.card.h.length-b.card.h.length);
-   const boards=recognitionSkill?recognitionBoards(list.map(r=>r.card),limit,true,false):
+   const boards=recognitionSkill?recognitionBoards(list.map(r=>r.card),limit,skill==='meaning',true):
     Array.from({length:Math.ceil(list.length/limit)},(_,i)=>list.slice(i*limit,(i+1)*limit).map(r=>r.card));
    if(skill==='meaning')pairReviewPictures(boards,limit,card=>card);
    const rowMap=new Map(list.map(r=>[r.id,r]));
@@ -1683,7 +1851,9 @@ function srsPendingOnBoard(session,index,page){
   (session.index===index&&session.page===page&&session.pendingGrade));
 }
 function srsPendingRecallRepair(session,id,skill,item){
- const receipt=session.screenReceipt;
+ const ref=session.context?.recallRepairSources?.find(r=>r.id===id&&r.skill===skill);
+ const source=ref?getSession(ref.source):session;
+ const receipt=source?.screenReceipt;
  if(!receipt?.remediation?.includes(id))return false;
  const evidence=receipt.observations?.find(e=>e.cardId===id);
  if(!evidence)return false; // unsupported cards follow their actual due schedule
@@ -1694,7 +1864,7 @@ function srsPendingRecallRepair(session,id,skill,item){
  // of this specific skill has replaced the screen's evidence.
  const history=srsCanonicalHistory(srsSharedItem(item,id)?.memorySrs?.[skill]);
  const later=event=>event[0]>=(evidence.ratedAt??evidence.startedAt)&&
-  event[1]!==session.id&&!event[1].startsWith(session.id+':');
+  event[1]!==source.id&&!event[1].startsWith(source.id+':')&&event[1]!==session.id&&!event[1].startsWith(session.id+':');
  return !history.events.some(later)&&!(history.base&&later(history.base));
 }
 function reconcileAdaptiveTurn(session,now=Date.now()){
@@ -1724,7 +1894,13 @@ function reconcileAdaptiveTurn(session,now=Date.now()){
     if(srsSessionObservation(session,target.id,row.skill,i,p)||
        srsPendingOnBoard(session,i,p)){own=true;break;}
    }
-   if(row.due<=now||own||row.skill==='assembly'&&item.assemblyRetry||srsPendingRecallRepair(session,target.id,row.skill,item))rows.push(row);
+   const ref=session.context.recallRepairSources?.find(r=>r.id===target.id&&r.skill===row.skill);
+   if(ref){
+    const claimedElsewhere=Object.values(navigationData.sessions).some(other=>other!==session&&
+     other.context?.recallRepairSources?.some(r=>r.source===ref.source&&r.id===ref.id&&r.skill===ref.skill)&&
+     (other.finished&&!other.reviewClosed||other.skillAnswers?.[key]||!other.finished&&other.id<session.id));
+    if(own||!claimedElsewhere&&srsPendingRecallRepair(session,target.id,row.skill,item))rows.push(row);
+   }else if(row.due<=now||own||row.skill==='assembly'&&item.assemblyRetry||srsPendingRecallRepair(session,target.id,row.skill,item))rows.push(row);
   }
   const skills=target.skills.filter(skill=>answers[srsAnswerKey(target.id,skill)]||rows.some(r=>r.skill===skill));
   if(skills.length)remaining.push({id:target.id,skills});
@@ -2094,7 +2270,8 @@ for(const session of playableSavedSessions()){
 // Finished sessions from before today keep their results but drop board snapshots (~88% of their size).
 // Each board shrinks to its completion mark, so group progress, lesson menus and availability read as before.
 // Kept: context, activities, flags, completed, receipts, recall-substitution marks and acknowledged shapes.
-// Same-day sessions stay whole for "Đã ôn hôm nay"; adaptive sessions merge per board and are left alone.
+// Same-day sessions stay whole for "Đã ôn hôm nay". Adaptive plans, skill
+// answers and immutable receipts are retained; only finished board render caches shrink.
 function compactBoardMark(b){return b?.recallSubstituted?b:b?.complete?(b.reviewSkipped?{complete:true,reviewSkipped:true}:{complete:true}):null}
 function compactFinishedSessions(now=Date.now()){
  const today=new Date(now);today.setHours(0,0,0,0);
@@ -2105,8 +2282,9 @@ function compactFinishedSessions(now=Date.now()){
    s.activities.forEach((a,i)=>{for(let p=0;p<activityPages(a,s);p++)s.boards[i+':'+p]||={complete:true}});
    s.compacted.version=2;changed=true;continue;
   }
-  if(!s.finished||s.compacted||s.context?.adaptiveSrs||s.orderVersion!==5||!s.fullPieceBoards||!((s.updated||0)<today.getTime()))continue;
+  if(!s.finished||s.compacted||s.orderVersion!==5||!s.fullPieceBoards||!((s.updated||0)<today.getTime()))continue;
   const boards=s.boards||{},keep={};
+  if(s.context?.adaptiveSrs&&!s.activities.every((a,i)=>a.plan?.every((_,p)=>boards[i+':'+p]?.complete)))continue;
   for(const [key,b] of Object.entries(boards)){const mark=compactBoardMark(b);if(mark)keep[key]=mark}
   const shapes=[...new Set(sessionKnownShapes(s))].sort();
   s.boards=keep;delete s.reviewReplacedBoards;
@@ -2744,7 +2922,8 @@ function nextSessionAction(session) {
  const {type, lesson, ids, origin}=session.context;
  if(session.context.dueBatch){
   const count=nextDueCards().length;
-  return {dueReview:true,label:session.context.relatedDue?'Về nhóm ôn tập':count?'Bắt đầu lượt ôn · '+count+' từ':'Về Ôn tập',open:()=>session.context.relatedDue?go('#review/due'):count?startDueTurn():go('#review/due')};
+  const backToReview=session.context.relatedDue||session.context.recallRepairSources;
+  return {dueReview:true,label:backToReview?'Về nhóm ôn tập':count?'Kiểm tra tiếp · '+count+' thẻ':'Về Ôn tập',open:()=>backToReview?go('#review/due'):count?startDueTurn():go('#review/due')};
  }
  const lastLesson=type==='challenge'?ids.at(-1):lesson;
  if(type==='lesson' && lessonComplete(lesson) && lesson%3===0){
@@ -3381,7 +3560,6 @@ function transferEligible(d,limit){
  return d.keys.every(k=>k.key&&(k.w===d.target?!transferKnown(k,Infinity):transferKnown(k,limit)))
 }
 // Shop reading groups follow the due-review shape: per-sentence score, groups of 3, 70% top + 30% mean.
-const TRANSFER_GROUP_SIZE=6,TRANSFER_GROUPS_SHOWN=6
 function transferUrgentWords(d,now=Date.now()){
  return d.keys.filter(k=>k.w!==d.target&&k.key&&book[k.key]).filter(k=>{
   const item=book[k.key]
@@ -3404,11 +3582,17 @@ function transferGroups(pool,history,now=Date.now()){
   .sort((a,b)=>b.p-a.p||(history[a.d.h]?.at||0)-(history[b.d.h]?.at||0)||a.d.lesson-b.d.lesson)
  const groups=[]
  while(ranked.length){
+  // Spread large families across remaining batches within the same priority.
+  if(ranked[0].d.id.startsWith('reading/')){
+   const counts=new Map()
+   for(const {d} of ranked)counts.set(d.id,(counts.get(d.id)||0)+1)
+   ranked.sort((a,b)=>b.p-a.p||counts.get(b.d.id)-counts.get(a.d.id))
+  }
   const group=[ranked.shift()]
   while(group.length<TRANSFER_GROUP_SIZE&&ranked.length){
    const anchor=ranked[0].p
    // Prefer a different pattern and scene when it is about as urgent.
-   const i=ranked.findIndex(x=>x.p>=anchor-10&&!group.some(g=>g.d.id===x.d.id||g.d.scene===x.d.scene))
+   const i=ranked.findIndex(x=>x.p>=anchor-10&&!group.some(g=>g.d.id===x.d.id||(!x.d.id.startsWith("reading/")&&g.d.scene===x.d.scene)))
    group.push(ranked.splice(Math.max(0,i),1)[0])
   }
   const scores=group.map(x=>x.p)
@@ -3417,13 +3601,116 @@ function transferGroups(pool,history,now=Date.now()){
  }
  return groups.sort((a,b)=>Number(b.error)-Number(a.error)||b.priority-a.priority)
 }
+// Spaces mark reviewed word boundaries. Reuse the original card sense and token category.
+// Stable combinations keep history keyed by the same text across sessions.
+// Each family varies the facts being tested as well as the people involved.
+function readingScenarios(level){
+ const rows=[]
+ const people=['姐姐','哥哥','妹妹','弟弟','妈妈','爸爸']
+ const names=['chị gái','anh trai','em gái','em trai','mẹ','ba']
+ const places=['学校','医院','书店','超市'],vn=['trường','bệnh viện','nhà sách','siêu thị']
+ const foods=['饺子','包子','面包','米饭'],foodVi=['sủi cảo','bánh bao','bánh mì','cơm']
+ const numbers='零一二三四五六七八九十'
+ const count=n=>n===2?'两':numbers[n]
+ const add=(...row)=>rows.push(row)
+ for(let i=0;i<12;i++){
+  const a=i%6,b=(a+1+Math.floor(i/6))%6,c=(a+3)%6
+  const [A,B,C]=[a,b,c].map(j=>people[j]),[x,y,z]=[a,b,c].map(j=>names[j])
+  const p=i%4,r=(p+1+Math.floor(i/4))%4,s=[0,1,2,3].find(j=>j!==p&&j!==r)
+  const P=places[p],R=places[r],S=places[s],u=vn[p],v=vn[r],w=vn[s]
+  const F=foods[p],G=foods[r],f=foodVi[p],g=foodVi[r]
+  const m=p+1,n=r+1,M=count(m),N=count(n),late=i%2===1
+  const who=late?B:A,person=late?y:x
+  const trio=[x,y,z].join('|')
+  const num=(topic,line,q,value,meaning,why)=>add(topic,line,q+' Gõ số.',numbers[value]+'|'+value,meaning,why,true)
+  if(level===1){
+   add('lịch đi',A+' 今天 去 '+P+' ， 明天 去 '+R+' 。',(late?'Ngày mai':'Hôm nay')+' đi đâu? Gõ địa điểm.',late?R:P,x+' hôm nay đi '+u+', ngày mai đi '+v+'.','今天 là hôm nay, 明天 là ngày mai.')
+   add('sở thích',A+' 喜欢 吃 '+F+' ， '+B+' 喜欢 吃 '+G+' 。',who+' thích ăn món gì?',[late?g:f,late?f:g,'Cả hai món'].join('|'),x+' thích ăn '+f+', '+y+' thích ăn '+g+'.','Đọc món sau 喜欢吃 của '+who+'.')
+   num('đơn hàng','请 给 我 '+M+' 杯 茶 ， '+N+' 杯 水 。','Khách gọi mấy ly '+(late?'nước lọc':'trà')+'?',late?n:m,'Cho tôi '+m+' ly trà và '+n+' ly nước.','茶 là trà, 水 là nước.')
+   add('nghề',A+' 是 老师 ， '+B+' 是 医生 。','Ai là '+(late?'bác sĩ':'giáo viên')+'? Gõ cách gọi trong câu.',who,x+' là giáo viên, '+y+' là bác sĩ.','老师 dạy học, 医生 khám bệnh.')
+   add('phương tiện',A+' 坐 出租车 去 '+P+' ， '+B+' 开车 去 '+R+' 。','Người '+(late?'lái xe':'đi taxi')+' đi đâu?',[late?v:u,late?u:v,w].join('|'),x+' đi taxi đến '+u+', '+y+' lái xe đến '+v+'.','坐出租车 là đi taxi, 开车 là lái xe.')
+   add('mua sắm',A+' 买 了 '+F+' ， 没 买 '+G+' 。','Món nào '+(late?'không được mua':'đã được mua')+'? Gõ tên món.',late?G:F,x+' đã mua '+f+', không mua '+g+'.','没买 phủ định hành động mua.')
+   add('đang làm',A+' 正在 读书 ， '+B+' 正在 看 电视 。',who+' đang làm gì?',late?'Xem ti vi|Đọc sách|Làm việc':'Đọc sách|Xem ti vi|Làm việc',x+' đang đọc sách, '+y+' đang xem ti vi.','正在 chỉ việc đang diễn ra.')
+   num('giờ tan làm',A+' 下午 '+M+' 点 下班 ， '+B+' 下午 '+N+' 点 下班 。',who+' tan làm lúc mấy giờ chiều?',late?n:m,x+' tan làm lúc '+m+' giờ chiều, '+y+' lúc '+n+' giờ chiều.','Ghép giờ đứng trước 下班 với đúng người.')
+   add('nơi gặp','上午 在 '+P+' 前 见 ， 下午 在 '+R+' 外边 见 。','Buổi '+(late?'chiều':'sáng')+' gặp ở đâu?',late?'Bên ngoài '+v+'|Trước '+u+'|Bên ngoài '+u:'Trước '+u+'|Bên ngoài '+v+'|Trước '+v,'Sáng gặp trước '+u+', chiều gặp bên ngoài '+v+'.','前 chỉ phía trước, 外边 chỉ bên ngoài.')
+   add('tặng sách',A+' 给 '+B+' '+M+' 本 书 。','Ai '+(late?'nhận':'tặng')+' sách? Gõ cách gọi trong câu.',who,x+' tặng '+y+' '+m+' quyển sách.','Người đứng sau 给 nhận sách.')
+  }else{
+   add('đổi điểm',A+' 想 去 '+P+' 。 '+B+' 不 想 去 '+P+' ， 想 去 '+R+' 。 '+A+' 和 '+B+' 去 了 '+R+' 。','Hai người cuối cùng đi đâu? Gõ địa điểm.',R,x+' muốn đi '+u+'. '+y+' muốn đi '+v+' thay vì '+u+'. Cả hai đã đi '+v+'.','想 chỉ mong muốn. 去了 cho biết chuyến đi đã diễn ra.')
+   add('chọn món',A+' 爱 吃 '+F+' ， 也 爱 吃 '+G+' 。 '+B+' 不 爱 吃 '+(late?F:G)+' ， 爱 吃 '+(late?G:F)+' 。','Nếu muốn chọn món cả hai đều thích, nên chọn gì?',late?g+'|'+f+'|Không có món chung':f+'|'+g+'|Không có món chung',x+' thích cả '+f+' và '+g+'. '+y+' không thích '+(late?f:g)+' nhưng thích '+(late?g:f)+'.','Loại món sau 不爱吃.')
+   num('gộp đơn',A+' 要 '+M+' 杯 茶 。 '+B+' 要 '+N+' 杯 茶 。 '+C+' 要 一 杯 水 。','Cần chuẩn bị tổng cộng mấy ly trà?',m+n,x+' gọi '+m+' ly trà, '+y+' gọi '+n+' ly trà, '+z+' gọi một ly nước.','Chỉ cộng trà của '+x+' và '+y+', bỏ ly nước.')
+   add('ca làm',A+' 下午 '+M+' 点 下班 。 '+B+' 下午 '+N+' 点 下班 。 '+C+' 下午 五 点 下班 。','Ai tan làm thứ hai? Gõ cách gọi trong đoạn.',m>n?A:B,x+' tan làm lúc '+m+' giờ chiều, '+y+' lúc '+n+' giờ chiều, '+z+' lúc 5 giờ chiều.','Trong hai người về trước 5 giờ, chọn người về muộn hơn.')
+   add('tìm người',A+' 在 '+P+' 工作 。 '+B+' 在 '+R+' 工作 。 '+C+' 也 在 '+R+' 工作 。','Ai làm khác nơi với hai người kia?',trio,x+' làm ở '+u+', '+y+' và '+z+' làm ở '+v+'.','也 cho biết '+z+' làm cùng nơi với '+y+'.')
+   add('chuyển quà',A+' 给 '+B+' 一 本 书 。 '+B+' 给 '+C+' 一 个 苹果 。','Ai vừa nhận sách vừa tặng trái cây? Gõ cách gọi trong đoạn.',B,x+' tặng '+y+' một quyển sách. '+y+' tặng '+z+' một quả táo.','Tìm người đứng sau 给 lần đầu và trước 给 lần sau.')
+   add('nghỉ làm',A+' 今天 不 上班 。 '+B+' 明天 不 上班 。 '+C+' 今天 也 不 上班 。','Chỉ ai được nói rõ là nghỉ ngày mai?',[y,x,z].join('|'),x+' nghỉ hôm nay, '+y+' nghỉ mai, '+z+' cũng nghỉ hôm nay.','也 nối hai người nghỉ hôm nay. Chỉ '+y+' được nhắc cùng 明天.')
+   num('chênh lệch',A+' 买 了 '+M+' 本 书 。 '+B+' 买 了 '+N+' 本 书 。 '+C+' 没 买 书 。','Hai người đã mua sách chênh nhau mấy quyển?',Math.abs(m-n),x+' mua '+m+' quyển, '+y+' mua '+n+' quyển, '+z+' không mua.','Lấy '+Math.max(m,n)+' trừ '+Math.min(m,n)+'.')
+   add('tuyến đi',A+' 昨天 去 了 '+P+' ， 今天 在 '+R+' 工作 ， 明天 想 去 '+S+' 。','Nơi nào mới chỉ nằm trong dự định?',[w,u,v].join('|'),x+' hôm qua đi '+u+', hôm nay làm ở '+v+', mai muốn đi '+w+'.','明天想去 đánh dấu dự định ngày mai.')
+   add('biết làm',A+' 会 做 '+F+' 。 '+B+' 不 会 做 '+F+' ， 会 做 '+G+' 。 '+C+' 也 会 做 '+F+' 。','Ai được nói rõ là biết làm '+g+' nhưng không biết làm '+f+'? Gõ cách gọi trong đoạn.',B,x+' biết làm '+f+'. '+y+' không biết làm '+f+' nhưng biết làm '+g+'. '+z+' cũng biết làm '+f+'.','Cần thỏa cả hai điều kiện 不会做 và 会做.')
+  }
+ }
+ return rows
+}
+function readingPool(level,limit){
+ const bank=transferBank()
+ if(!level)return bank.filter(d=>transferEligible(d,limit))
+ const words=new Map()
+ for(const d of bank)if(!d.target)for(const k of d.keys){
+  if(!words.has(k.w))words.set(k.w,{k,d,token:d.t.find(x=>x[0]===k.w)})
+ }
+ const prompts=level===1?[
+ ['lớp','我 不 是 老师 ， 我 是 学生 。','Người nói tự nhận mình là ai? Gõ từ chỉ vai trò.','学生','Tôi không phải giáo viên, tôi là học sinh.','不是 loại trừ 老师.'],
+ ['làm quen','我 认识 你 ， 你 不 认识 我 。','Ai nhận ra ai?','Chỉ tôi biết bạn|Chỉ bạn biết tôi|Hai người biết nhau','Tôi biết bạn, bạn không biết tôi.','Đổi vị trí 我 và 你 thì người thực hiện cũng đổi.'],
+ ['quốc tịch','我 是 中国 人 ， 她 是 泰国 人 。','Cô ấy đến từ nước nào? Gõ tên nước.','泰国','Tôi là người Trung Quốc, cô ấy là người Thái Lan.','Tìm tên nước sau 她是.'],
+ ['bận','我 很 忙 ， 我 的 姐姐 不 忙 。','Ai đang bận?','Chỉ tôi|Chỉ chị tôi|Cả hai','Tôi rất bận, chị tôi không bận.','不忙 là không bận.'],
+ ['gia đình','我 有 两 个 妹妹 ， 没有 哥哥 。','Người kể có những ai là anh chị em?','Hai em gái|Hai anh trai|Một anh trai và hai em gái','Tôi có hai em gái, không có anh trai.','没有 phủ định riêng 哥哥.'],
+ ['tuổi','我 妹妹 十 岁 ， 我 女儿 八 岁 。','Ai nhỏ tuổi hơn? Gõ từ chỉ quan hệ, bỏ 我.','女儿','Em gái tôi mười tuổi, con gái tôi tám tuổi.','八 nhỏ hơn 十 nên con gái ít tuổi hơn.'],
+ ['món','我 会 做 饺子 ， 不 会 做 面条儿 。','Món nào người kể biết làm?','Sủi cảo|Mì|Cả hai','Tôi biết làm sủi cảo, không biết làm mì.','不会 chỉ đứng trước món thứ hai.'],
+ ['điểm đến','我 今天 去 学校 ， 明天 去 超市 。','Ngày mai đi đâu? Gõ tên địa điểm.','超市','Hôm nay tôi đi học ở trường, ngày mai đi siêu thị.','Tìm địa điểm sau 明天.'],
+ ['giờ','我 上午 九 点 上课 ， 下午 五 点 下课 。','Lịch học nào đúng?','9h–17h|9h–15h|5h–9h','Tôi vào học lúc chín giờ sáng và tan học lúc năm giờ chiều.','下午五点 là 17 giờ.'],
+ ['sách','桌子 上 有 两 本 书 ， 椅子 上 没有 书 。','Sách ở trên vật nào? Gõ tên đồ vật.','桌子','Trên bàn có hai quyển sách, trên ghế không có sách.','有 và 没有 cho biết nơi có và không có sách.'],
+ ['việc làm','爸爸 不 在 学校 工作 ， 妈妈 在 学校 工作 。','Ai làm ở trường?','Chỉ mẹ|Chỉ ba|Cả hai','Ba không làm ở trường, mẹ làm ở trường.','不 chỉ phủ định việc của ba.'],
+ ['đọc','弟弟 正在 读书 ， 哥哥 正在 看 电视 。','Ai đang đọc sách? Gõ từ chỉ người.','弟弟','Em trai đang đọc sách, anh trai đang xem ti vi.','Ghép 读书 với chủ ngữ của vế đầu.']
+ ]:[
+ ['giáo viên','我 是 学生 。 你 也 是 学生 。 她 是 我们 的 老师 。','Ai dạy cả hai người? Gõ đại từ trong đoạn.','她','Tôi là học sinh. Bạn cũng là học sinh. Cô ấy là giáo viên của chúng ta.','我们 gộp tôi và bạn. 她 là người dạy cả hai.'],
+ ['người quen','我 认识 你 。 你 认识 她 。 她 不 认识 我 。','Điều gì vẫn chưa biết?','Tôi có biết cô ấy không|Bạn có biết cô ấy không|Cô ấy có biết tôi không','Tôi biết bạn. Bạn biết cô ấy. Cô ấy không biết tôi.','Cô ấy không biết tôi vẫn chưa cho biết tôi có biết cô ấy không.'],
+ ['chị gái','我 是 泰国 人 。 她 是 我 的 姐姐 。 她 是 中文 老师 。','Chị của người nói dạy tiếng gì? Gõ tên ngôn ngữ.','中文','Tôi là người Thái Lan. Cô ấy là chị tôi. Chị ấy dạy tiếng Trung.','泰国 nói về người kể. 中文 bổ nghĩa cho 老师.'],
+ ['quan hệ','她 是 我 的 老师 。 她 也 是 你 的 姐姐 。 我 不 是 你 的 老师 。','Ai có chị gái là giáo viên của người kể?','Người nghe|Người kể|Cô giáo','Cô ấy là giáo viên của tôi và cũng là chị bạn. Tôi không phải giáo viên của bạn.','Hai chữ 她 cùng chỉ một người. 你的姐姐 nghĩa là chị của bạn.'],
+ ['gia đình','我 有 两 个 妹妹 。 她 有 一 个 哥哥 ， 没有 妹妹 。','Chỉ tính anh trai và em gái được nhắc tới, ai có nhiều hơn và hơn bao nhiêu?','Tôi hơn một người|Cô ấy hơn một người|Tôi hơn hai người','Tôi có hai em gái. Cô ấy có một anh trai và không có em gái.','Tôi có hai, cô ấy có một. Chênh lệch là một người.'],
+ ['lớp học','我 上午 九 点 上课 。 哥哥 上午 十 点 上课 。 妹妹 下午 三 点 上课 。','Ai vào học thứ hai trong ngày? Gõ từ chỉ người.','哥哥','Tôi học lúc 9h sáng, anh trai lúc 10h sáng, em gái lúc 3h chiều.','Xếp theo 9h, 10h, 15h. Anh trai đứng thứ hai.'],
+ ['hẹn','我们 上午 十 点 见 吧 ！ 我 上午 不 能 到 。 下午 三 点 见 吧 ！','Nếu đồng ý với đề nghị cuối, cuộc hẹn dời bao lâu?','Muộn hơn 5 giờ|Sớm hơn 7 giờ|Muộn hơn 3 giờ','Mình gặp lúc 10h sáng nhé! Buổi sáng tôi không tới được. Gặp lúc 3h chiều nhé!','Từ 10h tới 15h là 5 tiếng.'],
+ ['món ăn','我 会 做 饺子 ， 也 会 做 面条儿 。 妹妹 不 会 做 饺子 ， 会 做 面条儿 。','Cả hai cùng biết làm món nào? Gõ tên món.','面条儿|面条','Tôi biết làm sủi cảo và mì. Em gái không biết làm sủi cảo nhưng biết làm mì.','Loại 饺子 vì em gái không biết làm.',true],
+ ['công việc','妈妈 在 医院 工作 。 爸爸 不 在 医院 工作 。 哥哥 也 在 医院 工作 。','Trong ba người, nhận định nào đúng?','Hai người làm ở bệnh viện, chưa rõ nghề|Hai người chắc chắn là bác sĩ|Chỉ mẹ làm ở bệnh viện','Mẹ làm ở bệnh viện. Ba không làm ở bệnh viện. Anh trai cũng làm ở bệnh viện.','也 nối anh trai với mẹ. Nơi làm việc chưa cho biết nghề.'],
+ ['sách','桌子 上 有 两 本 书 。 椅子 上 有 三 本 书 。 我 有 一 本 书 。','Chỉ tính sách trên bàn và ghế, có mấy quyển? Gõ một chữ số.','五|5','Trên bàn có hai quyển, trên ghế có ba quyển. Tôi có một quyển.','Hai cộng ba là năm. Chưa biết sách của tôi ở đâu.',true],
+ ['kế hoạch','我 昨天 去 了 超市 。 今天 我 不 去 超市 ， 明天 我 想 去 书店 。','Điều nào chắc chắn đã xảy ra?','Hôm qua đi siêu thị|Hôm nay đi nhà sách|Đã đi cả hai nơi','Hôm qua tôi đã đi siêu thị. Hôm nay tôi không đi siêu thị, mai tôi muốn đi nhà sách.','了 xác nhận chuyến đi hôm qua. 想 chỉ ý muốn.'],
+ ['điểm hẹn','我们 在 书店 前 见 吧 ！ 我 不 能 去 书店 。 我们 在 学校 外边 见 吧 ！','Nếu đồng ý với đề nghị cuối, sẽ gặp bên ngoài nơi nào? Gõ tên nơi đó.','学校','Gặp trước nhà sách nhé! Tôi không đi nhà sách được. Gặp ngoài trường nhé!','Địa điểm đầu bị từ chối. Lời hẹn sau dùng 学校外边.']
+ ]
+ return prompts.concat(readingScenarios(level)).flatMap(([topic,line,q,answer,m,n,aliases])=>{
+  const t=[],keys=[],lex={}
+  for(const w of line.split(' ')){
+   if(/^[，。！]$/u.test(w)){t.push([w,null,0]);continue}
+   const item=words.get(w)
+   if(!item)return []
+   const {k,d,token}=item
+   t.push([w,token[1],0]);lex[w]=d.lex[w]
+   if(!keys.includes(k))keys.push(k)
+  }
+  const lesson=Math.max(...keys.map(k=>k.at)),a=answer.split('|')
+  const typed=aliases||a.length===1
+  const row={lesson,id:'reading/'+level+'/'+topic,h:t.map(x=>x[0]).join(''),t,keys,lex,q,m,n,typed,
+   a:typed?[a[0]]:a,accepted:typed?a:null,scene:'Tin nhắn',kind:typed?'Tự gõ':'Chọn đáp án',fresh:true,mode:'Đọc ngoài đời'}
+  return transferEligible(row,limit)?[row]:[]
+ })
+}
+function readingTabs(level){
+ return '<div class="reading-tabs" role="group" aria-label="Độ khó">'+readingLevels.map((s,i)=>'<button type="button" data-difficulty="'+i+'" aria-pressed="'+(level===i)+'" class="'+(level===i?'primary':'')+'">'+s+'</button>').join('')+'</div>'
+}
 function transferShopState(){
  try{
-  const history=transferHistory(transferKey()),pool=transferBank().filter(d=>transferEligible(d,Infinity))
+  const history=transferHistory(transferKey()),pool=readingPool(readingLevel,Infinity)
   return {pool,history,groups:transferGroups(pool,history),unread:pool.filter(d=>!history[d.h]||history[d.h].seenOnly).length}
  }catch(error){console.warn('Reading groups unavailable',error);return {pool:[],history:{},groups:[],unread:0}}
 }
 function transferDrawerCaption(state=transferShopState()){
+ if(!state.pool.length&&readingLevel)return "Chưa đủ từ đã học cho mức này"
  if(!state.pool.length)return 'Học xong một bài để mở'
  return (state.unread?state.unread+' câu chưa đọc':'Đã đọc hết, ôn lại câu cũ')+' · '+state.groups.length+' nhóm'
 }
@@ -3444,10 +3731,11 @@ function transferPriorityHelpMarkup(){
 }
 function renderTransferDrawer(page){
  const state=transferShopState(),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
- page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1><p>'+transferDrawerCaption(state)+'. Đọc câu mới bằng chữ đã học; câu có từ đến hạn ôn được đọc trước.</p><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel)+'<p>'+transferDrawerCaption(state)+'. Đọc câu mới bằng chữ đã học; câu có từ đến hạn ôn được đọc trước.</p><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
   +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
-  +(state.pool.length?'<div class="lesson-vocabulary">'+transferEntry(0)+'</div>':'')+'</section>'
+  +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
+ page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{readingLevel=Number(b.dataset.difficulty);renderTransferDrawer(page)})
  const open=i=>{if(!gameStorage.fenced&&shown[i])openTransfer(0,false,shown[i].items)}
  page.querySelector('#startreading').onclick=()=>open(0)
  page.querySelectorAll('[data-reading-group]').forEach(b=>b.onclick=()=>open(Number(b.dataset.readingGroup)))
@@ -3496,7 +3784,7 @@ function transferEvidence(card){
 function transferEntry(lesson=0,short=false){
  const attr='type="button" data-transfer="'+lesson+'"'
  if(short)return '<button '+attr+' data-short>Ra phố thử chữ</button>'
- return '<button '+attr+'>Chọn theo cách luyện · Đọc câu mới · Đọc ngoài đời · Đoán chữ lạ</button>'
+ return '<button '+attr+'>Chọn kiểu đọc · Tối đa 3 câu</button>'
 }
 function transferActivity(n){
  // Last in-lesson step: opens only after every earlier activity is complete.
@@ -3522,7 +3810,9 @@ function transferLessonRun(n){
  return transferGroups(transferLessonPool(n),transferHistory(transferKey())).flatMap(g=>g.items)
 }
 function openTransfer(lesson,short,items=null){
- const key=transferKey(),pool=transferBank().filter(d=>transferEligible(d,lesson||Infinity)).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
+ let level=lesson?0:readingLevel
+ const key=transferKey()
+ let pool=readingPool(level,lesson||Infinity).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
  panel.id='transfer-reader'
  document.body.append(panel)
@@ -3542,8 +3832,20 @@ function openTransfer(lesson,short,items=null){
   if(/\p{Script=Han}/u.test(label)){if(/^[\p{Script=Han}\p{P}\p{S}\s\d]+$/u.test(label))b.lang='zh-CN';else b.innerHTML=transferZh(label)}
   root.append(b);return b
  }
+ function chooseLevel(){
+  panel.querySelectorAll?.('[data-difficulty]').forEach(b=>b.onclick=()=>{
+   const next=Number(b.dataset.difficulty)
+   if(level===next)return
+   stopSpeech();state=null;level=next
+   if(!lesson)readingLevel=level
+   pool=readingPool(level,lesson||Infinity)
+   if(!pool.length)return menu()
+   start(transferGroups(pool,history)[0].items)
+  })
+ }
  function menu(){
-  frame('Ra phố thử chữ',pool.length?'<p>Chọn cách luyện · Tối đa 3 mục mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>')
+  frame('Ra phố thử chữ',readingTabs(level)+(pool.length?'<p>Chọn kiểu đọc · Tối đa 3 câu mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>'))
+  chooseLevel()
   for(const mode of ['Đọc câu mới','Đọc ngoài đời','Đoán chữ lạ']){
    const options=transferPlan(pool,history,mode)
    if(options.length){
@@ -3553,7 +3855,7 @@ function openTransfer(lesson,short,items=null){
     note.textContent=unread?unread+' câu chưa đọc':'Đã đọc hết, lượt này ôn lại câu cũ'
     b.append(note)
    }
-   else if(pool.length&&mode==='Đoán chữ lạ'){
+   else if(!level&&pool.length&&mode==='Đoán chữ lạ'){
     const info=document.createElement('small')
     info.textContent='Đoán chữ lạ · Chưa có câu chỉ chứa một từ chưa học.'
     panel.append(info)
@@ -3572,7 +3874,8 @@ function openTransfer(lesson,short,items=null){
   const prior=!!history[d.h]
   if(!transferExposure(key,d))saved=false
   history=transferHistory(key)
-  frame((index+1)+' / '+batch.length+' · '+d.scene,'<small>'+d.kind+(navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div><div class="feedback" aria-live="polite"></div>')
+  frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div><div class="feedback" aria-live="polite"></div>')
+  chooseLevel()
   const at=x=>panel.querySelector('.'+x),tools=at('tools'),tips=at('tips'),detail=at('analysis'),result=at('feedback')
   const words=d.t.filter(x=>x[1])
   function analyse(){
@@ -3584,8 +3887,8 @@ function openTransfer(lesson,short,items=null){
    const field=document.createElement('p')
    const show=(w,rest)=>{field.replaceChildren();const zh=document.createElement('span');zh.lang='zh-CN';zh.textContent=w;field.append(zh,rest?' · '+rest:' ')}
    for(const [w] of words)button(w,()=>{
-    show(w)
-    for(const [k,label] of [[0,'Pinyin'],[2,'Nghĩa']])button(label,()=>{used(label);show(w,d.lex[w][k])},field)
+    used('Pinyin');used('Nghĩa')
+    show(w,d.lex[w][0]+' · '+d.lex[w][2])
    },tips)
    if(d.target)button('Thành phần',()=>{used('Thành phần');field.innerHTML=transferZh(d.clue)},tips)
    tips.append(field)
@@ -3601,7 +3904,7 @@ function openTransfer(lesson,short,items=null){
    })
   },tools)
   button('Phân tích',analyse,tools)
-  for(const k of Math.random()<.5?[0,1]:[1,0])button(d.a[k],()=>{
+  function submit(k){
    if(state!==current||current.done)return
    if(key!==transferKey()||gameStorage.fenced){exit();return}
    current.done=true
@@ -3628,7 +3931,29 @@ function openTransfer(lesson,short,items=null){
      batch.splice(index+1,0,variant);batch.length=Math.min(3,batch.length);index++;read()
     },result)
    }
-  },at('options'))
+  }
+  const options=at('options')
+  if(d.typed){
+   const input=document.createElement('input')
+   input.placeholder=d.accepted.some(a=>/^[0-9]+$/.test(a))?'Nhập số':'Gõ chữ Hán'
+   input.autocomplete='off';input.setAttribute?.('aria-label',d.q)
+   options.append(input)
+   const normalize=v=>v.normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')
+   const check=button('Kiểm tra',()=>{
+    const value=normalize(input.value)
+    if(value)submit(d.accepted.includes(value)?0:1)
+   },options)
+   check.disabled=true
+   input.oninput=()=>{check.disabled=current.done||!normalize(input.value)}
+   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();check.click()}}
+  }else{
+   const order=d.a.map((_,i)=>i)
+   for(let i=order.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[order[i],order[j]]=[order[j],order[i]]
+   }
+   for(const k of order)button(d.a[k],()=>submit(k),options)
+  }
   button('Bỏ qua',()=>{
    if(current.done||state!==current)return
    stopSpeech();state=null
@@ -3641,10 +3966,10 @@ function openTransfer(lesson,short,items=null){
    const a=fresh.filter(x=>x.mode===mode)
    return '<p>'+mode+' · '+(mode==='Đã xem lời giải'?a.length+' lượt không tính điểm':a.length?a.filter(x=>x.correct).length+'/'+a.length+' đúng':'Chưa thử')+'</p>'
   }).join('')+'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc chỉ lưu trên máy này.':'Có kết quả chưa lưu được trên máy.')+'</small>')
-  if(!short&&!items)button('Chọn cách luyện',menu)
+  if(!short&&!items&&!level)button('Chọn kiểu đọc',menu)
   button('Xong',exit).className='primary'
  }
- if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'));else menu()
+ if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'));else menu()
  panel.showModal()
 }
 function renderTransferFinish(finishedLesson,lesson){

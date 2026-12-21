@@ -18,7 +18,7 @@ body {
 }
 #usage-dialog, #usagepage { --button-accent: #62402b; }
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -26,7 +26,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ) {
@@ -50,7 +50,7 @@ body {
 }
 /* Primary/secondary hierarchy, including conditional result CTA. */
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -58,7 +58,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(button.primary, .archive-dashboard-cta, #app-loading-retry, button[data-continue]) {
@@ -77,7 +77,7 @@ body {
 }
 /* Tabs and filter selections indicate state, not a second primary CTA. */
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -85,7 +85,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.match-type button, .lesson-tabs button, .archive-status button, .paired-word-picker button, .collection-filters button)[aria-pressed="true"] {
@@ -102,7 +102,7 @@ body {
 /* This single paint rule follows the role definitions and never covers
    correct/incorrect answer feedback, which has its own semantic colors. */
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -110,7 +110,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):not(:where(.usage-valid,.usage-invalid)) {
@@ -121,7 +121,7 @@ body {
 }
 @media (hover: hover) and (pointer: fine) {
   :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -129,7 +129,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):hover:not(:disabled):not([aria-disabled="true"]):not(:where(.usage-valid,.usage-invalid)) {
@@ -137,7 +137,7 @@ body {
   }
 }
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -145,7 +145,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):focus-visible {
@@ -154,7 +154,7 @@ body {
 }
 /* State rules scoped to action controls; board pieces keep gameplay states. */
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -162,7 +162,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):disabled:not(:where(.usage-valid,.usage-invalid)) {
@@ -175,7 +175,7 @@ body {
   transform: none;
 }
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -183,7 +183,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):active:not(:disabled):not([aria-disabled="true"]):not(:where(.usage-valid,.usage-invalid)) {
@@ -210,7 +210,7 @@ body {
 }
 /* Compact controls use the same height and state tokens, not CTA padding. */
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -218,7 +218,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(button.archive-icon-control, .card-context-controls button, button[data-usage-close], #open-settings) {
@@ -229,7 +229,7 @@ body {
   place-items: center;
 }
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -237,12 +237,12 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.card-context-controls button) { font-size: 24px; }
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -250,12 +250,12 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.paired-word-picker button) { font-size: 18px; }
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -263,7 +263,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.match-type button, .lesson-tabs button, .archive-status button, .mix-shortcuts button) {
@@ -273,7 +273,7 @@ body {
   overflow-wrap: anywhere;
 }
 :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -281,7 +281,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ):where(.usage-menu button[data-usage-group]) { text-align: left; }
@@ -291,7 +291,7 @@ body {
 :root body #complete > :is(#nextstage,#replaycomplete,#closecomplete) { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   :root body :is(
-  button.primary, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
+  button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
   #hint, #restart, #grade-no, #closebook, #sync-now, #signout-save, #reset-progress, #export-progress, #progress-download-link, #import-progress,
   #collection-more, #replaycomplete, #closecomplete, #enterpractice, #notebook,
   #quicklisten, #listen, .quick-actions button, .study-top button,
@@ -299,7 +299,7 @@ body {
   button.archive-icon-control, .mix-shortcuts button, .lesson-mix button,
   .collection-selection button, .collection-filters button, .archive-status button,
   .match-type button, .lesson-tabs button, .paired-word-picker button,
-  button[data-usage-menu], button[data-usage-close], button[data-usage-group],
+  button:is([data-difficulty], [data-transfer], .transfer-mode, [id="recall-skip"], [id="recall-hint"]), button[data-usage-close], button[data-usage-group],
   button[data-open-usage], button[data-usage-answer], button[data-close],
   button[data-continue], .usage-actions a, .usage-entry-link, .archive-dashboard-cta, .herb-back
 ) {
@@ -327,4 +327,12 @@ body .sentence-example .sentence-actions button.sentence-toggle {
 }
 body .sentence-example .sentence-actions button.sentence-toggle[aria-pressed="true"] {
  background:var(--seal)!important; color:white!important; border-color:var(--seal)!important;
+}
+
+:root body .reading-tabs { margin-block: 16px 12px; gap: 8px; }
+:root body .reading-tabs button[data-difficulty] {
+  flex: 1 1 0; min-width: 0; margin: 0; padding: 8px 2px;
+}
+:root body .usage-content > button[data-transfer] {
+  display: block; width: 100%; margin: 16px 0 0;
 }

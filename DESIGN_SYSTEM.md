@@ -115,3 +115,11 @@ P3.5: phản hồi Game 3 dùng status hiện có, không thêm panel đáp án 
 Ôn đến hẹn — chú giải Mức ưu tiên SRS: giữ disclosure hiện có, thay đoạn dài bằng thanh 70/30 của nhóm, thanh phân bổ điểm thẻ thường (40/20/39), hàng lỗi chưa sửa 100% và hai số giới hạn mục luyện/thẻ. Dùng tông giấy/nâu, nhãn trực tiếp và thông tin không lệ thuộc màu; nêu rõ đây là ưu tiên xếp lịch, không phải xác suất nhớ. Giữ mọi quy tắc và ngoại lệ đã có.
 
 Typography: font đọc tiếng Việt dùng font Latin ưu tiên và system-ui trước fallback Hán tự. Danh sách chữ Hán ở hàng nhóm hoạt động học/ôn dùng lang="zh-CN" để áp --hanzi-face. Ra phố thử chữ trong bài học dùng mô tả vận dụng chữ đã học; giữ ngữ cảnh tiệm thuốc ở màn ôn, không đổi trạng thái hoặc luồng.
+
+Thẻ chữ và cấu tạo chữ trong thẻ từ: bỏ disclosure “Nhìn sâu vào từng phần” toàn bộ renderer dùng chung. Giữ thành phần trực tiếp, lục thư, mẹo nhớ và “Xem giải thích đầy đủ”; giữ cây cấu tạo nội bộ cho gameplay.
+
+Ôn đến hẹn FSRS Recall: bỏ khung lớn lồng nhiều nút, dùng header tổng thẻ đến hẹn và 3 thẻ hành động rõ ràng: Kiểm tra trí nhớ, Luyện thẻ quên, Ôn bằng game riêng. CTA ghi số thẻ của batch thật; chỉ một primary (game lỗi sẵn sàng → kiểm tra → ôn trực tiếp). Hàng chờ hiện meter sáu đoạn theo nhóm lỗi tương thích lớn nhất, kèm số x/6; không dùng tổng lỗi khác kỹ năng làm tiến độ. Giữ màu nâu giấy của tiệm và contract button. Trạng thái dở/đã hết có một hành động hoặc trạng thái rõ ràng; không thêm disabled CTA hay chữ kỹ thuật.
+
+## Nhất quán component UI
+Mọi thay đổi UI phải dùng lại component và biến thể đã duyệt cho cùng chức năng. Không tự tạo kiểu khác, dùng style mặc định của trình duyệt hoặc ghi đè cục bộ làm lệch thiết kế. Nếu chưa có biến thể phù hợp, hỏi Dung trước khi thêm kiểu mới.
+Đối chiếu nền, viền, màu chữ, cỡ chữ, bo góc, khoảng cách và vùng bấm ở các trạng thái mặc định, được chọn, nhấn, focus và vô hiệu hóa khi áp dụng. Với nút thao tác, dùng quy tắc chung trong public/buttons.css, kể cả nút tạo động và nút trong popup.
