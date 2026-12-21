@@ -165,3 +165,36 @@
 .usage-menu .usage-terms .usage-term{display:inline-block;margin:3px 0;padding:3px 6px;border-radius:5px}
 .usage-term.vocab-tint,.usage-sense.vocab-tint{background:var(--vocab-bg);color:var(--vocab-ink)}
 .usage-comparison .usage-sense{display:table;max-width:100%;padding:2px 5px;border-radius:4px;margin:4px 0}
+
+/* Due drawer: clear next action, distinct task cards, real compatible-group meter.
+   The outer hub already provides the paper background; avoid nested ornate frames. */
+#reviewdrawerpage .usage-content.due-review-overview {
+  display:grid;gap:12px;padding:0 0 16px;background:none;border:0;border-radius:0;box-shadow:none;
+}
+#reviewdrawerpage .due-overview-heading {
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:4px 4px 2px;
+}
+#reviewdrawerpage .due-overview-heading p {
+  margin:0;color:#6b503b;font-size:.92rem;line-height:1.4;
+}
+#reviewdrawerpage .due-overview-heading p strong {color:#483023;font-variant-numeric:tabular-nums}
+#reviewdrawerpage .due-task {
+  display:grid;gap:10px;min-width:0;padding:16px;border:1px solid #cfb48b;border-radius:12px;
+  background:#fffaf0;box-shadow:0 2px 7px #62402b0e;
+}
+#reviewdrawerpage .due-task-heading {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#reviewdrawerpage .due-task h2 {font:700 1.08rem/1.35 var(--reading-face,system-ui,sans-serif);color:#483023;margin:0}
+#reviewdrawerpage .due-task-count {color:#6d5139;font-size:.9rem;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+#reviewdrawerpage .due-task p {margin:0;color:#5b4939;font-size:.9rem;line-height:1.5;overflow-wrap:break-word}
+#reviewdrawerpage .due-task:has(.primary) {border-color:#9d784d;background:#fff7e7}
+#reviewdrawerpage .due-review-action {width:100%;min-width:0;margin:2px 0 0;white-space:normal}
+#reviewdrawerpage .due-queue-meter {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:2px 0 0}
+#reviewdrawerpage .due-queue-meter span {height:8px;border-radius:4px;background:#e9dfcf;border:1px solid #d6c4aa;box-sizing:border-box}
+#reviewdrawerpage .due-queue-meter .filled {background:#8c6244;border-color:#8c6244}
+#reviewdrawerpage .due-task .due-queue-caption {font-size:.83rem;color:#654831}
+#reviewdrawerpage .due-queue-caption strong {font-variant-numeric:tabular-nums}
+#reviewdrawerpage .due-task-direct {background:#faf3e6;box-shadow:none}
+@media(min-width:600px){
+  #reviewdrawerpage .due-task {padding:20px}
+  #reviewdrawerpage .usage-content.due-review-overview {gap:14px}
+}

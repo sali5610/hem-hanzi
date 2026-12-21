@@ -1297,3 +1297,6 @@ Tách thẻ sinh được câu hỏi khỏi unsupported; không tự đưa thẻ
 
 ## 2026-12-22 — Rút gọn thẻ cấu tạo
 Bỏ mục “Nhìn sâu vào từng phần” trên thẻ chữ/từ dùng renderer chung; giữ giải thích đầy đủ và cấu tạo nội bộ cho gameplay.
+
+## 2026-12-22 — UI Ôn đến hẹn
+Thay paragraph dài và nút cạnh tranh bằng header số thẻ đến hẹn, các card hành động, nút ghi đúng số thẻ của batch, meter 6 đoạn cho nhóm lỗi cùng dạng và một CTA chính theo trạng thái. Không đổi quy tắc Recall/FSRS, ngưỡng gom, checkpoint hay game.

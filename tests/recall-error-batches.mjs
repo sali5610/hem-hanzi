@@ -49,6 +49,14 @@ assert.equal(r('queuedRecallErrors().length'),1);
 assert.equal(r('queuedRecallBatch().length'),0);
 assert.equal(r('queuedRecallBatch(queuedRecallErrors(),2).length'),0);
 assert.equal(r('startQueuedRecallGame()'),false);
+r("renderReview('due')");
+const waitingHTML=r("$('#reviewdrawerpage').innerHTML");
+assert(waitingHTML.includes('Kiểm tra 12 thẻ'));
+assert(waitingHTML.includes('1/6')&&waitingHTML.includes('Chờ gom thêm'));
+assert(waitingHTML.includes('Ôn bằng game')&&!waitingHTML.includes('id="start-recall-errors"'));
+assert.equal((waitingHTML.match(/class="due-review-action primary"/g)||[]).length,1);
+assert(!waitingHTML.includes('chưa có câu kiểm tra phù hợp'));
+
 // Finish more real screens with only compatible radical face errors until >=6.
 for(let i=0;i<6&&r('queuedRecallBatch().length')<6;i++){
  r('startDueTurn()');
@@ -61,6 +69,12 @@ assert(queued.length>=6,JSON.stringify({queued,failed,passed}));
 assert(queued.every(id=>failed.includes(id)&&!passed.includes(id)));
 const chosen=JSON.parse(r('JSON.stringify(queuedRecallBatch().map(e=>e.id))'));
 assert(chosen.length>=6&&chosen.length<=12);
+r("renderReview('due')");
+const readyHTML=r("$('#reviewdrawerpage').innerHTML");
+assert(readyHTML.includes('Luyện '+chosen.length+' thẻ quên'));
+assert(readyHTML.indexOf('due-task-repair')<readyHTML.indexOf('due-task-check'));
+assert.equal((readyHTML.match(/class="due-review-action primary"/g)||[]).length,1);
+
 assert(r('startQueuedRecallGame()'));
 const gameId=r('playSession.id');
 assert.equal(r('playSession.activities.length'),1);

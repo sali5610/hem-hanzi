@@ -1490,3 +1490,6 @@ Base a4f04e47761fda2bb288853b63c8739b869e14b9. User screenshot staging 9-item me
 
 ## 2026-12-22 — Remove nested component disclosure
 Base 10d0c04ffced6fae9d9f9910786b961c4a3c7d30. Remove shared nested-components disclosure only; preserve componentMapFor, direct structure, full explanation, examples and assembly logic. Updated old UI assertion to check internal nested graph and no disclosure across single and compound renderers. Local focused real renderer and asset versions PASS; no full QA or production deployment. Staging requested workflow only.
+
+## 2026-12-22 — Due overview UX
+Base ae99ea2b3c07677d7fa0c5928b61e22eb36fb887. New scoped FSRS Recall overview: raw due total, real screen count and batch CTA, compatible failed-group meter and actual repair CTA, direct-game count/CTA separate. Ready error game receives sole primary; waiting 1/6 encourages continued screening; active/empty states use appropriate copy. Shared action button states and responsive styling, no scheduling changes. Legacy drawer untouched. Local recall-error-batches (waiting and ready real rendered markup, single primary and gameplay/reload), srs-recall-screening and asset versions PASS. No full QA or actual iPhone visual verification; staging only.
