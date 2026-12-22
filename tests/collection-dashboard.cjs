@@ -118,3 +118,15 @@ console.log('Rewards: actual gold-frame count even when due, real unsuccessful b
  assert(run('pileWrites75===3&&masterCalls75===5'));
 }
 console.log('Garden: one mastery evaluation per displayed card; identical pile not rebuilt, changed and remounted pile rendered.');
+
+// Collection help keeps rank and current memory distinct, with both disclosures collapsed.
+{
+ const {run}=makeApp(undefined,undefined,null,{adaptive:true});
+ const before=run('JSON.stringify(book)'),html=run('collectionRules()');
+ assert.equal((html.match(/<details class="reward-rules">/g)||[]).length,2);
+ assert.equal((html.match(/class="rank-chip rank-/g)||[]).length,4);
+ for(const label of ['Chưa đánh giá','Đang ghi nhớ','Cần củng cố','Cần học lại','Nhớ vững','≥ 3 ngày','≥ 14 ngày','≥ 45 ngày','90%'])assert.ok(html.includes(label),label);
+ assert.doesNotMatch(html,/<details[^>]* open/);
+ assert.equal(run('JSON.stringify(book)'),before);
+}
+console.log('Collection help: four ranks, five memory states, collapsed and read-only.');
