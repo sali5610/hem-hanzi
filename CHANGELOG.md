@@ -1,3 +1,6 @@
+### 22/12/2026 · Ra phố thử chữ
+Đưa số câu đã đọc và thanh tiến độ vào từng mức. Mỗi nhóm hiện một câu mẫu, gọn số câu mới, giữ ưu tiên và từ cần ôn. Kiểm tra reading-drawer, syntax và stamp đạt. Chưa thử Safari thật.
+
 ### 22/12/2026 · Vuốt ẩn Thẻ vừa ghép
 Vuốt lên, trái hoặc phải 40 px để đóng popup chung trên di động. Giữ chạm mở chi tiết và tự ẩn 5 giây. 8 ca mô phỏng, game-audio và stamp đạt. Chưa thử iPhone thật.
 

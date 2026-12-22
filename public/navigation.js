@@ -3877,8 +3877,13 @@ function readingPool(level,limit,bank=transferBank()){
   return transferEligible(row,limit)?[row]:[]
  })
 }
-function readingTabs(level){
- return '<div class="reading-tabs" role="group" aria-label="Độ khó">'+readingLevels.map((s,i)=>'<button type="button" data-difficulty="'+i+'" aria-pressed="'+(level===i)+'">'+s+'</button>').join('')+'</div>'
+function readingTabs(level,progress=[]){
+ return '<div class="reading-tabs" role="group" aria-label="Độ khó">'+readingLevels.map((label,i)=>{
+  const stat=progress[i]
+  const count=stat?.total?stat.read+'/'+stat.total:'Chưa có câu'
+  const meter=stat?'<span class="reading-count" data-reading-progress>'+count+'</span><span class="reading-meter" aria-hidden="true"><span style="width:'+(stat.total?100*stat.read/stat.total:0)+'%"></span></span>':''
+  return '<button type="button" data-difficulty="'+i+'" aria-pressed="'+(level===i)+'"><span>'+label+meter+'</span></button>'
+ }).join('')+'</div>'
 }
 // A sentence counts once per level only after an answer, not an exposure.
 function transferReadProgress(pool,history){
@@ -3906,11 +3911,15 @@ function transferGroupMarkup(group,index){
  const urgent=[...new Map(group.items.flatMap(d=>transferUrgentWords(d)).map(k=>[k.w,k])).values()]
   .sort((a,b)=>Number(!!(book[b.key].needsReview||book[b.key].assemblyRetry))-Number(!!(book[a.key].needsReview||book[a.key].assemblyRetry))||(book[a.key].nextReviewAt||0)-(book[b.key].nextReviewAt||0)).map(k=>k.w)
  const fresh=group.items.filter(d=>d.fresh).length
- return '<button type="button" class="activity-row group-choice due-group-row" data-reading-group="'+index+'"><span class="activity-copy"><span class="activity-heading"><b>Nhóm '+(index+1)+'</b><span class="activity-meta">'+group.priority+'% ưu tiên</span></span><small lang="zh-CN">'+group.items.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+group.items.length+' câu'+(group.error?' · Có câu từng đọc sai':'')+(fresh?' · '+fresh+' câu mới':'')+(urgent.length?' · Từ cần ôn: <span lang="zh-CN">'+urgent.slice(0,5).map(escapeText).join(' ')+'</span>'+(urgent.length>5?' +'+(urgent.length-5):''):'')+'</small></span></button>'
+ const count=group.items.length
+ const summary=fresh===count?count+' câu mới':fresh?fresh+'/'+count+' câu mới':count+' câu ôn'
+ const review=urgent.length?' · Ôn <span lang="zh-CN">'+urgent.slice(0,3).map(escapeText).join(' ')+'</span>'+(urgent.length>3?' +'+(urgent.length-3):''):''
+ return '<button type="button" class="activity-row group-choice due-group-row" data-reading-group="'+index+'"><span class="activity-copy"><span class="activity-heading"><b>Nhóm '+(index+1)+'</b><span class="activity-meta">'+group.priority+'% ưu tiên</span></span><small class="reading-example" lang="zh-CN">'+escapeText(group.items[0].h)+'</small><small class="due-group-detail">'+summary+(group.error?' · Từng đọc sai':'')+review+'</small></span></button>'
+
 }
 function transferPriorityHelpMarkup(){
  return `<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên câu đọc (%)</summary><div class="due-help-body">
-  <p class="due-help-note">Điểm xếp thứ tự đọc, không phải xác suất đọc đúng.</p>
+  <p class="due-help-note">Câu dùng chữ đã học. Câu từng đọc sai hoặc có từ đến hạn ôn được ưu tiên. Điểm này dùng để xếp nhóm.</p>
   <div class="due-help-section"><h3>Điểm ưu tiên nhóm</h3><p class="due-help-note">70% câu cấp thiết nhất · 30% điểm trung bình · ${TRANSFER_GROUP_SIZE} câu mỗi nhóm.</p></div>
   <div class="due-help-section"><h3>Điểm từng câu</h3>
    <div class="due-help-error"><span>Lần đọc trước sai <small>Nhóm được ưu tiên trước</small></span><strong>100%</strong></div>
@@ -3919,8 +3928,8 @@ function transferPriorityHelpMarkup(){
 }
 function renderTransferDrawer(page){
  const state=transferShopState(true),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
- page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel)+(state.progress.length?'<p data-reading-progress>'+transferLevelProgressText(state.progress)+'</p>':'')+'<p>'+transferDrawerCaption(state)+'. Đọc câu mới bằng chữ đã học; câu có từ đến hạn ôn được đọc trước.</p><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
-  +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã đọc hết'):'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+  +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
   +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
  page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{readingLevel=Number(b.dataset.difficulty);renderTransferDrawer(page)})

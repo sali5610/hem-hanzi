@@ -354,3 +354,12 @@ button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);trans
 .learning-advice .advice-line small{font-size:14px;color:#66503e}
 .learning-advice a{display:flex;align-items:center;min-height:44px;color:#28593e;text-decoration:underline;text-underline-offset:3px}
 .learning-advice summary:focus-visible,.learning-advice a:focus-visible{outline:2px solid #854529;outline-offset:2px}
+
+/* Reading drawer only. Keep the reader's plain difficulty buttons. */
+.usage-content .reading-tabs [data-difficulty] > span {display:block;width:100%;min-width:0}
+.reading-count {display:block;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+.reading-meter {display:block;position:relative;margin:4px 10% 2px;height:4px;border-radius:4px;overflow:hidden}
+.reading-meter::before,.reading-meter > span {display:block;background:currentColor;height:100%;border-radius:inherit}
+.reading-meter::before {content:"";position:absolute;inset:0;opacity:.22}
+.reading-summary:not(:empty) {font-size:15px;margin-bottom:12px}
+.activity-row[data-reading-group] .reading-example {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;line-height:1.5}
