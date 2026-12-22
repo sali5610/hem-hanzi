@@ -126,3 +126,6 @@ Mọi thay đổi UI phải dùng lại component và biến thể đã duyệt 
 
 ### Phase 7.1–7.2 · Component hiện có
 Nút đọc (gợi ý, nghe, phân tích, lựa chọn, bỏ qua, đổi câu, đóng), lựa chọn Recall và nghe mẫu câu dùng button contract/chính sách focus dùng chung; nút đóng reader dùng biến thể icon 44px, tab độ khó và lựa chọn Recall thể hiện selected bằng aria-pressed, giữ font Hán tự. Hàng Ra phố thử chữ trong bài dùng activity-row (không nhận paint/geometry CTA), hiện số câu đã trả lời của tập Dễ chính và chỉ tô xanh khi đã trả lời toàn bộ tập đó. Cập nhật hàng ngay khi đóng, không dựng lại bài hoặc đổi tiến độ game. Giữ đủ câu trong nhóm/lượt dài; đổi biến thể chỉ đưa câu cùng mẫu còn chờ lên trước, chooser Dễ vẫn tối đa ba câu. Không đổi chấm điểm hoặc luật mở bài. Hoạt động trong lượt single/legacy quay về origin và giữ checkpoint. Không thêm biến thể UI mới.
+
+### 22/12/2026 · Hàng Luyện thẻ quên
+Thẻ hành động hiện tổng số thẻ đang chờ và tên/số lượng từng loại lỗi bằng caption hiện có; nếu một thẻ có nhiều lỗi thì ghi rõ số lỗi kỹ năng. Meter sáu đoạn ghi rõ nhóm tương thích lớn nhất, không giả làm tổng tiến độ. Ôn bằng game ghi rõ chỉ ôn những thẻ đến hẹn chưa có câu kiểm tra phù hợp. Giữ ba thẻ, nút chung, một primary và layout hiện hữu.

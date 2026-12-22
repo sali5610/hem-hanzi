@@ -29,7 +29,14 @@ async function screen(select){
  while(review.current(turn)){
   const {id,question:q}=review.current(turn),wrong=select(id,q);
   turn=review.advance(turn,q.questionId,{type:'show-options'});
-  if(wrong){turn=review.advance(turn,q.questionId,{type:'skip'});failed.push(id);}
+  if(wrong){
+   if(q.modality==='glyph-to-meaning'){
+    const option=q.options.find(o=>!q.answer.includes(o.label.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ')));
+    assert(option,'actual incorrect answer available');
+    turn=review.advance(turn,q.questionId,{type:'submit',ids:[option.id]});
+   }else turn=review.advance(turn,q.questionId,{type:'skip'});
+   failed.push(id);
+  }
   else{
    const norm=s=>q.normalize==='glyph'?s.normalize('NFC').trim():q.normalize==='pinyin'?s.normalize('NFC').trim().toLowerCase().replace(/\s+/g,''):s.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
    const options=q.options.slice(),ids=q.answer.map(ans=>options.splice(options.findIndex(o=>norm(o.label)===ans),1)[0].id);
@@ -42,10 +49,10 @@ async function screen(select){
  assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>app.storage.get(k)).map(k=>[k,JSON.parse(app.storage.get(k))]))));
  app=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true});r=app.run;review=runtime(app);
 }
-await screen(id=>id.startsWith('radical-')&&failed.length===0);
-assert.equal(failed.length,1);
+await screen((id,q)=>id.startsWith('radical-')?!failed.some(x=>x.startsWith('radical-')):q.modality==='glyph-to-meaning'&&!failed.some(x=>!x.startsWith('radical-')));
+assert.equal(failed.length,2,'one skipped radical and one genuinely incorrect meaning answer');
 assert.equal(r('currentDueTurn()'),undefined);
-assert.equal(r('queuedRecallErrors().length'),1);
+assert.equal(r('queuedRecallErrors().length'),2);
 assert.equal(r('queuedRecallBatch().length'),0);
 assert.equal(r('queuedRecallBatch(queuedRecallErrors(),2).length'),0);
 assert.equal(r('startQueuedRecallGame()'),false);
@@ -55,7 +62,33 @@ assert(waitingHTML.includes('Kiểm tra 12 thẻ'));
 assert(waitingHTML.includes('1/6')&&waitingHTML.includes('Chờ gom thêm'));
 assert(waitingHTML.includes('Ôn bằng game')&&!waitingHTML.includes('id="start-recall-errors"'));
 assert.equal((waitingHTML.match(/class="due-review-action primary"/g)||[]).length,1);
-assert(!waitingHTML.includes('chưa có câu kiểm tra phù hợp'));
+assert(waitingHTML.includes('2 thẻ đang chờ'),'total forgotten cards increases even when largest group stays 1/6');
+assert(waitingHTML.includes('Nhận mặt bộ thủ · <strong>1 thẻ')&&waitingHTML.includes('Nhớ nghĩa chữ/từ · <strong>1 thẻ'));
+assert(!waitingHTML.split('due-task-repair')[1].split('</section>')[0].includes('chưa có câu kiểm tra phù hợp'));
+assert(waitingHTML.includes('Chỉ dành cho thẻ đến hẹn chưa có câu kiểm tra phù hợp'));
+assert(r('splitRecallCandidates(srsCappedCandidates(srsCandidateDue(),Date.now())).freshCount>0'));
+
+// Fork the actual persisted queue, add a second compatible error, then
+// make only the queued cards due again. A due retest no longer hides a
+// 2-card repair option when no fresh screening candidates remain.
+const firstStorage=new Map(app.storage),firstFailed=failed.slice(),firstPassed=passed.slice();
+r('startDueTurn()');
+await screen(id=>id.startsWith('radical-')&&failed.filter(x=>x.startsWith('radical-')).length===1);
+assert.equal(r('queuedRecallErrors().length'),3);
+assert.equal(r('queuedRecallBatch().length'),0);
+assert.equal(r('availableRecallRepairBatch(queuedRecallErrors(),{freshCount:1}).length'),0);
+r('var later=Date.now()+86400000; Date.now=()=>later; var allErrors=queuedRecallErrors(); var errorIds=new Set(allErrors.map(e=>e.id)); var retests=splitRecallCandidates(srsCandidateDue().filter(e=>errorIds.has(e.id)))');
+assert.equal(r('retests.freshCount'),0);
+assert(r('retests.screenable.length>0'),'a queued card is due for rechecking');
+assert.equal(r('availableRecallRepairBatch(allErrors,retests).length'),2,'due retests cannot hide the compatible remainder');
+const remainingHTML=r('dueReviewOverviewHTML({dueCount:3,count:retests.screenable.length,turn:null,split:retests,errors:allErrors,practiceBatch:availableRecallRepairBatch(allErrors,retests),batch:[]})');
+assert(remainingHTML.includes('Luyện 2 thẻ quên')&&remainingHTML.includes('3 thẻ đang chờ'));
+assert(r('startQueuedRecallGame(2)'));
+assert.equal(r('playSession.context.reviewIds.length'),2);
+assert.equal(r('tiles.length'),4);
+assert.equal(r('queuedRecallErrors().length'),1,'repair claims only its compatible errors');
+app=makeApp(firstStorage,'#review/due',null,{adaptive:true});r=app.run;review=runtime(app);
+failed.splice(0,failed.length,...firstFailed);passed.splice(0,passed.length,...firstPassed);
 
 // Finish more real screens with only compatible radical face errors until >=6.
 for(let i=0;i<6&&r('queuedRecallBatch().length')<6;i++){
@@ -86,7 +119,7 @@ const checkpoint=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true}
 assert.equal(checkpoint.run('currentDueTurn().id'),gameId,'combined game resumes after reload despite FSRS relearning deadlines');
 assert.equal(checkpoint.run('currentDueTurn().context.reviewIds.length'),chosen.length);
 assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>checkpoint.storage.get(k)).map(k=>[k,JSON.parse(checkpoint.storage.get(k))]))));
-console.log('Actual staging screens: 12 real questions, one mistake waits, '+chosen.length+' wrong-only cards form one game; reload and validator passed');
+console.log('Actual staging screens: 12 real questions, two different observed errors wait separately, '+chosen.length+' wrong-only cards form one game; reload and validator passed');
 
 // FSRS summary distinguishes observed failures, unsupported and stale revisions.
 const summaryDecision={observations:[{modality:'meaning-to-glyph',outcome:'incorrect',selfRating:false,cardId:'好'},{modality:'meaning-to-glyph',outcome:'correct',selfRating:true,support:'hint',cardId:'你'}],pass:[],remediate:[{id:'invalid',reason:'unsupported'}],remediationIds:['invalid'],defer:['part-么']};

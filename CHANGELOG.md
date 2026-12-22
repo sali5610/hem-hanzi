@@ -1337,3 +1337,7 @@ Chọn Dễ, Trung bình hoặc Khó. Thêm 24 tình huống đọc có trắc n
 ## 2026-12-22 — Mở rộng Ra phố thử chữ
 Thêm 120 biến thể ở mỗi mức Trung bình và Khó, ưu tiên chia đều mẫu khi cùng điểm. Staging có hồ sơ thử riêng ?fixture=reading cho 15 bài.
 Sửa khởi tạo khi mở thẳng #review/reading.
+
+## 2026-12-22 — Forgotten-card queue clarity and small-batch availability
+- Show the total unresolved distinct cards and the breakdown by failed skill/card type; explicitly label the existing six-step meter as the largest compatible group. Explain that direct games are for due cards without a suitable screening question.
+- A recheck that is due only on already queued cards no longer blocks the optional compatible 2–5-card repair group. Calculate repair workload from its actual failed skills instead of including independent assembly retries in the cap. Preserve the six-card standard, no singleton matching board, source receipts, scheduling and checkpoints.
