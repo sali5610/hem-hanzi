@@ -749,3 +749,97 @@ console.log('Adaptive Recall summary: first answers, hints, self-rating, skips a
  assert(run('Number(pilotCat74.dataset.catQuiz)!==pilotOld74 && catStops.size===5 && !!pilotCat74.style.left && !!pilotCat74.style.top'));
 }
 console.log('Town: historical stamps vs active sessions, cat remains mounted across the actual read-only card overlay and private pilot.');
+
+// DOM reuse and keyboard navigation use the actual assembly handlers, not an
+// alternative game. A DOM double counts full board rebuilds on a real task.
+{
+ const app=makeApp(),{run}=app;
+ openActivity(run,'assembly');
+ run(`var b75=$('#board'),check75=$('#checkassembly'),help75,slots75=[],pieces75=[],writes75=0,prepares75=0,focus75=null,markup75='';
+ function node75(dataset,attrs={},value=''){
+  const glyph={textContent:value};return {dataset,disabled:false,textContent:'',attrs:{...attrs},classList:{list:new Set(),toggle(k,on){on?this.list.add(k):this.list.delete(k)}},getAttribute(k){return this.attrs[k]},setAttribute(k,v){this.attrs[k]=v},querySelector(){return glyph},focus(){focus75=this}};
+ }
+ var realQuery75=document.querySelector;
+ document.querySelector=sel=>{
+  if(sel==='#board [data-piece]:not([disabled])')return pieces75.find(p=>!p.disabled)||null;
+  const m=sel.match(/^#board \\[data-slot="(\\d+)"\\]$/);
+  if(m)return slots75[+m[1]];
+  return realQuery75.call(document,sel);
+ };
+ Object.defineProperty(b75,'innerHTML',{get(){return markup75},set(v){
+  markup75=v;writes75++;
+  slots75=v.includes('data-slot=')?assemblySlots.map((id,i)=>node75({slot:String(i)},{},id===null?'＋':assemblyPieces.find(p=>p.id===id).h)):[];
+  pieces75=v.includes('data-piece=')?assemblyPieces.map(p=>{const n=node75({piece:String(p.id)},{'aria-pressed':String(chosenPiece===p.id)});n.disabled=assemblySlots.includes(p.id)||locked;return n}):[];
+  help75=node75({});check75.disabled=assemblySlots.includes(null)||locked;
+ }});
+ b75.querySelectorAll=sel=>sel==='[data-slot]'?slots75:sel==='[data-piece]'?pieces75:[];
+ b75.querySelector=sel=>sel==='.assembly-help'?help75:null;
+ b75.contains=n=>[...slots75,...pieces75,help75,check75].includes(n);
+ prepareRecording=()=>{prepares75++};paintedAssembly=null;renderAssembly();
+ var firstSlot75=slots75[0],firstPiece75=pieces75.find(p=>assemblyPieces.find(x=>String(x.id)===p.dataset.piece).h===assemblyWords[assemblyIndex].parts[0]);
+ appKeyboardFocus=true;firstPiece75.onclick();`);
+ assert(run('writes75===1&&prepares75===1&&slots75[0]===firstSlot75&&focus75===firstSlot75'));
+ assert.equal(run("firstPiece75.getAttribute('aria-pressed')"),'true');
+ run('firstSlot75.onclick()');
+ assert(run('writes75===1&&prepares75===1&&firstPiece75.disabled&&firstSlot75.classList.list.has("filled")'));
+ assert(run('focus75===pieces75.find(p=>!p.disabled)'));
+ assert.match(run("firstSlot75.getAttribute('aria-label')"),/Vị trí .+: /);
+ run('firstSlot75.onclick()');
+ assert(run('writes75===1&&!firstPiece75.disabled&&focus75===firstSlot75&&firstSlot75.querySelector("b").textContent==="＋"'));
+ // The chosen and filled state updates without stale focus or DOM writes.
+ run(`for(let i=0;i<assemblySlots.length;i++){
+  const p=pieces75.find(n=>!n.disabled&&assemblyPieces.find(x=>String(x.id)===n.dataset.piece).h===assemblyWords[assemblyIndex].parts[i]);
+  p.onclick();slots75[i].onclick();
+ }`);
+ assert(run('writes75===1&&check75.disabled===false&&assemblySlots.every(id=>id!==null)'));
+ // Real check advances to the solved view, not a stale assembly-node cache.
+ run("window.matchMedia=()=>({matches:true});check75.onclick()");
+ assert(run('assemblyRevealed&&writes75===2&&paintedAssembly===null'));
+ assert.match(run('markup75'),/assembly-result/);
+ // The next task and restore must create a fresh editable board.
+ run("assemblyRevealed=false;newAssembly()");
+ assert(run('writes75===3&&slots75[0]!==firstSlot75&&assemblySlots.every(id=>id===null)&&check75.disabled'));
+}
+console.log('Assembly DOM: one build across pick/place/remove and full placement; fresh reveal/task, keyboard focus and disabled state.');
+
+for(const reduced of [false,true]){
+ const app=makeApp(),{run}=app;
+ run(`startLesson(1,'radicals');window.matchMedia=()=>({matches:${reduced}});var rectReads75=0,query75=document.querySelector;
+ document.querySelector=sel=>{const node=query75.call(document,sel);if(/^\\[data-i=/.test(sel))node.getBoundingClientRect=()=>{rectReads75++;return {left:0,top:0,width:100,height:100}};return node};
+ var i75=tiles.findIndex(t=>!t.done),j75=tiles.findIndex((t,j)=>j!==i75&&matchingTiles(tiles[i75],t));pick(i75);pick(j75)`);
+ assert.equal(run('rectReads75'),reduced?0:2);
+ assert.equal(run('queuedTransition.kind'),'match');
+ app.advance(0);
+ assert.equal(run('queuedTransition===null'),reduced);
+ app.flush();
+ assert(run('queuedTransition===null&&matched===1'));
+ if(run("$('#detail').open"))run("$('#continue').click()");
+}
+console.log('Reduced motion: zero geometry reads and zero decorative delay, same queued match and checkpoint.');
+
+{
+ const {run}=makeApp();
+ run(`var a75=$('#board-progress'),attrs75={};a75.setAttribute=(k,v)=>attrs75[k]=v;a75.getAttribute=k=>attrs75[k];
+ startLesson(1,'radicals');updateHUD()`);
+ assert(run("Number(attrs75['aria-valuemax'])===total()&&attrs75['aria-valuenow']==='0'"));
+ run('matched=1;updateHUD()');
+ assert.equal(run("attrs75['aria-valuenow']"),'1');
+ assert.match(run("attrs75['aria-valuetext']"),/^1 \/ \d+ mục$/);
+ run("variant='memory';selected=[];var state75=tileAppearance(tiles[0],0);selected=[0];var face75=tileAppearance(tiles[0],0)");
+ assert.equal(run('state75.label'),'Ô úp 1');
+ assert.equal(run('state75.lang'),'vi');
+ assert.equal(run('face75.lang'),'zh-CN');
+}
+console.log('Accessible board meter and hidden/visible face language preserve answer secrecy.');
+{
+ const app=makeApp(),{run}=app;
+ run("startLesson(1,'radicals');window.matchMedia=()=>({matches:true});var iWrong75=tiles.findIndex((t,i)=>tiles.some((x,j)=>i!==j&&!matchingTiles(t,x))),jWrong75=tiles.findIndex((t,j)=>j!==iWrong75&&!matchingTiles(tiles[iWrong75],t));pick(iWrong75);pick(jWrong75)");
+ assert.equal(run('queuedTransition.kind'),'wrong');
+ app.advance(0);
+ assert.equal(run('queuedTransition.kind'),'wrong','reduced motion must not skip the learning/error reading time');
+ app.advance(649);
+ assert.equal(run('queuedTransition.kind'),'wrong');
+ app.advance(1);
+ assert(run('queuedTransition===null&&!locked&&matched===0'));
+}
+console.log('Reduced motion retains the full wrong-answer feedback duration.');

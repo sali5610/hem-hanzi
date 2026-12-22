@@ -3032,6 +3032,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  $('#show-results').classList.toggle('primary',!showNext);
  $('#replaycomplete').hidden=!!(playSession.context.dueBatch||playSession.context.mixBatch);
  $('#closecomplete').textContent='Lưu & về '+(playSession.context.type==='lesson'?'bài học':'ôn tập');$('#closecomplete').onclick=()=>go(playSession.context.origin);$('#replaycomplete').onclick=restartBoard;
+ if(!restored)focusGameContinuation();
 };
 function restartBoard(){if(activeSpeech)stopSpeech();queuedTransition=null;pendingFinish=0;hideRoundResults();if(!playSession)return;playSession.finished=false;delete playSession.boards[boardKey()];init()}
 function suspendPlay(){if(gameStorage.fenced||!playSession||currentView!=='play')return;settleTransition();if(total()>0&&matched===total())completeCoverage();savePlayState();round++;pendingFinish=0;queuedTransition=null;locked=false;}
@@ -3231,6 +3232,7 @@ $('#continue').onclick=()=>{
   }
  }
  leaveCard();
+ if(acknowledgedMatch&&currentView==='play'&&$('#round-actions').hidden)focusGameContinuation();
 };
 $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playactivities').onclick=()=>{
  if(playSession?.context.type==='lesson'){go('#lesson/'+playSession.context.lesson);return}

@@ -99,3 +99,22 @@ console.log('Memory panel: no inferred mastery from rank, measured skill coverag
  assert.equal(run("$('#roundcards-title').textContent"),'Thẻ đã luyện');
 }
 console.log('Rewards: actual gold-frame count even when due, real unsuccessful board attempts, component-vs-card labels.');
+
+// Garden performance is a read-only projection: compute each displayed rank
+// exactly once and keep the actual card-pile DOM if its derived markup agrees.
+{
+ const {run}=makeApp();
+ run(`book['好']={...cardFor('好'),seen:1,tier:0,memoryVersion:1,nextReviewAt:Date.now()+86400000,upgradeTimes:[]};
+ var pile75=$('#cardpile'),pileWrites75=0,pileMarkup75='',masterCalls75=0,actualMaster75=mastery;
+ Object.defineProperty(pile75,'innerHTML',{get(){return pileMarkup75},set(v){pileMarkup75=v;pileWrites75++;pile75.firstChild={}}});
+ mastery=d=>{masterCalls75++;return actualMaster75(d)};
+ gardenPileView=null;updateGarden();updateGarden();`);
+ assert(run('pileWrites75===1&&masterCalls75===2'));
+ assert.match(run("$('#garden-count').textContent"),/^1 \/ \d+$/);
+ run("book['好'].bg='#abcdef';updateGarden()");
+ assert(run('pileWrites75===2&&masterCalls75===3'));
+ assert.match(run('pileMarkup75'),/#abcdef/);
+ run("pile75.getClientRects=()=>[];pile75.replaceChildren=()=>{pile75.firstChild=null};updateGarden();pile75.getClientRects=()=>[{}];updateGarden()");
+ assert(run('pileWrites75===3&&masterCalls75===5'));
+}
+console.log('Garden: one mastery evaluation per displayed card; identical pile not rebuilt, changed and remounted pile rendered.');

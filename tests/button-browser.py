@@ -298,11 +298,22 @@ def check_fast_flip(browser, width, height, touch):
         })""")
     assert hit_areas(), (browser.browser_type.name,width,'initial hit areas')
     tile=page.locator('[data-i="0"]')
+    assert tile.get_attribute('lang') == 'vi'
+    assert tile.get_attribute('aria-label') == 'Ô úp 1'
+    page.evaluate("""() => {
+        const tile=first;tile.classList.add('hinted');
+        tile.setAttribute('aria-label',visibleTileLabel(tiles[0]));
+        tile.setAttribute('lang',visibleTileLang(tiles[0]));
+        render();
+    }""")
+    assert tile.get_attribute('lang') == 'vi'
+    assert tile.get_attribute('aria-label') == 'Ô úp 1'
     def interact():
         if touch: tile.tap()
         else: tile.click()
     interact()
     assert page.evaluate("first===$('#board [data-i=\"0\"]') && second===$('#board [data-i=\"1\"]')")
+    assert tile.get_attribute('lang') == 'zh-CN'
     assert page.locator('[data-i="0"] .tile-face').inner_text().strip() == '亻', (browser.browser_type.name,width,touch,page.evaluate('selected'),tile.get_attribute('class'),tile.inner_text())
     assert page.locator('[data-i="1"] .tile-face').inner_text().strip() == '漢'
     assert page.evaluate('selected') == [0]
@@ -744,11 +755,67 @@ def check_town_cat(browser, width, height, touch):
     page.close()
 
 
+def check_assembly_controls(browser, width, height, touch):
+    # Actual assembly rendering/placement handlers in a real DOM, same
+    # approved visual markup. The fixture's check only switches to reveal.
+    page = browser.new_page(viewport={'width':width,'height':height}, has_touch=touch, reduced_motion='reduce')
+    page.set_content('<!doctype html><html lang="vi"><body class="screen-play"><main id="playpage"><div id="prompt"></div><div id="status" role="status"></div><div id="board" class="board"></div></main></body></html>')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    source=(root / 'app.js').read_text()
+    helper=source[source.index('// Focus follows intentional keyboard navigation'):source.index('const roots=')]
+    renderer=source[source.index('let paintedAssembly=null;'):source.index('function checkAssembly(){')]
+    page.add_script_tag(content="""
+        const $=s=>document.querySelector(s);
+        let assemblyWords=[{h:'们',parts:['亻','门'],layout:'horizontal'}],
+            assemblyIndex=0,assemblySlots=[null,null],assemblyPieces=[{id:0,h:'亻'},{id:1,h:'门'},{id:2,h:'口'}],
+            assemblyRevealed=false,chosenPiece=null,locked=false,hydrating=false,prepares=0;
+        function updateHUD(){}
+        function assemblyCard(t){return {h:t.h,p:'men',m:'chúng'}}
+        function prepareRecording(){prepares++}
+        function quizMeaning(d){return d.m}
+        function escapeText(s){return String(s)}
+        function assemblySlotLayout(t,parts){return parts.join('')}
+        function bindComponentSounds(){}
+        function gameTone(){}
+        function continueAssembly(){}
+        function animateAssemblyReveal(){throw Error('Reduced motion must never animate the reveal')}
+        function assemblyResultHTML(){return '<section class="assembly-result"><button id="nextassembly" class="primary">Mở thẻ</button></section>'}
+        function checkAssembly(){assemblyRevealed=true;renderAssembly()}
+    """+helper+renderer+"""
+        renderAssembly();
+        window.slot0=$('[data-slot="0"]');window.piece0=$('[data-piece="0"]');
+    """)
+    piece=page.locator('[data-piece="0"]')
+    if touch: piece.tap()
+    else: piece.click()
+    assert page.evaluate('document.activeElement!==slot0')
+    assert page.evaluate("""piece0===$('[data-piece="0"]') && slot0===$('[data-slot="0"]') && prepares===1""")
+    if touch: piece.tap()
+    else: piece.click()
+    piece.focus()
+    page.keyboard.press('Enter')
+    assert page.evaluate('document.activeElement===slot0')
+    page.keyboard.press('Enter')
+    assert piece.is_disabled()
+    assert page.locator('[data-slot="0"]').get_attribute('aria-label').endswith('亻')
+    assert page.evaluate('document.activeElement.dataset.piece==="1"')
+    page.keyboard.press('Enter')
+    assert page.evaluate('document.activeElement.dataset.slot==="1"')
+    page.keyboard.press('Enter')
+    assert page.evaluate('document.activeElement.id==="checkassembly" && prepares===1')
+    assert page.locator('#checkassembly').is_enabled()
+    page.keyboard.press('Enter')
+    assert page.locator('#nextassembly').is_visible()
+    assert page.evaluate('document.activeElement.id==="nextassembly"')
+    page.close()
+
+
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame,check_pattern_geometry,check_phase7_controls,check_town_cat):
+            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame,check_pattern_geometry,check_phase7_controls,check_town_cat,check_assembly_controls):
                 try:
                     result = test(browser,*size)
                     if result:
