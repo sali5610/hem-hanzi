@@ -3708,8 +3708,7 @@ function readingScenarios(level){
  }
  return rows
 }
-function readingPool(level,limit){
- const bank=transferBank()
+function readingPool(level,limit,bank=transferBank()){
  if(!level)return bank.filter(d=>transferEligible(d,limit))
  const words=new Map()
  for(const d of bank)if(!d.target)for(const k of d.keys){
@@ -3762,11 +3761,22 @@ function readingPool(level,limit){
 function readingTabs(level){
  return '<div class="reading-tabs" role="group" aria-label="Độ khó">'+readingLevels.map((s,i)=>'<button type="button" data-difficulty="'+i+'" aria-pressed="'+(level===i)+'">'+s+'</button>').join('')+'</div>'
 }
-function transferShopState(){
+// A sentence counts once per level only after an answer, not an exposure.
+function transferReadProgress(pool,history){
+ const unique=[...new Set(pool.map(d=>d.h))]
+ return {total:unique.length,read:unique.filter(h=>history[h]&&!history[h].seenOnly).length}
+}
+function transferLevelProgressText(progress){
+ return progress.map(({total,read},i)=>readingLevels[i]+': '+(total?read+'/'+total:'Chưa có câu')).join(' · ')
+}
+function transferShopState(allLevels=false){
  try{
-  const history=transferHistory(transferKey()),pool=readingPool(readingLevel,Infinity)
-  return {pool,history,groups:transferGroups(pool,history),unread:pool.filter(d=>!history[d.h]||history[d.h].seenOnly).length}
- }catch(error){console.warn('Reading groups unavailable',error);return {pool:[],history:{},groups:[],unread:0}}
+  const history=transferHistory(transferKey()),bank=transferBank()
+  const pools=allLevels?readingLevels.map((_,i)=>readingPool(i,Infinity,bank)):null
+  const pool=pools?pools[readingLevel]:readingPool(readingLevel,Infinity,bank)
+  const {total,read}=transferReadProgress(pool,history)
+  return {pool,history,groups:transferGroups(pool,history),unread:total-read,progress:pools?pools.map(p=>transferReadProgress(p,history)):[]}
+ }catch(error){console.warn('Reading groups unavailable',error);return {pool:[],history:{},groups:[],unread:0,progress:[]}}
 }
 function transferDrawerCaption(state=transferShopState()){
  if(!state.pool.length&&readingLevel)return "Chưa đủ từ đã học cho mức này"
@@ -3789,8 +3799,8 @@ function transferPriorityHelpMarkup(){
  </div></details>`
 }
 function renderTransferDrawer(page){
- const state=transferShopState(),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
- page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel)+'<p>'+transferDrawerCaption(state)+'. Đọc câu mới bằng chữ đã học; câu có từ đến hạn ôn được đọc trước.</p><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+ const state=transferShopState(true),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel)+(state.progress.length?'<p data-reading-progress>'+transferLevelProgressText(state.progress)+'</p>':'')+'<p>'+transferDrawerCaption(state)+'. Đọc câu mới bằng chữ đã học; câu có từ đến hạn ôn được đọc trước.</p><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
   +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
   +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
@@ -3846,26 +3856,29 @@ function transferEntry(lesson=0,short=false){
  return '<button '+attr+'>Chọn kiểu đọc · Tối đa 3 câu</button>'
 }
 function transferActivityState(n){
- // Count answered eligible sentences, never just opened ones, and never claim
- // the whole optional activity is finished after one answer.
- let pool=[],history={}
+ // Use the same level-specific scope as the reader (own lesson or eligible fallback).
+ // Available levels must all be answered before marking the optional activity complete.
+ let progress=[]
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
- try{if(!locked){pool=transferLessonPool(n);history=transferHistory(transferKey())}}catch(error){console.warn('Reading entry unavailable',error)}
- const read=pool.filter(d=>history[d.h]&&!history[d.h].seenOnly).length
- const open=!locked&&pool.length>0,complete=open&&read===pool.length
- const status=locked?'Chưa mở':read?'Đã đọc '+read+'/'+pool.length:pool.length+' câu'
- const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
- return {open,complete,status,note,marker:complete?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0')}
+ try{if(!locked){
+  const bank=transferBank(),history=transferHistory(transferKey())
+  progress=readingLevels.map((_,i)=>transferReadProgress(transferLessonPool(n,i,readingPool(i,n,bank)),history))
+ }}catch(error){console.warn('Reading entry unavailable',error)}
+ const total=progress.reduce((sum,p)=>sum+p.total,0),read=progress.reduce((sum,p)=>sum+p.read,0)
+ const open=!locked&&total>0,complete=open&&read===total
+ const status=locked?'Chưa mở':read?'Đã đọc '+read+'/'+total:total+' câu'
+ const note=locked?'Mở sau khi hoàn thành '+locked.name:total?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
+ return {open,complete,status,note,progress,marker:complete?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0')}
 }
 function transferActivity(n){
- const {open,complete,status,note,marker}=transferActivityState(n)
- return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small></span></button></div>'
+ const {open,complete,status,note,marker,progress}=transferActivityState(n)
+ return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small><small data-reading-progress '+(progress.length?'':'hidden')+'>'+transferLevelProgressText(progress)+'</small></span></button></div>'
 }
 function refreshTransferActivity(n){
  // Keep the original button, keyboard focus, open lesson disclosures and scroll.
  const row=document.querySelector('#lessonpage .activity-row[data-transfer="'+n+'"]')
  if(!row)return
- const {open,complete,status,note,marker}=transferActivityState(n)
+ const {open,complete,status,note,marker,progress}=transferActivityState(n)
  row.disabled=!open
  row.dataset.complete=String(complete)
  const icon=row.querySelector('.activity-marker')
@@ -3874,6 +3887,8 @@ function refreshTransferActivity(n){
  if(meta)meta.textContent=status
  const hint=row.querySelector('.activity-copy small')
  if(hint)hint.textContent=note
+ const levels=row.querySelector('[data-reading-progress]')
+ if(levels){levels.hidden=!progress.length;levels.textContent=transferLevelProgressText(progress)}
 }
 document.addEventListener('click',event=>{
  const b=event.target.closest?.('[data-transfer]')
@@ -3882,8 +3897,8 @@ document.addEventListener('click',event=>{
  if(lesson)openTransfer(lesson,false,transferLessonRun(lesson));else openTransfer(0,b.hasAttribute('data-short'))
 })
 // Inside a lesson there is no 3-item cap: every eligible sentence of that lesson, most urgent first.
-function transferLessonPool(n){
- const pool=transferBank().filter(d=>transferEligible(d,n)),own=pool.filter(d=>d.lesson===n)
+function transferLessonPool(n,level=0,pool=readingPool(level,n)){
+ const own=pool.filter(d=>d.lesson===n)
  return own.length?own:pool
 }
 function transferLessonRun(n){
@@ -3949,9 +3964,9 @@ function openTransfer(lesson,short,items=null){
    if(!pool.length)return menu()
    // Keep the complete in-lesson set. When an advanced level has no
    // sentences of this lesson, retain the bounded priority-group fallback.
-   const own=lesson?pool.filter(d=>d.lesson===lesson):[]
-   const groups=transferGroups(own.length?own:pool,history)
-   start(lesson&&(own.length||!level)?groups.flatMap(g=>g.items):groups[0].items)
+   const scoped=lesson?transferLessonPool(lesson,level,pool):pool
+   const groups=transferGroups(scoped,history)
+   start(lesson&&(scoped.some(d=>d.lesson===lesson)||!level)?groups.flatMap(g=>g.items):groups[0].items)
   })
  }
  function menu(){
