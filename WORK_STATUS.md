@@ -1,3 +1,14 @@
+### 23/12/2026 · Tag trạng thái trí nhớ
+Dùng cùng tag trạng thái 5 màu (xám, xanh dương, vàng, đỏ, xanh lá) ở tiêu đề disclosure chi tiết thẻ và chú giải Bộ sưu tập; giữ nhãn chữ, hình học tag hiện có, trạng thái gập và logic FSRS. Base b9f002327b3eaea26ed9892ae6dbb49589283de4. Syntax và regression renderer cô lập 5 tag, summary, collapse, legend và CSS PASS. Hash hai asset nội dung đã cập nhật hai manifest; full stamp, collection-dashboard harness và QA thiết bị chưa chạy. Chỉ development.
+
+### 23/12/2026 · Hướng dẫn bộ sưu tập
+Tách hướng dẫn FSRS thành hai mục thu gọn: bốn cấp thẻ dùng rank chip hiện có, năm trạng thái trí nhớ dùng hàng kỹ năng và diễn giải ngắn. Giữ mốc 3/14/45 ngày, mục tiêu 90%, cấp thẻ khác lịch ôn; không đổi logic, dữ liệu hay legacy. Base d78f81cb2377ac8e3d770dac049c83171f2b8479. Syntax và regression renderer cô lập (4 cấp, 5 trạng thái, accordion gập, legacy không đổi) PASS; hash rewards.js đối chiếu nội dung và cập nhật hai manifest. Chưa chạy full stamp hoặc toàn bộ collection-dashboard harness/QA giao diện thật. Chỉ development, chưa release.
+
+### 23/12/2026 · Batch trạng thái trí nhớ & cấp thẻ
+Tách cấp sưu tầm 4 mức khỏi trạng thái FSRS (chưa đánh giá / đang ghi nhớ / cần củng cố / cần học lại / nhớ vững). Mốc 90%, giữ ngưỡng cấp 3/14/45 ngày; không nâng khi chưa đủ bằng chứng từng kỹ năng cốt lõi, không hạ chỉ vì đến hẹn hoặc thiếu dữ liệu; hạ tối đa 1 cấp khi một kỹ năng thực sự quên và độ bền xuống dưới ngưỡng. Khoá lịch kế thừa của kỹ năng chưa đo khi nhận lần đo cốt lõi đầu tiên; không cộng 1/3/7/14 ngày cho kỹ năng khác. Phân biệt tự đánh giá, lựa chọn, ghép thật, gợi ý; tự báo nhớ mới không kéo lịch quá 1 ngày. Âm đọc và ngữ cảnh có lịch riêng từ câu hỏi có đáp án trong ngân hàng đã có, chỉ chấm đúng nghĩa thẻ duy nhất, tối đa 6 thẻ/lượt, cùng hạn mức 60 thẻ khác nhau/ngày, không chấm giả kỹ năng ghép. Bộ thủ/câu thiếu dữ liệu không bị gán điểm. Chi tiết thẻ gập ở cuối, thống kê bộ sưu tập dựa trên trạng thái chứ không dựa trên màu khung. Giữ dữ liệu và mốc cũ, tương thích nhập/xuất và replay server. Không reset, không sửa D1/hosting. Chưa hiệu chỉnh ngưỡng từ dữ liệu học thật; cần kiểm thử thiết bị và sync trước production.
+
+Base development: 173bd72ba30f104aa1c338e1362aea20df3b9e41. Cùng batch có regression memory-status-batch.mjs, memory-srs.cjs, srs-activation.cjs, collection-dashboard.cjs, transfer.cjs, recall-skills.mjs, srs-recall-screening.mjs, storage-fsrs-v2.cjs, reading-drawer.cjs và asset versions. Kiểm tra parity browser/server; QA D1 đầy đủ và iPhone chưa thực hiện.
+
 ### 22/12/2026 · Sửa tràn nhóm đọc
 Giới hạn cột nhóm, cho câu mẫu xuống dòng và chỉ lấy câu đầu của đoạn. Bánh răng cuộn cùng đầu trang đọc. Test reading-drawer với đoạn mức Khó, syntax và stamp đạt. Chưa xác minh Safari thật.
 
@@ -1585,3 +1596,8 @@ Base 7d2e0b9220636343b26bd0f138555cc7663e8544. Reduce text-only task cards to re
 ### 22/12/2026 · Yêu cầu release 16 commit mới · base 0d2fda5878d04b5028840e203c0cc5331e1025ab
 Tích hợp f1a3334…0d2fda5. Prebuild cục bộ lỗi do: worker/asset-versions.mjs chưa stamp (index.html đã đổi) → chạy stamp; last-card mock matchMedia luôn true nên bật nhầm reduced motion của Phase 7.5 → mock chỉ true cho media khác prefers-reduced-motion; transfer.cjs còn tìm dòng tiến độ gộp, 54db85d chuyển vào tab → kiểm 3 tab đều có x/y; recall-preview và cumulative-recall thiếu stub gameTone/scoreCue/soundEffect từ 2071c80. Prebuild PASS. App không đổi.
 QA 51108500012 trên 660fe66: button-browser lỗi storage-gameplay (Phase 7.5 bỏ delay ghép khi reduced motion; test giờ tắt reduced motion trong bước giữ animation). Cục bộ thêm: recall-browser regex dialog có aria-label và fixture thiếu stub gameTone/scoreCue/soundEffect; transfer-browser chữ "Từng đọc sai", small tiến độ riêng, hàng bài đếm tổng 3 cấp → kiểm Dễ x/own. App không đổi.
+
+QA 51113288153 8/8 trên 55d65b5 (16 commit Phase 7 + due repair + reading levels, cộng bản sửa test). PR #42 main 8743822 trùng nội dung. Publish 51115562366 SUCCESS. Worker 45f70523-d48b-4a3f-949d-5212ce9cae4d, rollback dc5deda3-7390-44d6-8450-e04b4cbe064d. PASS trang gốc 200, Google login start 302, live app.js?v=<hash> immutable và có scoreCue. Lần release sau ghim rollback 45f70523.
+
+### 23/12/2026 · Yêu cầu release 3 commit trạng thái trí nhớ · base 605b02caf0c1f7b42e6bf31f5089fc7ef82fdc10
+memory-srs.cjs: tiêu đề disclosure giờ là thẻ màu memory-status-tag (605b02c) thay cho "· …"; cập nhật 2 regex, vẫn kiểm mặc định đóng. Prebuild PASS; local browser suites button-browser job PASS (chỉ 3 lỗi WebKit focus cục bộ đã biết). App không đổi.

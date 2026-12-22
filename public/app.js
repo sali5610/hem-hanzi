@@ -523,7 +523,13 @@ const familyData=families.flatMap(f=>f.items.map(([h,p,m])=>({h,p,m,n:f.note,pos
 const allData=[...hskCards,...roots,...familyData,...words].filter((d,i,a)=>a.findIndex(x=>cardId(x)===cardId(d))===i);
 const canonical=h=>allData.find(d=>cardId(d)===h)||book[h]||allData.find(d=>d.h===h);
 const acquired=()=>Object.values(book).filter(d=>d.seen>0||d.cleanRounds>0);
-function mastery(d){return d.tier===3&&!(typeof SRS_ACTIVE!=='undefined'&&SRS_ACTIVE?srsHasMistake(d):d.needsReview)?'known':d.tier>0||d.wrong>0||d.seen>1?'learning':'new'}
+function mastery(d){
+ if(typeof SRS_ACTIVE!=='undefined'&&SRS_ACTIVE){
+  const status=srsMemoryStatus(d,d).status;
+  return status==='secure'?'known':status==='unassessed'?'new':'learning';
+ }
+ return d.tier===3&&!d.needsReview?'known':d.tier>0||d.wrong>0||d.seen>1?'learning':'new';
+}
 function persist(){const write=()=>{gameStorage.setItem('hanzi-garden-v1',JSON.stringify(book));gameStorage.setItem('hanzi-garden-progress-v2',JSON.stringify(progress))};try{if(gameStorage.batchWrites)gameStorage.batchWrites(write);else write()}catch(error){if(gameStorage.atomicActions)throw error}updateGarden()}
 function record(d,success,assisted=false){if(!d.componentOnly)rewardRecord(d,success,assisted)}
 let roundToken='',pendingFinish=0,queuedTransition=null,pendingMatchPreview=null;
