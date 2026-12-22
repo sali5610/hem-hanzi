@@ -239,7 +239,7 @@ console.log('Adaptive candidate planner: independent skills, whole-word recognit
  assert.equal(rr("book['你好'].memorySrs.face.events[0][2]"),3);
  assert.equal(rr("playSession.skillAnswers[srsAnswerKey('你好','meaning')]"),'forgotten');
  assert.equal(rr('playSession.finished'),true);
- assert.equal(rr("book['你好'].tier"),2,'gate preserves legacy rank');
+ assert.equal(rr("book['你好'].tier"),1,'accepted lapse demotes one rank even before all lanes are measured');
  assert.equal(rr("book['你好'].memorySrs.face.events.length"),1);
 }
 {
@@ -286,7 +286,7 @@ console.log('Adaptive session integration: real matching and assembly, separate 
 // Rank decisions are based on measured stability, never fixed rank dates.
 // Legacy ranks survive incomplete calibration and correct assessments.
 c.projection={complete:false,rows:[{stability:1}]};
-assert.equal(run('srsRankAfterObservation(3,projection,1)'),3);
+assert.equal(run('srsRankAfterObservation(3,projection,1)'),2);
 c.projection={complete:true,rows:[{stability:1},{stability:5}]};
 assert.equal(run('srsRankAfterObservation(3,projection,3)'),3);
 assert.equal(run('srsRankAfterObservation(3,projection,1)'),2);
@@ -319,7 +319,7 @@ assert.equal(run('srsRankAfterObservation(2,projection,3)'),3);
  g("pick(0);pick(1)");app.flush();g("$('#grade-no').click()");
  assert.equal(g("book['你好'].memorySrs.meaning.events[0][2]"),1);
  assert.equal(g("srsHasMistake(book['你好'])"),true);
- assert.equal(g("book['你好'].tier"),3,'incomplete calibration does not demote');
+ assert.equal(g("book['你好'].tier"),2,'accepted lapse demotes the old rank; missing lanes alone do not');
  assert.equal(g("srsCardStatus(book['你好']).dueSkills.includes('meaning')"),false,'relearning waits until FSRS deadline');
  assert.equal(g("dueReviewCards().some(c=>cardId(c)==='你好')"),true,'other skill is still due');
 }
@@ -347,7 +347,7 @@ assert.equal(run('srsRankAfterObservation(2,projection,3)'),3);
  assert.equal(g("dueReviewCards().length"),0);
  g("book['你好'].nextReviewAt=0");
  assert.equal(g("dueReviewCards().length"),0,'stale compatibility date cannot force a measured card due');
- assert.match(g("reviewLabel(book['你好'])"),/^Ôn lại sau /);
+ assert.match(g("reviewLabel(book['你好'])"),/ · Sau /);
 }
 console.log('Adaptive dates and ranks: activation test path, legacy preservation, independent deadlines, target-attributed hints, cached-date isolation and rank policy.');
 
@@ -359,14 +359,14 @@ console.log('Adaptive dates and ranks: activation test path, legacy preservation
  g("{const card=cardFor('你好'),now=Date.now();book['你好']={...card,seen:4,tier:3,memoryVersion:1,upgradeTimes:[],nextReviewAt:now+SRS_DAY};srsRecordItem(book['你好'],'face',[now-SRS_DAY,'measured-face',3,'self-rating'],now+SRS_DAY);}");
  const before=g("JSON.stringify(book)");
  const html=g("srsMemoryPanel(cardFor('你好'))");
- assert.match(html,/^<details class="study-memory"><summary>Trạng thái trí nhớ<\/summary>/,'native disclosure defaults to closed');
+ assert.match(html,/^<details class="study-memory"><summary>Trạng thái trí nhớ · [^<]+<\/summary>/,'native disclosure defaults to closed');
  assert.match(html,/Nhận diện mặt chữ/);
  assert.match(html,/Ghi nhớ nghĩa/);
  assert.match(html,/Ghép từ/);
  assert.doesNotMatch(html,/Ráp cấu tạo chữ/);
  assert.equal((html.match(/<progress /g)||[]).length,1);
  assert.equal((html.match(/Chưa đủ dữ liệu/g)||[]).length,2);
- assert.match(html,/Mục tiêu 90%/);
+ assert.match(html,/mục tiêu 90%/);
  assert.equal(g("srsMemoryPanel(cardFor('好'))"),'');
  assert.equal(g("JSON.stringify(book)"),before);
  // The same reader serves collection, lesson and recall reveal. Its memory
@@ -377,7 +377,7 @@ console.log('Adaptive dates and ranks: activation test path, legacy preservation
   const body=g("$('#detailbody').innerHTML");
   assert.equal((body.match(/class="study-memory"/g)||[]).length,1,route);
   assert.ok(body.indexOf('class="lesson-notes')<body.indexOf('class="study-memory"')&&body.includes('class="lesson-notes'),route);
-  assert.match(body,/<details class="study-memory"><summary>Trạng thái trí nhớ<\/summary>[\s\S]*<\/details>$/,route);
+  assert.match(body,/<details class="study-memory"><summary>Trạng thái trí nhớ · [^<]+<\/summary>[\s\S]*<\/details>$/,route);
  }
  assert.equal(g("JSON.stringify(book)"),before,'opening the reader does not grade or write memory');
  g("$('#detail').close();displayCard(cardFor('好'))");

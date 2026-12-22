@@ -135,3 +135,7 @@ Meter sáu đoạn nay đếm số thẻ quên riêng biệt đã gom, không đ
 
 ### 22/12/2026 · Ôn đến hẹn — tóm tắt trực quan
 Giữ thẻ hành động và button contract hiện có; thay từng dòng lỗi bằng chip thống kê chỉ đọc (caption/nền wash, không phải nút). Khi chưa sẵn sàng, hiện meter 6 thẻ và nhãn gom/chờ; khi sẵn sàng, dùng ô thống kê hướng dẫn ôn hiện có để vẽ thứ tự các nhóm game và số bàn thật từ planner. Không hiện bước không có trong lượt, không hiện meter chờ trên nhóm có thể luyện. Kiểm tra trí nhớ tóm tắt hai kết quả nhớ/quên bằng nhãn ngắn; ôn trực tiếp giữ nhãn phân biệt. Một primary; không thay logic, nút, màu ngữ cảnh hoặc dữ liệu.
+
+
+## Hiển thị trí nhớ (23/12/2026)
+Cấp thẻ là khung sưu tầm, trạng thái trí nhớ là nhãn riêng; Nhớ vững chỉ khi mọi kỹ năng áp dụng đều có bằng chứng đủ và còn trong hẹn. Chi tiết trí nhớ đặt cuối thẻ, disclosure mặc định đóng, thanh xác suất chỉ khi đã đo, kèm dạng bằng chứng và hẹn. Ôn âm/ngữ cảnh dùng nút phụ trong Kiểm tra trí nhớ và các component recall/option hiện hành. Không thêm màu cấp mới hay popup riêng.

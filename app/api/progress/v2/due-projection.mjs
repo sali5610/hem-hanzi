@@ -4,8 +4,12 @@ const SRS_DAY=86400000;
 const SRS_TARGET=0.90;
 const SRS_HISTORY_LIMIT=8;
 const SRS_ALGORITHM='fsrs-6/ts-fsrs@5.4.1';
+// Core skills have a Game 1–3 planner. Supplemental skills use their own
+// question-based assessment, never a fabricated construction-game grade.
 const SRS_SKILLS=['face','meaning','assembly','composition'];
-const SRS_LABELS={face:'Nhận diện mặt chữ',meaning:'Ghi nhớ nghĩa',assembly:'Ráp cấu tạo chữ',composition:'Ghép từ'};
+const SRS_SUPPLEMENTAL=['reading','context'];
+const SRS_ALL_SKILLS=[...SRS_SKILLS,...SRS_SUPPLEMENTAL];
+const SRS_LABELS={face:'Nhận diện mặt chữ',meaning:'Ghi nhớ nghĩa',assembly:'Ráp cấu tạo chữ',composition:'Ghép từ',reading:'Nhận diện âm đọc',context:'Dùng từ theo ngữ cảnh'};
 const SRS_RATING={again:1,good:3};
 let memoryScheduler;
 const srsStateCache=new WeakMap();
@@ -54,6 +58,7 @@ function srsNext(state,event){
  const current=state?srsUnpack(state):FSRS.createEmptyCard(at);
  const next=srsEngine().next(current,at,event[2]).card;
  const packed=srsPack(next);
+ if(event[2]===SRS_RATING.good&&event[3]==='self-report'&&packed[0]>at+SRS_DAY){packed[0]=at+SRS_DAY;packed[4]=1;}
  if(!srsValidCheckpoint([at,event[1],packed]))throw Error('Invalid FSRS state');
  return packed;
 }
@@ -94,7 +99,7 @@ function srsMergeAliasHistory(histories){
 
 export function projectMeasuredSkills(items){
  const rows=[];
- for(const skill of SRS_SKILLS){
+ for(const skill of SRS_ALL_SKILLS){
   const merged=srsMergeAliasHistory(items.map(x=>x?.memorySrs?.[skill]));
   const state=srsFold(merged.history);
   if(state)rows.push({skill,dueAt:state[0],state,conflict:merged.conflict});

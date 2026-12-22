@@ -50,18 +50,18 @@ const card=JSON.parse(run(`JSON.stringify(book[ids.find(id=>[...book[id].h].leng
 run(`var r=${JSON.stringify(card)};r.nextReviewAt=now-day`)
 assert.equal(run("applyFsrsDueGrade(r,true,'due-screen-1',now,0,{modality:'glyph-to-meaning',question:{}})"),true)
 assert(run("!!r.memorySrs?.meaning&&srsFold(r.memorySrs.meaning)!==null"),'meaning recall recorded in FSRS history')
-assert(run('r.nextReviewAt>now'),'remembered recall schedules the card in the future')
+assert(run('r.nextReviewAt<=now&&srsCardStatus(r,r,now).dueSkills.includes("face")&&!srsCardStatus(r,r,now).dueSkills.includes("meaning")'),'only the assessed skill moves forward; unknown due skills stay due')
 assert.equal(run("r.recallSession"),'due-screen-1')
 run(`var w=${JSON.stringify(card)};w.nextReviewAt=now-day`)
 assert.equal(run("applyFsrsDueGrade(w,false,'due-screen-2',now,0,{modality:'meaning-to-glyph',question:{ordered:false}})"),true)
 assert(run(`w.wrong===${(card.wrong||0)+1}&&w.recallForgottenAt===now&&!!w.memorySrs.face`),'forgotten recall records a face lapse')
-// A remembered reading answer still grades the card (no FSRS observation); refusing it made the commit loop.
+// A saved legacy reading question commits reading evidence without moving any core skill.
 run(`var rd=${JSON.stringify(card)};rd.nextReviewAt=now-day`)
 assert.equal(run("applyFsrsDueGrade(rd,true,'due-screen-3',now,0,{modality:'glyph-to-reading',question:{}})"),true,'reading answer grades the card')
-assert(run("rd.recallSession==='due-screen-3'&&!rd.memorySrs?.reading&&rd.nextReviewAt===srsCardStatus(rd,rd,now).due"),'reading pass is saved and follows the FSRS appointment')
+assert(run("rd.recallSession==='due-screen-3'&&!!rd.memorySrs?.reading&&rd.nextReviewAt===srsCardStatus(rd,rd,now).due"),'reading pass is saved and follows the FSRS appointment')
 run(`var fresh=${JSON.stringify(card)};delete fresh.memorySrs;delete fresh.memoryLegacyDue;fresh.nextReviewAt=now-day`)
 assert.equal(run("applyFsrsDueGrade(fresh,true,'due-screen-4',now,0,{modality:'glyph-to-reading',question:{}})"),true)
-assert(run('fresh.nextReviewAt>now'),'with no measured skill due, a reading pass moves the card out of today')
+assert(run('fresh.nextReviewAt<=now&&srsCardStatus(fresh,fresh,now).risk===null'),'a reading pass does not postpone unmeasured core skills')
 assert.equal(run("recallFsrsSkill({modality:'meaning-to-glyph',question:{ordered:true}})"),'composition')
 
 // A true repair flag must remain visible even after all skills have measured history.

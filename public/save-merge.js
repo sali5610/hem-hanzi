@@ -132,7 +132,7 @@ function mergeSave(base, local, remote, path=[]) {
     return {day:local.day,ids:Object.fromEntries([...new Set([...Object.keys(local.ids||{}),...Object.keys(remote.ids||{})])].sort().map(id=>[id,1]))};
   }
   if(path[0]==='hanzi-garden-v1'&&path[2]==='memorySrs'&&path.length===4)return mergeSrsHistory(local,remote);
-  if(path[0]==='hanzi-garden-v1'&&path.at(-1)==='memoryLegacyDue'&&Number.isFinite(local)&&Number.isFinite(remote))return Math.min(local,remote);
+  if(path[0]==='hanzi-garden-v1'&&['memoryLegacyDue','memoryInitialDue'].includes(path.at(-1))&&Number.isFinite(local)&&Number.isFinite(remote))return Math.min(local,remote);
   if (path[1]==='sessions' && path.length===3){
     if(local.context?.adaptiveSrs&&remote.context?.adaptiveSrs)return mergeAdaptiveSession(base,local,remote);
     return (local.updated||0) >= (remote.updated||0) ? local : remote;

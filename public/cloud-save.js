@@ -921,7 +921,7 @@ function validateTransferData(data){
     const memory=path.slice(-3);
     const cardScope=path[0]===saveKeys[0]&&path.length===5;
     const boardScope=path[0]===saveKeys[3]&&path[1]==='sessions'&&path.length>=7;
-    if((cardScope||boardScope)&&memory[0]==='memorySrs'&&skills.includes(memory[1])&&memory[2]==='observations'){
+    if((cardScope||boardScope)&&memory[0]==='memorySrs'&&[...skills,'reading','context'].includes(memory[1])&&memory[2]==='observations'){
       return Array.isArray(entry)&&entry.length===4&&transferInt(entry[0])&&safeIdentityPart(entry[1])&&entry[1].length<=96&&[1,3].includes(entry[2])&&safeIdentityPart(entry[3])&&entry[3].length<=16&&key===JSON.stringify(entry);
     }
     if(path.length===4&&path[0]===saveKeys[3]&&path[1]==='sessions'&&['skillAnswers','skillFailures'].includes(path[3])){

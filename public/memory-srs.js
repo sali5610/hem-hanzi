@@ -7,8 +7,12 @@ const SRS_DAY=86400000;
 const SRS_TARGET=0.90;
 const SRS_HISTORY_LIMIT=8;
 const SRS_ALGORITHM='fsrs-6/ts-fsrs@5.4.1';
+// Core skills have a Game 1–3 planner. Supplemental skills use their own
+// question-based assessment, never a fabricated construction-game grade.
 const SRS_SKILLS=['face','meaning','assembly','composition'];
-const SRS_LABELS={face:'Nhận diện mặt chữ',meaning:'Ghi nhớ nghĩa',assembly:'Ráp cấu tạo chữ',composition:'Ghép từ'};
+const SRS_SUPPLEMENTAL=['reading','context'];
+const SRS_ALL_SKILLS=[...SRS_SKILLS,...SRS_SUPPLEMENTAL];
+const SRS_LABELS={face:'Nhận diện mặt chữ',meaning:'Ghi nhớ nghĩa',assembly:'Ráp cấu tạo chữ',composition:'Ghép từ',reading:'Nhận diện âm đọc',context:'Dùng từ theo ngữ cảnh'};
 const SRS_RATING={again:1,good:3};
 const SRS_ACTIVE=true; // Phase 5 activation approved 2026-12-19: FSRS schedules due review, recall feeds FSRS, 60 cards per day.
 let memoryScheduler;
@@ -64,6 +68,7 @@ function srsNext(state,event){
  const current=state?srsUnpack(state):FSRS.createEmptyCard(at);
  const next=srsEngine().next(current,at,event[2]).card;
  const packed=srsPack(next);
+ if(event[2]===SRS_RATING.good&&event[3]==='self-report'&&packed[0]>at+SRS_DAY){packed[0]=at+SRS_DAY;packed[4]=1;}
  if(!srsValidCheckpoint([at,event[1],packed]))throw Error('Invalid FSRS state');
  return packed;
 }
@@ -170,17 +175,17 @@ function srsSharedItem(item,id){
  // Alias history objects are immutable on accepted observation. Include
  // every constituent reference and fallback/mistake flag so a change on
  // another alias invalidates the projection, even within the same session.
- const signature=items.flatMap(x=>[x,...SRS_SKILLS.map(skill=>x.memorySrs?.[skill]),x.memoryLegacyDue,x.nextReviewAt,x.needsReview,x.assemblyRetry]);
+ const signature=items.flatMap(x=>[x,...SRS_ALL_SKILLS.map(skill=>x.memorySrs?.[skill]),x.memoryInitialDue,x.memoryLegacyDue,x.nextReviewAt,x.needsReview,x.assemblyRetry]);
  const cached=srsSharedCache.get(item);
  if(cached&&cached.signature.length===signature.length&&signature.every((x,i)=>Object.is(x,cached.signature[i])))return cached.value;
  const memorySrs={},memoryConflicts=[];
- for(const skill of SRS_SKILLS){
+ for(const skill of SRS_ALL_SKILLS){
   const merged=srsMergeAliasHistory(items.map(x=>x.memorySrs?.[skill]));
   if(merged.history)memorySrs[skill]=merged.history;
   if(merged.conflict)memoryConflicts.push(skill);
  }
- const dates=items.map(x=>Number.isFinite(x.memoryLegacyDue)?x.memoryLegacyDue:x.nextReviewAt).filter(Number.isFinite);
- const value={...item,memorySrs,memoryConflicts,memoryLegacyDue:dates.length?Math.min(...dates):0,
+ const dates=items.map(srsFallbackDue).filter(Number.isFinite);
+ const value={...item,memorySrs,memoryConflicts,memoryInitialDue:dates.length?Math.min(...dates):0,
   needsReview:items.some(x=>x.needsReview),assemblyRetry:items.some(x=>x.assemblyRetry)};
  srsSharedCache.set(item,{signature,value});
  return value;
@@ -202,11 +207,31 @@ function srsPrediction(history,now){
  const state=srsFold(history);
  if(!state)return null;
  const R=srsEngine().get_retrievability(srsUnpack(state),Math.max(now,state[9]||0),false);
- return {due:state[0],stability:state[1],difficulty:state[2],retrievability:R,reviews:state[5],lapses:state[6]};
+ const historyView=srsEvidenceProfile(history,state);
+ return {due:state[0],stability:state[1],difficulty:state[2],retrievability:R,reviews:state[5],lapses:state[6],...historyView};
 }
-// Unmeasured skills follow the card's live appointment. memoryLegacyDue is frozen at the first observation
-// (sometimes 0), so never let it pull a card earlier than its current legacy date.
+// Only accepted replay events can be used to describe evidence. Legacy compact
+// checkpoints do not retain the source, so do not invent one.
+const srsEvidenceCache=new WeakMap();
+function srsEvidenceProfile(history,state){
+ if(history&&srsEvidenceCache.has(history))return srsEvidenceCache.get(history);
+ const canonical=srsCanonicalHistory(history);let replay=canonical.base?.[2]||null,source=null,verified=false,rating=null,lastEvent=null;
+ for(const event of canonical.events){
+  const next=srsReplayStep(replay,event);
+  if(next===replay)continue;
+  replay=next;source=event[3];rating=event[2];lastEvent=event;
+  verified=rating===SRS_RATING.good&&['assembly','word-build','image-match','recall','recall-choice','reading-choice','context-choice'].includes(source);
+ }
+ const result={source,rating,verified,lastEvent,lastReview:state[9],learning:state[8]===FSRS.State.Learning||state[8]===FSRS.State.Relearning};
+ if(history)srsEvidenceCache.set(history,result);
+ return result;
+}
+// The first accepted core observation on this version freezes the remaining
+// unmeasured skills' actual inherited appointment. Never use the moving
+// minimum of measured skills as another skill's input. Old saves with no
+// snapshot retain their existing fallback until real evidence is accepted.
 function srsFallbackDue(item){
+ if(Number.isFinite(item.memoryInitialDue))return item.memoryInitialDue;
  const frozen=Number.isFinite(item.memoryLegacyDue)?item.memoryLegacyDue:0,live=Number.isFinite(item.nextReviewAt)?item.nextReviewAt:0;
  return Math.max(frozen,live);
 }
@@ -225,7 +250,7 @@ function srsProjectShared(item,skills,now){
  return {rows,due,dueSkills,risk,complete:assessed.length===rows.length&&!rows.some(row=>row.historyConflict)};
 }
 function srsTierCandidate(projection){
- if(!projection.complete)return null;
+ if(!projection.complete||!projection.rows.length)return null;
  const s=Math.min(...projection.rows.map(row=>row.stability));
  return s>=45?3:s>=14?2:s>=3?1:0;
 }
@@ -256,16 +281,24 @@ function srsDueCandidates(entries,now){
 // Reward rank is a collectible, never a scheduling input. Only fully
 // measured cards can qualify for higher ranks; grandfather old ranks until
 // actual failed evidence, with at most one rank lost per accepted lapse.
-function srsRankAfterObservation(tier,projection,rating){
+function srsRankAfterObservation(tier,projection,rating,skill,source){
  const old=Math.max(0,Math.min(3,Number(tier)||0)),candidate=srsTierCandidate(projection);
- if(candidate===null)return old;
- if(rating===SRS_RATING.again)return candidate<old?old-1:old;
- if(rating===SRS_RATING.good)return Math.max(old,candidate);
+ // A verified lapse on one known lane is enough to demote once, even if
+ // other skills have never been tested. Missing data alone is not a lapse.
+ if(rating===SRS_RATING.again){
+  if(source==='hint')return old;
+  const rows=projection.rows.filter(row=>(!skill||row.skill===skill)&&!row.historyConflict&&Number.isFinite(row.stability));
+  const threshold=[0,3,14,45][old];
+  return old&&rows.some(row=>row.stability<threshold)?old-1:old;
+ }
+ // Recognition/build evidence is valid for its own task, not for free
+ // production. Self-report alone cannot certify a new collectible rank.
+ if(rating===SRS_RATING.good&&candidate!==null&&projection.rows.every(row=>row.verified!==false))return Math.max(old,candidate);
  return old;
 }
 // The projection is read-only; the current release preserves legacy dates.
 function srsRecordItem(item,skill,event,legacyDue){
- if(!SRS_SKILLS.includes(skill))return false;
+ if(!SRS_ALL_SKILLS.includes(skill))return false;
  const prior=item.memorySrs?.[skill];
  let updated;
  const shared=srsSharedItem(item);
@@ -275,7 +308,13 @@ function srsRecordItem(item,skill,event,legacyDue){
   updated={...(prior||{base:null,events:[]}),observations:{...prior?.observations,[srsObservationId(event)]:event}};
  }else updated=srsObserve(prior,event);
  if(prior===updated)return false;
- if(!Number.isFinite(item.memoryLegacyDue))item.memoryLegacyDue=Number.isFinite(legacyDue)?legacyDue:event[0]+SRS_DAY;
+ if(SRS_SKILLS.includes(skill)){
+  if(!Number.isFinite(item.memoryInitialDue)){
+   const fallback=srsFallbackDue(item);
+   item.memoryInitialDue=Number.isFinite(item.memoryLegacyDue)||Number.isFinite(item.nextReviewAt)?fallback:Number.isFinite(legacyDue)?legacyDue:event[0]+SRS_DAY;
+  }
+  if(!Number.isFinite(item.memoryLegacyDue))item.memoryLegacyDue=Number.isFinite(legacyDue)?legacyDue:event[0]+SRS_DAY;
+ }
  item.memorySrs={...item.memorySrs,[skill]:updated};
  item.memoryAlgorithm=SRS_ALGORITHM;
  return true;
