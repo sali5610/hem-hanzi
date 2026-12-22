@@ -267,7 +267,8 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert(x('transferActivityState(15).progress[2].total===readingPool(2,15).filter(d=>d.lesson===15).length'))
  // All-level progress is shown even when the shop is on a different selected level.
  x('readingLevel=2;renderReview("reading")')
- assert.match(x("$('#reviewdrawerpage').innerHTML"),/Dễ: [0-9]+\/[0-9]+ · Trung bình: [0-9]+\/[0-9]+ · Khó: [0-9]+\/[0-9]+/)
+ // Each difficulty tab carries its own read/total count.
+ assert.equal((x("$('#reviewdrawerpage').innerHTML").match(/data-difficulty="[0-2]"[^>]*><span>[^<]+<span class="reading-count" data-reading-progress>[0-9]+\/[0-9]+<\/span>/g)||[]).length,3)
  assert.equal(x('transferShopState(true).progress[1].read'),x('transferReadProgress(readingPool(1,Infinity),transferHistory(key7)).read'))
  x('const oldPool7=transferLessonPool;transferLessonPool=()=>[]')
  assert.equal(x('transferActivityState(4).open'),false)
