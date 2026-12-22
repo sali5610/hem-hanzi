@@ -678,7 +678,7 @@ async function sync(start=false){
       status('Chơi thử · Chỉ lưu trên thiết bị này');
       return;
     }
-    if(start)migrateLegacyGuest();
+    if(start&&!standaloneHosting)migrateLegacyGuest();
     const owner=cloud?.owner || 'guest';
     if(!start && owner!==scope){location.reload();return}
     scope=owner;
@@ -688,14 +688,16 @@ async function sync(start=false){
     if(!cloud){onlineOwner=null;status('Đã lưu trên thiết bị này · Đăng nhập để đồng bộ');return}
     onlineOwner=owner;
     // Standalone migration never automatically claims guest progress.
-    const guest={};
-    for(const key of saveKeys){
-      const raw=store.getItem('hanzi-user:guest:'+key);
-      if(raw)guest[key]=JSON.parse(raw);
-    }
-    if(!standaloneHosting&&Object.keys(guest).length){
-      install(mergeSave({},guest,snapshot()));
-      for(const key of saveKeys)store.removeItem('hanzi-user:guest:'+key);
+    if(!standaloneHosting){
+      const guest={};
+      for(const key of saveKeys){
+        const raw=store.getItem('hanzi-user:guest:'+key);
+        if(raw)guest[key]=JSON.parse(raw);
+      }
+      if(Object.keys(guest).length){
+        install(mergeSave({},guest,snapshot()));
+        for(const key of saveKeys)store.removeItem('hanzi-user:guest:'+key);
+      }
     }
     let retriedUnavailableWrite=false;
     for(let attempt=0;attempt<4;attempt++){
@@ -1327,6 +1329,10 @@ function bootFailureCode(error,stage){
   if(stage==='SYNC'){
     const match=/^(read|write):(\d{3})$/.exec(error?.message||'');
     if(match){const reason=safeWriteReason(error?.progressReason);return 'SYNC-'+match[1].toUpperCase()+'-'+match[2]+(reason?'-'+reason:'');}
+    if(error?.message==='recall-merge-conflict')return 'SYNC-RECALL-CONFLICT';
+    if(error?.message==='sync-revision-inconsistent')return 'SYNC-REVISION-CONFLICT';
+    if(error?.message==='identity')return 'SYNC-IDENTITY';
+    if(error?.message==='busy')return 'SYNC-REVISION-BUSY';
     if(error?.name==='QuotaExceededError')return 'SYNC-STORAGE';
     if(error?.name==='SyntaxError')return 'SYNC-FORMAT';
     if(error?.name==='AbortError')return error.syncOperation==='read'?'SYNC-READ-TIMEOUT':error.syncOperation==='write'?'SYNC-WRITE-TIMEOUT':'SYNC-TIMEOUT';

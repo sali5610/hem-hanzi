@@ -1,3 +1,6 @@
+### 22/12/2026 · Khởi động Safari có bản lưu cũ
+Tách tiến trình khách/legacy khỏi bootstrap và sync tài khoản Google; không đọc, chuyển hoặc xóa dữ liệu khách không liên quan. Merge so sánh JSON theo giá trị, không theo thứ tự key, giữ thứ tự mảng và đối chiếu raw CAS/receipt chính xác để tránh xung đột giả hoặc nhân đôi lịch sử nâng cấp; xung đột thật vẫn chặn ghi. Mã lỗi riêng cho receipt, revision, identity và trạng thái cạnh tranh; dùng overlay hiện có. Không tự reset/cache clear hoặc bỏ kiểm tra dữ liệu tài khoản.
+
 ### 22/12/2026 · Kết quả kiểm tra trí nhớ
 Giữ summary cũ cho luồng không FSRS; phục hồi cảnh báo thẻ đã đổi lịch trong FSRS, giữ thống kê lỗi gom riêng.
 

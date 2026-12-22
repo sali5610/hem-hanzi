@@ -54,6 +54,17 @@ function runTransferTests(client,server,mergeSave,review,protocol,grade,assert){
  assert.deepEqual(mergeSave(base,passed,base),passed);
  assert.deepEqual(mergeSave(base,base,passed),passed);
  assert.deepEqual(mergeSave(base,passed,passed),passed);
+ // JSON object key ordering is not a different receipt or a new grade.
+ const reorder=x=>Array.isArray(x)?x.map(reorder):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).reverse().map(k=>[k,reorder(x[k])])):x;
+ const reopened=reorder(passed);
+ assert.notEqual(JSON.stringify(reopened),JSON.stringify(passed));
+ assert.deepEqual(mergeSave(base,passed,reopened),passed);
+ assert.equal(mergeSave(base,passed,reopened),reopened,'prefer server serialization when the logical save is identical');
+ assert.deepEqual(mergeSave(passed,passed,reopened),passed);
+ assert.deepEqual(mergeSave(base,reorder(base),passed),passed);
+ const reorderedConflict=reorder(passed);reorderedConflict[bk].休.seen++;
+ assert.throws(()=>mergeSave(base,passed,reorderedConflict),/recall-merge-conflict/);
+
  assert.throws(()=>mergeSave(base,passed,failed),/recall-merge-conflict/);
  assert.throws(()=>mergeSave(base,failed,passed),/recall-merge-conflict/);
  const concurrent=clone(base);concurrent[bk].休.seen++;
