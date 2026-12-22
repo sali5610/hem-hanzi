@@ -6173,4 +6173,81 @@ function makeRecallEngine(rows){
  }
  return Object.freeze({modes:Object.freeze(modes),available,makeQuestion,validateFrozenQuestion,start,transition,view,result});
 }
-export const recallEngine = makeRecallEngine([...recallBank,...recallContextBank]);
+// Due-only supplement. Preserve the original engine for saved questions,
+// cumulative screens and historical evidence.
+const baseRecall=makeRecallEngine([...recallBank,...recallContextBank]);
+const cleanText=s=>s.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
+const signatureFor=(id,h,p,m)=>JSON.stringify([id,h.normalize('NFC').trim(),cleanText(p).replace(/\s/g,''),cleanText(m)]);
+const catalogue=[...recallBank,...recallContextBank];
+const exactRows=new Map(catalogue.map(r=>[signatureFor(...r.slice(0,4)),r]));
+const glosses={
+ 'part-14-小':'Nhỏ, trong từ chỉ bậc tiểu học.',
+ 'part-15-去':'Đi, trong từ chỉ năm ngoái.',
+ 'part-15-小':'Nhỏ, trong từ chỉ đơn vị giờ.',
+ 'part-泰':'Chữ đầu trong tên nước Thái Lan.',
+ 'part-9-白':'Trắng, sáng, trong từ chỉ ban ngày.',
+ 'part-10-商':'Buôn bán, thương mại.',
+ 'part-11-候':'Chữ sau trong từ chỉ thời điểm, lúc.',
+ 'part-11-道':'Đường, lẽ, cũng là chữ sau trong từ chỉ việc biết thông tin.',
+ 'part-13-以':'Dùng, bằng, cũng là chữ sau trong từ chỉ sự cho phép.',
+ 'part-13-士':'Người, như trong danh xưng quý bà.',
+ 'part-13-包':'Gói, bọc, cũng là chữ sau trong từ chỉ bánh mì.',
+ 'part-15-安':'Bình an, cũng là chữ sau trong tên thành phố Tây An.'
+};
+const clueFor=r=>glosses[r[0]]||r[9]||r[3];
+const byLength=new Map();
+for(const row of catalogue){
+ const n=[...row[1]].length;
+ if(!byLength.has(n))byLength.set(n,[]);
+ byLength.get(n).push(row);
+}
+const words=s=>cleanText(s).match(/[\p{L}\p{M}]+/gu)||[];
+const terms=new Map(catalogue.map(r=>[r,words(clueFor(r)+' '+r[3])]));
+
+function supplement(card,{sessionId,questionId,modality,parts,repairRequired=false,whole=false,rng=Math.random,context='due'}){
+ if(context!=='due'||!card||card.componentOnly||!sessionId||!questionId||!card.h||!card.p||!card.m)return null;
+ const id=card.senseId||card.h,row=exactRows.get(signatureFor(id,card.h,card.p,card.m));
+ if(!row||!!(card.radical||card.kind==='radical'||card.pos==='Bộ thủ')!==id.startsWith('radical-'))return null;
+ const h=row[1],chars=[...h],clue=clueFor(row),isRad=id.startsWith('radical-');
+ if(!clue||/\p{Script=Han}/u.test(clue))return null;
+ let prompt=clue,correct,extras=[],ordered=false,normalize='text';
+ const related=byLength.get(chars.length).filter(r=>r[1]!==h&&r[0].startsWith('radical-')===isRad);
+ if(chars.length===4)related.push(['北京大学','北京大学','','Đại học Bắc Kinh'],['上海车站','上海车站','','Ga Thượng Hải'],['广州医院','广州医院','','Bệnh viện Quảng Châu'],['南京书店','南京书店','','Hiệu sách Nam Kinh']);
+ const excluded=new Set(words(clue+' '+row[3]));
+ const distinct=r=>!(terms.get(r)||words(clueFor(r)+' '+r[3])).some(w=>excluded.has(w));
+ if(modality==='meaning-to-glyph'){
+  ordered=chars.length>1&&!whole;normalize='glyph';correct=ordered?chars:[h];
+  if(!ordered&&chars.length>1)extras=related.filter(distinct).map(r=>r[1]);
+  else extras=[...row[4],...byLength.get(1).filter(r=>r[0].startsWith('radical-')===isRad&&(ordered||distinct(r))).map(r=>r[1])];
+  const banned=new Set([...correct,...(card.traditional||''),card.traditional,...(card.variants instanceof Array?card.variants:[])]);
+  extras=extras.filter(x=>!banned.has(x)&&[...x].length===(ordered?1:chars.length)&&/^\p{Script=Han}+$/u.test(x));
+ }else if(modality==='glyph-to-meaning'){
+  prompt=h;correct=[clue];
+  extras=related.filter(distinct).map(clueFor).filter(x=>x&&!/\p{Script=Han}/u.test(x));
+ }else if(modality==='structure'&&!isRad&&chars.length===1&&Array.isArray(parts)&&parts.length>=2){
+  correct=[parts.join(' + ')];
+  const pool=[...'人口木水火日月心土女子手言金山田目'].filter(x=>!parts.includes(x));
+  for(let i=0;i<pool.length;i++)extras.push(parts.map((p,j)=>j===i%parts.length?pool[i]:p).join(' + '));
+ }else return null;
+ const norm=x=>normalize==='glyph'?x.normalize('NFC').trim():cleanText(x);
+ const seen=new Set(correct.map(norm));
+ extras=extras.filter(x=>{const k=norm(x);if(!k||seen.has(k))return false;seen.add(k);return true;});
+ if(extras.length<3)return null;
+ const start=[...id].reduce((n,x)=>n+x.codePointAt(0),0)%extras.length;
+ const labels=[...correct,...extras.slice(start).concat(extras.slice(0,start)).slice(0,ordered?5:3)];
+ for(let i=labels.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[labels[i],labels[j]]=[labels[j],labels[i]];}
+ return {version:1,sessionId,questionId,cardId:id,context,modality,prompt,options:labels.map((label,i)=>({id:'o'+i,label})),ordered,answer:correct.map(norm),repairRequired:!!repairRequired,hint:null,normalize};
+}
+function makeDueQuestion(card,opts){
+ const whole=opts.modality==='meaning-to-glyph'&&[...card.h].length>1&&opts.whole;
+ return (!whole&&baseRecall.makeQuestion(card,opts))||supplement(card,opts);
+}
+function validateDue(card,q,parts){
+ if(baseRecall.validateFrozenQuestion(card,q,parts))return true;
+ if(q?.context!=='due'||typeof q.sessionId!=='string'||typeof q.questionId!=='string'||!Array.isArray(q.options))return false;
+ const expected=makeDueQuestion(card,{...q,parts,whole:!q.ordered,rng:()=>0});
+ if(!expected||['version','cardId','prompt','ordered','hint','normalize','repairRequired'].some(k=>expected[k]!==q[k])||JSON.stringify(expected.answer)!==JSON.stringify(q.answer))return false;
+ const labels=expected.options.map(o=>o.label);
+ return q.options.length===labels.length&&q.options.every((o,i)=>o?.id==='o'+i&&labels.includes(o.label)&&labels.splice(labels.indexOf(o.label),1).length===1);
+}
+export const recallEngine=Object.freeze({...baseRecall,makeDueQuestion,validateFrozenQuestion:validateDue});

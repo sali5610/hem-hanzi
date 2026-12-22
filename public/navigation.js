@@ -1111,6 +1111,7 @@ function srsRecallModalities(item,card,now){
  const projection=srsCardStatus(item,card,now),due=new Set(projection.dueSkills);
  const modes=[];
  if(due.has([...card.h].length>1?'composition':'face'))modes.push('meaning-to-glyph');
+ if([...card.h].length>1&&due.has('face'))modes.push('whole-word');
  if(due.has('meaning'))modes.push('glyph-to-meaning');
  if(due.has('assembly'))modes.push('structure');
  // Reading has no FSRS skill; preserve its legacy use for unmeasured due cards.

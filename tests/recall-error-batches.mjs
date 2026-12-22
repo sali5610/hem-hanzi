@@ -19,8 +19,9 @@ const code=fs.readFileSync('staging-public/cloud-save.js','utf8');
 const a=code.indexOf('  if(!Object.keys(book).length){'),b=code.indexOf("  if(new URLSearchParams(location.search).get('fixture')",a);
 assert(a>=0&&b>a);r('gameStorage.runAction=fn=>fn()');r(code.slice(a,b));
 let review=runtime(app);
-assert(r('splitRecallCandidates(srsCandidateDue()).unsupported.length>=8'),'real staging fixture includes unsupported cards');
-r('startDueTurn()');
+assert(r('splitRecallCandidates(srsCandidateDue()).unsupported.length===0'),'all staging cards can be screened');
+// Mix both types explicitly now that the first twelve all have meaning questions.
+r("var due=srsCandidateDue();startSmartDuePreview([...due.filter(e=>e.card.radical).slice(0,3),...due.filter(e=>e.rows.some(row=>row.skill==='meaning')).slice(0,9)].map(e=>e.card))");
 assert.equal(r('smartDueDraft.turn.items.length'),12);
 assert(r('smartDueDraft.turn.items.every(i=>!!i.question)'),'no untested items in screen');
 const failed=[],passed=[];
@@ -60,19 +61,19 @@ r("renderReview('due')");
 const waitingHTML=r("$('#reviewdrawerpage').innerHTML");
 assert(waitingHTML.includes('Kiểm tra 12 thẻ'));
 assert(waitingHTML.includes('1/6')&&waitingHTML.includes('Chờ gom thêm'));
-assert(waitingHTML.includes('Ôn bằng game')&&!waitingHTML.includes('id="start-recall-errors"'));
+assert(!waitingHTML.includes('Ôn bằng game')&&!waitingHTML.includes('id="start-recall-errors"'));
 assert.equal((waitingHTML.match(/class="due-review-action primary"/g)||[]).length,1);
 assert(waitingHTML.includes('2 thẻ đang chờ'),'total forgotten cards increases even when largest group stays 1/6');
 assert(waitingHTML.includes('Nhận mặt bộ thủ · <strong>1 thẻ')&&waitingHTML.includes('Nhớ nghĩa chữ/từ · <strong>1 thẻ'));
 assert(!waitingHTML.split('due-task-repair')[1].split('</section>')[0].includes('chưa có câu kiểm tra phù hợp'));
-assert(waitingHTML.includes('Chỉ dành cho thẻ đến hẹn chưa có câu kiểm tra phù hợp'));
+assert(!waitingHTML.includes('start-unsupported-due'));
 assert(r('splitRecallCandidates(srsCappedCandidates(srsCandidateDue(),Date.now())).freshCount>0'));
 
 // Fork the actual persisted queue, add a second compatible error, then
 // make only the queued cards due again. A due retest no longer hides a
 // 2-card repair option when no fresh screening candidates remain.
 const firstStorage=new Map(app.storage),firstFailed=failed.slice(),firstPassed=passed.slice();
-r('startDueTurn()');
+r('startSmartDuePreview(srsCandidateDue().filter(e=>e.card.radical).slice(0,1).map(e=>e.card))');
 await screen(id=>id.startsWith('radical-')&&failed.filter(x=>x.startsWith('radical-')).length===1);
 assert.equal(r('queuedRecallErrors().length'),3);
 assert.equal(r('queuedRecallBatch().length'),0);

@@ -17,6 +17,14 @@ export function createSmartReview(engine){
    const offset=modes.length?(r.tier+prior)%modes.length:0;
    let q=null;
    for(let j=0;j<modes.length&&!q;j++)q=engine.makeQuestion(r.card,{sessionId,questionId:'q-'+i,modality:modes[(offset+j)%modes.length],parts:r.parts,rng,context:'due',repairRequired:r.repairRequired===true});
+   if(!q&&engine.makeDueQuestion&&Array.isArray(r.allowedModalities)){
+    for(const mode of r.allowedModalities){
+     if(mode==='glyph-to-reading')continue;
+     const whole=mode==='whole-word';
+     q=engine.makeDueQuestion(r.card,{sessionId,questionId:'q-'+i,modality:whole?'meaning-to-glyph':mode,whole,parts:r.parts,rng,context:'due',repairRequired:r.repairRequired===true});
+     if(q)break;
+    }
+   }
    return {id,revision:r.revision,dueAt:r.dueAt,tier:r.tier,repairRequired:r.repairRequired===true,question:q,state:q?engine.start(q):null};
   });
   return {version:1,sessionId,createdAt:now,items};
@@ -53,7 +61,7 @@ export function createSmartReview(engine){
    // A legacy acquisition ID may have multiple reviewed lesson contexts.
    // Never grade a question that no longer matches the current exact card,
    // even when the SRS revision and deadline are unchanged.
-   if(i.question.sessionId!==turn.sessionId||i.question.context!=='due'||(Array.isArray(latest.allowedModalities)&&!latest.allowedModalities.includes(i.question.modality))||!engine.validateFrozenQuestion(latest.card,i.question,latest.parts)){defer.push(i.id);continue;}
+   if(i.question.sessionId!==turn.sessionId||i.question.context!=='due'||(Array.isArray(latest.allowedModalities)&&!latest.allowedModalities.includes(i.question.modality==='meaning-to-glyph'&&!i.question.ordered&&[...latest.card.h].length>1?'whole-word':i.question.modality))||!engine.validateFrozenQuestion(latest.card,i.question,latest.parts)){defer.push(i.id);continue;}
    const result=engine.result(i.question,i.state);
    if(!result)return null;
    const observation={...result,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),deadline:i.dueAt,revision:i.revision,startedAt:turn.createdAt,answeredAt:i.state.answeredAt??null,ratedAt:i.state.ratedAt??null};

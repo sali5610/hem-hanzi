@@ -107,8 +107,9 @@ for(const scenario of ['all-correct','mixed','repair','unsupported','hint','sing
  ctx.smartReviewRuntime={review:createSmartReview(recallEngine),protocol:createRecallCommitProtocol(),engine:recallEngine,
   localCommit:{readSnapshot:()=>Object.fromEntries(keys.map(k=>[k,ctx.gameStorage.getItem(k)])),
    commit:async d=>{committed=d;return {status:'applied'}}}};
- // Unsupported word-face checks use the adaptive fallback; include a second
+ // Simulate an older engine without whole-word support. Include a second
  // supported target so the mixed screening genuinely has a fallback item.
+ if(scenario==='unsupported')ctx.smartReviewRuntime.review=createSmartReview({...recallEngine,makeDueQuestion:undefined});
  if(scenario==='unsupported')r(`specs.push(['好','meaning']);const c=reviewCardFor('好'),item=book['好'];for(const k of srsCardSkills(c))srsRecordItem(item,k,[k==='meaning'?now-20*day:now,'targeted-'+k,3,'game'],item.nextReviewAt);item.nextReviewAt=srsCardStatus(item,c,now).due;persist();`);
  assert(r('startSmartDuePreview(specs.map(([id])=>reviewCardFor(id)))'));
  const id=r('smartDueDraft.turn.sessionId');
@@ -214,3 +215,5 @@ console.log('Targeted screening receipts: all pass, mixed compound, independent 
  assert(r("srsCandidatePlan(picked).activities.every(a=>a.key==='words')"),'owned parts are pieces, not relearning targets');
  console.log('Twelve compound targets fit a single actual-skill group');
 }
+
+await import('./recall-skills.mjs');
