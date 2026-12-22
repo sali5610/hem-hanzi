@@ -359,7 +359,7 @@ console.log('Adaptive dates and ranks: activation test path, legacy preservation
  g("{const card=cardFor('你好'),now=Date.now();book['你好']={...card,seen:4,tier:3,memoryVersion:1,upgradeTimes:[],nextReviewAt:now+SRS_DAY};srsRecordItem(book['你好'],'face',[now-SRS_DAY,'measured-face',3,'self-rating'],now+SRS_DAY);}");
  const before=g("JSON.stringify(book)");
  const html=g("srsMemoryPanel(cardFor('你好'))");
- assert.match(html,/^<details class="study-memory"><summary>Trạng thái trí nhớ · [^<]+<\/summary>/,'native disclosure defaults to closed');
+ assert.match(html,/^<details class="study-memory"><summary>Trạng thái trí nhớ <span class="[^"]*memory-status-tag[^"]*">[^<]+<\/span><\/summary>/,'native disclosure defaults to closed');
  assert.match(html,/Nhận diện mặt chữ/);
  assert.match(html,/Ghi nhớ nghĩa/);
  assert.match(html,/Ghép từ/);
@@ -377,7 +377,7 @@ console.log('Adaptive dates and ranks: activation test path, legacy preservation
   const body=g("$('#detailbody').innerHTML");
   assert.equal((body.match(/class="study-memory"/g)||[]).length,1,route);
   assert.ok(body.indexOf('class="lesson-notes')<body.indexOf('class="study-memory"')&&body.includes('class="lesson-notes'),route);
-  assert.match(body,/<details class="study-memory"><summary>Trạng thái trí nhớ · [^<]+<\/summary>[\s\S]*<\/details>$/,route);
+  assert.match(body,/<details class="study-memory"><summary>Trạng thái trí nhớ <span class="[^"]*memory-status-tag[^"]*">[^<]+<\/span><\/summary>[\s\S]*<\/details>$/,route);
  }
  assert.equal(g("JSON.stringify(book)"),before,'opening the reader does not grade or write memory');
  g("$('#detail').close();displayCard(cardFor('好'))");

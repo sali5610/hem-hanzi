@@ -1598,3 +1598,6 @@ Tích hợp f1a3334…0d2fda5. Prebuild cục bộ lỗi do: worker/asset-versio
 QA 51108500012 trên 660fe66: button-browser lỗi storage-gameplay (Phase 7.5 bỏ delay ghép khi reduced motion; test giờ tắt reduced motion trong bước giữ animation). Cục bộ thêm: recall-browser regex dialog có aria-label và fixture thiếu stub gameTone/scoreCue/soundEffect; transfer-browser chữ "Từng đọc sai", small tiến độ riêng, hàng bài đếm tổng 3 cấp → kiểm Dễ x/own. App không đổi.
 
 QA 51113288153 8/8 trên 55d65b5 (16 commit Phase 7 + due repair + reading levels, cộng bản sửa test). PR #42 main 8743822 trùng nội dung. Publish 51115562366 SUCCESS. Worker 45f70523-d48b-4a3f-949d-5212ce9cae4d, rollback dc5deda3-7390-44d6-8450-e04b4cbe064d. PASS trang gốc 200, Google login start 302, live app.js?v=<hash> immutable và có scoreCue. Lần release sau ghim rollback 45f70523.
+
+### 23/12/2026 · Yêu cầu release 3 commit trạng thái trí nhớ · base 605b02caf0c1f7b42e6bf31f5089fc7ef82fdc10
+memory-srs.cjs: tiêu đề disclosure giờ là thẻ màu memory-status-tag (605b02c) thay cho "· …"; cập nhật 2 regex, vẫn kiểm mặc định đóng. Prebuild PASS; local browser suites button-browser job PASS (chỉ 3 lỗi WebKit focus cục bộ đã biết). App không đổi.
