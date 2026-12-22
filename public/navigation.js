@@ -3196,7 +3196,7 @@ $('#continue').onclick=()=>{
 };
 $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playactivities').onclick=()=>{
  if(playSession?.context.type==='lesson'){go('#lesson/'+playSession.context.lesson);return}
- if(!playSession?.groupedCurriculum&&!playSession?.context.adaptiveSrs){go('#review');return}
+ if(!playSession?.groupedCurriculum&&!playSession?.context.adaptiveSrs){go(playSession?.context.origin||'#review');return}
  settleTransition();savePlayState();
  const dialog=document.createElement('dialog');
  dialog.className='group-menu';dialog.setAttribute('aria-label','Hoạt động');
@@ -3701,7 +3701,7 @@ function readingPool(level,limit){
  })
 }
 function readingTabs(level){
- return '<div class="reading-tabs" role="group" aria-label="Độ khó">'+readingLevels.map((s,i)=>'<button type="button" data-difficulty="'+i+'" aria-pressed="'+(level===i)+'" class="'+(level===i?'primary':'')+'">'+s+'</button>').join('')+'</div>'
+ return '<div class="reading-tabs" role="group" aria-label="Độ khó">'+readingLevels.map((s,i)=>'<button type="button" data-difficulty="'+i+'" aria-pressed="'+(level===i)+'">'+s+'</button>').join('')+'</div>'
 }
 function transferShopState(){
  try{
@@ -3779,25 +3779,46 @@ function transferEvidence(card){
  const observations=transferBank().filter(d=>d.keys.some(k=>k.key===cardId(card))).map(d=>history[d.h]?.first).filter(v=>v&&Array.isArray(v.hints)&&!v.hints.includes('Phân tích'))
  if(!observations.length)return ''
  const solo=observations.filter(v=>!v.hints.length)
- return 'Ra phố thử chữ · Câu mới có từ này trên máy này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
+ return 'Ra phố thử chữ · Câu mới có từ này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
 }
 function transferEntry(lesson=0,short=false){
  const attr='type="button" data-transfer="'+lesson+'"'
  if(short)return '<button '+attr+' data-short>Ra phố thử chữ</button>'
  return '<button '+attr+'>Chọn kiểu đọc · Tối đa 3 câu</button>'
 }
-function transferActivity(n){
- // Last in-lesson step: opens only after every earlier activity is complete.
+function transferActivityState(n){
+ // Count answered eligible sentences, never just opened ones, and never claim
+ // the whole optional activity is finished after one answer.
  let pool=[],history={}
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
  try{if(!locked){pool=transferLessonPool(n);history=transferHistory(transferKey())}}catch(error){console.warn('Reading entry unavailable',error)}
- const read=pool.some(d=>d.lesson===n&&history[d.h]&&!history[d.h].seenOnly),open=!locked&&pool.length>0
+ const read=pool.filter(d=>history[d.h]&&!history[d.h].seenOnly).length
+ const open=!locked&&pool.length>0,complete=open&&read===pool.length
+ const status=locked?'Chưa mở':read?'Đã đọc '+read+'/'+pool.length:pool.length+' câu'
  const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
- return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+read+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(read?'done':'')+'">'+(read?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0'))+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+(locked?'Chưa mở':read?'Đã đọc':pool.length+' câu')+'</span></span><small>'+note+'</small></span></button></div>'
+ return {open,complete,status,note,marker:complete?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0')}
+}
+function transferActivity(n){
+ const {open,complete,status,note,marker}=transferActivityState(n)
+ return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small></span></button></div>'
+}
+function refreshTransferActivity(n){
+ // Keep the original button, keyboard focus, open lesson disclosures and scroll.
+ const row=document.querySelector('#lessonpage .activity-row[data-transfer="'+n+'"]')
+ if(!row)return
+ const {open,complete,status,note,marker}=transferActivityState(n)
+ row.disabled=!open
+ row.dataset.complete=String(complete)
+ const icon=row.querySelector('.activity-marker')
+ if(icon){icon.textContent=marker;icon.classList.toggle('done',complete)}
+ const meta=row.querySelector('.activity-meta')
+ if(meta)meta.textContent=status
+ const hint=row.querySelector('.activity-copy small')
+ if(hint)hint.textContent=note
 }
 document.addEventListener('click',event=>{
  const b=event.target.closest?.('[data-transfer]')
- if(!b||gameStorage.fenced)return
+ if(!b||b.disabled||gameStorage.fenced)return
  const lesson=Number(b.dataset.transfer)
  if(lesson)openTransfer(lesson,false,transferLessonRun(lesson));else openTransfer(0,b.hasAttribute('data-short'))
 })
@@ -3811,20 +3832,29 @@ function transferLessonRun(n){
 }
 function openTransfer(lesson,short,items=null){
  let level=lesson?0:readingLevel
- const key=transferKey()
+ const key=transferKey(),origin=location.hash||'#learn'
  let pool=readingPool(level,lesson||Infinity).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
  panel.id='transfer-reader'
+ panel.setAttribute?.('aria-labelledby','transfer-reader-title')
  document.body.append(panel)
- let batch=[],index=0,state,answers=[],saved=true,history=transferHistory(key)
+ let batch=[],index=0,state,answers=[],saved=true,history=transferHistory(key),boundedEasy=false
  const exit=()=>panel.close()
  const route=()=>exit()
  window.addEventListener('hashchange',route)
- panel.onclose=()=>{window.removeEventListener('hashchange',route);stopSpeech();panel.remove();if(reviewDrawerKey()==='reading')renderReview('reading')}
+ panel.onclose=()=>{
+  window.removeEventListener('hashchange',route);stopSpeech();panel.remove()
+  if(gameStorage.fenced||(location.hash||'#learn')!==origin)return
+  if(reviewDrawerKey()==='reading'){
+   rememberRouteScroll();renderReview('reading');restoreRouteScroll(origin)
+   focusForKeyboard(document.querySelector('#startreading'))
+  }else if(lesson&&origin==='#lesson/'+lesson)refreshTransferActivity(lesson)
+ }
  function frame(title,html){
-  panel.innerHTML='<header><b tabindex="-1" autofocus>'+title+'</b><button type="button" data-exit aria-label="Đóng">✕</button></header>'+html
+  panel.innerHTML='<header><b id="transfer-reader-title" tabindex="-1" autofocus>'+title+'</b><button type="button" data-exit aria-label="Đóng">✕</button></header>'+html
   panel.querySelector('[data-exit]').onclick=exit
   panel.scrollTop=0
+  if(panel.open)focusForKeyboard(panel.querySelector('#transfer-reader-title'))
  }
  function button(label,fn,root=panel){
   const b=document.createElement('button')
@@ -3840,7 +3870,11 @@ function openTransfer(lesson,short,items=null){
    if(!lesson)readingLevel=level
    pool=readingPool(level,lesson||Infinity)
    if(!pool.length)return menu()
-   start(transferGroups(pool,history)[0].items)
+   // Keep the complete in-lesson set. When an advanced level has no
+   // sentences of this lesson, retain the bounded priority-group fallback.
+   const own=lesson?pool.filter(d=>d.lesson===lesson):[]
+   const groups=transferGroups(own.length?own:pool,history)
+   start(lesson&&(own.length||!level)?groups.flatMap(g=>g.items):groups[0].items)
   })
  }
  function menu(){
@@ -3849,7 +3883,7 @@ function openTransfer(lesson,short,items=null){
   for(const mode of ['Đọc câu mới','Đọc ngoài đời','Đoán chữ lạ']){
    const options=transferPlan(pool,history,mode)
    if(options.length){
-    const b=button(mode,()=>start(options)),note=document.createElement('small')
+    const b=button(mode,()=>start(options,true)),note=document.createElement('small')
     const unread=pool.filter(d=>(mode==='Đọc câu mới'?d.fresh:d.mode===mode)&&(!history[d.h]||history[d.h].seenOnly)).length
     b.className='transfer-mode'
     note.textContent=unread?unread+' câu chưa đọc':'Đã đọc hết, lượt này ôn lại câu cũ'
@@ -3862,8 +3896,8 @@ function openTransfer(lesson,short,items=null){
    }
   }
  }
- function start(items){
-  batch=items;index=0;answers=[];saved=true
+ function start(items,limitEasy=false){
+  batch=items;index=0;answers=[];saved=true;boundedEasy=limitEasy
   if(!items.length)return menu()
   read()
  }
@@ -3922,13 +3956,18 @@ function openTransfer(lesson,short,items=null){
     if(++index<batch.length)read();else report()
    },result)
    next.className='primary';focusForKeyboard(next);next.scrollIntoView?.({block:'nearest'})
-   const variant=pool.find(x=>x.fresh&&x.id===d.id&&x.h!==d.h&&!answers.some(a=>a.h===x.h))
+   // A frozen lesson/shop group must keep every scheduled sentence. A variant
+   // already in its unplayed suffix can move forward; only the short easy
+   // chooser may substitute a new sentence under its existing three-item cap.
+   const shortEasy=boundedEasy&&!level
+   const samePattern=x=>x.fresh&&x.id===d.id&&!batch.slice(0,index+1).some(a=>a.h===x.h)
+   const variant=batch.slice(index+1).find(samePattern)||(shortEasy?pool.find(samePattern):null)
    if(d.fresh&&variant&&index<2){
     const label=({'4/grammar-1-1':'Đổi người thân','7/text-2-2':'Đổi giờ học','6/grammar-2-2':'Đổi điểm đến','6/grammar-1-1':'Đổi món','7/text-3-1':'Đổi giờ tan làm','3/grammar-1-1':'Đổi người nói'})[d.id]
     if(label)button(label,()=>{
      if(state!==current)return
      stopSpeech();batch=batch.filter((x,j)=>j<=index||x.h!==variant.h)
-     batch.splice(index+1,0,variant);batch.length=Math.min(3,batch.length);index++;read()
+     batch.splice(index+1,0,variant);if(shortEasy&&batch.length>3)batch.length=3;index++;read()
     },result)
    }
   }
@@ -3965,11 +4004,11 @@ function openTransfer(lesson,short,items=null){
   frame('Kết quả đọc', '<h3>Câu mới</h3>'+['Tự đọc','Có gợi ý','Đã xem lời giải'].map(mode=>{
    const a=fresh.filter(x=>x.mode===mode)
    return '<p>'+mode+' · '+(mode==='Đã xem lời giải'?a.length+' lượt không tính điểm':a.length?a.filter(x=>x.correct).length+'/'+a.length+' đúng':'Chưa thử')+'</p>'
-  }).join('')+'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc chỉ lưu trên máy này.':'Có kết quả chưa lưu được trên máy.')+'</small>')
+  }).join('')+'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc được lưu cùng tiến trình học.':'Có kết quả chưa lưu được trên máy.')+'</small>')
   if(!short&&!items&&!level)button('Chọn kiểu đọc',menu)
   button('Xong',exit).className='primary'
  }
- if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'));else menu()
+ if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'),true);else menu()
  panel.showModal()
 }
 function renderTransferFinish(finishedLesson,lesson){

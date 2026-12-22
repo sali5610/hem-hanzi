@@ -1,3 +1,6 @@
+### 22/12/2026 · Phase 7.1–7.2 · Component và luồng đọc/ôn
+Dùng button contract chung cho nút đọc, Recall và nghe mẫu câu; hàng Ra phố thử chữ giữ activity-row. Đếm số câu đã trả lời trong bài, cập nhật tại chỗ khi đóng. Giữ đủ câu trong lượt dài khi đổi biến thể, lượt Dễ ngắn vẫn tối đa ba câu; advanced không có câu riêng của bài dùng nhóm ưu tiên. Hoạt động ở lượt single/legacy về đúng ngữ cảnh. Giữ lịch học, gameplay và dữ liệu; chỉ development.
+
 ### 22/12/2026 · Khởi động Safari có bản lưu cũ
 Tách tiến trình khách/legacy khỏi bootstrap và sync tài khoản Google; không đọc, chuyển hoặc xóa dữ liệu khách không liên quan. Merge so sánh JSON theo giá trị, không theo thứ tự key, giữ thứ tự mảng và đối chiếu raw CAS/receipt chính xác để tránh xung đột giả hoặc nhân đôi lịch sử nâng cấp; xung đột thật vẫn chặn ghi. Mã lỗi riêng cho receipt, revision, identity và trạng thái cạnh tranh; dùng overlay hiện có. Không tự reset/cache clear hoặc bỏ kiểm tra dữ liệu tài khoản.
 

@@ -221,3 +221,112 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert.equal(x("planDueGroups([cardFor('好'),cardFor('你好')]).flat().length"),2)
  assert(x("planDueGroups([cardFor('好'),cardFor('你好')]).flat().every(c=>!!c.h)"))
 }
+
+// Phase 7: progress is about answered sentences, not merely opening a reader.
+// A partial lesson stays incomplete; a fallback pool is counted on its actual scope.
+{
+ const app=makeApp(undefined,undefined,null,{legacyStorage:true}),x=app.run
+ x(`
+ for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
+ for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}
+ activityComplete=()=>true
+ const list7=transferLessonPool(4),key7=transferKey()
+ transferExposure(key7,list7[0])
+ `)
+ assert(x('list7.length>3'))
+ assert.equal(x('transferActivityState(4).complete'),false)
+ assert.equal(x('transferActivityState(4).status'),x('list7.length+" câu"'))
+ x('transferSave(key7,list7[0],[],false,true)')
+ assert.equal(x('transferActivityState(4).status'),x('"Đã đọc 1/"+list7.length'))
+ assert.equal(x('transferActivityState(4).complete'),false)
+ assert(x("transferActivity(4).includes('data-complete=\"false\"')"))
+ const previous=x('JSON.stringify([book,navigationData.coverage])')
+ // Exercise the shared state updater against a stable row rather than replacing
+ // the lesson or altering curriculum completion.
+ x(`const row7=document.querySelector('#lessonpage .activity-row[data-transfer="4"]')
+ const elements7=new Map([['.activity-marker',row7.querySelector('.activity-marker')],['.activity-meta',row7.querySelector('.activity-meta')],['.activity-copy small',row7.querySelector('.activity-copy small')]])
+ row7.querySelector=k=>elements7.get(k)
+ const origLessonMarkup7=$('#lessonpage').innerHTML
+ window.scrollY=326
+ refreshTransferActivity(4)`)
+ assert.equal(x('row7.dataset.complete'),'false')
+ assert.equal(x("elements7.get('.activity-meta').textContent"),x('"Đã đọc 1/"+list7.length'))
+ x('for(const d of list7.slice(1))transferSave(key7,d,[],true,true);refreshTransferActivity(4)')
+ assert.equal(x('row7.dataset.complete'),'true')
+ assert.equal(x("elements7.get('.activity-marker').textContent"),'✓')
+ assert.equal(x("elements7.get('.activity-meta').textContent"),x('"Đã đọc "+list7.length+"/"+list7.length'))
+ assert(x("$('#lessonpage').innerHTML===origLessonMarkup7&&window.scrollY===326"))
+ assert.equal(x('JSON.stringify([book,navigationData.coverage])'),previous)
+ x('const oldPool7=transferLessonPool;transferLessonPool=()=>[list7[0]]')
+ assert.equal(x('transferActivityState(5).complete'),true,'fallback reads are counted')
+ x('transferLessonPool=()=>[]')
+ assert.equal(x('transferActivityState(4).open'),false)
+ assert.equal(x('transferActivityState(4).complete'),false)
+ x('transferLessonPool=oldPool7')
+}
+
+// Phase 7: use the actual reader event handlers, including variant navigation.
+// The explicit group remains six unique sentences, for both lesson and shop;
+// the short chooser stays at most three. No answer or SRS change is fabricated.
+{
+ const app=makeApp(undefined,undefined,null,{legacyStorage:true}),x=app.run
+ x(`
+ for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
+ for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}
+ const bank7=readingPool(0,Infinity),family7=bank7.filter(d=>d.id==='4/grammar-1-1'&&d.fresh)
+ const plan7=[family7[0],...bank7.filter(d=>d.id!==family7[0].id&&d.lesson<=4&&d.fresh).slice(0,4),family7[1]]
+ function node7(){return {children:[],slots:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},
+  querySelector(k){return this.slots[k]??=node7()},querySelectorAll(k){return k==='[data-difficulty]'?this.tabs??=[]:[]},
+  showModal(){this.open=true},focus(){},remove(){},setAttribute(){},
+  close(){this.open=false;this.onclose?.()},set innerHTML(s){this.html=s;this.children=[];this.slots={};this.tabs=[0,1,2].map(i=>({dataset:{difficulty:String(i)}}))}}}
+ document.createElement=node7;let reader7
+ document.body.append=n=>reader7=n;window.removeEventListener=()=>{}
+ const region7=k=>reader7.querySelector('.'+k)
+ const answer7=()=>region7('options').children[0].onclick()
+ const action7=label=>region7('feedback').children.find(b=>b.textContent===label)
+ const sentence7=()=>reader7.html.match(/class="transfer-text"[^>]*>([^<]+)/)?.[1]
+ const runPlan7=lesson=>{
+  openTransfer(lesson,false,plan7)
+  const seen=[sentence7()];answer7();action7('Đổi người thân').onclick()
+  seen.push(sentence7())
+  for(let i=1;i<plan7.length;i++){
+   answer7();action7(i===plan7.length-1?'Kết quả':'Tiếp tục').onclick()
+   if(i<plan7.length-1)seen.push(sentence7())
+  }
+  const report=reader7.html
+  reader7.close();return {seen,report}
+ }
+ `)
+ for(const lesson of [4,0]){
+  const result=x('runPlan7('+lesson+')')
+  assert.equal(result.seen.length,6)
+  assert.equal(new Set(result.seen).size,6)
+  assert.deepEqual([...result.seen].sort(),[...x('plan7.map(d=>d.h)')].sort())
+  assert.equal(result.seen[1],x('family7[1].h'))
+  assert(result.report.includes('Lịch sử đọc được lưu cùng tiến trình học.')&&!result.report.includes('chỉ lưu trên máy này'))
+ }
+ // No unrelated sentence can silently displace a frozen priority group.
+ x('openTransfer(0,false,plan7.slice(0,5));answer7()')
+ assert.equal(x("!!action7('Đổi người thân')"),false)
+ x('reader7.close()')
+ // A full lesson level switch uses the full eligible set in that level.
+ x('openTransfer(7,false,transferLessonRun(7));reader7.tabs[1].onclick()')
+ const mediumLength=x('readingPool(1,7).filter(d=>d.lesson===7).length')
+ assert(mediumLength>6)
+ assert(x('reader7.html').includes('1 / '+mediumLength+' · '),'in-lesson level switch keeps the whole own-lesson plan')
+ x('reader7.close()')
+ x('openTransfer(15,false,transferLessonRun(15));reader7.tabs[1].onclick()')
+ assert.equal(x('readingPool(1,15).filter(d=>d.lesson===15).length'),0)
+ assert(x('reader7.html').includes('1 / 6 · '),'advanced fallback does not pull the entire bank into one lesson')
+ x('reader7.close()')
+ // An easy short chooser still caps the run at three, even when substituting a variant.
+ x(`readingLevel=0
+ const keepPlan7=transferPlan
+ transferPlan=()=>plan7.slice(0,3)
+ openTransfer(0,true);answer7();action7('Đổi người thân').onclick()`)
+ assert(x('reader7.html').includes('2 / 3 · '))
+ x("answer7();action7('Tiếp tục').onclick()")
+ assert(x('reader7.html').includes('3 / 3 · '))
+ x("answer7();action7('Kết quả').onclick();reader7.close();transferPlan=keepPlan7")
+ console.log('Phase 7 reader: exact full plans, short cap, level switch, actual progress and synced-history copy PASS')
+}

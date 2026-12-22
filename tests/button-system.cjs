@@ -64,3 +64,17 @@ assert.match(settingsCss, /#settings-dialog \.settings-body\s*\{[^}]*min-height:
 assert.match(settingsCss, /#settings-dialog \.settings-footer\s*\{[^}]*flex: 0 0 auto;/);
 assert.match(settingsCss, /#settings-dialog #settings-close\s*\{[^}]*width: 100%;/);
 console.log('Settings fixed footer structure and shared button contract PASS');
+
+// Reader actions, lesson example audio and recall choices use the complete
+// shared contract, without treating the in-lesson activity row as a CTA.
+for(const selector of ['button[data-transfer]:not(.activity-row)', ':where(#transfer-reader) button', '[data-recall-option]', '[data-pattern]']) {
+  assert.ok(scope.includes(selector), selector+' in every shared role/state');
+}
+assert.match(css, /button\[data-difficulty\], button\[data-recall-option\]\)\[aria-pressed="true"\]/);
+assert.match(css, /:where\([^}]+#transfer-reader button\[data-exit\][^}]+\) \{\n  width: var\(--button-height\)/);
+const readerCSS=read('public/town-theme.css');
+assert.doesNotMatch(readerCSS, /#transfer-reader \.primary\{background:/);
+assert.doesNotMatch(readerCSS, /#transfer-reader \.options button:disabled/);
+assert.doesNotMatch(readerCSS, /\.usage-content \[data-difficulty\]\[aria-pressed=true\]/);
+assert.match(read('public/navigation.js'), /if\(!b\|\|b.disabled\|\|gameStorage.fenced\)return\n const lesson=Number\(b.dataset.transfer\)/);
+console.log('Phase 7 reader shared action roles, selected states and activity-row exclusion PASS');

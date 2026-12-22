@@ -660,3 +660,21 @@ console.log('PASS: externally reviewed targets pruned from suspended due turns; 
  assert.equal(run("structuralDistractorRank('问',['问'])"),0);
  assert(run("structuralDistractorRank('大学',['小学'])")<80);
 }
+
+// Phase 7: the Activities fallback from single-activity/legacy sessions returns
+// to the actual origin, not the generic review hub, and saves the active board.
+{
+ for(const origin of ['#review/mistakes','#collection','#learn']){
+  const {run}=makeApp(undefined,undefined,null,{adaptive:false});
+  run(`const target7=cardFor('好');book[cardId(target7)]={...target7,seen:1}
+    startContext({type:'review',selection:true,ids:[1],reviewIds:[cardId(target7)],origin:${JSON.stringify(origin)}},'characters')
+    if(playSession.groupedCurriculum)throw Error('single activity must use fallback')
+    pick(0)`);
+  const id=run('playSession.id'),snapshot=run('JSON.stringify(captureBoard().selected)');
+  run("$('#playactivities').onclick()");
+  assert.equal(run('location.hash'),origin);
+  run(`go('#play/'+encodeURIComponent(${JSON.stringify(id)}))`);
+  assert.equal(run('JSON.stringify(captureBoard().selected)'),snapshot,'partial selection restored');
+ }
+ console.log('Phase 7 Activities fallback: origin and partial board preserved');
+}

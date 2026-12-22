@@ -2,7 +2,7 @@
 export const ASSET_VERSIONS={
  "app.js": "1648283d338f",
  "assembly.css": "ef671a882620",
- "buttons.css": "920fc5e11e37",
+ "buttons.css": "62f425ec79f7",
  "card-gallery.js": "5e0a08ca17c3",
  "character-structure-data.js": "27108e678ea5",
  "character-structures.js": "335b3035dafa",
@@ -25,7 +25,7 @@ export const ASSET_VERSIONS={
  "mandarin-recordings.js": "631f76833a8e",
  "memory-srs.js": "e0180f285469",
  "navigation.css": "24fcfa53e892",
- "navigation.js": "799e089310ba",
+ "navigation.js": "bdc614e4338c",
  "radical-notes.js": "1ec43400310a",
  "rewards.css": "4bb810a2931a",
  "rewards.js": "5396aced19a3",
@@ -33,5 +33,5 @@ export const ASSET_VERSIONS={
  "study-cards.css": "3308bdb5b0cd",
  "study-cards.js": "8c05d794f34e",
  "style.css": "3d941406a53d",
- "town-theme.css": "65eba93e2ccc"
+ "town-theme.css": "918ec06c4ad7"
 };

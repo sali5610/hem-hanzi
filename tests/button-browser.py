@@ -656,13 +656,61 @@ def check_pattern_geometry(browser, width, height, touch):
     page.close()
     print(f'{browser.browser_type.name} {width}x{height} pattern geometry: 317 lesson examples, {n} shared card examples PASS',flush=True)
 
+def check_phase7_controls(browser, width, height, touch):
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
+    page.set_content('''<!doctype html><html lang="vi"><body>
+    <section id="lessonpage" class="hub-page">
+      <button id="other-activity" class="activity-row" data-complete="true"><span class="activity-copy"><b>Hoạt động</b></span></button>
+      <button id="reading-activity" class="activity-row" data-complete="true" data-transfer="1"><span class="activity-copy"><b>Ra phố thử chữ</b></span></button>
+      <button data-pattern="你好。">Nghe câu</button>
+    </section>
+    <section id="reviewdrawerpage" class="hub-page"><section class="usage-content"><div class="reading-tabs"><button data-difficulty="0" aria-pressed="true">Dễ</button><button data-difficulty="1" aria-pressed="false">Trung bình</button><button data-difficulty="2" aria-pressed="false">Khó</button></div>
+      <div class="recall-options recall-hanzi"><button data-recall-option="a" lang="zh-CN" aria-pressed="true">你</button><button data-recall-option="b" lang="zh-CN" aria-pressed="false">好</button></div>
+    </section></section>
+    <dialog id="transfer-reader"><header><b id="transfer-reader-title" tabindex="-1" autofocus>1 / 6 · Tin nhắn</b><button data-exit aria-label="Đóng">✕</button></header>
+      <div class="tools"><button id="reading-hint">Gợi ý</button><button>Nghe</button><button>Phân tích</button></div>
+      <div class="options"><button lang="zh-CN" id="reading-answer">你</button><button disabled id="reader-disabled">Không</button></div>
+      <button class="primary">Tiếp tục</button><button class="transfer-skip">Bỏ qua</button>
+    </dialog></body></html>''')
+    for name in links.styles:
+        page.add_style_tag(content=(root / name).read_text())
+    def style(selector, prop):
+        return page.locator(selector).evaluate('(e,p)=>getComputedStyle(e).getPropertyValue(p)', prop)
+    def eq(selector, prop, target):
+        assert style(selector,prop)==target,(width,selector,prop,style(selector,prop),target)
+    for theme in ('','review-theme'):
+        page.locator('body').evaluate('(e,t)=>e.className=t',theme)
+        for prop in ('background-color','border-color','border-radius','padding-left','text-align','font-size'):
+            eq('#reading-activity',prop,style('#other-activity',prop))
+        eq('#reading-activity','background-color','rgb(228, 239, 218)')
+        eq('[data-difficulty="0"]','background-color','rgb(98, 64, 43)')
+        eq('[data-difficulty="1"]','background-color',style('[data-pattern]','background-color'))
+        eq('[data-recall-option="a"]','background-color','rgb(98, 64, 43)')
+        eq('[data-recall-option="b"]','background-color',style('[data-pattern]','background-color'))
+        page.locator('[data-recall-option="a"]').evaluate('(e)=>e.disabled=true')
+        eq('[data-recall-option="a"]','background-color','rgb(229, 218, 207)')
+        page.locator('[data-recall-option="a"]').evaluate('(e)=>e.disabled=false')
+        page.locator('#transfer-reader').evaluate('(e)=>e.showModal()')
+        eq('[data-exit]','width','44px')
+        eq('[data-exit]','padding-left','0px')
+        eq('#reading-hint','background-color',style('[data-pattern]','background-color'))
+        eq('#reader-disabled','background-color','rgb(229, 218, 207)')
+        eq('#reader-disabled','opacity','1')
+        assert 'WenKai' in style('#reading-answer','font-family')
+        for selector in ('#reading-hint','#reading-answer','#reader-disabled','[data-exit]','.transfer-skip','[data-pattern]','[data-recall-option="a"]'):
+            assert float(style(selector,'min-height').removesuffix('px'))>=44,(width,selector)
+        assert page.locator('#transfer-reader').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+        page.locator('#transfer-reader').evaluate('(e)=>e.close()')
+    page.close()
+    print(f'{browser.browser_type.name} {width}x{height} Phase 7 shared reader/recall controls PASS',flush=True)
+
 recall_matrix=runpy.run_path(str(Path(__file__).with_name('recall-browser.py')))['run_matrix']
 all_failures = []
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame,check_pattern_geometry):
+            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame,check_pattern_geometry,check_phase7_controls):
                 try:
                     result = test(browser,*size)
                     if result:
