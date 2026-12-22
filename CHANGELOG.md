@@ -1,3 +1,6 @@
+### 23/12/2026 · Tag trạng thái trí nhớ
+Dùng cùng tag trạng thái 5 màu (xám, xanh dương, vàng, đỏ, xanh lá) ở tiêu đề disclosure chi tiết thẻ và chú giải Bộ sưu tập; giữ nhãn chữ, hình học tag hiện có, trạng thái gập và logic FSRS. 
+
 ### 23/12/2026 · Hướng dẫn bộ sưu tập
 Tách hướng dẫn FSRS thành hai mục thu gọn: bốn cấp thẻ dùng rank chip hiện có, năm trạng thái trí nhớ dùng hàng kỹ năng và diễn giải ngắn. Giữ mốc 3/14/45 ngày, mục tiêu 90%, cấp thẻ khác lịch ôn; không đổi logic, dữ liệu hay legacy. 
 

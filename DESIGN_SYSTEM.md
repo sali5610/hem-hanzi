@@ -139,3 +139,5 @@ Giữ thẻ hành động và button contract hiện có; thay từng dòng lỗ
 
 ## Hiển thị trí nhớ (23/12/2026)
 Cấp thẻ là khung sưu tầm, trạng thái trí nhớ là nhãn riêng; Nhớ vững chỉ khi mọi kỹ năng áp dụng đều có bằng chứng đủ và còn trong hẹn. Chi tiết trí nhớ đặt cuối thẻ, disclosure mặc định đóng, thanh xác suất chỉ khi đã đo, kèm dạng bằng chứng và hẹn. Ôn âm/ngữ cảnh dùng nút phụ trong Kiểm tra trí nhớ và các component recall/option hiện hành. Không thêm màu cấp mới hay popup riêng.
+
+Trạng thái trí nhớ dùng tag chỉ đọc cùng hình học origin-tag: chưa đánh giá xám, đang ghi nhớ xanh dương, cần củng cố vàng, cần học lại đỏ, nhớ vững xanh lá. Dùng chung ở heading chi tiết thẻ và chú giải Bộ sưu tập; không đổi màu cấp thẻ hoặc dùng màu thay cho nhãn.

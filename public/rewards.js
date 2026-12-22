@@ -295,6 +295,10 @@ function srsMemoryStatus(item,card=item,now=Date.now()){
  return {status,core,supplemental,rows,due,assessed:assessed.length};
 }
 const SRS_STATUS_NAMES={unassessed:'Chưa đánh giá',learning:'Đang ghi nhớ',secure:'Nhớ vững',reinforce:'Cần củng cố',relearn:'Cần học lại'};
+function srsMemoryStatusTag(status){
+ const key=Object.hasOwn(SRS_STATUS_NAMES,status)?status:'unassessed';
+ return '<span class="origin-tag memory-status-tag memory-status-'+key+'">'+SRS_STATUS_NAMES[key]+'</span>';
+}
 function srsEvidenceLabel(row){
  if(row.source==='hint')return 'Có gợi ý';
  if(row.source==='recall-skip')return 'Tự báo không nhớ';
@@ -316,7 +320,7 @@ function srsMemoryPanel(card,now=Date.now()){
    (measured?'<progress max="100" value="'+value+'" aria-label="'+label+': khả năng nhớ ước tính '+value+'%"></progress>':'')+
    (row.available===false?'':'<small>'+srsWaitLabel(row.due,now)+(row.historyConflict?' · Lịch sử cũ có mốc khác nhau':measured?' · Độ bền '+(row.stability<1?Math.max(1,Math.round(row.stability*24))+' giờ':Math.round(row.stability*10)/10+' ngày')+' · '+srsEvidenceLabel(row):' · Chờ đánh giá')+'</small>')+'</div>';
  };
- return '<details class="study-memory"><summary>Trạng thái trí nhớ · '+SRS_STATUS_NAMES[memory.status]+'</summary><div class="memory-content"><p>Đã đo '+measuredCount+'/'+status.rows.length+' kỹ năng cốt lõi · '+srsWaitLabel(status.due,now)+'</p>'+status.rows.map(rowHtml).join('')+
+ return '<details class="study-memory"><summary>Trạng thái trí nhớ '+srsMemoryStatusTag(memory.status)+'</summary><div class="memory-content"><p>Đã đo '+measuredCount+'/'+status.rows.length+' kỹ năng cốt lõi · '+srsWaitLabel(status.due,now)+'</p>'+status.rows.map(rowHtml).join('')+
   (memory.supplemental.length?'<p><b>Âm đọc và ngữ cảnh</b></p>'+memory.supplemental.map(rowHtml).join(''):'')+
   '<p class="memory-note">Ước tính cho từng dạng bài, mục tiêu '+Math.round(SRS_TARGET*100)+'%. Cấp thẻ không quyết định lịch ôn. Nhận diện đúng không đồng nghĩa với tự nói hoặc tự viết được.</p></div></details>';
 }
@@ -355,7 +359,7 @@ function collectionRules(){
   const waits=['Thu thập','≥ 3 ngày','≥ 14 ngày','≥ 45 ngày'];
   const ranks=tierNames.map((name,i)=>`<li><span class="rank-chip rank-${i}" aria-hidden="true">${['I','II','III','IV'][i]}</span><b>${name}</b><small>${waits[i]}</small></li>`).join('');
   const descriptions={unassessed:'Chưa đủ dữ liệu kiểm tra. Ôn khi đến hẹn để đánh giá.',learning:'Đã có kết quả, nhưng kỹ năng chưa đủ vững. Tiếp tục ôn theo lịch.',reinforce:'Có kỹ năng đến hẹn, yếu hoặc cần xác nhận lại. Ôn để củng cố.',relearn:'Có lỗi quên hoặc ráp cần sửa. Luyện lại kỹ năng bị sai.',secure:'Các kỹ năng đã được xác nhận vững và chưa cần củng cố. Vẫn ôn khi đến hẹn.'};
-  const states=['unassessed','learning','reinforce','relearn','secure'].map(key=>`<div class="memory-skill"><div class="memory-skill-heading"><b>${SRS_STATUS_NAMES[key]}</b></div><small>${descriptions[key]}</small></div>`).join('');
+  const states=['unassessed','learning','reinforce','relearn','secure'].map(key=>`<div class="memory-skill"><div class="memory-skill-heading">${srsMemoryStatusTag(key)}</div><small>${descriptions[key]}</small></div>`).join('');
   return `<details class="reward-rules"><summary>Cách nâng cấp thẻ</summary><ol class="rank-steps">${ranks}</ol><div class="memory-content"><p>Mốc ngày là độ bền của kỹ năng cốt lõi yếu nhất, không phải ngày ôn.</p><ul><li><b>Nâng cấp:</b> đủ bằng chứng tự nhớ.</li><li><b>Hạ tối đa 1 cấp:</b> có lỗi quên và độ bền dưới ngưỡng.</li><li>Ráp sai hoặc dùng gợi ý không tính là tự nhớ đúng.</li></ul></div></details><details class="reward-rules"><summary>Trạng thái trí nhớ</summary><div class="memory-content">${states}<p><b>Cấp thẻ là thành tựu; trí nhớ là năng lực hiện tại.</b> Lịch ôn riêng theo từng kỹ năng, mục tiêu ${Math.round(SRS_TARGET*100)}%.</p></div></details>`;
  }
  const waits=['Lần đúng đầu','Sau ≥ 1 ngày','Sau ≥ 3 ngày','Sau ≥ 7 ngày'];

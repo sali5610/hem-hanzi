@@ -1,3 +1,6 @@
+### 23/12/2026 · Tag trạng thái trí nhớ
+Dùng cùng tag trạng thái 5 màu (xám, xanh dương, vàng, đỏ, xanh lá) ở tiêu đề disclosure chi tiết thẻ và chú giải Bộ sưu tập; giữ nhãn chữ, hình học tag hiện có, trạng thái gập và logic FSRS. Base b9f002327b3eaea26ed9892ae6dbb49589283de4. Syntax và regression renderer cô lập 5 tag, summary, collapse, legend và CSS PASS. Hash hai asset nội dung đã cập nhật hai manifest; full stamp, collection-dashboard harness và QA thiết bị chưa chạy. Chỉ development.
+
 ### 23/12/2026 · Hướng dẫn bộ sưu tập
 Tách hướng dẫn FSRS thành hai mục thu gọn: bốn cấp thẻ dùng rank chip hiện có, năm trạng thái trí nhớ dùng hàng kỹ năng và diễn giải ngắn. Giữ mốc 3/14/45 ngày, mục tiêu 90%, cấp thẻ khác lịch ôn; không đổi logic, dữ liệu hay legacy. Base d78f81cb2377ac8e3d770dac049c83171f2b8479. Syntax và regression renderer cô lập (4 cấp, 5 trạng thái, accordion gập, legacy không đổi) PASS; hash rewards.js đối chiếu nội dung và cập nhật hai manifest. Chưa chạy full stamp hoặc toàn bộ collection-dashboard harness/QA giao diện thật. Chỉ development, chưa release.
 
