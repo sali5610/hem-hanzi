@@ -216,12 +216,15 @@ function streetProgressText(progress){
 function completionText(n){const p=lessonActivityProgress(n);if(p.length&&p.every(a=>a.unit==='nhóm'))return p.reduce((sum,a)=>sum+a.done,0)+' / '+p.reduce((sum,a)=>sum+a.total,0)+' nhóm hoạt động';return lessonCount(n)+' / '+lessonActivityCount(n)+' hoạt động'}
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
+function streetGateStatus(ready,stamped,active){
+ return !ready?(stamped?'Đã vượt qua · Hoàn thành ba bài để mở lại':'Hoàn thành ba bài để mở'):stamped?(active?'Đã vượt qua · Có lượt đang dở':'Đã vượt qua'):active?'Có lượt đang dở':'Đã mở';
+}
 function streetGate(ids){
  const key=ids.join('-'), ready=ids.every(lessonComplete);
  const session=getSession('challenge-'+key+'-all');
  const stamped=navigationData.streetStamps?.[key] || session?.finished;
  const lit=ready && (!stamped || (session && !session.finished && navigationData.lastSession===session.id));
- return `<button class="street-gate${lit?' gate-lit':''}" data-challenge="${ids.join(',')}" ${ready?'':'disabled'} aria-label="Tổng ôn bài ${ids[0]}–${ids.at(-1)} · ${stamped?'Đã vượt qua':ready?'Đã mở':'Hoàn thành ba bài để mở'}"><img class="gate-art" src="assets/pho/gate.webp" alt=""><span class="gate-plaque"><strong>Tổng ôn</strong><small>Bài ${ids[0]}–${ids.at(-1)}</small></span>${stamped?'<b class="red-seal">Đã qua</b>':ready?'':'<i class="gate-lock" aria-hidden="true"></i>'}</button>`;
+ return `<button class="street-gate${lit?' gate-lit':''}" data-challenge="${ids.join(',')}" ${ready?'':'disabled'} aria-label="Tổng ôn bài ${ids[0]}–${ids.at(-1)} · ${streetGateStatus(ready,stamped,session&&!session.finished)}"><img class="gate-art" src="assets/pho/gate.webp" alt=""><span class="gate-plaque"><strong>Tổng ôn</strong><small>Bài ${ids[0]}–${ids.at(-1)}</small></span>${stamped?'<b class="red-seal">Đã qua</b>':ready?'':'<i class="gate-lock" aria-hidden="true"></i>'}</button>`;
 }
 function yardProp(id,viewBox,kind,art){
  const baseline=kind==='chess'?72:Number(viewBox.split(' ')[1])+Number(viewBox.split(' ')[3])-2;
@@ -275,44 +278,68 @@ function playCatVoice(){
  catVoice.currentTime=0;
  catVoice.play().catch(()=>{});
 }
-function catReview(event){
+function catCardPool(){
  const learned=acquired().filter(d=>!d.radical&&!d.support);
- const pool=learned.length?learned.filter(d=>!(d.tier>=3)):hskCards.filter(d=>d.lesson===1&&!d.radical&&!d.support);
+ // The cat is an optional card encounter, never the scheduler. Gold cards
+ // still have their real SRS due dates, but remain excluded from cat prompts.
+ return {learned:learned.length>0,pool:learned.length?learned.filter(d=>(d.tier||0)<3):hskCards.filter(d=>d.lesson===1&&!d.radical&&!d.support)};
+}
+const paperwoodCatNooks=[[342,520],[848,840],[73,1068]];
+function moveStreetCat(button){
+ const oldStop=Number(button.dataset.catQuiz);
+ if(!catStops.has(oldStop))return;
+ const blockStart=Math.floor((oldStop-1)/3)*3,block=blockStart/3;
+ const stops=hskLessons.slice(blockStart,blockStart+3).map(l=>l.id);
+ const nextStop=shuffle(stops.filter(id=>id!==oldStop))[0];
+ if(!nextStop)return;
+ const slot=stops.indexOf(nextStop);
+ if(button.classList.contains('pw-cat')){
+  // The opt-in paperwood pilot uses absolute stage coordinates.
+  const [x,y]=paperwoodCatNooks[slot];
+  button.style.left=x/941*100+'%';button.style.top=y/1672*100+'%';
+ }else{
+  const next=document.querySelector('[data-street-stop="'+nextStop+'"]');
+  if(!next)return; // Don't remove a visible cat if its destination isn't mounted.
+  const nook=shuffle(catNooks.filter(n=>n!==occupiedNooks[block]))[0];
+  occupiedNooks[block]=nook;
+  button.style.setProperty('--cat-x',nook.x+'%');
+  button.style.setProperty('--cat-y',(slot===1?Math.abs(nook.y)-19:nook.y)+'%');
+  next.prepend(button);
+ }
+ button.dataset.catQuiz=String(nextStop);
+ catStops.delete(oldStop);catStops.add(nextStop);
+ try { sessionStorage.setItem('lane-cat-stops',JSON.stringify([...catStops])); } catch {}
+}
+function catReview(event){
+ const button=event.currentTarget;
+ if($('#detail').open||!catStops.has(Number(button.dataset.catQuiz)))return;
+ const {learned,pool}=catCardPool();
  const card=pool[Math.floor(Math.random()*pool.length)];
  playCatVoice();
- const button=event.currentTarget;
- const oldStop=Number(button.dataset.catQuiz);
- const blockStart=Math.floor((oldStop-1)/3)*3;
- const nextStop=shuffle(hskLessons.slice(blockStart,blockStart+3).map(l=>l.id).filter(id=>id!==oldStop))[0];
  const portrait=button.querySelector('img').cloneNode();
- if(nextStop){
-  catStops.delete(oldStop);
-  catStops.add(nextStop);
-  const block=blockStart/3;
-  occupiedNooks[block]=shuffle(catNooks.filter(nook=>nook!==occupiedNooks[block]))[0];
-  try { sessionStorage.setItem('lane-cat-stops',JSON.stringify([...catStops])); } catch {}
-  button.remove();
- }
+ moveStreetCat(button);
  if(!card){
-  renderLearn();
+  document.querySelector('.cat-praise')?.remove();
   const note=document.createElement('div');
   note.className='cat-praise';
   note.setAttribute('role','status');
-  note.textContent='Miao~ toàn thẻ vàng rồi. Giỏi quá!';
+  note.textContent=learned?'Miao~ các thẻ từ đã học đều có khung vàng!':'Miao~ chưa có thẻ từ phù hợp.';
   document.body.append(note);
   setTimeout(()=>note.remove(),3000);
   return;
  }
  showDetail(canonical(cardId(card))||card);
+ if(!$('#detail').open)return;
  const greeting=document.createElement('p');
  greeting.className='cat-greeting';
- greeting.append(portrait,document.createTextNode(learned.length?'Miao~ ôn lại từ này đi!':'Miao~ làm quen với chữ này nha!'));
+ greeting.append(portrait,document.createTextNode(learned?'Miao~ xem lại từ này nha!':'Miao~ làm quen với chữ này nha!'));
  $('#detailbody').prepend(greeting);
  $('#detail').scrollTop=0;
 }
 function streetLesson(lesson,slot,catId){
  const id=lesson.id, session=getSession('lesson-'+id), done=lessonComplete(id), active=session&&!session.finished&&!done;
  const progress=lessonActivityProgress(id),summary=streetProgressText(progress);
+ const status=done?'Đã hoàn thành bài · ':active?'Có lượt đang dở · ':'';
  const dots=progress.map(a=>{
   const percent=a.progress>=1?100:a.progress<=0?0:Math.min(99,Math.max(1,Math.round(a.progress*100)));
   return '<i class="'+(percent===100?'filled':percent>0?'partial':'')+'" data-activity="'+a.key+'" style="--dot-progress:'+percent+'%" title="'+escapeText(a.name+': '+a.done+'/'+a.total+' '+a.unit)+'"></i>';
@@ -321,7 +348,7 @@ function streetLesson(lesson,slot,catId){
  const nook=occupiedNooks[Math.floor((id-1)/3)];
  const stray=catStops.has(id)?`<button type="button" class="lane-stray" style="--cat-x:${nook.x}%;--cat-y:${slot===1?Math.abs(nook.y)-19:nook.y}%" data-cat-quiz="${id}" aria-label="Mở thẻ từ cùng mèo"><img src="assets/pho/${catArt}.webp" alt="" decoding="async"></button>`:'';
 
- return `<div class="street-stop stop-${slot}${catId===id?' shop-lit':''}">${stray}<a class="shop-front" href="#lesson/${id}" aria-hidden="true" tabindex="-1"><img class="lesson-shop" src="assets/pho/shop-${id}.webp" alt="" decoding="async" ${id>3?'loading="lazy"':''}></a><a class="shop-sign" href="#lesson/${id}" aria-label="Bài ${id} · ${lesson.name} · ${escapeText(summary)}"><i class="sign-paint" aria-hidden="true"></i><span class="sign-number">Bài ${id}</span><span class="sign-name">${lesson.name}</span><span class="sign-progress" title="${escapeText(summary)}" aria-hidden="true">${dots}</span>${done?'<b class="sign-check">✓</b>':''}</a>${active?`<a class="street-resume" href="${sessionLink(session)}">Tiếp tục</a>`:''}</div>`;
+ return `<div class="street-stop stop-${slot}${catId===id?' shop-lit':''}" data-street-stop="${id}">${stray}<a class="shop-front" href="#lesson/${id}" aria-hidden="true" tabindex="-1"><img class="lesson-shop" src="assets/pho/shop-${id}.webp" alt="" decoding="async" ${id>3?'loading="lazy"':''}></a><a class="shop-sign" href="#lesson/${id}" aria-label="Bài ${id} · ${lesson.name} · ${status}${escapeText(summary)}"><i class="sign-paint" aria-hidden="true"></i><span class="sign-number">Bài ${id}</span><span class="sign-name">${lesson.name}</span><span class="sign-progress" title="${escapeText(summary)}" aria-hidden="true">${dots}</span>${done?'<b class="sign-check">✓</b>':''}</a>${active?`<a class="street-resume" href="${sessionLink(session)}">Tiếp tục</a>`:''}</div>`;
 }
 // Private development feasibility pilot. Existing gameplay and storage remain the source of truth.
 function paperwoodPilotEnabled(){return /(?:^\?|&)paperwoodPilot=1(?:&|$)/.test(location.search||'')}
@@ -340,14 +367,14 @@ function paperwoodPilotScene(group){
  const ids=group.map(l=>l.id),key=ids.join('-'),ready=done.every(Boolean),review=getSession('challenge-'+key+'-all'),stamped=!!(navigationData.streetStamps?.[key]||review?.finished);
  [[22,278,43,107,0],[875,536,42,105,1],[23,783,42,105,2],[283,1178,44,109,3],[708,1178,44,109,3]].forEach(([x,y,w,h,i])=>{art+=img('lamp','pw-lamp'+((i===3?ready:active[i])?' lit':''),x,y,w,h)});
  const catIndex=group.findIndex(l=>catStops.has(l.id));
- if(catIndex>=0){const [x,y]=[[342,520],[848,840],[73,1068]][catIndex];art+='<button class="pw-cat" type="button" data-cat-quiz="'+ids[catIndex]+'" style="'+pos(x,y,44,50)+'" aria-label="Mở thẻ từ cùng mèo"><img src="'+root+'cat.webp" alt=""></button>'}
+ if(catIndex>=0){const [x,y]=paperwoodCatNooks[catIndex];art+='<button class="pw-cat" type="button" data-cat-quiz="'+ids[catIndex]+'" style="'+pos(x,y,44,50)+'" aria-label="Mở thẻ từ cùng mèo"><img src="'+root+'cat.webp" alt=""></button>'}
  const signPositions=[[235,205],[738,452],[224,715]];
  let signs=group.map((l,i)=>{
   const [x,y]=signPositions[i],summary=streetProgressText(progress[i]),s=getSession('lesson-'+l.id);
   const dots=progress[i].map(a=>{const percent=Math.max(0,Math.min(100,a.progress*100));return '<i class="pw-dot" data-activity="'+escapeText(a.key)+'" style="--pw-fill:'+percent+'%" title="'+escapeText(a.name+': '+a.done+'/'+a.total+' '+a.unit)+'"></i>'}).join('');
-  return '<div class="pw-sign-slot" style="left:'+x/W*100+'%;top:'+y/H*100+'%"><a class="pw-sign" href="#lesson/'+l.id+'" aria-label="Bài '+l.id+' · '+escapeText(l.name)+' · '+escapeText(summary)+'"><strong>Bài '+l.id+(done[i]?' <span class="pw-check">✓</span>':'')+'</strong><span>'+escapeText(l.name)+'</span><span class="pw-dots" aria-hidden="true">'+dots+'</span></a>'+(s&&!s.finished&&!done[i]?'<a class="pw-resume" href="'+escapeText(sessionLink(s))+'">Tiếp tục</a>':'')+'</div>';
+  return '<div class="pw-sign-slot" style="left:'+x/W*100+'%;top:'+y/H*100+'%"><a class="pw-sign" href="#lesson/'+l.id+'" aria-label="Bài '+l.id+' · '+escapeText(l.name)+' · '+(done[i]?'Đã hoàn thành bài · ':s&&!s.finished?'Có lượt đang dở · ':'')+escapeText(summary)+'"><strong>Bài '+l.id+(done[i]?' <span class="pw-check">✓</span>':'')+'</strong><span>'+escapeText(l.name)+'</span><span class="pw-dots" aria-hidden="true">'+dots+'</span></a>'+(s&&!s.finished&&!done[i]?'<a class="pw-resume" href="'+escapeText(sessionLink(s))+'">Tiếp tục</a>':'')+'</div>';
  }).join('');
- signs+='<button type="button" class="pw-sign pw-gate" data-challenge="'+ids.join(',')+'" '+(ready?'':'disabled')+' aria-label="Tổng ôn bài '+ids[0]+'–'+ids.at(-1)+' · '+(stamped?'Đã vượt qua':ready?'Đã mở':'Hoàn thành ba bài để mở')+'"><strong>Tổng ôn 1'+(stamped?' ✓':'')+'</strong><span>'+(stamped?'Đã hoàn thành':ready?'Sẵn sàng':'Bài 1–3')+'</span></button>';
+ signs+='<button type="button" class="pw-sign pw-gate" data-challenge="'+ids.join(',')+'" '+(ready?'':'disabled')+' aria-label="Tổng ôn bài '+ids[0]+'–'+ids.at(-1)+' · '+streetGateStatus(ready,stamped,review&&!review.finished)+'"><strong>Tổng ôn 1'+(stamped?' ✓':'')+'</strong><span>'+(stamped?'Đã hoàn thành':ready?'Sẵn sàng':'Bài 1–3')+'</span></button>';
  return '<section class="pw-pilot" aria-label="Bản thử cảnh Bài 1 đến 3"><div class="pw-scene">'+art+signs+'</div></section><p class="pw-boundary">Bản thử Bài 1–3 · Bài 4–15 giữ giao diện hiện tại</p>';
 }
 
@@ -2994,7 +3021,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  const finishedBatch=!next && playSession.finished && (type!=='lesson'||finishedLesson);
  if(playSession.context.dueBatch&&!playSession.context.relatedDue&&a.key!=='characters'&&a.pool.length===1&&next){$('#nextstage').onclick();return}
  prepareCompletionCue(finishedBatch?'finish':'round',restored);
- $('#review-cheer').hidden=!(finishedLesson || type==='review' || type==='mix');
+ $('#review-cheer').hidden=!finishedBatch||restored;
  const continueButton=$('#continue-round');
  const showNext=((mode>=2||playSession.context.mixBatch||playSession.context.dueBatch)&&next!==null)||!!afterSession?.challenge||!!afterSession?.dueReview;
  continueButton.hidden=!showNext;

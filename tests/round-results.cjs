@@ -35,12 +35,14 @@ for(const type of ['review','mix']){
   }
   assert.equal(run("$('#complete').open"),false);
   assert.equal(run("$('#round-actions').hidden"),false);
-  if(pages===0){
+  assert.equal(run("$('#review-cheer').hidden"),!run("playSession.finished"),"only the completed batch celebrates");
+  if(pages===0||run('playSession.finished')){
    const hash=run('location.hash');
    app=makeApp(app.storage,hash);
    run=app.run;
    assert.equal(run("$('#complete').open"),false);
    assert.equal(run("$('#round-actions').hidden"),false);
+   assert.equal(run("$('#review-cheer').hidden"),true,"restore never replays the celebration");
   }
   run("var celebrationCount=0;gameTone=kind=>{if(kind==='finish'||kind==='round')celebrationCount++}");
   assert.equal(run('celebrationCount'),0);
@@ -707,3 +709,43 @@ console.log('PASS: externally reviewed targets pruned from suspended due turns; 
  assert.doesNotMatch(empty,/<progress|0\/0/);
 }
 console.log('Adaptive Recall summary: first answers, hints, self-rating, skips and unsupported are distinct.');
+
+// The map describes historical stamps separately from the current attempt.
+{
+ const {run}=makeApp();
+ run("lessonComplete=()=>true;navigationData.streetStamps={'1-2-3':true}");
+ assert.match(run('streetLesson(hskLessons[0],0,null)'),/aria-label="[^"]+Đã hoàn thành bài/);
+ run("startContext({type:'challenge',ids:[1,2,3],origin:'#learn',returnToStreet:true})");
+ assert.match(run('streetGate([1,2,3])'),/Đã vượt qua · Có lượt đang dở/);
+ run('lessonComplete=()=>false');
+ assert.match(run('streetGate([1,2,3])'),/Đã vượt qua · Hoàn thành ba bài để mở lại/);
+}
+{
+ const {run}=makeApp();
+ // DOM double: the same button must be reparented, not removed or redrawn.
+ run(`var q74=document.querySelector,homes74=[],old74=[...catStops][0],moved74=null,
+  cat74={dataset:{catQuiz:String(old74)},classList:{contains:()=>false},style:{props:{},setProperty(k,v){this.props[k]=v}},querySelector(){return {cloneNode(){return {}}}},remove(){throw Error('Cat removed from map')}};
+ document.querySelector=sel=>sel.startsWith('[data-street-stop=')?{prepend(button){homes74.push(sel);moved74=button}}:q74.call(document,sel);
+ document.createTextNode=t=>t;
+ var book74=JSON.stringify(book),learn74=$('#learnpage').innerHTML;
+ catReview({currentTarget:cat74});`);
+ assert(run('moved74===cat74 && catStops.size===5 && !catStops.has(old74) && catStops.has(Number(cat74.dataset.catQuiz))'));
+ assert(run('Math.floor((old74-1)/3)===Math.floor((Number(cat74.dataset.catQuiz)-1)/3)'));
+ assert(run('homes74.length===1 && !!cat74.style.props["--cat-x"] && !!cat74.style.props["--cat-y"]'));
+ assert.equal(run("$('#detail').open"),true);
+ run("$('#continue').click()");
+ assert.equal(run("$('#detail').open"),false);
+ assert.equal(run('location.hash'),'#learn');
+ assert(run("$('#learnpage').innerHTML===learn74 && JSON.stringify(book)===book74"));
+ // Click the same relocated cat again. No more than one per block.
+ run('catReview({currentTarget:cat74})');
+ assert(run('homes74.length===2 && moved74===cat74 && catStops.size===5'));
+ run("$('#continue').click()");
+ // If its destination cannot mount, stay visible at the same doorstep.
+ run("document.querySelector=sel=>sel.startsWith('[data-street-stop=')?null:q74.call(document,sel);var prior74=cat74.dataset.catQuiz;moveStreetCat(cat74)");
+ assert(run('prior74===cat74.dataset.catQuiz && catStops.has(Number(prior74))'));
+ // Paperwood's existing private scene moves its original absolute-positioned button.
+ run(`var pilotOld74=[...catStops].find(n=>n<=3),pilotCat74={dataset:{catQuiz:String(pilotOld74)},classList:{contains:k=>k==='pw-cat'},style:{}};moveStreetCat(pilotCat74)`);
+ assert(run('Number(pilotCat74.dataset.catQuiz)!==pilotOld74 && catStops.size===5 && !!pilotCat74.style.left && !!pilotCat74.style.top'));
+}
+console.log('Town: historical stamps vs active sessions, cat remains mounted across the actual read-only card overlay and private pilot.');

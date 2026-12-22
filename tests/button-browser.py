@@ -706,11 +706,49 @@ def check_phase7_controls(browser, width, height, touch):
 
 recall_matrix=runpy.run_path(str(Path(__file__).with_name('recall-browser.py')))['run_matrix']
 all_failures = []
+def check_town_cat(browser, width, height, touch):
+    # The real cat handlers in an actual DOM; late card close must not
+    # depend on a map rebuild and must not duplicate or remove the button.
+    page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
+    page.set_content("""<main id="learnpage">
+        <div data-street-stop="1"><button class="lane-stray" data-cat-quiz="1"><img alt=""></button></div>
+        <div data-street-stop="2"></div><div data-street-stop="3"></div>
+        </main><dialog id="detail"><div id="detailbody"></div><button id="close-cat-card">Đóng</button></dialog>""")
+    source=(root / 'navigation.js').read_text()
+    handlers=source[source.index('function catCardPool()'):source.index('function streetLesson(')]
+    page.add_script_tag(content="""
+        const $=q=>document.querySelector(q),catStops=new Set([1]);
+        const hskLessons=[1,2,3].map(id=>({id})),shuffle=a=>a;
+        const catNooks=[{x:9,y:-27},{x:30,y:-33},{x:39,y:-28}],occupiedNooks=[catNooks[0]];
+        let cards=[],renderCount=0;
+        const acquired=()=>cards,hskCards=[{h:'你',lesson:1}],cardId=c=>c.h,canonical=()=>null,playCatVoice=()=>{};
+        function showDetail(c){$('#detailbody').textContent=c.h;$('#detail').showModal()}
+        const firstCat=$('[data-cat-quiz]');
+    """+handlers+"""
+        firstCat.onclick=catReview;
+        $('#close-cat-card').onclick=()=>$('#detail').close();
+    """)
+    page.locator('[data-cat-quiz]').click()
+    assert page.locator('#detail').is_visible()
+    assert page.locator('[data-street-stop="2"] [data-cat-quiz="2"]').count()==1
+    page.locator('#close-cat-card').click()
+    assert not page.locator('#detail').is_visible()
+    assert page.locator('[data-cat-quiz]').count()==1
+    assert page.evaluate("document.querySelector('[data-cat-quiz]')===firstCat")
+    page.evaluate("cards=[{h:'你',tier:3,seen:1}]")
+    page.locator('[data-cat-quiz]').click()
+    assert not page.locator('#detail').is_visible()
+    assert page.locator('.cat-praise').inner_text()=='Miao~ các thẻ từ đã học đều có khung vàng!'
+    assert page.locator('[data-street-stop="1"] [data-cat-quiz="1"]').count()==1
+    assert page.evaluate("document.querySelector('[data-cat-quiz]')===firstCat && catStops.size===1")
+    page.close()
+
+
 with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame,check_pattern_geometry,check_phase7_controls):
+            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame,check_pattern_geometry,check_phase7_controls,check_town_cat):
                 try:
                     result = test(browser,*size)
                     if result:

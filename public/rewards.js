@@ -303,13 +303,22 @@ function roundRewards(){const items=Object.values(book).filter(d=>d.lastReward?.
 function matchRewardLabel(ds){return ds.map(d=>{const b=book[cardId(d)],r=b?.lastReward;return r?.round===roundToken?(r.upgrade?'Đã nâng cấp · '+tierNames[b.tier]:'Thẻ mới vào bộ sưu tập'):b?reviewLabel(b):'Đã ghép đúng'}).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')}
 function renderRoundRewards(){
  const {fresh,up}=roundRewards();
- const reviewed=new Set(roundHits.map(cardId));
- const retry=Object.values(book).filter(card=>card.needsReview&&card.wrongRound===roundToken);
+ const reviewed=new Set(roundHits.map(cardId)),component=roundHits.some(d=>d.componentOnly);
+ // A miss or hint is not necessarily a scheduled lapse: ambiguous pairs
+ // cannot be attributed to either card in FSRS. Use the real board's
+ // incorrect attempts rather than a stale legacy needsReview flag.
+ const retry=SRS_ACTIVE?[]:Object.values(book).filter(card=>card.needsReview&&card.wrongRound===roundToken);
  retry.forEach(card=>reviewed.add(cardId(card)));
- $('#resultstats').innerHTML=`<div><b>${reviewed.size}</b><span>thẻ đã luyện</span></div><div><b>${fresh}</b><span>thẻ mới</span></div><div><b>${up}</b><span>thẻ lên cấp</span></div><div><b>${retry.length}</b><span>thẻ cần ôn lại</span></div>`;
+ $('#roundcards-title').textContent=component?'Mục đã luyện':'Thẻ đã luyện';
+ const count=SRS_ACTIVE?Math.max(0,tries-matched):retry.length;
+ $('#resultstats').innerHTML=`<div><b>${reviewed.size}</b><span>${component?'mục':'thẻ'} đã luyện</span></div><div><b>${fresh}</b><span>thẻ mới</span></div><div><b>${up}</b><span>thẻ lên cấp</span></div><div><b>${count}</b><span>${SRS_ACTIVE?'lần thử sai':'thẻ cần ôn lại'}</span></div>`;
 }
-function setStats(n){const entries=hskCards.filter(d=>d.lesson===n&&!d.support);return {entries,total:entries.length,met:entries.filter(d=>(book[cardId(d)]?.seen||0)>0||(book[cardId(d)]?.cleanRounds||0)>0).length,known:entries.filter(d=>mastery(book[cardId(d)]||{})==='known').length}}
-function lessonSetSummary(n){const s=setStats(n);return `<div class="set-summary"><b>Bộ thẻ bài ${n}</b><span>Đã gặp ${s.met}/${s.total} · Đã nhớ ${s.known}/${s.total}</span><progress value="${s.met}" max="${s.total}" aria-label="Thẻ bài ${n} đã thu thập"></progress>${s.met===s.total?'<small>Đủ bộ thẻ · tiếp tục ôn để nâng cấp</small>':`<small>Còn ${s.total-s.met} thẻ chưa gặp</small>`}</div>`}
+function setStats(n){
+ const entries=hskCards.filter(d=>d.lesson===n&&!d.support);
+ const met=entries.filter(d=>(book[cardId(d)]?.seen||0)>0||(book[cardId(d)]?.cleanRounds||0)>0);
+ return {entries,total:entries.length,met:met.length,known:met.filter(d=>mastery(book[cardId(d)])==='known').length,gold:met.filter(d=>book[cardId(d)]?.tier===3).length};
+}
+function lessonSetSummary(n){const s=setStats(n);return `<div class="set-summary"><b>Bộ thẻ bài ${n}</b><span>Đã gặp ${s.met}/${s.total} · Khung vàng ${s.gold}/${s.total}</span><progress value="${s.met}" max="${s.total}" aria-label="Thẻ bài ${n} đã thu thập"></progress>${s.met===s.total?'<small>Đủ bộ thẻ · tiếp tục ôn để nâng cấp</small>':`<small>Còn ${s.total-s.met} thẻ chưa gặp</small>`}</div>`}
 function collectionRules(){
  if(SRS_ACTIVE)return '<details class="reward-rules"><summary>Cách nâng cấp thẻ</summary><p>Lịch ôn dựa trên khả năng ghi nhớ của từng kỹ năng, mục tiêu 90%. Cấp thẻ thể hiện độ bền trí nhớ, không quyết định ngày ôn.</p><p>Thẻ cũ giữ cấp khi chưa đủ đánh giá. Khi đã đo đủ kỹ năng, thẻ đủ độ bền có thể nâng cấp; một lần quên chỉ có thể hạ tối đa một cấp.</p><p>Ráp sai hoặc dùng gợi ý không được tính là tự nhớ đúng. Thẻ khung vàng vẫn được ôn khi đến hạn.</p></details>';
  const waits=['Lần đúng đầu','Sau ≥ 1 ngày','Sau ≥ 3 ngày','Sau ≥ 7 ngày'];
