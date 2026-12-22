@@ -55,21 +55,21 @@ assert.equal(failed.length,2,'one skipped radical and one genuinely incorrect me
 assert.equal(r('currentDueTurn()'),undefined);
 assert.equal(r('queuedRecallErrors().length'),2);
 assert.equal(r('queuedRecallBatch().length'),0);
-assert.equal(r('queuedRecallBatch(queuedRecallErrors(),2).length'),0);
+assert.equal(r('queuedRecallBatch(queuedRecallErrors(),2).length'),2,'different skills no longer prevent grouping');
 assert.equal(r('startQueuedRecallGame()'),false);
 r("renderReview('due')");
 const waitingHTML=r("$('#reviewdrawerpage').innerHTML");
 assert(waitingHTML.includes('Kiểm tra 12 thẻ'));
-assert(waitingHTML.includes('1/6')&&waitingHTML.includes('Chờ gom thêm'));
+assert(waitingHTML.includes('2/6')&&waitingHTML.includes('Chờ gom thêm'));
 assert(!waitingHTML.includes('Ôn bằng game')&&!waitingHTML.includes('id="start-recall-errors"'));
 assert.equal((waitingHTML.match(/class="due-review-action primary"/g)||[]).length,1);
-assert(waitingHTML.includes('2 thẻ đang chờ'),'total forgotten cards increases even when largest group stays 1/6');
+assert(waitingHTML.includes('2 thẻ đang chờ'),'meter counts both actual distinct forgotten cards');
 assert(waitingHTML.includes('Nhận mặt bộ thủ · <strong>1 thẻ')&&waitingHTML.includes('Nhớ nghĩa chữ/từ · <strong>1 thẻ'));
 assert(!waitingHTML.split('due-task-repair')[1].split('</section>')[0].includes('chưa có câu kiểm tra phù hợp'));
 assert(!waitingHTML.includes('start-unsupported-due'));
 assert(r('splitRecallCandidates(srsCappedCandidates(srsCandidateDue(),Date.now())).freshCount>0'));
 
-// Fork the actual persisted queue, add a second compatible error, then
+// Fork the actual persisted queue, add a third mixed error, then
 // make only the queued cards due again. A due retest no longer hides a
 // 2-card repair option when no fresh screening candidates remain.
 const firstStorage=new Map(app.storage),firstFailed=failed.slice(),firstPassed=passed.slice();
@@ -81,17 +81,17 @@ assert.equal(r('availableRecallRepairBatch(queuedRecallErrors(),{freshCount:1}).
 r('var later=Date.now()+86400000; Date.now=()=>later; var allErrors=queuedRecallErrors(); var errorIds=new Set(allErrors.map(e=>e.id)); var retests=splitRecallCandidates(srsCandidateDue().filter(e=>errorIds.has(e.id)))');
 assert.equal(r('retests.freshCount'),0);
 assert(r('retests.screenable.length>0'),'a queued card is due for rechecking');
-assert.equal(r('availableRecallRepairBatch(allErrors,retests).length'),2,'due retests cannot hide the compatible remainder');
+assert.equal(r('availableRecallRepairBatch(allErrors,retests).length'),3,'due retests cannot hide any mixed remainder');
 const remainingHTML=r('dueReviewOverviewHTML({dueCount:3,count:retests.screenable.length,turn:null,split:retests,errors:allErrors,practiceBatch:availableRecallRepairBatch(allErrors,retests),batch:[]})');
-assert(remainingHTML.includes('Luyện 2 thẻ quên')&&remainingHTML.includes('3 thẻ đang chờ'));
+assert(remainingHTML.includes('Luyện 3 thẻ quên')&&remainingHTML.includes('3 thẻ đang chờ'));
 assert(r('startQueuedRecallGame(2)'));
-assert.equal(r('playSession.context.reviewIds.length'),2);
-assert.equal(r('tiles.length'),4);
-assert.equal(r('queuedRecallErrors().length'),1,'repair claims only its compatible errors');
+assert.equal(r('playSession.context.reviewIds.length'),3);
+assert(r("playSession.context.recallCombinedRepair&&playSession.activities[0].key==='radicals'&&playSession.activities.some(a=>a.key==='characters')"));
+assert.equal(r('queuedRecallErrors().length'),0,'one shared session claims all three observed errors');
 app=makeApp(firstStorage,'#review/due',null,{adaptive:true});r=app.run;review=runtime(app);
 failed.splice(0,failed.length,...firstFailed);passed.splice(0,passed.length,...firstPassed);
 
-// Finish more real screens with only compatible radical face errors until >=6.
+// Finish more real screens until six distinct errors across any skills are queued.
 for(let i=0;i<6&&r('queuedRecallBatch().length')<6;i++){
  r('startDueTurn()');
  if(!r('!!smartDueDraft'))break;
@@ -111,16 +111,16 @@ assert.equal((readyHTML.match(/class="due-review-action primary"/g)||[]).length,
 
 assert(r('startQueuedRecallGame()'));
 const gameId=r('playSession.id');
-assert.equal(r('playSession.activities.length'),1);
+assert(r("playSession.context.recallCombinedRepair&&playSession.activities.length>1"));
 assert.equal(r('playSession.activities[0].key'),'radicals');
-assert.equal(r('tiles.length'),chosen.length*2);
+assert(r("playSession.activities.every(a=>a.plan.every(p=>p.indices.length<=12))"));
 assert.deepEqual(JSON.parse(r('JSON.stringify(playSession.context.reviewIds)')).sort(),chosen.sort());
 assert.equal(r('queuedRecallErrors().length'),queued.length-chosen.length,'claimed source IDs cannot repeat');
 const checkpoint=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true});runtime(checkpoint);
 assert.equal(checkpoint.run('currentDueTurn().id'),gameId,'combined game resumes after reload despite FSRS relearning deadlines');
 assert.equal(checkpoint.run('currentDueTurn().context.reviewIds.length'),chosen.length);
 assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>checkpoint.storage.get(k)).map(k=>[k,JSON.parse(checkpoint.storage.get(k))]))));
-console.log('Actual staging screens: 12 real questions, two different observed errors wait separately, '+chosen.length+' wrong-only cards form one game; reload and validator passed');
+console.log('Actual staging screens: 12 real questions, two different observed errors accumulate together, '+chosen.length+' wrong-only cards form one game; reload and validator passed');
 
 // FSRS summary distinguishes observed failures, unsupported and stale revisions.
 const summaryDecision={observations:[{modality:'meaning-to-glyph',outcome:'incorrect',selfRating:false,cardId:'好'},{modality:'meaning-to-glyph',outcome:'correct',selfRating:true,support:'hint',cardId:'你'}],pass:[],remediate:[{id:'invalid',reason:'unsupported'}],remediationIds:['invalid'],defer:['part-么']};
@@ -195,10 +195,10 @@ r(`var longWord=reviewCardFor('大学生-11')||hskCards.find(c=>c.h==='大学生
  var charRepair=srsCandidatePlan([repairEntry(reviewCardFor('好'),'meaning')],12,true);
  var allWordErrors=uniqueCards(hskCards.filter(c=>!c.radical&&!c.support&&c.h.length>1)).slice(0,12).map(c=>repairEntry(c,'composition'));
  var boundedRepair=queuedRecallBatch(allWordErrors);
- var boundedPlan=makeAdaptiveDueSession(boundedRepair,true);`);
+ var boundedPlan=makeAdaptiveDueSession(boundedRepair,true,true);`);
 assert.deepEqual(JSON.parse(r("JSON.stringify(longRepair.activities.find(a=>a.key==='words').pool.map(c=>c.h))")),['大学','大学生']);
 assert(r("charRepair.activities.some(a=>a.key==='radicals')&&charRepair.activities.some(a=>a.key==='assembly')&&!charRepair.activities.some(a=>a.key==='words')"));
-assert(r("boundedRepair.length>0&&boundedRepair.length<=12&&(boundedRepair.length===1||duePracticeCount(boundedPlan)<=DUE_WORK_LIMIT)"));
+assert(r("boundedRepair.length===12&&boundedPlan.activities.every(a=>a.plan.every(p=>p.indices.length<=12))"),'twelve accumulated targets share one session even if total practice exceeds 36');
 assert(r("srsCandidatePlan([repairEntry(reviewCardFor('你好'),'composition')]).activities.every(a=>a.key==='words')"),'normal due plan is still skill-specific');
 console.log('Forgotten whole-word chain: actual receipt, owned radicals, assembly, character recognition, word build, post-grade reload, workload and portable validation passed');
 
@@ -215,3 +215,117 @@ assert(r('startQueuedRecallGame(1)'));
 assert.equal(r('activeActivity().key'),'radicals');
 assert.deepEqual(JSON.parse(r('JSON.stringify(playSession.activities.map(a=>a.key))')),['radicals','assembly','characters','words']);
 console.log('Actual composition failure starts from radical practice, not just word building');
+
+// Mixed errors accumulated over real screens, including two skills for one
+// word. Assemble a common session instead of repeating the full Game 1–3
+// chain once for every failure modality or tiny workload-limited group.
+app=makeApp(undefined,'#review/due',null,{adaptive:true});r=app.run;review=runtime(app);
+r('gameStorage.runAction=fn=>fn()');r(code.slice(a,b));
+const mixedWords=['你好','学生','同学','学校-8','你们','我们'];
+r(`var prepareDue=(id,skill,preserve=false)=>{
+ const item=book[id];if(!preserve)delete item.memorySrs;
+ item.memoryLegacyDue=item.nextReviewAt=Date.now()+30*864e5;
+ srsRecordItem(item,skill,[Date.now()-14*864e5,'mix-repair-'+id+'-'+skill,3,'game'],item.nextReviewAt);
+ };
+ prepareDue('你好','meaning');prepareDue('学生','composition');prepareDue('同学','face');
+ prepareDue('学校-8','meaning');prepareDue('你们','composition');prepareDue('我们','face');prepareDue('老师','meaning');
+ persist();startSmartDuePreview(['你好','学生','同学','老师'].map(reviewCardFor));`);
+await screen(id=>id!=='老师');
+assert.equal(r('queuedRecallErrors().length'),3);
+assert.equal(r('queuedRecallBatch().length'),0);
+r("renderReview('due')");
+assert(r("$('#reviewdrawerpage').innerHTML.includes('3/6')"),'the count accumulates across modalities');
+r(`var item=book['你好'];item.memoryLegacyDue=item.nextReviewAt=Date.now()+30*864e5;
+ srsRecordItem(item,'composition',[Date.now()-14*864e5,'mix-repair-second-skill',3,'game'],item.nextReviewAt);
+ persist();startSmartDuePreview([reviewCardFor('你好')]);`);
+assert(r("smartDueDraft.turn.items[0].question.ordered"));
+await screen(()=>true);
+assert.equal(r('queuedRecallErrors().length'),4);
+assert.equal(r('queuedRecallCards(queuedRecallErrors()).length'),3,'two skill failures are one forgotten card');
+r("startSmartDuePreview(['学校-8','你们','我们'].map(reviewCardFor))");
+await screen(()=>true);
+assert.equal(r('queuedRecallErrors().length'),7);
+assert.equal(r('queuedRecallBatch().length'),6);
+r("renderReview('due')");
+assert(r("$('#reviewdrawerpage').innerHTML.includes('Luyện 6 thẻ quên')"));
+assert(r('startQueuedRecallGame()'));
+const mixedId=r('playSession.id');
+assert.deepEqual(JSON.parse(r('JSON.stringify(playSession.context.reviewIds)')).sort(),mixedWords.slice().sort());
+assert.equal(r('playSession.context.recallRepairSources.length'),7);
+assert.deepEqual(JSON.parse(r("JSON.stringify(playSession.context.skillTargets.find(t=>t.id==='你好').skills.sort())")),['composition','meaning']);
+assert.equal(r('queuedRecallErrors().length'),0);
+assert(r('duePracticeCount(playSession)>DUE_WORK_LIMIT'),'full common chain must not be cut at 36 total items');
+assert(r("playSession.activities.every(a=>a.plan.every(p=>p.indices.length<=12))"));
+assert.deepEqual(JSON.parse(r('JSON.stringify(playSession.activities.map(a=>a.key))')),['radicals','assembly','characters','words']);
+assert(r("playSession.activities[0].pool.length===new Set(playSession.activities[0].pool.map(cardId)).size"));
+assert(r("playSession.activities[0].plan.every((p,i,a)=>p.indices.every(n=>a.filter(q=>q.skill===p.skill).filter(q=>q.indices.includes(n)).length===1))"),'each shared radical is matched once per format in the whole game');
+for(const h of ['学','你','们']){
+ assert.equal(r("playSession.activities.find(a=>a.key==='assembly').pool.filter(c=>c.h==="+JSON.stringify(h)+").length"),1,'shared equivalent character assembly '+h);
+ assert.equal(r("playSession.activities.find(a=>a.key==='characters').pool.filter(c=>c.h==="+JSON.stringify(h)+").length"),1,'shared equivalent character recognition '+h);
+}
+assert(r("playSession.activities.find(a=>a.key==='words').pool.every(c=>playSession.context.reviewIds.includes(cardId(c)))"),'no passed or unrelated compound is added');
+assert(!r("groupAvailable(playSession,'words',0)"));
+// Fork the saved mixed session and independently review one of the words.
+// Removing that target must not remove the shared 学 needed by other words.
+const prunedApp=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true});runtime(prunedApp);
+const prunedRun=prunedApp.run;
+const sharedStudyId=r("cardId(playSession.activities.find(a=>a.key==='assembly').pool.find(c=>c.h==='学'))");
+assert(prunedRun("applyFsrsDueGrade(book['学校-8'],true,'external-review-school',Date.now()+3600000,0,{modality:'glyph-to-meaning',outcome:'correct',selfRating:true})"));
+prunedRun("persist();currentDueTurn()");
+assert(!prunedRun("currentDueTurn().context.reviewIds.includes('学校-8')"));
+assert.equal(prunedRun("currentDueTurn().context.reviewIds.length"),5);
+assert(prunedRun("currentDueTurn().activities.some((a,i)=>a.key==='assembly'&&a.plan.some((p,j)=>reviewBoardCards(currentDueTurn(),i,j).some(c=>cardId(c)==="+JSON.stringify(sharedStudyId)+")))"));
+assert.equal(prunedRun("queuedRecallErrors().length"),0);
+let mixedPages=0,mixedReload=false;
+const seenStages=new Set();
+while(r("currentView==='play'")){
+ seenStages.add(r('activeActivity().key'));
+ let moves=0;
+ while(r('matched<total()')){
+  r(`if(mode===4){
+   const used=new Set();assemblySlots=assemblyWords[assemblyIndex].parts.map(h=>{
+    const p=assemblyPieces.find(p=>p.h===h&&!used.has(p.id));used.add(p.id);return p.id;
+   });checkAssembly();continueAssembly();
+  }else if(mode===3){
+   for(const h of wordTiles(activeWords[wordIndex]))pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)));
+  }else{
+   const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,j)=>j!==i&&!t.done&&matchingTiles(tiles[i],t));pick(i);pick(j);
+  }`);
+  app.flush();r("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
+  if(!mixedReload&&r("activeActivity().key==='assembly'&&matched<total()")){
+   const position=r('boardKey(playSession)'),count=r('matched');
+   app=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true});r=app.run;review=runtime(app);
+   assert.equal(r('currentDueTurn().id'),mixedId);
+   r('go(sessionLink(currentDueTurn()))');
+   assert.equal(r('boardKey(playSession)'),position);
+   assert.equal(r('matched'),count);
+   mixedReload=true;
+  }
+  if(++moves>20)throw Error('Mixed full repair board did not finish');
+ }
+ r("if(mode===4||mode===3)$('#continue-round').click();else{$('#show-results').onclick();$('#nextstage').onclick();}");
+ if(++mixedPages>40)throw Error('Mixed common game did not finish');
+}
+assert(mixedReload);
+assert.deepEqual([...seenStages],['radicals','assembly','characters','words']);
+assert(r("getSession("+JSON.stringify(mixedId)+").finished&&!getSession("+JSON.stringify(mixedId)+").reviewClosed"));
+assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>app.storage.get(k)).map(k=>[k,JSON.parse(app.storage.get(k))]))));
+
+// Large queue: oldest anchor, then its strongest shared components; balance
+// thirteen targets as 7 + 6, not 12 + 1, with no skill-type partition.
+r(`var mixedBacklog=['你好','你们','学生','同学','学校-8','我们','老师','大家','谢谢','不客气','再见','王老师','请问'].map((id,i)=>({id,card:reviewCardFor(id),skill:i%2?'meaning':'composition',at:i}));
+ var firstGroup=queuedRecallBatch(mixedBacklog),firstIds=new Set(firstGroup.map(e=>e.id)),secondGroup=queuedRecallBatch(mixedBacklog.filter(e=>!firstIds.has(e.id))); `);
+assert.equal(r('firstGroup.length'),7);
+assert.equal(r('secondGroup.length'),6);
+assert.equal(r('firstGroup[0].id'),'你好');
+assert.equal(r('firstGroup[1].id'),'你们','same character and radicals get priority over unrelated error modality');
+assert(r('firstGroup.some(e=>e.rows[0].skill==="meaning")&&firstGroup.some(e=>e.rows[0].skill==="composition")'));
+console.log('Mixed common game PASS: seven skill errors / six words, shared radicals and equivalent characters once, 12-item boards, full actual gameplay and reload, 13-card backlog balanced 7+6');
+
+// Six radical errors of mixed face/meaning modalities can share both
+// formats, without forcing a separate one-card skill game.
+r(`var radicalErrors=[...lessonRadicalCards.values()].slice(0,6).map((card,i)=>({id:cardId(card),card,skill:i===5?'meaning':'face',at:i}));
+ var radicalPlan=makeAdaptiveDueSession(queuedRecallBatch(radicalErrors),true,true);`);
+assert.equal(r('radicalPlan.activities.length'),1);
+assert(r("['face','meaning'].every(skill=>radicalPlan.activities[0].plan.filter(p=>p.skill===skill).reduce((n,p)=>n+p.indices.length,0)===6)"));
+assert.equal(r('radicalPlan.context.skillTargets.reduce((n,t)=>n+t.skills.length,0)'),6,'extra radical format is practice only');

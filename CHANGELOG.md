@@ -1,3 +1,6 @@
+### 22/12/2026 · Luyện thẻ quên — gom chung các từ sai
+Tích đủ 6–12 thẻ sai khác nhau qua nhiều lượt kiểm tra, không tách theo kỹ năng. Một thẻ sai nhiều kỹ năng chỉ đếm một thẻ; nhóm backlog lớn ưu tiên chung bộ thủ/chữ và tránh đuôi lẻ. Một lượt chơi lần lượt ôn các bộ thủ chung, ráp/nhận diện chữ tương đương một lần và ghép toàn bộ từ đích; chia bàn cân đối tối đa 12 mục thay vì cắt lượt vì tổng 36 mục. Meter theo số thẻ thật, giữ checkpoint/đại diện chữ khi reload và nguồn lỗi từng kỹ năng. Không đổi planner Ôn bằng game trực tiếp hay các lượt cũ.
+
 ### 22/12/2026 · Luyện thẻ quên — ôn lại cấu tạo
 Lượt chữa thẻ quên mới dựng chuỗi từ bộ thủ → ráp chữ → nhận diện chữ → ghép từ đích (cụm ngắn trước từ dài), kể cả tiền đề đã thu thập; chỉ luyện cấu tạo liên quan đúng thẻ sai. Không kéo thẻ đúng ngoài chuỗi, không tính thêm FSRS success từ tiền đề đã học. Giữ chuỗi qua reload sau chấm kỹ năng đích, giữ checkpoint đã có. Giới hạn 12/36 tính trên chuỗi thật; cho luyện nốt chữ/từ lẻ có chuỗi khi hết thẻ mới để kiểm tra. Ôn trực tiếp, screening và các luồng khác không đổi.
 

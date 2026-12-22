@@ -129,3 +129,6 @@ Nút đọc (gợi ý, nghe, phân tích, lựa chọn, bỏ qua, đổi câu, �
 
 ### 22/12/2026 · Hàng Luyện thẻ quên
 Thẻ hành động hiện tổng số thẻ đang chờ và tên/số lượng từng loại lỗi bằng caption hiện có; nếu một thẻ có nhiều lỗi thì ghi rõ số lỗi kỹ năng. Meter sáu đoạn ghi rõ nhóm tương thích lớn nhất, không giả làm tổng tiến độ. Ôn bằng game ghi rõ chỉ ôn những thẻ đến hẹn chưa có câu kiểm tra phù hợp. Giữ ba thẻ, nút chung, một primary và layout hiện hữu.
+
+### 22/12/2026 · Tiến độ gom chung thẻ quên
+Meter sáu đoạn nay đếm số thẻ quên riêng biệt đã gom, không đếm số lỗi theo kỹ năng hay nhóm tương thích lớn nhất. Khi đủ, CTA ghi số thẻ của một lượt chung; các caption lỗi vẫn là thông tin phân loại, không phải các lượt tách biệt. Giữ layout, button contract và một primary; không thêm component.
