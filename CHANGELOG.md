@@ -1,3 +1,6 @@
+### 22/12/2026 · Luyện thẻ quên — ôn lại cấu tạo
+Lượt chữa thẻ quên mới dựng chuỗi từ bộ thủ → ráp chữ → nhận diện chữ → ghép từ đích (cụm ngắn trước từ dài), kể cả tiền đề đã thu thập; chỉ luyện cấu tạo liên quan đúng thẻ sai. Không kéo thẻ đúng ngoài chuỗi, không tính thêm FSRS success từ tiền đề đã học. Giữ chuỗi qua reload sau chấm kỹ năng đích, giữ checkpoint đã có. Giới hạn 12/36 tính trên chuỗi thật; cho luyện nốt chữ/từ lẻ có chuỗi khi hết thẻ mới để kiểm tra. Ôn trực tiếp, screening và các luồng khác không đổi.
+
 ### 22/12/2026 · Ra phố thử chữ — tiến trình ba mức
 Hàng bài học và ngăn Ra phố thử chữ hiện riêng số câu đã trả lời/tổng số câu của Dễ, Trung bình, Khó. Không đếm câu chỉ mở, không cộng trùng khi trả lời lại; mức chưa đủ câu ghi rõ. Hàng chỉ hoàn thành khi đã trả lời hết tất cả câu khả dụng. Dùng đúng phạm vi bài/fallback của reader, cập nhật tại chỗ khi đóng, giữ style và lịch sử hiện có.
 

@@ -962,7 +962,7 @@ function pendingDueGroups(turn=null,cards=dueReviewCards()){
  const reserved=new Set(turn?.context.reviewIds||[]);
  return planDueGroups(cards.filter(d=>!reserved.has(cardId(d))));
 }
-function srsBoundedDueCandidates(candidates,includeIndependentRepair=true){
+function srsBoundedDueCandidates(candidates,includeIndependentRepair=true,fullRepair=false){
  const chosen=[];
  for(const entry of candidates){
   if(chosen.length>=REVIEW_BOARD_LIMIT)break;
@@ -971,7 +971,7 @@ function srsBoundedDueCandidates(candidates,includeIndependentRepair=true){
   // require all due skills, and an unresolved assembly repair is independent.
   // Reserve enough room for that worst case before admitting the screen.
   const worst=includeIndependentRepair?next.map(e=>({...e,rows:srsRepairRows(e.card,e.rows)})):next;
-  if(!chosen.length||duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan(worst).activities})<=DUE_WORK_LIMIT)chosen.push(entry);
+  if(!chosen.length||duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan(worst,REVIEW_BOARD_LIMIT,fullRepair).activities})<=DUE_WORK_LIMIT)chosen.push(entry);
  }
  return chosen;
 }
@@ -1292,10 +1292,11 @@ function queuedRecallBatch(errors=queuedRecallErrors(),minimum=RECALL_GAME_MIN){
   const skill=entries[0].skill,recognitionSkill=['face','meaning'].includes(skill);
   const compatible=recognitionSkill?recognitionBoards(entries.map(e=>e.card),REVIEW_BOARD_LIMIT,skill==='meaning',false).map(cards=>cards.map(c=>entries.find(e=>e.id===cardId(c)))):[entries];
   for(const group of compatible){
-   // Repair games are built from the observed failed skill only. Do not
-   // reserve space for an unrelated pending assembly retry on these cards.
-   const selected=srsBoundedDueCandidates(group,false);
-   if(selected.length>=minimum)choices.push(selected);
+   // Bound the actual reconstruction chain, including shared components.
+   // Once there are enough compatible errors, a smaller playable group is
+   // valid when the full chain reaches the workload cap first.
+   const selected=srsBoundedDueCandidates(group,false,true);
+   if(group.length>=minimum&&selected.length)choices.push(selected);
   }
  }
  return choices.sort((a,b)=>b.length-a.length||a[0].at-b[0].at)[0]||[];
@@ -1308,13 +1309,19 @@ function recallErrorBreakdown(errors){
 // Once there are no fresh screenable cards, offer the actual 2–5
 // compatible remainder rather than indefinitely hiding its repair action.
 function availableRecallRepairBatch(errors,split,batch=queuedRecallBatch(errors)){
- return batch.length?batch:!split.freshCount?queuedRecallBatch(errors,2):[];
+ if(batch.length||split.freshCount)return batch;
+ const remainder=queuedRecallBatch(errors,2);
+ // A single forgotten character/word has a real reconstruction path;
+ // do not strand it once screening is exhausted. A radical-only single
+ // pair still waits rather than manufacturing remembered filler.
+ return remainder.length?remainder:queuedRecallBatch(errors.filter(e=>!e.card.radical),1);
 }
 function startQueuedRecallGame(minimum=RECALL_GAME_MIN){
  if(currentDueTurn()||smartDueDraft||recallCheckpointBusy)return false;
- const chosen=queuedRecallBatch(queuedRecallErrors(),minimum);
+ const errors=queuedRecallErrors();
+ const chosen=queuedRecallBatch(minimum===1?errors.filter(e=>!e.card.radical):errors,minimum);
  if(!chosen.length)return false;
- const session=makeAdaptiveDueSession(chosen);
+ const session=makeAdaptiveDueSession(chosen,true);
  if(!session)return false;
  session.context.recallRepairSources=chosen.map(({source,id,skill})=>({source,id,skill}));
  navigationData.sessions[session.id]=session;navigationData.lastSession=session.id;
@@ -1668,7 +1675,7 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,b
  const groups=knownErrors?(errors.length>knownErrors?'<p>'+errors.length+' lỗi kỹ năng trên '+knownErrors+' thẻ.</p>':'')+
   breakdown.map(g=>'<p class="due-queue-caption">'+g.label+' · <strong>'+g.count+' thẻ</strong></p>').join(''):'';
  const queueBody=groups+(ready?
-  '<p>'+ (batch.length?'Đã đủ nhóm để luyện.':'Có thể luyện nhóm còn lại hoặc tiếp tục kiểm tra.')+'</p>'+
+  '<p>'+ (batch.length?'Đã đủ nhóm để luyện.':'Có thể luyện nhóm còn lại hoặc tiếp tục kiểm tra.')+'</p>'+(practiceBatch.some(e=>!e.card.radical&&[...e.card.h].length>1)?'<p>Ôn lại từ bộ thủ, cấu tạo chữ đến ghép từ tương ứng.</p>':practiceBatch.some(e=>!e.card.radical)?'<p>Ôn lại bộ thủ và cấu tạo của chữ đã quên.</p>':'')+
    button('start-recall-errors','Luyện '+ready+' thẻ quên',true):
   knownErrors?'<div class="due-queue-meter" role="progressbar" aria-label="Nhóm tương thích lớn nhất" aria-valuemin="0" aria-valuemax="'+RECALL_GAME_MIN+'" aria-valuenow="'+Math.min(best,RECALL_GAME_MIN)+'">'+meter+'</div>'+
    '<p class="due-queue-caption">Nhóm tương thích lớn nhất: <strong>'+best+'/'+RECALL_GAME_MIN+'</strong> · Chờ gom thêm</p>'+
@@ -1722,7 +1729,7 @@ function renderReview(drawerKey=''){
   attachLearningAdvice(page.querySelector('.usage-content'),drawerKey);
   if(isDue&&queueEnabled&&!turn){
    const repairButton=page.querySelector('#start-recall-errors');
-   if(repairButton)repairButton.onclick=()=>gameStorage.runAction(()=>startQueuedRecallGame(batch.length?RECALL_GAME_MIN:2));
+   if(repairButton)repairButton.onclick=()=>gameStorage.runAction(()=>startQueuedRecallGame(batch.length?RECALL_GAME_MIN:queuedRecallBatch(errors,2).length?2:1));
    const unsupportedButton=page.querySelector('#start-unsupported-due');
    if(unsupportedButton)unsupportedButton.onclick=()=>gameStorage.runAction(()=>{if(currentDueTurn()||smartDueDraft||recallCheckpointBusy)return;const at=Date.now(),fresh=splitRecallCandidates(srsCappedCandidates(srsCandidateDue(at),at),at);const selected=srsBoundedDueCandidates(fresh.unsupported);if(selected.length)startAdaptiveDueTurn(selected);});
   }
@@ -1779,7 +1786,7 @@ function srsRepairRows(card,rows){
  return book[id]?.assemblyRetry&&srsCardSkills(card).includes('assembly')&&!rows.some(r=>r.skill==='assembly')
   ?[...rows,{skill:'assembly'}]:rows;
 }
-function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT){
+function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT,fullRepair=false){
  if(!Number.isInteger(limit)||limit<1||limit>REVIEW_BOARD_LIMIT)throw Error('Invalid review board limit');
  // Limit unique due targets; prerequisite-only cards do not consume the
  // target quota, but every individual board is still capped.
@@ -1808,7 +1815,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   put(card.radical||card.kind==='radical'?'radicals':'characters',card,skill,prerequisite);
  }
  function needRadical(card){
-  if(knownPiece(card))return;
+  if(!fullRepair&&knownPiece(card))return;
   addRecognition(card,'face',true);addRecognition(card,'meaning',true);
  }
  function addAssembly(card,prerequisite){
@@ -1817,7 +1824,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   for(const task of path.tasks.filter(playableAssemblyTask))put('assembly',task,'assembly',prerequisite);
  }
  function needCharacter(card){
-  if(!card||knownPiece(card))return;
+  if(!card||!fullRepair&&knownPiece(card))return;
   if(card.radical||card.kind==='radical'){needRadical(card);return;}
   addAssembly(card,true);addRecognition(card,'face',true);addRecognition(card,'meaning',true);
  }
@@ -1831,11 +1838,19 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   if(visitedWords.has(id))return;
   visitedWords.add(id);
   for(const h of new Set([...card.h]))needCharacter(partCard(h,card));
-  for(const part of wordPrerequisites(card))if(!owned(part)&&!learnedWords.has(part.h))addComposition(part,true);
+  for(const part of wordPrerequisites(card))if(fullRepair||!owned(part)&&!learnedWords.has(part.h))addComposition(part,true);
   put('words',card,'composition',prerequisite);
  }
  for(const {card,id} of selected){
   const skills=targetSkills.get(id);
+  // Reconstruct only the actual forgotten card and its own dependencies:
+  // do not select the rest of its lesson or other remembered targets.
+  // Keep the failed skill as the sole scheduled target; the other steps
+  // are linked practice, not extra due-card admissions.
+  if(fullRepair&&!card.radical&&card.kind!=='radical'){
+   if([...card.h].length>1)addComposition(card,!skills.has('composition'));
+   else needCharacter(card);
+  }
   for(const skill of skills){
    if(skill==='face'||skill==='meaning')addRecognition(card,skill,false);
    else if(skill==='assembly')addAssembly(card,false);
@@ -1878,11 +1893,11 @@ function srsSessionSkill(session=playSession){return session?.context.adaptiveSr
 function srsSessionObservation(session,id,skill,index,page){
  return srsCanonicalHistory(srsSharedItem(book[id],id)?.memorySrs?.[skill]).events.find(e=>e[1]===srsBoardToken(session,index,page));
 }
-function makeAdaptiveDueSession(candidates=srsCandidateDue()){
- const {targets,activities}=srsCandidatePlan(candidates);
+function makeAdaptiveDueSession(candidates=srsCandidateDue(),fullRepair=false){
+ const {targets,activities}=srsCandidatePlan(candidates,REVIEW_BOARD_LIMIT,fullRepair);
  if(!targets.length||!activities.length)return null;
  const now=Date.now();
- return {id:'adaptive-'+now+'-'+Math.random().toString(36).slice(2,10),context:{type:'review',dueBatch:true,adaptiveSrs:1,started:true,ids:[],reviewIds:targets.map(t=>t.id),skillTargets:targets,origin:'#review/due'},
+ return {id:'adaptive-'+now+'-'+Math.random().toString(36).slice(2,10),context:{type:'review',dueBatch:true,adaptiveSrs:1,started:true,ids:[],reviewIds:targets.map(t=>t.id),skillTargets:targets,...(fullRepair?{recallFullRepair:1}:{}),origin:'#review/due'},
   activities,orderVersion:5,groupedCurriculum:false,dualFormat:true,fullPieceBoards:true,balancedRounds:true,
   semanticBoards:true,index:0,page:0,format:'text',boards:{},completed:[],skillAnswers:{},finished:false,updated:now};
 }
@@ -1962,9 +1977,13 @@ function reconcileAdaptiveTurn(session,now=Date.now()){
   }
   const skills=target.skills.filter(skill=>answers[srsAnswerKey(target.id,skill)]||rows.some(r=>r.skill===skill));
   if(skills.length)remaining.push({id:target.id,skills});
-  if(rows.length)due.push({id:target.id,card,rows});
+  // Once the failed skill has been answered, the remaining linked steps
+  // still belong to this chain. Retain them on resume, but do not replay
+  // an answered board or revive targets superseded before being answered.
+  const practiceRows=session.context.recallFullRepair?skills.map(skill=>({skill})):rows;
+  if(practiceRows.length)due.push({id:target.id,card,rows:practiceRows});
  }
- const fresh=srsCandidatePlan(due);
+ const fresh=srsCandidatePlan(due,REVIEW_BOARD_LIMIT,!!session.context.recallFullRepair);
  const allowed=new Set(fresh.activities.flatMap(a=>a.plan.flatMap(p=>p.indices.map(i=>srsAnswerKey(cardId(a.pool[i]),p.skill)))));
  let changed=JSON.stringify(remaining)!==JSON.stringify(currentTargets);
  session.reviewBoardOverrides||={};

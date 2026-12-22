@@ -72,6 +72,13 @@ function srsCaptureEvidence(item,skill,good,source,legacyDue){
   console.error('Could not record adaptive memory evidence',error);if(srsRetainsEvidence())throw error;return false;
  }
 }
+// Reconstructing an owned prerequisite is practice, not a fresh
+// spaced-repetition success. Genuine mistakes and new acquisitions still
+// use the existing evidence path.
+function srsOwnedRepairPrerequisite(id,owned){
+ const s=typeof playSession!=='undefined'&&playSession;
+ return !!(owned&&s?.context?.recallFullRepair&&s.activities[s.index]?.plan?.[s.page]?.prerequisiteIds?.includes(id));
+}
 function srsCaptureGame(card,item,success,assisted,owned,legacyDue){
  if(!srsObservationEligible(card,owned))return false;
  if(mode===3&&!success&&cardId(card)!==cardId(activeWords[wordIndex]||card))return false;
@@ -87,6 +94,7 @@ function srsCaptureGame(card,item,success,assisted,owned,legacyDue){
   (playSession.skillFailures||={})[srsAnswerKey(cardId(card),skill)]=true;
   navPersist();
  }
+ if(success&&!assisted&&srsOwnedRepairPrerequisite(cardId(card),owned))return false;
  return srsCaptureEvidence(item,skill,success&&!assisted,assisted?'hint':mode===4?'assembly':'word-build',legacyDue);
 }
 function srsCaptureRecall(id,remembered){
@@ -98,6 +106,7 @@ function srsCaptureRecall(id,remembered){
  const hinted=(adaptive||SRS_ACTIVE)&&roundHinted.has(item.h);
  const failed=adaptive&&playSession.skillFailures?.[srsAnswerKey(id,skill)];
  if(hinted&&adaptive)(playSession.skillFailures||={})[srsAnswerKey(id,skill)]=true;
+ if(remembered&&!hinted&&!failed&&srsOwnedRepairPrerequisite(id,!(item.lastReward?.round===roundToken&&item.lastReward.newCard)))return false;
  const changed=srsCaptureEvidence(item,skill,remembered&&!hinted&&!failed,hinted?'hint':'self-rating',item.nextReviewAt);
  if(changed)persist();
  return changed;

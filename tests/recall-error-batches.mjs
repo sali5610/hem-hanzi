@@ -126,3 +126,92 @@ console.log('Actual staging screens: 12 real questions, two different observed e
 const summaryDecision={observations:[{modality:'meaning-to-glyph',outcome:'incorrect',selfRating:false,cardId:'好'},{modality:'meaning-to-glyph',outcome:'correct',selfRating:true,support:'hint',cardId:'你'}],pass:[],remediate:[{id:'invalid',reason:'unsupported'}],remediationIds:['invalid'],defer:['part-么']};
 const summary=r('recallSummary('+JSON.stringify(summaryDecision)+',{workload:2})');
 assert(summary.includes('1 thẻ chưa nhớ')&&summary.includes('1 thẻ chưa có câu kiểm tra')&&summary.includes('1 thẻ đã đổi lịch'));
+
+// A forgotten whole word must be reconstructed, even when all of its
+// constituent radicals/characters are already owned. The original receipt
+// still owns only the failed skill.
+app=makeApp(undefined,'#review/due',null,{adaptive:true});r=app.run;review=runtime(app);
+r('gameStorage.runAction=fn=>fn()');r(code.slice(a,b));
+r(`var forgottenWord=reviewCardFor('你好'),wordItem=book[cardId(forgottenWord)];
+ delete wordItem.memorySrs;wordItem.memoryLegacyDue=wordItem.nextReviewAt=Date.now()+30*864e5;
+ srsRecordItem(wordItem,'meaning',[Date.now()-14*864e5,'repair-chain-meaning',3,'game'],wordItem.nextReviewAt);
+ persist();startSmartDuePreview([forgottenWord]);`);
+assert.equal(r("smartDueDraft.turn.items[0].question.modality"),'glyph-to-meaning');
+await screen(()=>true);
+assert.equal(r('queuedRecallErrors().length'),1);
+assert.equal(r('availableRecallRepairBatch(queuedRecallErrors(),{freshCount:1}).length'),0);
+assert.equal(r('availableRecallRepairBatch(queuedRecallErrors(),{freshCount:0}).length'),1,'a remaining word can be reconstructed without filler');
+assert(r('startQueuedRecallGame(1)'));
+const repairId=r('playSession.id');
+assert.deepEqual(JSON.parse(r('JSON.stringify(playSession.context.skillTargets)')),[{id:'你好',skills:['meaning']}]);
+assert.deepEqual(JSON.parse(r('JSON.stringify(playSession.activities.map(a=>a.key))')),['radicals','assembly','characters','words']);
+assert.deepEqual(JSON.parse(r("JSON.stringify(playSession.activities.find(a=>a.key==='assembly').pool.map(c=>c.h).sort())")),['你','好']);
+assert.deepEqual(JSON.parse(r("JSON.stringify(playSession.activities.find(a=>a.key==='words').pool.map(c=>c.h))")),['你好']);
+assert(r("playSession.activities.find(a=>a.key==='radicals').pool.every(c=>book[cardId(c)]?.seen>0)"));
+assert(r('duePracticeCount(playSession)<=DUE_WORK_LIMIT&&playSession.activities.every(a=>a.plan.every(p=>p.indices.length<=12))'));
+assert(!r("groupAvailable(playSession,'words',0)"),'word construction stays locked until prerequisites complete');
+const initialMemory=JSON.parse(r("JSON.stringify(Object.fromEntries(playSession.activities[0].pool.map(c=>[cardId(c),book[cardId(c)].memorySrs||null])))"));
+let chainPages=0,resumedAfterGrade=false;
+while(r("currentView==='play'")){
+ const key=r('activeActivity().key');
+ let moves=0;
+ while(r('matched<total()')){
+  r(`if(mode===4){
+   const used=new Set();assemblySlots=assemblyWords[assemblyIndex].parts.map(h=>{
+    const p=assemblyPieces.find(p=>p.h===h&&!used.has(p.id));used.add(p.id);return p.id;
+   });checkAssembly();continueAssembly();
+  }else if(mode===3){
+   for(const h of wordTiles(activeWords[wordIndex]))pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)));
+  }else{
+   const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,j)=>j!==i&&!t.done&&matchingTiles(tiles[i],t));pick(i);pick(j);
+  }`);
+  app.flush();r("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
+  if(++moves>20)throw Error('Full repair board did not finish');
+ }
+ if(key==='radicals')for(const [id,history] of Object.entries(initialMemory)){
+  assert.deepEqual(JSON.parse(r('JSON.stringify(book['+JSON.stringify(id)+'].memorySrs||null)')),history,'correct owned radical practice does not advance FSRS');
+ }
+ if(key==='characters'&&!resumedAfterGrade&&r("!!playSession.skillAnswers[srsAnswerKey('你好','meaning')]")){
+  // The target skill is answered before the final word build. Reload here,
+  // not just before the first board, to catch premature chain retirement.
+  app=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true});r=app.run;review=runtime(app);
+  assert.equal(r('currentDueTurn().id'),repairId);
+  r('go(sessionLink(currentDueTurn()))');
+  assert.equal(r('activeActivity().key'),'words');
+  resumedAfterGrade=true;
+ }else r("if(mode===4||mode===3)$('#continue-round').click();else{$('#show-results').onclick();$('#nextstage').onclick();}");
+ if(++chainPages>30)throw Error('Full repair chain did not finish');
+}
+assert(resumedAfterGrade,'reload was exercised after grading the target');
+assert(r("getSession("+JSON.stringify(repairId)+").finished&&!getSession("+JSON.stringify(repairId)+").reviewClosed"));
+assert.equal(r('queuedRecallErrors().length'),0);
+assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>app.storage.get(k)).map(k=>[k,JSON.parse(app.storage.get(k))]))));
+
+// A long compound must build the existing shorter prerequisite first;
+// a single character has no made-up word stage. Bound the *full* workload.
+r(`var longWord=reviewCardFor('大学生-11')||hskCards.find(c=>c.h==='大学生');
+ var repairEntry=(card,skill)=>({id:cardId(card),card,rows:[{skill}],skill,at:0});
+ var longRepair=srsCandidatePlan([repairEntry(longWord,'composition')],12,true);
+ var charRepair=srsCandidatePlan([repairEntry(reviewCardFor('好'),'meaning')],12,true);
+ var allWordErrors=uniqueCards(hskCards.filter(c=>!c.radical&&!c.support&&c.h.length>1)).slice(0,12).map(c=>repairEntry(c,'composition'));
+ var boundedRepair=queuedRecallBatch(allWordErrors);
+ var boundedPlan=makeAdaptiveDueSession(boundedRepair,true);`);
+assert.deepEqual(JSON.parse(r("JSON.stringify(longRepair.activities.find(a=>a.key==='words').pool.map(c=>c.h))")),['大学','大学生']);
+assert(r("charRepair.activities.some(a=>a.key==='radicals')&&charRepair.activities.some(a=>a.key==='assembly')&&!charRepair.activities.some(a=>a.key==='words')"));
+assert(r("boundedRepair.length>0&&boundedRepair.length<=12&&(boundedRepair.length===1||duePracticeCount(boundedPlan)<=DUE_WORK_LIMIT)"));
+assert(r("srsCandidatePlan([repairEntry(reviewCardFor('你好'),'composition')]).activities.every(a=>a.key==='words')"),'normal due plan is still skill-specific');
+console.log('Forgotten whole-word chain: actual receipt, owned radicals, assembly, character recognition, word build, post-grade reload, workload and portable validation passed');
+
+// The originally reported composition-only error also begins at Game 1,
+ // not at the word board. Use a real new screening receipt.
+r(`var secondWord=reviewCardFor('学生'),secondItem=book[cardId(secondWord)];
+ delete secondItem.memorySrs;secondItem.memoryLegacyDue=secondItem.nextReviewAt=Date.now()+30*864e5;
+ srsRecordItem(secondItem,'composition',[Date.now()-14*864e5,'repair-chain-composition',3,'game'],secondItem.nextReviewAt);
+ persist();startSmartDuePreview([secondWord]);`);
+assert(r("smartDueDraft.turn.items[0].question.ordered"));
+await screen(()=>true);
+assert.equal(r('queuedRecallErrors()[0].skill'),'composition');
+assert(r('startQueuedRecallGame(1)'));
+assert.equal(r('activeActivity().key'),'radicals');
+assert.deepEqual(JSON.parse(r('JSON.stringify(playSession.activities.map(a=>a.key))')),['radicals','assembly','characters','words']);
+console.log('Actual composition failure starts from radical practice, not just word building');
