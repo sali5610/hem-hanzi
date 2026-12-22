@@ -1288,11 +1288,22 @@ function recallSummary(decision,plan){
   (pending.length?'<p>'+pending.length+(count?' thẻ luyện kèm (':' thẻ để ôn riêng (')+[...new Set(pending)].join(', ')+').</p>':'')+
   '<p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p>';
  }
- const failed=decision.observations.filter(o=>recallFsrsSkill(o)&&!o.qualified&&(o.outcome!=='correct'||!o.selfRating)).length;
+ const observed=decision.observations;
+ const skipped=observed.filter(o=>o.outcome==='skipped').length;
+ const hintedCorrect=observed.filter(o=>o.outcome==='correct'&&o.support==='hint').length;
+ const notRemembered=observed.filter(o=>o.outcome==='correct'&&!o.selfRating).length;
+ // Exactly the existing error-queue eligibility, not a claim of unaided recall.
+ const failed=observed.filter(o=>recallFsrsSkill(o)&&!o.qualified&&(o.outcome!=='correct'||!o.selfRating)).length;
  const unsupported=decision.remediate.filter(x=>x.reason==='unsupported').length;
- return '<p role="status">Đúng '+correct+'/'+decision.observations.length+' · '+decision.pass.length+' thẻ vượt qua</p>'+
-  '<p>'+failed+' thẻ chưa nhớ sẽ được gom vào game luyện lỗi (tối thiểu '+RECALL_GAME_MIN+' thẻ cùng dạng).</p>'+
-   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
+ const answered=observed.length-skipped;
+ return '<p role="status">'+(observed.length?decision.pass.length+'/'+observed.length+' thẻ vượt qua kiểm tra':'Chưa có thẻ được kiểm tra')+'</p>'+
+  (observed.length?'<div class="memory-skill"><div class="memory-skill-heading"><b>Trả lời đúng</b><span>'+(answered?correct+'/'+answered:'Chưa trả lời')+'</span></div>'+
+   (answered?'<progress max="'+answered+'" value="'+correct+'" aria-label="Trả lời đúng '+correct+' trên '+answered+' câu đã trả lời"></progress>':'')+
+   (hintedCorrect?'<small>'+hintedCorrect+' câu đúng có gợi ý</small>':'')+
+   (notRemembered?'<small>'+notRemembered+' câu đúng nhưng tự báo chưa nhớ</small>':'')+
+   (skipped?'<small>'+skipped+' câu bỏ qua</small>':'')+'</div>':'')+
+  (failed?'<p>'+failed+' thẻ chưa nhớ được gom vào hàng luyện lỗi (tối thiểu '+RECALL_GAME_MIN+' thẻ cùng dạng).</p>':observed.length?'<p>Không có thẻ cần gom vào game luyện lỗi trong lượt này.</p>':'')+
+  (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
   (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại</p>':'');
 }
 async function commitSmartDuePreview(draft){
@@ -2968,12 +2979,12 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  $('#due-result').hidden=summary.hidden;
  if(!summary.hidden){
   const answers=Object.values(playSession.context.adaptiveSrs?playSession.skillAnswers||{}:playSession.recall?.answers||{});
-  summary.textContent='Đã nhớ '+answers.filter(x=>x==='remembered').length+' · Chưa nhớ '+answers.filter(x=>x==='forgotten').length+' · Còn '+dueReviewCards().length+' từ đến hạn chưa ôn';
+  summary.textContent=(playSession.context.adaptiveSrs?'Kiểm tra kỹ năng trong lượt này: đạt ':'Đã nhớ ')+answers.filter(x=>x==='remembered').length+(playSession.context.adaptiveSrs?' · Cần luyện ':' · Chưa nhớ ')+answers.filter(x=>x==='forgotten').length+' · Còn '+dueReviewCards().length+' thẻ đến hẹn ôn';
   const forgotten=playSession.context.adaptiveSrs?[...new Set(Object.entries(playSession.skillAnswers||{}).filter(([,a])=>a==='forgotten').map(([key])=>JSON.parse(key)[0]))]:Object.keys(playSession.recall?.answers||{}).filter(id=>playSession.recall.answers[id]==='forgotten');
   if(forgotten.length)summary.textContent+=' · Ôn lại: '+forgotten.map(id=>cardFor(id)?.h||id).join(', ');
   for(const days of [1,7]){
    const sample=assemblyRetention(days);
-   if(sample.total)summary.textContent+=' · Tự ráp đúng sau '+days+' ngày: '+sample.correct+'/'+sample.total;
+   if(sample.total)summary.textContent+=' · Lịch sử tự ráp đúng sau '+days+' ngày: '+sample.correct+'/'+sample.total;
   }
   $('#due-result').textContent=summary.textContent;
  }
@@ -3830,6 +3841,24 @@ function transferLessonPool(n){
 function transferLessonRun(n){
  return transferGroups(transferLessonPool(n),transferHistory(transferKey())).flatMap(g=>g.items)
 }
+// Presentation only: answer modes represent observed support, not a memory score.
+// Use the existing skill-heading/progress component; never grade viewed solutions.
+function transferResultHTML(answers,total,saved){
+ const fresh=answers.filter(a=>a.newText),other=answers.filter(a=>!a.newText);
+ const skipped=Math.max(0,total-answers.length);
+ const groups=(items)=>['Tự đọc','Có gợi ý','Đã xem lời giải'].map(mode=>{
+  const rows=items.filter(a=>a.mode===mode);
+  if(!rows.length)return '';
+  const scored=mode!=='Đã xem lời giải',right=rows.filter(a=>a.correct).length;
+  return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+mode+'</b><span>'+(scored?right+'/'+rows.length+' đúng':rows.length+' câu · Không tính điểm')+'</span></div>'+
+   (scored?'<progress max="'+rows.length+'" value="'+right+'" aria-label="'+mode+': '+right+' trên '+rows.length+' câu đúng"></progress>':'')+'</div>';
+ }).join('');
+ return '<p role="status">Đã trả lời '+answers.length+'/'+total+' câu'+(skipped?' · Bỏ qua '+skipped:'')+'</p>'+
+  (fresh.length?'<h3>Câu mới chưa gặp</h3>'+groups(fresh):'')+
+  (other.length?'<h3>Các câu còn lại</h3>'+groups(other):'')+
+  (answers.length?'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.mode==='Đã xem lời giải'?'· Không tính điểm':a.correct?'✓ · Đúng':'× · Sai')+' · '+a.mode+'</p>').join(''):'')+
+  '<small>'+(saved?'Lịch sử đọc được lưu cùng tiến trình học.':'Có kết quả chưa lưu được trên máy.')+'</small>';
+}
 function openTransfer(lesson,short,items=null){
  let level=lesson?0:readingLevel
  const key=transferKey(),origin=location.hash||'#learn'
@@ -3948,7 +3977,7 @@ function openTransfer(lesson,short,items=null){
    answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
    if(!transferSave(key,d,hints,correct,!prior))saved=false
    history=transferHistory(key)
-   result.innerHTML=transferZh((correct?'Đúng rồi! ':'Đáp án · '+d.a[0]+' · ')+mode)
+   result.innerHTML=transferZh(mode==='Đã xem lời giải'?'Đã xem lời giải · Không tính điểm':(correct?'Đúng rồi! ':'Đáp án · '+d.a[0]+' · ')+mode)
    analyse();panel.querySelector('.transfer-skip').hidden=true
    const next=button(index+1===batch.length?'Kết quả':'Tiếp tục',()=>{
     if(state!==current)return
@@ -4000,11 +4029,7 @@ function openTransfer(lesson,short,items=null){
   },panel).className='transfer-skip'
  }
  function report(){
-  const fresh=answers.filter(a=>a.newText)
-  frame('Kết quả đọc', '<h3>Câu mới</h3>'+['Tự đọc','Có gợi ý','Đã xem lời giải'].map(mode=>{
-   const a=fresh.filter(x=>x.mode===mode)
-   return '<p>'+mode+' · '+(mode==='Đã xem lời giải'?a.length+' lượt không tính điểm':a.length?a.filter(x=>x.correct).length+'/'+a.length+' đúng':'Chưa thử')+'</p>'
-  }).join('')+'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc được lưu cùng tiến trình học.':'Có kết quả chưa lưu được trên máy.')+'</small>')
+  frame('Kết quả đọc',transferResultHTML(answers,batch.length,saved))
   if(!short&&!items&&!level)button('Chọn kiểu đọc',menu)
   button('Xong',exit).className='primary'
  }

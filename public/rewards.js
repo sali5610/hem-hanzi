@@ -274,16 +274,18 @@ function srsMemoryPanel(card,now=Date.now()){
  const item=book[cardId(card)];
  if(!item||!(item.seen>0||item.cleanRounds>0))return '';
  const status=srsCardStatus(item,card,now);
+ const isMeasured=row=>row.retrievability!==null&&Number.isFinite(row.retrievability)&&!row.historyConflict;
+ const measuredCount=status.rows.filter(isMeasured).length;
  const rows=status.rows.map(row=>{
-  const measured=row.retrievability!==null&&Number.isFinite(row.retrievability);
+  const measured=isMeasured(row);
   const value=measured?Math.max(0,Math.min(100,Math.round(row.retrievability*100))):null;
   const label=SRS_LABELS[row.skill];
-  return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+label+'</b><span>'+(row.historyConflict?'Ước tính từ mốc gần nhất':measured?value+'%':'Chưa đủ dữ liệu')+'</span></div>'+
+  return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+label+'</b><span>'+(row.historyConflict?'Lịch sử chưa thống nhất':measured?value+'%':'Chưa đủ dữ liệu')+'</span></div>'+
    (measured&&!row.historyConflict?'<progress max="100" value="'+value+'" aria-label="'+label+': khả năng nhớ ước tính '+value+'%"></progress>':'')+
    '<small>'+srsWaitLabel(row.due,now)+(row.historyConflict?' · Lịch sử cũ có mốc khác nhau':measured?' · Độ bền '+(row.stability<1?Math.max(1,Math.round(row.stability*24))+' giờ':Math.round(row.stability*10)/10+' ngày'):' · Giữ lịch hẹn cũ')+'</small></div>';
  }).join('');
- return '<details class="study-memory"><summary>Trạng thái trí nhớ</summary><div class="memory-content"><p>Khả năng nhớ ước tính · Mục tiêu '+Math.round(SRS_TARGET*100)+'%</p>'+rows+
-  '<p class="memory-note">Lịch ôn theo từng kỹ năng, độc lập với cấp thẻ.'+(status.complete?'':' Kỹ năng chưa được đánh giá vẫn giữ lịch hẹn cũ.')+'</p></div></details>';
+ return '<details class="study-memory"><summary>Trạng thái trí nhớ</summary><div class="memory-content"><p>Đã đo '+measuredCount+'/'+status.rows.length+' kỹ năng · '+srsWaitLabel(status.due,now)+'</p><p>Khả năng nhớ ước tính · Mục tiêu '+Math.round(SRS_TARGET*100)+'%</p>'+rows+
+  '<p class="memory-note">Lịch ôn theo từng kỹ năng, độc lập với cấp thẻ. Nhận diện đúng không đồng nghĩa với tự viết hoặc tự nói được.'+(status.rows.some(row=>!row.historyConflict&&!isMeasured(row))?' Kỹ năng chưa được đánh giá vẫn giữ lịch hẹn cũ.':'')+'</p></div></details>';
 }
 function reviewLabel(d){
  if(SRS_ACTIVE){

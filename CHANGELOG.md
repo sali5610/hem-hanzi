@@ -1,3 +1,6 @@
+### 22/12/2026 · Phase 7.3 · Feedback học và ôn
+Phase 7.3 — Feedback và tiến độ dựa trên bằng chứng: panel trí nhớ giữ collapsed ở cuối thẻ, thêm số kỹ năng thực sự đo được và lịch ôn gần nhất; lịch sử xung đột không vẽ tỷ lệ. Recall FSRS tách thẻ vượt qua, câu đúng trên số câu đã trả lời, đúng có gợi ý, đúng nhưng tự báo quên, bỏ qua, chưa có câu hỏi và đổi lịch; giữ nguyên điều kiện gom lỗi và nhánh legacy. Lượt game ôn adaptive ghi rõ số kết quả kỹ năng, không gọi số này là số thẻ/độ nhớ tuyệt đối; lịch sử tự ráp ghi nhãn riêng. Kết quả Ra phố thử chữ dùng đúng bộ đếm đã trả lời/bỏ qua, tách câu mới chưa gặp và câu còn lại, đúng tự đọc/có hỗ trợ, không báo đúng hay chấm điểm sau khi xem lời giải. Dùng lại memory-skill/heading/progress với nhãn truy cập; không thêm CSS/component, không thay grade, FSRS, nội dung, pool, reward tier, schema/flags, dữ liệu/hosting.
+
 ### 22/12/2026 · Phase 7.1–7.2 · Component và luồng đọc/ôn
 Dùng button contract chung cho nút đọc, Recall và nghe mẫu câu; hàng Ra phố thử chữ giữ activity-row. Đếm số câu đã trả lời trong bài, cập nhật tại chỗ khi đóng. Giữ đủ câu trong lượt dài khi đổi biến thể, lượt Dễ ngắn vẫn tối đa ba câu; advanced không có câu riêng của bài dùng nhóm ưu tiên. Hoạt động ở lượt single/legacy về đúng ngữ cảnh. Giữ lịch học, gameplay và dữ liệu; chỉ development.
 

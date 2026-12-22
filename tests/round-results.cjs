@@ -678,3 +678,32 @@ console.log('PASS: externally reviewed targets pruned from suspended due turns; 
  }
  console.log('Phase 7 Activities fallback: origin and partial board preserved');
 }
+
+// Screening feedback must distinguish choices, hints, skips, unsupported and stale items.
+{
+ const {run}=makeApp(undefined,undefined,null,{adaptive:true});
+ const observations=[
+  {id:'ok',modality:'meaning-to-glyph',outcome:'correct',selfRating:true,support:'choices',qualified:true},
+  {id:'hint',modality:'meaning-to-glyph',outcome:'correct',selfRating:true,support:'hint',qualified:false},
+  {id:'self',modality:'glyph-to-meaning',outcome:'correct',selfRating:false,support:'choices',qualified:false},
+  {id:'wrong',modality:'meaning-to-glyph',outcome:'incorrect',selfRating:false,support:'choices',qualified:false},
+  {id:'skip',modality:'meaning-to-glyph',outcome:'skipped',selfRating:false,support:'none',qualified:false}
+ ];
+ const decision={observations,pass:[{id:'ok'}],remediate:[{reason:'unsupported'}],defer:['stale']};
+ const render=d=>run('recallSummary('+JSON.stringify(d)+',{workload:0})');
+ const result=render(decision);
+ assert.match(result,/1\/5 thẻ vượt qua kiểm tra/);
+ assert.match(result,/max="4" value="3"/);
+ assert.match(result,/1 câu đúng có gợi ý/);
+ assert.match(result,/1 câu đúng nhưng tự báo chưa nhớ/);
+ assert.match(result,/1 câu bỏ qua/);
+ assert.match(result,/3 thẻ chưa nhớ/);
+ assert.match(result,/1 thẻ chưa có câu kiểm tra/);
+ assert.match(result,/1 thẻ đã đổi lịch/);
+ const skipped=render({...decision,observations:[observations[4]],pass:[]});
+ assert.doesNotMatch(skipped,/<progress|0\/0/);
+ const empty=render({...decision,observations:[],pass:[]});
+ assert.match(empty,/Chưa có thẻ được kiểm tra/);
+ assert.doesNotMatch(empty,/<progress|0\/0/);
+}
+console.log('Adaptive Recall summary: first answers, hints, self-rating, skips and unsupported are distinct.');

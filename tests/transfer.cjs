@@ -330,3 +330,30 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  x("answer7();action7('Kết quả').onclick();reader7.close();transferPlan=keepPlan7")
  console.log('Phase 7 reader: exact full plans, short cap, level switch, actual progress and synced-history copy PASS')
 }
+
+// Result visualization uses the actual answered subset, never awards a viewed solution.
+{
+ const rows=[{h:'你好。',newText:true,mode:'Tự đọc',correct:true},{h:'我很好。',newText:true,mode:'Tự đọc',correct:false},{h:'谢谢。',newText:false,mode:'Có gợi ý',correct:true},{h:'再见。',newText:false,mode:'Đã xem lời giải',correct:true}];
+ const result=run('transferResultHTML('+JSON.stringify(rows)+',5,true)');
+ assert.match(result,/Đã trả lời 4\/5 câu · Bỏ qua 1/);
+ assert.match(result,/Câu mới chưa gặp/);
+ assert.match(result,/Các câu còn lại/);
+ assert.match(result,/aria-label="Tự đọc: 1 trên 2 câu đúng"/);
+ assert.match(result,/aria-label="Có gợi ý: 1 trên 1 câu đúng"/);
+ assert.equal((result.match(/<progress/g)||[]).length,2);
+ assert.match(result,/再见。<\/span> · Không tính điểm · Đã xem lời giải/);
+ assert.doesNotMatch(result,/再见。<\/span> ✓/);
+ const empty=run('transferResultHTML([],3,false)');
+ assert.match(empty,/Đã trả lời 0\/3 câu · Bỏ qua 3/);
+ assert.match(empty,/Có kết quả chưa lưu/);
+ assert.doesNotMatch(empty,/<progress|Câu mới chưa gặp|Các câu còn lại/);
+ // Actual dialog report after a revealed answer.
+ run("openTransfer(4,false,[fam]);click6(region6('tools'),'Phân tích');region6('options').children[0].onclick()");
+ assert.match(run("region6('feedback').html"),/Không tính điểm/);
+ run("click6(region6('feedback'),'Kết quả')");
+ assert.match(run('panel6.html'),/Đã trả lời 1\/1 câu/);
+ assert.match(run('panel6.html'),/Không tính điểm/);
+ assert.doesNotMatch(run('panel6.html'),/<progress/);
+ run('panel6.close()');
+}
+console.log('Reading results: actual answered/skipped, fresh/repeated, hinted, revealed and ungraded evidence.');
