@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {makeApp}=require('./game-harness.cjs');
 for(const [activity,card,delay] of [['characters','好',200],['words','你好',200]]){
  const {run,advance}=makeApp();
- run("window.matchMedia=()=>({matches:true});startContext({type:'review',ids:[1],reviewIds:["+JSON.stringify(card)+"],origin:'#review'},"+JSON.stringify(activity)+")");
+ run("window.matchMedia=q=>({matches:!/prefers-reduced-motion/.test(q)});startContext({type:'review',ids:[1],reviewIds:["+JSON.stringify(card)+"],origin:'#review'},"+JSON.stringify(activity)+")");
  if(activity==='assembly'){
   run("assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id);checkAssembly()");
  }else if(activity==='words'){
@@ -22,7 +22,7 @@ for(const [activity,card,delay] of [['characters','好',200],['words','你好',2
  assert.equal(run("$('.last-match').classList.contains('popup-visible')"),false,activity);
 }
 const {run,advance}=makeApp();
-run("window.matchMedia=()=>({matches:true});startContext({type:'review',ids:[1],reviewIds:['好'],origin:'#review'},'characters');progress.autoDetail=true;pick(0);pick(1)");
+run("window.matchMedia=q=>({matches:!/prefers-reduced-motion/.test(q)});startContext({type:'review',ids:[1],reviewIds:['好'],origin:'#review'},'characters');progress.autoDetail=true;pick(0);pick(1)");
 advance(200);
 assert.equal(run("$('#detail').open"),true);
 run("showRoundResults()");

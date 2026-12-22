@@ -298,7 +298,7 @@ button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);trans
 #learnpage .pw-sign:focus-visible,#learnpage .pw-cat:focus-visible,#learnpage .pw-resume:focus-visible{outline:3px solid #b98436;outline-offset:3px}
 
 /* Due review groups reuse the lesson activity row contract. */
-.due-group-plan{margin-top:24px;display:grid;gap:10px}.due-group-plan h2{margin:10px 0 2px;font-size:1.1rem}.due-group-plan .due-group-row{width:100%;text-align:left;min-height:44px}.due-group-row .due-group-detail{display:block;margin-top:4px}.due-group-plan p{margin:4px 0;line-height:1.5}.due-group-plan .due-priority-help{margin-top:8px}.due-group-plan .due-next{font-size:.875rem}
+.due-group-plan{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:10px}.due-group-plan h2{margin:10px 0 2px;font-size:1.1rem}.due-group-plan .due-group-row{box-sizing:border-box;min-width:0;width:100%;text-align:left;min-height:44px}.due-group-row .due-group-detail{display:block;margin-top:4px}.due-group-plan p{margin:4px 0;line-height:1.5}.due-group-plan .due-priority-help{margin-top:8px}.due-group-plan .due-next{font-size:.875rem}
 
 /* Phase 4 gated recall preview: neutral options, existing button system. */
 #reviewdrawerpage .recall-screen{text-align:center}
@@ -354,3 +354,12 @@ button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);trans
 .learning-advice .advice-line small{font-size:14px;color:#66503e}
 .learning-advice a{display:flex;align-items:center;min-height:44px;color:#28593e;text-decoration:underline;text-underline-offset:3px}
 .learning-advice summary:focus-visible,.learning-advice a:focus-visible{outline:2px solid #854529;outline-offset:2px}
+
+/* Reading drawer only. Keep the reader's plain difficulty buttons. */
+.usage-content .reading-tabs [data-difficulty] > span {display:block;width:100%;min-width:0}
+.reading-count {display:block;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+.reading-meter {display:block;position:relative;margin:4px 10% 2px;height:4px;border-radius:4px;overflow:hidden}
+.reading-meter::before,.reading-meter > span {display:block;background:currentColor;height:100%;border-radius:inherit}
+.reading-meter::before {content:"";position:absolute;inset:0;opacity:.22}
+.reading-summary:not(:empty) {font-size:15px;margin-bottom:12px}
+.activity-row[data-reading-group] .reading-example {display:block;white-space:normal;overflow-wrap:anywhere;font-size:17px;line-height:1.5}

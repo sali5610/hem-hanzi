@@ -116,3 +116,8 @@
 
 #account-settings #signout-save{width:100%}#signout-status{font-size:13px;line-height:1.5;color:var(--soft);margin:8px 0 0}#account-settings[hidden],#signout-status[hidden]{display:none!important}
 #audio-credits summary{cursor:pointer;min-height:44px;display:flex;align-items:center}#audio-credits p{font-size:13px;line-height:1.5}.audio-credit-list{margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.55;max-height:40vh;overflow:auto;overflow-wrap:anywhere}.audio-credit-list a{color:inherit}
+
+/* Scroll with the back link instead of floating over the reading controls. */
+#reviewdrawerpage:not([hidden]):has(#startreading) ~ #open-settings {
+  position: absolute;
+}

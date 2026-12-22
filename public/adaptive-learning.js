@@ -38,7 +38,7 @@ function catalogueIndex(cards){
 function replayEvidence(e,card,partsFor){
  if(!validateRecallEvidence(e)||!time(e.answeredAt)||!time(e.ratedAt))return null;
  const parts=partsFor(card);
- const q=recallEngine.makeQuestion(card,{sessionId:e.sessionId,questionId:e.questionId,modality:e.modality,parts,context:e.context,repairRequired:e.repairRequired,rng:()=>0});
+ const q=recallEngine.makeDueQuestion(card,{whole:!e.question.ordered,sessionId:e.sessionId,questionId:e.questionId,modality:e.modality,parts,context:e.context,repairRequired:e.repairRequired,rng:()=>0});
  if(!q||e.question.prompt!==q.prompt||e.question.ordered!==q.ordered||e.question.selectionCount!==q.answer.length||e.question.hasHint!==!!q.hint)return null;
  const frozen={...q,options:e.question.options};
  if(!recallEngine.validateFrozenQuestion(card,frozen,parts))return null;

@@ -193,6 +193,20 @@
 #reviewdrawerpage .due-queue-meter .filled {background:#8c6244;border-color:#8c6244}
 #reviewdrawerpage .due-task .due-queue-caption {font-size:.83rem;color:#654831}
 #reviewdrawerpage .due-queue-caption strong {font-variant-numeric:tabular-nums}
+/* Read-only summaries: reuse the existing caption, progress and help-stat
+   treatments, not a new chip button or interactive state. */
+#reviewdrawerpage .due-error-chips {display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+#reviewdrawerpage .due-error-chips li {display:flex;align-items:baseline;gap:5px;padding:4px 8px;background:var(--wash,#f2e7d6);border-radius:6px;max-width:100%;overflow-wrap:anywhere;font-size:.83rem;line-height:1.4;color:#654831}
+#reviewdrawerpage .due-error-chips strong {color:#483023}
+#reviewdrawerpage .due-queue-label {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font-size:.83rem;color:#654831}
+#reviewdrawerpage .due-queue-label+.due-queue-meter {margin:-5px 0 2px}
+#reviewdrawerpage .due-repair-stages {grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:14px;margin:2px 0}
+#reviewdrawerpage .due-repair-stages>div {position:relative;min-width:0;gap:3px}
+#reviewdrawerpage .due-repair-stages>div:not(:last-child)::after {content:"›";position:absolute;right:-11px;top:50%;transform:translateY(-50%);font-size:1.1rem;line-height:1;color:#8c6244}
+#reviewdrawerpage .due-repair-stages b {color:#483023;font-weight:650;overflow-wrap:anywhere}
+#reviewdrawerpage .due-check-outcomes {display:flex;gap:4px 16px;flex-wrap:wrap;font-size:.83rem;line-height:1.4;color:#654831}
+#reviewdrawerpage .due-check-outcomes b {color:#483023}
+
 #reviewdrawerpage .due-task-direct {background:#faf3e6;box-shadow:none}
 @media(min-width:600px){
   #reviewdrawerpage .due-task {padding:20px}

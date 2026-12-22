@@ -123,3 +123,15 @@ Thẻ chữ và cấu tạo chữ trong thẻ từ: bỏ disclosure “Nhìn sâ
 ## Nhất quán component UI
 Mọi thay đổi UI phải dùng lại component và biến thể đã duyệt cho cùng chức năng. Không tự tạo kiểu khác, dùng style mặc định của trình duyệt hoặc ghi đè cục bộ làm lệch thiết kế. Nếu chưa có biến thể phù hợp, hỏi Dung trước khi thêm kiểu mới.
 Đối chiếu nền, viền, màu chữ, cỡ chữ, bo góc, khoảng cách và vùng bấm ở các trạng thái mặc định, được chọn, nhấn, focus và vô hiệu hóa khi áp dụng. Với nút thao tác, dùng quy tắc chung trong public/buttons.css, kể cả nút tạo động và nút trong popup.
+
+### Phase 7.1–7.2 · Component hiện có
+Nút đọc (gợi ý, nghe, phân tích, lựa chọn, bỏ qua, đổi câu, đóng), lựa chọn Recall và nghe mẫu câu dùng button contract/chính sách focus dùng chung; nút đóng reader dùng biến thể icon 44px, tab độ khó và lựa chọn Recall thể hiện selected bằng aria-pressed, giữ font Hán tự. Hàng Ra phố thử chữ trong bài dùng activity-row (không nhận paint/geometry CTA), hiện tổng số câu đã trả lời và số riêng cho Dễ, Trung bình, Khó trong cùng hàng. Từng mức đếm tập câu đủ điều kiện của bài hoặc tập fallback đang dùng trong reader; mức chưa có câu ghi rõ, chỉ tô xanh khi toàn bộ câu thuộc các mức khả dụng đã được trả lời. Ngăn Ra phố thử chữ hiển thị cùng thống kê ba mức trên tập câu toàn chương trình đã mở; dùng caption có sẵn, không tạo kiểu mới. Cập nhật hàng ngay khi đóng, không dựng lại bài hoặc đổi tiến độ game. Giữ đủ câu trong nhóm/lượt dài; đổi biến thể chỉ đưa câu cùng mẫu còn chờ lên trước, chooser Dễ vẫn tối đa ba câu. Không đổi chấm điểm hoặc luật mở bài. Hoạt động trong lượt single/legacy quay về origin và giữ checkpoint. Không thêm biến thể UI mới.
+
+### 22/12/2026 · Hàng Luyện thẻ quên
+Thẻ hành động hiện tổng số thẻ đang chờ và tên/số lượng từng loại lỗi bằng caption hiện có; nếu một thẻ có nhiều lỗi thì ghi rõ số lỗi kỹ năng. Meter sáu đoạn ghi rõ nhóm tương thích lớn nhất, không giả làm tổng tiến độ. Ôn bằng game ghi rõ chỉ ôn những thẻ đến hẹn chưa có câu kiểm tra phù hợp. Giữ ba thẻ, nút chung, một primary và layout hiện hữu.
+
+### 22/12/2026 · Tiến độ gom chung thẻ quên
+Meter sáu đoạn nay đếm số thẻ quên riêng biệt đã gom, không đếm số lỗi theo kỹ năng hay nhóm tương thích lớn nhất. Khi đủ, CTA ghi số thẻ của một lượt chung; các caption lỗi vẫn là thông tin phân loại, không phải các lượt tách biệt. Giữ layout, button contract và một primary; không thêm component.
+
+### 22/12/2026 · Ôn đến hẹn — tóm tắt trực quan
+Giữ thẻ hành động và button contract hiện có; thay từng dòng lỗi bằng chip thống kê chỉ đọc (caption/nền wash, không phải nút). Khi chưa sẵn sàng, hiện meter 6 thẻ và nhãn gom/chờ; khi sẵn sàng, dùng ô thống kê hướng dẫn ôn hiện có để vẽ thứ tự các nhóm game và số bàn thật từ planner. Không hiện bước không có trong lượt, không hiện meter chờ trên nhóm có thể luyện. Kiểm tra trí nhớ tóm tắt hai kết quả nhớ/quên bằng nhãn ngắn; ôn trực tiếp giữ nhãn phân biệt. Một primary; không thay logic, nút, màu ngữ cảnh hoặc dữ liệu.

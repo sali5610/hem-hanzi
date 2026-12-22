@@ -136,7 +136,7 @@ with sync_playwright() as pw:
             page.wait_for_selector('#reviewdrawerpage [data-reading-group="0"]')
             assert page.locator('#reviewdrawerpage [data-reading-group]').count() >= 1, where
             top = page.locator('#reviewdrawerpage [data-reading-group="0"]').inner_text()
-            assert top != first and wrong in top and 'Có câu từng đọc sai' in top and '100% ưu tiên' in top, (where, top)
+            assert top != first and wrong in top and 'Từng đọc sai' in top and '100% ưu tiên' in top, (where, top)
 
             # 2. Lesson resources entrance; Escape closes and leaves no dialog.
             page.evaluate("go('#lesson/6',true);renderLessonPage(6)")
@@ -144,7 +144,7 @@ with sync_playwright() as pw:
             page.locator('#lessonpage .lesson-pattern-section > summary').click()
             page.wait_for_function("Object.keys(navigationData.patternSeen||{}).some(id=>id.startsWith('6/'))")
             row = page.locator('#lessonpage [data-transfer="6"]')
-            assert row.locator('small').inner_text() == 'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.', where
+            assert row.locator('small:not([data-reading-progress])').inner_text() == 'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.', where
             fonts = page.evaluate("""() => {
               const row=document.querySelector('#lessonpage [data-transfer="6"]');
               const style=e=>getComputedStyle(e).fontFamily;
@@ -162,7 +162,8 @@ with sync_playwright() as pw:
             assert own > 3 and page.locator('#transfer-reader .transfer-mode').count() == 0, (where, own)
             assert page.locator('#transfer-reader header b').inner_text().startswith('1 / ' + str(own)), where
             assert 'Mẫu đã gặp' in page.locator('#transfer-reader small').first.inner_text() or 'Mẫu chưa gặp trực tiếp' in page.locator('#transfer-reader small').first.inner_text(), where
-            assert str(own) + ' câu' in page.locator('#lessonpage [data-transfer="6"]').inner_text(), where
+            # The row totals all three levels; the easy-level count is this lesson run.
+            assert re.search(r'Dễ: [0-9]+/' + str(own) + r'\b', page.locator('#lessonpage [data-transfer="6"]').inner_text()), where
             assert page.locator('#transfer-reader .transfer-text').inner_text().strip(), where
             page.keyboard.press('Escape')
             page.wait_for_function("!document.querySelector('#transfer-reader')")  # close event is async

@@ -221,3 +221,162 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert.equal(x("planDueGroups([cardFor('好'),cardFor('你好')]).flat().length"),2)
  assert(x("planDueGroups([cardFor('好'),cardFor('你好')]).flat().every(c=>!!c.h)"))
 }
+
+// Reading progress uses the same per-level scopes as the reader, not the easy pool alone.
+{
+ const app=makeApp(undefined,undefined,null,{legacyStorage:true}),x=app.run
+ x(`
+ for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
+ for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}
+ activityComplete=()=>true
+ const lists7=readingLevels.map((_,i)=>transferLessonPool(4,i)),list7=lists7[0],key7=transferKey()
+ const total7=lists7.flat().length
+ for(const list of lists7)transferExposure(key7,list[0])
+ `)
+ assert(x('lists7.every(list=>list.length>0)&&list7.length>3'))
+ assert.equal(x('transferActivityState(4).complete'),false)
+ assert.equal(x('transferActivityState(4).status'),x('total7+" câu"'))
+ assert.deepEqual(Array.from(x('transferActivityState(4).progress.map(p=>p.read)')),[0,0,0],'exposure alone does not count')
+ assert.match(x('transferActivity(4)'),/Dễ: 0\/\d+ · Trung bình: 0\/\d+ · Khó: 0\/\d+/)
+ x('transferSave(key7,list7[0],[],false,true)')
+ assert.equal(x('transferActivityState(4).status'),x('"Đã đọc 1/"+total7'))
+ const previous=x('JSON.stringify([book,navigationData.coverage])')
+ // Update the stable lesson row without replacing the button or page.
+ x(`const row7=document.querySelector('#lessonpage .activity-row[data-transfer="4"]')
+ const elements7=new Map(['.activity-marker','.activity-meta','.activity-copy small','[data-reading-progress]'].map(k=>[k,row7.querySelector(k)]))
+ row7.querySelector=k=>elements7.get(k)
+ const origLessonMarkup7=$('#lessonpage').innerHTML
+ window.scrollY=326
+ refreshTransferActivity(4)`)
+ assert.equal(x('row7.dataset.complete'),'false')
+ assert.equal(x("elements7.get('.activity-meta').textContent"),x('"Đã đọc 1/"+total7'))
+ x('for(const d of list7.slice(1))transferSave(key7,d,[],true,true);refreshTransferActivity(4)')
+ assert.equal(x('row7.dataset.complete'),'false','finishing easy must not mark the available advanced levels complete')
+ x('transferSave(key7,lists7[1][0],["Nghĩa"],false,true);transferSave(key7,lists7[1][0],[],true);refreshTransferActivity(4)')
+ assert.deepEqual(Array.from(x('transferActivityState(4).progress.map(p=>p.read)')),[x('list7.length'),1,0],'answer with hint/wrong counts once, retry cannot inflate progress')
+ assert.match(x("elements7.get('[data-reading-progress]').textContent"),/Trung bình: 1\/\d+ · Khó: 0\/\d+/)
+ x('for(const d of lists7.slice(1).flat())transferSave(key7,d,[],true);refreshTransferActivity(4)')
+ assert.equal(x('row7.dataset.complete'),'true')
+ assert.equal(x("elements7.get('.activity-marker').textContent"),'✓')
+ assert.equal(x("elements7.get('.activity-meta').textContent"),x('"Đã đọc "+total7+"/"+total7'))
+ assert(x("$('#lessonpage').innerHTML===origLessonMarkup7&&window.scrollY===326"))
+ assert.equal(x('JSON.stringify([book,navigationData.coverage])'),previous)
+ // Empty advanced pools are not 0/0 or false completion; fallback is the real eligible pool.
+ assert.match(x('transferActivity(1)'),/Trung bình: Chưa có câu · Khó: Chưa có câu/)
+ assert(x('transferActivityState(15).progress[1].total===readingPool(1,15).length'))
+ assert(x('transferActivityState(15).progress[2].total===readingPool(2,15).filter(d=>d.lesson===15).length'))
+ // All-level progress is shown even when the shop is on a different selected level.
+ x('readingLevel=2;renderReview("reading")')
+ // Each difficulty tab carries its own read/total count.
+ assert.equal((x("$('#reviewdrawerpage').innerHTML").match(/data-difficulty="[0-2]"[^>]*><span>[^<]+<span class="reading-count" data-reading-progress>[0-9]+\/[0-9]+<\/span>/g)||[]).length,3)
+ assert.equal(x('transferShopState(true).progress[1].read'),x('transferReadProgress(readingPool(1,Infinity),transferHistory(key7)).read'))
+ x('const oldPool7=transferLessonPool;transferLessonPool=()=>[]')
+ assert.equal(x('transferActivityState(4).open'),false)
+ assert.equal(x('transferActivityState(4).complete'),false)
+ x('transferLessonPool=oldPool7')
+}
+ 
+// Phase 7: use the actual reader event handlers, including variant navigation.
+// The explicit group remains six unique sentences, for both lesson and shop;
+// the short chooser stays at most three. No answer or SRS change is fabricated.
+{
+ const app=makeApp(undefined,undefined,null,{legacyStorage:true}),x=app.run
+ x(`
+ for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
+ for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}
+ activityComplete=()=>true
+ const bank7=readingPool(0,Infinity),family7=bank7.filter(d=>d.id==='4/grammar-1-1'&&d.fresh)
+ const plan7=[family7[0],...bank7.filter(d=>d.id!==family7[0].id&&d.lesson<=4&&d.fresh).slice(0,4),family7[1]]
+ function node7(){return {children:[],slots:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},
+  querySelector(k){return this.slots[k]??=node7()},querySelectorAll(k){return k==='[data-difficulty]'?this.tabs??=[]:[]},
+  showModal(){this.open=true},focus(){},remove(){},setAttribute(){},
+  close(){this.open=false;this.onclose?.()},set innerHTML(s){this.html=s;this.children=[];this.slots={};this.tabs=[0,1,2].map(i=>({dataset:{difficulty:String(i)}}))}}}
+ document.createElement=node7;let reader7
+ document.body.append=n=>reader7=n;window.removeEventListener=()=>{}
+ const region7=k=>reader7.querySelector('.'+k)
+ const answer7=()=>region7('options').children[0].onclick()
+ const action7=label=>region7('feedback').children.find(b=>b.textContent===label)
+ const sentence7=()=>reader7.html.match(/class="transfer-text"[^>]*>([^<]+)/)?.[1]
+ const runPlan7=lesson=>{
+  openTransfer(lesson,false,plan7)
+  const seen=[sentence7()];answer7();action7('Đổi người thân').onclick()
+  seen.push(sentence7())
+  for(let i=1;i<plan7.length;i++){
+   answer7();action7(i===plan7.length-1?'Kết quả':'Tiếp tục').onclick()
+   if(i<plan7.length-1)seen.push(sentence7())
+  }
+  const report=reader7.html
+  reader7.close();return {seen,report}
+ }
+ `)
+ for(const lesson of [4,0]){
+  const result=x('runPlan7('+lesson+')')
+  assert.equal(result.seen.length,6)
+  assert.equal(new Set(result.seen).size,6)
+  assert.deepEqual([...result.seen].sort(),[...x('plan7.map(d=>d.h)')].sort())
+  assert.equal(result.seen[1],x('family7[1].h'))
+  assert(result.report.includes('Lịch sử đọc được lưu cùng tiến trình học.')&&!result.report.includes('chỉ lưu trên máy này'))
+ }
+ // No unrelated sentence can silently displace a frozen priority group.
+ x('openTransfer(0,false,plan7.slice(0,5));answer7()')
+ assert.equal(x("!!action7('Đổi người thân')"),false)
+ x('reader7.close()')
+ // A full lesson level switch uses the full eligible set in that level.
+ x('openTransfer(7,false,transferLessonRun(7));reader7.tabs[1].onclick()')
+ const mediumLength=x('readingPool(1,7).filter(d=>d.lesson===7).length')
+ assert(mediumLength>6)
+ assert(x('reader7.html').includes('1 / '+mediumLength+' · '),'in-lesson level switch keeps the whole own-lesson plan')
+ x('reader7.close()')
+ x('openTransfer(15,false,transferLessonRun(15));reader7.tabs[1].onclick()')
+ assert.equal(x('readingPool(1,15).filter(d=>d.lesson===15).length'),0)
+ assert(x('reader7.html').includes('1 / 6 · '),'advanced fallback does not pull the entire bank into one lesson')
+ x('reader7.close()')
+ // Submit an actual answer in each advanced mode, then close the reader.
+ x('openTransfer(7,false,transferLessonRun(7));reader7.tabs[1].onclick()')
+ const scoreBefore=x('transferActivityState(7).progress[1].read')
+ x(`const answerAdvanced7=()=>{const options=region7('options').children;
+   if(options.length===2){options[0].value='wrong';options[1].onclick()}else options[0].onclick()}
+  answerAdvanced7();reader7.close()`)
+ assert.equal(x('transferActivityState(7).progress[1].read'),scoreBefore+1)
+ x('openTransfer(7,false,transferLessonRun(7));reader7.tabs[2].onclick()')
+ const hardBefore=x('transferActivityState(7).progress[2].read')
+ x('answerAdvanced7();reader7.close()')
+ assert.equal(x('transferActivityState(7).progress[2].read'),hardBefore+1)
+ // An easy short chooser still caps the run at three, even when substituting a variant.
+ x(`readingLevel=0
+ const keepPlan7=transferPlan
+ transferPlan=()=>plan7.slice(0,3)
+ openTransfer(0,true);answer7();action7('Đổi người thân').onclick()`)
+ assert(x('reader7.html').includes('2 / 3 · '))
+ x("answer7();action7('Tiếp tục').onclick()")
+ assert(x('reader7.html').includes('3 / 3 · '))
+ x("answer7();action7('Kết quả').onclick();reader7.close();transferPlan=keepPlan7")
+ console.log('Phase 7 reader: exact full plans, short cap, level switch, actual progress and synced-history copy PASS')
+}
+
+// Result visualization uses the actual answered subset, never awards a viewed solution.
+{
+ const rows=[{h:'你好。',newText:true,mode:'Tự đọc',correct:true},{h:'我很好。',newText:true,mode:'Tự đọc',correct:false},{h:'谢谢。',newText:false,mode:'Có gợi ý',correct:true},{h:'再见。',newText:false,mode:'Đã xem lời giải',correct:true}];
+ const result=run('transferResultHTML('+JSON.stringify(rows)+',5,true)');
+ assert.match(result,/Đã trả lời 4\/5 câu · Bỏ qua 1/);
+ assert.match(result,/Câu mới chưa gặp/);
+ assert.match(result,/Các câu còn lại/);
+ assert.match(result,/aria-label="Tự đọc: 1 trên 2 câu đúng"/);
+ assert.match(result,/aria-label="Có gợi ý: 1 trên 1 câu đúng"/);
+ assert.equal((result.match(/<progress/g)||[]).length,2);
+ assert.match(result,/再见。<\/span> · Không tính điểm · Đã xem lời giải/);
+ assert.doesNotMatch(result,/再见。<\/span> ✓/);
+ const empty=run('transferResultHTML([],3,false)');
+ assert.match(empty,/Đã trả lời 0\/3 câu · Bỏ qua 3/);
+ assert.match(empty,/Có kết quả chưa lưu/);
+ assert.doesNotMatch(empty,/<progress|Câu mới chưa gặp|Các câu còn lại/);
+ // Actual dialog report after a revealed answer.
+ run("openTransfer(4,false,[fam]);click6(region6('tools'),'Phân tích');region6('options').children[0].onclick()");
+ assert.match(run("region6('feedback').html"),/Không tính điểm/);
+ run("click6(region6('feedback'),'Kết quả')");
+ assert.match(run('panel6.html'),/Đã trả lời 1\/1 câu/);
+ assert.match(run('panel6.html'),/Không tính điểm/);
+ assert.doesNotMatch(run('panel6.html'),/<progress/);
+ run('panel6.close()');
+}
+console.log('Reading results: actual answered/skipped, fresh/repeated, hinted, revealed and ungraded evidence.');

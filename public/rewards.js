@@ -72,6 +72,13 @@ function srsCaptureEvidence(item,skill,good,source,legacyDue){
   console.error('Could not record adaptive memory evidence',error);if(srsRetainsEvidence())throw error;return false;
  }
 }
+// Reconstructing an owned prerequisite is practice, not a fresh
+// spaced-repetition success. Genuine mistakes and new acquisitions still
+// use the existing evidence path.
+function srsOwnedRepairPrerequisite(id,owned){
+ const s=typeof playSession!=='undefined'&&playSession;
+ return !!(owned&&s?.context?.recallFullRepair&&s.activities[s.index]?.plan?.[s.page]?.prerequisiteIds?.includes(id));
+}
 function srsCaptureGame(card,item,success,assisted,owned,legacyDue){
  if(!srsObservationEligible(card,owned))return false;
  if(mode===3&&!success&&cardId(card)!==cardId(activeWords[wordIndex]||card))return false;
@@ -87,6 +94,7 @@ function srsCaptureGame(card,item,success,assisted,owned,legacyDue){
   (playSession.skillFailures||={})[srsAnswerKey(cardId(card),skill)]=true;
   navPersist();
  }
+ if(success&&!assisted&&srsOwnedRepairPrerequisite(cardId(card),owned))return false;
  return srsCaptureEvidence(item,skill,success&&!assisted,assisted?'hint':mode===4?'assembly':'word-build',legacyDue);
 }
 function srsCaptureRecall(id,remembered){
@@ -98,6 +106,7 @@ function srsCaptureRecall(id,remembered){
  const hinted=(adaptive||SRS_ACTIVE)&&roundHinted.has(item.h);
  const failed=adaptive&&playSession.skillFailures?.[srsAnswerKey(id,skill)];
  if(hinted&&adaptive)(playSession.skillFailures||={})[srsAnswerKey(id,skill)]=true;
+ if(remembered&&!hinted&&!failed&&srsOwnedRepairPrerequisite(id,!(item.lastReward?.round===roundToken&&item.lastReward.newCard)))return false;
  const changed=srsCaptureEvidence(item,skill,remembered&&!hinted&&!failed,hinted?'hint':'self-rating',item.nextReviewAt);
  if(changed)persist();
  return changed;
@@ -274,16 +283,18 @@ function srsMemoryPanel(card,now=Date.now()){
  const item=book[cardId(card)];
  if(!item||!(item.seen>0||item.cleanRounds>0))return '';
  const status=srsCardStatus(item,card,now);
+ const isMeasured=row=>row.retrievability!==null&&Number.isFinite(row.retrievability)&&!row.historyConflict;
+ const measuredCount=status.rows.filter(isMeasured).length;
  const rows=status.rows.map(row=>{
-  const measured=row.retrievability!==null&&Number.isFinite(row.retrievability);
+  const measured=isMeasured(row);
   const value=measured?Math.max(0,Math.min(100,Math.round(row.retrievability*100))):null;
   const label=SRS_LABELS[row.skill];
-  return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+label+'</b><span>'+(row.historyConflict?'Ước tính từ mốc gần nhất':measured?value+'%':'Chưa đủ dữ liệu')+'</span></div>'+
+  return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+label+'</b><span>'+(row.historyConflict?'Lịch sử chưa thống nhất':measured?value+'%':'Chưa đủ dữ liệu')+'</span></div>'+
    (measured&&!row.historyConflict?'<progress max="100" value="'+value+'" aria-label="'+label+': khả năng nhớ ước tính '+value+'%"></progress>':'')+
    '<small>'+srsWaitLabel(row.due,now)+(row.historyConflict?' · Lịch sử cũ có mốc khác nhau':measured?' · Độ bền '+(row.stability<1?Math.max(1,Math.round(row.stability*24))+' giờ':Math.round(row.stability*10)/10+' ngày'):' · Giữ lịch hẹn cũ')+'</small></div>';
  }).join('');
- return '<details class="study-memory"><summary>Trạng thái trí nhớ</summary><div class="memory-content"><p>Khả năng nhớ ước tính · Mục tiêu '+Math.round(SRS_TARGET*100)+'%</p>'+rows+
-  '<p class="memory-note">Lịch ôn theo từng kỹ năng, độc lập với cấp thẻ.'+(status.complete?'':' Kỹ năng chưa được đánh giá vẫn giữ lịch hẹn cũ.')+'</p></div></details>';
+ return '<details class="study-memory"><summary>Trạng thái trí nhớ</summary><div class="memory-content"><p>Đã đo '+measuredCount+'/'+status.rows.length+' kỹ năng · '+srsWaitLabel(status.due,now)+'</p><p>Khả năng nhớ ước tính · Mục tiêu '+Math.round(SRS_TARGET*100)+'%</p>'+rows+
+  '<p class="memory-note">Lịch ôn theo từng kỹ năng, độc lập với cấp thẻ. Nhận diện đúng không đồng nghĩa với tự viết hoặc tự nói được.'+(status.rows.some(row=>!row.historyConflict&&!isMeasured(row))?' Kỹ năng chưa được đánh giá vẫn giữ lịch hẹn cũ.':'')+'</p></div></details>';
 }
 function reviewLabel(d){
  if(SRS_ACTIVE){
@@ -301,13 +312,22 @@ function roundRewards(){const items=Object.values(book).filter(d=>d.lastReward?.
 function matchRewardLabel(ds){return ds.map(d=>{const b=book[cardId(d)],r=b?.lastReward;return r?.round===roundToken?(r.upgrade?'Đã nâng cấp · '+tierNames[b.tier]:'Thẻ mới vào bộ sưu tập'):b?reviewLabel(b):'Đã ghép đúng'}).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')}
 function renderRoundRewards(){
  const {fresh,up}=roundRewards();
- const reviewed=new Set(roundHits.map(cardId));
- const retry=Object.values(book).filter(card=>card.needsReview&&card.wrongRound===roundToken);
+ const reviewed=new Set(roundHits.map(cardId)),component=roundHits.some(d=>d.componentOnly);
+ // A miss or hint is not necessarily a scheduled lapse: ambiguous pairs
+ // cannot be attributed to either card in FSRS. Use the real board's
+ // incorrect attempts rather than a stale legacy needsReview flag.
+ const retry=SRS_ACTIVE?[]:Object.values(book).filter(card=>card.needsReview&&card.wrongRound===roundToken);
  retry.forEach(card=>reviewed.add(cardId(card)));
- $('#resultstats').innerHTML=`<div><b>${reviewed.size}</b><span>thẻ đã luyện</span></div><div><b>${fresh}</b><span>thẻ mới</span></div><div><b>${up}</b><span>thẻ lên cấp</span></div><div><b>${retry.length}</b><span>thẻ cần ôn lại</span></div>`;
+ $('#roundcards-title').textContent=component?'Mục đã luyện':'Thẻ đã luyện';
+ const count=SRS_ACTIVE?Math.max(0,tries-matched):retry.length;
+ $('#resultstats').innerHTML=`<div><b>${reviewed.size}</b><span>${component?'mục':'thẻ'} đã luyện</span></div><div><b>${fresh}</b><span>thẻ mới</span></div><div><b>${up}</b><span>thẻ lên cấp</span></div><div><b>${count}</b><span>${SRS_ACTIVE?'lần thử sai':'thẻ cần ôn lại'}</span></div>`;
 }
-function setStats(n){const entries=hskCards.filter(d=>d.lesson===n&&!d.support);return {entries,total:entries.length,met:entries.filter(d=>(book[cardId(d)]?.seen||0)>0||(book[cardId(d)]?.cleanRounds||0)>0).length,known:entries.filter(d=>mastery(book[cardId(d)]||{})==='known').length}}
-function lessonSetSummary(n){const s=setStats(n);return `<div class="set-summary"><b>Bộ thẻ bài ${n}</b><span>Đã gặp ${s.met}/${s.total} · Đã nhớ ${s.known}/${s.total}</span><progress value="${s.met}" max="${s.total}" aria-label="Thẻ bài ${n} đã thu thập"></progress>${s.met===s.total?'<small>Đủ bộ thẻ · tiếp tục ôn để nâng cấp</small>':`<small>Còn ${s.total-s.met} thẻ chưa gặp</small>`}</div>`}
+function setStats(n){
+ const entries=hskCards.filter(d=>d.lesson===n&&!d.support);
+ const met=entries.filter(d=>(book[cardId(d)]?.seen||0)>0||(book[cardId(d)]?.cleanRounds||0)>0);
+ return {entries,total:entries.length,met:met.length,known:met.filter(d=>mastery(book[cardId(d)])==='known').length,gold:met.filter(d=>book[cardId(d)]?.tier===3).length};
+}
+function lessonSetSummary(n){const s=setStats(n);return `<div class="set-summary"><b>Bộ thẻ bài ${n}</b><span>Đã gặp ${s.met}/${s.total} · Khung vàng ${s.gold}/${s.total}</span><progress value="${s.met}" max="${s.total}" aria-label="Thẻ bài ${n} đã thu thập"></progress>${s.met===s.total?'<small>Đủ bộ thẻ · tiếp tục ôn để nâng cấp</small>':`<small>Còn ${s.total-s.met} thẻ chưa gặp</small>`}</div>`}
 function collectionRules(){
  if(SRS_ACTIVE)return '<details class="reward-rules"><summary>Cách nâng cấp thẻ</summary><p>Lịch ôn dựa trên khả năng ghi nhớ của từng kỹ năng, mục tiêu 90%. Cấp thẻ thể hiện độ bền trí nhớ, không quyết định ngày ôn.</p><p>Thẻ cũ giữ cấp khi chưa đủ đánh giá. Khi đã đo đủ kỹ năng, thẻ đủ độ bền có thể nâng cấp; một lần quên chỉ có thể hạ tối đa một cấp.</p><p>Ráp sai hoặc dùng gợi ý không được tính là tự nhớ đúng. Thẻ khung vàng vẫn được ôn khi đến hạn.</p></details>';
  const waits=['Lần đúng đầu','Sau ≥ 1 ngày','Sau ≥ 3 ngày','Sau ≥ 7 ngày'];

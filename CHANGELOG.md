@@ -1,3 +1,45 @@
+### 22/12/2026 · Sửa tràn nhóm đọc
+Giới hạn cột nhóm, cho câu mẫu xuống dòng và chỉ lấy câu đầu của đoạn. Bánh răng cuộn cùng đầu trang đọc. Test reading-drawer với đoạn mức Khó, syntax và stamp đạt. Chưa xác minh Safari thật.
+
+### 22/12/2026 · Ra phố thử chữ
+Đưa số câu đã đọc và thanh tiến độ vào từng mức. Mỗi nhóm hiện một câu mẫu, gọn số câu mới, giữ ưu tiên và từ cần ôn. Kiểm tra reading-drawer, syntax và stamp đạt. Chưa thử Safari thật.
+
+### 22/12/2026 · Vuốt ẩn Thẻ vừa ghép
+Vuốt lên, trái hoặc phải 40 px để đóng popup chung trên di động. Giữ chạm mở chi tiết và tự ẩn 5 giây. 8 ca mô phỏng, game-audio và stamp đạt. Chưa thử iPhone thật.
+
+### 22/12/2026 · Tự lên staging
+Sau mỗi task hoàn tất, tự đưa development lên staging và kiểm tra workflow preview. Production vẫn chờ “Chốt deploy”.
+
+### 22/12/2026 · Âm thanh luyện tập
+Thêm tiếng gõ quân tổng hợp Web Audio khi mở màn, trả lời đúng và hoàn thành. Giữ âm sai, ưu tiên phát âm khi ghép. Kiểm tra trí nhớ, luyện ngữ cảnh và đọc dùng mốc 80% và 100% cho hai mức thưởng cao nhất. Khi đọc chỉ tính câu tự đọc đúng. Bàn ghép thưởng riêng khi không sai và không gợi ý. Không thêm file ngoài. Base 95adb3654899806a8834c8dc32e22e06cdc77a91. Local game-audio, context-practice và stamp --check đạt. Cần nghe thử loa iPhone/PWA, chuyển màn và cân âm với giọng đọc. Chưa staging hay production.
+
+### 22/12/2026 · Ôn đến hẹn — bớt chữ, rõ lượt luyện
+Chip phân loại lỗi, thanh gom thẻ và sơ đồ game chung Bộ thủ → Ghép chữ → Ghép từ với số bàn thực tế; chỉ hiện các bước áp dụng. Rút gọn trạng thái kiểm tra, chờ, ôn trực tiếp và tiếp tục, giữ nguyên CTA, thứ tự ưu tiên, button contract và quy tắc chọn nhóm. Không còn ghi nhầm bắt buộc cùng dạng lỗi ở kết quả kiểm tra.
+
+### 22/12/2026 · Luyện thẻ quên — gom chung các từ sai
+Tích đủ 6–12 thẻ sai khác nhau qua nhiều lượt kiểm tra, không tách theo kỹ năng. Một thẻ sai nhiều kỹ năng chỉ đếm một thẻ; nhóm backlog lớn ưu tiên chung bộ thủ/chữ và tránh đuôi lẻ. Một lượt chơi lần lượt ôn các bộ thủ chung, ráp/nhận diện chữ tương đương một lần và ghép toàn bộ từ đích; chia bàn cân đối tối đa 12 mục thay vì cắt lượt vì tổng 36 mục. Meter theo số thẻ thật, giữ checkpoint/đại diện chữ khi reload và nguồn lỗi từng kỹ năng. Không đổi planner Ôn bằng game trực tiếp hay các lượt cũ.
+
+### 22/12/2026 · Luyện thẻ quên — ôn lại cấu tạo
+Lượt chữa thẻ quên mới dựng chuỗi từ bộ thủ → ráp chữ → nhận diện chữ → ghép từ đích (cụm ngắn trước từ dài), kể cả tiền đề đã thu thập; chỉ luyện cấu tạo liên quan đúng thẻ sai. Không kéo thẻ đúng ngoài chuỗi, không tính thêm FSRS success từ tiền đề đã học. Giữ chuỗi qua reload sau chấm kỹ năng đích, giữ checkpoint đã có. Giới hạn 12/36 tính trên chuỗi thật; cho luyện nốt chữ/từ lẻ có chuỗi khi hết thẻ mới để kiểm tra. Ôn trực tiếp, screening và các luồng khác không đổi.
+
+### 22/12/2026 · Ra phố thử chữ — tiến trình ba mức
+Hàng bài học và ngăn Ra phố thử chữ hiện riêng số câu đã trả lời/tổng số câu của Dễ, Trung bình, Khó. Không đếm câu chỉ mở, không cộng trùng khi trả lời lại; mức chưa đủ câu ghi rõ. Hàng chỉ hoàn thành khi đã trả lời hết tất cả câu khả dụng. Dùng đúng phạm vi bài/fallback của reader, cập nhật tại chỗ khi đóng, giữ style và lịch sử hiện có.
+
+### 22/12/2026 · Phase 7.5 · Accessibility, hiệu ứng và hiệu năng
+Phase 7.5 — Accessibility, motion & performance: bàn ráp dùng lại node slot/piece/check/help trong cùng task; cập nhật filled, glyph, aria-label, aria-pressed, disabled và lời hướng dẫn tại chỗ, không dựng lại prompt/nạp audio trên mỗi thao tác. Tạo lại đúng khi đổi task, DOM thay thế, restore hoặc reveal; không đổi pool, cấu tạo, cách chấm, hint hay checkpoint. Dùng focusForKeyboard để chọn mảnh → ô trống → mảnh còn dùng được hoặc Kiểm tra → Mở thẻ, trở lại mục tiếp theo sau popup và CTA khi hoàn thành; không ép focus khi chạm/chuột hoặc restore. Thêm tên trợ năng cho dialog/thẻ tiến độ/bàn, aria-valuenow/max/text theo số mục thật, lang mặt chữ và mặt úp, đồng bộ label hint với mặt thật được lộ rồi che lại. Reduced motion bỏ đo layout và 200ms chờ ghép đúng nhưng giữ transition/checkpoint/acknowledgement, giữ đủ 650ms nhìn lỗi, không replay reveal; audio/preference giữ nguyên. Garden projection đếm mastery một lần mỗi mục hiện hữu, cache kích thước catalogue bất biến và giữ pile DOM khi markup không đổi, invalidation khi đổi nội dung/ẩn/hiện. Không đổi style, schema, SRS, nội dung, cấp thẻ, storage, data, hosting/flags.
+
+### 22/12/2026 · Phase 7.4 · Dạo hẻm và phần thưởng
+Phase 7.4 — Gamification & town: sửa nguyên nhân mèo biến mất sau card overlay (overlay giữ nguyên map DOM), di chuyển chính button đã có tới sân tiếp theo cùng block hoặc vị trí paperwood pilot; giữ ngẫu nhiên vị trí/mèo, dữ liệu sessionStorage cũ, không dựng lại bản đồ/cuộn hoặc ghi điểm khi xem thẻ. Vẫn loại thẻ vàng khỏi lời mời của mèo, toast chỉ nói về thẻ từ đã học, không tuyên bố nhớ hết; lời mời xem lại không ép ôn. Thêm trạng thái trợ năng đã hoàn thành/có lượt dở và dấu đã qua khi cổng đang chạy lại/đang khóa, không đổi checkpoint/dot/gate/stamp. Mèo chúc mừng chỉ hiện ở cuối batch/bài thực sự hoàn thành (kể cả Tổng ôn), không phát lại trên restore; cue âm thanh và preference giữ nguyên. Bộ thẻ bài ghi số khung vàng thực, không đồng nhất với số đã nhớ. Kết quả bàn FSRS dùng số lần thử sai (tries - matched) thay cờ needsReview legacy không đáng tin để quy lỗi từng thẻ; giữ 4 ô kết quả, số thẻ mới/nâng cấp thực, nhánh legacy, gọi thành phần không thu thập là mục luyện. Không thêm component/style, XP, streak, cấp, điểm, lịch ôn, content, art, schema, feature flag, dữ liệu học hay hosting.
+
+### 22/12/2026 · Phase 7.3 · Feedback học và ôn
+Phase 7.3 — Feedback và tiến độ dựa trên bằng chứng: panel trí nhớ giữ collapsed ở cuối thẻ, thêm số kỹ năng thực sự đo được và lịch ôn gần nhất; lịch sử xung đột không vẽ tỷ lệ. Recall FSRS tách thẻ vượt qua, câu đúng trên số câu đã trả lời, đúng có gợi ý, đúng nhưng tự báo quên, bỏ qua, chưa có câu hỏi và đổi lịch; giữ nguyên điều kiện gom lỗi và nhánh legacy. Lượt game ôn adaptive ghi rõ số kết quả kỹ năng, không gọi số này là số thẻ/độ nhớ tuyệt đối; lịch sử tự ráp ghi nhãn riêng. Kết quả Ra phố thử chữ dùng đúng bộ đếm đã trả lời/bỏ qua, tách câu mới chưa gặp và câu còn lại, đúng tự đọc/có hỗ trợ, không báo đúng hay chấm điểm sau khi xem lời giải. Dùng lại memory-skill/heading/progress với nhãn truy cập; không thêm CSS/component, không thay grade, FSRS, nội dung, pool, reward tier, schema/flags, dữ liệu/hosting.
+
+### 22/12/2026 · Phase 7.1–7.2 · Component và luồng đọc/ôn
+Dùng button contract chung cho nút đọc, Recall và nghe mẫu câu; hàng Ra phố thử chữ giữ activity-row. Đếm số câu đã trả lời trong bài, cập nhật tại chỗ khi đóng. Giữ đủ câu trong lượt dài khi đổi biến thể, lượt Dễ ngắn vẫn tối đa ba câu; advanced không có câu riêng của bài dùng nhóm ưu tiên. Hoạt động ở lượt single/legacy về đúng ngữ cảnh. Giữ lịch học, gameplay và dữ liệu; chỉ development.
+
+### 22/12/2026 · Khởi động Safari có bản lưu cũ
+Tách tiến trình khách/legacy khỏi bootstrap và sync tài khoản Google; không đọc, chuyển hoặc xóa dữ liệu khách không liên quan. Merge so sánh JSON theo giá trị, không theo thứ tự key, giữ thứ tự mảng và đối chiếu raw CAS/receipt chính xác để tránh xung đột giả hoặc nhân đôi lịch sử nâng cấp; xung đột thật vẫn chặn ghi. Mã lỗi riêng cho receipt, revision, identity và trạng thái cạnh tranh; dùng overlay hiện có. Không tự reset/cache clear hoặc bỏ kiểm tra dữ liệu tài khoản.
+
 ### 22/12/2026 · Kết quả kiểm tra trí nhớ
 Giữ summary cũ cho luồng không FSRS; phục hồi cảnh báo thẻ đã đổi lịch trong FSRS, giữ thống kê lỗi gom riêng.
 
@@ -1322,3 +1364,10 @@ Chọn Dễ, Trung bình hoặc Khó. Thêm 24 tình huống đọc có trắc n
 ## 2026-12-22 — Mở rộng Ra phố thử chữ
 Thêm 120 biến thể ở mỗi mức Trung bình và Khó, ưu tiên chia đều mẫu khi cùng điểm. Staging có hồ sơ thử riêng ?fixture=reading cho 15 bài.
 Sửa khởi tạo khi mở thẳng #review/reading.
+
+## 2026-12-22 — Forgotten-card queue clarity and small-batch availability
+- Show the total unresolved distinct cards and the breakdown by failed skill/card type; explicitly label the existing six-step meter as the largest compatible group. Explain that direct games are for due cards without a suitable screening question.
+- A recheck that is due only on already queued cards no longer blocks the optional compatible 2–5-card repair group. Calculate repair workload from its actual failed skills instead of including independent assembly retries in the cap. Preserve the six-card standard, no singleton matching board, source receipts, scheduling and checkpoints.
+
+## 22/12/2026 · Kiểm tra trí nhớ theo kỹ năng
+Bổ sung câu chọn nguyên từ, nghĩa, cấu tạo và ghép từ khi kho cũ thiếu dạng đến hẹn. Giữ câu đã lưu và luồng game dự phòng.

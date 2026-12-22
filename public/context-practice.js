@@ -380,6 +380,7 @@ const renderUsagePage = (function () {
     if(!questions.length){showGroup(active);return;}
     queue = shuffle([...questions]).sort((a,b)=>Number(missed(b))-Number(missed(a)));
     index = correct = 0;
+    gameTone('opening');
     showQuestion();
    } else if (button.hasAttribute('data-usage-listen') && active?.kind==='sound' && queue && !answered) {
     if(listening)return;
@@ -413,6 +414,7 @@ const renderUsagePage = (function () {
     const ok=question.answer===button.dataset.usageAnswer;
     ( (navigationData.usageMisses||={})[active.id]||={} )[question.id]=!ok;navPersist();
     if(ok)correct++;
+    gameTone(ok?'right':'wrong');
     surface.querySelectorAll('[data-usage-answer]').forEach(option=>{
      option.disabled=true;
      option.classList.toggle('usage-valid',option.dataset.usageAnswer===question.answer);
@@ -429,6 +431,7 @@ const renderUsagePage = (function () {
     (misses[origin.id]||={})[question.scene]=!ok;
     navPersist();
     if (ok) correct++;
+    gameTone(ok?'right':'wrong');
     surface.querySelectorAll('[data-usage-answer]').forEach(option => {
      option.disabled = true;
      option.classList.toggle('usage-valid', question.answers.includes(option.dataset.usageAnswer));
@@ -440,6 +443,7 @@ const renderUsagePage = (function () {
      <button type="button" class="primary" data-usage-next>${index + 1 === queue.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>`;
    } else if (button.hasAttribute('data-usage-next') && answered) {
     index++;
+    if(index===queue.length)gameTone(scoreCue(correct,queue.length));
     if (index < queue.length) showQuestion();
     else render(heading('Đã luyện xong!') + `<p>${correct} / ${queue.length} câu đúng ở lần chọn đầu.</p>
      <div class="usage-actions"><button type="button" class="primary" data-usage-start>Luyện lại</button>

@@ -75,8 +75,10 @@ def check(engine):
     # Freeze visual animation in the test, not grading or persistence. Check
     # the persisted pending-match state before the animation callback runs.
     action=page.evaluate("""async()=>{
-      const oldTimeout=window.setTimeout;
+      const oldTimeout=window.setTimeout,oldReduced=prefersReducedMotion;
       let held=null;
+      // Reduced motion skips the match delay; restore it here so the animation callback can be held.
+      prefersReducedMotion=()=>false;
       window.setTimeout=(fn,ms,...args)=>{if(ms===matchMotionMs){held=fn;return 987654;}return oldTimeout(fn,ms,...args)};
       try{
        // Shape-only prerequisites have a checkpoint but intentionally no
@@ -95,7 +97,7 @@ def check(engine):
        const out=(await r.readOutbox('guest',a.generation,a.epoch,{limit:50})).entries;
        if(!out.some(e=>e.puts.some(x=>x.path[0]==='hanzi-garden-v1')&&e.puts.some(x=>x.path[0]==='hanzi-match-navigation-v1')))throw Error('missing atomic reward/board mutation');
        r.close();return {seen:item.seen,id:cardId(lastMatch.d),roundToken:b.roundToken,matched:b.matched};
-      }finally{window.setTimeout=oldTimeout;}
+      }finally{window.setTimeout=oldTimeout;prefersReducedMotion=oldReduced;}
     }""")
     page.reload()
     page.wait_for_function("appReady && !v2Gameplay.state().pending")

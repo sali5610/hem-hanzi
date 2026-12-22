@@ -67,6 +67,10 @@ vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf(
   constructor(){this.state='running';this.destination={}}
   createGain(){return {gain:{value:1},connect(){}}}
   decodeAudioData(bytes){return Promise.resolve(bytes)}
+  createBuffer(channels,length,rate){
+   const samples=new Float32Array(length);
+   return {getChannelData:()=>samples};
+  }
   createBufferSource(){return {connect(){},start(){fired.push(this.buffer)},stop(){}}}
   resume(){this.state='running';return Promise.resolve()}
   suspend(){this.state='suspended';return Promise.resolve()}
@@ -103,6 +107,20 @@ vm.runInContext(source.slice(source.indexOf('const gameSounds'), source.indexOf(
  assert.equal(vm.runInContext('audioGraphStale',ctx),true,'stuck resume marks the graph stale');
  await ctx.gameTone('tap');
  assert.equal(vm.runInContext('audioContext!==silent&&audioGraphStale===false',ctx),true,'next tap renews the stale graph');
+ assert.deepEqual([0,3,4,5].map(n=>ctx.scoreCue(n,5)),['paper','round','clear','perfect']);
+ for(const name of ['opening','right','clear','perfect']){
+  assert.equal(await ctx.gameTone(name),true);
+  const data=fired.at(-1).getChannelData(0);
+  assert(data.every(v=>Number.isFinite(v)&&Math.abs(v)<1));
+  assert(data.some(v=>Math.abs(v)>.05));
+ }
+ ctx.activeSpeech={};const before=fired.length;
+ await ctx.gameTone('right');assert.equal(fired.length,before);
+ ctx.activeSpeech=null;
+ vm.runInContext("setAudioLevel('speech',0)",ctx);
+ await ctx.soundEffect(true);assert.equal(fired.length,before+1);
+ vm.runInContext("setAudioLevel('effects',0)",ctx);
+ await ctx.gameTone('perfect');assert.equal(fired.length,before+1);
  console.log('WebAudio preload, stale cue suppression and live gain PASS');
 })().catch(error=>{console.error(error);process.exitCode=1});
 

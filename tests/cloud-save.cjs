@@ -23,7 +23,64 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,
  vm.runInContext('waitSyncRetry=async()=>{}',ctx);
  return {ctx,memory,ui,run:s=>vm.runInContext(s,ctx),reloads:()=>reloads,writes:()=>writes,xp:()=>JSON.parse(memory.get('hanzi-user:player:'+key)).xp};
 }
+let completed=false;
+process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('cloud-save suite exited before all async assertions completed');process.exitCode=1;}});
 (async()=>{
+ // A signed-in standalone browser must never migrate or parse unrelated
+ // legacy guest progress, even if an older build left malformed JSON behind.
+ {
+  const t=setup({standaloneShell:true,local:10,remote:10});
+  const legacy='hanzi-garden-v1',guest='hanzi-user:guest:'+key;
+  t.memory.set(legacy,'old unscoped data');
+  t.memory.set(guest,'partial JSON {');
+  assert.equal((await t.run('sync(true)')).synced,true);
+  assert.equal(t.xp(),10);assert.equal(t.writes(),0);
+  assert.equal(t.memory.get(legacy),'old unscoped data');
+  assert.equal(t.memory.get(guest),'partial JSON {');
+  assert.equal(t.memory.has('hanzi-user:guest:'+legacy),false);
+  assert.equal(t.memory.has('hanzi-legacy-imported'),false);
+  assert.equal((await t.run('sync()')).synced,true);
+ }
+ // Corruption in the authenticated account's own progress must still stop
+ // sync, not silently replace it with the cloud snapshot or discard it.
+ {
+  const t=setup({standaloneShell:true,local:10,remote:10});
+  const raw='hanzi-user:player:'+key;
+  t.memory.set(raw,'partial JSON {');
+  await assert.rejects(t.run('sync(true)'),e=>e.name==='SyntaxError');
+  assert.equal(t.memory.get(raw),'partial JSON {');assert.equal(t.writes(),0);assert.equal(t.reloads(),0);
+ }
+ // Non-standalone guest migration still works as originally designed.
+ {
+  const t=setup({local:10,remote:10});
+  t.memory.set('hanzi-garden-progress-v2','{"xp":12}');
+  await t.run('sync(true)');
+  assert.equal(t.memory.get('hanzi-legacy-imported'),'1');
+  assert.equal(t.memory.has('hanzi-user:guest:'+key),false);
+  assert.equal(t.xp(),12);assert.equal(t.writes(),1);
+ }
+ // A cached browser baseline containing the same immutable receipt with
+ // different property ordering must not be treated as divergent evidence.
+ {
+  const nav='hanzi-match-navigation-v1',book='hanzi-garden-v1',prefix='hanzi-user:player:';
+  const receipt={sessionId:'old-screen',kind:'due',observations:[{cardId:'fixture',deadline:1}],applied:['fixture']};
+  const localNav={sessions:{'old-screen':{screenReceipt:receipt}}};
+  const cloudNav={sessions:{'old-screen':{screenReceipt:{applied:['fixture'],observations:[{deadline:1,cardId:'fixture'}],kind:'due',sessionId:'old-screen'}}}};
+  const local={[key]:{xp:10},[nav]:localNav,[book]:{fixture:{seen:1,wrong:0}}};
+  const remote={[key]:{xp:20},[nav]:cloudNav,[book]:{fixture:{wrong:0,seen:1}}};
+  const t=setup({standaloneShell:true,local:10,remote:20});
+  for(const [k,v] of Object.entries(local))t.memory.set(prefix+k,JSON.stringify(v));
+  t.memory.set(prefix+'baseline',JSON.stringify(local));
+  t.ctx.fetch=async(_,o)=>{assert.notEqual(o.method,'POST');return {ok:true,status:200,json:async()=>({owner:'player',revision:2,data:remote,receipts:{}})}};
+  assert.equal((await t.run('sync(true)')).synced,true);
+  assert.equal(t.xp(),20);
+  assert.deepEqual(JSON.parse(t.memory.get(prefix+nav)),cloudNav);
+  // True conflicting receipt or affected card is still fenced; no POST.
+  const bad={...remote,[nav]:{sessions:{'old-screen':{screenReceipt:{...receipt,observations:[{cardId:'fixture',deadline:2}]}}}}};
+  t.ctx.bad=bad;t.ctx.localFixture=local;
+  assert.throws(()=>t.run('mergeSave(localFixture,localFixture,bad)'),/recall-merge-conflict/);
+ }
+ console.log('Stale browser sync: legacy guest isolation and immutable receipt order PASS');
  let t=setup();
  // The raw metadata primitive is also used to recover an account Recall receipt
  // while its activation flag is closed; preserve owner-qualified metadata keys.
@@ -730,6 +787,9 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,
  t=setup();
  assert.equal(t.run("bootFailureCode(Error('read:503'),'SYNC')"),'SYNC-READ-503');
  assert.equal(t.run("bootFailureCode(Error('sensitive diagnostic detail'),'SYNC')"),'SYNC-FAILED');
+ assert.equal(t.run("bootFailureCode(Error('recall-merge-conflict'),'SYNC')"),'SYNC-RECALL-CONFLICT');
+ assert.equal(t.run("bootFailureCode(Error('sync-revision-inconsistent'),'SYNC')"),'SYNC-REVISION-CONFLICT');
+
  assert.equal(t.run("bootFailureCode({name:'AbortError'},'SYNC')"),'SYNC-TIMEOUT');
  assert.equal(t.run("bootFailureCode({name:'QuotaExceededError'},'SYNC')"),'SYNC-STORAGE');
  // The retry URL preserves the existing route and never clears storage.
@@ -758,9 +818,17 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,
    let release;const gate=new Promise(r=>release=r);held.set(name,gate);
    try{return await fn();}finally{held.delete(name);release();}
   }}};
-  let releaseRead,entered;
+  let releaseRead,entered,posts=0;
   const started=new Promise(r=>entered=r);
-  t.ctx.fetch=async()=>{entered();await new Promise(r=>releaseRead=r);return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}})};};
+  t.ctx.fetch=async(_,options)=>{
+   if(options.method==='POST'){
+    posts++;
+    const request=JSON.parse(options.body);
+    assert.equal(request.data['hanzi-garden-v1']['你-1'].seen,1);
+    return {ok:true,status:200};
+   }
+   entered();await new Promise(r=>releaseRead=r);return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}})};
+  };
   const syncing=t.run('sync()');await started;
   const checkpoint=await t.run("accountRecallCheckpoint({owner:scope,epoch:activeEpoch}).write('due',null,{turn:{sessionId:'fixture'}})");
   assert(checkpoint&&checkpoint.raw,'local checkpoint saved while HTTP request still held');
@@ -775,6 +843,7 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,
   assert.equal(t.run("JSON.parse(store.getItem(scoped('hanzi-garden-v1')))['你-1'].seen"),1);
   assert.equal(t.run('recallCommitInFlight'),false);assert.equal(t.reloads(),0);assert.equal(t.writes(),0);
   releaseRead();await syncing;
+  assert.equal(posts,1,'ordinary sync sends the locally committed result after GET resumes');
   // A boot write that timed out holds sync; the next screening result must still be saved on this device.
   t.run("syncWriteBlocked='WRITE-TIMEOUT'");
   const again=await t.run("accountRecallCheckpoint({owner:scope,epoch:activeEpoch}).write('due',null,{turn:{sessionId:'fixture-2'}})");
@@ -827,4 +896,5 @@ function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,
  }
  console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
+ completed=true;
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -216,12 +216,15 @@ function streetProgressText(progress){
 function completionText(n){const p=lessonActivityProgress(n);if(p.length&&p.every(a=>a.unit==='nhóm'))return p.reduce((sum,a)=>sum+a.done,0)+' / '+p.reduce((sum,a)=>sum+a.total,0)+' nhóm hoạt động';return lessonCount(n)+' / '+lessonActivityCount(n)+' hoạt động'}
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
+function streetGateStatus(ready,stamped,active){
+ return !ready?(stamped?'Đã vượt qua · Hoàn thành ba bài để mở lại':'Hoàn thành ba bài để mở'):stamped?(active?'Đã vượt qua · Có lượt đang dở':'Đã vượt qua'):active?'Có lượt đang dở':'Đã mở';
+}
 function streetGate(ids){
  const key=ids.join('-'), ready=ids.every(lessonComplete);
  const session=getSession('challenge-'+key+'-all');
  const stamped=navigationData.streetStamps?.[key] || session?.finished;
  const lit=ready && (!stamped || (session && !session.finished && navigationData.lastSession===session.id));
- return `<button class="street-gate${lit?' gate-lit':''}" data-challenge="${ids.join(',')}" ${ready?'':'disabled'} aria-label="Tổng ôn bài ${ids[0]}–${ids.at(-1)} · ${stamped?'Đã vượt qua':ready?'Đã mở':'Hoàn thành ba bài để mở'}"><img class="gate-art" src="assets/pho/gate.webp" alt=""><span class="gate-plaque"><strong>Tổng ôn</strong><small>Bài ${ids[0]}–${ids.at(-1)}</small></span>${stamped?'<b class="red-seal">Đã qua</b>':ready?'':'<i class="gate-lock" aria-hidden="true"></i>'}</button>`;
+ return `<button class="street-gate${lit?' gate-lit':''}" data-challenge="${ids.join(',')}" ${ready?'':'disabled'} aria-label="Tổng ôn bài ${ids[0]}–${ids.at(-1)} · ${streetGateStatus(ready,stamped,session&&!session.finished)}"><img class="gate-art" src="assets/pho/gate.webp" alt=""><span class="gate-plaque"><strong>Tổng ôn</strong><small>Bài ${ids[0]}–${ids.at(-1)}</small></span>${stamped?'<b class="red-seal">Đã qua</b>':ready?'':'<i class="gate-lock" aria-hidden="true"></i>'}</button>`;
 }
 function yardProp(id,viewBox,kind,art){
  const baseline=kind==='chess'?72:Number(viewBox.split(' ')[1])+Number(viewBox.split(' ')[3])-2;
@@ -275,44 +278,68 @@ function playCatVoice(){
  catVoice.currentTime=0;
  catVoice.play().catch(()=>{});
 }
-function catReview(event){
+function catCardPool(){
  const learned=acquired().filter(d=>!d.radical&&!d.support);
- const pool=learned.length?learned.filter(d=>!(d.tier>=3)):hskCards.filter(d=>d.lesson===1&&!d.radical&&!d.support);
+ // The cat is an optional card encounter, never the scheduler. Gold cards
+ // still have their real SRS due dates, but remain excluded from cat prompts.
+ return {learned:learned.length>0,pool:learned.length?learned.filter(d=>(d.tier||0)<3):hskCards.filter(d=>d.lesson===1&&!d.radical&&!d.support)};
+}
+const paperwoodCatNooks=[[342,520],[848,840],[73,1068]];
+function moveStreetCat(button){
+ const oldStop=Number(button.dataset.catQuiz);
+ if(!catStops.has(oldStop))return;
+ const blockStart=Math.floor((oldStop-1)/3)*3,block=blockStart/3;
+ const stops=hskLessons.slice(blockStart,blockStart+3).map(l=>l.id);
+ const nextStop=shuffle(stops.filter(id=>id!==oldStop))[0];
+ if(!nextStop)return;
+ const slot=stops.indexOf(nextStop);
+ if(button.classList.contains('pw-cat')){
+  // The opt-in paperwood pilot uses absolute stage coordinates.
+  const [x,y]=paperwoodCatNooks[slot];
+  button.style.left=x/941*100+'%';button.style.top=y/1672*100+'%';
+ }else{
+  const next=document.querySelector('[data-street-stop="'+nextStop+'"]');
+  if(!next)return; // Don't remove a visible cat if its destination isn't mounted.
+  const nook=shuffle(catNooks.filter(n=>n!==occupiedNooks[block]))[0];
+  occupiedNooks[block]=nook;
+  button.style.setProperty('--cat-x',nook.x+'%');
+  button.style.setProperty('--cat-y',(slot===1?Math.abs(nook.y)-19:nook.y)+'%');
+  next.prepend(button);
+ }
+ button.dataset.catQuiz=String(nextStop);
+ catStops.delete(oldStop);catStops.add(nextStop);
+ try { sessionStorage.setItem('lane-cat-stops',JSON.stringify([...catStops])); } catch {}
+}
+function catReview(event){
+ const button=event.currentTarget;
+ if($('#detail').open||!catStops.has(Number(button.dataset.catQuiz)))return;
+ const {learned,pool}=catCardPool();
  const card=pool[Math.floor(Math.random()*pool.length)];
  playCatVoice();
- const button=event.currentTarget;
- const oldStop=Number(button.dataset.catQuiz);
- const blockStart=Math.floor((oldStop-1)/3)*3;
- const nextStop=shuffle(hskLessons.slice(blockStart,blockStart+3).map(l=>l.id).filter(id=>id!==oldStop))[0];
  const portrait=button.querySelector('img').cloneNode();
- if(nextStop){
-  catStops.delete(oldStop);
-  catStops.add(nextStop);
-  const block=blockStart/3;
-  occupiedNooks[block]=shuffle(catNooks.filter(nook=>nook!==occupiedNooks[block]))[0];
-  try { sessionStorage.setItem('lane-cat-stops',JSON.stringify([...catStops])); } catch {}
-  button.remove();
- }
+ moveStreetCat(button);
  if(!card){
-  renderLearn();
+  document.querySelector('.cat-praise')?.remove();
   const note=document.createElement('div');
   note.className='cat-praise';
   note.setAttribute('role','status');
-  note.textContent='Miao~ toàn thẻ vàng rồi. Giỏi quá!';
+  note.textContent=learned?'Miao~ các thẻ từ đã học đều có khung vàng!':'Miao~ chưa có thẻ từ phù hợp.';
   document.body.append(note);
   setTimeout(()=>note.remove(),3000);
   return;
  }
  showDetail(canonical(cardId(card))||card);
+ if(!$('#detail').open)return;
  const greeting=document.createElement('p');
  greeting.className='cat-greeting';
- greeting.append(portrait,document.createTextNode(learned.length?'Miao~ ôn lại từ này đi!':'Miao~ làm quen với chữ này nha!'));
+ greeting.append(portrait,document.createTextNode(learned?'Miao~ xem lại từ này nha!':'Miao~ làm quen với chữ này nha!'));
  $('#detailbody').prepend(greeting);
  $('#detail').scrollTop=0;
 }
 function streetLesson(lesson,slot,catId){
  const id=lesson.id, session=getSession('lesson-'+id), done=lessonComplete(id), active=session&&!session.finished&&!done;
  const progress=lessonActivityProgress(id),summary=streetProgressText(progress);
+ const status=done?'Đã hoàn thành bài · ':active?'Có lượt đang dở · ':'';
  const dots=progress.map(a=>{
   const percent=a.progress>=1?100:a.progress<=0?0:Math.min(99,Math.max(1,Math.round(a.progress*100)));
   return '<i class="'+(percent===100?'filled':percent>0?'partial':'')+'" data-activity="'+a.key+'" style="--dot-progress:'+percent+'%" title="'+escapeText(a.name+': '+a.done+'/'+a.total+' '+a.unit)+'"></i>';
@@ -321,7 +348,7 @@ function streetLesson(lesson,slot,catId){
  const nook=occupiedNooks[Math.floor((id-1)/3)];
  const stray=catStops.has(id)?`<button type="button" class="lane-stray" style="--cat-x:${nook.x}%;--cat-y:${slot===1?Math.abs(nook.y)-19:nook.y}%" data-cat-quiz="${id}" aria-label="Mở thẻ từ cùng mèo"><img src="assets/pho/${catArt}.webp" alt="" decoding="async"></button>`:'';
 
- return `<div class="street-stop stop-${slot}${catId===id?' shop-lit':''}">${stray}<a class="shop-front" href="#lesson/${id}" aria-hidden="true" tabindex="-1"><img class="lesson-shop" src="assets/pho/shop-${id}.webp" alt="" decoding="async" ${id>3?'loading="lazy"':''}></a><a class="shop-sign" href="#lesson/${id}" aria-label="Bài ${id} · ${lesson.name} · ${escapeText(summary)}"><i class="sign-paint" aria-hidden="true"></i><span class="sign-number">Bài ${id}</span><span class="sign-name">${lesson.name}</span><span class="sign-progress" title="${escapeText(summary)}" aria-hidden="true">${dots}</span>${done?'<b class="sign-check">✓</b>':''}</a>${active?`<a class="street-resume" href="${sessionLink(session)}">Tiếp tục</a>`:''}</div>`;
+ return `<div class="street-stop stop-${slot}${catId===id?' shop-lit':''}" data-street-stop="${id}">${stray}<a class="shop-front" href="#lesson/${id}" aria-hidden="true" tabindex="-1"><img class="lesson-shop" src="assets/pho/shop-${id}.webp" alt="" decoding="async" ${id>3?'loading="lazy"':''}></a><a class="shop-sign" href="#lesson/${id}" aria-label="Bài ${id} · ${lesson.name} · ${status}${escapeText(summary)}"><i class="sign-paint" aria-hidden="true"></i><span class="sign-number">Bài ${id}</span><span class="sign-name">${lesson.name}</span><span class="sign-progress" title="${escapeText(summary)}" aria-hidden="true">${dots}</span>${done?'<b class="sign-check">✓</b>':''}</a>${active?`<a class="street-resume" href="${sessionLink(session)}">Tiếp tục</a>`:''}</div>`;
 }
 // Private development feasibility pilot. Existing gameplay and storage remain the source of truth.
 function paperwoodPilotEnabled(){return /(?:^\?|&)paperwoodPilot=1(?:&|$)/.test(location.search||'')}
@@ -340,14 +367,14 @@ function paperwoodPilotScene(group){
  const ids=group.map(l=>l.id),key=ids.join('-'),ready=done.every(Boolean),review=getSession('challenge-'+key+'-all'),stamped=!!(navigationData.streetStamps?.[key]||review?.finished);
  [[22,278,43,107,0],[875,536,42,105,1],[23,783,42,105,2],[283,1178,44,109,3],[708,1178,44,109,3]].forEach(([x,y,w,h,i])=>{art+=img('lamp','pw-lamp'+((i===3?ready:active[i])?' lit':''),x,y,w,h)});
  const catIndex=group.findIndex(l=>catStops.has(l.id));
- if(catIndex>=0){const [x,y]=[[342,520],[848,840],[73,1068]][catIndex];art+='<button class="pw-cat" type="button" data-cat-quiz="'+ids[catIndex]+'" style="'+pos(x,y,44,50)+'" aria-label="Mở thẻ từ cùng mèo"><img src="'+root+'cat.webp" alt=""></button>'}
+ if(catIndex>=0){const [x,y]=paperwoodCatNooks[catIndex];art+='<button class="pw-cat" type="button" data-cat-quiz="'+ids[catIndex]+'" style="'+pos(x,y,44,50)+'" aria-label="Mở thẻ từ cùng mèo"><img src="'+root+'cat.webp" alt=""></button>'}
  const signPositions=[[235,205],[738,452],[224,715]];
  let signs=group.map((l,i)=>{
   const [x,y]=signPositions[i],summary=streetProgressText(progress[i]),s=getSession('lesson-'+l.id);
   const dots=progress[i].map(a=>{const percent=Math.max(0,Math.min(100,a.progress*100));return '<i class="pw-dot" data-activity="'+escapeText(a.key)+'" style="--pw-fill:'+percent+'%" title="'+escapeText(a.name+': '+a.done+'/'+a.total+' '+a.unit)+'"></i>'}).join('');
-  return '<div class="pw-sign-slot" style="left:'+x/W*100+'%;top:'+y/H*100+'%"><a class="pw-sign" href="#lesson/'+l.id+'" aria-label="Bài '+l.id+' · '+escapeText(l.name)+' · '+escapeText(summary)+'"><strong>Bài '+l.id+(done[i]?' <span class="pw-check">✓</span>':'')+'</strong><span>'+escapeText(l.name)+'</span><span class="pw-dots" aria-hidden="true">'+dots+'</span></a>'+(s&&!s.finished&&!done[i]?'<a class="pw-resume" href="'+escapeText(sessionLink(s))+'">Tiếp tục</a>':'')+'</div>';
+  return '<div class="pw-sign-slot" style="left:'+x/W*100+'%;top:'+y/H*100+'%"><a class="pw-sign" href="#lesson/'+l.id+'" aria-label="Bài '+l.id+' · '+escapeText(l.name)+' · '+(done[i]?'Đã hoàn thành bài · ':s&&!s.finished?'Có lượt đang dở · ':'')+escapeText(summary)+'"><strong>Bài '+l.id+(done[i]?' <span class="pw-check">✓</span>':'')+'</strong><span>'+escapeText(l.name)+'</span><span class="pw-dots" aria-hidden="true">'+dots+'</span></a>'+(s&&!s.finished&&!done[i]?'<a class="pw-resume" href="'+escapeText(sessionLink(s))+'">Tiếp tục</a>':'')+'</div>';
  }).join('');
- signs+='<button type="button" class="pw-sign pw-gate" data-challenge="'+ids.join(',')+'" '+(ready?'':'disabled')+' aria-label="Tổng ôn bài '+ids[0]+'–'+ids.at(-1)+' · '+(stamped?'Đã vượt qua':ready?'Đã mở':'Hoàn thành ba bài để mở')+'"><strong>Tổng ôn 1'+(stamped?' ✓':'')+'</strong><span>'+(stamped?'Đã hoàn thành':ready?'Sẵn sàng':'Bài 1–3')+'</span></button>';
+ signs+='<button type="button" class="pw-sign pw-gate" data-challenge="'+ids.join(',')+'" '+(ready?'':'disabled')+' aria-label="Tổng ôn bài '+ids[0]+'–'+ids.at(-1)+' · '+streetGateStatus(ready,stamped,review&&!review.finished)+'"><strong>Tổng ôn 1'+(stamped?' ✓':'')+'</strong><span>'+(stamped?'Đã hoàn thành':ready?'Sẵn sàng':'Bài 1–3')+'</span></button>';
  return '<section class="pw-pilot" aria-label="Bản thử cảnh Bài 1 đến 3"><div class="pw-scene">'+art+signs+'</div></section><p class="pw-boundary">Bản thử Bài 1–3 · Bài 4–15 giữ giao diện hiện tại</p>';
 }
 
@@ -935,7 +962,7 @@ function pendingDueGroups(turn=null,cards=dueReviewCards()){
  const reserved=new Set(turn?.context.reviewIds||[]);
  return planDueGroups(cards.filter(d=>!reserved.has(cardId(d))));
 }
-function srsBoundedDueCandidates(candidates){
+function srsBoundedDueCandidates(candidates,includeIndependentRepair=true,fullRepair=false){
  const chosen=[];
  for(const entry of candidates){
   if(chosen.length>=REVIEW_BOARD_LIMIT)break;
@@ -943,8 +970,8 @@ function srsBoundedDueCandidates(candidates){
   // A failed screen can require its tested skill, an unsupported screen can
   // require all due skills, and an unresolved assembly repair is independent.
   // Reserve enough room for that worst case before admitting the screen.
-  const worst=next.map(e=>({...e,rows:srsRepairRows(e.card,e.rows)}));
-  if(!chosen.length||duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan(worst).activities})<=DUE_WORK_LIMIT)chosen.push(entry);
+  const worst=includeIndependentRepair?next.map(e=>({...e,rows:srsRepairRows(e.card,e.rows)})):next;
+  if(!chosen.length||duePracticeCount({context:{adaptiveSrs:1},activities:srsCandidatePlan(worst,REVIEW_BOARD_LIMIT,fullRepair).activities})<=DUE_WORK_LIMIT)chosen.push(entry);
  }
  return chosen;
 }
@@ -1068,7 +1095,7 @@ function startCumulativeRecallPreview(session){
  const draft=smartChallengeDraft,origin=location.hash;draft.checkpointRaw=saved?.raw??null;draft.selection=[];
  // The checkpoint remains resumable if the learner leaves while saving.
  // Never force navigation from an unrelated page after the write resolves.
- saveRecallCheckpoint('cumulative',draft,turn,[],()=>{if(location.hash===origin&&smartChallengeDraft===draft){smartDueSelection=[];go('#review/recall-challenge');}});return true;
+ saveRecallCheckpoint('cumulative',draft,turn,[],()=>{if(location.hash===origin&&smartChallengeDraft===draft){gameTone('opening');smartDueSelection=[];go('#review/recall-challenge');}});return true;
 }
 function smartDueRuntime(){
  return typeof smartReviewRuntime!=='undefined'?smartReviewRuntime:null;
@@ -1084,6 +1111,7 @@ function srsRecallModalities(item,card,now){
  const projection=srsCardStatus(item,card,now),due=new Set(projection.dueSkills);
  const modes=[];
  if(due.has([...card.h].length>1?'composition':'face'))modes.push('meaning-to-glyph');
+ if([...card.h].length>1&&due.has('face'))modes.push('whole-word');
  if(due.has('meaning'))modes.push('glyph-to-meaning');
  if(due.has('assembly'))modes.push('structure');
  // Reading has no FSRS skill; preserve its legacy use for unmeasured due cards.
@@ -1105,7 +1133,7 @@ function smartDueRecords(cards,admitAt=null){
 // options (including exact-sense drift) must never count as forgotten cards.
 function splitRecallCandidates(candidates,now=Date.now()){
  const runtime=smartDueRuntime(),screenable=[],unsupported=[];
- if(!runtime)return {screenable:candidates,unsupported};
+ if(!runtime)return {screenable:candidates,unsupported,freshCount:candidates.length};
  for(const e of candidates){
   const records=smartDueRecords([e.card],now);
   if(SRS_ACTIVE)for(const r of records)r.allowedModalities=r.allowedModalities.filter(m=>m!=='glyph-to-reading');
@@ -1116,7 +1144,7 @@ function splitRecallCandidates(candidates,now=Date.now()){
  // appointment. A partial queue cannot starve a card forever.
  const queued=new Set(queuedRecallErrors(now).map(e=>e.id));
  const fresh=screenable.filter(e=>!queued.has(e.id));
- return {screenable:fresh.length?fresh:screenable,unsupported:unsupported.filter(e=>!queued.has(e.id))};
+ return {screenable:fresh.length?fresh:screenable,freshCount:fresh.length,unsupported:unsupported.filter(e=>!queued.has(e.id))};
 }
 function startSmartDuePreview(cards){
  const runtime=smartDueRuntime();
@@ -1138,6 +1166,7 @@ function startSmartDuePreview(cards){
  const draft=smartDueDraft,origin=location.hash;draft.checkpointRaw=saved?.raw??null;draft.selection=[];
  saveRecallCheckpoint('due',draft,turn,[],()=>{
   if(smartDueDraft!==draft)return;
+  if(location.hash===origin||onRecallView('due'))gameTone('opening');
   if(onRecallView('due'))renderSmartDuePreview();
   else if(location.hash===origin)go('#review/due');
  });
@@ -1148,7 +1177,18 @@ function smartDueAction(questionId,action,expectedDraft){
  if(recallCheckpointBusy||!review||!draft||draft!==expectedDraft||!kind||!onRecallView(kind))return;
  const next=review.advance(draft.turn,questionId,action);
  if(next===draft.turn)return;
- saveRecallCheckpoint(kind,draft,next,[],()=>{draft.turn=next;draft.selection=[];if(onRecallView(kind)&&activeRecallDraft()===draft)renderSmartDuePreview();});
+ if(action.type==='submit'){
+  const result=review.view(next).question?.outcome;
+  if(result==='correct'||result==='incorrect')gameTone(result==='correct'?'right':'wrong');
+ }else if(action.type==='hint')gameTone('hint');
+ else if(action.type==='skip')gameTone('paper');
+ saveRecallCheckpoint(kind,draft,next,[],()=>{draft.turn=next;draft.selection=[];if(onRecallView(kind)&&activeRecallDraft()===draft){
+  if(!review.view(next).question){
+   const tested=next.items.filter(i=>i.question);
+   gameTone(scoreCue(tested.filter(i=>i.state?.outcome==='correct').length,tested.length));
+  }
+  renderSmartDuePreview();
+ }});
 }
 function smartDueReveal(entry,expectedDraft){
  const draft=activeRecallDraft(),kind=recallKind();
@@ -1247,32 +1287,83 @@ function queuedRecallErrors(now=Date.now()){
  }
  return [...pending.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
 }
-// A recognition group is compatible only within the same format and card type;
-// semantic collisions cannot create a one-card side board in the selected game.
-function queuedRecallBatch(errors=queuedRecallErrors(),minimum=RECALL_GAME_MIN){
- const buckets=new Map(),choices=[];
+// The breakdown describes observed mistakes; it must not partition the
+// repair game. A full reconstruction shares dependencies across skills.
+function recallErrorBuckets(errors){
+ const buckets=new Map();
  for(const e of errors){
   const key=e.skill+':'+(e.card.radical?'radical':'character');
   if(!buckets.has(key))buckets.set(key,[]);
   buckets.get(key).push(e);
  }
- for(const entries of buckets.values()){
-  const skill=entries[0].skill,recognitionSkill=['face','meaning'].includes(skill);
-  const compatible=recognitionSkill?recognitionBoards(entries.map(e=>e.card),REVIEW_BOARD_LIMIT,skill==='meaning',false).map(cards=>cards.map(c=>entries.find(e=>e.id===cardId(c)))):[entries];
-  for(const group of compatible){
-   const selected=srsBoundedDueCandidates(group);
-   if(selected.length>=minimum)choices.push(selected);
+ return buckets;
+}
+// Aggregate multiple observed skills on a card into a single target, keeping
+// their exact source references for reconciliation and durable claims.
+function queuedRecallCards(errors){
+ const byId=new Map();
+ for(const e of errors){
+  const entry=byId.get(e.id)||{id:e.id,card:e.card,item:e.item,rows:[],sources:[],at:e.at};
+  if(!entry.rows.some(row=>row.skill===e.skill)){
+   entry.rows.push({skill:e.skill});
+   if(e.source)entry.sources.push({source:e.source,id:e.id,skill:e.skill});
   }
+  entry.at=Math.min(entry.at,e.at);
+  byId.set(e.id,entry);
  }
- return choices.sort((a,b)=>b.length-a.length||a[0].at-b[0].at)[0]||[];
+ // Use one eligible representative per shared memory identity, as the
+ // adaptive planner does. Unselected alias receipts are never claimed.
+ return srsUniqueEntries([...byId.values()]).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+}
+function queuedRecallBatch(errors=queuedRecallErrors(),minimum=RECALL_GAME_MIN){
+ const cards=queuedRecallCards(errors);
+ if(cards.length<minimum)return [];
+ // Keep all 6–12 accumulated cards in one reconstruction session. If the
+ // backlog exceeds twelve, balance the target groups to avoid a tiny tail.
+ // The 12-item limit belongs to each activity board, not the sum of all
+ // prerequisite activities (which can naturally exceed 36 for six words).
+ const size=Math.ceil(cards.length/Math.ceil(cards.length/REVIEW_BOARD_LIMIT));
+ if(cards.length<=REVIEW_BOARD_LIMIT)return cards;
+ const ranked=cards.map(e=>({entry:e,links:dueAffinity(e.card)}));
+ const first=ranked.shift(),chosen=[first.entry],links=new Set(first.links);
+ while(chosen.length<size&&ranked.length){
+  // Start with the oldest unresolved card, then select the greatest
+  // overlap in shared characters, canonical radicals and short compounds.
+  // With no overlap still use an actual forgotten card, never a filler.
+  let index=0,score=-1;
+  for(const [i,candidate] of ranked.entries()){
+   const affinity=dueLinkWeight(links,candidate.links);
+   if(affinity>score){index=i;score=affinity;}
+  }
+  const [next]=ranked.splice(index,1);
+  chosen.push(next.entry);for(const link of next.links)links.add(link);
+ }
+ return chosen;
+}
+function recallErrorBreakdown(errors){
+ const labels={'face:radical':'Nhận mặt bộ thủ','meaning:radical':'Nhớ nghĩa bộ thủ','face:character':'Nhận mặt chữ','meaning:character':'Nhớ nghĩa chữ/từ','assembly:character':'Ráp chữ','composition:character':'Ghép từ'};
+ return [...recallErrorBuckets(errors)].map(([key,entries])=>({label:labels[key],count:new Set(entries.map(e=>e.id)).size}));
+}
+// A due recheck of a queued card is not a new screening opportunity.
+// Once there are no fresh screenable cards, offer the actual 2–5
+// mixed remainder rather than indefinitely hiding its repair action.
+function availableRecallRepairBatch(errors,split,batch=queuedRecallBatch(errors)){
+ if(batch.length||split.freshCount)return batch;
+ const remainder=queuedRecallBatch(errors,2);
+ // A single forgotten character/word has a real reconstruction path;
+ // do not strand it once screening is exhausted. A radical-only single
+ // pair still waits rather than manufacturing remembered filler.
+ return remainder.length?remainder:queuedRecallBatch(errors.filter(e=>!e.card.radical),1);
 }
 function startQueuedRecallGame(minimum=RECALL_GAME_MIN){
  if(currentDueTurn()||smartDueDraft||recallCheckpointBusy)return false;
- const chosen=queuedRecallBatch(queuedRecallErrors(),minimum);
+ const errors=queuedRecallErrors();
+ const chosen=queuedRecallBatch(minimum===1?errors.filter(e=>!e.card.radical):errors,minimum);
  if(!chosen.length)return false;
- const session=makeAdaptiveDueSession(chosen);
+ const session=makeAdaptiveDueSession(chosen,true,true);
  if(!session)return false;
- session.context.recallRepairSources=chosen.map(({source,id,skill})=>({source,id,skill}));
+ const targets=new Set(session.context.reviewIds);
+ session.context.recallRepairSources=chosen.filter(e=>targets.has(e.id)).flatMap(e=>e.sources);
  navigationData.sessions[session.id]=session;navigationData.lastSession=session.id;
  navPersist();go(sessionLink(session));return true;
 }
@@ -1288,11 +1379,22 @@ function recallSummary(decision,plan){
   (pending.length?'<p>'+pending.length+(count?' thẻ luyện kèm (':' thẻ để ôn riêng (')+[...new Set(pending)].join(', ')+').</p>':'')+
   '<p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p>';
  }
- const failed=decision.observations.filter(o=>recallFsrsSkill(o)&&!o.qualified&&(o.outcome!=='correct'||!o.selfRating)).length;
+ const observed=decision.observations;
+ const skipped=observed.filter(o=>o.outcome==='skipped').length;
+ const hintedCorrect=observed.filter(o=>o.outcome==='correct'&&o.support==='hint').length;
+ const notRemembered=observed.filter(o=>o.outcome==='correct'&&!o.selfRating).length;
+ // Exactly the existing error-queue eligibility, not a claim of unaided recall.
+ const failed=observed.filter(o=>recallFsrsSkill(o)&&!o.qualified&&(o.outcome!=='correct'||!o.selfRating)).length;
  const unsupported=decision.remediate.filter(x=>x.reason==='unsupported').length;
- return '<p role="status">Đúng '+correct+'/'+decision.observations.length+' · '+decision.pass.length+' thẻ vượt qua</p>'+
-  '<p>'+failed+' thẻ chưa nhớ sẽ được gom vào game luyện lỗi (tối thiểu '+RECALL_GAME_MIN+' thẻ cùng dạng).</p>'+
-   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
+ const answered=observed.length-skipped;
+ return '<p role="status">'+(observed.length?decision.pass.length+'/'+observed.length+' thẻ vượt qua kiểm tra':'Chưa có thẻ được kiểm tra')+'</p>'+
+  (observed.length?'<div class="memory-skill"><div class="memory-skill-heading"><b>Trả lời đúng</b><span>'+(answered?correct+'/'+answered:'Chưa trả lời')+'</span></div>'+
+   (answered?'<progress max="'+answered+'" value="'+correct+'" aria-label="Trả lời đúng '+correct+' trên '+answered+' câu đã trả lời"></progress>':'')+
+   (hintedCorrect?'<small>'+hintedCorrect+' câu đúng có gợi ý</small>':'')+
+   (notRemembered?'<small>'+notRemembered+' câu đúng nhưng tự báo chưa nhớ</small>':'')+
+   (skipped?'<small>'+skipped+' câu bỏ qua</small>':'')+'</div>':'')+
+  (failed?'<p>'+failed+' thẻ chưa nhớ được gom để luyện chung.</p>':observed.length?'<p>Không có thẻ cần gom vào game luyện lỗi trong lượt này.</p>':'')+
+  (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
   (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại</p>':'');
 }
 async function commitSmartDuePreview(draft){
@@ -1588,12 +1690,28 @@ function reviewDrawerKey(hash=location.hash){
  return /^#review\/(due|mistakes|mix|reading)$/.exec(path)?.[1]||'';
 }
 // A learner should see the next action, not implementation terminology.
-// Counts are real per-flow counts, and queue progress is the largest compatible
-// group, not the total number of errors across different skills.
-function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,batch}){
- const knownErrors=new Set(errors.map(e=>e.id)).size;
+// Queue progress counts distinct playable forgotten cards, not error skills.
+// All their prerequisites are shared inside a single repair session.
+function dueRepairStagesHTML(practiceBatch){
+ // Preview exactly the same shared stages that the start action will build.
+ // The number of boards includes both recognition formats where applicable.
+ const {activities}=srsCandidatePlan(practiceBatch,REVIEW_BOARD_LIMIT,true,true);
+ const groups=[];
+ for(const activity of activities){
+  let group=groups.find(g=>g.group===activity.group);
+  if(!group){group={group:activity.group,boards:0,assembly:false};groups.push(group);}
+  group.boards+=activity.plan.length;
+  if(activity.key==='assembly')group.assembly=true;
+ }
+ const labels=['Bộ thủ','Ghép chữ','Ghép từ'];
+ return '<div class="due-help-limits due-repair-stages" role="list" aria-label="Thứ tự game luyện thẻ quên">'+
+  groups.map((g,i)=>'<div role="listitem"><strong>'+ (i+1) +'</strong><b>'+(g.group===1&&!g.assembly?'Nhớ chữ':labels[g.group])+'</b><span>'+g.boards+' bàn</span></div>').join('')+'</div>';
+}
+function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch}){
+ const knownErrors=queuedRecallCards(errors).length;
  const ready=practiceBatch.length;
- const best=ready||queuedRecallBatch(errors,1).length;
+ const best=Math.min(RECALL_GAME_MIN,knownErrors);
+ const breakdown=recallErrorBreakdown(errors);
  const direct=split.unsupported.length;
  const directCount=srsBoundedDueCandidates(split.unsupported).length;
  const checkCount=split.screenable.length;
@@ -1602,22 +1720,24 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,b
  const section=(kind,title,meta,body)=>'<section class="due-task due-task-'+kind+'"><div class="due-task-heading"><h2>'+title+'</h2>'+meta+'</div>'+body+'</section>';
  const countTag=n=>'<span class="due-task-count">'+n+' thẻ</span>';
  if(turn)return '<section class="usage-content due-review-overview">'+header+
-  section('active','Lượt ôn đang dở',countTag(count),'<p>Tiếp tục từ bàn game đang chơi.</p>'+button('startneeded','Tiếp tục lượt ôn',true))+'</section>';
+  section('active','Lượt ôn đang dở',countTag(count),button('startneeded','Tiếp tục lượt ôn',true))+'</section>';
  if(!checkCount&&!knownErrors&&!direct)return '<section class="usage-content due-review-overview">'+header+
-  section('empty','Đã ôn hết thẻ đến hẹn','','<p>Quay lại khi có thẻ cần ôn tiếp.</p>')+'</section>';
+  section('empty','Đã ôn hết thẻ đến hẹn','','')+'</section>';
  const screen=section('check','Kiểm tra trí nhớ',countTag(checkCount),
-  checkCount?'<p>Thẻ nhớ không phải chơi lại. Thẻ quên được gom để luyện.</p>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready):
-  '<p>Đã kiểm tra hết thẻ có bài kiểm tra.</p>');
+  checkCount?'<div class="due-check-outcomes"><span><b aria-hidden="true">✓</b> Đã nhớ: xong</span><span><b aria-hidden="true">↪</b> Chưa nhớ: gom luyện</span></div>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready):
+  '<p class="due-queue-caption">Đã kiểm tra hết</p>');
  const meter=Array.from({length:RECALL_GAME_MIN},(_,i)=>'<span'+(i<best?' class="filled"':'')+'></span>').join('');
- const queueBody=ready?
-  '<p>'+ (batch.length?'Đã đủ nhóm để luyện.':'Có thể luyện phần còn lại hoặc chờ thêm thẻ quên.')+'</p>'+
-   button('start-recall-errors','Luyện '+ready+' thẻ quên',true):
-  knownErrors?'<div class="due-queue-meter" role="progressbar" aria-label="Số thẻ cùng dạng đã gom" aria-valuemin="0" aria-valuemax="'+RECALL_GAME_MIN+'" aria-valuenow="'+Math.min(best,RECALL_GAME_MIN)+'">'+meter+'</div>'+
-   '<p class="due-queue-caption"><strong>'+best+'/'+RECALL_GAME_MIN+'</strong> thẻ cùng dạng · Chờ gom thêm</p><p>Tiếp tục kiểm tra trí nhớ để gom đủ nhóm; chưa cần chơi game.</p>':
-  '<p>Chưa có thẻ quên cần luyện lại.</p>';
- const repair=section('repair','Luyện thẻ quên',countTag(knownErrors),queueBody);
+ const groups=knownErrors?'<ul class="due-error-chips" aria-label="Các kỹ năng sai">'+
+  breakdown.map(g=>'<li class="due-queue-caption"><strong>'+g.count+'</strong> '+g.label+'</li>').join('')+'</ul>'+
+  (errors.length>knownErrors?'<p class="due-queue-caption">'+errors.length+' lỗi kỹ năng trên '+knownErrors+' thẻ</p>':''):'';
+ const queueBody=groups+(ready?
+  dueRepairStagesHTML(practiceBatch)+button('start-recall-errors','Luyện '+ready+' thẻ quên',true):
+  knownErrors?'<div class="due-queue-label"><span>Đã gom <strong>'+best+'/'+RECALL_GAME_MIN+'</strong></span><span>Chờ gom thêm</span></div>'+
+   '<div class="due-queue-meter" role="progressbar" aria-label="Số thẻ quên đã gom" aria-valuemin="0" aria-valuemax="'+RECALL_GAME_MIN+'" aria-valuenow="'+best+'">'+meter+'</div>':
+  '<p class="due-queue-caption">Chưa có thẻ quên</p>');
+ const repair=section('repair','Luyện thẻ quên','<span class="due-task-count">'+knownErrors+' thẻ đang chờ</span>',queueBody);
  const other=direct?section('direct','Ôn bằng game',countTag(direct),
-  '<p>Chưa có bài kiểm tra trí nhớ riêng cho các thẻ này. Có thể ôn bằng game.</p>'+
+  '<p class="due-queue-caption">Thẻ chưa có câu kiểm tra phù hợp</p>'+
   button('start-unsupported-due','Ôn '+directCount+' thẻ bằng game',!ready&&!checkCount)):'';
  return '<section class="usage-content due-review-overview">'+header+(ready?repair+screen:screen+repair)+other+'</section>';
 }
@@ -1632,8 +1752,7 @@ function renderReview(drawerKey=''){
  const turn=currentDueTurn(),due=SRS_ACTIVE?candidates.map(e=>e.card):dueReviewCards(need);
  const queueEnabled=SRS_ACTIVE&&!!smartDueRuntime(),split=queueEnabled?splitRecallCandidates(candidates,now):null;
  const errors=queueEnabled?queuedRecallErrors(now):[],batch=queueEnabled?queuedRecallBatch(errors):[];
- const remainder=queueEnabled&&!split.screenable.length&&!batch.length?queuedRecallBatch(errors,2):[];
- const practiceBatch=batch.length?batch:remainder;
+ const practiceBatch=queueEnabled?availableRecallRepairBatch(errors,split,batch):[];
  const duePlans=SRS_ACTIVE?null:pendingDueGroups(turn,due);
  const count=turn?.context.reviewIds.length||(duePlans?duePlans[0]?.length||0:srsBoundedDueCandidates(split?split.screenable:candidates).length);
  const dueCount=due.length;
@@ -1664,7 +1783,7 @@ function renderReview(drawerKey=''){
   attachLearningAdvice(page.querySelector('.usage-content'),drawerKey);
   if(isDue&&queueEnabled&&!turn){
    const repairButton=page.querySelector('#start-recall-errors');
-   if(repairButton)repairButton.onclick=()=>gameStorage.runAction(()=>startQueuedRecallGame(batch.length?RECALL_GAME_MIN:2));
+   if(repairButton)repairButton.onclick=()=>gameStorage.runAction(()=>startQueuedRecallGame(batch.length?RECALL_GAME_MIN:practiceBatch.length>1?2:1));
    const unsupportedButton=page.querySelector('#start-unsupported-due');
    if(unsupportedButton)unsupportedButton.onclick=()=>gameStorage.runAction(()=>{if(currentDueTurn()||smartDueDraft||recallCheckpointBusy)return;const at=Date.now(),fresh=splitRecallCandidates(srsCappedCandidates(srsCandidateDue(at),at),at);const selected=srsBoundedDueCandidates(fresh.unsupported);if(selected.length)startAdaptiveDueTurn(selected);});
   }
@@ -1721,7 +1840,7 @@ function srsRepairRows(card,rows){
  return book[id]?.assemblyRetry&&srsCardSkills(card).includes('assembly')&&!rows.some(r=>r.skill==='assembly')
   ?[...rows,{skill:'assembly'}]:rows;
 }
-function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT){
+function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT,fullRepair=false,combinedRepair=false,previousParts=[]){
  if(!Number.isInteger(limit)||limit<1||limit>REVIEW_BOARD_LIMIT)throw Error('Invalid review board limit');
  // Limit unique due targets; prerequisite-only cards do not consume the
  // target quota, but every individual board is still capped.
@@ -1750,7 +1869,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   put(card.radical||card.kind==='radical'?'radicals':'characters',card,skill,prerequisite);
  }
  function needRadical(card){
-  if(knownPiece(card))return;
+  if(!fullRepair&&knownPiece(card))return;
   addRecognition(card,'face',true);addRecognition(card,'meaning',true);
  }
  function addAssembly(card,prerequisite){
@@ -1759,7 +1878,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   for(const task of path.tasks.filter(playableAssemblyTask))put('assembly',task,'assembly',prerequisite);
  }
  function needCharacter(card){
-  if(!card||knownPiece(card))return;
+  if(!card||!fullRepair&&knownPiece(card))return;
   if(card.radical||card.kind==='radical'){needRadical(card);return;}
   addAssembly(card,true);addRecognition(card,'face',true);addRecognition(card,'meaning',true);
  }
@@ -1767,17 +1886,59 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
   return hskCards.find(c=>c.h===h&&c.lesson===word.lesson&&c.exampleWord===word.h)||
    lessonCharacters([word.lesson]).find(c=>c.h===h)||cardFor(h);
  }
+ // Equivalent constituent cards can have lesson-specific IDs (学, 们).
+ // Share a representative only when glyph, reading, meaning and category
+ // agree. An actual failed target keeps its own ID. On restore keep the
+ // original representative so a pruned neighbour cannot change a board.
+ const sharedParts=new Map(),frozenParts=new Set();
+ const partKey=c=>JSON.stringify([c.h,c.p,c.m,c.category,c.pos]);
+ function registerPart(card,frozen=false){
+  if(!card||card.radical||[...card.h].length!==1)return;
+  const key=partKey(card),old=sharedParts.get(key);
+  if(frozenParts.has(key))return;
+  const rank=c=>Number(targetSkills.has(cardId(c)))*2+Number(owned(c));
+  if(!old||frozen||rank(card)>rank(old))sharedParts.set(key,card);
+  if(frozen)frozenParts.add(key);
+ }
+ if(combinedRepair){
+  previousParts.forEach(c=>registerPart(c,true));
+  selected.forEach(({card})=>registerPart(card));
+  const explored=new Set();
+  function collectParts(word){
+   const id=cardId(word);
+   if(explored.has(id))return;
+   explored.add(id);
+   for(const h of new Set([...word.h]))registerPart(partCard(h,word));
+   wordPrerequisites(word).forEach(collectParts);
+  }
+  selected.filter(({card})=>!card.radical&&[...card.h].length>1).forEach(({card})=>collectParts(card));
+ }
  const visitedWords=new Set();
  function addComposition(card,prerequisite){
   const id=cardId(card);
   if(visitedWords.has(id))return;
   visitedWords.add(id);
-  for(const h of new Set([...card.h]))needCharacter(partCard(h,card));
-  for(const part of wordPrerequisites(card))if(!owned(part)&&!learnedWords.has(part.h))addComposition(part,true);
+  for(const h of new Set([...card.h])){
+   const part=partCard(h,card);
+   needCharacter(combinedRepair&&part?sharedParts.get(partKey(part))||part:part);
+  }
+  for(const part of wordPrerequisites(card))if(fullRepair||!owned(part)&&!learnedWords.has(part.h))addComposition(part,true);
   put('words',card,'composition',prerequisite);
  }
  for(const {card,id} of selected){
   const skills=targetSkills.get(id);
+  // Reconstruct only the actual forgotten card and its own dependencies:
+  // do not select the rest of its lesson or other remembered targets.
+  // Keep only the failed skills as scheduled targets; the other steps
+  // are linked practice, not extra due-card admissions.
+  if(combinedRepair&&(card.radical||card.kind==='radical')){
+   // A mixed radical-only queue also shares both matching formats,
+   // without a one-card side game merely because its failed skill differed.
+   needRadical(card);
+  }else if(fullRepair&&!card.radical&&card.kind!=='radical'){
+   if([...card.h].length>1)addComposition(card,!skills.has('composition'));
+   else needCharacter(card);
+  }
   for(const skill of skills){
    if(skill==='face'||skill==='meaning')addRecognition(card,skill,false);
    else if(skill==='assembly')addAssembly(card,false);
@@ -1801,6 +1962,7 @@ function srsCandidatePlan(candidates=srsCandidateDue(),limit=REVIEW_BOARD_LIMIT)
    // Keep prerequisite words shorter than the compound that needs them.
    if(skill==='composition')list=[...list].sort((a,b)=>a.card.h.length-b.card.h.length);
    const boards=recognitionSkill?recognitionBoards(list.map(r=>r.card),limit,skill==='meaning',true):
+    combinedRepair?spreadRounds(list.map(r=>r.card),limit):
     Array.from({length:Math.ceil(list.length/limit)},(_,i)=>list.slice(i*limit,(i+1)*limit).map(r=>r.card));
    if(skill==='meaning')pairReviewPictures(boards,limit,card=>card);
    const rowMap=new Map(list.map(r=>[r.id,r]));
@@ -1820,11 +1982,11 @@ function srsSessionSkill(session=playSession){return session?.context.adaptiveSr
 function srsSessionObservation(session,id,skill,index,page){
  return srsCanonicalHistory(srsSharedItem(book[id],id)?.memorySrs?.[skill]).events.find(e=>e[1]===srsBoardToken(session,index,page));
 }
-function makeAdaptiveDueSession(candidates=srsCandidateDue()){
- const {targets,activities}=srsCandidatePlan(candidates);
+function makeAdaptiveDueSession(candidates=srsCandidateDue(),fullRepair=false,combinedRepair=false){
+ const {targets,activities}=srsCandidatePlan(candidates,REVIEW_BOARD_LIMIT,fullRepair,combinedRepair);
  if(!targets.length||!activities.length)return null;
  const now=Date.now();
- return {id:'adaptive-'+now+'-'+Math.random().toString(36).slice(2,10),context:{type:'review',dueBatch:true,adaptiveSrs:1,started:true,ids:[],reviewIds:targets.map(t=>t.id),skillTargets:targets,origin:'#review/due'},
+ return {id:'adaptive-'+now+'-'+Math.random().toString(36).slice(2,10),context:{type:'review',dueBatch:true,adaptiveSrs:1,started:true,ids:[],reviewIds:targets.map(t=>t.id),skillTargets:targets,...(fullRepair?{recallFullRepair:1}:{}),...(combinedRepair?{recallCombinedRepair:1}:{}),origin:'#review/due'},
   activities,orderVersion:5,groupedCurriculum:false,dualFormat:true,fullPieceBoards:true,balancedRounds:true,
   semanticBoards:true,index:0,page:0,format:'text',boards:{},completed:[],skillAnswers:{},finished:false,updated:now};
 }
@@ -1904,9 +2066,15 @@ function reconcileAdaptiveTurn(session,now=Date.now()){
   }
   const skills=target.skills.filter(skill=>answers[srsAnswerKey(target.id,skill)]||rows.some(r=>r.skill===skill));
   if(skills.length)remaining.push({id:target.id,skills});
-  if(rows.length)due.push({id:target.id,card,rows});
+  // Once the failed skill has been answered, the remaining linked steps
+  // still belong to this chain. Retain them on resume, but do not replay
+  // an answered board or revive targets superseded before being answered.
+  const practiceRows=session.context.recallFullRepair?skills.map(skill=>({skill})):rows;
+  if(practiceRows.length)due.push({id:target.id,card,rows:practiceRows});
  }
- const fresh=srsCandidatePlan(due);
+ const combinedRepair=!!session.context.recallCombinedRepair;
+ const previousParts=combinedRepair?session.activities.find(a=>a.key==='characters')?.pool||[]:[];
+ const fresh=srsCandidatePlan(due,REVIEW_BOARD_LIMIT,!!session.context.recallFullRepair,combinedRepair,previousParts);
  const allowed=new Set(fresh.activities.flatMap(a=>a.plan.flatMap(p=>p.indices.map(i=>srsAnswerKey(cardId(a.pool[i]),p.skill)))));
  let changed=JSON.stringify(remaining)!==JSON.stringify(currentTargets);
  session.reviewBoardOverrides||={};
@@ -1916,6 +2084,13 @@ function reconcileAdaptiveTurn(session,now=Date.now()){
    const position=i+':'+p,snap=session.boards[position];
    if(snap?.complete||srsPendingOnBoard(session,i,p))continue;
    const before=reviewBoardCards(session,i,p);
+   if(combinedRepair&&snap){
+    // A normal reload of a mixed group must preserve the same board and
+    // its completed matches. Only rebuild if a target really disappeared
+    // or a merged answer is not represented by this coherent checkpoint.
+    const solved=new Set((snap.roundHits||[]).map(cardId));
+    if(before.every(c=>{const id=cardId(c),key=srsAnswerKey(id,plan.skill);return allowed.has(key)&&(!answers[key]||solved.has(id))}))continue;
+   }
    const keep=before.filter(card=>{
     const id=cardId(card),key=srsAnswerKey(id,plan.skill);
     return allowed.has(key)&&!answers[key];
@@ -2816,8 +2991,8 @@ function restoreBoard(s){tiles=s.tiles.map(tile=>({...tile,d:currentCardContext(
  if(s.pending==='wrong'){selected=[];}else if(s.pending==='match'){selected.forEach(i=>{if(tiles[i])tiles[i].done=true});selected=[];if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();}}else if(s.pending==='assembly'&&matched<total()){assemblyIndex++;newAssembly();}
  if(mode===3){paintWordPrompt();if($('#answer'))$('#answer').textContent=selected.map(i=>tiles[i].text).join('');}render();if(lastMatch)updateQuick(lastMatch.d,lastMatch.pair,false);$('#status').textContent=s.status||'Tiếp tục lượt đang dở.';
 }
-function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.compacted&&s.finished){playSession=null;go(s.context.origin||(s.context.type==='lesson'?'#lesson/'+s.context.lesson:'#review'),true);return}if(s.componentPlanVersion===1)groupsForSession(s);if(s.boards[boardKey(s)]?.retiredShape){const next=packedNextPosition(s);if(!next){go(s.context.origin||'#learn',true);return}s.index=next.index;s.page=next.page;}if(s.boards[boardKey(s)]?.recallSubstituted){const next=packedNextPosition(s);if(!next){go('#learn',true);return;}s.index=next.index;s.page=next.page;}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
-init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();playHeading();hydrating=false;savePlayState()};
+function loadPlay(id){const s=getSession(id);if(!s||!s.activities?.length){go('#learn',true);return}if(s.compacted&&s.finished){playSession=null;go(s.context.origin||(s.context.type==='lesson'?'#lesson/'+s.context.lesson:'#review'),true);return}if(s.componentPlanVersion===1)groupsForSession(s);if(s.boards[boardKey(s)]?.retiredShape){const next=packedNextPosition(s);if(!next){go(s.context.origin||'#learn',true);return}s.index=next.index;s.page=next.page;}if(s.boards[boardKey(s)]?.recallSubstituted){const next=packedNextPosition(s);if(!next){go('#learn',true);return;}s.index=next.index;s.page=next.page;}if(s.reviewClosed){playSession=null;go('#review/due',true);return}if(activeSpeech)stopSpeech();if(s.boards[boardKey(s)]?.reviewSkipped){const next=nextUnfinishedDuePosition(s);if(!next){playSession=null;go('#review/due',true);return}s.index=next.index;s.page=next.page}playSession=s;hydrating=true;configureSession();const snap=s.boards[boardKey()];baseInit();if(!snap)gameTone("opening");if(snap){restoreBoard(snap);if(practice&&snap.pending==='match'&&snap.lastMatch?.d&&!snap.lastMatch.d.componentOnly)s.pendingGrade=cardId(snap.lastMatch.d)}playHeading();hydrating=false;savePlayState();if(s.pendingGrade||pendingMatchPreview){const preview=pendingMatchPreview;const matchedCard=lastMatch?.d;const d=s.pendingGrade?(matchedCard&&cardId(matchedCard)===s.pendingGrade?matchedCard:activeActivity().pool.find(d=>cardId(d)===s.pendingGrade)||reviewCardFor(s.pendingGrade)):preview?.d;if(d)showMatchedDetail(d,preview?.pair||null,true);if($('#detail').open&&matched===total())pendingFinish=round;else if(!$('#detail').open&&total()>0&&matched===total()&&!assemblyRevealed)finish(true);}else if(total()>0&&matched===total()&&!assemblyRevealed)finish(true);}
+init=function(){if(!playSession)return;hydrating=true;configureSession();baseInit();gameTone('opening');playHeading();hydrating=false;savePlayState()};
 // Checkpoint stable states after every interaction, including a single flipped card.
 function updateReviewCoverage(){
  const a=activeActivity();
@@ -2968,12 +3143,12 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  $('#due-result').hidden=summary.hidden;
  if(!summary.hidden){
   const answers=Object.values(playSession.context.adaptiveSrs?playSession.skillAnswers||{}:playSession.recall?.answers||{});
-  summary.textContent='Đã nhớ '+answers.filter(x=>x==='remembered').length+' · Chưa nhớ '+answers.filter(x=>x==='forgotten').length+' · Còn '+dueReviewCards().length+' từ đến hạn chưa ôn';
+  summary.textContent=(playSession.context.adaptiveSrs?'Kiểm tra kỹ năng trong lượt này: đạt ':'Đã nhớ ')+answers.filter(x=>x==='remembered').length+(playSession.context.adaptiveSrs?' · Cần luyện ':' · Chưa nhớ ')+answers.filter(x=>x==='forgotten').length+' · Còn '+dueReviewCards().length+' thẻ đến hẹn ôn';
   const forgotten=playSession.context.adaptiveSrs?[...new Set(Object.entries(playSession.skillAnswers||{}).filter(([,a])=>a==='forgotten').map(([key])=>JSON.parse(key)[0]))]:Object.keys(playSession.recall?.answers||{}).filter(id=>playSession.recall.answers[id]==='forgotten');
   if(forgotten.length)summary.textContent+=' · Ôn lại: '+forgotten.map(id=>cardFor(id)?.h||id).join(', ');
   for(const days of [1,7]){
    const sample=assemblyRetention(days);
-   if(sample.total)summary.textContent+=' · Tự ráp đúng sau '+days+' ngày: '+sample.correct+'/'+sample.total;
+   if(sample.total)summary.textContent+=' · Lịch sử tự ráp đúng sau '+days+' ngày: '+sample.correct+'/'+sample.total;
   }
   $('#due-result').textContent=summary.textContent;
  }
@@ -2982,8 +3157,9 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  renderTransferFinish(finishedLesson,lesson);
  const finishedBatch=!next && playSession.finished && (type!=='lesson'||finishedLesson);
  if(playSession.context.dueBatch&&!playSession.context.relatedDue&&a.key!=='characters'&&a.pool.length===1&&next){$('#nextstage').onclick();return}
- prepareCompletionCue(finishedBatch?'finish':'round',restored);
- $('#review-cheer').hidden=!(finishedLesson || type==='review' || type==='mix');
+ const cleanBoard=matched>0&&tries===matched&&!roundHinted.size;
+ prepareCompletionCue(cleanBoard?(finishedBatch?'perfect':'clear'):(finishedBatch?'finish':'round'),restored);
+ $('#review-cheer').hidden=!finishedBatch||restored;
  const continueButton=$('#continue-round');
  const showNext=((mode>=2||playSession.context.mixBatch||playSession.context.dueBatch)&&next!==null)||!!afterSession?.challenge||!!afterSession?.dueReview;
  continueButton.hidden=!showNext;
@@ -2994,6 +3170,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  $('#show-results').classList.toggle('primary',!showNext);
  $('#replaycomplete').hidden=!!(playSession.context.dueBatch||playSession.context.mixBatch);
  $('#closecomplete').textContent='Lưu & về '+(playSession.context.type==='lesson'?'bài học':'ôn tập');$('#closecomplete').onclick=()=>go(playSession.context.origin);$('#replaycomplete').onclick=restartBoard;
+ if(!restored)focusGameContinuation();
 };
 function restartBoard(){if(activeSpeech)stopSpeech();queuedTransition=null;pendingFinish=0;hideRoundResults();if(!playSession)return;playSession.finished=false;delete playSession.boards[boardKey()];init()}
 function suspendPlay(){if(gameStorage.fenced||!playSession||currentView!=='play')return;settleTransition();if(total()>0&&matched===total())completeCoverage();savePlayState();round++;pendingFinish=0;queuedTransition=null;locked=false;}
@@ -3193,10 +3370,11 @@ $('#continue').onclick=()=>{
   }
  }
  leaveCard();
+ if(acknowledgedMatch&&currentView==='play'&&$('#round-actions').hidden)focusGameContinuation();
 };
 $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playactivities').onclick=()=>{
  if(playSession?.context.type==='lesson'){go('#lesson/'+playSession.context.lesson);return}
- if(!playSession?.groupedCurriculum&&!playSession?.context.adaptiveSrs){go('#review');return}
+ if(!playSession?.groupedCurriculum&&!playSession?.context.adaptiveSrs){go(playSession?.context.origin||'#review');return}
  settleTransition();savePlayState();
  const dialog=document.createElement('dialog');
  dialog.className='group-menu';dialog.setAttribute('aria-label','Hoạt động');
@@ -3649,8 +3827,7 @@ function readingScenarios(level){
  }
  return rows
 }
-function readingPool(level,limit){
- const bank=transferBank()
+function readingPool(level,limit,bank=transferBank()){
  if(!level)return bank.filter(d=>transferEligible(d,limit))
  const words=new Map()
  for(const d of bank)if(!d.target)for(const k of d.keys){
@@ -3700,14 +3877,30 @@ function readingPool(level,limit){
   return transferEligible(row,limit)?[row]:[]
  })
 }
-function readingTabs(level){
- return '<div class="reading-tabs" role="group" aria-label="Độ khó">'+readingLevels.map((s,i)=>'<button type="button" data-difficulty="'+i+'" aria-pressed="'+(level===i)+'" class="'+(level===i?'primary':'')+'">'+s+'</button>').join('')+'</div>'
+function readingTabs(level,progress=[]){
+ return '<div class="reading-tabs" role="group" aria-label="Độ khó">'+readingLevels.map((label,i)=>{
+  const stat=progress[i]
+  const count=stat?.total?stat.read+'/'+stat.total:'Chưa có câu'
+  const meter=stat?'<span class="reading-count" data-reading-progress>'+count+'</span><span class="reading-meter" aria-hidden="true"><span style="width:'+(stat.total?100*stat.read/stat.total:0)+'%"></span></span>':''
+  return '<button type="button" data-difficulty="'+i+'" aria-pressed="'+(level===i)+'"><span>'+label+meter+'</span></button>'
+ }).join('')+'</div>'
 }
-function transferShopState(){
+// A sentence counts once per level only after an answer, not an exposure.
+function transferReadProgress(pool,history){
+ const unique=[...new Set(pool.map(d=>d.h))]
+ return {total:unique.length,read:unique.filter(h=>history[h]&&!history[h].seenOnly).length}
+}
+function transferLevelProgressText(progress){
+ return progress.map(({total,read},i)=>readingLevels[i]+': '+(total?read+'/'+total:'Chưa có câu')).join(' · ')
+}
+function transferShopState(allLevels=false){
  try{
-  const history=transferHistory(transferKey()),pool=readingPool(readingLevel,Infinity)
-  return {pool,history,groups:transferGroups(pool,history),unread:pool.filter(d=>!history[d.h]||history[d.h].seenOnly).length}
- }catch(error){console.warn('Reading groups unavailable',error);return {pool:[],history:{},groups:[],unread:0}}
+  const history=transferHistory(transferKey()),bank=transferBank()
+  const pools=allLevels?readingLevels.map((_,i)=>readingPool(i,Infinity,bank)):null
+  const pool=pools?pools[readingLevel]:readingPool(readingLevel,Infinity,bank)
+  const {total,read}=transferReadProgress(pool,history)
+  return {pool,history,groups:transferGroups(pool,history),unread:total-read,progress:pools?pools.map(p=>transferReadProgress(p,history)):[]}
+ }catch(error){console.warn('Reading groups unavailable',error);return {pool:[],history:{},groups:[],unread:0,progress:[]}}
 }
 function transferDrawerCaption(state=transferShopState()){
  if(!state.pool.length&&readingLevel)return "Chưa đủ từ đã học cho mức này"
@@ -3718,11 +3911,15 @@ function transferGroupMarkup(group,index){
  const urgent=[...new Map(group.items.flatMap(d=>transferUrgentWords(d)).map(k=>[k.w,k])).values()]
   .sort((a,b)=>Number(!!(book[b.key].needsReview||book[b.key].assemblyRetry))-Number(!!(book[a.key].needsReview||book[a.key].assemblyRetry))||(book[a.key].nextReviewAt||0)-(book[b.key].nextReviewAt||0)).map(k=>k.w)
  const fresh=group.items.filter(d=>d.fresh).length
- return '<button type="button" class="activity-row group-choice due-group-row" data-reading-group="'+index+'"><span class="activity-copy"><span class="activity-heading"><b>Nhóm '+(index+1)+'</b><span class="activity-meta">'+group.priority+'% ưu tiên</span></span><small lang="zh-CN">'+group.items.map(d=>escapeText(d.h)).join(' · ')+'</small><small class="due-group-detail">'+group.items.length+' câu'+(group.error?' · Có câu từng đọc sai':'')+(fresh?' · '+fresh+' câu mới':'')+(urgent.length?' · Từ cần ôn: <span lang="zh-CN">'+urgent.slice(0,5).map(escapeText).join(' ')+'</span>'+(urgent.length>5?' +'+(urgent.length-5):''):'')+'</small></span></button>'
+ const count=group.items.length
+ const summary=fresh===count?count+' câu mới':fresh?fresh+'/'+count+' câu mới':count+' câu ôn'
+ const review=urgent.length?' · Ôn <span lang="zh-CN">'+urgent.slice(0,3).map(escapeText).join(' ')+'</span>'+(urgent.length>3?' +'+(urgent.length-3):''):''
+ return '<button type="button" class="activity-row group-choice due-group-row" data-reading-group="'+index+'"><span class="activity-copy"><span class="activity-heading"><b>Nhóm '+(index+1)+'</b><span class="activity-meta">'+group.priority+'% ưu tiên</span></span><small class="reading-example" lang="zh-CN">'+escapeText(group.items[0].h.replace(/([。！？]+[”」』]?).*$/s,'$1'))+'</small><small class="due-group-detail">'+summary+(group.error?' · Từng đọc sai':'')+review+'</small></span></button>'
+
 }
 function transferPriorityHelpMarkup(){
  return `<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên câu đọc (%)</summary><div class="due-help-body">
-  <p class="due-help-note">Điểm xếp thứ tự đọc, không phải xác suất đọc đúng.</p>
+  <p class="due-help-note">Câu dùng chữ đã học. Câu từng đọc sai hoặc có từ đến hạn ôn được ưu tiên. Điểm này dùng để xếp nhóm.</p>
   <div class="due-help-section"><h3>Điểm ưu tiên nhóm</h3><p class="due-help-note">70% câu cấp thiết nhất · 30% điểm trung bình · ${TRANSFER_GROUP_SIZE} câu mỗi nhóm.</p></div>
   <div class="due-help-section"><h3>Điểm từng câu</h3>
    <div class="due-help-error"><span>Lần đọc trước sai <small>Nhóm được ưu tiên trước</small></span><strong>100%</strong></div>
@@ -3730,9 +3927,9 @@ function transferPriorityHelpMarkup(){
  </div></details>`
 }
 function renderTransferDrawer(page){
- const state=transferShopState(),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
- page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel)+'<p>'+transferDrawerCaption(state)+'. Đọc câu mới bằng chữ đã học; câu có từ đến hạn ôn được đọc trước.</p><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
-  +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
+ const state=transferShopState(true),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã đọc hết'):'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+  +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
   +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
  page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{readingLevel=Number(b.dataset.difficulty);renderTransferDrawer(page)})
@@ -3779,52 +3976,105 @@ function transferEvidence(card){
  const observations=transferBank().filter(d=>d.keys.some(k=>k.key===cardId(card))).map(d=>history[d.h]?.first).filter(v=>v&&Array.isArray(v.hints)&&!v.hints.includes('Phân tích'))
  if(!observations.length)return ''
  const solo=observations.filter(v=>!v.hints.length)
- return 'Ra phố thử chữ · Câu mới có từ này trên máy này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
+ return 'Ra phố thử chữ · Câu mới có từ này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
 }
 function transferEntry(lesson=0,short=false){
  const attr='type="button" data-transfer="'+lesson+'"'
  if(short)return '<button '+attr+' data-short>Ra phố thử chữ</button>'
  return '<button '+attr+'>Chọn kiểu đọc · Tối đa 3 câu</button>'
 }
-function transferActivity(n){
- // Last in-lesson step: opens only after every earlier activity is complete.
- let pool=[],history={}
+function transferActivityState(n){
+ // Use the same level-specific scope as the reader (own lesson or eligible fallback).
+ // Available levels must all be answered before marking the optional activity complete.
+ let progress=[]
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
- try{if(!locked){pool=transferLessonPool(n);history=transferHistory(transferKey())}}catch(error){console.warn('Reading entry unavailable',error)}
- const read=pool.some(d=>d.lesson===n&&history[d.h]&&!history[d.h].seenOnly),open=!locked&&pool.length>0
- const note=locked?'Mở sau khi hoàn thành '+locked.name:pool.length?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
- return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+read+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(read?'done':'')+'">'+(read?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0'))+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+(locked?'Chưa mở':read?'Đã đọc':pool.length+' câu')+'</span></span><small>'+note+'</small></span></button></div>'
+ try{if(!locked){
+  const bank=transferBank(),history=transferHistory(transferKey())
+  progress=readingLevels.map((_,i)=>transferReadProgress(transferLessonPool(n,i,readingPool(i,n,bank)),history))
+ }}catch(error){console.warn('Reading entry unavailable',error)}
+ const total=progress.reduce((sum,p)=>sum+p.total,0),read=progress.reduce((sum,p)=>sum+p.read,0)
+ const open=!locked&&total>0,complete=open&&read===total
+ const status=locked?'Chưa mở':read?'Đã đọc '+read+'/'+total:total+' câu'
+ const note=locked?'Mở sau khi hoàn thành '+locked.name:total?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
+ return {open,complete,status,note,progress,marker:complete?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0')}
+}
+function transferActivity(n){
+ const {open,complete,status,note,marker,progress}=transferActivityState(n)
+ return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small><small data-reading-progress '+(progress.length?'':'hidden')+'>'+transferLevelProgressText(progress)+'</small></span></button></div>'
+}
+function refreshTransferActivity(n){
+ // Keep the original button, keyboard focus, open lesson disclosures and scroll.
+ const row=document.querySelector('#lessonpage .activity-row[data-transfer="'+n+'"]')
+ if(!row)return
+ const {open,complete,status,note,marker,progress}=transferActivityState(n)
+ row.disabled=!open
+ row.dataset.complete=String(complete)
+ const icon=row.querySelector('.activity-marker')
+ if(icon){icon.textContent=marker;icon.classList.toggle('done',complete)}
+ const meta=row.querySelector('.activity-meta')
+ if(meta)meta.textContent=status
+ const hint=row.querySelector('.activity-copy small')
+ if(hint)hint.textContent=note
+ const levels=row.querySelector('[data-reading-progress]')
+ if(levels){levels.hidden=!progress.length;levels.textContent=transferLevelProgressText(progress)}
 }
 document.addEventListener('click',event=>{
  const b=event.target.closest?.('[data-transfer]')
- if(!b||gameStorage.fenced)return
+ if(!b||b.disabled||gameStorage.fenced)return
  const lesson=Number(b.dataset.transfer)
  if(lesson)openTransfer(lesson,false,transferLessonRun(lesson));else openTransfer(0,b.hasAttribute('data-short'))
 })
 // Inside a lesson there is no 3-item cap: every eligible sentence of that lesson, most urgent first.
-function transferLessonPool(n){
- const pool=transferBank().filter(d=>transferEligible(d,n)),own=pool.filter(d=>d.lesson===n)
+function transferLessonPool(n,level=0,pool=readingPool(level,n)){
+ const own=pool.filter(d=>d.lesson===n)
  return own.length?own:pool
 }
 function transferLessonRun(n){
  return transferGroups(transferLessonPool(n),transferHistory(transferKey())).flatMap(g=>g.items)
 }
+// Presentation only: answer modes represent observed support, not a memory score.
+// Use the existing skill-heading/progress component; never grade viewed solutions.
+function transferResultHTML(answers,total,saved){
+ const fresh=answers.filter(a=>a.newText),other=answers.filter(a=>!a.newText);
+ const skipped=Math.max(0,total-answers.length);
+ const groups=(items)=>['Tự đọc','Có gợi ý','Đã xem lời giải'].map(mode=>{
+  const rows=items.filter(a=>a.mode===mode);
+  if(!rows.length)return '';
+  const scored=mode!=='Đã xem lời giải',right=rows.filter(a=>a.correct).length;
+  return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+mode+'</b><span>'+(scored?right+'/'+rows.length+' đúng':rows.length+' câu · Không tính điểm')+'</span></div>'+
+   (scored?'<progress max="'+rows.length+'" value="'+right+'" aria-label="'+mode+': '+right+' trên '+rows.length+' câu đúng"></progress>':'')+'</div>';
+ }).join('');
+ return '<p role="status">Đã trả lời '+answers.length+'/'+total+' câu'+(skipped?' · Bỏ qua '+skipped:'')+'</p>'+
+  (fresh.length?'<h3>Câu mới chưa gặp</h3>'+groups(fresh):'')+
+  (other.length?'<h3>Các câu còn lại</h3>'+groups(other):'')+
+  (answers.length?'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.mode==='Đã xem lời giải'?'· Không tính điểm':a.correct?'✓ · Đúng':'× · Sai')+' · '+a.mode+'</p>').join(''):'')+
+  '<small>'+(saved?'Lịch sử đọc được lưu cùng tiến trình học.':'Có kết quả chưa lưu được trên máy.')+'</small>';
+}
 function openTransfer(lesson,short,items=null){
  let level=lesson?0:readingLevel
- const key=transferKey()
+ const key=transferKey(),origin=location.hash||'#learn'
  let pool=readingPool(level,lesson||Infinity).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
  panel.id='transfer-reader'
+ panel.setAttribute?.('aria-labelledby','transfer-reader-title')
  document.body.append(panel)
- let batch=[],index=0,state,answers=[],saved=true,history=transferHistory(key)
+ let batch=[],index=0,state,answers=[],saved=true,history=transferHistory(key),boundedEasy=false
  const exit=()=>panel.close()
  const route=()=>exit()
  window.addEventListener('hashchange',route)
- panel.onclose=()=>{window.removeEventListener('hashchange',route);stopSpeech();panel.remove();if(reviewDrawerKey()==='reading')renderReview('reading')}
+ panel.onclose=()=>{
+  window.removeEventListener('hashchange',route);stopSpeech();panel.remove()
+  if(gameStorage.fenced||(location.hash||'#learn')!==origin)return
+  if(reviewDrawerKey()==='reading'){
+   rememberRouteScroll();renderReview('reading');restoreRouteScroll(origin)
+   focusForKeyboard(document.querySelector('#startreading'))
+  }else if(lesson&&origin==='#lesson/'+lesson)refreshTransferActivity(lesson)
+ }
  function frame(title,html){
-  panel.innerHTML='<header><b tabindex="-1" autofocus>'+title+'</b><button type="button" data-exit aria-label="Đóng">✕</button></header>'+html
+  panel.innerHTML='<header><b id="transfer-reader-title" tabindex="-1" autofocus>'+title+'</b><button type="button" data-exit aria-label="Đóng">✕</button></header>'+html
   panel.querySelector('[data-exit]').onclick=exit
   panel.scrollTop=0
+  if(panel.open)focusForKeyboard(panel.querySelector('#transfer-reader-title'))
  }
  function button(label,fn,root=panel){
   const b=document.createElement('button')
@@ -3840,7 +4090,11 @@ function openTransfer(lesson,short,items=null){
    if(!lesson)readingLevel=level
    pool=readingPool(level,lesson||Infinity)
    if(!pool.length)return menu()
-   start(transferGroups(pool,history)[0].items)
+   // Keep the complete in-lesson set. When an advanced level has no
+   // sentences of this lesson, retain the bounded priority-group fallback.
+   const scoped=lesson?transferLessonPool(lesson,level,pool):pool
+   const groups=transferGroups(scoped,history)
+   start(lesson&&(scoped.some(d=>d.lesson===lesson)||!level)?groups.flatMap(g=>g.items):groups[0].items)
   })
  }
  function menu(){
@@ -3849,7 +4103,7 @@ function openTransfer(lesson,short,items=null){
   for(const mode of ['Đọc câu mới','Đọc ngoài đời','Đoán chữ lạ']){
    const options=transferPlan(pool,history,mode)
    if(options.length){
-    const b=button(mode,()=>start(options)),note=document.createElement('small')
+    const b=button(mode,()=>start(options,true)),note=document.createElement('small')
     const unread=pool.filter(d=>(mode==='Đọc câu mới'?d.fresh:d.mode===mode)&&(!history[d.h]||history[d.h].seenOnly)).length
     b.className='transfer-mode'
     note.textContent=unread?unread+' câu chưa đọc':'Đã đọc hết, lượt này ôn lại câu cũ'
@@ -3862,9 +4116,10 @@ function openTransfer(lesson,short,items=null){
    }
   }
  }
- function start(items){
-  batch=items;index=0;answers=[];saved=true
+ function start(items,limitEasy=false){
+  batch=items;index=0;answers=[];saved=true;boundedEasy=limitEasy
   if(!items.length)return menu()
+  gameTone('opening')
   read()
  }
  function read(){
@@ -3911,10 +4166,11 @@ function openTransfer(lesson,short,items=null){
    for(const b of at('options').children)b.disabled=true
    const hints=[...current.hints],correct=k===0
    const mode=hints.includes('Phân tích')?'Đã xem lời giải':hints.length?'Có gợi ý':'Tự đọc'
+   if(mode!=='Đã xem lời giải')gameTone(correct?'right':'wrong')
    answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
    if(!transferSave(key,d,hints,correct,!prior))saved=false
    history=transferHistory(key)
-   result.innerHTML=transferZh((correct?'Đúng rồi! ':'Đáp án · '+d.a[0]+' · ')+mode)
+   result.innerHTML=transferZh(mode==='Đã xem lời giải'?'Đã xem lời giải · Không tính điểm':(correct?'Đúng rồi! ':'Đáp án · '+d.a[0]+' · ')+mode)
    analyse();panel.querySelector('.transfer-skip').hidden=true
    const next=button(index+1===batch.length?'Kết quả':'Tiếp tục',()=>{
     if(state!==current)return
@@ -3922,13 +4178,18 @@ function openTransfer(lesson,short,items=null){
     if(++index<batch.length)read();else report()
    },result)
    next.className='primary';focusForKeyboard(next);next.scrollIntoView?.({block:'nearest'})
-   const variant=pool.find(x=>x.fresh&&x.id===d.id&&x.h!==d.h&&!answers.some(a=>a.h===x.h))
+   // A frozen lesson/shop group must keep every scheduled sentence. A variant
+   // already in its unplayed suffix can move forward; only the short easy
+   // chooser may substitute a new sentence under its existing three-item cap.
+   const shortEasy=boundedEasy&&!level
+   const samePattern=x=>x.fresh&&x.id===d.id&&!batch.slice(0,index+1).some(a=>a.h===x.h)
+   const variant=batch.slice(index+1).find(samePattern)||(shortEasy?pool.find(samePattern):null)
    if(d.fresh&&variant&&index<2){
     const label=({'4/grammar-1-1':'Đổi người thân','7/text-2-2':'Đổi giờ học','6/grammar-2-2':'Đổi điểm đến','6/grammar-1-1':'Đổi món','7/text-3-1':'Đổi giờ tan làm','3/grammar-1-1':'Đổi người nói'})[d.id]
     if(label)button(label,()=>{
      if(state!==current)return
      stopSpeech();batch=batch.filter((x,j)=>j<=index||x.h!==variant.h)
-     batch.splice(index+1,0,variant);batch.length=Math.min(3,batch.length);index++;read()
+     batch.splice(index+1,0,variant);if(shortEasy&&batch.length>3)batch.length=3;index++;read()
     },result)
    }
   }
@@ -3961,15 +4222,12 @@ function openTransfer(lesson,short,items=null){
   },panel).className='transfer-skip'
  }
  function report(){
-  const fresh=answers.filter(a=>a.newText)
-  frame('Kết quả đọc', '<h3>Câu mới</h3>'+['Tự đọc','Có gợi ý','Đã xem lời giải'].map(mode=>{
-   const a=fresh.filter(x=>x.mode===mode)
-   return '<p>'+mode+' · '+(mode==='Đã xem lời giải'?a.length+' lượt không tính điểm':a.length?a.filter(x=>x.correct).length+'/'+a.length+' đúng':'Chưa thử')+'</p>'
-  }).join('')+'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.correct?'✓':'×')+' · '+a.mode+'</p>').join('')+'<small>'+(saved?'Lịch sử đọc chỉ lưu trên máy này.':'Có kết quả chưa lưu được trên máy.')+'</small>')
+  gameTone(scoreCue(answers.filter(a=>a.correct&&a.mode==='Tự đọc').length,batch.length))
+  frame('Kết quả đọc',transferResultHTML(answers,batch.length,saved))
   if(!short&&!items&&!level)button('Chọn kiểu đọc',menu)
   button('Xong',exit).className='primary'
  }
- if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'));else menu()
+ if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'),true);else menu()
  panel.showModal()
 }
 function renderTransferFinish(finishedLesson,lesson){

@@ -50,3 +50,71 @@ run(`(()=>{
 const due=run('dailyRewards()');
 assert.equal((due.match(/class="archive-dashboard-cta"/g)||[]).length,1);
 assert.match(due, /href="#review">Ôn ngay/);
+
+// Memory estimates are distinct from ranks and are only visualized for measured, non-conflicting skills.
+{
+ const {run}=makeApp(undefined,undefined,null,{adaptive:true});
+ run("var c73=cardFor('好'),t73=Date.now();");
+ assert.equal(run('srsMemoryPanel(c73,t73)'),'');
+ run("book[cardId(c73)]={...c73,seen:1,tier:3,memoryVersion:1,nextReviewAt:t73+SRS_DAY,upgradeTimes:[]};");
+ const unmeasured=run('srsMemoryPanel(c73,t73)');
+ assert.match(unmeasured,/Đã đo 0\/[23] kỹ năng/);
+ assert.match(unmeasured,/Chưa đủ dữ liệu/);
+ assert.doesNotMatch(unmeasured,/<progress|<details[^>]* open/);
+ run("srsRecordItem(book[cardId(c73)],'meaning',[t73,'fixture-73',3,'image-match'],t73+SRS_DAY)");
+ const before=run('JSON.stringify(book)'),measured=run('srsMemoryPanel(c73,t73)');
+ assert.match(measured,/Đã đo 1\/[23] kỹ năng/);
+ assert.equal((measured.match(/<progress/g)||[]).length,1);
+ assert.match(measured,/Ghi nhớ nghĩa: khả năng nhớ ước tính/);
+ assert.match(measured,/Nhận diện đúng không đồng nghĩa/);
+ assert.equal(run('JSON.stringify(book)'),before);
+ // A conflicted history may still carry a prediction but must not expose a percentage.
+ run("var realCardStatus73=srsCardStatus;srsCardStatus=(...args)=>{const status=realCardStatus73(...args);status.rows.find(r=>r.skill==='meaning').historyConflict=true;return status}");
+ const conflict=run('srsMemoryPanel(c73,t73)');
+ assert.match(conflict,/Đã đo 0\/[23] kỹ năng/);
+ assert.match(conflict,/Lịch sử chưa thống nhất/);
+ assert.doesNotMatch(conflict,/<progress/);
+}
+console.log('Memory panel: no inferred mastery from rank, measured skill coverage, history conflict and read-only rendering.');
+
+// A gold-frame collectible is not a claim of complete recall or a new grade.
+{
+ const {run}=makeApp(undefined,undefined,null,{adaptive:true});
+ run(`var lessonCard74=hskCards.find(d=>d.lesson===1&&!d.support&&!d.radical),id74=cardId(lessonCard74);
+ book[id74]={...lessonCard74,seen:1,tier:3,nextReviewAt:Date.now()-1000,needsReview:true,memoryVersion:1,upgradeTimes:[]};`);
+ assert.match(run('lessonSetSummary(1)'),/Đã gặp 1\/\d+ · Khung vàng 1\/\d+/);
+ assert.doesNotMatch(run('lessonSetSummary(1)'),/Đã nhớ/);
+ assert.equal(run('setStats(1).gold'),1);
+ assert.equal(run('setStats(1).known'),0);
+ // A gold card remains excluded from random cat encounters even when due.
+ assert(run('catCardPool().learned && catCardPool().pool.length===0'));
+ assert.equal(run("catCardPool().pool.some(d=>cardId(d)===id74)"),false);
+ // Actual incorrect attempts, not a stale legacy flag or fake per-card errors.
+ run("roundHits=[lessonCard74,{h:'丿',componentOnly:true,senseId:'shape-丿'}];tries=5;matched=3;renderRoundRewards()");
+ assert.match(run("$('#resultstats').innerHTML"),/<b>2<\/b><span>mục đã luyện/);
+ assert.match(run("$('#resultstats').innerHTML"),/<b>2<\/b><span>lần thử sai/);
+ assert.equal(run("$('#roundcards-title').textContent"),'Mục đã luyện');
+ run("roundHits=[lessonCard74];tries=1;matched=1;renderRoundRewards()");
+ assert.match(run("$('#resultstats').innerHTML"),/<b>0<\/b><span>lần thử sai/);
+ assert.equal(run("$('#roundcards-title').textContent"),'Thẻ đã luyện');
+}
+console.log('Rewards: actual gold-frame count even when due, real unsuccessful board attempts, component-vs-card labels.');
+
+// Garden performance is a read-only projection: compute each displayed rank
+// exactly once and keep the actual card-pile DOM if its derived markup agrees.
+{
+ const {run}=makeApp();
+ run(`book['好']={...cardFor('好'),seen:1,tier:0,memoryVersion:1,nextReviewAt:Date.now()+86400000,upgradeTimes:[]};
+ var pile75=$('#cardpile'),pileWrites75=0,pileMarkup75='',masterCalls75=0,actualMaster75=mastery;
+ Object.defineProperty(pile75,'innerHTML',{get(){return pileMarkup75},set(v){pileMarkup75=v;pileWrites75++;pile75.firstChild={}}});
+ mastery=d=>{masterCalls75++;return actualMaster75(d)};
+ gardenPileView=null;updateGarden();updateGarden();`);
+ assert(run('pileWrites75===1&&masterCalls75===2'));
+ assert.match(run("$('#garden-count').textContent"),/^1 \/ \d+$/);
+ run("book['好'].bg='#abcdef';updateGarden()");
+ assert(run('pileWrites75===2&&masterCalls75===3'));
+ assert.match(run('pileMarkup75'),/#abcdef/);
+ run("pile75.getClientRects=()=>[];pile75.replaceChildren=()=>{pile75.firstChild=null};updateGarden();pile75.getClientRects=()=>[{}];updateGarden()");
+ assert(run('pileWrites75===3&&masterCalls75===5'));
+}
+console.log('Garden: one mastery evaluation per displayed card; identical pile not rebuilt, changed and remounted pile rendered.');
