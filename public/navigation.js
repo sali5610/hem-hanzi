@@ -1381,7 +1381,7 @@ function recallSummary(decision,plan){
    (hintedCorrect?'<small>'+hintedCorrect+' câu đúng có gợi ý</small>':'')+
    (notRemembered?'<small>'+notRemembered+' câu đúng nhưng tự báo chưa nhớ</small>':'')+
    (skipped?'<small>'+skipped+' câu bỏ qua</small>':'')+'</div>':'')+
-  (failed?'<p>'+failed+' thẻ chưa nhớ được gom vào hàng luyện lỗi (tối thiểu '+RECALL_GAME_MIN+' thẻ cùng dạng).</p>':observed.length?'<p>Không có thẻ cần gom vào game luyện lỗi trong lượt này.</p>':'')+
+  (failed?'<p>'+failed+' thẻ chưa nhớ được gom để luyện chung.</p>':observed.length?'<p>Không có thẻ cần gom vào game luyện lỗi trong lượt này.</p>':'')+
   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
   (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại</p>':'');
 }
@@ -1680,7 +1680,22 @@ function reviewDrawerKey(hash=location.hash){
 // A learner should see the next action, not implementation terminology.
 // Queue progress counts distinct playable forgotten cards, not error skills.
 // All their prerequisites are shared inside a single repair session.
-function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,batch}){
+function dueRepairStagesHTML(practiceBatch){
+ // Preview exactly the same shared stages that the start action will build.
+ // The number of boards includes both recognition formats where applicable.
+ const {activities}=srsCandidatePlan(practiceBatch,REVIEW_BOARD_LIMIT,true,true);
+ const groups=[];
+ for(const activity of activities){
+  let group=groups.find(g=>g.group===activity.group);
+  if(!group){group={group:activity.group,boards:0,assembly:false};groups.push(group);}
+  group.boards+=activity.plan.length;
+  if(activity.key==='assembly')group.assembly=true;
+ }
+ const labels=['Bộ thủ','Ghép chữ','Ghép từ'];
+ return '<div class="due-help-limits due-repair-stages" role="list" aria-label="Thứ tự game luyện thẻ quên">'+
+  groups.map((g,i)=>'<div role="listitem"><strong>'+ (i+1) +'</strong><b>'+(g.group===1&&!g.assembly?'Nhớ chữ':labels[g.group])+'</b><span>'+g.boards+' bàn</span></div>').join('')+'</div>';
+}
+function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch}){
  const knownErrors=queuedRecallCards(errors).length;
  const ready=practiceBatch.length;
  const best=Math.min(RECALL_GAME_MIN,knownErrors);
@@ -1693,25 +1708,24 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,b
  const section=(kind,title,meta,body)=>'<section class="due-task due-task-'+kind+'"><div class="due-task-heading"><h2>'+title+'</h2>'+meta+'</div>'+body+'</section>';
  const countTag=n=>'<span class="due-task-count">'+n+' thẻ</span>';
  if(turn)return '<section class="usage-content due-review-overview">'+header+
-  section('active','Lượt ôn đang dở',countTag(count),'<p>Tiếp tục từ bàn game đang chơi.</p>'+button('startneeded','Tiếp tục lượt ôn',true))+'</section>';
+  section('active','Lượt ôn đang dở',countTag(count),button('startneeded','Tiếp tục lượt ôn',true))+'</section>';
  if(!checkCount&&!knownErrors&&!direct)return '<section class="usage-content due-review-overview">'+header+
-  section('empty','Đã ôn hết thẻ đến hẹn','','<p>Quay lại khi có thẻ cần ôn tiếp.</p>')+'</section>';
+  section('empty','Đã ôn hết thẻ đến hẹn','','')+'</section>';
  const screen=section('check','Kiểm tra trí nhớ',countTag(checkCount),
-  checkCount?'<p>Thẻ nhớ không phải chơi lại. Thẻ quên được gom để luyện.</p>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready):
-  '<p>Đã kiểm tra hết thẻ có bài kiểm tra.</p>');
+  checkCount?'<div class="due-check-outcomes"><span><b aria-hidden="true">✓</b> Đã nhớ: xong</span><span><b aria-hidden="true">↪</b> Chưa nhớ: gom luyện</span></div>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready):
+  '<p class="due-queue-caption">Đã kiểm tra hết</p>');
  const meter=Array.from({length:RECALL_GAME_MIN},(_,i)=>'<span'+(i<best?' class="filled"':'')+'></span>').join('');
- const groups=knownErrors?(errors.length>knownErrors?'<p>'+errors.length+' lỗi kỹ năng trên '+knownErrors+' thẻ.</p>':'')+
-  breakdown.map(g=>'<p class="due-queue-caption">'+g.label+' · <strong>'+g.count+' thẻ</strong></p>').join(''):'';
+ const groups=knownErrors?'<ul class="due-error-chips" aria-label="Các kỹ năng sai">'+
+  breakdown.map(g=>'<li class="due-queue-caption"><strong>'+g.count+'</strong> '+g.label+'</li>').join('')+'</ul>'+
+  (errors.length>knownErrors?'<p class="due-queue-caption">'+errors.length+' lỗi kỹ năng trên '+knownErrors+' thẻ</p>':''):'';
  const queueBody=groups+(ready?
-  '<p>'+ (batch.length?'Đã đủ thẻ để luyện chung.':'Có thể luyện nhóm còn lại hoặc tiếp tục kiểm tra.')+'</p>'+(practiceBatch.some(e=>!e.card.radical&&[...e.card.h].length>1)?'<p>Ôn lại từ bộ thủ, cấu tạo chữ đến ghép từ tương ứng.</p>':practiceBatch.some(e=>!e.card.radical)?'<p>Ôn lại bộ thủ và cấu tạo của chữ đã quên.</p>':'')+
-   button('start-recall-errors','Luyện '+ready+' thẻ quên',true):
-  knownErrors?'<div class="due-queue-meter" role="progressbar" aria-label="Số thẻ quên đã gom" aria-valuemin="0" aria-valuemax="'+RECALL_GAME_MIN+'" aria-valuenow="'+Math.min(best,RECALL_GAME_MIN)+'">'+meter+'</div>'+
-   '<p class="due-queue-caption">Đã gom: <strong>'+best+'/'+RECALL_GAME_MIN+'</strong> · Chờ gom thêm</p>'+
-   '<p>'+(split.freshCount?'Tiếp tục kiểm tra để đủ 6 thẻ quên luyện chung.':checkCount?'Có thể kiểm tra lại thẻ đã đến hẹn; không tạo game một cặp.':'Chưa đủ nhóm để chơi; lỗi vẫn được giữ để luyện hoặc kiểm tra khi đến hẹn.')+'</p>':
-  '<p>Chưa có thẻ quên cần luyện lại.</p>');
+  dueRepairStagesHTML(practiceBatch)+button('start-recall-errors','Luyện '+ready+' thẻ quên',true):
+  knownErrors?'<div class="due-queue-label"><span>Đã gom <strong>'+best+'/'+RECALL_GAME_MIN+'</strong></span><span>Chờ gom thêm</span></div>'+
+   '<div class="due-queue-meter" role="progressbar" aria-label="Số thẻ quên đã gom" aria-valuemin="0" aria-valuemax="'+RECALL_GAME_MIN+'" aria-valuenow="'+best+'">'+meter+'</div>':
+  '<p class="due-queue-caption">Chưa có thẻ quên</p>');
  const repair=section('repair','Luyện thẻ quên','<span class="due-task-count">'+knownErrors+' thẻ đang chờ</span>',queueBody);
  const other=direct?section('direct','Ôn bằng game',countTag(direct),
-  '<p>Chỉ dành cho thẻ đến hẹn chưa có câu kiểm tra phù hợp. Không phải thẻ quên đã ghi nhận ở trên.</p>'+
+  '<p class="due-queue-caption">Thẻ chưa có câu kiểm tra phù hợp</p>'+
   button('start-unsupported-due','Ôn '+directCount+' thẻ bằng game',!ready&&!checkCount)):'';
  return '<section class="usage-content due-review-overview">'+header+(ready?repair+screen:screen+repair)+other+'</section>';
 }

@@ -64,7 +64,11 @@ assert(waitingHTML.includes('2/6')&&waitingHTML.includes('Chờ gom thêm'));
 assert(!waitingHTML.includes('Ôn bằng game')&&!waitingHTML.includes('id="start-recall-errors"'));
 assert.equal((waitingHTML.match(/class="due-review-action primary"/g)||[]).length,1);
 assert(waitingHTML.includes('2 thẻ đang chờ'),'meter counts both actual distinct forgotten cards');
-assert(waitingHTML.includes('Nhận mặt bộ thủ · <strong>1 thẻ')&&waitingHTML.includes('Nhớ nghĩa chữ/từ · <strong>1 thẻ'));
+assert(waitingHTML.includes('<strong>1</strong> Nhận mặt bộ thủ')&&waitingHTML.includes('<strong>1</strong> Nhớ nghĩa chữ/từ'));
+assert(waitingHTML.includes('due-error-chips')&&waitingHTML.includes('aria-valuenow="2"'));
+assert(!waitingHTML.includes('due-repair-stages'),'unready queue does not advertise a game');
+assert(!waitingHTML.includes('Tiếp tục kiểm tra để đủ')&&!waitingHTML.includes('Thẻ nhớ không phải chơi lại.'),'replace long explanatory paragraphs with compact summaries');
+assert(waitingHTML.includes('Đã nhớ: xong')&&waitingHTML.includes('Chưa nhớ: gom luyện'));
 assert(!waitingHTML.split('due-task-repair')[1].split('</section>')[0].includes('chưa có câu kiểm tra phù hợp'));
 assert(!waitingHTML.includes('start-unsupported-due'));
 assert(r('splitRecallCandidates(srsCappedCandidates(srsCandidateDue(),Date.now())).freshCount>0'));
@@ -84,6 +88,7 @@ assert(r('retests.screenable.length>0'),'a queued card is due for rechecking');
 assert.equal(r('availableRecallRepairBatch(allErrors,retests).length'),3,'due retests cannot hide any mixed remainder');
 const remainingHTML=r('dueReviewOverviewHTML({dueCount:3,count:retests.screenable.length,turn:null,split:retests,errors:allErrors,practiceBatch:availableRecallRepairBatch(allErrors,retests),batch:[]})');
 assert(remainingHTML.includes('Luyện 3 thẻ quên')&&remainingHTML.includes('3 thẻ đang chờ'));
+assert(remainingHTML.includes('due-repair-stages')&&!remainingHTML.includes('Chờ gom thêm'),'ready remainder does not appear blocked by the six-card meter');
 assert(r('startQueuedRecallGame(2)'));
 assert.equal(r('playSession.context.reviewIds.length'),3);
 assert(r("playSession.context.recallCombinedRepair&&playSession.activities[0].key==='radicals'&&playSession.activities.some(a=>a.key==='characters')"));
@@ -118,6 +123,10 @@ assert.deepEqual(JSON.parse(r('JSON.stringify(playSession.context.reviewIds)')).
 assert.equal(r('queuedRecallErrors().length'),queued.length-chosen.length,'claimed source IDs cannot repeat');
 const checkpoint=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true});runtime(checkpoint);
 assert.equal(checkpoint.run('currentDueTurn().id'),gameId,'combined game resumes after reload despite FSRS relearning deadlines');
+checkpoint.run("renderReview('due')");
+const activeHTML=checkpoint.run("$('#reviewdrawerpage').innerHTML");
+assert(activeHTML.includes('Tiếp tục lượt ôn')&&!activeHTML.includes('start-recall-errors')&&!activeHTML.includes('due-repair-stages'));
+
 assert.equal(checkpoint.run('currentDueTurn().context.reviewIds.length'),chosen.length);
 assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>checkpoint.storage.get(k)).map(k=>[k,JSON.parse(checkpoint.storage.get(k))]))));
 console.log('Actual staging screens: 12 real questions, two different observed errors accumulate together, '+chosen.length+' wrong-only cards form one game; reload and validator passed');
@@ -247,7 +256,14 @@ await screen(()=>true);
 assert.equal(r('queuedRecallErrors().length'),7);
 assert.equal(r('queuedRecallBatch().length'),6);
 r("renderReview('due')");
-assert(r("$('#reviewdrawerpage').innerHTML.includes('Luyện 6 thẻ quên')"));
+const mixedHTML=r("$('#reviewdrawerpage').innerHTML");
+assert(mixedHTML.includes('Luyện 6 thẻ quên')&&mixedHTML.includes('7 lỗi kỹ năng trên 6 thẻ'));
+assert(mixedHTML.includes('due-repair-stages')&&!mixedHTML.includes('Chờ gom thêm'));
+const expectedStages=JSON.parse(r('JSON.stringify(srsCandidatePlan(queuedRecallBatch(),REVIEW_BOARD_LIMIT,true,true).activities.reduce((out,a)=>(out[a.group]=(out[a.group]||0)+a.plan.length,out),{}))'));
+for(const [i,label] of ['Bộ thủ','Ghép chữ','Ghép từ'].entries()){
+ assert(mixedHTML.includes('<strong>'+(i+1)+'</strong><b>'+label+'</b><span>'+expectedStages[i]+' bàn</span>'),'stage preview matches actual planned boards');
+}
+assert(mixedHTML.indexOf('<b>Bộ thủ</b>')<mixedHTML.indexOf('<b>Ghép chữ</b>')&&mixedHTML.indexOf('<b>Ghép chữ</b>')<mixedHTML.indexOf('<b>Ghép từ</b>'));
 assert(r('startQueuedRecallGame()'));
 const mixedId=r('playSession.id');
 assert.deepEqual(JSON.parse(r('JSON.stringify(playSession.context.reviewIds)')).sort(),mixedWords.slice().sort());
@@ -329,3 +345,6 @@ r(`var radicalErrors=[...lessonRadicalCards.values()].slice(0,6).map((card,i)=>(
 assert.equal(r('radicalPlan.activities.length'),1);
 assert(r("['face','meaning'].every(skill=>radicalPlan.activities[0].plan.filter(p=>p.skill===skill).reduce((n,p)=>n+p.indices.length,0)===6)"));
 assert.equal(r('radicalPlan.context.skillTargets.reduce((n,t)=>n+t.skills.length,0)'),6,'extra radical format is practice only');
+
+const radicalPreview=r('dueRepairStagesHTML(queuedRecallBatch(radicalErrors))');
+assert(radicalPreview.includes('<strong>1</strong><b>Bộ thủ</b>')&&!radicalPreview.includes('Ghép chữ')&&!radicalPreview.includes('Ghép từ'),'radical-only group shows only its actual stage');

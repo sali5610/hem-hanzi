@@ -132,3 +132,6 @@ Thẻ hành động hiện tổng số thẻ đang chờ và tên/số lượng 
 
 ### 22/12/2026 · Tiến độ gom chung thẻ quên
 Meter sáu đoạn nay đếm số thẻ quên riêng biệt đã gom, không đếm số lỗi theo kỹ năng hay nhóm tương thích lớn nhất. Khi đủ, CTA ghi số thẻ của một lượt chung; các caption lỗi vẫn là thông tin phân loại, không phải các lượt tách biệt. Giữ layout, button contract và một primary; không thêm component.
+
+### 22/12/2026 · Ôn đến hẹn — tóm tắt trực quan
+Giữ thẻ hành động và button contract hiện có; thay từng dòng lỗi bằng chip thống kê chỉ đọc (caption/nền wash, không phải nút). Khi chưa sẵn sàng, hiện meter 6 thẻ và nhãn gom/chờ; khi sẵn sàng, dùng ô thống kê hướng dẫn ôn hiện có để vẽ thứ tự các nhóm game và số bàn thật từ planner. Không hiện bước không có trong lượt, không hiện meter chờ trên nhóm có thể luyện. Kiểm tra trí nhớ tóm tắt hai kết quả nhớ/quên bằng nhãn ngắn; ôn trực tiếp giữ nhãn phân biệt. Một primary; không thay logic, nút, màu ngữ cảnh hoặc dữ liệu.
