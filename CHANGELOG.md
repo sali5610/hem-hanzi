@@ -1,3 +1,6 @@
+### 22/12/2026 · Âm thanh luyện tập
+Thêm tiếng gõ quân tổng hợp Web Audio khi mở màn, trả lời đúng và hoàn thành. Giữ âm sai, ưu tiên phát âm khi ghép. Kiểm tra trí nhớ, luyện ngữ cảnh và đọc dùng mốc 80% và 100% cho hai mức thưởng cao nhất. Khi đọc chỉ tính câu tự đọc đúng. Bàn ghép thưởng riêng khi không sai và không gợi ý. Không thêm file ngoài. Base 95adb3654899806a8834c8dc32e22e06cdc77a91. Local game-audio, context-practice và stamp --check đạt. Cần nghe thử loa iPhone/PWA, chuyển màn và cân âm với giọng đọc. Chưa staging hay production.
+
 ### 22/12/2026 · Ôn đến hẹn — bớt chữ, rõ lượt luyện
 Chip phân loại lỗi, thanh gom thẻ và sơ đồ game chung Bộ thủ → Ghép chữ → Ghép từ với số bàn thực tế; chỉ hiện các bước áp dụng. Rút gọn trạng thái kiểm tra, chờ, ôn trực tiếp và tiếp tục, giữ nguyên CTA, thứ tự ưu tiên, button contract và quy tắc chọn nhóm. Không còn ghi nhầm bắt buộc cùng dạng lỗi ở kết quả kiểm tra.
 

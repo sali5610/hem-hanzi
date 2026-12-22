@@ -787,23 +787,54 @@ function stopGameSounds() {
  for(const sound of gameSounds.values()) if(sound.paused===false)try{sound.pause();}catch{}
  if(typeof catVoice!=='undefined' && catVoice)try{catVoice.pause();}catch{}
 }
+// Original tile impacts and pentatonic rewards. One buffer per gesture
+// keeps interruption, mixer routing and speech priority identical to WAV cues.
+const tileScores={
+ opening:['navigate',0,0,0,587,880],
+ right:['place',0,988],
+ clear:['round',587,740,880],
+ perfect:['finish',587,740,880,1175,1480]
+};
+function tileBuffer(kind){
+ if(cueBuffers.has(kind))return cueBuffers.get(kind);
+ const [, ...notes]=tileScores[kind],rate=24000;
+ const buffer=audioContext.createBuffer(1,Math.ceil(rate*(notes.length*.065+.12)),rate);
+ const data=buffer.getChannelData(0);
+ notes.forEach((note,i)=>{
+  const offset=i*1560,base=note||1120+130*i;
+  for(let j=0;j<4080;j++){
+   const t=j/rate,x=2*Math.PI*base*t;
+   const attack=Math.min(1,j/9);
+   const impact=.16*Math.exp(-115*t)*(Math.sin(x)+.55*Math.sin(2.73*x)+.33*Math.sin(4.21*x));
+   const ring=note ? .095*Math.exp(-26*t)*Math.sin(x):0;
+   data[offset+j]+=attack*(impact+ring)*Math.min(1,(4080-j)/240);
+  }
+ });
+ cueBuffers.set(kind,buffer);
+ return buffer;
+}
+function scoreCue(right,total){
+ return total>0&&right===total?'perfect':right>0&&right/total>=.8?'clear':right>0?'round':'paper';
+}
 function gameTone(kind) {
+ const custom=Object.hasOwn(tileScores,kind);
+ const fallback=custom?tileScores[kind][0]:kind;
  reapAbandonedSpeech();
- if (progress.sound === false || mixerLevels.effects===0 || document.hidden || audioPageInactive || activeSpeech || !cueNames.includes(kind)) return;
+ if (progress.sound === false || mixerLevels.effects===0 || document.hidden || audioPageInactive || activeSpeech || !cueNames.includes(fallback)) return;
  try {
   if(audioContext){
    unlockAudio();
-   const buffer=cueBuffers.get(kind);
+   const buffer=custom?tileBuffer(kind):cueBuffers.get(kind);
    // Never enqueue a cold or locked sound to surprise the learner later.
-   if(!buffer){if(cueBuffers.has(kind)||audioContext.state!=='running')return playFallbackCue(kind);return Promise.resolve(false);}
-   if(audioContext.state!=='running')return playFallbackCue(kind);
+   if(!buffer){if(cueBuffers.has(kind)||audioContext.state!=='running')return playFallbackCue(fallback);return Promise.resolve(false);}
+   if(audioContext.state!=='running')return playFallbackCue(fallback);
    stopGameSounds();
    const source=audioContext.createBufferSource();source.buffer=buffer;source.connect(effectGain);
    currentCue=source;source.onended=()=>{try{source.disconnect?.();}catch{}if(currentCue===source)currentCue=null;};source.start();
    return Promise.resolve(true);
   }
-  return playFallbackCue(kind);
- } catch {stopGameSounds();return playFallbackCue(kind);}
+  return playFallbackCue(fallback);
+ } catch {stopGameSounds();return playFallbackCue(fallback);}
 }
 function playFallbackCue(kind){
  let sound=gameSounds.get(kind);
@@ -830,7 +861,9 @@ window.addEventListener?.('pagehide',audioBackground);
 window.addEventListener?.('pageshow',audioForeground);
 window.addEventListener?.('focus',audioForeground);
 preloadGameSounds();
-function soundEffect(ok){if(ok)stopGameSounds();else return gameTone('wrong')}
+function soundEffect(ok){if(!ok)return gameTone('wrong');
+ if(mixerLevels.speech===0)return gameTone('right');
+ stopGameSounds();}
 // Completion is tied to the finished board, not to a particular result button.
 // Wait for the learner's current pronunciation rather than interrupting it.
 let completionCue = null;

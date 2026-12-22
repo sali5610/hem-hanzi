@@ -1,3 +1,6 @@
+### 22/12/2026 · Âm thanh luyện tập
+Thêm tiếng gõ quân tổng hợp Web Audio khi mở màn, trả lời đúng và hoàn thành. Giữ âm sai, ưu tiên phát âm khi ghép. Kiểm tra trí nhớ, luyện ngữ cảnh và đọc dùng mốc 80% và 100% cho hai mức thưởng cao nhất. Khi đọc chỉ tính câu tự đọc đúng. Bàn ghép thưởng riêng khi không sai và không gợi ý. Không thêm file ngoài. Base 95adb3654899806a8834c8dc32e22e06cdc77a91. Local game-audio, context-practice và stamp --check đạt. Cần nghe thử loa iPhone/PWA, chuyển màn và cân âm với giọng đọc. Chưa staging hay production.
+
 # Bàn giao
 Nguồn đầu kỳ: Sites main fe5ae2cdb61d82c34f2c81a4751824fee1e05eaa. Commit thiết lập chỉ thay đổi tài liệu. Các thay đổi đã vào source xem CHANGELOG.md. Hosting hiện tại dùng Sites, Worker vinext và D1 binding DB. Production và dữ liệu người học không thuộc phạm vi thiết lập.
 Repo private sali5610/hem-hanzi. Connector trong Work đã tạo được commit. GitHub app trong Chat thường chỉ hỗ trợ đọc. Chat chuẩn bị patch và assets; phiên Codex có quyền ghi áp dụng lên development. Xem https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt. Nguồn đồng bộ là Git tree của Sites v324; dùng tree SHA khi so sánh giữa hai kho vì lịch sử commit GitHub bắt đầu từ lần nhập nguồn.
