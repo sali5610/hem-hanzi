@@ -36,7 +36,7 @@ class Links(HTMLParser):
 links = Links()
 links.feed(html)
 styles = ''.join(f'<link rel="stylesheet" href="{x}">' for x in links.styles)
-detail = re.search(r'<dialog id="detail">[\s\S]*?</dialog>', html).group()
+detail = re.search(r'<dialog id="detail"[^>]*>[\s\S]*?</dialog>', html).group()
 preview = nav[nav.index('// Phase 4.3c'):nav.index('function startDueTurn(groupIds=null)')]
 checkpoint = cloud[cloud.index('function createLocalRecallCheckpoint('):cloud.index('function localRecallCheckpoint(')]
 reset = nav[nav.index('function resetGradeButtons()'):nav.index('const displayMatchedCard=')]
@@ -74,7 +74,7 @@ const makeSession=ctx=>ctx.type==='challenge'?session:{context:ctx,activities:[{
 const packedPositions=()=>[{index:0,page:0},{index:0,page:1}],activityBoards=()=>[[cards[0],cards[1]]],duePracticeCount=()=>3;
 const escapeText=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const displayCard=c=>{$('#detailbody').textContent=c.h+' · '+c.m;$('#detail').showModal()};
-const reapAbandonedSpeech=()=>{};
+const reapAbandonedSpeech=()=>{},gameTone=()=>{},scoreCue=()=>{},soundEffect=()=>{};
 let currentView='review',started=0,held=false,releaseLock=null;
 const go=hash=>{location.hash=hash};
 const startContext=()=>{started++;go('#play/fixture')};
