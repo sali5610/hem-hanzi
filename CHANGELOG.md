@@ -1,3 +1,6 @@
+### 22/12/2026 · Vuốt ẩn Thẻ vừa ghép
+Vuốt lên, trái hoặc phải 40 px để đóng popup chung trên di động. Giữ chạm mở chi tiết và tự ẩn 5 giây. 8 ca mô phỏng, game-audio và stamp đạt. Chưa thử iPhone thật.
+
 ### 22/12/2026 · Tự lên staging
 Sau mỗi task hoàn tất, tự đưa development lên staging và kiểm tra workflow preview. Production vẫn chờ “Chốt deploy”.
 

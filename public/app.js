@@ -1646,7 +1646,31 @@ function wordContext(d){
 }
 function paintWordPrompt(){const d=activeWords[Math.min(wordIndex,activeWords.length-1)];if(!d)return;$('#prompt').innerHTML=`${art(d,'prompt-art')}<div><small>GHÉP ${d.h.length} CHỮ</small><strong>${escapeText(quizMeaning(d))}</strong>${wordContext(d)?'<span lang="zh-CN">'+wordContext(d)+'</span>':''}<span id="answer" class="answer-slots"></span></div>`;}
 let quickPopupTimer;
+let quickTouch = null;
+const quickPanel = $('.last-match');
+quickPanel.addEventListener('touchstart', e => {
+ quickTouch = quickPopupTimer !== undefined && e.touches.length === 1 ? e.touches[0] : null;
+}, {passive:true});
+quickPanel.addEventListener('touchcancel', () => { quickTouch = null; });
+function quickSwipeDistance(touch) {
+ if (!quickTouch || !touch || touch.identifier !== quickTouch.identifier) return 0;
+ const dx = Math.abs(touch.clientX - quickTouch.clientX);
+ const up = quickTouch.clientY - touch.clientY;
+ return dx > Math.abs(up) * 1.4 ? dx : up;
+}
+quickPanel.addEventListener('touchmove', e => {
+ if (e.touches.length !== 1) quickTouch = null;
+ if (e.cancelable && quickSwipeDistance(e.touches[0]) > 8) e.preventDefault();
+}, {passive:false});
+quickPanel.addEventListener('touchend', e => {
+ const distance = quickSwipeDistance(e.changedTouches[0]);
+ quickTouch = null;
+ if (distance < 40) return;
+ if (e.cancelable) e.preventDefault();
+ dismissQuickPopup();
+}, {passive:false});
 function dismissQuickPopup() {
+ quickTouch = null;
  if (quickPopupTimer !== undefined) clearTimeout(quickPopupTimer);
  quickPopupTimer = undefined;
  $('.last-match').classList.remove('popup-visible');
