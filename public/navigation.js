@@ -3914,7 +3914,7 @@ function transferGroupMarkup(group,index){
  const count=group.items.length
  const summary=fresh===count?count+' câu mới':fresh?fresh+'/'+count+' câu mới':count+' câu ôn'
  const review=urgent.length?' · Ôn <span lang="zh-CN">'+urgent.slice(0,3).map(escapeText).join(' ')+'</span>'+(urgent.length>3?' +'+(urgent.length-3):''):''
- return '<button type="button" class="activity-row group-choice due-group-row" data-reading-group="'+index+'"><span class="activity-copy"><span class="activity-heading"><b>Nhóm '+(index+1)+'</b><span class="activity-meta">'+group.priority+'% ưu tiên</span></span><small class="reading-example" lang="zh-CN">'+escapeText(group.items[0].h)+'</small><small class="due-group-detail">'+summary+(group.error?' · Từng đọc sai':'')+review+'</small></span></button>'
+ return '<button type="button" class="activity-row group-choice due-group-row" data-reading-group="'+index+'"><span class="activity-copy"><span class="activity-heading"><b>Nhóm '+(index+1)+'</b><span class="activity-meta">'+group.priority+'% ưu tiên</span></span><small class="reading-example" lang="zh-CN">'+escapeText(group.items[0].h.replace(/([。！？]+[”」』]?).*$/s,'$1'))+'</small><small class="due-group-detail">'+summary+(group.error?' · Từng đọc sai':'')+review+'</small></span></button>'
 
 }
 function transferPriorityHelpMarkup(){

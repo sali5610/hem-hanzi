@@ -19,3 +19,7 @@ state.groups=[]
 state.progress[0]={read:0,total:0}
 assert.match(render(),/Chưa có câu.*id="startreading" disabled/s)
 console.log('Reading drawer PASS')
+state.groups=[{priority:64,items:[{h:'我是泰国人。她是我的姐姐。她是中文老师。',fresh:true}]}]
+assert.match(render(),/我是泰国人。<\/small>/)
+assert.ok(!render().includes('她是我的姐姐'))
+assert.equal(state.groups[0].items[0].h,'我是泰国人。她是我的姐姐。她是中文老师。')

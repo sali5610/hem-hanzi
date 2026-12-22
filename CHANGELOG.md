@@ -1,3 +1,6 @@
+### 22/12/2026 · Sửa tràn nhóm đọc
+Giới hạn cột nhóm, cho câu mẫu xuống dòng và chỉ lấy câu đầu của đoạn. Bánh răng cuộn cùng đầu trang đọc. Test reading-drawer với đoạn mức Khó, syntax và stamp đạt. Chưa xác minh Safari thật.
+
 ### 22/12/2026 · Ra phố thử chữ
 Đưa số câu đã đọc và thanh tiến độ vào từng mức. Mỗi nhóm hiện một câu mẫu, gọn số câu mới, giữ ưu tiên và từ cần ôn. Kiểm tra reading-drawer, syntax và stamp đạt. Chưa thử Safari thật.
 
