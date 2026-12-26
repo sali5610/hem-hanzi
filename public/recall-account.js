@@ -2,7 +2,7 @@
  * Host owns authentication, scoped durable metadata, lock and local view.
  * No grade computation, network retries with new mutation, or local install.
  */
-export function createAccountRecallCommit({keys,readCloud,post,readRecord,writeRecord,clearRecord,current,mutationId,validate,readSnapshot}){
+export function createAccountRecallCommit({keys,readCloud,readPreflight=readCloud,post,readRecord,writeRecord,clearRecord,current,mutationId,validate,readSnapshot}){
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const project=data=>Object.fromEntries(keys.map(k=>[k,Object.hasOwn(data,k)?JSON.stringify(data[k]):null]));
  const owns=(cloud,id)=>cloud&&!cloud.preview&&cloud.owner===id.owner&&(cloud.receipts?.reset||'')===id.epoch&&Number.isSafeInteger(cloud.revision)&&cloud.revision>=0;
@@ -46,11 +46,12 @@ export function createAccountRecallCommit({keys,readCloud,post,readRecord,writeR
    // A failed preflight GET cannot have created a receipt or graded a card.
    // Return a retryable result rather than force a reload into failed bootstrap.
    let cloud;
-   try{cloud=await readCloud();}catch(error){
-    if(error?.name==='AbortError'||error?.name==='TypeError')return {status:'retry',reason:'preflight-network'};
+   try{cloud=await readPreflight();}catch(error){
+    if(error?.name==='AbortError'||error?.name==='TypeError'||error?.message==='retry-gateway')return {status:'retry',reason:'preflight-network'};
     throw error;
    }
-   if(!current(id)||!owns(cloud,id)||!same(project(cloud.data),draft.before)||!same(readSnapshot(),draft.before))return {status:'conflict',reason:'stale-base'};
+   if(!current(id)||!owns(cloud,id))return {status:'conflict',reason:'identity-or-epoch-changed'};
+   if(!same(project(cloud.data),draft.before)||!same(readSnapshot(),draft.before))return {status:'conflict',reason:'stale-base'};
    if(keys.some(k=>k!=='hanzi-garden-v1'&&k!=='hanzi-match-navigation-v1'&&draft.before[k]!==draft.after[k]))return {status:'conflict',reason:'unexpected-partition'};
    const data={...cloud.data};
    for(const k of keys){if(draft.after[k]===null)delete data[k];else data[k]=JSON.parse(draft.after[k]);}

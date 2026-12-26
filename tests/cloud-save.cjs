@@ -887,9 +887,9 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   assert.equal(await t.run("readMetadata(incomingInstallKey,null)"),null);
   t.ctx.activeRecallDraft=()=>null;if(late)t.run('metadata=oldMetadata');await t.run('sync()');assert.equal(t.xp(),20);assert.equal(t.reloads(),1);
  }
- // Startup waiting on a suspended tab's receipt lock is bounded before
- // admission; aborting the wait never invokes the guarded callback or GET.
- {
+ // Boot and background sync waiting on a suspended tab's receipt lock
+ // are bounded before admission. No request or write happens on timeout.
+ for(const start of [true,false]){
   const t=setup({standaloneShell:true,local:10,remote:10});
   let timer,reads=0;
   t.ctx.setTimeout=(fn,delay)=>{assert.equal(delay,10000);timer=fn;return 1;};
@@ -898,9 +898,40 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
    options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true});
   })}};
   t.ctx.fetch=async()=>{reads++;throw Error('unexpected request')};
-  const sync=t.run('sync(true)');timer();
-  await assert.rejects(sync,e=>e.name==='AbortError');
+  const running=t.run('sync('+start+')');timer();
+  await assert.rejects(running,e=>e.name==='AbortError'&&e.lockWait===true);
   assert.equal(t.run('running'),false);assert.equal(reads,0);assert.equal(t.writes(),0);
+  assert.equal(t.run("bootFailureCode(Object.assign(Error(),{name:'AbortError',lockWait:true}),'SYNC')"),'SYNC-LOCK-TIMEOUT');
+ }
+ // Both locks on the account-finish path can be held by another page.
+ // Time out admission only, release the fence, keep the exact checkpoint.
+ for(const heldName of ['hem-hanzi-legacy-receipt','hem-hanzi-recall-checkpoint']){
+  const t=setup({standaloneShell:true,local:10,remote:10,hash:'#review/due'});
+  t.run("onlineOwner=scope;captureLegacyView();store.setItem(scoped('recall-checkpoint-v1:due'),'held-checkpoint')");
+  let timer,reads=0,waiting=false;
+  t.ctx.setTimeout=(fn,delay)=>{if(delay===5000)timer=fn;return 1;};
+  t.ctx.navigator={locks:{request:(name,options,callback)=>name===heldName?new Promise((resolve,reject)=>{waiting=true;assert.ok(options.signal);options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true});}):Promise.resolve().then(callback)}};
+  t.ctx.fetch=async()=>{reads++;throw Error('unexpected request')};
+  const commit=t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':'{\"fixture\":{\"seen\":1}}'};return host.commit({transactionId:'fixture',before,after,checkpointRaw:'held-checkpoint'})})()");
+  for(let i=0;i<20&&!waiting;i++)await Promise.resolve();
+  assert(waiting);timer();
+  const result=await commit;assert.equal(result.status,'retry');assert.equal(result.reason,'lock-busy');
+  assert.equal(t.run('recallCommitInFlight'),false);assert.equal(reads,0);assert.equal(t.reloads(),0);
+  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),'held-checkpoint');
+  assert.equal(t.run("store.getItem(scoped('hanzi-garden-v1'))"),null);
+ }
+ // A running ordinary sync is not authorization to overwrite an unresolved
+ // account recall record; keep both partitions and checkpoint unchanged.
+ {
+  const t=setup({standaloneShell:true,local:10,remote:10,hash:'#review/due'});
+  t.ctx.navigator={locks:{request:async(_name,_options,callback)=>callback()}};
+  t.run("onlineOwner=scope;captureLegacyView();running=true;store.setItem(scoped('recall-checkpoint-v1:due'),'held-checkpoint')");
+  await t.run("accountRecallMetadata(scope,'put',{transactionId:'previous'})");
+  const result=await t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':'{}'};return host.commit({transactionId:'later',before,after,checkpointRaw:'held-checkpoint'})})()");
+  assert.equal(result.reason,'pending-or-identity');assert.equal(result.status,'conflict');
+  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),'held-checkpoint');
+  assert.equal(t.run("store.getItem(scoped('hanzi-garden-v1'))"),null);
+  assert.equal(t.writes(),0);
  }
  // Offline bootstrap retry stays in the authenticated shell; no cached
  // account is authenticated and no storage is cleared or written on failure.

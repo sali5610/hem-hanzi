@@ -181,5 +181,5 @@ for(const fixture of [{},{card:{h:'多',p:'duō',m:'bao nhiêu; đến mức nà
  store:testStore,metadataAt:testMetadata,navigator:{locks:{request:async(_name,_opts,fn)=>fn()}},document:{querySelector:()=>({})},makeLocation:reload=>({reload}),assert:(ok,message)=>assert.ok(ok,message)
  });
 }
-assert.equal(hostChecks,18);
+assert.equal(hostChecks,24);
 console.log('actual account host/boot fixture:',hostChecks,'scenarios PASS');

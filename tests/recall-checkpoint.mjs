@@ -145,3 +145,25 @@ console.log('2/2 finish, stalled save/reload, failure and stale click passed');
  assert.equal(applied,1);assert.equal(draft.checkpointRaw,'after');assert.equal(run.busy(),false);assert.equal(reloads,0);assert.equal(notice.textContent,'');
  console.log('slow checkpoint: no automatic reload; original write advances exactly once');
 }
+
+// A lock admission timeout is provably before the CAS callback. Keep the
+// exact pending answer and retry it in place, rather than forcing reload.
+{
+ const draft={checkpointRaw:'before'},notice={textContent:'',append(b){this.button=b}},timers=new Map(),writes=[];
+ let applied=0,reloads=0;
+ const env={smartDueRuntime:()=>({checkpoint:{write:async(kind,expected,payload)=>{
+  writes.push({kind,expected,payload});
+  if(writes.length===1)throw Object.assign(Error('receipt-lock-timeout'),{name:'AbortError',lockWait:true});
+  return {raw:'after'};
+ }}}),$:()=>notice,document:{createElement:()=>({})},location:{reload:()=>reloads++},
+ setTimeout:(fn,ms)=>{timers.set(ms,fn);return ms},clearTimeout:id=>timers.delete(id)};
+ const run=new Function(...Object.keys(env),source.slice(source.indexOf('let recallCheckpointBusy'),source.indexOf('function restoreRecallDraft'))+';return {saveRecallCheckpoint,busy:()=>recallCheckpointBusy};')(...Object.values(env));
+ run.saveRecallCheckpoint('due',draft,{answer:'exact'},[],()=>applied++);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(applied,0);assert.equal(run.busy(),true);assert.equal(draft.checkpointRaw,'before');
+ assert.equal(notice.button.textContent,'Thử lưu lại');const click=notice.button.onclick;click();click();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(writes.length,2);assert.deepEqual(writes[0],writes[1]);
+ assert.equal(applied,1);assert.equal(draft.checkpointRaw,'after');assert.equal(run.busy(),false);assert.equal(reloads,0);
+ console.log('Unadmitted checkpoint lock timeout: exact in-place retry, no extra grade or reload.');
+}

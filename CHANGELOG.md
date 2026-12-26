@@ -1,3 +1,9 @@
+## 26/12/2026 — Khôi phục khi lưu lượt ôn bị chậm hoặc mất mạng
+- Giới hạn chờ khóa giữa tab/PWA: đồng bộ nền 10 giây, mỗi khóa hoàn tất lượt ôn 5 giây. Chỉ hủy yêu cầu chưa được cấp khóa; không hủy giao dịch đã chạy.
+- Kiểm tra cloud trước khi gửi kết quả dùng một lượt 5 giây; lỗi mạng có thể lưu kết quả tại máy nếu không có giao dịch cần phục hồi. Đổi tài khoản/reset epoch không được ghi đè bằng bản cũ.
+- Thử lại đúng kết quả trên màn hình hiện tại nếu chắc chắn chưa ghi; giữ cơ chế phục hồi chính xác nếu chưa biết giao dịch đã thành công hay chưa. Ngăn lưu chồng giao dịch đang chờ xác nhận.
+- Thêm regression khóa, mạng và retry; giữ nguyên lịch ôn, thiết kế, database và tiến trình hiện có. Development only, chưa deploy.
+
 ## 26/12/2026 — Giảm dung lượng FSRS và bảo toàn bằng chứng khi sync
 - Tách cờ giao dịch legacy khỏi cờ lưu bằng chứng bất biến của Storage V2; lịch sử legacy mới trở lại checkpoint + 8 sự kiện gần nhất, vẫn giữ nguyên đường rollback khi lưu lỗi.
 - Giữ nguyên bằng chứng đã lưu dạng retained, ghi sự kiện mới một lần, merge cả hai dạng lưu giữa thiết bị thay vì đánh mất observations; vẫn giữ nguyên quy tắc lỗi thắng nếu trùng bàn. Không chuyển đổi/xoá dữ liệu cũ.

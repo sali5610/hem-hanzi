@@ -1100,14 +1100,25 @@ function writeRecallCheckpoint(kind,draft,payload,apply){
  if(recallCheckpointBusy)return;
  recallCheckpointBusy=true;
  const stall=setTimeout(recallCheckpointNotice,8000);
+ const failed=error=>{
+  clearTimeout(stall);
+  if(!error?.lockWait){recallCheckpointNotice();return;}
+  // No callback entered, so this checkpoint was not written. Retry the
+  // exact answer rather than allowing a second answer or forcing reload.
+  const notice=$('#appnotice');
+  notice.textContent='Phiên khác đang lưu tiến độ. ';
+  const retry=document.createElement('button');retry.type='button';retry.textContent='Thử lưu lại';
+  retry.onclick=()=>{if(retry.disabled||!recallCheckpointBusy)return;retry.disabled=true;recallCheckpointBusy=false;writeRecallCheckpoint(kind,draft,payload,apply);};
+  notice.append(retry);
+ };
  let write;
- try{write=storage.write(kind,draft.checkpointRaw??null,payload)}catch{clearTimeout(stall);recallCheckpointNotice();return;}
+ try{write=storage.write(kind,draft.checkpointRaw??null,payload)}catch(error){failed(error);return;}
  Promise.resolve(write).then(saved=>{
   clearTimeout(stall);
   if(!saved){recallCheckpointNotice();return;}
   $('#appnotice').textContent='';
   draft.checkpointRaw=saved.raw;recallCheckpointBusy=false;apply();
- }).catch(()=>{clearTimeout(stall);recallCheckpointNotice();});
+ }).catch(failed);
 }
 function saveRecallCheckpoint(kind,draft,turn,selection,apply){
  const payload={turn,selection:selection.slice(),...(kind==='due'?{priority:draft.priority}:{context:draft.session.context})};

@@ -34,7 +34,7 @@ function status(message){
 function syncError(error){
   if(legacyFailure){showLegacyFailure();return;}
   const message=error?.message;
-  status(message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
+  status(error?.lockWait?'Phiên khác đang đồng bộ · Đã giữ tiến độ trên máy · Thử lại':message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
     message==='recall-merge-conflict' ? 'Kết quả ôn bị xung đột giữa các bản lưu · Không ghi đè tiến trình' :
     error?.name==='SyntaxError' ? 'Không đọc được dữ liệu đồng bộ · Cần kiểm tra bản lưu' :
     error?.progressReason==='progress-gated' ? 'Dịch vụ đồng bộ đang tạm khóa · Bản trên máy vẫn được giữ' :
@@ -367,6 +367,14 @@ async function readCloud(){
     }
   }
 }
+// Before a recall mutation exists, a slow preflight is not a recovery
+// transaction. Try once, briefly; the guarded local path can keep the grade.
+async function readRecallPreflight(){
+  return cloudRequest({},5000,'/api/progress?recallPreflight='+Date.now().toString(36),async response=>{
+    if(transientSyncResponse(response))throw Error('retry-gateway');
+    return readCloudResponse(response);
+  });
+}
 async function readCloudResponse(r){
   if(standaloneHosting||r.headers.get('X-HH-Hosting')==='standalone'){
     standaloneHosting=true;
@@ -397,18 +405,27 @@ function syncLegacyViewCurrent(start){
 // All legacy syncs on this origin share device and receipt metadata. Serialize
 // them where the browser provides Web Locks; older browsers retain the existing
 // guarded path, not a claim of cross-document atomicity.
+// Limit lock admission, never the callback itself. Only a denied
+// admission is provably free of writes and safe to retry without recovery.
+function withBoundedReceiptLock(name,action,waitLimit){
+  if(typeof navigator==='undefined'||typeof navigator.locks?.request!=='function')return action();
+  if(!waitLimit)return navigator.locks.request(name,{mode:'exclusive'},action);
+  const controller=new AbortController();
+  let entered=false,timedOut=false;
+  const deadline=setTimeout(()=>{timedOut=true;controller.abort();},waitLimit);
+  const lockTimeout=()=>Object.assign(Error('receipt-lock-timeout'),{name:'AbortError',lockWait:true});
+  let request;
+  try{request=navigator.locks.request(name,{mode:'exclusive',signal:controller.signal},()=>{
+    if(timedOut)throw lockTimeout();
+    entered=true;clearTimeout(deadline);return action();
+  });}catch(error){clearTimeout(deadline);throw error;}
+  return request.catch(error=>{
+    if(!entered&&timedOut&&error?.name==='AbortError')throw lockTimeout();
+    throw error;
+  }).finally(()=>clearTimeout(deadline));
+}
 function withLegacyReceiptLock(action,waitLimit=0){
-  if(typeof navigator!=='undefined'&&typeof navigator.locks?.request==='function'){
-    if(!waitLimit)return navigator.locks.request('hem-hanzi-legacy-receipt',{mode:'exclusive'},action);
-    // A suspended tab may hold the lock during PWA startup. Bound only the
-    // wait for admission, never abort the callback or a durable receipt write.
-    const controller=new AbortController();
-    const deadline=setTimeout(()=>controller.abort(),waitLimit);
-    return navigator.locks.request('hem-hanzi-legacy-receipt',{mode:'exclusive',signal:controller.signal},()=>{
-      clearTimeout(deadline);return action();
-    }).finally(()=>clearTimeout(deadline));
-  }
-  return action();
+  return withBoundedReceiptLock('hem-hanzi-legacy-receipt',action,waitLimit);
 }
 // Phase 4.6b: actual local-preview storage adapter. Never used for a
 // signed-in account, and never substitutes a local token for cloud CAS.
@@ -536,9 +553,9 @@ function accountRecallIdentityCurrent(id){
  return !localPreview&&!v2Gameplay&&!legacyFailure&&!upgradeBlocked&&!resetting&&scope===id.owner&&onlineOwner===id.owner&&activeEpoch===id.epoch&&activeLegacyScope()&&!generationChanged();
 }
 async function accountRecallAdapter(id){
- const {createAccountRecallCommit}=await import('./recall-account.js?v=review-stability-1');
+ const {createAccountRecallCommit}=await import('./recall-account.js?v=recall-network-1');
  return createAccountRecallCommit({
-  keys:saveKeys,readCloud,
+  keys:saveKeys,readCloud,readPreflight:readRecallPreflight,
   post:(record,retry)=>cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:id.owner,epoch:id.epoch,device,revision:record.revision,mutation:record.mutation,data:record.data})},retry?35000:15000),
   readRecord:async()=>await accountRecallMetadata(id.owner,'get')??null,
   writeRecord:record=>accountRecallMetadata(id.owner,'put',record),
@@ -551,7 +568,7 @@ async function accountRecallAdapter(id){
 // Checkpoints are single synchronous local CAS writes. Serialize them with
 // the account commit, not with unrelated network reads/writes.
 function withAccountCheckpointLock(action){
- return navigator.locks.request('hem-hanzi-recall-checkpoint',{mode:'exclusive'},action);
+ return withBoundedReceiptLock('hem-hanzi-recall-checkpoint',action,5000);
 }
 function accountRecallCheckpoint(id){
  return createLocalRecallCheckpoint({store,scopeKey:k=>'hanzi-user:'+id.owner+':'+k,identity:()=>id,
@@ -561,9 +578,15 @@ function accountRecallCheckpoint(id){
 // The cloud-first path needs a fully synced copy. When sync is slow or blocked,
 // install the graded result locally in one guarded write and let ordinary sync
 // deliver it; the checkpoint is removed in the same write, so it cannot grade twice.
-function commitRecallLocally(id,draft){
- return withAccountCheckpointLock(async()=>{
+async function commitRecallLocally(id,draft){
+ try{return await withAccountCheckpointLock(async()=>{
   const checkpointKey=scoped('recall-checkpoint-v1:'+(draft.checkpointKind||'due'));
+  // A pending account mutation may already have been accepted remotely.
+  // Never speculatively install a second local grade over it, even on a
+  // tab whose ordinary sync is still waiting for the receipt lock.
+  if(!accountRecallIdentityCurrent(id)||legacyFailure||!legacyViewCurrent())return {status:'conflict',reason:'checkpoint-changed'};
+  if(await accountRecallMetadata(id.owner,'get'))return {status:'conflict',reason:'pending-or-identity'};
+  if(await readMetadata(incomingInstallKey,null))return {status:'retry',reason:'incoming-install'};
   if(!accountRecallIdentityCurrent(id)||legacyFailure||!legacyViewCurrent()||typeof draft.checkpointRaw!=='string'||store.getItem(checkpointKey)!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
   if(saveKeys.some(k=>store.getItem(scoped(k))!==draft.before[k]))return {status:'conflict',reason:'stale-local'};
   if(saveKeys.some(k=>k!=='hanzi-garden-v1'&&k!=='hanzi-match-navigation-v1'&&draft.before[k]!==draft.after[k]))return {status:'conflict',reason:'unexpected-partition'};
@@ -572,7 +595,12 @@ function commitRecallLocally(id,draft){
   try{commitLegacyWrites(writes,false,expected,true);}catch{return {status:'recover-required'};}
   status('Đã lưu trên máy · Chờ đồng bộ');
   return {status:'applied',local:true};
- });
+ });}catch(error){
+  if(error?.lockWait)return {status:'retry',reason:'lock-busy'};
+  // No local commit is known to have completed if the metadata access threw;
+  // keep the checkpoint and require normal recovery for ambiguous failures.
+  return {status:'uncertain'};
+ }
 }
 function adoptLocalRecallResult(after,apply){
  if(legacyFailure||upgradeBlocked||resetting||!activeLegacyScope()||generationChanged()||
@@ -618,7 +646,7 @@ function accountRecallHost(id){
       }catch(error){legacyFence(error);return {status:'uncertain'};}
     }
     return result;
-   });});
+   });},5000);
    if(result.status==='retry'&&result.reason!=='incoming-install'||result.status==='conflict'&&result.reason==='stale-base'){
     recallCommitInFlight=false;
     return commitRecallLocally(id,draft);
@@ -630,7 +658,13 @@ function accountRecallHost(id){
     schedule();
    }
    return result;
-   }catch{return {status:'uncertain'};}
+   }catch(error){
+    if(error?.lockWait){
+     recallCommitInFlight=false;schedule();
+     return {status:'retry',reason:'lock-busy'};
+    }
+    return {status:'uncertain'};
+   }
    // Reload before releasing the document fence. No local grade is installed
    // here: normal authenticated boot reconciles the confirmed cloud record.
   }
@@ -898,7 +932,7 @@ async function sync(start=false){
       return {owner,synced:true};
     }
     throw Error('busy');
-    },start?10000:0);
+    },10000);
   }finally{running=false;if(queued){queued=false;schedule()}}
 }
 // Portable progress is deliberately separate from owner-bound recovery,
@@ -1339,6 +1373,7 @@ function bootFailureCode(error,stage){
     if(error?.message==='busy')return 'SYNC-REVISION-BUSY';
     if(error?.name==='QuotaExceededError')return 'SYNC-STORAGE';
     if(error?.name==='SyntaxError')return 'SYNC-FORMAT';
+    if(error?.lockWait)return 'SYNC-LOCK-TIMEOUT';
     if(error?.name==='AbortError')return error.syncOperation==='read'?'SYNC-READ-TIMEOUT':error.syncOperation==='write'?'SYNC-WRITE-TIMEOUT':'SYNC-TIMEOUT';
     if(error?.name==='TypeError'&&(error.syncOperation==='read'||error.syncOperation==='write'))return 'SYNC-'+error.syncOperation.toUpperCase()+'-NETWORK';
     return 'SYNC-FAILED';
