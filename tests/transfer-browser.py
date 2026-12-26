@@ -97,7 +97,7 @@ with sync_playwright() as pw:
                     assert 'tắt' in d.locator('.tips').inner_text(), where
                 d.locator('.options button').first.click()
                 fb = d.locator('.feedback').inner_text()
-                assert fb.startswith('Đúng rồi!') or fb.startswith('Đáp án'), (where, fb)
+                assert fb.startswith(('✓ Đúng','✕ Sai','Đã xem lời giải')), (where, fb)
                 assert d.locator('.analysis .sentence-hanzi').count() >= 1, where
                 assert d.locator('.options button:not([disabled])').count() == 0, where
                 check_fit(page, f'{where} feedback {i}')

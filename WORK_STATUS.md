@@ -1649,3 +1649,4 @@ Popup đọc, Bắt mạch và Hoạt động cuộn phần nội dung riêng. B
 
 ### 27/12/2026 · Yêu cầu release 3 commit luyện thẻ quên/câu hỏi đến hạn/popup · base cf78865
 e91e2d4, f538446, cf78865. Prebuild PASS, asset hash hiện hành.
+QA 51991941671 trên 769a71a: 7/8, transfer-browser lỗi vì cf78865 đổi phản hồi đọc thành "✓ Đúng / ✕ Sai / Đã xem lời giải". Sửa assert test; app không đổi.
