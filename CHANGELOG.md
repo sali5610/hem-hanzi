@@ -1423,3 +1423,6 @@ Lượt kiểm tra mặt chữ, chọn pinyin và dùng từ trong ngữ cảnh 
 
 ### 27/12/2026 · Footer popup và kết quả ôn
 Popup đọc, Bắt mạch và Hoạt động cuộn phần nội dung riêng. Bỏ qua tách khỏi đáp án. Footer đọc hiển thị Đúng/Sai, lựa chọn sai và đáp án đúng; đã xem lời giải giữ trạng thái không tính điểm. Tổng kết lượt dùng ba số liệu, danh sách thẻ và lịch sử ráp thu gọn. Regression cục bộ: transfer, round-results, context-practice, button-system.
+
+### 27/12/2026 · Mảnh chữ hiếm
+Vẽ nét độc lập với font cho 7 mảnh ở 9 chữ, gồm 𠂋 trong 后. Dùng chung trên bàn ráp, vị trí đã chọn, kết quả và chi tiết cấu tạo. Test character-structures.cjs cục bộ đạt. Chưa kiểm trên iPhone.

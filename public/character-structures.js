@@ -1125,6 +1125,23 @@ function parseCharacterStructure(text){
  }
  return read();
 }
+// Rare IDS leaves may have no glyph in the device's Chinese font.
+const assemblyStrokePaths={
+ '𠂋':'M80 12 Q57 21 25 24 M25 24 Q26 72 10 90 M26 45 H91',
+ '𠂇':'M10 34 H91 M47 10 Q43 65 11 89',
+ '𡗗':'M20 16 H80 M24 34 H76 M10 52 H90 M49 7 Q47 65 9 90 M57 52 Q69 75 91 88',
+ '𠃌':'M13 19 H83 L78 78 Q77 91 57 82',
+ '𠮛':'M10 18 H90 M25 43 L28 86 M25 43 H77 L74 83 M28 81 H74',
+ '𠂒':'M32 10 Q25 28 15 39 M26 25 H81 M48 25 V54 M9 54 H91',
+ '𢎨':'M20 17 H79 L76 38 H22 L18 58 H83 L79 81 Q78 91 64 86 M51 6 V94 M49 59 Q34 77 10 87'
+};
+function assemblyGlyphHTML(label){
+ return [...label].map(glyph=>{
+  const path=assemblyStrokePaths[glyph];
+  if(!path)return structureText(glyph);
+  return '<svg role="img" aria-label="'+glyph+'" width="1em" height="1em" viewBox="0 0 100 100" style="vertical-align:middle;pointer-events:none"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ }).join('');
+}
 function structureLabel(node){
  if(!node)return 'Phần nét';
  if(node.glyph==='⿱丵土')return '丵 trên 土';
@@ -2493,7 +2510,7 @@ function characterComponentHTML(node,character,context=null){
  const oldSound=soundRole&&reading&&target&&/^[a-zü]+$/.test(plain(reading))&&/^[a-zü]+$/.test(plain(target))&&plain(reading)!==plain(target);
  const label=oldSound?(role.kind==='both'?'Gợi nghĩa & âm cổ':'Gợi âm cổ'):role.label;
  const gloss=({那:{冄:'dạng cổ của phần bên trái',邑:'thành ấp',阝:'thành ấp (邑)'},号:{丂:'hình hơi muốn thoát ra'},机:{几:'dạng giản thể của 幾'},她:{也:'cũng'}})[character]?.[glyph]||compact;
- return '<div class="structure-part '+role.kind+'">'+(label?'<span class="part-role">'+label+'</span>':'')+'<div class="part-identity"><b lang="zh-CN">'+structureLabel(node)+'</b>'+(pinyin?'<span class="part-pinyin">'+structureText(pinyin)+'</span>':'')+'</div>'+(gloss?'<p>'+structureText(gloss)+'</p>':'')+(node?.note?'<p class="component-history">'+structureText(node.note)+'</p>':'')+componentSoundHTML(character,glyph,role,pinyin,node)+'</div>';
+ return '<div class="structure-part '+role.kind+'">'+(label?'<span class="part-role">'+label+'</span>':'')+'<div class="part-identity"><b lang="zh-CN">'+assemblyGlyphHTML(structureLabel(node))+'</b>'+(pinyin?'<span class="part-pinyin">'+structureText(pinyin)+'</span>':'')+'</div>'+(gloss?'<p>'+structureText(gloss)+'</p>':'')+(node?.note?'<p class="component-history">'+structureText(node.note)+'</p>':'')+componentSoundHTML(character,glyph,role,pinyin,node)+'</div>';
 }
 const reviewedCharacterOrigins={
  生:{type:'Tượng hình 象形',note:'Dạng chữ cổ mô tả cây non mọc lên khỏi mặt đất; từ đó có nghĩa sinh ra, sinh trưởng.',url:'https://www.zdic.net/hans/生',whole:true},
