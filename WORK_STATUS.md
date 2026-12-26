@@ -1669,3 +1669,4 @@ Base 0347218. Local catalogue before: reading 45/347, context 99/347. Preserve e
 
 ### 27/12/2026 · Yêu cầu release 4 commit đọc/ngữ cảnh/linh kiện hiếm · base 1f2c749
 0347218, 358c464, 840f9da, 1f2c749. Prebuild PASS, asset hash hiện hành.
+QA 52026411731 trên d90038d: 7/8, button-browser check_assembly_controls lỗi vì 0347218 dùng assemblyGlyphHTML (character-structures.js) trong renderer ráp; fixture thiếu stub. Thêm stub; app không đổi.
