@@ -111,7 +111,11 @@ run(`readingLevel=2
  check.onclick();check.onclick();panel6.close()`)
 assert(run('transferHistory(key6)[numeric.h].correct&&transferHistory(key6)[numeric.h].attempts===1'))
 run(`openTransfer(0,false,[numeric]);region6('options').children[0].value='六'
- region6('options').children[1].onclick();panel6.close();readingLevel=0`)
+ region6('options').children[1].onclick();readingLevel=0`)
+assert.match(run("region6('feedback').html"),/✕ Sai/);
+assert.match(run("region6('feedback').html"),/Đã chọn: .*六.*Đáp án đúng:/);
+assert.match(run('panel6.html'),/<footer class="popup-actions">.*class="feedback" role="status"/);
+run("panel6.close()");
 assert(run('transferHistory(key6)[numeric.h].correct===false'))
 assert(run("localStorage.setItem('hanzi-active-player','other');!transferSave(key6,fam,[],true)"))
 assert(run("localStorage.removeItem('hanzi-active-player');localStorage.setItem(scoped('reset-epoch'),'new');!transferSave(key6,fam,[],true)"))
@@ -147,7 +151,7 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
   querySelector(k){return this.slots[k]??=node6()},showModal(){this.open=true},focus(){},remove(){},
   close(){this.open=false;this.onclose?.()},set innerHTML(s){this.html=s;this.children=[];this.slots={}}}}
  document.createElement=node6;var menuPanel;document.body.append=x=>menuPanel=x;window.removeEventListener=()=>{}
- var modeNotes=()=>menuPanel.children.filter(b=>b.className==='transfer-mode').map(b=>b.textContent+':'+b.children[0].textContent)`)
+ var modeNotes=()=>menuPanel.querySelector(".popup-scroll").children.filter(b=>b.className==='transfer-mode').map(b=>b.textContent+':'+b.children[0].textContent)`)
  other.run(`openTransfer(1,false)`)
  assert(other.run(`modeNotes().length>0&&modeNotes().every(x=>/\\d+ câu chưa đọc$/.test(x))`),other.run('JSON.stringify(modeNotes())'))
  other.run(`menuPanel.close();const readKey=transferKey();for(const d of transferBank().filter(d=>transferEligible(d,1)))transferSave(readKey,d,[],true,true);openTransfer(1,false)`)

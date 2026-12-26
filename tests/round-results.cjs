@@ -288,7 +288,7 @@ console.log('Games 2 and 3 clear completed boards on play and reload, then advan
  run("$('#continue-round').click()");
  while(run("matched<total()")){match();run("$('#grade-yes').click()")}
  assert.equal(run('book['+JSON.stringify(forgotten)+'].nextReviewAt'),tomorrow);
- assert.match(run("$('#due-summary').textContent"),/Đã nhớ 11 · Chưa nhớ 1/);
+ assert.match(run("$('#due-summary').innerHTML"),/11<.strong><small>Đã nhớ.*1<.strong><small>Cần luyện/);
 
 }
 

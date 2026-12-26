@@ -3556,14 +3556,14 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  $('#due-result').hidden=summary.hidden;
  if(!summary.hidden){
   const answers=Object.values(playSession.context.adaptiveSrs?playSession.skillAnswers||{}:playSession.recall?.answers||{});
-  summary.textContent=(playSession.context.adaptiveSrs?'Kiểm tra kỹ năng trong lượt này: đạt ':'Đã nhớ ')+answers.filter(x=>x==='remembered').length+(playSession.context.adaptiveSrs?' · Cần luyện ':' · Chưa nhớ ')+answers.filter(x=>x==='forgotten').length+' · Còn '+dueReviewCards().length+' thẻ đến hẹn ôn';
   const forgotten=playSession.context.adaptiveSrs?[...new Set(Object.entries(playSession.skillAnswers||{}).filter(([,a])=>a==='forgotten').map(([key])=>JSON.parse(key)[0]))]:Object.keys(playSession.recall?.answers||{}).filter(id=>playSession.recall.answers[id]==='forgotten');
-  if(forgotten.length)summary.textContent+=' · Ôn lại: '+forgotten.map(id=>cardFor(id)?.h||id).join(', ');
-  for(const days of [1,7]){
-   const sample=assemblyRetention(days);
-   if(sample.total)summary.textContent+=' · Lịch sử tự ráp đúng sau '+days+' ngày: '+sample.correct+'/'+sample.total;
-  }
-  $('#due-result').textContent=summary.textContent;
+  const metrics=[[answers.filter(x=>x==='remembered').length,playSession.context.adaptiveSrs?'Lượt đạt':'Đã nhớ'],[answers.filter(x=>x==='forgotten').length,'Cần luyện'],[dueReviewCards().length,'Thẻ đến hẹn']];
+  const history=[1,7].map(days=>({days,...assemblyRetention(days)})).filter(row=>row.total);
+  const html='<div class="review-metrics">'+metrics.map(([value,label])=>'<div><strong>'+value+'</strong><small>'+label+'</small></div>').join('')+'</div>'+
+   (forgotten.length?'<details><summary>Thẻ cần luyện ('+forgotten.length+')</summary>'+forgotten.map(id=>escapeText(cardFor(id)?.h||id)).join(', ')+'</details>':'')+
+   (history.length?'<details><summary>Lịch sử tự ráp</summary>'+history.map(row=>'<p>Sau '+row.days+' ngày · '+row.correct+'/'+row.total+' đúng</p>').join('')+'</details>':'');
+  summary.innerHTML=html;
+  $('#due-result').innerHTML=html;
  }
  const {type,lesson}=playSession.context;
  const finishedLesson=type==='lesson' && !next && lessonComplete(lesson);
@@ -3792,8 +3792,8 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
  settleTransition();savePlayState();
  const dialog=document.createElement('dialog');
  dialog.className='group-menu';dialog.setAttribute('aria-label','Hoạt động');
- dialog.innerHTML='<div class="group-menu-content" tabindex="-1" autofocus><button type="button" data-close>Đóng</button>'+playSession.activities.map(a=>
-  groupPicker(playSession,a)).join('')+'</div>';
+ dialog.innerHTML='<div class="group-menu-content" tabindex="-1" autofocus>'+playSession.activities.map(a=>
+  groupPicker(playSession,a)).join('')+'</div><footer class="popup-actions"><button type="button" data-close>Đóng</button></footer>';
  document.body.append(dialog);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
@@ -4485,12 +4485,12 @@ function openTransfer(lesson,short,items=null){
   }else if(lesson&&origin==='#lesson/'+lesson)refreshTransferActivity(lesson)
  }
  function frame(title,html){
-  panel.innerHTML='<header><b id="transfer-reader-title" tabindex="-1" autofocus>'+title+'</b><button type="button" data-exit aria-label="Đóng">✕</button></header>'+html
+  panel.innerHTML='<header><b id="transfer-reader-title" tabindex="-1" autofocus>'+title+'</b></header><div class="popup-scroll">'+html+'</div><footer class="popup-actions"><button type="button" data-exit aria-label="Đóng">✕</button><div class="feedback" role="status" aria-live="polite"></div></footer>'
   panel.querySelector('[data-exit]').onclick=exit
   panel.scrollTop=0
   if(panel.open)focusForKeyboard(panel.querySelector('#transfer-reader-title'))
  }
- function button(label,fn,root=panel){
+ function button(label,fn,root=panel.querySelector('.popup-scroll')){
   const b=document.createElement('button')
   b.type='button';b.textContent=label;b.onclick=fn
   if(/\p{Script=Han}/u.test(label)){if(/^[\p{Script=Han}\p{P}\p{S}\s\d]+$/u.test(label))b.lang='zh-CN';else b.innerHTML=transferZh(label)}
@@ -4526,7 +4526,7 @@ function openTransfer(lesson,short,items=null){
    else if(!level&&pool.length&&mode==='Đoán chữ lạ'){
     const info=document.createElement('small')
     info.textContent='Đoán chữ lạ · Chưa có câu chỉ chứa một từ chưa học.'
-    panel.append(info)
+    panel.querySelector('.popup-scroll').append(info)
    }
   }
  }
@@ -4543,7 +4543,7 @@ function openTransfer(lesson,short,items=null){
   const prior=!!history[d.h]
   if(!transferExposure(key,d))saved=false
   history=transferHistory(key)
-  frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div><div class="feedback" aria-live="polite"></div>')
+  frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div>')
   chooseLevel()
   const at=x=>panel.querySelector('.'+x),tools=at('tools'),tips=at('tips'),detail=at('analysis'),result=at('feedback')
   const words=d.t.filter(x=>x[1])
@@ -4573,7 +4573,7 @@ function openTransfer(lesson,short,items=null){
    })
   },tools)
   button('Phân tích',analyse,tools)
-  function submit(k){
+  function submit(k,selected=d.a[k]){
    if(state!==current||current.done)return
    if(key!==transferKey()||gameStorage.fenced){exit();return}
    current.done=true
@@ -4584,7 +4584,8 @@ function openTransfer(lesson,short,items=null){
    answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
    if(!transferSave(key,d,hints,correct,!prior))saved=false
    history=transferHistory(key)
-   result.innerHTML=transferZh(mode==='Đã xem lời giải'?'Đã xem lời giải · Không tính điểm':(correct?'Đúng rồi! ':'Đáp án · '+d.a[0]+' · ')+mode)
+   const verdict=mode==='Đã xem lời giải'?'neutral':correct?'right':'wrong'
+   result.innerHTML='<strong class="answer-verdict '+verdict+'">'+(verdict==='neutral'?'Đã xem lời giải':correct?'✓ Đúng':'✕ Sai')+'</strong><small>'+transferZh(verdict==='neutral'?'Không tính điểm':correct?mode:'Đã chọn: '+selected+' · Đáp án đúng: '+(d.typed?d.accepted[0]:d.a[0]))+'</small>'
    analyse();panel.querySelector('.transfer-skip').hidden=true
    const next=button(index+1===batch.length?'Kết quả':'Tiếp tục',()=>{
     if(state!==current)return
@@ -4616,7 +4617,7 @@ function openTransfer(lesson,short,items=null){
    const normalize=v=>v.normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')
    const check=button('Kiểm tra',()=>{
     const value=normalize(input.value)
-    if(value)submit(d.accepted.includes(value)?0:1)
+    if(value)submit(d.accepted.includes(value)?0:1,input.value)
    },options)
    check.disabled=true
    input.oninput=()=>{check.disabled=current.done||!normalize(input.value)}
@@ -4633,13 +4634,13 @@ function openTransfer(lesson,short,items=null){
    if(current.done||state!==current)return
    stopSpeech();state=null
    if(++index<batch.length)read();else report()
-  },panel).className='transfer-skip'
+  },panel.querySelector('.popup-actions')).className='transfer-skip'
  }
  function report(){
   gameTone(scoreCue(answers.filter(a=>a.correct&&a.mode==='Tự đọc').length,batch.length))
   frame('Kết quả đọc',transferResultHTML(answers,batch.length,saved))
-  if(!short&&!items&&!level)button('Chọn kiểu đọc',menu)
-  button('Xong',exit).className='primary'
+  if(!short&&!items&&!level)button('Chọn kiểu đọc',menu,panel.querySelector('.popup-actions'))
+  button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
  }
  if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'),true);else menu()
  panel.showModal()
