@@ -1627,3 +1627,6 @@ QA 51113288153 8/8 trên 55d65b5 (16 commit Phase 7 + due repair + reading level
 memory-srs.cjs: tiêu đề disclosure giờ là thẻ màu memory-status-tag (605b02c) thay cho "· …"; cập nhật 2 regex, vẫn kiểm mặc định đóng. Prebuild PASS; local browser suites button-browser job PASS (chỉ 3 lỗi WebKit focus cục bộ đã biết). App không đổi.
 
 QA 51136747918 8/8 trên 652a128. PR #43 main 3a84aab trùng nội dung. Publish 51142534969 SUCCESS. Worker 6520f64b-bb53-42bd-942b-3f6e5dfb119d, rollback 45f70523-d48b-4a3f-949d-5212ce9cae4d. PASS trang gốc 200, Google login start 302, live rewards.js?v=<hash> immutable có memory-status-tag. Lần release sau ghim rollback 6520f64b.
+
+### 27/12/2026 · Yêu cầu release 6 commit due review/sync · base 385258c
+06fed65..385258c: điều phối ôn đến hạn theo ngày, qua nửa đêm, giới hạn lịch sử FSRS cũ, chờ admission có hạn, khôi phục checkpoint bị gián đoạn, rào xung đột sync đồng thời. Prebuild PASS, asset hash hiện hành. Không sửa test/app.
