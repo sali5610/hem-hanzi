@@ -1632,3 +1632,5 @@ QA 51136747918 8/8 trên 652a128. PR #43 main 3a84aab trùng nội dung. Publish
 06fed65..385258c: điều phối ôn đến hạn theo ngày, qua nửa đêm, giới hạn lịch sử FSRS cũ, chờ admission có hạn, khôi phục checkpoint bị gián đoạn, rào xung đột sync đồng thời. Prebuild PASS, asset hash hiện hành. Không sửa test/app.
 QA 51981874950 trên 8f12cd0: standalone-qa lỗi portable-validation (38b5ae3 đổi cờ atomicActions → retainsSrsEvidence) và button-browser lỗi recall-browser (fixture account host giờ 16 kịch bản; câu "đã đổi lịch hoặc được ôn ở phiên khác"). Sửa test, app không đổi.
 QA 51982941855 trên ab23cd7: 7/8, button-browser lỗi authenticated-bootstrap (đường legacy !v2Gameplay giờ lưu bằng chứng vào memorySrs.events theo 38b5ae3, không còn observations). Sửa test kiểm events; app không đổi.
+
+QA 51984499076 8/8 trên 284ba00. PR #44 main 776ec8b trùng nội dung. Publish 51985594085 SUCCESS. Worker 1b17ec2e-b957-425c-b50f-a4eb0ec9e190, rollback 6520f64b-bb53-42bd-942b-3f6e5dfb119d. PASS trang gốc 200, Google login start 302, live memory-srs.js?v=<hash> immutable có retainsSrsEvidence. Lần release sau ghim rollback 1b17ec2e.
