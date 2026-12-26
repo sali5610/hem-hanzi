@@ -1666,3 +1666,6 @@ Vẽ nét độc lập với font cho 7 mảnh ở 9 chữ, gồm 𠂋 trong 后
 
 ### 27/12/2026 · Supplemental review coverage
 Base 0347218. Local catalogue before: reading 45/347, context 99/347. Preserve existing questions, fill missing readings from exact lesson pinyin and missing contexts from sense-linked bilingual examples. Panel and grader resolve the same record. Standalone components receive reading only, radicals remain excluded. Daily test now explicitly selects 45 supplemental + 60 core fixtures and counts newly charged cards separately at midnight. Local checks: memory-status-batch (347/347 both skills, restored order and compact panels), due-daily-coordination, recall-catalogue, stamp check. No production changes.
+
+### 27/12/2026 · Yêu cầu release 4 commit đọc/ngữ cảnh/linh kiện hiếm · base 1f2c749
+0347218, 358c464, 840f9da, 1f2c749. Prebuild PASS, asset hash hiện hành.
