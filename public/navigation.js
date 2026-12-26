@@ -4238,6 +4238,94 @@ function transferGroups(pool,history,now=Date.now()){
 // Spaces mark reviewed word boundaries. Reuse the original card sense and token category.
 // Stable combinations keep history keyed by the same text across sessions.
 // Each family varies the facts being tested as well as the people involved.
+// Contrast two roles. Each ordered pair changes the facts and the expected answer.
+// Keep explicit segmentation so hints and prior-study checks use the same card.
+function cumulativeReadings(level){
+ const rows=[]
+ // Alternate which fact is tested, keeping the answer tied to its role.
+ const reverse=[
+  null,
+  ['Người nói chào tạm biệt ai?','Ai được chào tạm biệt trước?'],
+  ['Tôi không biết ai?','Tôi và ai biết nhau?'],
+  ['Ai rất bận?','Người thứ hai là người nước nào?'],
+  ['Ai có hai con?','Ai có con gái nhưng không có anh trai?'],
+  ['Ai biết làm sủi cảo?','Ai thích sủi cảo nhưng không biết làm?'],
+  ['Ai muốn mua bánh bao?','Ai muốn đi siêu thị để mua sữa hôm nay?'],
+  ['Ai đi làm lúc tám giờ?','Ai chưa tan làm lúc sáu giờ chiều?'],
+  ['Ai làm ở bệnh viện?','Ai làm ở nơi khác với người tôi muốn thăm?'],
+  ['Sách của ai ở trên bàn?','Ai mua hai cuốn để trên bàn?'],
+  ['Ai mua hai cân táo?','Ai không mua táo vì giá cao?'],
+  ['Ai đang xem ti vi?','Ai đã lái xe đến bệnh viện hôm qua?'],
+  ['Ai hơi lạnh?','Ai mới định đi khám chiều nay?'],
+  ['Ai muốn uống trà?','Ai được gọi nhiều ly hơn?'],
+  ['Ngoài #, ai cũng biết nói tiếng Trung?','Ai đang viết cho giáo viên?'],
+  ['Ai muốn đi Bắc Kinh?','Ai muốn quay lại Bắc Kinh vì thấy vui?']
+ ]
+ const family='姐姐/chị 哥哥/anh 妹妹/em 妈妈/mẹ 爸爸/ba'
+ function pair(unit,cast,medium,hard){
+  const actors=cast.split(' ').map(s=>s.split('/'))
+  for(let i=0;i<6;i++){
+   const [a,x]=actors[i%actors.length],[b,y]=actors[(i+1+Math.floor(i/actors.length))%actors.length]
+   const [line,meaning,q,answer,note]=level===1?medium:hard
+   const zh=s=>s.replaceAll('A',a).replaceAll('B',b)
+   const vi=s=>s.replaceAll('@',x).replaceAll('#',y)
+   const flip=i%2===1
+   const question=vi(flip?reverse[unit][level-1]:q)
+   const target=flip?({A:'B',B:'A','中国':'泰国'})[answer]:answer
+   const choice=i>=3&&unit!==14&&target!=='中国'&&target!=='泰国'
+   const options=target==='A'?[x,y]:[y,x]
+   rows.push(['bài '+unit,zh(line),question+(choice?'':' Gõ đúng từ trong câu.'),
+    choice?[...options,'Cả hai'].join('|'):zh(target),vi(meaning),vi(note)])
+  }
+ }
+ pair(1,'老师/thầy 同学/bạn\u00a0học 大家/mọi\u00a0người',
+ ['A ， 再见 ！ B ， 谢谢 ！','Chào tạm biệt @! Cảm ơn #!','Người nói cảm ơn ai?','B','Xem cách gọi ngay trước 谢谢.'],
+ ['A ， 谢谢 ！ 不客气 ！ B ， 再见 ！ A ， 再见 ！','Cảm ơn @! Không có gì! Tạm biệt #! Tạm biệt @!','Ai vừa được cảm ơn vừa được chào tạm biệt?','A','Tìm cách gọi lặp lại trước 谢谢 và 再见.'])
+ pair(2,'老师/thầy 学生/học\u00a0sinh 你/bạn',
+ ['我 认识 A ， 不 认识 B 。','Tôi biết @, không biết #.','Tôi biết ai?','A','不 phủ định vế sau.'],
+ ['我 认识 A ， A 也 认识 我 。 我 不 认识 B ， B 认识 我 。','Tôi và @ biết nhau. Tôi không biết #, nhưng # biết tôi.','Ai biết tôi dù tôi không biết họ?','B','Đối chiếu chủ ngữ trước 认识 ở hai vế cuối.'])
+ pair(3,'姐姐/chị 老师/thầy 同学/bạn\u00a0học',
+ ['我 的 A 很 忙 ， 我 的 B 不 忙 。','@ của tôi rất bận, # của tôi không bận.','Ai không bận?','B','Tìm người đứng trước 不忙.'],
+ ['我 的 A 是 中国 人 ， 我 的 B 是 泰国 人 。 你 认识 我 的 A 吗 ？','@ của tôi là người Trung Quốc, # của tôi là người Thái. Bạn có biết @ của tôi không?','Người được hỏi đến ở cuối là người nước nào?','中国','Nối người trong câu hỏi với quốc tịch ở đầu.'])
+ pair(4,"老师/thầy 同学/bạn học 姐姐/chị",
+ ['A 有 两 个 孩子 ， B 有 三 个 孩子 。','@ có hai con, # có ba con.','Ai có ba con?','B','三个孩子 là ba đứa con.'],
+ ['A 有 两 个 女儿 ， 没有 哥哥 。 B 有 一 个 哥哥 ， 也 有 三 个 女儿 。','@ có hai con gái, không có anh trai. # có một anh trai và ba con gái.','Ai có nhiều con gái hơn?','B','So sánh 两个 và 三个 trước 女儿.'])
+ pair(5,family,
+ ['A 会 做 饺子 ， B 会 做 面条儿 。','@ biết làm sủi cảo, # biết làm mì.','Ai biết làm mì?','B','会做 chỉ khả năng làm món ăn.'],
+ ['A 喜欢 饺子 ， 不 会 做 饺子 。 B 会 做 饺子 ， 今天 很 忙 。','@ thích sủi cảo nhưng không biết làm. # biết làm nhưng hôm nay rất bận.','Ai biết làm sủi cảo nhưng đang bận?','B','Phân biệt sở thích và khả năng.'])
+ pair(6,family,
+ ['A 今天 想 去 超市 买 牛奶 ， B 想 买 包子 。','Hôm nay @ muốn đi siêu thị mua sữa, # muốn mua bánh bao.','Ai muốn mua sữa?','A','买 sau 去超市 nêu mục đích.'],
+ ['A 今天 想 去 超市 买 牛奶 ， B 也 想 去 。 B 今天 很 忙 ， 明天 坐 出租车 去 超市 。','Hôm nay @ muốn đi siêu thị mua sữa. # cũng muốn đi nhưng hôm nay bận, mai mới đi taxi đến siêu thị.','Ai cũng muốn đi nhưng phải để hôm sau?','B','Nối 也想去 với lịch ngày mai.'])
+ pair(7,family,
+ ['A 上午 八 点 上班 ， B 下午 五 点 下班 。','@ đi làm lúc tám giờ sáng, # tan làm lúc năm giờ chiều.','Ai tan làm lúc năm giờ?','B','下班 là tan làm.'],
+ ['A 下午 五 点 下班 ， B 六 点 半 下班 。 我 想 六 点 坐 出租车 去 看 电影 。','@ tan làm lúc năm giờ chiều, # lúc sáu rưỡi. Tôi muốn đi taxi xem phim lúc sáu giờ.','Theo lịch, ai đã tan làm trước lúc tôi đi?','A','So sánh 五点 và 六点半 với 六点.'])
+ pair(8,family,
+ ['A 今天 在 医院 工作 ， B 在 学校 工作 。','Hôm nay @ làm ở bệnh viện, # làm ở trường.','Ai làm ở trường?','B','在 đứng trước nơi làm việc.'],
+ ['A 在 医院 工作 ， B 在 学校 工作 。 今天 下午 我 想 去 看 在 医院 工作 的 人 。','@ làm ở bệnh viện, # làm ở trường. Chiều nay tôi muốn thăm người làm ở bệnh viện.','Tôi muốn thăm ai?','A','在医院工作的 bổ nghĩa cho 人.'])
+ pair(9,family,
+ ['A 的 书 在 桌子 上 ， B 的 书 在 椅子 上 。','Sách của @ trên bàn, sách của # trên ghế.','Sách của ai trên ghế?','B','的 chỉ chủ sở hữu.'],
+ ['A 和 B 上午 去 书店 买 书 。 A 买 的 两 本 书 在 桌子 上 ， B 买 的 那 本 在 椅子 上 。','Sáng nay @ và # đi nhà sách mua sách. Hai cuốn @ mua ở trên bàn, cuốn # mua ở trên ghế.','Ai mua cuốn duy nhất nằm trên ghế?','B','那本 thay cho 那本书. Tìm người đứng trước 买的.'])
+ pair(10,family,
+ ['A 在 超市 买 两 斤 苹果 ， B 买 三 斤 。','@ mua hai cân táo ở siêu thị, # mua ba cân.','Ai mua ba cân táo?','B','Vế sau lược bỏ 苹果.'],
+ ['苹果 很 贵 ， A 没 买 苹果 。 B 在 学校 外边 的 超市 买 三 斤 便宜 的 苹果 。','Táo đắt, @ không mua. # mua ba cân táo rẻ ở siêu thị ngoài trường.','Ai thực sự mua táo?','B','没买 phủ định việc mua của người đầu.'])
+ pair(11,family,
+ ['A 在 家 看 电视 ， B 正在 买 书 。','@ đang xem ti vi ở nhà, # đang mua sách.','Ai đang mua sách?','B','看电视 và 买书 là hai hoạt động khác nhau.'],
+ ['A 昨天 开车 去 医院 ， 今天 在 家 看 电视 。 B 今天 也 去 医院 ， 坐 出租车 去 。','Hôm qua @ lái xe đến bệnh viện, hôm nay đang xem ti vi ở nhà. Hôm nay # cũng đến bệnh viện bằng taxi.','Ai đến bệnh viện sau và không tự lái xe?','B','Đối chiếu 昨天 với 今天 và 开车 với 坐出租车.'])
+ pair(12,family,
+ ['A 今天 觉得 有点儿 冷 ， B 想 喝 一点儿 水 。','Hôm nay @ hơi lạnh, # muốn uống chút nước.','Ai muốn uống nước?','B','一点儿 chỉ lượng nước.'],
+ ['A 昨天 生病 了 ， 今天 在 家 。 B 觉得 有点儿 冷 ， 下午 想 去 医院 看病 。','Hôm qua @ bị ốm, hôm nay ở nhà. # thấy hơi lạnh, chiều muốn đến bệnh viện khám.','Ai đã bị ốm từ hôm qua?','A','生病了 cho biết sự thay đổi, 想 chỉ ý định.'])
+ pair(13,family,
+ ['A 想 喝 两 杯 茶 ， B 想 喝 一 杯 水 。','@ muốn uống hai ly trà, # muốn uống một ly nước.','Ai muốn uống nước?','B','一杯水 là một ly nước.'],
+ ['请 给 A 一 杯 茶 ， 给 B 两 杯 水 。 A 今天 觉得 有点儿 冷 ， 想 喝 热 茶 。','Xin cho @ một ly trà và # hai ly nước. Hôm nay @ hơi lạnh, muốn uống trà nóng.','Ai được gọi ít ly hơn và muốn đồ nóng?','A','So số ly sau mỗi cụm 给 rồi kiểm tra 热茶.'])
+ pair(14,family,
+ ['A 和 B 都 会 说 中文 ， B 也 会 写 汉字 。','@ và # đều biết nói tiếng Trung, # còn biết viết chữ Hán.','Ai được nhắc đích danh là biết viết?','B','都 áp dụng cho cả hai, 也 thêm một kỹ năng.'],
+ ['A 和 B 都 会 说 中文 。 A 会 读书 ， 不 会 写 汉字 。 B 正在 给 老师 写 汉字 。','@ và # đều biết nói tiếng Trung. @ biết đọc nhưng không biết viết chữ Hán. # đang viết chữ Hán cho giáo viên.','Ai biết nói nhưng không biết viết chữ Hán?','A','Phân biệt khả năng chung sau 都 với phủ định sau đó.'])
+ pair(15,family,
+ ['A 明年 想 去 北京 ， B 想 去 西安 。','Sang năm @ muốn đi Bắc Kinh, # muốn đi Tây An.','Ai muốn đi Tây An?','B','Ghép từng người với địa điểm sau 想去.'],
+ ['A 和 B 都 爱 北京 。 A 明年 想 去 西安 ， B 觉得 北京 很 好玩儿 ， 明年 还 想 去 北京 。','@ và # đều yêu Bắc Kinh. Sang năm @ muốn đi Tây An, # thấy Bắc Kinh rất vui nên muốn đi Bắc Kinh nữa.','Ai yêu Bắc Kinh nhưng dự định đi thành phố khác?','A','都爱 nói về sở thích chung, 想去 nói về kế hoạch riêng.'])
+ return rows
+}
+
 function readingScenarios(level){
  const rows=[]
  const people=['姐姐','哥哥','妹妹','弟弟','妈妈','爸爸']
@@ -4316,10 +4404,10 @@ function readingPool(level,limit,bank=transferBank()){
  ['kế hoạch','我 昨天 去 了 超市 。 今天 我 不 去 超市 ， 明天 我 想 去 书店 。','Điều nào chắc chắn đã xảy ra?','Hôm qua đi siêu thị|Hôm nay đi nhà sách|Đã đi cả hai nơi','Hôm qua tôi đã đi siêu thị. Hôm nay tôi không đi siêu thị, mai tôi muốn đi nhà sách.','了 xác nhận chuyến đi hôm qua. 想 chỉ ý muốn.'],
  ['điểm hẹn','我们 在 书店 前 见 吧 ！ 我 不 能 去 书店 。 我们 在 学校 外边 见 吧 ！','Nếu đồng ý với đề nghị cuối, sẽ gặp bên ngoài nơi nào? Gõ tên nơi đó.','学校','Gặp trước nhà sách nhé! Tôi không đi nhà sách được. Gặp ngoài trường nhé!','Địa điểm đầu bị từ chối. Lời hẹn sau dùng 学校外边.']
  ]
- return prompts.concat(readingScenarios(level)).flatMap(([topic,line,q,answer,m,n,aliases])=>{
+ return prompts.concat(readingScenarios(level),cumulativeReadings(level)).flatMap(([topic,line,q,answer,m,n,aliases])=>{
   const t=[],keys=[],lex={}
   for(const w of line.split(' ')){
-   if(/^[，。！]$/u.test(w)){t.push([w,null,0]);continue}
+   if(/^[，。！？]$/u.test(w)){t.push([w,null,0]);continue}
    const item=words.get(w)
    if(!item)return []
    const {k,d,token}=item
@@ -4440,7 +4528,7 @@ function transferEntry(lesson=0,short=false){
  return '<button '+attr+'>Chọn kiểu đọc · Tối đa 3 câu</button>'
 }
 function transferActivityState(n){
- // Use the same level-specific scope as the reader (own lesson or eligible fallback).
+ // Use the same level-specific scope as the reader (advanced levels require current lesson vocabulary).
  // Available levels must all be answered before marking the optional activity complete.
  let progress=[]
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
@@ -4483,7 +4571,7 @@ document.addEventListener('click',event=>{
 // Inside a lesson there is no 3-item cap: every eligible sentence of that lesson, most urgent first.
 function transferLessonPool(n,level=0,pool=readingPool(level,n)){
  const own=pool.filter(d=>d.lesson===n)
- return own.length?own:pool
+ return level||own.length?own:pool
 }
 function transferLessonRun(n){
  return transferGroups(transferLessonPool(n),transferHistory(transferKey())).flatMap(g=>g.items)
@@ -4545,12 +4633,10 @@ function openTransfer(lesson,short,items=null){
    stopSpeech();state=null;level=next
    if(!lesson)readingLevel=level
    pool=readingPool(level,lesson||Infinity)
+   if(lesson)pool=transferLessonPool(lesson,level,pool)
    if(!pool.length)return menu()
-   // Keep the complete in-lesson set. When an advanced level has no
-   // sentences of this lesson, retain the bounded priority-group fallback.
-   const scoped=lesson?transferLessonPool(lesson,level,pool):pool
-   const groups=transferGroups(scoped,history)
-   start(lesson&&(scoped.some(d=>d.lesson===lesson)||!level)?groups.flatMap(g=>g.items):groups[0].items)
+   const groups=transferGroups(pool,history)
+   start(lesson?groups.flatMap(g=>g.items):groups[0].items)
   })
  }
  function menu(){

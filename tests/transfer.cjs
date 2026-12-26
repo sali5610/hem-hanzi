@@ -205,14 +205,37 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}`)
  for(const level of [1,2]){
   const rows=x('readingPool('+level+',Infinity)')
-  assert.equal(rows.length,132,rows.map(r=>r.id).join(','))
-  assert.equal(new Set(rows.map(r=>r.h)).size,132)
+  assert.equal(rows.length,222,rows.map(r=>r.id).join(','))
+  assert.equal(new Set(rows.map(r=>r.h)).size,222)
   assert(rows.every(r=>r.t.map(t=>t[0]).join('')===r.h&&r.keys.every(k=>r.lex[k.w].length===3)))
-  assert.equal(rows.filter(r=>r.typed).length,78)
+  assert.equal(rows.filter(r=>r.typed).length,level===1?126:129)
   assert(rows.every(r=>r.typed?r.accepted.includes(r.a[0]):new Set(r.a).size===3))
-  assert.equal(new Set(rows.map(r=>r.id)).size,22)
+  assert.equal(new Set(rows.map(r=>r.id)).size,37)
   assert(x('transferGroups(readingPool('+level+',Infinity),{}).every(g=>new Set(g.items.map(d=>d.id)).size===6)'))
-  assert.equal(x('readingPool('+level+',1).length'),0)
+  assert.equal(x('readingPool('+level+',1).length'),6)
+ }
+}
+{
+ const x=makeApp(undefined,undefined,null,{legacyStorage:true}).run; x("for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1};for(const l of hskLessons)navigationData.coverage[l.id]={characters:[1]}")
+ assert.equal(x('transferLessonPool(9,2,readingPool(2,8)).length'),0)
+ assert.equal(x('transferLessonPool(9,1,readingPool(1,8)).length'),0)
+ const pools=[0,1,2].map(l=>x('readingPool('+l+',Infinity)'))
+ assert.equal(new Set(pools.flat().map(r=>r.h)).size,pools.flat().length)
+ for(let unit=1;unit<=15;unit++){
+  const tiers=pools.map(rows=>rows.filter(r=>r.lesson===unit))
+  for(const tier of tiers.slice(1)){
+   const added=tier.filter(r=>r.id.endsWith('/bài '+unit))
+   assert.equal(added.length,6)
+   for(const r of added){
+    assert(r.keys.every(k=>k.at<=unit)&&r.keys.some(k=>k.at===unit),r.h)
+    if(unit>1)assert(r.keys.some(k=>k.at<unit),r.h)
+    if(r.typed)assert(r.h.includes(r.a[0]),r.h)
+   }
+  }
+  for(const metric of [r=>r.h.match(/\p{Script=Han}/gu).length,r=>r.keys.length,r=>r.h.split(/[，。！？]/u).filter(Boolean).length]){
+   const [easy,medium,hard]=tiers.map(t=>t.reduce((n,r)=>n+metric(r),0)/t.length)
+   assert(easy<medium&&medium<hard,[unit,easy,medium,hard].join('/'))
+  }
  }
 }
 const deepReading=makeApp(undefined,'#review/reading',null,{legacyStorage:true})
@@ -265,9 +288,9 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert.equal(x("elements7.get('.activity-meta').textContent"),x('"Đã đọc "+total7+"/"+total7'))
  assert(x("$('#lessonpage').innerHTML===origLessonMarkup7&&window.scrollY===326"))
  assert.equal(x('JSON.stringify([book,navigationData.coverage])'),previous)
- // Empty advanced pools are not 0/0 or false completion; fallback is the real eligible pool.
- assert.match(x('transferActivity(1)'),/Trung bình: Chưa có câu · Khó: Chưa có câu/)
- assert(x('transferActivityState(15).progress[1].total===readingPool(1,15).length'))
+ // Each lesson has its own advanced progress.
+ assert.match(x('transferActivity(1)'),/Trung bình: 0\/6 · Khó: 0\/6/)
+ assert(x('transferActivityState(15).progress[1].total===readingPool(1,15).filter(d=>d.lesson===15).length'))
  assert(x('transferActivityState(15).progress[2].total===readingPool(2,15).filter(d=>d.lesson===15).length'))
  // All-level progress is shown even when the shop is on a different selected level.
  x('readingLevel=2;renderReview("reading")')
@@ -332,8 +355,8 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert(x('reader7.html').includes('1 / '+mediumLength+' · '),'in-lesson level switch keeps the whole own-lesson plan')
  x('reader7.close()')
  x('openTransfer(15,false,transferLessonRun(15));reader7.tabs[1].onclick()')
- assert.equal(x('readingPool(1,15).filter(d=>d.lesson===15).length'),0)
- assert(x('reader7.html').includes('1 / 6 · '),'advanced fallback does not pull the entire bank into one lesson')
+ assert.equal(x('readingPool(1,15).filter(d=>d.lesson===15).length'),6)
+ assert(x('reader7.html').includes('1 / 6 · '),'lesson 15 uses its own medium plan')
  x('reader7.close()')
  // Submit an actual answer in each advanced mode, then close the reader.
  x('openTransfer(7,false,transferLessonRun(7));reader7.tabs[1].onclick()')

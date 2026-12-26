@@ -1,3 +1,6 @@
+### 27/12/2026 · Ra phố thử chữ theo vốn từ tích lũy
+Thêm 90 biến thể Trung bình và 90 biến thể Khó trên 15 bài. Mỗi bài có mẫu riêng kết hợp từ cũ từ bài 2. Không tính câu bài trước thay cho mức nâng cao còn thiếu.
+
 ## 26/12/2026 — Ôn đến hẹn: hoàn tất kiểm tra luồng & xung đột đồng bộ
 - Không lưu điểm từ bản cũ khi cloud đã đổi hoặc giao dịch khác còn đang xử lý; giữ lượt đang ôn để cập nhật tiến độ một cách an toàn. Khi hai bản đã ghi offline thực sự xung đột, giữ cả hai và cho mở bản trên máy để xuất tiến trình, không tự ghi đè.
 - Chỉ bỏ qua thẻ đã đổi lịch/được kiểm tra ở phiên khác; giữ nguyên các câu và đáp án hợp lệ. Nếu mọi thẻ đã bị thay thế, kết thúc lượt không chấm thêm điểm.
