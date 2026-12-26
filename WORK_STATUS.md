@@ -1650,3 +1650,5 @@ Popup đọc, Bắt mạch và Hoạt động cuộn phần nội dung riêng. B
 ### 27/12/2026 · Yêu cầu release 3 commit luyện thẻ quên/câu hỏi đến hạn/popup · base cf78865
 e91e2d4, f538446, cf78865. Prebuild PASS, asset hash hiện hành.
 QA 51991941671 trên 769a71a: 7/8, transfer-browser lỗi vì cf78865 đổi phản hồi đọc thành "✓ Đúng / ✕ Sai / Đã xem lời giải". Sửa assert test; app không đổi.
+
+QA 51992973861 8/8 trên 5bd4ae0. PR #45 main 6060b70 trùng nội dung. Publish 51994147921 SUCCESS. Worker b9794657-5fef-4749-b9a7-c3e753d319bc, rollback 1b17ec2e-b957-425c-b50f-a4eb0ec9e190. PASS trang gốc 200, Google login start 302, live navigation.js?v=<hash> có answer-verdict. Lần release sau ghim rollback b9794657.
