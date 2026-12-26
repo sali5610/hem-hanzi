@@ -1631,3 +1631,4 @@ QA 51136747918 8/8 trên 652a128. PR #43 main 3a84aab trùng nội dung. Publish
 ### 27/12/2026 · Yêu cầu release 6 commit due review/sync · base 385258c
 06fed65..385258c: điều phối ôn đến hạn theo ngày, qua nửa đêm, giới hạn lịch sử FSRS cũ, chờ admission có hạn, khôi phục checkpoint bị gián đoạn, rào xung đột sync đồng thời. Prebuild PASS, asset hash hiện hành. Không sửa test/app.
 QA 51981874950 trên 8f12cd0: standalone-qa lỗi portable-validation (38b5ae3 đổi cờ atomicActions → retainsSrsEvidence) và button-browser lỗi recall-browser (fixture account host giờ 16 kịch bản; câu "đã đổi lịch hoặc được ôn ở phiên khác"). Sửa test, app không đổi.
+QA 51982941855 trên ab23cd7: 7/8, button-browser lỗi authenticated-bootstrap (đường legacy !v2Gameplay giờ lưu bằng chứng vào memorySrs.events theo 38b5ae3, không còn observations). Sửa test kiểm events; app không đổi.
