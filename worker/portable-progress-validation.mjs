@@ -147,6 +147,16 @@ export function validateTransferData(data){
   }
   if(nav){
     transferAssert(nav.version===1&&transferObject(nav.coverage)&&transferObject(nav.sessions)&&transferInt(nav.unlocked)&&nav.unlocked>=1,'NAV');
+    if(Object.hasOwn(nav,'supplementalTurn')){
+      const t=nav.supplementalTurn;
+      const identity=transferObject(t)&&t.version===1&&transferInt(t.startedAt)&&typeof t.id==='string'&&t.id.startsWith('extra-'+t.startedAt+'-')&&/^extra-\d+-[a-z0-9]{0,10}$/.test(t.id);
+      transferAssert(identity,'SUPPLEMENTAL');
+      if(t.closed===true)transferAssert(Object.keys(t).length===4,'SUPPLEMENTAL');
+      else{
+        transferAssert(Object.keys(t).length===6&&Array.isArray(t.targets)&&t.targets.length>=1&&t.targets.length<=6&&transferInt(t.index)&&t.index<=t.targets.length&&Array.isArray(t.results)&&t.results.length>=t.index&&t.results.length<=Math.min(t.index+1,t.targets.length)&&t.results.every(v=>['correct','incorrect','skipped','obsolete'].includes(v)),'SUPPLEMENTAL');
+        transferAssert(t.targets.every(x=>transferObject(x)&&Object.keys(x).length===6&&safeIdentityPart(x.id)&&x.id.length<=128&&['reading','context'].includes(x.skill)&&transferInt(x.variant)&&Array.isArray(x.order)&&x.order.length>=2&&x.order.length<=12&&new Set(x.order).size===x.order.length&&x.order.every(n=>transferInt(n)&&n<x.order.length)&&[x.questionKey,x.basis].every(v=>typeof v==='string'&&/^[0-9a-f]{16}$/.test(v)))&&new Set(t.targets.map(x=>x.id)).size===t.targets.length,'SUPPLEMENTAL');
+      }
+    }
     for(const [id,s] of Object.entries(nav.sessions)){
       transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&transferInt(s.page),'SESSION');
       if(Object.hasOwn(s,'skillAnsweredAt'))transferAssert(transferObject(s.skillAnsweredAt)&&transferObject(s.skillAnswers)&&Object.entries(s.skillAnsweredAt).every(([key,at])=>transferInt(at)&&Object.hasOwn(s.skillAnswers,key)),'SESSION');

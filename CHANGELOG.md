@@ -1,3 +1,8 @@
+## 26/12/2026 — Tiếp tục lượt ôn đang dở
+- Kiểm tra âm & ngữ cảnh lưu thứ tự câu/lựa chọn và màn đáp án; quay lại hoặc reload vẫn tiếp tục đúng vị trí, kể cả qua ngày mới. Kết quả và checkpoint cùng một giao dịch, phục hồi từ bằng chứng FSRS nếu app bị tắt giữa hai lần ghi.
+- Không chấm lại câu đã lưu hoặc thẻ đã đổi lịch; giữ lượt đóng để phiên khác không phục hồi nhầm. Kiểm tra dữ liệu nhập và hợp nhất checkpoint nguyên khối.
+- Bàn ghép ôn thông thường giữ nguyên các cặp đã giải và tile đang lật sau reload nếu mục tiêu không đổi. Lịch ôn, tiến trình thật và hosting không thay đổi. Development only.
+
 ## 26/12/2026 — Khôi phục khi lưu lượt ôn bị chậm hoặc mất mạng
 - Giới hạn chờ khóa giữa tab/PWA: đồng bộ nền 10 giây, mỗi khóa hoàn tất lượt ôn 5 giây. Chỉ hủy yêu cầu chưa được cấp khóa; không hủy giao dịch đã chạy.
 - Kiểm tra cloud trước khi gửi kết quả dùng một lượt 5 giây; lỗi mạng có thể lưu kết quả tại máy nếu không có giao dịch cần phục hồi. Đổi tài khoản/reset epoch không được ghi đè bằng bản cũ.

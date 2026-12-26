@@ -1257,7 +1257,7 @@ function splitRecallCandidates(candidates,now=Date.now(),errors=queuedRecallErro
 }
 function startSmartDuePreview(cards,onlySkills=null){
  const runtime=smartDueRuntime();
- if(!runtime||currentDueTurn())return false;
+ if(!runtime||currentDueTurn()||SRS_ACTIVE&&savedSupplementalTurn())return false;
  if(recallCheckpointBusy)return true;
  const saved=runtime.checkpoint?.read('due');
  smartDueDraft=smartDueDraft||restoreRecallDraft('due',saved);
@@ -1480,12 +1480,12 @@ function srsSingleRadicalRetry(work,split,now){
  return probe?.items?.[0]?.question?e:null;
 }
 function startSingleRadicalRetry(){
- if(currentDueTurn()||smartDueDraft||srsSupplementalDraft||recallCheckpointBusy)return false;
+ if(currentDueTurn()||smartDueDraft||savedSupplementalTurn()||recallCheckpointBusy)return false;
  const at=Date.now(),fresh=srsDueDailyState(at),c=srsSingleRadicalRetry(fresh,splitRecallCandidates(fresh.core,at,fresh.errors),at);
  return c?startSmartDuePreview([c.card],[c.skill==='face'?'meaning-to-glyph':'glyph-to-meaning']):false;
 }
 function startQueuedRecallGame(minimum=RECALL_GAME_MIN){
- if(currentDueTurn()||smartDueDraft||recallCheckpointBusy)return false;
+ if(currentDueTurn()||smartDueDraft||savedSupplementalTurn()||recallCheckpointBusy)return false;
  const errors=queuedRecallErrors();
  const chosen=queuedRecallBatch(minimum===1?errors.filter(e=>!e.card.radical):errors,minimum);
  if(!chosen.length)return false;
@@ -1704,7 +1704,7 @@ function renderSmartDuePreview(){
 }
 
 function startDirectDueTurn(){
- if(currentDueTurn()||smartDueDraft||srsSupplementalDraft||recallCheckpointBusy)return false;
+ if(currentDueTurn()||smartDueDraft||savedSupplementalTurn()||recallCheckpointBusy)return false;
  const at=Date.now(),work=srsDueDailyState(at),parts=splitRecallCandidates(work.core,at,work.errors);
  const selected=srsBoundedDueCandidates([...work.repairs,...parts.unsupported]);
  return selected.length?!!startAdaptiveDueTurn(selected):false;
@@ -1716,7 +1716,7 @@ function startDueTurn(groupIds=null){
   // Keep the screening inside the same workload budget as a due group, so its remediation turn can be built.
   // Resume before choosing or charging any unrelated cards.
   if(startSmartDuePreview([]))return;
-  if(srsSupplementalDraft){renderSupplementalReview();return;}
+  if(savedSupplementalTurn()){renderSupplementalReview();return;}
   const now=Date.now(),work=srsDueDailyState(now);
   const selected=srsBoundedDueCandidates(smartDueRuntime()?splitRecallCandidates(work.core,now,work.errors).screenable:[...work.repairs,...work.core]);
   if(!selected.length){go('#review/due');return}
@@ -1939,49 +1939,118 @@ function srsSupplementalRecord(target,selection,now=Date.now()){
  persist();
  return {correct,answer:current.answer,why:current.why||''};
 }
+// Persist only the bounded plan, answer order and verdicts. Reconstruct the
+// question from the current reviewed bank; do not trust imported answer text.
+function supplementalFingerprint(value){
+ const text=JSON.stringify(value);let a=2166136261,b=2246822519;
+ for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619);b=Math.imul(b^text.charCodeAt(i),3266489917);}
+ return (a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');
+}
+function supplementalBasis(item,skill){
+ const shared=srsSharedItem(item);
+ const history=shared.memorySrs?.[skill],state=srsFold(history);
+ return supplementalFingerprint([state?null:srsFallbackDue(shared),state]);
+}
+function supplementalQuestionKey(q){return supplementalFingerprint([q.signature,q.prompt,q.answer,q.options,q.why||'']);}
+function supplementalTarget(draft,index){
+ const t=draft.targets[index],card=t&&reviewCardFor(t.id),item=t&&book[t.id];
+ if(!card||!item||!Array.isArray(t.order)||!Number.isSafeInteger(t.variant)||t.variant<0)return null;
+ const q=srsSupplementalQuestion(card,t.skill,t.variant);
+ if(!q||supplementalQuestionKey(q)!==t.questionKey||t.order.length!==q.options.length||t.order.some(n=>!Number.isInteger(n)||n<0||n>=q.options.length)||new Set(t.order).size!==q.options.length)return null;
+ return {...t,question:{...q,options:t.order.map(n=>q.options[n])},token:draft.id+':'+index,gloss:card.m};
+}
+// Legacy localStorage commits book before navigation. An abrupt process
+// death between those writes can leave the exact observation without its
+// cursor. Recover only that token; never repeat it or invent a verdict.
+function supplementalStoredVerdict(draft,index){
+ const t=draft.targets[index],item=t&&book[t.id];
+ if(!item)return null;
+ const h=srsCanonicalHistory(srsSharedItem(item,t.id).memorySrs?.[t.skill]),token=draft.id+':'+index;
+ const event=h.events.find(e=>e[1]===token&&e[0]>=draft.startedAt&&[t.skill==='reading'?'reading-choice':'context-choice','recall-skip'].includes(e[3]));
+ return event?(event[2]===3?'correct':event[3]==='recall-skip'?'skipped':'incorrect'):h.base?.[1]===token&&h.base[0]>=draft.startedAt?'obsolete':null;
+}
+function savedSupplementalTurn(){
+ const t=navigationData.supplementalTurn;
+ if(!SRS_ACTIVE||!smartDueRuntime()?.engine||!t||t.closed||t.version!==1||!Number.isSafeInteger(t.startedAt)||t.startedAt<0||typeof t.id!=='string'||!t.id.startsWith('extra-'+t.startedAt+'-')||!/^extra-\d+-[a-z0-9]{0,10}$/.test(t.id))return null;
+ if(!Array.isArray(t.targets)||!t.targets.length||t.targets.length>6||!Array.isArray(t.results)||!Number.isSafeInteger(t.index)||t.index<0||t.index>t.targets.length||t.results.length<t.index||t.results.length>Math.min(t.targets.length,t.index+1)||t.results.some(v=>!['correct','incorrect','skipped','obsolete'].includes(v)))return null;
+ if(t.targets.some(x=>!x||typeof x.id!=='string'||!['reading','context'].includes(x.skill)||!Number.isSafeInteger(x.variant)||x.variant<0||!Array.isArray(x.order)||x.order.length<2||x.order.length>12||new Set(x.order).size!==x.order.length||x.order.some(n=>!Number.isInteger(n)||n<0||n>=x.order.length)||[x.questionKey,x.basis].some(v=>typeof v!=='string'||!/^[0-9a-f]{16}$/.test(v)))||new Set(t.targets.map(x=>x.id)).size!==t.targets.length)return null;
+ return t;
+}
+// The book grade and the reveal checkpoint share one gameplay transaction.
+// Do not acknowledge a result until the exact navigation bytes are durable.
+function persistSupplementalTurn(next,mutate=()=>{}){
+ if(gameStorage.fenced)return false;
+ const action=()=>{mutate();navigationData.supplementalTurn=next;navPersist();return true;};
+ const accepted=gameStorage.atomicActions?gameStorage.runAction(action,()=>{}):action();
+ if(!accepted||gameStorage.fenced)return false;
+ const raw=gameStorage.getItem(NAV_KEY);
+ try{return JSON.stringify(JSON.parse(raw).supplementalTurn)===JSON.stringify(next)}catch{return false;}
+}
 function startSupplementalReview(){
- if(gameStorage.fenced||currentDueTurn()||smartDueDraft||recallCheckpointBusy||srsSupplementalDraft)return false;
+ if(gameStorage.fenced||currentDueTurn()||smartDueDraft||recallCheckpointBusy)return false;
+ const saved=savedSupplementalTurn();
+ if(saved){srsSupplementalDraft=saved;renderSupplementalReview();return true;}
  const now=Date.now(),id='extra-'+now+'-'+Math.random().toString(36).slice(2,10);
- const targets=srsSupplementalDue(now).slice(0,6).flatMap((entry,i)=>{
-  const variant=entry.row.reviews||0,question=srsSupplementalQuestion(entry.card,entry.row.skill,variant);
-  return question?[{id:entry.id,skill:entry.row.skill,variant,question:{...question,options:shuffle(question.options.slice())},token:id+':'+i,gloss:entry.card.m}]:[];
+ const targets=srsSupplementalDue(now).slice(0,6).flatMap(entry=>{
+  const variant=entry.row.reviews||0,q=srsSupplementalQuestion(entry.card,entry.row.skill,variant);
+  return q?[{id:entry.id,skill:entry.row.skill,variant,order:shuffle(q.options.map((_,i)=>i)),questionKey:supplementalQuestionKey(q),basis:supplementalBasis(entry.item,entry.row.skill)}]:[];
  });
  if(!targets.length)return false;
- // Charge the regular daily intake once. No core grade or repair session is
- // created; unfinished optional questions remain due after exit or reload.
- const admit=()=>{const ledger=srsDailyLedger(now);for(const t of targets)ledger.ids[t.id]=1;navigationData.srsDaily=ledger;navPersist();};
- if(gameStorage.atomicActions)gameStorage.runAction(admit,()=>{});else admit();
- srsSupplementalDraft={targets,index:0,results:[],result:null};
+ const next={version:1,id,startedAt:now,targets,index:0,results:[]};
+ try{
+  if(!persistSupplementalTurn(next,()=>{const ledger=srsDailyLedger(now);for(const t of targets)ledger.ids[t.id]=1;navigationData.srsDaily=ledger;}))return false;
+ }catch(error){console.error('Supplemental admission failed',error);return false;}
+ srsSupplementalDraft=next;
  gameTone('opening');renderSupplementalReview();return true;
 }
 function renderSupplementalReview(){
- const draft=srsSupplementalDraft;
+ const draft=srsSupplementalDraft=savedSupplementalTurn();
  if(!draft)return false;
- const page=$('#reviewdrawerpage'),target=draft.targets[draft.index];
+ const page=$('#reviewdrawerpage'),entry=draft.targets[draft.index],target=supplementalTarget(draft,draft.index);
  const frame=body=>{page.innerHTML=herbBackLink()+'<section class="usage-content recall-screen"><h1>Kiểm tra âm & ngữ cảnh</h1>'+body+'</section>';};
- const close=()=>{if(srsSupplementalDraft!==draft)return;srsSupplementalDraft=null;renderReview('due');};
+ const current=()=>onRecallView('due')&&srsSupplementalDraft===draft&&savedSupplementalTurn()===draft&&!gameStorage.fenced;
+ const fail=()=>{frame('<p role="alert">Chưa xác nhận được kết quả đã lưu.</p><button class="primary" id="recall-close">Mở lại để kiểm tra</button>');bind('recall-close',()=>location.reload());};
+ const write=(next,mutate=()=>{})=>{
+  if(!current())return false;
+  try{if(persistSupplementalTurn(next,mutate)){srsSupplementalDraft=savedSupplementalTurn();return true;}}catch(error){console.error('Supplemental checkpoint failed',error);}
+  fail();return false;
+ };
+ const close=()=>{if(write({version:1,id:draft.id,startedAt:draft.startedAt,closed:true}))renderReview('due');};
  const bind=(id,fn)=>{const el=page.querySelector('#'+id);if(el)el.onclick=fn;};
- if(!target){
-  const scored=draft.results.filter(Boolean),correct=scored.filter(r=>r.correct).length;
+ if(!entry){
+  const scored=draft.results.filter(r=>r!=='obsolete'),correct=scored.filter(r=>r==='correct').length;
   frame('<p role="status">Đúng '+correct+'/'+scored.length+' câu đã kiểm tra</p><p>Âm đọc và ngữ cảnh có lịch ôn riêng.</p><button id="recall-close" class="primary">Hoàn tất</button>');
   bind('recall-close',close);return true;
  }
- const q=target.question,reading=target.skill==='reading';
- const prompt='<p role="status">'+(draft.index+1)+'/'+draft.targets.length+' · '+SRS_LABELS[target.skill]+'</p><div class="recall-prompt"'+(reading?' lang="zh-CN"':'')+'>'+escapeText(q.prompt)+'</div>'+(reading?'<p>'+escapeText(target.gloss)+'</p>':'');
- if(draft.result){
-  const result=draft.result;
-  frame(prompt+'<p role="status">'+(result.correct?'✓ Đúng':'Chưa nhớ')+' · '+escapeText(result.answer)+'</p>'+(result.why?'<p>'+escapeText(result.why)+'</p>':'')+'<button id="recall-close" class="primary">'+(draft.index+1===draft.targets.length?'Kết quả':'Tiếp tục')+'</button>');
-  bind('recall-close',()=>{if(srsSupplementalDraft!==draft)return;draft.index++;draft.result=null;renderSupplementalReview();});return true;
+ const q=target?.question,reading=entry.skill==='reading';
+ const prompt='<p role="status">'+(draft.index+1)+'/'+draft.targets.length+' · '+SRS_LABELS[entry.skill]+'</p>'+(q?'<div class="recall-prompt"'+(reading?' lang="zh-CN"':'')+'>'+escapeText(q.prompt)+'</div>'+(reading?'<p>'+escapeText(target.gloss)+'</p>':''):'');
+ const savedVerdict=draft.results[draft.index],recovered=supplementalStoredVerdict(draft,draft.index);
+ const verdict=recovered||savedVerdict;
+ const advance=()=>{const results=verdict?[...draft.results.slice(0,draft.index),verdict]:draft.results;if(write({...draft,index:draft.index+1,results}))renderSupplementalReview();};
+ if(verdict){
+  const result=verdict==='obsolete'?'Câu này không còn phù hợp với lượt ôn.':!q?'Kết quả câu này đã được lưu.':(verdict==='correct'?'✓ Đúng':'Chưa nhớ')+' · '+q.answer;
+  frame(prompt+'<p role="status">'+escapeText(result)+'</p>'+(q?.why&&verdict!=='obsolete'?'<p>'+escapeText(q.why)+'</p>':'')+'<button id="recall-close" class="primary">'+(draft.index+1===draft.targets.length?'Kết quả':'Tiếp tục')+'</button>');
+  bind('recall-close',advance);return true;
+ }
+ const stillDue=()=>{
+  if(!target)return false;
+  const item=book[target.id],card=reviewCardFor(target.id);
+  const now=Date.now(),row=srsSupplementalRows(item,card,now).find(r=>r.skill===target.skill);
+  if(!row?.canTest||row.due>now||supplementalBasis(item,target.skill)!==target.basis)return false;
+  const reviewed=srsReviewedToday(now,srsEligibleEntries());
+  return !reviewed.reviewed.has(srsIdentity(target.id,item))&&!reviewed.reviewedFaces.has(srsDailyFace(card));
+ };
+ if(!stillDue()){
+  frame(prompt+'<p role="status">Câu này đã đổi lịch hoặc nội dung. Không tính điểm.</p><button id="recall-close" class="primary">Tiếp tục</button>');
+  bind('recall-close',()=>{if(write({...draft,index:draft.index+1,results:[...draft.results,'obsolete']}))renderSupplementalReview();});return true;
  }
  frame(prompt+'<div class="recall-options'+(reading?'':' recall-hanzi')+'">'+q.options.map((option,i)=>'<button type="button" data-recall-option="'+i+'"'+(reading?'':' lang="zh-CN"')+'>'+escapeText(option)+'</button>').join('')+'</div><button id="recall-skip">Không nhớ</button><button type="button" class="due-review-action" id="recall-close">Dừng lượt</button>');
  const answer=value=>{
-  if(srsSupplementalDraft!==draft||draft.result||draft.targets[draft.index]!==target||!onRecallView('due')||gameStorage.fenced)return;
-  const action=()=>srsSupplementalRecord(target,value);
-  try{
-   const result=gameStorage.atomicActions?gameStorage.runAction(action,()=>{}):action();
-   if(!result){draft.index++;renderSupplementalReview();return;}
-   draft.results.push(result);draft.result=result;gameTone(result.correct?'right':'wrong');renderSupplementalReview();
-  }catch(error){console.error('Supplemental memory grade failed',error);frame('<p role="alert">Chưa lưu được kết quả. Kỹ năng vẫn cần kiểm tra lại.</p><button class="primary" id="recall-close">Quay lại</button>');bind('recall-close',close);}
+  if(!current()||draft.results.length!==draft.index||supplementalStoredVerdict(draft,draft.index)||!stillDue()||value!==null&&!q.options.includes(value)){if(current())renderSupplementalReview();return;}
+  const next={...draft,results:[...draft.results,value===null?'skipped':value===q.answer?'correct':'incorrect']};
+  if(write(next,()=>{if(!srsSupplementalRecord(target,value))throw Error('supplemental-grade-rejected');})){
+   gameTone(value===q.answer?'right':'wrong');renderSupplementalReview();
+  }
  };
  for(const button of page.querySelectorAll('[data-recall-option]'))button.onclick=()=>answer(q.options[Number(button.dataset.recallOption)]);
  bind('recall-skip',()=>answer(null));bind('recall-close',close);return true;
@@ -2026,7 +2095,7 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,s
 }
 function renderReview(drawerKey=''){
  if(drawerKey==='recall-challenge'){smartChallengeDraft=smartChallengeDraft||restoreRecallDraft('cumulative');if(!renderSmartDuePreview())go('#learn',true);return;}
- if(drawerKey==='due'&&smartDueRuntime()){smartDueDraft=smartDueDraft||restoreRecallDraft('due');if(smartDueDraft&&renderSmartDuePreview())return;if(srsSupplementalDraft&&renderSupplementalReview())return;}else srsSupplementalDraft=null;
+ if(drawerKey==='due'&&smartDueRuntime()){smartDueDraft=smartDueDraft||restoreRecallDraft('due');if(smartDueDraft&&renderSmartDuePreview())return;if(savedSupplementalTurn()&&renderSupplementalReview())return;}else srsSupplementalDraft=null;
  const recentMix=Object.values(navigationData.sessions).filter(s=>s.context.mixBatch&&!s.finished)
   .sort((a,b)=>b.updated-a.updated)[0];
  // Reconcile the actual active turn before calculating its remaining queue.
@@ -2379,12 +2448,12 @@ function reconcileAdaptiveTurn(session,now=Date.now()){
    const position=i+':'+p,snap=session.boards[position];
    if(snap?.complete||srsPendingOnBoard(session,i,p))continue;
    const before=reviewBoardCards(session,i,p);
-   if(combinedRepair&&snap){
-    // A normal reload of a mixed group must preserve the same board and
+   if(snap){
+    // A normal reload must preserve the same board and
     // its completed matches. Only rebuild if a target really disappeared
     // or a merged answer is not represented by this coherent checkpoint.
     const solved=new Set((snap.roundHits||[]).map(cardId));
-    if(before.every(c=>{const id=cardId(c),key=srsAnswerKey(id,plan.skill);return allowed.has(key)&&(!answers[key]||solved.has(id))}))continue;
+    if(before.every(c=>{const id=cardId(c),key=srsAnswerKey(id,plan.skill);return answers[key]?solved.has(id):allowed.has(key)}))continue;
    }
    const keep=before.filter(card=>{
     const id=cardId(card),key=srsAnswerKey(id,plan.skill);

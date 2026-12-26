@@ -140,6 +140,24 @@ function mergeSave(base, local, remote, path=[]) {
   if(path.length===0)guardRecallMerge(base,local,remote);
   if (local === undefined || sameMergeValue(local,base) || sameMergeValue(local,remote)) return remote;
   if (remote === undefined || sameMergeValue(remote,base)) return local;
+  // Keep the frozen supplemental plan and its cursor coherent. A stop is
+  // a compact tombstone, not a deletion that another tab can resurrect.
+  if(path[0]==='hanzi-match-navigation-v1'&&path[1]==='supplementalTurn'&&path.length===2&&local?.id&&remote?.id){
+    const newer=local.startedAt!==remote.startedAt?(local.startedAt>remote.startedAt?local:remote):(local.id>=remote.id?local:remote);
+    if(local.id!==remote.id)return newer;
+    if(local.closed||remote.closed)return local.closed?local:remote;
+    const depth=t=>t.index*2+(t.results?.length>t.index?1:0);
+    const best=depth(local)!==depth(remote)?(depth(local)>depth(remote)?local:remote):JSON.stringify(local)>=JSON.stringify(remote)?local:remote;
+    if(!sameMergeValue(local.targets,remote.targets))return best;
+    // The same token can be answered on two devices. Preserve the furthest
+    // cursor and use the conservative verdict for each common observation.
+    const rank={obsolete:0,correct:1,incorrect:2,skipped:3};
+    const results=best.results.map((value,i)=>{
+      const a=local.results[i],b=remote.results[i];
+      return rank[a]>rank[b]?a:rank[b]>rank[a]?b:value;
+    });
+    return {...best,results};
+  }
   // Daily intake is a dated set, not a generic recursively merged map.
   // On midnight rollover, never carry yesterday's admissions into today.
   if(path[0]==='hanzi-match-navigation-v1'&&path[1]==='srsDaily'&&path.length===2&&local?.day&&remote?.day){
