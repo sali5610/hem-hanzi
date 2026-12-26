@@ -84,7 +84,7 @@ assert.equal(r('queuedRecallBatch().length'),0);
 assert.equal(r('availableRecallRepairBatch(queuedRecallErrors(),{freshCount:1}).length'),0);
 r('var later=Date.now()+86400000; Date.now=()=>later; var allErrors=queuedRecallErrors(); var errorIds=new Set(allErrors.map(e=>e.id)); var retests=splitRecallCandidates(srsCandidateDue().filter(e=>errorIds.has(e.id)))');
 assert.equal(r('retests.freshCount'),0);
-assert(r('retests.screenable.length>0'),'a queued card is due for rechecking');
+assert.equal(r('retests.screenable.length'),0,'queued cards never fall back into ordinary screening');
 assert.equal(r('availableRecallRepairBatch(allErrors,retests).length'),3,'due retests cannot hide any mixed remainder');
 const remainingHTML=r('dueReviewOverviewHTML({dueCount:3,count:retests.screenable.length,turn:null,split:retests,errors:allErrors,practiceBatch:availableRecallRepairBatch(allErrors,retests),batch:[]})');
 assert(remainingHTML.includes('Luyện 3 thẻ quên')&&remainingHTML.includes('3 thẻ đang chờ'));

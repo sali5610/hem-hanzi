@@ -141,3 +141,7 @@ Giữ thẻ hành động và button contract hiện có; thay từng dòng lỗ
 Cấp thẻ là khung sưu tầm, trạng thái trí nhớ là nhãn riêng; Nhớ vững chỉ khi mọi kỹ năng áp dụng đều có bằng chứng đủ và còn trong hẹn. Chi tiết trí nhớ đặt cuối thẻ, disclosure mặc định đóng, thanh xác suất chỉ khi đã đo, kèm dạng bằng chứng và hẹn. Ôn âm/ngữ cảnh dùng nút phụ trong Kiểm tra trí nhớ và các component recall/option hiện hành. Không thêm màu cấp mới hay popup riêng.
 
 Trạng thái trí nhớ dùng tag chỉ đọc cùng hình học origin-tag: chưa đánh giá xám, đang ghi nhớ xanh dương, cần củng cố vàng, cần học lại đỏ, nhớ vững xanh lá. Dùng chung ở heading chi tiết thẻ và chú giải Bộ sưu tập; không đổi màu cấp thẻ hoặc dùng màu thay cho nhãn.
+
+
+### 26/12/2026 · Ôn đến hẹn dùng chung số đếm
+Giữ giao diện ba thẻ hành động và component đã duyệt; header ghi số thẻ có thể ôn hôm nay, số đã ôn và số thẻ còn kỹ năng đến hạn dành cho ngày sau. Bộ sưu tập dùng cùng pool; thẻ đang chờ chữa lỗi ghi riêng. Khi không còn lượt thường nhưng còn deadline kỹ năng, ghi Đã hết lượt ôn hôm nay, không báo đã nhớ hết. Ôn bằng game ghi rõ trường hợp cần ráp lại cấu tạo, ưu tiên CTA nếu có lỗi ráp chưa xử lý và chưa có nhóm chữa lỗi sẵn sàng. Bộ thủ lẻ chỉ có CTA kiểm tra lại từ ngày sau nếu đủ điều kiện. Không thêm biến thể UI.

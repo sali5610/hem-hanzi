@@ -1,3 +1,6 @@
+### 26/12/2026 · Sửa vòng lặp Ôn đến hẹn và hạn mức chung
+Tách lịch FSRS từng kỹ năng khỏi điều phối trong ngày. Một lần kiểm tra thường/thẻ/ngày, giãn cách cả mặt chữ trùng giữa sense ID nhưng không gộp nghĩa hay bằng chứng. Thẻ quên chỉ vào hàng chữa lỗi; bộ thủ lẻ có đường kiểm tra lại chủ động từ ngày sau. Lỗi ráp độc lập chuyển sang game ráp thay vì mắc kẹt ở câu chọn cấu tạo. Hạn mức 60 dùng chung cốt lõi, âm/ngữ cảnh và game trực tiếp; dashboard/ngăn ôn cùng số thẻ, ghi rõ phần để ngày sau. Giữ lịch FSRS và phiên đang dở, không sửa bản lưu người học.
+
 ### 23/12/2026 · Tag trạng thái trí nhớ
 Dùng cùng tag trạng thái 5 màu (xám, xanh dương, vàng, đỏ, xanh lá) ở tiêu đề disclosure chi tiết thẻ và chú giải Bộ sưu tập; giữ nhãn chữ, hình học tag hiện có, trạng thái gập và logic FSRS. 
 

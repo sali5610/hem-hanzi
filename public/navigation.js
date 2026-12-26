@@ -724,11 +724,20 @@ function reviewableCards(){
 const SRS_DAILY_LIMIT=60;
 function srsDay(now){const d=new Date(now);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function srsDailyLedger(now){const day=srsDay(now),ledger=navigationData.srsDaily;return ledger?.day===day&&ledger.ids&&typeof ledger.ids==='object'?ledger:{day,ids:{}}}
-function srsCappedCandidates(candidates,now){
+function srsCappedCandidates(candidates,now,uniqueFace=null){
  const ledger=srsDailyLedger(now),mistake=e=>srsHasMistake(book[e.id]||e.item,e.card);
  const ordered=candidates.map(e=>({e,mistake:Number(mistake(e))})).sort((a,b)=>b.mistake-a.mistake).map(x=>x.e);
- let room=Math.max(0,SRS_DAILY_LIMIT-Object.keys(ledger.ids).length);
- return ordered.filter(e=>ledger.ids[e.id]||(room>0&&room--));
+ const admitted=new Set(Object.keys(ledger.ids).map(id=>srsIdentity(id,book[id])));
+ let room=Math.max(0,SRS_DAILY_LIMIT-admitted.size);
+ const seen=new Set(),faces=new Set();
+ return ordered.filter(e=>{
+  const id=srsIdentity(e.id,e.item||e.card),face=uniqueFace?.(e);
+  if(seen.has(id)||face&&faces.has(face))return false;
+  if(!admitted.has(id)&&room<=0)return false;
+  seen.add(id);if(face)faces.add(face);
+  if(!admitted.has(id))room--;
+  return true;
+ });
 }
 // Project the appointment without writing until a real turn has been accepted.
 function srsAdmissionDue(item,id,now){
@@ -746,10 +755,83 @@ function srsAdmit(ids,now=Date.now()){
  navigationData.srsDaily=ledger;
  persist();navPersist();
 }
-function dueReviewCards(cards=reviewableCards()){
+// Separate FSRS skill deadlines from the learner's ordinary daily queue.
+// Derive completed attempts from existing durable receipts/evidence, not a
+// second mutable SRS history. An admitted but unanswered card is not done.
+// Same visible spelling can exist on distinct sense IDs. Keep their SRS
+// histories separate, but space the appearances rather than repeat a glyph
+// to the learner. A radical and a vocabulary sense are different tasks.
+function srsDailyFace(card){
+ return card?.h?(card.radical||card.kind==='radical'||card.pos==='Bộ thủ'?'radical:':'word:')+String(card.h).normalize('NFC').trim():null;
+}
+function srsReviewedToday(now,entries){
+ const day=srsDay(now),reviewed=new Set(),reviewedFaces=new Set(),assemblyAttempted=new Set();
+ const today=at=>Number.isFinite(at)&&at<=now&&srsDay(at)===day;
+ const identity=id=>srsIdentity(id,book[id]);
+ const mark=id=>{reviewed.add(identity(id));const face=srsDailyFace(book[id]||reviewCardFor(id));if(face)reviewedFaces.add(face);};
+ const add=(id,skill)=>{mark(id);if(skill==='assembly')assemblyAttempted.add(identity(id));};
+ for(const session of Object.values(navigationData.sessions)){
+  if(!session.context?.dueBatch)continue;
+  // A correct structure-choice with an independent repair is still not
+  // an actual assembly attempt; leave the repair eligible.
+  if(session.screenReceipt){
+   for(const e of session.screenReceipt.observations||[])if(today(e.ratedAt??e.answeredAt??session.updated))mark(e.cardId);
+   continue;
+  }
+  if(!today(session.updated))continue;
+  const targets=new Set(session.context.reviewIds||[]);
+  for(const key of Object.keys(session.skillAnswers||{})){
+   try{const [id,skill]=JSON.parse(key);if(targets.has(id)&&SRS_SKILLS.includes(skill))add(id,skill);}catch{}
+  }
+ }
+ // Supplemental answers are saved immediately without a session receipt.
+ // Older snapshots may retain an observation but no navigation receipt.
+ for(const {id,item} of entries){
+  const shared=srsSharedItem(item,id);
+  for(const skill of SRS_ALL_SKILLS){
+   const h=shared.memorySrs?.[skill];
+   const events=[...(Array.isArray(h?.events)?h.events:[]),...srsRetainedEvents(h)];
+   if(h?.base)events.push(h.base);
+   for(const e of events){
+    if(!Array.isArray(e)||!today(e[0])||typeof e[1]!=='string')continue;
+    if(e[1].startsWith('extra-')||e[1].startsWith('due-screen-'))mark(id);
+    else if(e[1].startsWith('adaptive-'))add(id,skill);
+   }
+  }
+ }
+ return {reviewed,reviewedFaces,assemblyAttempted};
+}
+// A single daily admission pool for both core/supplemental lanes and actual
+// independent assembly repairs. Each ordinary card is assessed at most once
+// per local day; its other due skills remain due, without synthetic grades.
+function srsDueDailyState(now=Date.now(),entries=srsEligibleEntries(),core=srsCandidateDue(now,entries)){
+ const {reviewed,reviewedFaces,assemblyAttempted}=srsReviewedToday(now,entries);
+ const errors=smartDueRuntime()?queuedRecallErrors(now):[];
+ const key=e=>srsIdentity(e.id,e.item||e.card);
+ const queued=new Set(errors.map(key));
+ const repairs=entries.filter(e=>e.item.assemblyRetry&&e.skills.includes('assembly')).map(e=>({...e,rows:[{skill:'assembly'}],independentRepair:true}));
+ const repairIds=new Set(repairs.map(key));
+ const extra=srsSupplementalCandidates(now,entries);
+ const ordinary=e=>!reviewed.has(key(e))&&!reviewedFaces.has(srsDailyFace(e.card))&&!queued.has(key(e))&&!repairIds.has(key(e));
+ const coreReady=core.filter(ordinary),extraReady=extra.filter(ordinary);
+ const repairReady=repairs.filter(e=>!queued.has(key(e))&&!assemblyAttempted.has(key(e)));
+ const planned=srsCappedCandidates([...repairReady,...coreReady,...extraReady],now,e=>e.independentRepair?null:srsDailyFace(e.card));
+ const admitted=new Set(planned.map(key));
+ const allowed=e=>admitted.has(key(e));
+ // Pending repair receipts have their own count, never duplicate them in
+ // the ordinary due total. Count deferred real deadlines distinctly.
+ const allDue=new Set([...core,...extra,...repairs].filter(e=>!queued.has(key(e))).map(key));
+ const deferred=[...allDue].filter(id=>!admitted.has(id)).length;
+ return {cards:planned.map(e=>e.card),core:coreReady.filter(allowed),supplemental:extraReady.filter(allowed),repairs:repairReady.filter(allowed),errors,deferred,reviewedCount:reviewed.size};
+}
+function dueReviewCards(cards=null){
  const now=Date.now();
- if(SRS_ACTIVE){const allowed=new Set(cards.map(c=>srsIdentity(cardId(c),c)));return srsCappedCandidates(srsCandidateDue(now).filter(e=>allowed.has(srsIdentity(e.id,e.item||e.card))),now).map(e=>e.card);}
- return cards.filter(card=>(book[cardId(card)]?.nextReviewAt||0)<=now);
+ if(SRS_ACTIVE){
+  const state=srsDueDailyState(now);
+  const allowed=cards&&new Set(cards.map(c=>srsIdentity(cardId(c),c)));
+  return allowed?state.cards.filter(c=>allowed.has(srsIdentity(cardId(c),book[cardId(c)]||c))):state.cards;
+ }
+ return (cards||reviewableCards()).filter(card=>(book[cardId(card)]?.nextReviewAt||0)<=now);
 }
 function dueReviewBatch(cards){
  const batch=[];
@@ -982,8 +1064,8 @@ function srsBoundedDueCandidates(candidates,includeIndependentRepair=true,fullRe
  return chosen;
 }
 function nextDueCards(){
- if(SRS_ACTIVE){const now=Date.now(),candidates=srsCappedCandidates(srsCandidateDue(now),now);
-  return srsBoundedDueCandidates(smartDueRuntime()?splitRecallCandidates(candidates,now).screenable:candidates).map(e=>e.card);
+ if(SRS_ACTIVE){const now=Date.now(),work=srsDueDailyState(now);
+  return srsBoundedDueCandidates(smartDueRuntime()?splitRecallCandidates(work.core,now,work.errors).screenable:[...work.repairs,...work.core]).map(e=>e.card);
  }
  return pendingDueGroups()[0]||[];
 }
@@ -1137,22 +1219,22 @@ function smartDueRecords(cards,admitAt=null){
 }
 // Inspect actual constructible questions, not merely bank availability. Missing
 // options (including exact-sense drift) must never count as forgotten cards.
-function splitRecallCandidates(candidates,now=Date.now()){
+function splitRecallCandidates(candidates,now=Date.now(),errors=queuedRecallErrors(now)){
  const runtime=smartDueRuntime(),screenable=[],unsupported=[];
  if(!runtime)return {screenable:candidates,unsupported,freshCount:candidates.length};
+ const queued=new Set(errors.map(e=>srsIdentity(e.id,e.item||e.card)));
  for(const e of candidates){
+  if(queued.has(srsIdentity(e.id,e.item||e.card)))continue;
   const records=smartDueRecords([e.card],now);
   if(SRS_ACTIVE)for(const r of records)r.allowedModalities=r.allowedModalities.filter(m=>m!=='glyph-to-reading');
   const probe=records.length&&runtime.review.begin({sessionId:'due-probe',records,now,rng:()=>0});
   (probe?.items?.[0]?.question?screenable:unsupported).push(e);
  }
- // Screen other cards before returning to a queued card at its actual next
- // appointment. A partial queue cannot starve a card forever.
- const queued=new Set(queuedRecallErrors(now).map(e=>e.id));
- const fresh=screenable.filter(e=>!queued.has(e.id));
- return {screenable:fresh.length?fresh:screenable,freshCount:fresh.length,unsupported:unsupported.filter(e=>!queued.has(e.id))};
+ // A queued failure is never a fallback screening candidate. It remains
+ // available through its dedicated repair action.
+ return {screenable,freshCount:screenable.length,unsupported};
 }
-function startSmartDuePreview(cards){
+function startSmartDuePreview(cards,onlySkills=null){
  const runtime=smartDueRuntime();
  if(!runtime||currentDueTurn())return false;
  if(recallCheckpointBusy)return true;
@@ -1163,7 +1245,10 @@ function startSmartDuePreview(cards){
  const now=Date.now(),records=smartDueRecords(cards,SRS_ACTIVE?now:null);
  // New FSRS screens must actually test a modeled due skill; existing saved
  // reading questions still validate against their original allowed set.
- if(SRS_ACTIVE)for(const r of records)r.allowedModalities=r.allowedModalities.filter(m=>m!=='glyph-to-reading');
+ if(SRS_ACTIVE)for(const r of records){
+  r.allowedModalities=r.allowedModalities.filter(m=>m!=='glyph-to-reading');
+  if(onlySkills)r.allowedModalities=r.allowedModalities.filter(m=>onlySkills.includes(m));
+ }
  if(records.length!==cards.length)return false;
  const turn=runtime.review.begin({sessionId:'due-screen-'+now+'-'+Math.random().toString(36).slice(2,8),records,now});
  if(!turn||!turn.items.some(i=>i.question))return false;
@@ -1361,6 +1446,23 @@ function availableRecallRepairBatch(errors,split,batch=queuedRecallBatch(errors)
  // pair still waits rather than manufacturing remembered filler.
  return remainder.length?remainder:queuedRecallBatch(errors.filter(e=>!e.card.radical),1);
 }
+function srsSingleRadicalRetry(work,split,now){
+ if(split.freshCount||queuedRecallCards(work.errors).length!==1)return null;
+ const e=work.errors.find(e=>e.card.radical&&['face','meaning'].includes(e.skill)&&srsDay(e.at)!==srsDay(now)&&
+  srsCardStatus(e.item,e.card,now).dueSkills.includes(e.skill));
+ if(!e||!srsCappedCandidates([e],now).length)return null;
+ const {reviewed}=srsReviewedToday(now,[e]);
+ if(reviewed.has(srsIdentity(e.id,e.item)))return null;
+ const mode=e.skill==='face'?'meaning-to-glyph':'glyph-to-meaning',records=smartDueRecords([e.card],now);
+ for(const r of records)r.allowedModalities=[mode];
+ const probe=smartDueRuntime()?.review.begin({sessionId:'due-radical-probe',records,now,rng:()=>0});
+ return probe?.items?.[0]?.question?e:null;
+}
+function startSingleRadicalRetry(){
+ if(currentDueTurn()||smartDueDraft||srsSupplementalDraft||recallCheckpointBusy)return false;
+ const at=Date.now(),fresh=srsDueDailyState(at),c=srsSingleRadicalRetry(fresh,splitRecallCandidates(fresh.core,at,fresh.errors),at);
+ return c?startSmartDuePreview([c.card],[c.skill==='face'?'meaning-to-glyph':'glyph-to-meaning']):false;
+}
 function startQueuedRecallGame(minimum=RECALL_GAME_MIN){
  if(currentDueTurn()||smartDueDraft||recallCheckpointBusy)return false;
  const errors=queuedRecallErrors();
@@ -1392,6 +1494,7 @@ function recallSummary(decision,plan){
  // Exactly the existing error-queue eligibility, not a claim of unaided recall.
  const failed=observed.filter(o=>recallFsrsSkill(o)&&!o.qualified&&(o.outcome!=='correct'||!o.selfRating)).length;
  const unsupported=decision.remediate.filter(x=>x.reason==='unsupported').length;
+ const pendingRepair=observed.filter(o=>o.repairRequired&&o.outcome==='correct'&&o.selfRating&&o.support!=='hint').length;
  const answered=observed.length-skipped;
  return '<p role="status">'+(observed.length?decision.pass.length+'/'+observed.length+' thẻ vượt qua kiểm tra':'Chưa có thẻ được kiểm tra')+'</p>'+
   (observed.length?'<div class="memory-skill"><div class="memory-skill-heading"><b>Trả lời đúng</b><span>'+(answered?correct+'/'+answered:'Chưa trả lời')+'</span></div>'+
@@ -1400,6 +1503,7 @@ function recallSummary(decision,plan){
    (notRemembered?'<small>'+notRemembered+' câu đúng nhưng tự báo chưa nhớ</small>':'')+
    (skipped?'<small>'+skipped+' câu bỏ qua</small>':'')+'</div>':'')+
   (failed?'<p>'+failed+' thẻ chưa nhớ được gom để luyện chung.</p>':observed.length?'<p>Không có thẻ cần gom vào game luyện lỗi trong lượt này.</p>':'')+
+  (pendingRepair?'<p>'+pendingRepair+' thẻ cần ráp lại trong Ôn bằng game, không tính là quên câu vừa trả lời.</p>':'')+
   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
   (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại</p>':'');
 }
@@ -1578,6 +1682,12 @@ function renderSmartDuePreview(){
  return true;
 }
 
+function startDirectDueTurn(){
+ if(currentDueTurn()||smartDueDraft||srsSupplementalDraft||recallCheckpointBusy)return false;
+ const at=Date.now(),work=srsDueDailyState(at),parts=splitRecallCandidates(work.core,at,work.errors);
+ const selected=srsBoundedDueCandidates([...work.repairs,...parts.unsupported]);
+ return selected.length?!!startAdaptiveDueTurn(selected):false;
+}
 function startDueTurn(groupIds=null){
  let session=currentDueTurn();
  if(!session&&SRS_ACTIVE){
@@ -1585,8 +1695,9 @@ function startDueTurn(groupIds=null){
   // Keep the screening inside the same workload budget as a due group, so its remediation turn can be built.
   // Resume before choosing or charging any unrelated cards.
   if(startSmartDuePreview([]))return;
-  const now=Date.now(),candidates=srsCappedCandidates(srsCandidateDue(now),now);
-  const selected=srsBoundedDueCandidates(smartDueRuntime()?splitRecallCandidates(candidates,now).screenable:candidates);
+  if(srsSupplementalDraft){renderSupplementalReview();return;}
+  const now=Date.now(),work=srsDueDailyState(now);
+  const selected=srsBoundedDueCandidates(smartDueRuntime()?splitRecallCandidates(work.core,now,work.errors).screenable:[...work.repairs,...work.core]);
   if(!selected.length){go('#review/due');return}
   if(startSmartDuePreview(selected.map(e=>e.card)))return;
   // The explicit unsupported-review action is separate from screening.
@@ -1778,7 +1889,7 @@ function srsSupplementalRows(item,card,now=Date.now()){
 }
 // One lane per canonical card per turn; measured mistakes and overdue lanes
 // first, then never-tested tasks. The same 60 distinct-card intake applies.
-function srsSupplementalDue(now=Date.now(),entries=srsEligibleEntries()){
+function srsSupplementalCandidates(now=Date.now(),entries=srsEligibleEntries()){
  if(!SRS_ACTIVE||!smartDueRuntime()?.engine)return [];
  const candidates=[];
  for(const e of entries){
@@ -1787,7 +1898,10 @@ function srsSupplementalDue(now=Date.now(),entries=srsEligibleEntries()){
   if(rows.length)candidates.push({...e,row:rows[0]});
  }
  candidates.sort((a,b)=>Number(b.row.rating===1)-Number(a.row.rating===1)||Number(a.row.retrievability===null)-Number(b.row.retrievability===null)||(a.row.retrievability??1)-(b.row.retrievability??1)||a.row.due-b.row.due||a.id.localeCompare(b.id));
- return srsCappedCandidates(candidates,now);
+ return candidates;
+}
+function srsSupplementalDue(now=Date.now(),entries=srsEligibleEntries()){
+ return srsDueDailyState(now,entries).supplemental;
 }
 function srsSupplementalRecord(target,selection,now=Date.now()){
  const item=book[target.id],card=reviewCardFor(target.id);
@@ -1852,38 +1966,41 @@ function renderSupplementalReview(){
  bind('recall-skip',()=>answer(null));bind('recall-close',close);return true;
 }
 
-function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,supplemental=[]}){
+function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,supplemental=[],deferred=0,reviewedCount=0,singleRadical=null}){
  const knownErrors=queuedRecallCards(errors).length;
  const ready=practiceBatch.length;
  const best=Math.min(RECALL_GAME_MIN,knownErrors);
  const breakdown=recallErrorBreakdown(errors);
- const direct=split.unsupported.length;
+ const direct=split.unsupported.length,hasIndependentRepair=split.unsupported.some(e=>e.independentRepair);
  const directCount=srsBoundedDueCandidates(split.unsupported).length;
  const checkCount=split.screenable.length;
  const button=(id,label,primary)=>'<button type="button" id="'+id+'" class="due-review-action'+(primary?' primary':'')+'">'+label+'</button>';
- const header='<header class="due-overview-heading"><h1>Ôn đến hẹn</h1><p><strong>'+dueCount+'</strong> thẻ đến hẹn</p></header>';
+ const header='<header class="due-overview-heading"><h1>Ôn đến hẹn</h1><p><strong>'+dueCount+'</strong> thẻ có thể ôn hôm nay</p>'+
+  (reviewedCount?'<p class="due-queue-caption">'+reviewedCount+' thẻ đã ôn hôm nay</p>':'')+
+  (deferred?'<p class="due-queue-caption">'+deferred+' thẻ còn kỹ năng đến hạn · dành cho ngày sau</p>':'')+'</header>';
  const section=(kind,title,meta,body)=>'<section class="due-task due-task-'+kind+'"><div class="due-task-heading"><h2>'+title+'</h2>'+meta+'</div>'+body+'</section>';
  const countTag=n=>'<span class="due-task-count">'+n+' thẻ</span>';
  if(turn)return '<section class="usage-content due-review-overview">'+header+
   section('active','Lượt ôn đang dở',countTag(count),button('startneeded','Tiếp tục lượt ôn',true))+'</section>';
  if(!checkCount&&!knownErrors&&!direct&&!supplemental.length)return '<section class="usage-content due-review-overview">'+header+
-  section('empty','Đã ôn hết thẻ đến hẹn','','')+'</section>';
+  section('empty',deferred?'Đã hết lượt ôn hôm nay':'Đã ôn hết thẻ đến hẹn','','')+'</section>';
  const screen=section('check','Kiểm tra trí nhớ',countTag(checkCount),
-  (checkCount?'<div class="due-check-outcomes"><span><b aria-hidden="true">✓</b> Đã nhớ: xong kỹ năng</span><span><b aria-hidden="true">↪</b> Chưa nhớ: gom luyện</span></div>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready):
-  '<p class="due-queue-caption">Đã kiểm tra hết kỹ năng cốt lõi</p>')+(supplemental.length?'<p class="due-queue-caption">Âm đọc & ngữ cảnh · '+supplemental.length+' thẻ</p>'+button('start-supplemental','Kiểm tra '+Math.min(6,supplemental.length)+' thẻ',!ready&&!checkCount&&!direct):''));
+  (checkCount?'<div class="due-check-outcomes"><span><b aria-hidden="true">✓</b> Đã nhớ: xong kỹ năng</span><span><b aria-hidden="true">↪</b> Chưa nhớ: gom luyện</span></div>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready&&!hasIndependentRepair):
+  '<p class="due-queue-caption">Không còn thẻ mới để kiểm tra hôm nay</p>')+(supplemental.length?'<p class="due-queue-caption">Âm đọc & ngữ cảnh · '+supplemental.length+' thẻ</p>'+button('start-supplemental','Kiểm tra '+Math.min(6,supplemental.length)+' thẻ',!ready&&!checkCount&&!direct):''));
  const meter=Array.from({length:RECALL_GAME_MIN},(_,i)=>'<span'+(i<best?' class="filled"':'')+'></span>').join('');
  const groups=knownErrors?'<ul class="due-error-chips" aria-label="Các kỹ năng sai">'+
   breakdown.map(g=>'<li class="due-queue-caption"><strong>'+g.count+'</strong> '+g.label+'</li>').join('')+'</ul>'+
   (errors.length>knownErrors?'<p class="due-queue-caption">'+errors.length+' lỗi kỹ năng trên '+knownErrors+' thẻ</p>':''):'';
  const queueBody=groups+(ready?
   dueRepairStagesHTML(practiceBatch)+button('start-recall-errors','Luyện '+ready+' thẻ quên',true):
+  singleRadical?button('start-radical-recheck','Kiểm tra lại 1 bộ thủ',!checkCount&&!direct&&!supplemental.length):
   knownErrors?'<div class="due-queue-label"><span>Đã gom <strong>'+best+'/'+RECALL_GAME_MIN+'</strong></span><span>Chờ gom thêm</span></div>'+
    '<div class="due-queue-meter" role="progressbar" aria-label="Số thẻ quên đã gom" aria-valuemin="0" aria-valuemax="'+RECALL_GAME_MIN+'" aria-valuenow="'+best+'">'+meter+'</div>':
   '<p class="due-queue-caption">Chưa có thẻ quên</p>');
  const repair=section('repair','Luyện thẻ quên','<span class="due-task-count">'+knownErrors+' thẻ đang chờ</span>',queueBody);
  const other=direct?section('direct','Ôn bằng game',countTag(direct),
-  '<p class="due-queue-caption">Thẻ chưa có câu kiểm tra phù hợp</p>'+
-  button('start-unsupported-due','Ôn '+directCount+' thẻ bằng game',!ready&&!checkCount)):'';
+  '<p class="due-queue-caption">'+(hasIndependentRepair?'Ráp lại cấu tạo chưa khắc phục hoặc thẻ chưa có câu kiểm tra phù hợp':'Thẻ chưa có câu kiểm tra phù hợp')+'</p>'+
+  button('start-unsupported-due','Ôn '+directCount+' thẻ bằng game',!ready&&(hasIndependentRepair||!checkCount))):'';
  return '<section class="usage-content due-review-overview">'+header+(ready?repair+screen:screen+repair)+other+'</section>';
 }
 function renderReview(drawerKey=''){
@@ -1891,18 +2008,21 @@ function renderReview(drawerKey=''){
  if(drawerKey==='due'&&smartDueRuntime()){smartDueDraft=smartDueDraft||restoreRecallDraft('due');if(smartDueDraft&&renderSmartDuePreview())return;if(srsSupplementalDraft&&renderSupplementalReview())return;}else srsSupplementalDraft=null;
  const recentMix=Object.values(navigationData.sessions).filter(s=>s.context.mixBatch&&!s.finished)
   .sort((a,b)=>b.updated-a.updated)[0];
- const now=Date.now(),eligible=SRS_ACTIVE?srsEligibleEntries():null;
- const candidates=SRS_ACTIVE?srsCappedCandidates(srsCandidateDue(now,eligible),now):null;
+ // Reconcile the actual active turn before calculating its remaining queue.
+ const turn=currentDueTurn(),now=Date.now(),eligible=SRS_ACTIVE?srsEligibleEntries():null;
+ const work=SRS_ACTIVE?srsDueDailyState(now,eligible):null;
  const need=SRS_ACTIVE?eligible.filter(e=>srsHasMistake(e.item,e.card)).map(e=>e.card):reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
- const turn=currentDueTurn(),due=SRS_ACTIVE?candidates.map(e=>e.card):dueReviewCards(need);
- const queueEnabled=SRS_ACTIVE&&!!smartDueRuntime(),split=queueEnabled?splitRecallCandidates(candidates,now):null;
- const errors=queueEnabled?queuedRecallErrors(now):[],batch=queueEnabled?queuedRecallBatch(errors):[];
+ const due=SRS_ACTIVE?work.cards:dueReviewCards(need);
+ const queueEnabled=SRS_ACTIVE&&!!smartDueRuntime(),errors=queueEnabled?work.errors:[],split=queueEnabled?splitRecallCandidates(work.core,now,errors):null;
+ if(split)split.unsupported=[...work.repairs,...split.unsupported];
+ const batch=queueEnabled?queuedRecallBatch(errors):[];
  const practiceBatch=queueEnabled?availableRecallRepairBatch(errors,split,batch):[];
+ const singleRadical=queueEnabled&&!practiceBatch.length?srsSingleRadicalRetry(work,split,now):null;
  const duePlans=SRS_ACTIVE?null:pendingDueGroups(turn,due);
- const count=turn?.context.reviewIds.length||(duePlans?duePlans[0]?.length||0:srsBoundedDueCandidates(split?split.screenable:candidates).length);
- const supplemental=queueEnabled&&!turn?srsSupplementalDue(now,eligible):[];
- const dueCount=queueEnabled?new Set([...due.map(cardId),...supplemental.map(e=>e.id)]).size:due.length;
- const dueCaption=queueEnabled?(turn?'Có lượt ôn đang dở':practiceBatch.length?`${practiceBatch.length} thẻ quên sẵn sàng luyện`:dueCount?`${dueCount} thẻ đến hẹn`:errors.length?'Chờ gom thêm thẻ quên':'Đã ôn hết thẻ đến hẹn'):
+ const count=turn?.context.reviewIds.length||(duePlans?duePlans[0]?.length||0:srsBoundedDueCandidates(split?split.screenable:[...work.repairs,...work.core]).length);
+ const supplemental=queueEnabled&&!turn?work.supplemental:[];
+ const dueCount=due.length;
+ const dueCaption=queueEnabled?(turn?'Có lượt ôn đang dở':practiceBatch.length?`${practiceBatch.length} thẻ quên sẵn sàng luyện`:singleRadical?'Có bộ thủ cần kiểm tra lại':dueCount?`${dueCount} thẻ có thể ôn hôm nay`:errors.length?'Chờ gom thêm thẻ quên':work.deferred?'Đã hết lượt ôn hôm nay':'Đã ôn hết thẻ đến hẹn'):
   count?`${turn?'Tiếp tục':'Bắt đầu'} lượt ôn · ${count} từ · Còn ${dueCount} từ đến hạn chưa ôn`:'Đã ôn hết từ đến hạn';
  const tricky=SRS_ACTIVE?need:need.filter(d=>book[cardId(d)]?.needsReview);
  const mistakes=getSession('review-mistakes');
@@ -1924,7 +2044,7 @@ function renderReview(drawerKey=''){
   const caption=isDue?dueCaption:mistakeCaption;
   const label=isDue?(turn?'Tiếp tục lượt ôn':queueEnabled?'Kiểm tra trí nhớ':'Bắt đầu lượt ôn'):(resumeMistakes?'Tiếp tục lượt ôn':'Bắt đầu ôn');
   const id=isDue?'startneeded':'startmistakes';
-  page.innerHTML=herbBackLink()+(isDue&&queueEnabled?dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,batch,supplemental}):
+  page.innerHTML=herbBackLink()+(isDue&&queueEnabled?dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,batch,supplemental,deferred:work.deferred,reviewedCount:work.reviewedCount,singleRadical}):
    '<section class="usage-content"><h1>'+title+'</h1><p>'+caption+'</p><button class="primary" id="'+id+'" '+(enabled?'':'disabled')+'>'+label+'</button>'+(isDue&&!SRS_ACTIVE?dueGroupsMarkup(turn,due,duePlans):'')+'</section>');
   attachLearningAdvice(page.querySelector('.usage-content'),drawerKey);
   if(isDue&&queueEnabled&&!turn){
@@ -1932,8 +2052,10 @@ function renderReview(drawerKey=''){
    if(supplementButton)supplementButton.onclick=startSupplementalReview;
    const repairButton=page.querySelector('#start-recall-errors');
    if(repairButton)repairButton.onclick=()=>gameStorage.runAction(()=>startQueuedRecallGame(batch.length?RECALL_GAME_MIN:practiceBatch.length>1?2:1));
+   const radicalButton=page.querySelector('#start-radical-recheck');
+   if(radicalButton)radicalButton.onclick=()=>gameStorage.runAction(startSingleRadicalRetry);
    const unsupportedButton=page.querySelector('#start-unsupported-due');
-   if(unsupportedButton)unsupportedButton.onclick=()=>gameStorage.runAction(()=>{if(currentDueTurn()||smartDueDraft||recallCheckpointBusy)return;const at=Date.now(),fresh=splitRecallCandidates(srsCappedCandidates(srsCandidateDue(at),at),at);const selected=srsBoundedDueCandidates(fresh.unsupported);if(selected.length)startAdaptiveDueTurn(selected);});
+   if(unsupportedButton)unsupportedButton.onclick=()=>gameStorage.runAction(startDirectDueTurn);
   }
   if(isDue&&!SRS_ACTIVE){const groups=duePlans;page.querySelectorAll('[data-due-group]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.dueGroup);if(index===-1&&turn)startDueTurn();else if(index>=0&&!turn&&groups[index])startDueTurn(groups[index].map(cardId));});}
   const startButton=$('#'+id);
