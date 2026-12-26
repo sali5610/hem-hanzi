@@ -765,10 +765,11 @@ function srsDailyFace(card){
  return card?.h?(card.radical||card.kind==='radical'||card.pos==='Bộ thủ'?'radical:':'word:')+String(card.h).normalize('NFC').trim():null;
 }
 function srsReviewedToday(now,entries){
+ const allReviewed=new Set(),extraSkills=new Set();
  const day=srsDay(now),reviewed=new Set(),reviewedFaces=new Set(),assemblyAttempted=new Set(),charged=new Set();
  const today=at=>Number.isFinite(at)&&at<=now&&srsDay(at)===day;
  const identity=id=>srsIdentity(id,book[id]);
- const mark=(id,charge=true)=>{const key=identity(id);reviewed.add(key);if(charge)charged.add(key);const face=srsDailyFace(book[id]||reviewCardFor(id));if(face)reviewedFaces.add(face);};
+ const mark=(id,charge=true)=>{const key=identity(id);allReviewed.add(key);reviewed.add(key);if(charge)charged.add(key);const face=srsDailyFace(book[id]||reviewCardFor(id));if(face)reviewedFaces.add(face);};
  const add=(id,skill,charge=true)=>{mark(id,charge);if(skill==='assembly')assemblyAttempted.add(identity(id));};
  const sessions=navigationData.sessions;
  for(const session of Object.values(sessions)){
@@ -798,7 +799,8 @@ function srsReviewedToday(now,entries){
    if(h?.base)events.push(h.base);
    for(const e of events){
     if(!Array.isArray(e)||!today(e[0])||typeof e[1]!=='string')continue;
-    if(e[1].startsWith('extra-')||e[1].startsWith('due-screen-'))mark(id);
+    if(e[1].startsWith('extra-')){const key=identity(id);extraSkills.add(srsAnswerKey(key,skill));allReviewed.add(key);charged.add(key);}
+    else if(e[1].startsWith('due-screen-'))mark(id);
     else if(e[1].startsWith('adaptive-')){
      const session=sessions[e[1].split(':')[0]];
      // Practice prerequisites and queued remediation are not fresh intake.
@@ -809,21 +811,21 @@ function srsReviewedToday(now,entries){
    }
   }
  }
- return {reviewed,reviewedFaces,assemblyAttempted,charged};
+ return {reviewed,reviewedFaces,assemblyAttempted,charged,allReviewed,extraSkills};
 }
 // A single daily admission pool for both core/supplemental lanes and actual
 // independent assembly repairs. Each ordinary card is assessed at most once
 // per local day; its other due skills remain due, without synthetic grades.
 function srsDueDailyState(now=Date.now(),entries=srsEligibleEntries(),core=srsCandidateDue(now,entries)){
- const {reviewed,reviewedFaces,assemblyAttempted,charged}=srsReviewedToday(now,entries);
+ const {reviewed,reviewedFaces,assemblyAttempted,charged,allReviewed,extraSkills}=srsReviewedToday(now,entries);
  const errors=smartDueRuntime()?queuedRecallErrors(now):[];
  const key=e=>srsIdentity(e.id,e.item||e.card);
  const queued=new Set(errors.map(key));
  const repairs=entries.filter(e=>e.item.assemblyRetry&&e.skills.includes('assembly')).map(e=>({...e,rows:[{skill:'assembly'}],independentRepair:true}));
  const repairIds=new Set(repairs.map(key));
- const extra=srsSupplementalCandidates(now,entries);
+ const extra=srsSupplementalCandidates(now,entries,extraSkills);
  const ordinary=e=>!reviewed.has(key(e))&&!reviewedFaces.has(srsDailyFace(e.card))&&!queued.has(key(e))&&!repairIds.has(key(e));
- const coreReady=core.filter(ordinary),extraReady=extra.filter(ordinary);
+ const coreReady=core.filter(ordinary),extraReady=extra;
  const repairReady=repairs.filter(e=>!queued.has(key(e))&&!assemblyAttempted.has(key(e)));
  const planned=srsCappedCandidates([...repairReady,...coreReady,...extraReady],now,e=>e.independentRepair?null:srsDailyFace(e.card),charged);
  const admitted=new Set(planned.map(key));
@@ -832,7 +834,7 @@ function srsDueDailyState(now=Date.now(),entries=srsEligibleEntries(),core=srsCa
  // the ordinary due total. Count deferred real deadlines distinctly.
  const allDue=new Set([...core,...extra,...repairs].filter(e=>!queued.has(key(e))).map(key));
  const deferred=[...allDue].filter(id=>!admitted.has(id)).length;
- return {cards:planned.map(e=>e.card),core:coreReady.filter(allowed),supplemental:extraReady.filter(allowed),repairs:repairReady.filter(allowed),errors,deferred,reviewedCount:reviewed.size,charged};
+ return {cards:planned.map(e=>e.card),core:coreReady.filter(allowed),supplemental:extraReady.filter(allowed),repairs:repairReady.filter(allowed),errors,deferred,reviewedCount:allReviewed.size,charged};
 }
 function dueReviewCards(cards=null){
  const now=Date.now();
@@ -1953,11 +1955,11 @@ function srsSupplementalRows(item,card,now=Date.now()){
 }
 // One lane per canonical card per turn; measured mistakes and overdue lanes
 // first, then never-tested tasks. The same 60 distinct-card intake applies.
-function srsSupplementalCandidates(now=Date.now(),entries=srsEligibleEntries()){
+function srsSupplementalCandidates(now=Date.now(),entries=srsEligibleEntries(),extraSkills=srsReviewedToday(now,entries).extraSkills){
  if(!SRS_ACTIVE||!smartDueRuntime()?.engine)return [];
  const candidates=[];
  for(const e of entries){
-  const rows=srsSupplementalRows(e.item,e.card,now).filter(r=>r.canTest&&r.due<=now);
+  const rows=srsSupplementalRows(e.item,e.card,now).filter(r=>r.canTest&&r.due<=now&&!extraSkills.has(srsAnswerKey(srsIdentity(e.id,e.item),r.skill)));
   rows.sort((a,b)=>Number(b.rating===1)-Number(a.rating===1)||Number(a.retrievability===null)-Number(b.retrievability===null)||(a.retrievability??1)-(b.retrievability??1)||a.due-b.due||a.skill.localeCompare(b.skill));
   if(rows.length)candidates.push({...e,row:rows[0]});
  }
@@ -2081,7 +2083,7 @@ function renderSupplementalReview(){
   const now=Date.now(),row=srsSupplementalRows(item,card,now).find(r=>r.skill===target.skill);
   if(!row?.canTest||row.due>now||supplementalBasis(item,target.skill)!==target.basis)return false;
   const reviewed=srsReviewedToday(now,srsEligibleEntries());
-  return !reviewed.reviewed.has(srsIdentity(target.id,item))&&!reviewed.reviewedFaces.has(srsDailyFace(card));
+  return !reviewed.extraSkills.has(srsAnswerKey(srsIdentity(target.id,item),target.skill));
  };
  if(!stillDue()){
   frame(prompt+'<p role="status">Câu này đã đổi lịch hoặc nội dung. Không tính điểm.</p><button id="recall-close" class="primary">Tiếp tục</button>');
@@ -2117,7 +2119,7 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,s
   section('empty',deferred?'Đã hết lượt ôn hôm nay':'Đã ôn hết thẻ đến hẹn','','')+'</section>';
  const screen=section('check','Kiểm tra trí nhớ',countTag(checkCount),
   (checkCount?'<div class="due-check-outcomes"><span><b aria-hidden="true">✓</b> Đã nhớ: xong kỹ năng</span><span><b aria-hidden="true">↪</b> Chưa nhớ: gom luyện</span></div>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready):
-  '<p class="due-queue-caption">Không còn thẻ mới để kiểm tra hôm nay</p>')+(supplemental.length?'<p class="due-queue-caption">Âm đọc & ngữ cảnh · '+supplemental.length+' thẻ</p>'+button('start-supplemental','Kiểm tra '+Math.min(6,supplemental.length)+' thẻ',!ready&&!checkCount):''));
+  '<p class="due-queue-caption">Không còn thẻ mới để kiểm tra hôm nay</p>')+(supplemental.length?'<p class="due-queue-caption">Âm đọc & ngữ cảnh · '+supplemental.length+' thẻ</p>'+button('start-supplemental',(supplemental.slice(0,6).every(e=>e.row?.skill==='reading')?'Chọn pinyin':supplemental.slice(0,6).every(e=>e.row?.skill==='context')?'Chọn từ theo ngữ cảnh':'Chọn pinyin / từ theo ngữ cảnh')+' · '+Math.min(6,supplemental.length)+' thẻ',!ready&&!checkCount):''));
  const meter=Array.from({length:RECALL_GAME_MIN},(_,i)=>'<span'+(i<best?' class="filled"':'')+'></span>').join('');
  const groups=knownErrors?'<ul class="due-error-chips" aria-label="Các kỹ năng sai">'+
   breakdown.map(g=>'<li class="due-queue-caption"><strong>'+g.count+'</strong> '+g.label+'</li>').join('')+'</ul>'+
