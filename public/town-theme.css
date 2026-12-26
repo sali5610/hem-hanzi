@@ -554,3 +554,21 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #transfer-reader .options input{min-width:0;flex:1 1 140px;font:inherit;font-size:18px;padding:10px;border:1px solid #ad865c;border-radius:10px;background:#fffdf6}
 #transfer-reader .reading-tabs [data-difficulty],.usage-content [data-difficulty]{width:auto;flex:1;margin:0;min-height:44px;padding:6px}
 .reading-tabs{display:flex;gap:6px}
+
+/* Keep navigation within the dialog while the question or comparison scrolls. */
+#transfer-reader[open],#usage-dialog[open],dialog.group-menu[open]{display:flex;flex-direction:column;overflow:hidden;max-height:88dvh;box-sizing:border-box}
+#transfer-reader .popup-scroll,#usage-dialog .usage-content,.group-menu .group-menu-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px}
+.popup-actions{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--rim);padding-top:12px;margin-top:4px;max-height:42dvh;overflow:auto}
+#transfer-reader .popup-actions:not(:has(button:not([hidden]))){display:none}
+#transfer-reader .popup-actions .feedback{width:100%;margin:0;padding:0;border:0}
+#transfer-reader .popup-actions .feedback:empty{display:none}
+#transfer-reader .answer-verdict{display:block;font-weight:700;padding:6px 10px;border-radius:6px}
+.answer-verdict.right{background:#deecd9;color:#284a30}.answer-verdict.wrong{background:#f7dfd9;color:#822d20}.answer-verdict.neutral{background:#eee6d6}
+#transfer-reader .feedback small{display:block;margin-top:4px}
+.review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:12px}
+.review-metrics strong,.review-metrics small{display:block}.review-metrics strong{font-size:1.5rem}
+#transfer-reader .popup-actions{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;column-gap:16px}
+#transfer-reader .popup-actions [data-exit]{grid-column:1;grid-row:1;min-width:44px}
+#transfer-reader .popup-actions .feedback:not(:empty){grid-column:2;grid-row:1}
+#transfer-reader .popup-actions .transfer-skip{justify-self:end}
+#usage-dialog .popup-actions>.usage-actions{margin:0;padding:0;flex:1}

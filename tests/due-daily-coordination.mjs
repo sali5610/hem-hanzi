@@ -59,11 +59,25 @@ for(;rounds<4;rounds++){
 }
 assert(rounds===4&&seen.size>14);
 assert(r('srsCandidateDue().some(e=>e.id==='+JSON.stringify(first)+')'),'untested skills stay truly due');
-assert(!r('srsDueDailyState().cards.some(c=>cardId(c)==='+JSON.stringify(first)+')'),'daily queue defers the other skills');
-assert(r('srsDueDailyState().deferred>0'));
+assert(!r('srsDueDailyState().core.some(e=>e.id==='+JSON.stringify(first)+')'),'daily queue defers the other skills');
+assert(r('srsDueDailyState().supplemental.some(e=>'+JSON.stringify([...seen])+'.includes(e.id))'),'completed core cards retain independently due supplemental questions');
 reload(t+day);
 assert(r('srsDueDailyState().core.some(e=>e.id==='+JSON.stringify(first)+')'),'a new calendar day admits the untested skill');
 console.log('Four correct screening rounds:',seen.size,'distinct cards, no same-day repeat; untested lane remains due and returns next day.');
+
+// One admitted card, two independent assessments, including after reload.
+install();seed(3,false,30*day);
+const pinyinId=r(`var example=srsEligibleEntries().find(e=>e.skills.includes('face')&&srsSupplementalQuestion(e.card,'reading'));
+ var {card:c,item}=example;item.memoryInitialDue=Date.now()-864e5;
+ for(const skill of [...srsCardSkills(c),'context'])srsRecordItem(item,skill,[skill==='face'?Date.now()-20*864e5:Date.now(),'fixture-'+skill,3,'game'],item.nextReviewAt);
+ item.nextReviewAt=srsCardStatus(item,c).due;persist();startDueTurn();example.id`);
+assert.equal((await finishScreen())[0].id,pinyinId);
+assert(r("srsDueDailyState().supplemental.some(e=>e.id==="+JSON.stringify(pinyinId)+"&&e.row.skill==='reading')"));
+assert(r('startSupplementalReview()'));
+assert.equal(r("savedSupplementalTurn().targets[0].skill"),'reading');
+assert.match(app.elements.get('#reviewdrawerpage').innerHTML,/data-recall-option/);
+assert.equal(r("Object.keys(srsDailyLedger(Date.now()).ids).length"),1);
+console.log('Face → reload → actual pinyin question for the same card; one daily slot.');
 
 // A frozen old assembly-choice screen is allowed to commit, but an open
 // independent assembly repair must appear as an actual game immediately,
@@ -81,15 +95,34 @@ assert.equal(r('queuedRecallErrors().length'),0);
 assert(r("srsDueDailyState().repairs.some(e=>e.id==='好')"));
 assert(!r("srsDueDailyState().core.some(e=>e.id==='好')"));
 r('startDueTurn()');assert(!r('smartDueDraft'));
-assert(r('startDirectDueTurn()'));
-assert.equal(r('activeActivity().key'),'assembly');
+r("renderReview('due')");
+assert(r("$('#reviewdrawerpage').innerHTML.includes('start-recall-errors')"));
+assert(!r("$('#reviewdrawerpage').innerHTML.includes('Ôn bằng game')"));
+assert(r('startQueuedRecallGame(1)'));
+assert(r("playSession.activities.some(a=>a.key==='assembly')"));
 assert(r("playSession.context.reviewIds.length===1&&playSession.context.reviewIds[0]==='好'"));
 const repairId=r('playSession.id');
 reload();assert.equal(r('currentDueTurn().id'),repairId);
 r('go(sessionLink(currentDueTurn()))');
-r(`const used=new Set();assemblySlots=assemblyWords[assemblyIndex].parts.map(h=>{const p=assemblyPieces.find(p=>p.h===h&&!used.has(p.id));used.add(p.id);return p.id;});checkAssembly();continueAssembly();`);
-app.flush();r("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
-r("$('#continue-round').click()");
+let pages=0;
+while(r("currentView==='play'")){
+ let moves=0;
+ while(r('matched<total()')){
+  r(`if(mode===4){
+   const used=new Set();assemblySlots=assemblyWords[assemblyIndex].parts.map(h=>{
+    const p=assemblyPieces.find(p=>p.h===h&&!used.has(p.id));used.add(p.id);return p.id;
+   });checkAssembly();continueAssembly();
+  }else if(mode===3){
+   for(const h of wordTiles(activeWords[wordIndex]))pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)));
+  }else{
+   const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,j)=>j!==i&&!t.done&&matchingTiles(tiles[i],t));pick(i);pick(j);
+  }`);
+  app.flush();r("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
+  if(++moves>20)throw Error('Full repair board did not finish');
+ }
+ r("if(mode===4||mode===3)$('#continue-round').click();else{$('#show-results').onclick();$('#nextstage').onclick();}");
+ assert(++pages<30);
+}
 assert(!r("book['好'].assemblyRetry"),'independent successful assembly resolves the flag');
 assert(!r("srsDueDailyState().cards.some(c=>cardId(c)==='好')"),'repair cannot send the card straight back to another round');
 assert(r("srsFold(book['好'].memorySrs.assembly)[0]>Date.now()"));
@@ -154,7 +187,8 @@ r(`var entry=fixture[0],id=entry.id,card=entry.card;entry.item.nextReviewAt=now-
  var outcome=srsSupplementalRecord(target,q.answer,now);`);
 assert(r('outcome.correct'));assert(r('srsCandidateDue().some(e=>e.id===id)'));
 const extraId=r('id');reload();
-assert(!r('srsDueDailyState().cards.some(c=>cardId(c)==='+JSON.stringify(extraId)+')'));
+assert(r('srsDueDailyState().core.some(e=>e.id==='+JSON.stringify(extraId)+')'));
+assert(!r("srsDueDailyState().supplemental.some(e=>e.row.skill==='reading'&&e.id==="+JSON.stringify(extraId)+')'));
 console.log('One combined 60-card cap, matching drawer/dashboard including supplemental-only, reload-safe cross-skill cooldown.');
 
 // Cross-midnight adaptive game: one card was answered yesterday, another

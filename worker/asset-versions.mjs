@@ -11,7 +11,7 @@ export const ASSET_VERSIONS={
  "compound-notes.js": "a877cac75fdb",
  "context-data.js": "802a0dea1bc5",
  "context-practice.css": "86097a85286b",
- "context-practice.js": "4b2e42a46e3a",
+ "context-practice.js": "78dcafaa4572",
  "curriculum.js": "431af51e0084",
  "feedback.css": "13e7c2cb061a",
  "feedback.js": "9d0008cd29be",
@@ -25,7 +25,7 @@ export const ASSET_VERSIONS={
  "mandarin-recordings.js": "631f76833a8e",
  "memory-srs.js": "0124299c5847",
  "navigation.css": "ec0e5a0f1380",
- "navigation.js": "447ca9501607",
+ "navigation.js": "c1fff841341c",
  "radical-notes.js": "1ec43400310a",
  "rewards.css": "fc5d5bc24aed",
  "rewards.js": "67dbbbd3f7fd",
@@ -33,5 +33,5 @@ export const ASSET_VERSIONS={
  "study-cards.css": "3308bdb5b0cd",
  "study-cards.js": "8c05d794f34e",
  "style.css": "3d941406a53d",
- "town-theme.css": "918ec06c4ad7"
+ "town-theme.css": "81343ec9db17"
 };

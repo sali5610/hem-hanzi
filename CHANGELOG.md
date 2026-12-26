@@ -1411,3 +1411,15 @@ Sửa khởi tạo khi mở thẳng #review/reading.
 
 ## 22/12/2026 · Kiểm tra trí nhớ theo kỹ năng
 Bổ sung câu chọn nguyên từ, nghĩa, cấu tạo và ghép từ khi kho cũ thiếu dạng đến hẹn. Giữ câu đã lưu và luồng game dự phòng.
+
+
+### 27/12/2026 · Hai luồng ôn đến hẹn
+Kiểm tra trí nhớ và Luyện thẻ quên. Gom lỗi ráp chưa khắc phục cùng lỗi kiểm tra theo thẻ; dùng cùng chuỗi luyện và giữ lịch từng kỹ năng. Thẻ thiếu câu hỏi không được tính là thẻ quên. Bỏ nút Ôn bằng game riêng. Regression cục bộ: due-daily-coordination, recall-error-batches, recall-skills và srs-recall-screening.
+
+
+### 27/12/2026 · Kiểm tra âm đọc độc lập
+Lượt kiểm tra mặt chữ, chọn pinyin và dùng từ trong ngữ cảnh giữ kết quả riêng. Một kỹ năng bổ sung đã trả lời sẽ nghỉ trong ngày; cùng thẻ chỉ chiếm một suất trong giới hạn ngày. Nút luyện ghi rõ dạng câu hỏi. Kiểm thử cục bộ gồm làm mặt chữ, tải lại, mở câu pinyin cùng thẻ và kiểm đếm một suất.
+
+
+### 27/12/2026 · Footer popup và kết quả ôn
+Popup đọc, Bắt mạch và Hoạt động cuộn phần nội dung riêng. Bỏ qua tách khỏi đáp án. Footer đọc hiển thị Đúng/Sai, lựa chọn sai và đáp án đúng; đã xem lời giải giữ trạng thái không tính điểm. Tổng kết lượt dùng ba số liệu, danh sách thẻ và lịch sử ráp thu gọn. Regression cục bộ: transfer, round-results, context-practice, button-system.

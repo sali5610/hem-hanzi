@@ -100,3 +100,11 @@ Lịch FSRS độc lập từng kỹ năng. Kỹ năng chưa đo giữ hẹn k�
 ### 26/12/2026 · Lượt ôn qua nửa đêm
 - Dùng ngày lịch địa phương và thời điểm thực sự trả lời của từng thẻ/kỹ năng, không dùng ngày sửa đổi cả phiên. Phiên đã nhận được phép hoàn thành qua ngày mới; thẻ mục tiêu thực sự đã ôn trong ngày mới cũng chiếm một suất trong giới hạn 60 thẻ mới + đã nhận hôm nay. Một thẻ chỉ tính một lần trong hợp các tập này; giữ riêng bước chữa lỗi đã xếp hàng và luyện bộ phận phụ trợ.
 - Khi bản lưu cũ không có thời điểm riêng, ưu tiên chứng cứ FSRS thực tế; chỉ suy ra ngày từ phiên nếu phiên bắt đầu và cập nhật trong cùng ngày. Không đổi lịch thật hay tạo điểm giả. Khi merge, giữ các thời điểm từng kỹ năng đã trả lời và không biến kết quả quên thành nhớ.
+
+
+### 27/12/2026 · Hai luồng ôn đến hẹn
+Kiểm tra trí nhớ và Luyện thẻ quên. Gom lỗi ráp chưa khắc phục cùng lỗi kiểm tra theo thẻ; dùng cùng chuỗi luyện và giữ lịch từng kỹ năng. Thẻ thiếu câu hỏi không được tính là thẻ quên. Bỏ nút Ôn bằng game riêng. Regression cục bộ: due-daily-coordination, recall-error-batches, recall-skills và srs-recall-screening.
+
+
+### 27/12/2026 · Kiểm tra âm đọc độc lập
+Lượt kiểm tra mặt chữ, chọn pinyin và dùng từ trong ngữ cảnh giữ kết quả riêng. Một kỹ năng bổ sung đã trả lời sẽ nghỉ trong ngày; cùng thẻ chỉ chiếm một suất trong giới hạn ngày. Nút luyện ghi rõ dạng câu hỏi. Kiểm thử cục bộ gồm làm mặt chữ, tải lại, mở câu pinyin cùng thẻ và kiểm đếm một suất.

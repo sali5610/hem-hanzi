@@ -1632,3 +1632,21 @@ QA 51136747918 8/8 trên 652a128. PR #43 main 3a84aab trùng nội dung. Publish
 06fed65..385258c: điều phối ôn đến hạn theo ngày, qua nửa đêm, giới hạn lịch sử FSRS cũ, chờ admission có hạn, khôi phục checkpoint bị gián đoạn, rào xung đột sync đồng thời. Prebuild PASS, asset hash hiện hành. Không sửa test/app.
 QA 51981874950 trên 8f12cd0: standalone-qa lỗi portable-validation (38b5ae3 đổi cờ atomicActions → retainsSrsEvidence) và button-browser lỗi recall-browser (fixture account host giờ 16 kịch bản; câu "đã đổi lịch hoặc được ôn ở phiên khác"). Sửa test, app không đổi.
 QA 51982941855 trên ab23cd7: 7/8, button-browser lỗi authenticated-bootstrap (đường legacy !v2Gameplay giờ lưu bằng chứng vào memorySrs.events theo 38b5ae3, không còn observations). Sửa test kiểm events; app không đổi.
+
+QA 51984499076 8/8 trên 284ba00. PR #44 main 776ec8b trùng nội dung. Publish 51985594085 SUCCESS. Worker 1b17ec2e-b957-425c-b50f-a4eb0ec9e190, rollback 6520f64b-bb53-42bd-942b-3f6e5dfb119d. PASS trang gốc 200, Google login start 302, live memory-srs.js?v=<hash> immutable có retainsSrsEvidence. Lần release sau ghim rollback 1b17ec2e.
+
+
+### 27/12/2026 · Hai luồng ôn đến hẹn
+Kiểm tra trí nhớ và Luyện thẻ quên. Gom lỗi ráp chưa khắc phục cùng lỗi kiểm tra theo thẻ; dùng cùng chuỗi luyện và giữ lịch từng kỹ năng. Thẻ thiếu câu hỏi không được tính là thẻ quên. Bỏ nút Ôn bằng game riêng. Regression cục bộ: due-daily-coordination, recall-error-batches, recall-skills và srs-recall-screening.
+
+
+### 27/12/2026 · Kiểm tra âm đọc độc lập
+Lượt kiểm tra mặt chữ, chọn pinyin và dùng từ trong ngữ cảnh giữ kết quả riêng. Một kỹ năng bổ sung đã trả lời sẽ nghỉ trong ngày; cùng thẻ chỉ chiếm một suất trong giới hạn ngày. Nút luyện ghi rõ dạng câu hỏi. Kiểm thử cục bộ gồm làm mặt chữ, tải lại, mở câu pinyin cùng thẻ và kiểm đếm một suất.
+
+
+### 27/12/2026 · Footer popup và kết quả ôn
+Popup đọc, Bắt mạch và Hoạt động cuộn phần nội dung riêng. Bỏ qua tách khỏi đáp án. Footer đọc hiển thị Đúng/Sai, lựa chọn sai và đáp án đúng; đã xem lời giải giữ trạng thái không tính điểm. Tổng kết lượt dùng ba số liệu, danh sách thẻ và lịch sử ráp thu gọn. Regression cục bộ: transfer, round-results, context-practice, button-system.
+
+### 27/12/2026 · Yêu cầu release 3 commit luyện thẻ quên/câu hỏi đến hạn/popup · base cf78865
+e91e2d4, f538446, cf78865. Prebuild PASS, asset hash hiện hành.
+QA 51991941671 trên 769a71a: 7/8, transfer-browser lỗi vì cf78865 đổi phản hồi đọc thành "✓ Đúng / ✕ Sai / Đã xem lời giải". Sửa assert test; app không đổi.

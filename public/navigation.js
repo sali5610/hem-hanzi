@@ -765,10 +765,11 @@ function srsDailyFace(card){
  return card?.h?(card.radical||card.kind==='radical'||card.pos==='Bộ thủ'?'radical:':'word:')+String(card.h).normalize('NFC').trim():null;
 }
 function srsReviewedToday(now,entries){
+ const allReviewed=new Set(),extraSkills=new Set();
  const day=srsDay(now),reviewed=new Set(),reviewedFaces=new Set(),assemblyAttempted=new Set(),charged=new Set();
  const today=at=>Number.isFinite(at)&&at<=now&&srsDay(at)===day;
  const identity=id=>srsIdentity(id,book[id]);
- const mark=(id,charge=true)=>{const key=identity(id);reviewed.add(key);if(charge)charged.add(key);const face=srsDailyFace(book[id]||reviewCardFor(id));if(face)reviewedFaces.add(face);};
+ const mark=(id,charge=true)=>{const key=identity(id);allReviewed.add(key);reviewed.add(key);if(charge)charged.add(key);const face=srsDailyFace(book[id]||reviewCardFor(id));if(face)reviewedFaces.add(face);};
  const add=(id,skill,charge=true)=>{mark(id,charge);if(skill==='assembly')assemblyAttempted.add(identity(id));};
  const sessions=navigationData.sessions;
  for(const session of Object.values(sessions)){
@@ -798,7 +799,8 @@ function srsReviewedToday(now,entries){
    if(h?.base)events.push(h.base);
    for(const e of events){
     if(!Array.isArray(e)||!today(e[0])||typeof e[1]!=='string')continue;
-    if(e[1].startsWith('extra-')||e[1].startsWith('due-screen-'))mark(id);
+    if(e[1].startsWith('extra-')){const key=identity(id);extraSkills.add(srsAnswerKey(key,skill));allReviewed.add(key);charged.add(key);}
+    else if(e[1].startsWith('due-screen-'))mark(id);
     else if(e[1].startsWith('adaptive-')){
      const session=sessions[e[1].split(':')[0]];
      // Practice prerequisites and queued remediation are not fresh intake.
@@ -809,21 +811,21 @@ function srsReviewedToday(now,entries){
    }
   }
  }
- return {reviewed,reviewedFaces,assemblyAttempted,charged};
+ return {reviewed,reviewedFaces,assemblyAttempted,charged,allReviewed,extraSkills};
 }
 // A single daily admission pool for both core/supplemental lanes and actual
 // independent assembly repairs. Each ordinary card is assessed at most once
 // per local day; its other due skills remain due, without synthetic grades.
 function srsDueDailyState(now=Date.now(),entries=srsEligibleEntries(),core=srsCandidateDue(now,entries)){
- const {reviewed,reviewedFaces,assemblyAttempted,charged}=srsReviewedToday(now,entries);
+ const {reviewed,reviewedFaces,assemblyAttempted,charged,allReviewed,extraSkills}=srsReviewedToday(now,entries);
  const errors=smartDueRuntime()?queuedRecallErrors(now):[];
  const key=e=>srsIdentity(e.id,e.item||e.card);
  const queued=new Set(errors.map(key));
  const repairs=entries.filter(e=>e.item.assemblyRetry&&e.skills.includes('assembly')).map(e=>({...e,rows:[{skill:'assembly'}],independentRepair:true}));
  const repairIds=new Set(repairs.map(key));
- const extra=srsSupplementalCandidates(now,entries);
+ const extra=srsSupplementalCandidates(now,entries,extraSkills);
  const ordinary=e=>!reviewed.has(key(e))&&!reviewedFaces.has(srsDailyFace(e.card))&&!queued.has(key(e))&&!repairIds.has(key(e));
- const coreReady=core.filter(ordinary),extraReady=extra.filter(ordinary);
+ const coreReady=core.filter(ordinary),extraReady=extra;
  const repairReady=repairs.filter(e=>!queued.has(key(e))&&!assemblyAttempted.has(key(e)));
  const planned=srsCappedCandidates([...repairReady,...coreReady,...extraReady],now,e=>e.independentRepair?null:srsDailyFace(e.card),charged);
  const admitted=new Set(planned.map(key));
@@ -832,7 +834,7 @@ function srsDueDailyState(now=Date.now(),entries=srsEligibleEntries(),core=srsCa
  // the ordinary due total. Count deferred real deadlines distinctly.
  const allDue=new Set([...core,...extra,...repairs].filter(e=>!queued.has(key(e))).map(key));
  const deferred=[...allDue].filter(id=>!admitted.has(id)).length;
- return {cards:planned.map(e=>e.card),core:coreReady.filter(allowed),supplemental:extraReady.filter(allowed),repairs:repairReady.filter(allowed),errors,deferred,reviewedCount:reviewed.size,charged};
+ return {cards:planned.map(e=>e.card),core:coreReady.filter(allowed),supplemental:extraReady.filter(allowed),repairs:repairReady.filter(allowed),errors,deferred,reviewedCount:allReviewed.size,charged};
 }
 function dueReviewCards(cards=null){
  const now=Date.now();
@@ -1528,9 +1530,12 @@ function startSingleRadicalRetry(){
  const at=Date.now(),fresh=srsDueDailyState(at),c=srsSingleRadicalRetry(fresh,splitRecallCandidates(fresh.core,at,fresh.errors),at);
  return c?startSmartDuePreview([c.card],[c.skill==='face'?'meaning-to-glyph':'glyph-to-meaning']):false;
 }
+function dueRepairErrors(work){
+ return [...work.errors,...work.repairs.map(e=>({...e,skill:'assembly',at:e.item.nextReviewAt||0}))];
+}
 function startQueuedRecallGame(minimum=RECALL_GAME_MIN){
  if(currentDueTurn()||smartDueDraft||savedSupplementalTurn()||recallCheckpointBusy)return false;
- const errors=queuedRecallErrors();
+ const errors=dueRepairErrors(srsDueDailyState());
  const chosen=queuedRecallBatch(minimum===1?errors.filter(e=>!e.card.radical):errors,minimum);
  if(!chosen.length)return false;
  const session=makeAdaptiveDueSession(chosen,true,true);
@@ -1568,7 +1573,7 @@ function recallSummary(decision,plan){
    (notRemembered?'<small>'+notRemembered+' câu đúng nhưng tự báo chưa nhớ</small>':'')+
    (skipped?'<small>'+skipped+' câu bỏ qua</small>':'')+'</div>':'')+
   (failed?'<p>'+failed+' thẻ chưa nhớ được gom để luyện chung.</p>':observed.length?'<p>Không có thẻ cần gom vào game luyện lỗi trong lượt này.</p>':'')+
-  (pendingRepair?'<p>'+pendingRepair+' thẻ cần ráp lại trong Ôn bằng game, không tính là quên câu vừa trả lời.</p>':'')+
+  (pendingRepair?'<p>'+pendingRepair+' thẻ cần ráp lại trong Luyện thẻ quên, không tính là quên câu vừa trả lời.</p>':'')+
   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
   (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch hoặc được ôn ở phiên khác · không tính điểm</p>':'');
 }
@@ -1750,12 +1755,6 @@ function renderSmartDuePreview(){
  return true;
 }
 
-function startDirectDueTurn(){
- if(currentDueTurn()||smartDueDraft||savedSupplementalTurn()||recallCheckpointBusy)return false;
- const at=Date.now(),work=srsDueDailyState(at),parts=splitRecallCandidates(work.core,at,work.errors);
- const selected=srsBoundedDueCandidates([...work.repairs,...parts.unsupported]);
- return selected.length?!!startAdaptiveDueTurn(selected):false;
-}
 function startDueTurn(groupIds=null){
  let session=currentDueTurn();
  if(!session&&SRS_ACTIVE){
@@ -1768,7 +1767,6 @@ function startDueTurn(groupIds=null){
   const selected=srsBoundedDueCandidates(smartDueRuntime()?splitRecallCandidates(work.core,now,work.errors).screenable:[...work.repairs,...work.core]);
   if(!selected.length){go('#review/due');return}
   if(startSmartDuePreview(selected.map(e=>e.card)))return;
-  // The explicit unsupported-review action is separate from screening.
   if(smartDueRuntime()){go('#review/due');return}
   return startAdaptiveDueTurn(selected);
  }
@@ -1957,11 +1955,11 @@ function srsSupplementalRows(item,card,now=Date.now()){
 }
 // One lane per canonical card per turn; measured mistakes and overdue lanes
 // first, then never-tested tasks. The same 60 distinct-card intake applies.
-function srsSupplementalCandidates(now=Date.now(),entries=srsEligibleEntries()){
+function srsSupplementalCandidates(now=Date.now(),entries=srsEligibleEntries(),extraSkills=srsReviewedToday(now,entries).extraSkills){
  if(!SRS_ACTIVE||!smartDueRuntime()?.engine)return [];
  const candidates=[];
  for(const e of entries){
-  const rows=srsSupplementalRows(e.item,e.card,now).filter(r=>r.canTest&&r.due<=now);
+  const rows=srsSupplementalRows(e.item,e.card,now).filter(r=>r.canTest&&r.due<=now&&!extraSkills.has(srsAnswerKey(srsIdentity(e.id,e.item),r.skill)));
   rows.sort((a,b)=>Number(b.rating===1)-Number(a.rating===1)||Number(a.retrievability===null)-Number(b.retrievability===null)||(a.retrievability??1)-(b.retrievability??1)||a.due-b.due||a.skill.localeCompare(b.skill));
   if(rows.length)candidates.push({...e,row:rows[0]});
  }
@@ -2085,7 +2083,7 @@ function renderSupplementalReview(){
   const now=Date.now(),row=srsSupplementalRows(item,card,now).find(r=>r.skill===target.skill);
   if(!row?.canTest||row.due>now||supplementalBasis(item,target.skill)!==target.basis)return false;
   const reviewed=srsReviewedToday(now,srsEligibleEntries());
-  return !reviewed.reviewed.has(srsIdentity(target.id,item))&&!reviewed.reviewedFaces.has(srsDailyFace(card));
+  return !reviewed.extraSkills.has(srsAnswerKey(srsIdentity(target.id,item),target.skill));
  };
  if(!stillDue()){
   frame(prompt+'<p role="status">Câu này đã đổi lịch hoặc nội dung. Không tính điểm.</p><button id="recall-close" class="primary">Tiếp tục</button>');
@@ -2108,8 +2106,6 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,s
  const ready=practiceBatch.length;
  const best=Math.min(RECALL_GAME_MIN,knownErrors);
  const breakdown=recallErrorBreakdown(errors);
- const direct=split.unsupported.length,hasIndependentRepair=split.unsupported.some(e=>e.independentRepair);
- const directCount=srsBoundedDueCandidates(split.unsupported).length;
  const checkCount=split.screenable.length;
  const button=(id,label,primary)=>'<button type="button" id="'+id+'" class="due-review-action'+(primary?' primary':'')+'">'+label+'</button>';
  const header='<header class="due-overview-heading"><h1>Ôn đến hẹn</h1><p><strong>'+dueCount+'</strong> thẻ có thể ôn hôm nay</p>'+
@@ -2119,26 +2115,23 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,s
  const countTag=n=>'<span class="due-task-count">'+n+' thẻ</span>';
  if(turn)return '<section class="usage-content due-review-overview">'+header+
   section('active','Lượt ôn đang dở',countTag(count),button('startneeded','Tiếp tục lượt ôn',true))+'</section>';
- if(!checkCount&&!knownErrors&&!direct&&!supplemental.length)return '<section class="usage-content due-review-overview">'+header+
+ if(!checkCount&&!knownErrors&&!supplemental.length)return '<section class="usage-content due-review-overview">'+header+
   section('empty',deferred?'Đã hết lượt ôn hôm nay':'Đã ôn hết thẻ đến hẹn','','')+'</section>';
  const screen=section('check','Kiểm tra trí nhớ',countTag(checkCount),
-  (checkCount?'<div class="due-check-outcomes"><span><b aria-hidden="true">✓</b> Đã nhớ: xong kỹ năng</span><span><b aria-hidden="true">↪</b> Chưa nhớ: gom luyện</span></div>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready&&!hasIndependentRepair):
-  '<p class="due-queue-caption">Không còn thẻ mới để kiểm tra hôm nay</p>')+(supplemental.length?'<p class="due-queue-caption">Âm đọc & ngữ cảnh · '+supplemental.length+' thẻ</p>'+button('start-supplemental','Kiểm tra '+Math.min(6,supplemental.length)+' thẻ',!ready&&!checkCount&&!direct):''));
+  (checkCount?'<div class="due-check-outcomes"><span><b aria-hidden="true">✓</b> Đã nhớ: xong kỹ năng</span><span><b aria-hidden="true">↪</b> Chưa nhớ: gom luyện</span></div>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready):
+  '<p class="due-queue-caption">Không còn thẻ mới để kiểm tra hôm nay</p>')+(supplemental.length?'<p class="due-queue-caption">Âm đọc & ngữ cảnh · '+supplemental.length+' thẻ</p>'+button('start-supplemental',(supplemental.slice(0,6).every(e=>e.row?.skill==='reading')?'Chọn pinyin':supplemental.slice(0,6).every(e=>e.row?.skill==='context')?'Chọn từ theo ngữ cảnh':'Chọn pinyin / từ theo ngữ cảnh')+' · '+Math.min(6,supplemental.length)+' thẻ',!ready&&!checkCount):''));
  const meter=Array.from({length:RECALL_GAME_MIN},(_,i)=>'<span'+(i<best?' class="filled"':'')+'></span>').join('');
  const groups=knownErrors?'<ul class="due-error-chips" aria-label="Các kỹ năng sai">'+
   breakdown.map(g=>'<li class="due-queue-caption"><strong>'+g.count+'</strong> '+g.label+'</li>').join('')+'</ul>'+
   (errors.length>knownErrors?'<p class="due-queue-caption">'+errors.length+' lỗi kỹ năng trên '+knownErrors+' thẻ</p>':''):'';
  const queueBody=groups+(ready?
   dueRepairStagesHTML(practiceBatch)+button('start-recall-errors','Luyện '+ready+' thẻ quên',true):
-  singleRadical?button('start-radical-recheck','Kiểm tra lại 1 bộ thủ',!checkCount&&!direct&&!supplemental.length):
+  singleRadical?button('start-radical-recheck','Kiểm tra lại 1 bộ thủ',!checkCount&&!supplemental.length):
   knownErrors?'<div class="due-queue-label"><span>Đã gom <strong>'+best+'/'+RECALL_GAME_MIN+'</strong></span><span>Chờ gom thêm</span></div>'+
    '<div class="due-queue-meter" role="progressbar" aria-label="Số thẻ quên đã gom" aria-valuemin="0" aria-valuemax="'+RECALL_GAME_MIN+'" aria-valuenow="'+best+'">'+meter+'</div>':
   '<p class="due-queue-caption">Chưa có thẻ quên</p>');
  const repair=section('repair','Luyện thẻ quên','<span class="due-task-count">'+knownErrors+' thẻ đang chờ</span>',queueBody);
- const other=direct?section('direct','Ôn bằng game',countTag(direct),
-  '<p class="due-queue-caption">'+(hasIndependentRepair?'Ráp lại cấu tạo chưa khắc phục hoặc thẻ chưa có câu kiểm tra phù hợp':'Thẻ chưa có câu kiểm tra phù hợp')+'</p>'+
-  button('start-unsupported-due','Ôn '+directCount+' thẻ bằng game',!ready&&(hasIndependentRepair||!checkCount))):'';
- return '<section class="usage-content due-review-overview">'+header+(ready?repair+screen:screen+repair)+other+'</section>';
+ return '<section class="usage-content due-review-overview">'+header+(ready?repair+screen:screen+repair)+'</section>';
 }
 function renderReview(drawerKey=''){
  if(drawerKey==='recall-challenge'){smartChallengeDraft=smartChallengeDraft||restoreRecallDraft('cumulative');if(!renderSmartDuePreview())go('#learn',true);return;}
@@ -2150,8 +2143,8 @@ function renderReview(drawerKey=''){
  const work=SRS_ACTIVE?srsDueDailyState(now,eligible):null;
  const need=SRS_ACTIVE?eligible.filter(e=>srsHasMistake(e.item,e.card)).map(e=>e.card):reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
  const due=SRS_ACTIVE?work.cards:dueReviewCards(need);
- const queueEnabled=SRS_ACTIVE&&!!smartDueRuntime(),errors=queueEnabled?work.errors:[],split=queueEnabled?splitRecallCandidates(work.core,now,errors):null;
- if(split)split.unsupported=[...work.repairs,...split.unsupported];
+ const queueEnabled=SRS_ACTIVE&&!!smartDueRuntime(),errors=queueEnabled?dueRepairErrors(work):[],split=queueEnabled?splitRecallCandidates(work.core,now,errors):null;
+
  const batch=queueEnabled?queuedRecallBatch(errors):[];
  const practiceBatch=queueEnabled?availableRecallRepairBatch(errors,split,batch):[];
  const singleRadical=queueEnabled&&!practiceBatch.length?srsSingleRadicalRetry(work,split,now):null;
@@ -2191,8 +2184,6 @@ function renderReview(drawerKey=''){
    if(repairButton)repairButton.onclick=()=>gameStorage.runAction(()=>startQueuedRecallGame(batch.length?RECALL_GAME_MIN:practiceBatch.length>1?2:1));
    const radicalButton=page.querySelector('#start-radical-recheck');
    if(radicalButton)radicalButton.onclick=()=>gameStorage.runAction(startSingleRadicalRetry);
-   const unsupportedButton=page.querySelector('#start-unsupported-due');
-   if(unsupportedButton)unsupportedButton.onclick=()=>gameStorage.runAction(startDirectDueTurn);
   }
   if(isDue&&!SRS_ACTIVE){const groups=duePlans;page.querySelectorAll('[data-due-group]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.dueGroup);if(index===-1&&turn)startDueTurn();else if(index>=0&&!turn&&groups[index])startDueTurn(groups[index].map(cardId));});}
   const startButton=$('#'+id);
@@ -3565,14 +3556,14 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
  $('#due-result').hidden=summary.hidden;
  if(!summary.hidden){
   const answers=Object.values(playSession.context.adaptiveSrs?playSession.skillAnswers||{}:playSession.recall?.answers||{});
-  summary.textContent=(playSession.context.adaptiveSrs?'Kiểm tra kỹ năng trong lượt này: đạt ':'Đã nhớ ')+answers.filter(x=>x==='remembered').length+(playSession.context.adaptiveSrs?' · Cần luyện ':' · Chưa nhớ ')+answers.filter(x=>x==='forgotten').length+' · Còn '+dueReviewCards().length+' thẻ đến hẹn ôn';
   const forgotten=playSession.context.adaptiveSrs?[...new Set(Object.entries(playSession.skillAnswers||{}).filter(([,a])=>a==='forgotten').map(([key])=>JSON.parse(key)[0]))]:Object.keys(playSession.recall?.answers||{}).filter(id=>playSession.recall.answers[id]==='forgotten');
-  if(forgotten.length)summary.textContent+=' · Ôn lại: '+forgotten.map(id=>cardFor(id)?.h||id).join(', ');
-  for(const days of [1,7]){
-   const sample=assemblyRetention(days);
-   if(sample.total)summary.textContent+=' · Lịch sử tự ráp đúng sau '+days+' ngày: '+sample.correct+'/'+sample.total;
-  }
-  $('#due-result').textContent=summary.textContent;
+  const metrics=[[answers.filter(x=>x==='remembered').length,playSession.context.adaptiveSrs?'Lượt đạt':'Đã nhớ'],[answers.filter(x=>x==='forgotten').length,'Cần luyện'],[dueReviewCards().length,'Thẻ đến hẹn']];
+  const history=[1,7].map(days=>({days,...assemblyRetention(days)})).filter(row=>row.total);
+  const html='<div class="review-metrics">'+metrics.map(([value,label])=>'<div><strong>'+value+'</strong><small>'+label+'</small></div>').join('')+'</div>'+
+   (forgotten.length?'<details><summary>Thẻ cần luyện ('+forgotten.length+')</summary>'+forgotten.map(id=>escapeText(cardFor(id)?.h||id)).join(', ')+'</details>':'')+
+   (history.length?'<details><summary>Lịch sử tự ráp</summary>'+history.map(row=>'<p>Sau '+row.days+' ngày · '+row.correct+'/'+row.total+' đúng</p>').join('')+'</details>':'');
+  summary.innerHTML=html;
+  $('#due-result').innerHTML=html;
  }
  const {type,lesson}=playSession.context;
  const finishedLesson=type==='lesson' && !next && lessonComplete(lesson);
@@ -3801,8 +3792,8 @@ $('#leaveplay').onclick=()=>go(playSession?.context.origin||'#learn');$('#playac
  settleTransition();savePlayState();
  const dialog=document.createElement('dialog');
  dialog.className='group-menu';dialog.setAttribute('aria-label','Hoạt động');
- dialog.innerHTML='<div class="group-menu-content" tabindex="-1" autofocus><button type="button" data-close>Đóng</button>'+playSession.activities.map(a=>
-  groupPicker(playSession,a)).join('')+'</div>';
+ dialog.innerHTML='<div class="group-menu-content" tabindex="-1" autofocus>'+playSession.activities.map(a=>
+  groupPicker(playSession,a)).join('')+'</div><footer class="popup-actions"><button type="button" data-close>Đóng</button></footer>';
  document.body.append(dialog);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
@@ -4494,12 +4485,12 @@ function openTransfer(lesson,short,items=null){
   }else if(lesson&&origin==='#lesson/'+lesson)refreshTransferActivity(lesson)
  }
  function frame(title,html){
-  panel.innerHTML='<header><b id="transfer-reader-title" tabindex="-1" autofocus>'+title+'</b><button type="button" data-exit aria-label="Đóng">✕</button></header>'+html
+  panel.innerHTML='<header><b id="transfer-reader-title" tabindex="-1" autofocus>'+title+'</b></header><div class="popup-scroll">'+html+'</div><footer class="popup-actions"><button type="button" data-exit aria-label="Đóng">✕</button><div class="feedback" role="status" aria-live="polite"></div></footer>'
   panel.querySelector('[data-exit]').onclick=exit
   panel.scrollTop=0
   if(panel.open)focusForKeyboard(panel.querySelector('#transfer-reader-title'))
  }
- function button(label,fn,root=panel){
+ function button(label,fn,root=panel.querySelector('.popup-scroll')){
   const b=document.createElement('button')
   b.type='button';b.textContent=label;b.onclick=fn
   if(/\p{Script=Han}/u.test(label)){if(/^[\p{Script=Han}\p{P}\p{S}\s\d]+$/u.test(label))b.lang='zh-CN';else b.innerHTML=transferZh(label)}
@@ -4535,7 +4526,7 @@ function openTransfer(lesson,short,items=null){
    else if(!level&&pool.length&&mode==='Đoán chữ lạ'){
     const info=document.createElement('small')
     info.textContent='Đoán chữ lạ · Chưa có câu chỉ chứa một từ chưa học.'
-    panel.append(info)
+    panel.querySelector('.popup-scroll').append(info)
    }
   }
  }
@@ -4552,7 +4543,7 @@ function openTransfer(lesson,short,items=null){
   const prior=!!history[d.h]
   if(!transferExposure(key,d))saved=false
   history=transferHistory(key)
-  frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div><div class="feedback" aria-live="polite"></div>')
+  frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div>')
   chooseLevel()
   const at=x=>panel.querySelector('.'+x),tools=at('tools'),tips=at('tips'),detail=at('analysis'),result=at('feedback')
   const words=d.t.filter(x=>x[1])
@@ -4582,7 +4573,7 @@ function openTransfer(lesson,short,items=null){
    })
   },tools)
   button('Phân tích',analyse,tools)
-  function submit(k){
+  function submit(k,selected=d.a[k]){
    if(state!==current||current.done)return
    if(key!==transferKey()||gameStorage.fenced){exit();return}
    current.done=true
@@ -4593,7 +4584,8 @@ function openTransfer(lesson,short,items=null){
    answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
    if(!transferSave(key,d,hints,correct,!prior))saved=false
    history=transferHistory(key)
-   result.innerHTML=transferZh(mode==='Đã xem lời giải'?'Đã xem lời giải · Không tính điểm':(correct?'Đúng rồi! ':'Đáp án · '+d.a[0]+' · ')+mode)
+   const verdict=mode==='Đã xem lời giải'?'neutral':correct?'right':'wrong'
+   result.innerHTML='<strong class="answer-verdict '+verdict+'">'+(verdict==='neutral'?'Đã xem lời giải':correct?'✓ Đúng':'✕ Sai')+'</strong><small>'+transferZh(verdict==='neutral'?'Không tính điểm':correct?mode:'Đã chọn: '+selected+' · Đáp án đúng: '+(d.typed?d.accepted[0]:d.a[0]))+'</small>'
    analyse();panel.querySelector('.transfer-skip').hidden=true
    const next=button(index+1===batch.length?'Kết quả':'Tiếp tục',()=>{
     if(state!==current)return
@@ -4625,7 +4617,7 @@ function openTransfer(lesson,short,items=null){
    const normalize=v=>v.normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')
    const check=button('Kiểm tra',()=>{
     const value=normalize(input.value)
-    if(value)submit(d.accepted.includes(value)?0:1)
+    if(value)submit(d.accepted.includes(value)?0:1,input.value)
    },options)
    check.disabled=true
    input.oninput=()=>{check.disabled=current.done||!normalize(input.value)}
@@ -4642,13 +4634,13 @@ function openTransfer(lesson,short,items=null){
    if(current.done||state!==current)return
    stopSpeech();state=null
    if(++index<batch.length)read();else report()
-  },panel).className='transfer-skip'
+  },panel.querySelector('.popup-actions')).className='transfer-skip'
  }
  function report(){
   gameTone(scoreCue(answers.filter(a=>a.correct&&a.mode==='Tự đọc').length,batch.length))
   frame('Kết quả đọc',transferResultHTML(answers,batch.length,saved))
-  if(!short&&!items&&!level)button('Chọn kiểu đọc',menu)
-  button('Xong',exit).className='primary'
+  if(!short&&!items&&!level)button('Chọn kiểu đọc',menu,panel.querySelector('.popup-actions'))
+  button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
  }
  if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'),true);else menu()
  panel.showModal()

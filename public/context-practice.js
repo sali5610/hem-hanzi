@@ -277,9 +277,14 @@ const renderUsagePage = (function () {
    endListening();
    const back = lesson ? '#lesson/' + lesson : '#review';
    const navigation = inDialog
-    ? `<div class="usage-head"><span>${name}</span><button type="button" data-usage-close aria-label="Đóng luyện dùng từ">✕</button></div>`
+    ? `<div class="usage-head"><span>${name}</span></div>`
     : `<nav class="usage-crumb" aria-label="Điều hướng luyện dùng từ">${herbBackLink(back,lesson ? 'Bài ' + lesson : 'Tiệm thuốc bắc')}${isMenu() ? '' : backToGroups()}</nav>`;
-   surface.innerHTML = navigation + '<div class="usage-content">' + html + '</div>';
+   surface.innerHTML = navigation + '<div class="usage-content">' + html + '</div>' +
+    (inDialog ? '<footer class="popup-actions"><button type="button" data-usage-close aria-label="Đóng luyện dùng từ">✕</button></footer>' : '');
+   if(inDialog){
+    const footer=surface.querySelector('.popup-actions');
+    for(const control of surface.querySelectorAll('.usage-content .usage-actions, .usage-content > [data-usage-start]'))footer.append(control);
+   }
    if (focus) {
     if (inDialog) surface.scrollTop = 0;
     else window.scrollTo(0, 0);
@@ -449,6 +454,7 @@ const renderUsagePage = (function () {
      <div class="usage-actions"><button type="button" class="primary" data-usage-start>Luyện lại</button>
      <button type="button" data-usage-group="${active.id}">Xem bảng so sánh</button>${backToGroups()}</div>`);
    }
+   if(inDialog){const next=surface.querySelector('.usage-feedback [data-usage-next]');if(next)surface.querySelector('.popup-actions').append(next);}
   });
 
   return function open(groupId, lessonId, relatedIds) {
