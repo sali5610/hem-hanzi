@@ -1634,3 +1634,7 @@ QA 51981874950 trên 8f12cd0: standalone-qa lỗi portable-validation (38b5ae3 �
 QA 51982941855 trên ab23cd7: 7/8, button-browser lỗi authenticated-bootstrap (đường legacy !v2Gameplay giờ lưu bằng chứng vào memorySrs.events theo 38b5ae3, không còn observations). Sửa test kiểm events; app không đổi.
 
 QA 51984499076 8/8 trên 284ba00. PR #44 main 776ec8b trùng nội dung. Publish 51985594085 SUCCESS. Worker 1b17ec2e-b957-425c-b50f-a4eb0ec9e190, rollback 6520f64b-bb53-42bd-942b-3f6e5dfb119d. PASS trang gốc 200, Google login start 302, live memory-srs.js?v=<hash> immutable có retainsSrsEvidence. Lần release sau ghim rollback 1b17ec2e.
+
+
+### 27/12/2026 · Hai luồng ôn đến hẹn
+Kiểm tra trí nhớ và Luyện thẻ quên. Gom lỗi ráp chưa khắc phục cùng lỗi kiểm tra theo thẻ; dùng cùng chuỗi luyện và giữ lịch từng kỹ năng. Thẻ thiếu câu hỏi không được tính là thẻ quên. Bỏ nút Ôn bằng game riêng. Regression cục bộ: due-daily-coordination, recall-error-batches, recall-skills và srs-recall-screening.

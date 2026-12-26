@@ -1411,3 +1411,7 @@ Sửa khởi tạo khi mở thẳng #review/reading.
 
 ## 22/12/2026 · Kiểm tra trí nhớ theo kỹ năng
 Bổ sung câu chọn nguyên từ, nghĩa, cấu tạo và ghép từ khi kho cũ thiếu dạng đến hẹn. Giữ câu đã lưu và luồng game dự phòng.
+
+
+### 27/12/2026 · Hai luồng ôn đến hẹn
+Kiểm tra trí nhớ và Luyện thẻ quên. Gom lỗi ráp chưa khắc phục cùng lỗi kiểm tra theo thẻ; dùng cùng chuỗi luyện và giữ lịch từng kỹ năng. Thẻ thiếu câu hỏi không được tính là thẻ quên. Bỏ nút Ôn bằng game riêng. Regression cục bộ: due-daily-coordination, recall-error-batches, recall-skills và srs-recall-screening.

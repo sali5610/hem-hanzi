@@ -1528,9 +1528,12 @@ function startSingleRadicalRetry(){
  const at=Date.now(),fresh=srsDueDailyState(at),c=srsSingleRadicalRetry(fresh,splitRecallCandidates(fresh.core,at,fresh.errors),at);
  return c?startSmartDuePreview([c.card],[c.skill==='face'?'meaning-to-glyph':'glyph-to-meaning']):false;
 }
+function dueRepairErrors(work){
+ return [...work.errors,...work.repairs.map(e=>({...e,skill:'assembly',at:e.item.nextReviewAt||0}))];
+}
 function startQueuedRecallGame(minimum=RECALL_GAME_MIN){
  if(currentDueTurn()||smartDueDraft||savedSupplementalTurn()||recallCheckpointBusy)return false;
- const errors=queuedRecallErrors();
+ const errors=dueRepairErrors(srsDueDailyState());
  const chosen=queuedRecallBatch(minimum===1?errors.filter(e=>!e.card.radical):errors,minimum);
  if(!chosen.length)return false;
  const session=makeAdaptiveDueSession(chosen,true,true);
@@ -1568,7 +1571,7 @@ function recallSummary(decision,plan){
    (notRemembered?'<small>'+notRemembered+' câu đúng nhưng tự báo chưa nhớ</small>':'')+
    (skipped?'<small>'+skipped+' câu bỏ qua</small>':'')+'</div>':'')+
   (failed?'<p>'+failed+' thẻ chưa nhớ được gom để luyện chung.</p>':observed.length?'<p>Không có thẻ cần gom vào game luyện lỗi trong lượt này.</p>':'')+
-  (pendingRepair?'<p>'+pendingRepair+' thẻ cần ráp lại trong Ôn bằng game, không tính là quên câu vừa trả lời.</p>':'')+
+  (pendingRepair?'<p>'+pendingRepair+' thẻ cần ráp lại trong Luyện thẻ quên, không tính là quên câu vừa trả lời.</p>':'')+
   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
   (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch hoặc được ôn ở phiên khác · không tính điểm</p>':'');
 }
@@ -1750,12 +1753,6 @@ function renderSmartDuePreview(){
  return true;
 }
 
-function startDirectDueTurn(){
- if(currentDueTurn()||smartDueDraft||savedSupplementalTurn()||recallCheckpointBusy)return false;
- const at=Date.now(),work=srsDueDailyState(at),parts=splitRecallCandidates(work.core,at,work.errors);
- const selected=srsBoundedDueCandidates([...work.repairs,...parts.unsupported]);
- return selected.length?!!startAdaptiveDueTurn(selected):false;
-}
 function startDueTurn(groupIds=null){
  let session=currentDueTurn();
  if(!session&&SRS_ACTIVE){
@@ -1768,7 +1765,6 @@ function startDueTurn(groupIds=null){
   const selected=srsBoundedDueCandidates(smartDueRuntime()?splitRecallCandidates(work.core,now,work.errors).screenable:[...work.repairs,...work.core]);
   if(!selected.length){go('#review/due');return}
   if(startSmartDuePreview(selected.map(e=>e.card)))return;
-  // The explicit unsupported-review action is separate from screening.
   if(smartDueRuntime()){go('#review/due');return}
   return startAdaptiveDueTurn(selected);
  }
@@ -2108,8 +2104,6 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,s
  const ready=practiceBatch.length;
  const best=Math.min(RECALL_GAME_MIN,knownErrors);
  const breakdown=recallErrorBreakdown(errors);
- const direct=split.unsupported.length,hasIndependentRepair=split.unsupported.some(e=>e.independentRepair);
- const directCount=srsBoundedDueCandidates(split.unsupported).length;
  const checkCount=split.screenable.length;
  const button=(id,label,primary)=>'<button type="button" id="'+id+'" class="due-review-action'+(primary?' primary':'')+'">'+label+'</button>';
  const header='<header class="due-overview-heading"><h1>Ôn đến hẹn</h1><p><strong>'+dueCount+'</strong> thẻ có thể ôn hôm nay</p>'+
@@ -2119,26 +2113,23 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,s
  const countTag=n=>'<span class="due-task-count">'+n+' thẻ</span>';
  if(turn)return '<section class="usage-content due-review-overview">'+header+
   section('active','Lượt ôn đang dở',countTag(count),button('startneeded','Tiếp tục lượt ôn',true))+'</section>';
- if(!checkCount&&!knownErrors&&!direct&&!supplemental.length)return '<section class="usage-content due-review-overview">'+header+
+ if(!checkCount&&!knownErrors&&!supplemental.length)return '<section class="usage-content due-review-overview">'+header+
   section('empty',deferred?'Đã hết lượt ôn hôm nay':'Đã ôn hết thẻ đến hẹn','','')+'</section>';
  const screen=section('check','Kiểm tra trí nhớ',countTag(checkCount),
-  (checkCount?'<div class="due-check-outcomes"><span><b aria-hidden="true">✓</b> Đã nhớ: xong kỹ năng</span><span><b aria-hidden="true">↪</b> Chưa nhớ: gom luyện</span></div>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready&&!hasIndependentRepair):
-  '<p class="due-queue-caption">Không còn thẻ mới để kiểm tra hôm nay</p>')+(supplemental.length?'<p class="due-queue-caption">Âm đọc & ngữ cảnh · '+supplemental.length+' thẻ</p>'+button('start-supplemental','Kiểm tra '+Math.min(6,supplemental.length)+' thẻ',!ready&&!checkCount&&!direct):''));
+  (checkCount?'<div class="due-check-outcomes"><span><b aria-hidden="true">✓</b> Đã nhớ: xong kỹ năng</span><span><b aria-hidden="true">↪</b> Chưa nhớ: gom luyện</span></div>'+button('startneeded','Kiểm tra '+count+' thẻ',!ready):
+  '<p class="due-queue-caption">Không còn thẻ mới để kiểm tra hôm nay</p>')+(supplemental.length?'<p class="due-queue-caption">Âm đọc & ngữ cảnh · '+supplemental.length+' thẻ</p>'+button('start-supplemental','Kiểm tra '+Math.min(6,supplemental.length)+' thẻ',!ready&&!checkCount):''));
  const meter=Array.from({length:RECALL_GAME_MIN},(_,i)=>'<span'+(i<best?' class="filled"':'')+'></span>').join('');
  const groups=knownErrors?'<ul class="due-error-chips" aria-label="Các kỹ năng sai">'+
   breakdown.map(g=>'<li class="due-queue-caption"><strong>'+g.count+'</strong> '+g.label+'</li>').join('')+'</ul>'+
   (errors.length>knownErrors?'<p class="due-queue-caption">'+errors.length+' lỗi kỹ năng trên '+knownErrors+' thẻ</p>':''):'';
  const queueBody=groups+(ready?
   dueRepairStagesHTML(practiceBatch)+button('start-recall-errors','Luyện '+ready+' thẻ quên',true):
-  singleRadical?button('start-radical-recheck','Kiểm tra lại 1 bộ thủ',!checkCount&&!direct&&!supplemental.length):
+  singleRadical?button('start-radical-recheck','Kiểm tra lại 1 bộ thủ',!checkCount&&!supplemental.length):
   knownErrors?'<div class="due-queue-label"><span>Đã gom <strong>'+best+'/'+RECALL_GAME_MIN+'</strong></span><span>Chờ gom thêm</span></div>'+
    '<div class="due-queue-meter" role="progressbar" aria-label="Số thẻ quên đã gom" aria-valuemin="0" aria-valuemax="'+RECALL_GAME_MIN+'" aria-valuenow="'+best+'">'+meter+'</div>':
   '<p class="due-queue-caption">Chưa có thẻ quên</p>');
  const repair=section('repair','Luyện thẻ quên','<span class="due-task-count">'+knownErrors+' thẻ đang chờ</span>',queueBody);
- const other=direct?section('direct','Ôn bằng game',countTag(direct),
-  '<p class="due-queue-caption">'+(hasIndependentRepair?'Ráp lại cấu tạo chưa khắc phục hoặc thẻ chưa có câu kiểm tra phù hợp':'Thẻ chưa có câu kiểm tra phù hợp')+'</p>'+
-  button('start-unsupported-due','Ôn '+directCount+' thẻ bằng game',!ready&&(hasIndependentRepair||!checkCount))):'';
- return '<section class="usage-content due-review-overview">'+header+(ready?repair+screen:screen+repair)+other+'</section>';
+ return '<section class="usage-content due-review-overview">'+header+(ready?repair+screen:screen+repair)+'</section>';
 }
 function renderReview(drawerKey=''){
  if(drawerKey==='recall-challenge'){smartChallengeDraft=smartChallengeDraft||restoreRecallDraft('cumulative');if(!renderSmartDuePreview())go('#learn',true);return;}
@@ -2150,8 +2141,8 @@ function renderReview(drawerKey=''){
  const work=SRS_ACTIVE?srsDueDailyState(now,eligible):null;
  const need=SRS_ACTIVE?eligible.filter(e=>srsHasMistake(e.item,e.card)).map(e=>e.card):reviewableCards(),draft=new URLSearchParams(location.hash.split('?')[1]||'').get('mix'),ids=draft?draft.split(',').map(Number).filter(studiedLesson):recentMix?.context.ids||hskLessons.filter(l=>studiedLesson(l.id)).map(l=>l.id);
  const due=SRS_ACTIVE?work.cards:dueReviewCards(need);
- const queueEnabled=SRS_ACTIVE&&!!smartDueRuntime(),errors=queueEnabled?work.errors:[],split=queueEnabled?splitRecallCandidates(work.core,now,errors):null;
- if(split)split.unsupported=[...work.repairs,...split.unsupported];
+ const queueEnabled=SRS_ACTIVE&&!!smartDueRuntime(),errors=queueEnabled?dueRepairErrors(work):[],split=queueEnabled?splitRecallCandidates(work.core,now,errors):null;
+
  const batch=queueEnabled?queuedRecallBatch(errors):[];
  const practiceBatch=queueEnabled?availableRecallRepairBatch(errors,split,batch):[];
  const singleRadical=queueEnabled&&!practiceBatch.length?srsSingleRadicalRetry(work,split,now):null;
@@ -2191,8 +2182,6 @@ function renderReview(drawerKey=''){
    if(repairButton)repairButton.onclick=()=>gameStorage.runAction(()=>startQueuedRecallGame(batch.length?RECALL_GAME_MIN:practiceBatch.length>1?2:1));
    const radicalButton=page.querySelector('#start-radical-recheck');
    if(radicalButton)radicalButton.onclick=()=>gameStorage.runAction(startSingleRadicalRetry);
-   const unsupportedButton=page.querySelector('#start-unsupported-due');
-   if(unsupportedButton)unsupportedButton.onclick=()=>gameStorage.runAction(startDirectDueTurn);
   }
   if(isDue&&!SRS_ACTIVE){const groups=duePlans;page.querySelectorAll('[data-due-group]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.dueGroup);if(index===-1&&turn)startDueTurn();else if(index>=0&&!turn&&groups[index])startDueTurn(groups[index].map(cardId));});}
   const startButton=$('#'+id);

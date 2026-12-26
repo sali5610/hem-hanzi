@@ -145,3 +145,7 @@ Trạng thái trí nhớ dùng tag chỉ đọc cùng hình học origin-tag: ch
 
 ### 26/12/2026 · Ôn đến hẹn dùng chung số đếm
 Giữ giao diện ba thẻ hành động và component đã duyệt; header ghi số thẻ có thể ôn hôm nay, số đã ôn và số thẻ còn kỹ năng đến hạn dành cho ngày sau. Bộ sưu tập dùng cùng pool; thẻ đang chờ chữa lỗi ghi riêng. Khi không còn lượt thường nhưng còn deadline kỹ năng, ghi Đã hết lượt ôn hôm nay, không báo đã nhớ hết. Ôn bằng game ghi rõ trường hợp cần ráp lại cấu tạo, ưu tiên CTA nếu có lỗi ráp chưa xử lý và chưa có nhóm chữa lỗi sẵn sàng. Bộ thủ lẻ chỉ có CTA kiểm tra lại từ ngày sau nếu đủ điều kiện. Không thêm biến thể UI.
+
+
+### 27/12/2026 · Hai luồng ôn đến hẹn
+Kiểm tra trí nhớ và Luyện thẻ quên. Gom lỗi ráp chưa khắc phục cùng lỗi kiểm tra theo thẻ; dùng cùng chuỗi luyện và giữ lịch từng kỹ năng. Thẻ thiếu câu hỏi không được tính là thẻ quên. Bỏ nút Ôn bằng game riêng. Regression cục bộ: due-daily-coordination, recall-error-batches, recall-skills và srs-recall-screening.
