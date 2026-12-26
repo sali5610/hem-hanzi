@@ -11,7 +11,7 @@ assert.equal(empty(client),empty(server),'Empty target validation must remain id
  // A real retained memory event generated even while FSRS scheduling is off.
 const vm=require('node:vm');
 const memory=fs.readFileSync('public/memory-srs.js','utf8');
-const history=vm.runInNewContext(memory+"\nsrsObserve(undefined,[123,'round-1',3,'assembly']);",{gameStorage:{atomicActions:true}});
+const history=vm.runInNewContext(memory+"\nsrsObserve(undefined,[123,'round-1',3,'assembly']);",{gameStorage:{atomicActions:true,retainsSrsEvidence:true}});
 const observation=JSON.parse(JSON.stringify(history));
 const key=Object.keys(observation.observations)[0],event=observation.observations[key];
 const check=vm.runInNewContext("const saveKeys=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];\n"+extract(server)+"\n}\nvalidateTransferData;");

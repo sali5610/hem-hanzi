@@ -11,7 +11,21 @@ function mergeSrsHistory(local,remote){
   const old=events.get(e[1]);
   if(!old||e[2]<old[2]||e[2]===old[2]&&(cmp(e,old)<0||e[0]===old[0]&&e[3]<old[3]))events.set(e[1],e);
  }
- return {base,events:[...events.values()].sort(cmp)};
+ const out={base,events:[...events.values()].sort(cmp)};
+ // Legacy atomic actions previously wrote V2-style retained observations.
+ // Preserve every valid content-addressed observation on concurrent saves,
+ // including evidence older than the selected compacted checkpoint. The
+ // FSRS canonical replay (after boot) resolves duplicate boards and grades.
+ const maps=[local?.observations,remote?.observations].filter(m=>m&&typeof m==='object'&&!Array.isArray(m));
+ if(maps.length){
+  const retained=new Map();
+  for(const map of maps)for(const [key,e] of Object.entries(map)){
+   if(!Array.isArray(e)||e.length!==4||!Number.isSafeInteger(e[0])||e[0]<0||typeof e[1]!=='string'||!e[1].length||e[1].length>96||![1,3].includes(e[2])||typeof e[3]!=='string'||e[3].length>16||key!==JSON.stringify(e))continue;
+   retained.set(key,e);
+  }
+  out.observations=Object.fromEntries([...retained].sort(([a],[b])=>a<b?-1:a>b?1:0));
+ }
+ return out;
 }
 const sameSave = (a,b) => JSON.stringify(a) === JSON.stringify(b);
 function mergeAdaptiveSession(base,local,remote){
@@ -20,12 +34,13 @@ function mergeAdaptiveSession(base,local,remote){
  // Never mix board indices across different immutable plans.
  if(local.id!==remote.id||!sameMergeValue(local.activities,remote.activities))return newer;
  const out={...newer,context:{...newer.context},boards:{},reviewBoardOverrides:{},skillAnswers:{},skillFailures:{}};
- const sessions=[local,remote];
+ const sessions=[local,remote],answeredAt={};
  for(const session of sessions){
   for(const [key,value] of Object.entries(session.skillAnswers||{})){
    if(value==='forgotten'||!out.skillAnswers[key])out.skillAnswers[key]=value;
   }
   for(const [key,value] of Object.entries(session.skillFailures||{}))if(value)out.skillFailures[key]=true;
+  for(const [key,at] of Object.entries(session.skillAnsweredAt||{}))if(session.skillAnswers?.[key]&&Number.isSafeInteger(at)&&at>=0)answeredAt[key]=Math.max(answeredAt[key]??0,at);
  }
  for(const key of Object.keys(out.skillFailures))if(out.skillAnswers[key])out.skillAnswers[key]='forgotten';
  const allKeys=new Set([...Object.keys(local.boards||{}),...Object.keys(remote.boards||{}),...Object.keys(local.reviewBoardOverrides||{}),...Object.keys(remote.reviewBoardOverrides||{})]);
@@ -75,6 +90,7 @@ function mergeAdaptiveSession(base,local,remote){
  // Keep ordering stable across reversed local/remote inputs.
  out.skillAnswers=Object.fromEntries(Object.entries(out.skillAnswers).sort(([a],[b])=>a<b?-1:a>b?1:0));
  out.skillFailures=Object.fromEntries(Object.entries(out.skillFailures).sort(([a],[b])=>a<b?-1:a>b?1:0));
+ if(Object.keys(answeredAt).length)out.skillAnsweredAt=Object.fromEntries(Object.entries(answeredAt).sort(([a],[b])=>a<b?-1:a>b?1:0));else delete out.skillAnsweredAt;
  return out;
 }
 // A persisted JSON object may be serialized with a different key order by
@@ -124,6 +140,24 @@ function mergeSave(base, local, remote, path=[]) {
   if(path.length===0)guardRecallMerge(base,local,remote);
   if (local === undefined || sameMergeValue(local,base) || sameMergeValue(local,remote)) return remote;
   if (remote === undefined || sameMergeValue(remote,base)) return local;
+  // Keep the frozen supplemental plan and its cursor coherent. A stop is
+  // a compact tombstone, not a deletion that another tab can resurrect.
+  if(path[0]==='hanzi-match-navigation-v1'&&path[1]==='supplementalTurn'&&path.length===2&&local?.id&&remote?.id){
+    const newer=local.startedAt!==remote.startedAt?(local.startedAt>remote.startedAt?local:remote):(local.id>=remote.id?local:remote);
+    if(local.id!==remote.id)return newer;
+    if(local.closed||remote.closed)return local.closed?local:remote;
+    const depth=t=>t.index*2+(t.results?.length>t.index?1:0);
+    const best=depth(local)!==depth(remote)?(depth(local)>depth(remote)?local:remote):JSON.stringify(local)>=JSON.stringify(remote)?local:remote;
+    if(!sameMergeValue(local.targets,remote.targets))return best;
+    // The same token can be answered on two devices. Preserve the furthest
+    // cursor and use the conservative verdict for each common observation.
+    const rank={obsolete:0,correct:1,incorrect:2,skipped:3};
+    const results=best.results.map((value,i)=>{
+      const a=local.results[i],b=remote.results[i];
+      return rank[a]>rank[b]?a:rank[b]>rank[a]?b:value;
+    });
+    return {...best,results};
+  }
   // Daily intake is a dated set, not a generic recursively merged map.
   // On midnight rollover, never carry yesterday's admissions into today.
   if(path[0]==='hanzi-match-navigation-v1'&&path[1]==='srsDaily'&&path.length===2&&local?.day&&remote?.day){

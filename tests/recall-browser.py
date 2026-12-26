@@ -392,7 +392,7 @@ def check_shared_contexts(browser, url):
                 assert [r['id'] for r in result['pass']]==ids and len(result['observations'])==4
                 assert not result['defer']
             else:
-                expect(page.locator('.recall-screen')).to_contain_text('4 thẻ đã đổi lịch, cần kiểm tra lại')
+                expect(page.locator('.recall-screen')).to_contain_text('4 thẻ đã đổi lịch hoặc được ôn ở phiên khác')
                 assert result['defer']==ids and not result['pass'] and not result['observations']
             assert not result['remediate'] and page.evaluate('fixture.unchanged()') and not errors
             print(f'{browser.browser_type.name}: {case} 4 exact context prompts, reload and grade guards PASS',flush=True)
@@ -410,7 +410,7 @@ def check_account(browser, url):
             page.goto(url+'/__recall_account?case='+case)
             page.wait_for_function('!!window.accountResult',timeout=30000)
             result=page.evaluate('window.accountResult')
-            assert result.get('checks')==9 and not errors,(browser.browser_type.name,case,result,errors)
+            assert result.get('checks')==16 and not errors,(browser.browser_type.name,case,result,errors)
             print(f'{browser.browser_type.name}: {result["checks"]} {case} account host/boot scenarios with native IndexedDB/Web Locks PASS',flush=True)
         finally:
             context.close()

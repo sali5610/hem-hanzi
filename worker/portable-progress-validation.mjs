@@ -24,10 +24,10 @@ export function validateTransferData(data){
     if((cardScope||boardScope)&&memory[0]==='memorySrs'&&[...skills,'reading','context'].includes(memory[1])&&memory[2]==='observations'){
       return Array.isArray(entry)&&entry.length===4&&transferInt(entry[0])&&safeIdentityPart(entry[1])&&entry[1].length<=96&&[1,3].includes(entry[2])&&safeIdentityPart(entry[3])&&entry[3].length<=16&&key===JSON.stringify(entry);
     }
-    if(path.length===4&&path[0]===saveKeys[3]&&path[1]==='sessions'&&['skillAnswers','skillFailures'].includes(path[3])){
+    if(path.length===4&&path[0]===saveKeys[3]&&path[1]==='sessions'&&['skillAnswers','skillFailures','skillAnsweredAt'].includes(path[3])){
       let parts;try{parts=JSON.parse(key)}catch{return false}
       return Array.isArray(parts)&&parts.length===2&&safeIdentityPart(parts[0])&&skills.includes(parts[1])&&key===JSON.stringify(parts)&&
-        (path[3]==='skillAnswers'?['remembered','forgotten'].includes(entry):entry===true);
+        (path[3]==='skillAnswers'?['remembered','forgotten'].includes(entry):path[3]==='skillFailures'?entry===true:transferInt(entry));
     }
     return false;
   }
@@ -147,8 +147,19 @@ export function validateTransferData(data){
   }
   if(nav){
     transferAssert(nav.version===1&&transferObject(nav.coverage)&&transferObject(nav.sessions)&&transferInt(nav.unlocked)&&nav.unlocked>=1,'NAV');
+    if(Object.hasOwn(nav,'supplementalTurn')){
+      const t=nav.supplementalTurn;
+      const identity=transferObject(t)&&t.version===1&&transferInt(t.startedAt)&&typeof t.id==='string'&&t.id.startsWith('extra-'+t.startedAt+'-')&&/^extra-\d+-[a-z0-9]{0,10}$/.test(t.id);
+      transferAssert(identity,'SUPPLEMENTAL');
+      if(t.closed===true)transferAssert(Object.keys(t).length===4,'SUPPLEMENTAL');
+      else{
+        transferAssert(Object.keys(t).length===6&&Array.isArray(t.targets)&&t.targets.length>=1&&t.targets.length<=6&&transferInt(t.index)&&t.index<=t.targets.length&&Array.isArray(t.results)&&t.results.length>=t.index&&t.results.length<=Math.min(t.index+1,t.targets.length)&&t.results.every(v=>['correct','incorrect','skipped','obsolete'].includes(v)),'SUPPLEMENTAL');
+        transferAssert(t.targets.every(x=>transferObject(x)&&Object.keys(x).length===6&&safeIdentityPart(x.id)&&x.id.length<=128&&['reading','context'].includes(x.skill)&&transferInt(x.variant)&&Array.isArray(x.order)&&x.order.length>=2&&x.order.length<=12&&new Set(x.order).size===x.order.length&&x.order.every(n=>transferInt(n)&&n<x.order.length)&&[x.questionKey,x.basis].every(v=>typeof v==='string'&&/^[0-9a-f]{16}$/.test(v)))&&new Set(t.targets.map(x=>x.id)).size===t.targets.length,'SUPPLEMENTAL');
+      }
+    }
     for(const [id,s] of Object.entries(nav.sessions)){
       transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&transferInt(s.page),'SESSION');
+      if(Object.hasOwn(s,'skillAnsweredAt'))transferAssert(transferObject(s.skillAnsweredAt)&&transferObject(s.skillAnswers)&&Object.entries(s.skillAnsweredAt).every(([key,at])=>transferInt(at)&&Object.hasOwn(s.skillAnswers,key)),'SESSION');
       const hasReceipt=Object.hasOwn(s,'screenReceipt');
       if(hasReceipt)transferAssert(validRecallReceipt(s,id),'RECALL');
       const receiptOnly=s.activities.length===0&&s.screenReceipt&&s.screenReceipt.kind!=='cumulative'&&s.finished===true&&s.index===0&&s.page===0&&s.completed.length===0&&Object.keys(s.boards).length===0&&s.screenReceipt.remediation.length===0;

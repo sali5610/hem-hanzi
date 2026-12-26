@@ -45,7 +45,7 @@ function srsValidCheckpoint(c){
 // Storage V2 retains the original legacy checkpoint and event array verbatim.
 // New evidence has a stable content identity within the card/skill scope.
 // It never replaces or truncates an existing event.
-function srsRetainsEvidence(){return typeof gameStorage!=='undefined'&&gameStorage.atomicActions===true;}
+function srsRetainsEvidence(){return typeof gameStorage!=='undefined'&&gameStorage.retainsSrsEvidence===true;}
 function srsObservationId(event){return JSON.stringify(event);}
 function srsRetainedEvents(history){
  const observations=history?.observations;
@@ -104,7 +104,7 @@ function srsCompact(history){
  }
  return clean;
 }
-function srsObserve(history,event,retain=srsRetainsEvidence()||!!history?.observations){
+function srsObserve(history,event,retain=srsRetainsEvidence()){
  if(!srsValidEvent(event))throw Error('Invalid memory observation');
  const clean=srsCanonicalHistory(history);
  if(clean.base&&srsCompare(event,clean.base)<=0)return history||clean;
@@ -129,6 +129,10 @@ function srsObserve(history,event,retain=srsRetainsEvidence()||!!history?.observ
   if(Object.prototype.hasOwnProperty.call(history?.observations||{},id))return history;
   return {...(history||{base:null,events:[]}),observations:{...history?.observations,[id]:event}};
  }
+ // Preserve older retained maps verbatim on the legacy path. Append only
+ // the new event, without duplicating it as a JSON-encoded object key or
+ // advancing a checkpoint past evidence from another offline device.
+ if(history?.observations)return {...history,events:[...(Array.isArray(history.events)?history.events:[]),event]};
  return srsCompact({base:clean.base,events:[...clean.events,event]});
 }
 

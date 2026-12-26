@@ -41,6 +41,28 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   assert.equal(t.memory.has('hanzi-legacy-imported'),false);
   assert.equal((await t.run('sync()')).synced,true);
  }
+ // Actual legacy sync must not discard V2-shaped observations accidentally
+ // recorded by older legacy actions when two devices change the same skill.
+ {
+  const book='hanzi-garden-v1',prefix='hanzi-user:player:',a=[1800000000000,'phone',3,'game'],b=[1800086400000,'tablet',1,'hint'];
+  const card=history=>({h:'好',seen:1,memorySrs:{face:history}});
+  const base={[key]:{xp:10},[book]:{'好':card({base:null,events:[]})}};
+  const local={[key]:{xp:10},[book]:{'好':card({base:null,events:[],observations:{[JSON.stringify(a)]:a}})}};
+  const remote={[key]:{xp:10},[book]:{'好':card({base:null,events:[b]})}};
+  const t=setup({standaloneShell:true,local:10,remote:10});
+  for(const [k,v] of Object.entries(local))t.memory.set(prefix+k,JSON.stringify(v));
+  t.memory.set(prefix+'baseline',JSON.stringify(base));
+  let posted;
+  t.ctx.fetch=async(_,options)=>{
+   if(options.method==='POST'){posted=JSON.parse(options.body).data;return {ok:true,status:200};}
+   return {ok:true,status:200,json:async()=>({owner:'player',revision:2,data:remote,receipts:{}})};
+  };
+  assert.equal((await t.run('sync(true)')).synced,true);
+  const history=posted[book]['好'].memorySrs.face;
+  assert.deepEqual(history.observations,{[JSON.stringify(a)]:a});
+  assert.deepEqual(history.events,[b]);
+  assert.deepEqual(JSON.parse(t.memory.get(prefix+book)),posted[book],'installed exact merged book');
+ }
  // Corruption in the authenticated account's own progress must still stop
  // sync, not silently replace it with the cloud snapshot or discard it.
  {
@@ -833,25 +855,23 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   const checkpoint=await t.run("accountRecallCheckpoint({owner:scope,epoch:activeEpoch}).write('due',null,{turn:{sessionId:'fixture'}})");
   assert(checkpoint&&checkpoint.raw,'local checkpoint saved while HTTP request still held');
   assert.deepEqual(calls,['hem-hanzi-legacy-receipt','hem-hanzi-recall-checkpoint']);
-  // A sync in flight no longer blocks the result: an invalid draft is refused without writing,
-  // a valid one is installed locally with its checkpoint, and ordinary sync delivers it later.
+  // A local checkpoint still saves while sync owns the network lock.
+  // Completion must not install a stale grade while that GET is outstanding.
   assert.equal((await t.run("accountRecallHost({owner:scope,epoch:activeEpoch}).commit({})")).status,'conflict');
   assert.equal(t.run('recallCommitInFlight'),false);assert.equal(t.reloads(),0);assert.equal(t.writes(),0);
   const local=await t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':JSON.stringify({'你-1':{seen:1}})};return host.commit({transactionId:'fixture',before,after,checkpointKind:'due',checkpointRaw:store.getItem(scoped('recall-checkpoint-v1:due'))});})()");
-  assert.equal(local.status,'applied');assert.equal(local.local,true);
-  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),null);
-  assert.equal(t.run("JSON.parse(store.getItem(scoped('hanzi-garden-v1')))['你-1'].seen"),1);
+  assert.equal(local.status,'retry');assert.equal(local.reason,'sync-running');
+  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),checkpoint.raw);
+  assert.equal(t.run("store.getItem(scoped('hanzi-garden-v1'))"),null);
   assert.equal(t.run('recallCommitInFlight'),false);assert.equal(t.reloads(),0);assert.equal(t.writes(),0);
   releaseRead();await syncing;
-  assert.equal(posts,1,'ordinary sync sends the locally committed result after GET resumes');
-  // A boot write that timed out holds sync; the next screening result must still be saved on this device.
-  t.run("syncWriteBlocked='WRITE-TIMEOUT'");
-  const again=await t.run("accountRecallCheckpoint({owner:scope,epoch:activeEpoch}).write('due',null,{turn:{sessionId:'fixture-2'}})");
-  assert(again&&again.raw);
-  const held2=await t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':JSON.stringify({'你-1':{seen:2}})};return host.commit({transactionId:'fixture-2',before,after,checkpointKind:'due',checkpointRaw:store.getItem(scoped('recall-checkpoint-v1:due'))});})()");
-  assert.equal(held2.status,'applied');
-  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),null);
-  assert.equal(t.run("JSON.parse(store.getItem(scoped('hanzi-garden-v1')))['你-1'].seen"),2);
+  assert.equal(posts,0,'no speculative grade reached ordinary sync');
+  // A pending ordinary write is also fenced from the local fallback.
+  await t.run("writeMetadata('pending',{id:'previous',local:snapshot(),revision:1,epoch:activeEpoch})");
+  const held2=await t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':JSON.stringify({'你-1':{seen:2}})};return commitRecallLocally({owner:scope,epoch:activeEpoch},{transactionId:'fixture-2',before,after,checkpointKind:'due',checkpointRaw:store.getItem(scoped('recall-checkpoint-v1:due'))});})()");
+  assert.equal(held2.status,'retry');assert.equal(held2.reason,'sync-pending');
+  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),checkpoint.raw);
+  assert.equal(t.run("store.getItem(scoped('hanzi-garden-v1'))"),null);
  }
  // The screening route is protected from an incoming install, including
  // entering it while the metadata record is being written.
@@ -865,9 +885,9 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   assert.equal(await t.run("readMetadata(incomingInstallKey,null)"),null);
   t.ctx.activeRecallDraft=()=>null;if(late)t.run('metadata=oldMetadata');await t.run('sync()');assert.equal(t.xp(),20);assert.equal(t.reloads(),1);
  }
- // Startup waiting on a suspended tab's receipt lock is bounded before
- // admission; aborting the wait never invokes the guarded callback or GET.
- {
+ // Boot and background sync waiting on a suspended tab's receipt lock
+ // are bounded before admission. No request or write happens on timeout.
+ for(const start of [true,false]){
   const t=setup({standaloneShell:true,local:10,remote:10});
   let timer,reads=0;
   t.ctx.setTimeout=(fn,delay)=>{assert.equal(delay,10000);timer=fn;return 1;};
@@ -876,9 +896,40 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
    options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true});
   })}};
   t.ctx.fetch=async()=>{reads++;throw Error('unexpected request')};
-  const sync=t.run('sync(true)');timer();
-  await assert.rejects(sync,e=>e.name==='AbortError');
+  const running=t.run('sync('+start+')');timer();
+  await assert.rejects(running,e=>e.name==='AbortError'&&e.lockWait===true);
   assert.equal(t.run('running'),false);assert.equal(reads,0);assert.equal(t.writes(),0);
+  assert.equal(t.run("bootFailureCode(Object.assign(Error(),{name:'AbortError',lockWait:true}),'SYNC')"),'SYNC-LOCK-TIMEOUT');
+ }
+ // Both locks on the account-finish path can be held by another page.
+ // Time out admission only, release the fence, keep the exact checkpoint.
+ for(const heldName of ['hem-hanzi-legacy-receipt','hem-hanzi-recall-checkpoint']){
+  const t=setup({standaloneShell:true,local:10,remote:10,hash:'#review/due'});
+  t.run("onlineOwner=scope;captureLegacyView();store.setItem(scoped('recall-checkpoint-v1:due'),'held-checkpoint')");
+  let timer,reads=0,waiting=false;
+  t.ctx.setTimeout=(fn,delay)=>{if(delay===5000)timer=fn;return 1;};
+  t.ctx.navigator={locks:{request:(name,options,callback)=>name===heldName?new Promise((resolve,reject)=>{waiting=true;assert.ok(options.signal);options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true});}):Promise.resolve().then(callback)}};
+  t.ctx.fetch=async()=>{reads++;throw Error('unexpected request')};
+  const commit=t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':'{\"fixture\":{\"seen\":1}}'};return host.commit({transactionId:'fixture',before,after,checkpointRaw:'held-checkpoint'})})()");
+  for(let i=0;i<20&&!waiting;i++)await Promise.resolve();
+  assert(waiting);timer();
+  const result=await commit;assert.equal(result.status,'retry');assert.equal(result.reason,'lock-busy');
+  assert.equal(t.run('recallCommitInFlight'),false);assert.equal(reads,0);assert.equal(t.reloads(),0);
+  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),'held-checkpoint');
+  assert.equal(t.run("store.getItem(scoped('hanzi-garden-v1'))"),null);
+ }
+ // A running ordinary sync is not authorization to overwrite an unresolved
+ // account recall record; keep both partitions and checkpoint unchanged.
+ {
+  const t=setup({standaloneShell:true,local:10,remote:10,hash:'#review/due'});
+  t.ctx.navigator={locks:{request:async(_name,_options,callback)=>callback()}};
+  t.run("onlineOwner=scope;captureLegacyView();running=true;store.setItem(scoped('recall-checkpoint-v1:due'),'held-checkpoint')");
+  await t.run("accountRecallMetadata(scope,'put',{transactionId:'previous'})");
+  const result=await t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':'{}'};return host.commit({transactionId:'later',before,after,checkpointRaw:'held-checkpoint'})})()");
+  assert.equal(result.reason,'sync-running');assert.equal(result.status,'retry');
+  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),'held-checkpoint');
+  assert.equal(t.run("store.getItem(scoped('hanzi-garden-v1'))"),null);
+  assert.equal(t.writes(),0);
  }
  // Offline bootstrap retry stays in the authenticated shell; no cached
  // account is authenticated and no storage is cleared or written on failure.

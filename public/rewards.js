@@ -68,7 +68,7 @@ function srsCaptureEvidence(item,skill,good,source,legacyDue){
   return changed;
  }catch(error){
   // Fail open to the established learner flow; CI treats model errors as failures.
-  console.error('Could not record adaptive memory evidence',error);if(srsRetainsEvidence())throw error;return false;
+  console.error('Could not record adaptive memory evidence',error);if(gameStorage.atomicActions)throw error;return false;
  }
 }
 // Reconstructing an owned prerequisite is practice, not a fresh
@@ -217,7 +217,12 @@ function recallFsrsSkill(evidence){
  return m==='meaning-to-glyph'?(evidence.question?.ordered?'composition':'face'):m==='glyph-to-meaning'?'meaning':m==='assembly'||m==='structure'?'assembly':null;
 }
 // Apply one first-choice recall answer to a (possibly detached) card under the FSRS schedule.
+function recallObservedAt(evidence,now){
+ const at=evidence?.ratedAt??evidence?.answeredAt;
+ return Number.isSafeInteger(at)&&at>=0&&at<=now?at:now;
+}
 function applyRecallObservation(item,evidence,remembered,sessionId,now){
+ now=recallObservedAt(evidence,now);
  const skill=recallFsrsSkill(evidence);
  if(!skill||!srsRequiredSkills(item,true).includes(skill))return false;
  const rating=remembered?SRS_RATING.good:SRS_RATING.again;
@@ -228,6 +233,7 @@ function applyRecallObservation(item,evidence,remembered,sessionId,now){
 }
 // FSRS projection for the due-screening commit; same contract as applyLegacyDueGrade.
 function applyFsrsDueGrade(item,remembered,sessionId,now,activeRound,evidence){
+ now=recallObservedAt(evidence,now);
  const canRepair=typeof srsCardSkills==='function'?srsCardSkills(item).includes('assembly'):srsRequiredSkills(item).includes('assembly');
  const repair=canRepair&&(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound);
  const skill=recallFsrsSkill(evidence);
@@ -389,14 +395,18 @@ function dailyRewardStats(cards,now=new Date()){
 }
 function dailyRewards(){
  const cards=acquired(),stats=dailyRewardStats(cards),{tiers,total,today}=stats;
- const need=typeof dueReviewCards==='function'?dueReviewCards().length:needsReview().length;
+ const work=SRS_ACTIVE&&typeof srsDueDailyState==='function'?srsDueDailyState():null;
+ const need=work?work.cards.length:typeof dueReviewCards==='function'?dueReviewCards().length:needsReview().length;
+ const repair=work?queuedRecallCards(work.errors).length:0,deferred=work?.deferred||0;
  const distribution=tiers.map((n,i)=>`<span class="archive-rank-fill rank-fill-${i}" style="--share:${total?n/total*100:0}%"></span>`).join('');
  const rankNames=tiers.map((n,i)=>tierNames[i]+': '+n).join('; ');
  return `<section class="archive-today archive-dashboard" aria-labelledby="today-heading">
   <div class="archive-dashboard-heading"><h2 id="today-heading">Tiến độ hôm nay</h2><span class="archive-dashboard-date">${today.label}</span></div>
   <dl class="archive-daily-kpis"><div class="archive-kpi is-new"><dt>Thẻ mới</dt><dd>${today.fresh}</dd></div><div class="archive-kpi is-up"><dt>Lần nâng cấp</dt><dd>${today.up}</dd></div><div class="archive-kpi is-due"><dt>Đến hẹn ôn</dt><dd>${need}</dd></div></dl>
   <div class="archive-mastery"><div class="archive-mastery-heading"><h3>Thành quả tích lũy</h3><span><b>${total}</b> thẻ</span></div><div class="archive-rank-track" role="img" aria-label="${rankNames}">${distribution}</div><div class="archive-mastery-caption"><span>${total?tiers[3]+' thẻ khung vàng':'Chưa có thẻ sưu tập'}</span>${total?'<span>'+Math.round(tiers[3]/total*100)+'% khung vàng</span>':''}</div></div>
-  ${need?`<a class="archive-dashboard-cta" href="#review">Ôn ngay <span aria-hidden="true">→</span></a>`:total?'<p class="archive-dashboard-note">Không có thẻ đến hẹn ôn.</p>':'<a class="archive-dashboard-cta" href="#learn">Học thẻ đầu tiên <span aria-hidden="true">→</span></a>'}
+  ${repair?'<p class="archive-dashboard-note">'+repair+' thẻ chờ luyện lỗi.</p>':''}
+  ${deferred?'<p class="archive-dashboard-note">'+deferred+' thẻ còn kỹ năng đến hạn · dành cho ngày sau.</p>':''}
+  ${need||repair?`<a class="archive-dashboard-cta" href="#review">Ôn ngay <span aria-hidden="true">→</span></a>`:total?'<p class="archive-dashboard-note">'+(deferred?'Đã hết lượt ôn hôm nay.':'Không có thẻ đến hẹn ôn.')+'</p>':'<a class="archive-dashboard-cta" href="#learn">Học thẻ đầu tiên <span aria-hidden="true">→</span></a>'}
  </section>`;
 }
 

@@ -62,11 +62,12 @@ export function mergeSaveV2(base,local,remote){
   const counter=p[0]==='hanzi-garden-progress-v2'&&p.length===2&&['xp','seen','wrong','cleanRounds'].includes(p[1]);
   if(counter){conflicts.push({path:p,reason:'counter-evidence-required'});return copy(l);}
   const session=p[0]==='hanzi-match-navigation-v1'&&p[1]==='sessions'&&p.length===3;
+  const supplemental=p[0]==='hanzi-match-navigation-v1'&&p[1]==='supplementalTurn'&&p.length===2;
   const skill=p[0]==='hanzi-garden-v1'&&p[2]==='memorySrs'&&p.length===4;
   if(skill){const retained=mergeRetainedSkill(b,l,r);if(retained)return retained;}
   // Entire session is atomic: board, override, position and pending grade
   // must stay associated. Entire skill is atomic until canonical event IDs.
-  if(session||skill){if(eq(l,r))return copy(l);conflicts.push({path:p,reason:session?'session-diverged':'skill-evidence-diverged'});return copy(l);}
+  if(session||skill||supplemental){if(eq(l,r))return copy(l);conflicts.push({path:p,reason:session?'session-diverged':supplemental?'supplemental-turn-diverged':'skill-evidence-diverged'});return copy(l);}
   if(obj(l)&&obj(r)&&(obj(b)||b===undefined)){
    const out={};
    // Preserve the current remote container order, then append local-only

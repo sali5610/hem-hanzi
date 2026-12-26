@@ -29,9 +29,9 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
  const checkpointRaw=JSON.stringify({version:1,identity,kind:'due',payload:{turn,selection:[],priority:70}});
  const draft={transactionId:decision.sessionId,before:raw(base),after:raw(target),checkpointRaw};
  const accountKey=prefix+'recall-account-pending-v1';
- let cloud,mode,offline,posts,failedAck,failBaseline,serial=0,loads=0;
+ let cloud,mode,offline,posts,reads,failedAck,failBaseline,serial=0,loads=0;
  const transport=async(options={})=>{
-  if(options.method!=='POST'){if(offline)throw Error('fixture offline');return {ok:true,status:200,json:async()=>clone(cloud),headers:{get:()=>null}};}
+  if(options.method!=='POST'){if(mode==='preflight-network')throw new TypeError('fixture preflight network');if(offline)throw Error('fixture offline');return {ok:true,status:200,json:async()=>clone(cloud),headers:{get:()=>null}};}
   const wire=JSON.parse(options.body);posts.push(clone(wire));
   assert(wire.owner===identity.owner&&wire.epoch===identity.epoch,'account/epoch in wire');
   if(mode==='lost-before'){offline=true;throw Error('fixture lost before write');}
@@ -62,12 +62,12 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   ${slice('async function metadata(action','async function metadataAt(').replace('return metadataAt(','return faultMetadata(')}
   ${slice('async function readMetadata(','// Phase 4.6b')}
   ${slice('function createLocalRecallCheckpoint(','function localRecallCheckpoint(')}
-  ${slice('const accountRecallKey=','async function sync(start').replace('return metadataAt(action,','return faultMetadata(action,').replace(" const {createAccountRecallCommit}=await import('./recall-account.js?v=review-stability-1');",'')}
+  ${slice('const accountRecallKey=','async function sync(start').replace('return metadataAt(action,','return faultMetadata(action,').replace(" const {createAccountRecallCommit}=await import('./recall-account.js?v=recall-conflict-1');",'')}
   ${slice('async function sync(start','// Portable progress')}
   ${slice('const TRANSFER_LIMIT=','function emptyTransferTarget(')}
   return {host:accountRecallHost(${JSON.stringify(identity)}),sync,checkOfflineIncomingRecovery,readMetadata,writeMetadata,clearMetadata,accountRecallMetadata,checkpoint:accountRecallCheckpoint(${JSON.stringify(identity)}),snapshot,fenced:()=>legacyFailure?.error?.message||null,rawMetadata,captureLegacyView,adoptLocalRecallResult};
  `);
- const environment=()=>build(store,navigator,document,makeLocation(()=>loads++),async(options,timeout,path,consume)=>{const response=await transport(options);return consume?consume(response):response},externalMetadata,(action,key,value)=>{
+ const environment=()=>build(store,navigator,document,makeLocation(()=>loads++),async(options,timeout,path,consume)=>{if(options?.method!=='POST')reads.push({timeout,path});const response=await transport(options);return consume?consume(response):response},externalMetadata,(action,key,value)=>{
   if(failedAck&&action==='delete'&&key===accountKey){failedAck=false;throw Error('fixture ack interrupted')}
   if(failBaseline&&action==='put'&&key===prefix+'baseline'&&value?.[bk]?.[card.h]?.tier===1){failBaseline=false;throw Error('fixture baseline interrupted')}
  },createAccountRecallCommit,{randomUUID:()=> 'mutation-'+(++serial)});
@@ -77,7 +77,7 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   for(const [k,v] of Object.entries(base))store.setItem(prefix+k,JSON.stringify(v));
   store.setItem(prefix+'recall-checkpoint-v1:due',checkpointRaw);store.setItem('hanzi-legacy-imported','1');
   cloud={owner:identity.owner,revision:7,receipts:{reset:identity.epoch},data:clone(base)};
-  mode='ok';offline=false;posts=[];failedAck=false;failBaseline=false;loads=0;
+  mode='ok';offline=false;posts=[];reads=[];failedAck=false;failBaseline=false;loads=0;
   const env=environment();for(const k of ['pending','incoming-install-v1','baseline','recall-account-pending-v1'])await env.clearMetadata(k);
   await env.writeMetadata('baseline',base);env.captureLegacyView();return env;
  }
@@ -115,6 +115,75 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   let adopted=0;assert(env.adoptLocalRecallResult(draft.after,()=>adopted++),'exact local state adopted');
   equal(adopted,1);equal(loads,0);equal(store.getItem(prefix+'recall-checkpoint-v1:due'),null);
   await verifyInstalled(env,1);checks++;
+ }
+ // Preflight timeout has no account mutation yet: one short read, preserve
+ // the answer locally and ordinary sync uploads the exact receipt later.
+ {
+  const env=await seed();mode='preflight-network';
+  const result=await env.host.commit(draft);
+  assert(result.status==='applied'&&result.local&&!result.confirmed,'local preflight fallback');
+  equal(reads.length,1);equal(reads[0].timeout,5000);assert(reads[0].path.startsWith('/api/progress?recallPreflight='));
+  equal(posts.length,0);equal(await pending(env),null);equal(env.snapshot(),target);
+  assert(env.adoptLocalRecallResult(draft.after,()=>{}),'adopt result without reload');
+  mode='ok';equal((await env.sync()).synced,true);await verifyInstalled(env,1);checks++;
+ }
+ // A cloud change is known before a receipt exists. Do not fall back
+ // to a speculative local grade, even when local admission is unsynced.
+ for(const admission of [false,true]){
+  let env=await seed(),intended=draft;
+  if(admission){
+   const before=clone(base);before[nk].srsDaily={day:'2026-12-26',ids:{[card.h]:1}};
+   const after=clone(target);after[nk].srsDaily=before[nk].srsDaily;
+   store.setItem(prefix+nk,JSON.stringify(before[nk]));env.captureLegacyView();
+   intended={...draft,before:raw(before),after:raw(after)};
+  }
+  cloud.revision++;cloud.data[bk][card.h].seen++;
+  const result=await env.host.commit(intended);
+  equal(result.status,'refresh-required');equal(result.reason,'remote-progress-changed');
+  equal(posts.length,0);equal(await pending(env),null);equal(raw(env.snapshot()),intended.before);
+  equal(store.getItem(prefix+'recall-checkpoint-v1:due'),checkpointRaw);
+  env=environment();equal((await env.sync(true)).synced,true);
+  equal(env.snapshot()[bk][card.h].seen,2);equal(env.snapshot()[bk][card.h].tier,0);
+  equal(store.getItem(prefix+'recall-checkpoint-v1:due'),checkpointRaw,'frozen answers survive refresh');checks++;
+ }
+ // If only the local admission differs from the verified remote baseline,
+ // the existing local durable path remains available.
+ {
+  const env=await seed(),before=clone(base),after=clone(target);
+  before[nk].srsDaily={day:'2026-12-26',ids:{[card.h]:1}};after[nk].srsDaily=before[nk].srsDaily;
+  store.setItem(prefix+nk,JSON.stringify(before[nk]));env.captureLegacyView();
+  const intended={...draft,before:raw(before),after:raw(after)};
+  const result=await env.host.commit(intended);
+  assert(result.status==='applied'&&result.local&&!result.confirmed,'verified local-only admission fallback');
+  equal(posts.length,0);equal(reads.length,1);equal(env.snapshot(),after);equal(await pending(env),null);
+  assert(env.adoptLocalRecallResult(intended.after,()=>{}));
+  equal((await env.sync()).synced,true);equal(cloud.data,after);checks++;
+ }
+ // Two incompatible already-committed offline grades cannot be merged
+ // safely. Authenticated boot opens the valid local copy without writing
+ // or deleting either side; a new commit is held until the conflict clears.
+ {
+  let env=await seed();
+  for(const [k,v] of Object.entries(target))store.setItem(prefix+k,JSON.stringify(v));
+  env.captureLegacyView();
+  cloud.revision++;cloud.data[bk][card.h].seen++;
+  const remote=clone(cloud.data);
+  const result=await env.sync(true);
+  assert(!result.synced&&result.conflict,'boot must preserve conflicting valid copies');
+  equal(env.snapshot(),target);equal(cloud.data,remote);equal(posts.length,0);
+  equal(await pending(env),null);assert(!env.fenced(),'no sticky recovery fence');
+  const next=await env.host.commit(draft);
+  equal(next.reason,'unresolved-recall-conflict');
+  equal(env.snapshot(),target);equal(cloud.data,remote);equal(posts.length,0);
+  equal(store.getItem(prefix+'recall-checkpoint-v1:due'),checkpointRaw);checks++;
+ }
+ // A newly verified owner or reset epoch is not a stale-base fallback.
+ for(const changed of ['owner','epoch']){
+  const env=await seed();
+  if(changed==='owner')cloud.owner='different-owner';else cloud.receipts.reset='different-epoch';
+  const result=await env.host.commit(draft);
+  equal(result.reason,'identity-or-epoch-changed');equal(posts.length,0);equal(await pending(env),null);
+  equal(env.snapshot(),base);equal(store.getItem(prefix+'recall-checkpoint-v1:due'),checkpointRaw);checks++;
  }
  // A stale checkpoint must not create a transaction.
  let env=await seed();equal((await env.host.commit({...draft,checkpointRaw:'stale'})).reason,'checkpoint-changed');equal(posts.length,0);equal(await pending(env),null);checks++;

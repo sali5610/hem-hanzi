@@ -321,7 +321,10 @@ assert.equal(run('srsRankAfterObservation(2,projection,3)'),3);
  assert.equal(g("srsHasMistake(book['你好'])"),true);
  assert.equal(g("book['你好'].tier"),2,'accepted lapse demotes the old rank; missing lanes alone do not');
  assert.equal(g("srsCardStatus(book['你好']).dueSkills.includes('meaning')"),false,'relearning waits until FSRS deadline');
- assert.equal(g("dueReviewCards().some(c=>cardId(c)==='你好')"),true,'other skill is still due');
+ assert.equal(g("srsCardStatus(book['你好']).dueSkills.includes('composition')"),true,'other skill is still truly due');
+ assert.equal(g("dueReviewCards().some(c=>cardId(c)==='你好')"),false,'ordinary queue must not re-admit a card already assessed today');
+ assert.equal(g("currentDueTurn().context.reviewIds.includes('你好')"),true,'unfinished accepted game still resumes');
+ assert.equal(g("Number.isSafeInteger(playSession.skillAnsweredAt[srsAnswerKey('你好','face')])"),true,'real grade records the individual answer time');
 }
 // Whole-word wrong answer and hint must belong to the prompt, even
 // when neither the selected glyph nor distractor is the target ID.

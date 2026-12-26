@@ -25,30 +25,32 @@ r("var due=srsCandidateDue();startSmartDuePreview([...due.filter(e=>e.card.radic
 assert.equal(r('smartDueDraft.turn.items.length'),12);
 assert(r('smartDueDraft.turn.items.every(i=>!!i.question)'),'no untested items in screen');
 const failed=[],passed=[];
+let fixtureNow=null;
 async function screen(select){
+ const at=fixtureNow??r('Date.now()');
  let turn=r('smartDueDraft.turn');
  while(review.current(turn)){
   const {id,question:q}=review.current(turn),wrong=select(id,q);
-  turn=review.advance(turn,q.questionId,{type:'show-options'});
+  turn=review.advance(turn,q.questionId,{type:'show-options'},at);
   if(wrong){
    if(q.modality==='glyph-to-meaning'){
     const option=q.options.find(o=>!q.answer.includes(o.label.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ')));
     assert(option,'actual incorrect answer available');
-    turn=review.advance(turn,q.questionId,{type:'submit',ids:[option.id]});
-   }else turn=review.advance(turn,q.questionId,{type:'skip'});
+    turn=review.advance(turn,q.questionId,{type:'submit',ids:[option.id]},at);
+   }else turn=review.advance(turn,q.questionId,{type:'skip'},at);
    failed.push(id);
   }
   else{
    const norm=s=>q.normalize==='glyph'?s.normalize('NFC').trim():q.normalize==='pinyin'?s.normalize('NFC').trim().toLowerCase().replace(/\s+/g,''):s.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
    const options=q.options.slice(),ids=q.answer.map(ans=>options.splice(options.findIndex(o=>norm(o.label)===ans),1)[0].id);
-   turn=review.advance(turn,q.questionId,{type:'submit',ids});passed.push(id);
+   turn=review.advance(turn,q.questionId,{type:'submit',ids},at);passed.push(id);
   }
-  turn=review.advance(turn,q.questionId,{type:'rate',remembered:!wrong});
+  turn=review.advance(turn,q.questionId,{type:'rate',remembered:!wrong},at);
  }
  r('smartDueDraft.turn='+JSON.stringify(turn));
  assert.equal(await r('commitSmartDuePreview(smartDueDraft)'),true);
  assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>app.storage.get(k)).map(k=>[k,JSON.parse(app.storage.get(k))]))));
- app=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true});r=app.run;review=runtime(app);
+ app=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true,...(fixtureNow===null?{}:{now:fixtureNow})});r=app.run;review=runtime(app);
 }
 await screen((id,q)=>id.startsWith('radical-')?!failed.some(x=>x.startsWith('radical-')):q.modality==='glyph-to-meaning'&&!failed.some(x=>!x.startsWith('radical-')));
 assert.equal(failed.length,2,'one skipped radical and one genuinely incorrect meaning answer');
@@ -84,7 +86,7 @@ assert.equal(r('queuedRecallBatch().length'),0);
 assert.equal(r('availableRecallRepairBatch(queuedRecallErrors(),{freshCount:1}).length'),0);
 r('var later=Date.now()+86400000; Date.now=()=>later; var allErrors=queuedRecallErrors(); var errorIds=new Set(allErrors.map(e=>e.id)); var retests=splitRecallCandidates(srsCandidateDue().filter(e=>errorIds.has(e.id)))');
 assert.equal(r('retests.freshCount'),0);
-assert(r('retests.screenable.length>0'),'a queued card is due for rechecking');
+assert.equal(r('retests.screenable.length'),0,'queued cards never fall back into ordinary screening');
 assert.equal(r('availableRecallRepairBatch(allErrors,retests).length'),3,'due retests cannot hide any mixed remainder');
 const remainingHTML=r('dueReviewOverviewHTML({dueCount:3,count:retests.screenable.length,turn:null,split:retests,errors:allErrors,practiceBatch:availableRecallRepairBatch(allErrors,retests),batch:[]})');
 assert(remainingHTML.includes('Luyện 3 thẻ quên')&&remainingHTML.includes('3 thẻ đang chờ'));
@@ -244,9 +246,13 @@ assert.equal(r('queuedRecallErrors().length'),3);
 assert.equal(r('queuedRecallBatch().length'),0);
 r("renderReview('due')");
 assert(r("$('#reviewdrawerpage').innerHTML.includes('3/6')"),'the count accumulates across modalities');
+// Independent skills for the same card can be assessed on different
+// days, but must not create a repeat ordinary screening on the same day.
+fixtureNow=r('Date.now()')+864e5;
+app=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true,now:fixtureNow});r=app.run;review=runtime(app);
 r(`var item=book['你好'];item.memoryLegacyDue=item.nextReviewAt=Date.now()+30*864e5;
  srsRecordItem(item,'composition',[Date.now()-14*864e5,'mix-repair-second-skill',3,'game'],item.nextReviewAt);
- persist();startSmartDuePreview([reviewCardFor('你好')]);`);
+ persist();startSmartDuePreview([reviewCardFor('你好')],['meaning-to-glyph']);`);
 assert(r("smartDueDraft.turn.items[0].question.ordered"));
 await screen(()=>true);
 assert.equal(r('queuedRecallErrors().length'),4);
@@ -283,7 +289,7 @@ assert(r("playSession.activities.find(a=>a.key==='words').pool.every(c=>playSess
 assert(!r("groupAvailable(playSession,'words',0)"));
 // Fork the saved mixed session and independently review one of the words.
 // Removing that target must not remove the shared 学 needed by other words.
-const prunedApp=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true});runtime(prunedApp);
+const prunedApp=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true,now:fixtureNow});runtime(prunedApp);
 const prunedRun=prunedApp.run;
 const sharedStudyId=r("cardId(playSession.activities.find(a=>a.key==='assembly').pool.find(c=>c.h==='学'))");
 assert(prunedRun("applyFsrsDueGrade(book['学校-8'],true,'external-review-school',Date.now()+3600000,0,{modality:'glyph-to-meaning',outcome:'correct',selfRating:true})"));
@@ -310,7 +316,7 @@ while(r("currentView==='play'")){
   app.flush();r("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");
   if(!mixedReload&&r("activeActivity().key==='assembly'&&matched<total()")){
    const position=r('boardKey(playSession)'),count=r('matched');
-   app=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true});r=app.run;review=runtime(app);
+   app=makeApp(new Map(app.storage),'#review/due',null,{adaptive:true,now:fixtureNow});r=app.run;review=runtime(app);
    assert.equal(r('currentDueTurn().id'),mixedId);
    r('go(sessionLink(currentDueTurn()))');
    assert.equal(r('boardKey(playSession)'),position);

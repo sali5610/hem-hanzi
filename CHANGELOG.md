@@ -1,3 +1,34 @@
+## 26/12/2026 — Ôn đến hẹn: hoàn tất kiểm tra luồng & xung đột đồng bộ
+- Không lưu điểm từ bản cũ khi cloud đã đổi hoặc giao dịch khác còn đang xử lý; giữ lượt đang ôn để cập nhật tiến độ một cách an toàn. Khi hai bản đã ghi offline thực sự xung đột, giữ cả hai và cho mở bản trên máy để xuất tiến trình, không tự ghi đè.
+- Chỉ bỏ qua thẻ đã đổi lịch/được kiểm tra ở phiên khác; giữ nguyên các câu và đáp án hợp lệ. Nếu mọi thẻ đã bị thay thế, kết thúc lượt không chấm thêm điểm.
+- Tính FSRS theo thời điểm trả lời/đánh giá thực tế qua nửa đêm. Game chữa lỗi đã đóng mà chưa chấm kỹ năng không được làm mất thẻ quên nguồn.
+- Kiểm tra 28 suite liên quan, gồm 32 tình huống account/boot, nhiều lượt không lặp thẻ cùng ngày, batch chữa lỗi, khôi phục sau reload và cả hai trường hợp lượt xung đột một phần/toàn bộ. Không sửa dữ liệu, lịch theo kỹ năng, schema, hosting; development only, chưa deploy.
+
+## 26/12/2026 — Tiếp tục lượt ôn đang dở
+- Kiểm tra âm & ngữ cảnh lưu thứ tự câu/lựa chọn và màn đáp án; quay lại hoặc reload vẫn tiếp tục đúng vị trí, kể cả qua ngày mới. Kết quả và checkpoint cùng một giao dịch, phục hồi từ bằng chứng FSRS nếu app bị tắt giữa hai lần ghi.
+- Không chấm lại câu đã lưu hoặc thẻ đã đổi lịch; giữ lượt đóng để phiên khác không phục hồi nhầm. Kiểm tra dữ liệu nhập và hợp nhất checkpoint nguyên khối.
+- Bàn ghép ôn thông thường giữ nguyên các cặp đã giải và tile đang lật sau reload nếu mục tiêu không đổi. Lịch ôn, tiến trình thật và hosting không thay đổi. Development only.
+
+## 26/12/2026 — Khôi phục khi lưu lượt ôn bị chậm hoặc mất mạng
+- Giới hạn chờ khóa giữa tab/PWA: đồng bộ nền 10 giây, mỗi khóa hoàn tất lượt ôn 5 giây. Chỉ hủy yêu cầu chưa được cấp khóa; không hủy giao dịch đã chạy.
+- Kiểm tra cloud trước khi gửi kết quả dùng một lượt 5 giây; lỗi mạng có thể lưu kết quả tại máy nếu không có giao dịch cần phục hồi. Đổi tài khoản/reset epoch không được ghi đè bằng bản cũ.
+- Thử lại đúng kết quả trên màn hình hiện tại nếu chắc chắn chưa ghi; giữ cơ chế phục hồi chính xác nếu chưa biết giao dịch đã thành công hay chưa. Ngăn lưu chồng giao dịch đang chờ xác nhận.
+- Thêm regression khóa, mạng và retry; giữ nguyên lịch ôn, thiết kế, database và tiến trình hiện có. Development only, chưa deploy.
+
+## 26/12/2026 — Giảm dung lượng FSRS và bảo toàn bằng chứng khi sync
+- Tách cờ giao dịch legacy khỏi cờ lưu bằng chứng bất biến của Storage V2; lịch sử legacy mới trở lại checkpoint + 8 sự kiện gần nhất, vẫn giữ nguyên đường rollback khi lưu lỗi.
+- Giữ nguyên bằng chứng đã lưu dạng retained, ghi sự kiện mới một lần, merge cả hai dạng lưu giữa thiết bị thay vì đánh mất observations; vẫn giữ nguyên quy tắc lỗi thắng nếu trùng bàn. Không chuyển đổi/xoá dữ liệu cũ.
+- PWA mở qua ngày mới dọn render cache của phiên đã hoàn thành ngày trước ngay khi về màn hình ngoài game, giữ mọi lượt đang dở, kết quả, lịch sử và receipt.
+- Regression dung lượng, FSRS, sync, V2, khôi phục, codec và phiên qua nửa đêm. Không thay kiến trúc lưu trữ/hosting hoặc deploy.
+
+## 26/12/2026 — Ôn đến hẹn qua ngày mới
+- Ghi thời điểm trả lời riêng từng kỹ năng trong game, không dùng thời điểm cập nhật chung của phiên để xác định đã ôn hôm nay. Giữ lượt đang dở qua nửa đêm và tính thẻ thực sự ôn hôm nay vào giới hạn 60, không tính lại thẻ đã nhận cùng ngày; thẻ luyện chữa lỗi và phần phụ trợ không trở thành lượt ôn mới.
+- Hợp nhất thời điểm giữa hai bản lưu theo từng kỹ năng mà vẫn giữ ưu tiên kết quả quên, kiểm tra khóa và thời điểm trong cả import client/server; bản lưu cũ dùng bằng chứng FSRS thực có, không đoán ngày cho lượt cũ qua hôm sau.
+- Thêm regression nửa đêm, khôi phục, merge, validation, và tách thời hạn FSRS với lượt ôn hiển thị. Không đổi schema database, không deploy.
+
+### 26/12/2026 · Sửa vòng lặp Ôn đến hẹn và hạn mức chung
+Tách lịch FSRS từng kỹ năng khỏi điều phối trong ngày. Một lần kiểm tra thường/thẻ/ngày, giãn cách cả mặt chữ trùng giữa sense ID nhưng không gộp nghĩa hay bằng chứng. Thẻ quên chỉ vào hàng chữa lỗi; bộ thủ lẻ có đường kiểm tra lại chủ động từ ngày sau. Lỗi ráp độc lập chuyển sang game ráp thay vì mắc kẹt ở câu chọn cấu tạo. Hạn mức 60 dùng chung cốt lõi, âm/ngữ cảnh và game trực tiếp; dashboard/ngăn ôn cùng số thẻ, ghi rõ phần để ngày sau. Giữ lịch FSRS và phiên đang dở, không sửa bản lưu người học.
+
 ### 23/12/2026 · Tag trạng thái trí nhớ
 Dùng cùng tag trạng thái 5 màu (xám, xanh dương, vàng, đỏ, xanh lá) ở tiêu đề disclosure chi tiết thẻ và chú giải Bộ sưu tập; giữ nhãn chữ, hình học tag hiện có, trạng thái gập và logic FSRS. 
 

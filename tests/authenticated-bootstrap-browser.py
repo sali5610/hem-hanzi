@@ -88,14 +88,14 @@ def check(engine):
         # Generate real shadow memory evidence, which uses quoted JSON keys.
         event=page.evaluate("""()=>{const item=book['好'];const event=[Date.now(),'synthetic-memory-round',3,'assembly'];if(!srsRecordItem(item,'assembly',event,Date.now()+SRS_DAY))throw Error('no memory observation');persist();return event}""")
         page.evaluate("async()=>{await sync()}")
-        assert account['data'][KEY]['好']['memorySrs']['assembly']['observations']
-        assert event in account['data'][KEY]['好']['memorySrs']['assembly']['observations'].values()
+        # Legacy (non-v2) path stores bounded evidence in events, not retained observations.
+        assert event in account['data'][KEY]['好']['memorySrs']['assembly']['events']
         page.evaluate("async()=>{savePlayState();await sync();}")
         state=page.evaluate("({session:playSession.id,token:roundToken,selected:JSON.stringify(selected)})")
         page.reload()
         boot()
         assert page.evaluate("({session:playSession.id,token:roundToken,selected:JSON.stringify(selected)})")==state
-        assert page.evaluate("Object.values(book['好'].memorySrs.assembly.observations).some(e=>e[1]==='synthetic-memory-round')")
+        assert page.evaluate("book['好'].memorySrs.assembly.events.some(e=>e[1]==='synthetic-memory-round')")
         assert not errors,errors
         # Canonical radical match in an isolated review fixture: native click,
         # checkpoint sync, reload with pending detail, no shape rewards or premature grading.
@@ -181,7 +181,7 @@ def check(engine):
             boot()
             assert page.evaluate("!SMART_REVIEW_ACCOUNT_ENABLED && !smartReviewRuntime")
             assert account['data']==before
-            assert page.evaluate("Object.values(book['好'].memorySrs.assembly.observations).some(e=>e[1]==='synthetic-memory-round')")
+            assert page.evaluate("book['好'].memorySrs.assembly.events.some(e=>e[1]==='synthetic-memory-round')")
             faults['recallOff']=False
             page.reload()
             boot()
