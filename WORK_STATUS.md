@@ -1,3 +1,7 @@
+### 27/12/2026 · Khung phân tích Ra phố thử chữ
+Gắn vai trò cú pháp cho 444 câu nâng cao theo 74 mẫu, sửa nhãn 在, 给, 和 theo ngữ cảnh và phân biệt cụm từ, lời giao tiếp.
+Base 840f9daf91981c9fcf1e10f07e377a62ce5e2653. Node 24 transfer.cjs, reading-drawer.cjs, syntax and asset stamp --check passed. Rendered analysis audit across 578 items, token categories and roles, frame lengths and subject boundaries. No device QA or deployment.
+
 ### 27/12/2026 · Ra phố thử chữ theo vốn từ tích lũy
 Thêm 90 biến thể Trung bình và 90 biến thể Khó trên 15 bài. Mỗi bài có mẫu riêng kết hợp từ cũ từ bài 2. Không tính câu bài trước thay cho mức nâng cao còn thiếu.
 Base 358c46470a4ef550efc757afaed6e0ccc1636cdb. Node 24 transfer.cjs, reading-drawer.cjs, syntax and asset stamp --check passed. Checks per-lesson mean Han length, distinct keys, clauses, eligibility and progress. No device QA or deployment.

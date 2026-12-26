@@ -1,3 +1,6 @@
+### 27/12/2026 · Khung phân tích Ra phố thử chữ
+Gắn vai trò cú pháp cho 444 câu nâng cao theo 74 mẫu, sửa nhãn 在, 给, 和 theo ngữ cảnh và phân biệt cụm từ, lời giao tiếp.
+
 ### 27/12/2026 · Ra phố thử chữ theo vốn từ tích lũy
 Thêm 90 biến thể Trung bình và 90 biến thể Khó trên 15 bài. Mỗi bài có mẫu riêng kết hợp từ cũ từ bài 2. Không tính câu bài trước thay cho mức nâng cao còn thiếu.
 

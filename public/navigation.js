@@ -2,6 +2,43 @@ const TRANSFER_GROUP_SIZE=6,TRANSFER_GROUPS_SHOWN=6
 const readingLevels=['Dễ','Trung bình','Khó']
 let readingLevel=0
 /* Navigation, activity coverage and durable play sessions. No server is required. */
+// One group per punctuation-delimited clause. Codes follow the reviewed segmentation,
+// including elided subjects. Never use a word's colour to infer its syntax.
+// s subject, S attributive inside subject, p predicate, a adverbial in predicate,
+// t fronted adverbial, o object, d attribute inside object, i indirect object,
+// x particle, v vocative, g fixed expression, f standalone object continuation.
+const readingFrames={
+ 1:{
+ 'lớp':'sapo spo','làm quen':'spo sapo','quốc tịch':'spdo spdo','bận':'sap SSsap',
+ 'gia đình':'spddo po','tuổi':'Sspp Sspp','món':'sppo appo','điểm đến':'sapo apo',
+ 'giờ':'saaap aaap','sách':'sspddo sspo',
+ 'việc làm':'saaap saap','đọc':'sap sapo',
+ 'lịch đi':'sapo apo','sở thích':'sppo sppo','đơn hàng':'ppiddo fff','nghề':'spo spo',
+ 'phương tiện':'spopo sppo','mua sắm':'sppo apo','đang làm':'sap sapo',
+ 'giờ tan làm':'saaap saaap','nơi gặp':'aaaap aaaap','tặng sách':'spiddo',
+ 'bài 1':'v g v g','bài 2':'spo apo','bài 3':'SSsap SSsap','bài 4':'spddo spddo',
+ 'bài 5':'sppo sppo','bài 6':'sappopo sppo','bài 7':'saaap saaap','bài 8':'saaap saap',
+ 'bài 9':'SSspoo SSspoo','bài 10':'saapddo spoo','bài 11':'saapo sapo',
+ 'bài 12':'sapoo sppdo','bài 13':'sppddo sppddo','bài 14':'sssappo sappo','bài 15':'sappo sppo'
+ },
+ 2:{
+ 'giáo viên':'spo sapo spddo','người quen':'spo spo sapo','chị gái':'spdo spddo spdo',
+ 'quan hệ':'spddo sapddo sapddo','gia đình':'spddo spddo po','lớp học':'saaap saaap saaap',
+ 'hẹn':'saaapx saapp aaapx','món ăn':'sppo appo sappo ppo','công việc':'saap saaap saaap',
+ 'sách':'sspddo sspddo spddo','kế hoạch':'sappo tsapo tsppo','điểm hẹn':'saaapx sappo saaapx',
+ 'đổi điểm':'sppo sappo ppo sssppo','chọn món':'sppo appo sappo ppo','gộp đơn':'spddo spddo spddo',
+ 'ca làm':'saaap saaap saaap','tìm người':'saap saap saaap','chuyển quà':'spiddo spiddo',
+ 'nghỉ làm':'saap saap saaap','chênh lệch':'sppddo sppddo sapo','tuyến đi':'sappo aaap appo',
+ 'biết làm':'sppo sappo ppo sappo',
+ 'bài 1':'v g g v g v g','bài 2':'spo sapo sapo spo','bài 3':'SSspdo SSspdo spddox',
+ 'bài 4':'spddo po spddo apddo','bài 5':'spo appo sppo aap','bài 6':'sappopo sapp saap apopo',
+ 'bài 7':'saaap saaap spaapoppo','bài 8':'saap saap ttspppddddo',
+ 'bài 9':'sssapopo SSSSSspoo SSSSspoo','bài 10':'sap sapo saaaaapddddo',
+ 'bài 11':'sappo aaapo saapo pop','bài 12':'sapx apo spoo appop',
+ 'bài 13':'ppiddo piddo sapoo ppdo','bài 14':'sssappo spp appo saaapo',
+ 'bài 15':'sssapo sappo spooo aappo'
+ }
+}
 const ACTIVITY_DEFS=[
  {key:'radicals',name:'Nhận mặt bộ thủ',group:0,stage:0,desc:'Nhớ hình dáng các bộ xuất hiện trong bài'},
  {key:'assembly',name:'Ráp thành chữ',group:1,stage:1,desc:'Đặt các thành phần vào đúng vị trí'},
@@ -4138,6 +4175,7 @@ return rows.map(([id,base,swap,scene,q,answers,m,n,guess,hint],i)=>{
  const lesson=Number(id.split('/')[0]),t=lessonPatternLexical[id][base].map(x=>x.slice())
  changes[i].forEach((pos,j)=>t[pos][0]=swap.split(' ')[j])
  const h=t.map(x=>x[0]).join(''), kind=base==='不客气！'?'Cụm giao tiếp cố định':/[。！？]$/u.test(base)?'Mẫu câu':'Cụm từ'
+ if(h==='您多喝一点儿茶。')t[0][2]=1
  const target=scene==='Suy luận'?guess||(h.includes('妈妈')?'妈妈':'饭店'):''
  const clue=hint||(target==='妈妈'?'女 gợi nhóm nghĩa, 马 (mǎ) gợi âm. Âm có thể khác thanh.':'饣 gợi nhóm nghĩa, 反 (fǎn) gợi âm. Đây chỉ là manh mối.')
  const keys=t.filter(x=>x[1]).map(([w])=>{
@@ -4371,6 +4409,46 @@ function readingScenarios(level){
  }
  return rows
 }
+function readingSyntax(level,topic,tokens){
+ const clauses=readingFrames[level][topic]?.split(' ')
+ if(!clauses)return
+ let group=1,index=0
+ for(const token of tokens){
+  const [word,color]=token
+  if(!color){group++;index=0;continue}
+  const code=clauses[group-1]?.[index++]
+  if(!code)return
+  const id=set=>set.includes(code)?group:0
+  token.splice(2,token.length-2,id('sS'),code==='i'?100+group:id('odf'),id('paoid'),id('at'),id('Sd'))
+  if(word==='在')token[1]=code==='p'?'verb':'grammar'
+  if(word==='给')token[1]=code==='a'?'grammar':'verb'
+  if(word==='和')token[1]='grammar'
+ }
+}
+function readingRole(token){
+ const [w,,...ids]=token
+ const roles=Object.values(patternSyntaxRoles).filter((_,j)=>ids[j]).map(x=>x[0])
+ if(roles.length)return roles.join(' · ')
+ if(['你好','对不起','谢谢','不客气','再见'].includes(w))return 'Lời giao tiếp'
+ if(['同学','老师','大家','女士'].includes(w))return 'Hô ngữ'
+ if(['了','吗','吧','呢'].includes(w))return 'Trợ từ cuối câu'
+ if(['九','点','半'].includes(w))return 'Cụm thời gian'
+ if(w==='书店')return 'Mốc vị trí'
+ if(w==='前')return 'Phương vị'
+ if(['书','男朋友','妹妹'].includes(w))return 'Trung tâm cụm danh từ'
+ return ''
+}
+function readingAnalysis(d){
+ const words=d.t.filter(t=>t[1])
+ const line=renderAnnotatedHanzi(d.h,d.t)
+ const phrase=!words.some(t=>t[4])?({'书店前':'Cụm nơi chốn','九点半':'Cụm thời gian','我男朋友':'Cụm danh từ','两个妹妹':'Cụm danh từ'}[d.h]||'Lời giao tiếp'):''
+ const details=words.map(token=>{
+  const [w,c]=token
+  return '<p><span class="sentence-hanzi" lang="zh-CN">'+renderPatternSlot({category:c},w,0)+'</span> '+d.lex[w].join(' · ')+'<br><small>'+readingRole(token)+'</small></p>'
+ }).join('')
+ return '<div class="sentence-hanzi" lang="zh-CN">'+line+'</div>'+(phrase?'<small>'+phrase+'</small>':'')+'<p>'+words.map(([w])=>d.lex[w][0]).join(' ')+'</p><b>'+d.m+'</b><p>'+transferZh(d.n)+'</p><details><summary>Từ loại và vai trò</summary>'+details+'</details>'
+}
+
 function readingPool(level,limit,bank=transferBank()){
  if(!level)return bank.filter(d=>transferEligible(d,limit))
  const words=new Map()
@@ -4413,6 +4491,12 @@ function readingPool(level,limit,bank=transferBank()){
    const {k,d,token}=item
    t.push([w,token[1],0]);lex[w]=d.lex[w]
    if(!keys.includes(k))keys.push(k)
+  }
+  readingSyntax(level,topic,t)
+  for(const [word,color] of t){
+   if(word==='在'&&color==='verb')lex[word]=['zài','động từ','ở, nằm tại']
+   if(word==='给'&&color==='grammar')lex[word]=['gěi','giới từ','cho']
+   if(word==='和')lex[word]=['hé','liên từ','và']
   }
   const lesson=Math.max(...keys.map(k=>k.at)),a=answer.split('|')
   const typed=aliases||a.length===1
@@ -4677,7 +4761,7 @@ function openTransfer(lesson,short,items=null){
   const words=d.t.filter(x=>x[1])
   function analyse(){
    used('Phân tích')
-   detail.innerHTML='<div class="sentence-hanzi" lang="zh-CN">'+renderAnnotatedHanzi(d.h,d.t)+'</div><p>'+words.map(([w])=>d.lex[w][0]).join(' ')+'</p><b>'+d.m+'</b><p>'+transferZh(d.n)+'</p><details><summary>Từ loại và vai trò</summary>'+words.map(([w,c,...ids])=>'<p><span class="sentence-hanzi" lang="zh-CN">'+renderPatternSlot({category:c},w,0)+'</span> '+d.lex[w].join(' · ')+'<br><small>'+Object.values(patternSyntaxRoles).filter((_,j)=>ids[j]).map(x=>x[0]).join(' · ')+'</small></p>').join('')+'</details>'
+   detail.innerHTML=readingAnalysis(d)
   }
   button('Gợi ý',()=>{
    tips.replaceChildren()

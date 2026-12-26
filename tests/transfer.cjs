@@ -219,6 +219,23 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  const x=makeApp(undefined,undefined,null,{legacyStorage:true}).run; x("for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1};for(const l of hskLessons)navigationData.coverage[l.id]={characters:[1]}")
  assert.equal(x('transferLessonPool(9,2,readingPool(2,8)).length'),0)
  assert.equal(x('transferLessonPool(9,1,readingPool(1,8)).length'),0)
+ const audit=x(`(()=>{
+  const all=[...transferBank(),...readingPool(1,15),...readingPool(2,15)]
+  return all.map(d=>{
+   const words=d.t.filter(t=>t[1]),html=readingAnalysis(d)
+   const frames=d.id.startsWith('reading/')?readingFrames[d.id.split('/')[1]][d.id.split('/')[2]]:null
+   const shape=d.t.map(t=>t[1]?'w':' ').join('').trim()
+   return {h:d.h,valid:words.every(t=>readingRole(t)&&d.lex[t[0]][1])&&
+    (html.match(/data-category=/g)||[]).length===2*words.length&&
+    (!frames||frames.replace(/[a-zA-Z]/g,'w')===shape)&&
+    (!frames||d.lesson===1||html.includes('data-predicate='))&&
+    (!d.t.some((t,i)=>t[4]&&d.t[i-1]?.[2])||html.includes('pattern-clause-divider'))}
+  })
+ })()`)
+ assert.equal(audit.length,578)
+ assert.deepEqual(Array.from(audit.filter(r=>!r.valid),r=>r.h),[])
+ assert(x("readingPool(2,9).filter(r=>r.lesson===9&&r.id.endsWith('/bài 9')).every(r=>r.lex['在'][1]==='động từ'&&(readingAnalysis(r).match(/pattern-clause-divider/g)||[]).length===3)"))
+ assert(x("readingPool(2,14).some(r=>r.lex['给']?.[1]==='giới từ')"))
  const pools=[0,1,2].map(l=>x('readingPool('+l+',Infinity)'))
  assert.equal(new Set(pools.flat().map(r=>r.h)).size,pools.flat().length)
  for(let unit=1;unit<=15;unit++){
