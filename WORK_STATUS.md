@@ -1655,3 +1655,6 @@ QA 51992973861 8/8 trên 5bd4ae0. PR #45 main 6060b70 trùng nội dung. Publish
 
 ### 27/12/2026 · Mảnh chữ hiếm
 Vẽ nét độc lập với font cho 7 mảnh ở 9 chữ, gồm 𠂋 trong 后. Dùng chung trên bàn ráp, vị trí đã chọn, kết quả và chi tiết cấu tạo. Test character-structures.cjs cục bộ đạt. Chưa kiểm trên iPhone.
+
+### 27/12/2026 · Supplemental review coverage
+Base 0347218. Local catalogue before: reading 45/347, context 99/347. Preserve existing questions, fill missing readings from exact lesson pinyin and missing contexts from sense-linked bilingual examples. Panel and grader resolve the same record. Standalone components receive reading only, radicals remain excluded. Daily test now explicitly selects 45 supplemental + 60 core fixtures and counts newly charged cards separately at midnight. Local checks: memory-status-batch (347/347 both skills, restored order and compact panels), due-daily-coordination, recall-catalogue, stamp check. No production changes.

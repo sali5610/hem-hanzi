@@ -1426,3 +1426,6 @@ Popup đọc, Bắt mạch và Hoạt động cuộn phần nội dung riêng. B
 
 ### 27/12/2026 · Mảnh chữ hiếm
 Vẽ nét độc lập với font cho 7 mảnh ở 9 chữ, gồm 𠂋 trong 后. Dùng chung trên bàn ráp, vị trí đã chọn, kết quả và chi tiết cấu tạo. Test character-structures.cjs cục bộ đạt. Chưa kiểm trên iPhone.
+
+### 27/12/2026 · Ôn âm đọc và ngữ cảnh HSK1
+Bổ sung lựa chọn pinyin và câu điền từ có bản dịch cho các mục còn thiếu trong 15 bài. Thẻ chi tiết dùng cùng dữ liệu với lượt ôn, kể cả khi mở từ bản lưu cũ.

@@ -160,12 +160,12 @@ console.log('Lone radical: waits today, explicit next-day actual-skill recheck, 
 // Unified count across 60 core + 45 supplemental due cards. The header,
 // dashboard and both selectors use the same daily admission pool.
 install();seed(15,false,30*day);
-r(`var now=Date.now(),fixture=srsEligibleEntries().filter(e=>srsSupplementalQuestion(e.card,'reading'));
+r(`var now=Date.now(),fixture=srsEligibleEntries().filter(e=>srsSupplementalQuestion(e.card,'reading')).slice(0,45);
  var core=srsEligibleEntries().filter(e=>!fixture.some(f=>f.id===e.id)).slice(0,60);
  for(const e of core){e.item.nextReviewAt=now-864e5;for(const k of SRS_SUPPLEMENTAL)if(srsSupplementalQuestion(e.card,k))srsRecordItem(e.item,k,[now,'audit-'+k,3,'reading-choice'],now-864e5)}
  for(const e of fixture)srsRecordItem(e.item,'reading',[now-20*864e5,'audit-reading',3,'reading-choice'],now+30*864e5);
  var work=srsDueDailyState(now);`);
-assert(r('fixture.length>=40'));
+assert.equal(r('fixture.length'),45);assert.equal(r('core.length'),60);
 assert.equal(r('work.cards.length'),60);
 assert.equal(r('work.core.length+work.supplemental.length'),60);
 assert.equal(r('work.deferred'),r('fixture.length'));
@@ -212,7 +212,8 @@ const todayKey=r(`srsIdentity(${JSON.stringify(todayId)},book[${JSON.stringify(t
 const yesterdayKey=r(`srsIdentity(${JSON.stringify(yesterdayId)},book[${JSON.stringify(yesterdayId)}])`);
 assert(r(`srsReviewedToday(Date.now(),srsEligibleEntries()).reviewed.has(${JSON.stringify(todayKey)})`));
 assert(!r(`srsReviewedToday(Date.now(),srsEligibleEntries()).reviewed.has(${JSON.stringify(yesterdayKey)})`),'yesterday answer must not be moved by today session update');
-assert.equal(r('srsDueDailyState().cards.length'),59,'already reviewed today reduces new intake even after midnight');
+const newIntake=()=>r('((state)=>state.cards.filter(c=>!state.charged.has(srsIdentity(cardId(c),c))).length)(srsDueDailyState())');
+assert.equal(newIntake(),59,'already reviewed today reduces new intake even after midnight');
 assert(r(`srsDueDailyState().charged.has(${JSON.stringify(todayKey)})`));
 const data=Object.fromEntries(keys.filter(k=>app.storage.get(k)).map(k=>[k,JSON.parse(app.storage.get(k))]));
 const cloud=fs.readFileSync('public/cloud-save.js','utf8');
@@ -232,7 +233,7 @@ r(`var restored=navigationData.sessions[${JSON.stringify(gameId)}];delete restor
 reload(midnightAfter);
 assert(r(`srsReviewedToday(Date.now(),srsEligibleEntries()).reviewed.has(${JSON.stringify(todayKey)})`));
 assert(!r(`srsReviewedToday(Date.now(),srsEligibleEntries()).reviewed.has(${JSON.stringify(yesterdayKey)})`));
-assert.equal(r('srsDueDailyState().cards.length'),59);
+assert.equal(newIntake(),59);
 console.log('Cross-midnight answer time: yesterday stays yesterday, today consumes one intake slot; legacy event fallback survives reload.');
 
 // Same session, independently saved answers on two devices. Preserve both

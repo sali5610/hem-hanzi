@@ -1923,13 +1923,55 @@ function srsContextQuestions(){
  }
  return srsContextIndex=index;
 }
+// Only derive questions from the authored lesson sense. A saved gloss or a
+// same-glyph sibling must never become the answer key for another sense.
+let supplementalCatalogue;
+function srsLessonQuestion(card,skill,signature){
+ if(!supplementalCatalogue){
+  const vocab=hskCards.filter(c=>!c.support&&!c.legacyAlias&&!c.wordComponent&&!c.radical&&!c.componentOnly);
+  supplementalCatalogue={vocab,exact:new Map(hskCards.filter(c=>!c.legacyAlias).map(c=>[srsExactCardKey(c),c]))};
+ }
+ const {vocab,exact}=supplementalCatalogue,c=exact.get(signature);
+ if(!c)return null;
+ const reading=skill==='reading',answer=reading?c.p:c.h;
+ let prompt=c.h,why='';
+ if(!reading){
+  // Keep the translation to disambiguate e.g. numbers and personal pronouns.
+  const row=cardSentenceRows(c).find(([zh,,vi])=>zh.includes(c.h)&&vi&&!vi.includes(c.h));
+  if(!row)return null;
+  prompt=row[0].replaceAll(c.h,'＿')+' · '+row[2];
+  why=row[0]+' · '+row[1];
+ }
+ const keys=p=>p.split('/').map(srsReadingKey);
+ const used=new Set(vocab.filter(x=>x.h===c.h).flatMap(x=>keys(x.p)).concat(keys(c.p)));
+ const options=[answer];
+ const seed=[...signature].reduce((n,ch)=>(31*n+ch.codePointAt(0))>>>0,0);
+ for(const sameLength of [true,false]){
+  for(let i=0;i<vocab.length;i++){
+   const x=vocab[(seed+i)%vocab.length];
+   if(x.h===c.h||x.m===c.m||sameLength&&x.h.length!==c.h.length)continue;
+   if(reading){
+    if(x.p.includes('/')||used.has(srsReadingKey(x.p)))continue;
+    used.add(srsReadingKey(x.p));options.push(x.p);
+   }else{
+    if(x.category===c.category||x.pos===c.pos||prompt.includes(x.h)||options.includes(x.h)||x.h.includes(c.h)||c.h.includes(x.h))continue;
+    options.push(x.h);
+   }
+   if(options.length===4)return {prompt,answer,options,why,signature,skill};
+  }
+ }
+ return null;
+}
+const srsSentenceQuestions=new Map();
 function srsSupplementalQuestion(card,skill,variant=0){
  if(!card||card.radical||card.kind==='radical'||card.pos==='Bộ thủ'||card.componentOnly||!card.p)return null;
  const signature=srsExactCardKey(card);
  if(skill==='context'){
   if(card.support||card.wordComponent)return null;
   const questions=srsContextQuestions().get(signature)||[];
-  return questions.length?{...questions[variant%questions.length],signature,skill}:null;
+  if(questions.length)return {...questions[variant%questions.length],signature,skill};
+  if(!srsSentenceQuestions.has(signature))srsSentenceQuestions.set(signature,srsLessonQuestion(card,skill,signature));
+  return srsSentenceQuestions.get(signature);
  }
  if(skill!=='reading')return null;
  const engine=smartDueRuntime()?.engine;
@@ -1937,7 +1979,7 @@ function srsSupplementalQuestion(card,skill,variant=0){
  if(!srsSupplementalQuestionCache.has(signature)){
   const q=engine.makeQuestion({...card,senseId:cardId(card)},{sessionId:'supplemental-probe',questionId:'reading',modality:'glyph-to-reading',rng:()=>0});
   const answer=q?.options.find(o=>srsReadingKey(o.label)===q.answer[0])?.label;
-  srsSupplementalQuestionCache.set(signature,q&&answer&&engine.validateFrozenQuestion({...card,senseId:cardId(card)},q)?{prompt:q.prompt,answer,options:q.options.map(o=>o.label),signature,skill}:null);
+  srsSupplementalQuestionCache.set(signature,q&&answer&&engine.validateFrozenQuestion({...card,senseId:cardId(card)},q)?{prompt:q.prompt,answer,options:q.options.map(o=>o.label),signature,skill}:srsLessonQuestion(card,skill,signature));
  }
  return srsSupplementalQuestionCache.get(signature);
 }
