@@ -855,25 +855,23 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   const checkpoint=await t.run("accountRecallCheckpoint({owner:scope,epoch:activeEpoch}).write('due',null,{turn:{sessionId:'fixture'}})");
   assert(checkpoint&&checkpoint.raw,'local checkpoint saved while HTTP request still held');
   assert.deepEqual(calls,['hem-hanzi-legacy-receipt','hem-hanzi-recall-checkpoint']);
-  // A sync in flight no longer blocks the result: an invalid draft is refused without writing,
-  // a valid one is installed locally with its checkpoint, and ordinary sync delivers it later.
+  // A local checkpoint still saves while sync owns the network lock.
+  // Completion must not install a stale grade while that GET is outstanding.
   assert.equal((await t.run("accountRecallHost({owner:scope,epoch:activeEpoch}).commit({})")).status,'conflict');
   assert.equal(t.run('recallCommitInFlight'),false);assert.equal(t.reloads(),0);assert.equal(t.writes(),0);
   const local=await t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':JSON.stringify({'你-1':{seen:1}})};return host.commit({transactionId:'fixture',before,after,checkpointKind:'due',checkpointRaw:store.getItem(scoped('recall-checkpoint-v1:due'))});})()");
-  assert.equal(local.status,'applied');assert.equal(local.local,true);
-  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),null);
-  assert.equal(t.run("JSON.parse(store.getItem(scoped('hanzi-garden-v1')))['你-1'].seen"),1);
+  assert.equal(local.status,'retry');assert.equal(local.reason,'sync-running');
+  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),checkpoint.raw);
+  assert.equal(t.run("store.getItem(scoped('hanzi-garden-v1'))"),null);
   assert.equal(t.run('recallCommitInFlight'),false);assert.equal(t.reloads(),0);assert.equal(t.writes(),0);
   releaseRead();await syncing;
-  assert.equal(posts,1,'ordinary sync sends the locally committed result after GET resumes');
-  // A boot write that timed out holds sync; the next screening result must still be saved on this device.
-  t.run("syncWriteBlocked='WRITE-TIMEOUT'");
-  const again=await t.run("accountRecallCheckpoint({owner:scope,epoch:activeEpoch}).write('due',null,{turn:{sessionId:'fixture-2'}})");
-  assert(again&&again.raw);
-  const held2=await t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':JSON.stringify({'你-1':{seen:2}})};return host.commit({transactionId:'fixture-2',before,after,checkpointKind:'due',checkpointRaw:store.getItem(scoped('recall-checkpoint-v1:due'))});})()");
-  assert.equal(held2.status,'applied');
-  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),null);
-  assert.equal(t.run("JSON.parse(store.getItem(scoped('hanzi-garden-v1')))['你-1'].seen"),2);
+  assert.equal(posts,0,'no speculative grade reached ordinary sync');
+  // A pending ordinary write is also fenced from the local fallback.
+  await t.run("writeMetadata('pending',{id:'previous',local:snapshot(),revision:1,epoch:activeEpoch})");
+  const held2=await t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':JSON.stringify({'你-1':{seen:2}})};return commitRecallLocally({owner:scope,epoch:activeEpoch},{transactionId:'fixture-2',before,after,checkpointKind:'due',checkpointRaw:store.getItem(scoped('recall-checkpoint-v1:due'))});})()");
+  assert.equal(held2.status,'retry');assert.equal(held2.reason,'sync-pending');
+  assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),checkpoint.raw);
+  assert.equal(t.run("store.getItem(scoped('hanzi-garden-v1'))"),null);
  }
  // The screening route is protected from an incoming install, including
  // entering it while the metadata record is being written.
@@ -928,7 +926,7 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   t.run("onlineOwner=scope;captureLegacyView();running=true;store.setItem(scoped('recall-checkpoint-v1:due'),'held-checkpoint')");
   await t.run("accountRecallMetadata(scope,'put',{transactionId:'previous'})");
   const result=await t.run("(()=>{const host=accountRecallHost({owner:scope,epoch:activeEpoch}),before=host.readSnapshot(),after={...before,'hanzi-garden-v1':'{}'};return host.commit({transactionId:'later',before,after,checkpointRaw:'held-checkpoint'})})()");
-  assert.equal(result.reason,'pending-or-identity');assert.equal(result.status,'conflict');
+  assert.equal(result.reason,'sync-running');assert.equal(result.status,'retry');
   assert.equal(t.run("store.getItem(scoped('recall-checkpoint-v1:due'))"),'held-checkpoint');
   assert.equal(t.run("store.getItem(scoped('hanzi-garden-v1'))"),null);
   assert.equal(t.writes(),0);

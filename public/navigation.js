@@ -1137,12 +1137,11 @@ function readRecallDraft(kind,saved){
  const p=saved?.payload,t=p?.turn;
  if(!t||t.version!==1||!Array.isArray(t.items)||!t.items.length||t.items.length>12||!Array.isArray(p.selection)||!Number.isFinite(t.createdAt)||typeof t.sessionId!=='string')return null;
  if(new Set(t.items.map(i=>i?.id)).size!==t.items.length||t.items.some(i=>typeof i?.id!=='string'))return null;
- let cards,session;
+ let cards,session,records=[];
  if(kind==='due'){
   if(!Number.isFinite(p.priority)||navigationData.sessions[t.sessionId]||currentDueTurn()||runtime.protocol.mergeCheckpoint(t,t).status!=='merged')return null;
   cards=recallDueCards().filter(c=>t.items.some(i=>i.id===cardId(c)));
-  const records=smartDueRecords(cards);
-  if(records.length!==t.items.length||t.items.some(i=>!records.some(r=>cardId(r.card)===i.id&&r.revision===i.revision&&r.dueAt===i.dueAt&&r.tier===i.tier&&r.repairRequired===i.repairRequired)))return null;
+  records=smartDueRecords(cards);
  }else{
   const ctx=p.context;
   if(ctx?.type!=='challenge'||!Array.isArray(ctx.ids)||ctx.ids.length!==3||!ctx.ids.every(lessonComplete)||navigationData.sessions[t.challengeId])return null;
@@ -1161,6 +1160,10 @@ function readRecallDraft(kind,saved){
   if(!q){if(kind!=='due'||st!==null)return null;continue;}
   if(!st||q.cardId!==i.id||q.sessionId!==t.sessionId||q.context!==kind||q.questionId!=='q-'+index||q.repairRequired!==(kind==='due'?i.repairRequired:false)||!Array.isArray(q.options)||!Array.isArray(q.answer)||!Array.isArray(st.selected)||!['prompt','choices','reveal','done'].includes(st.stage))return null;
   const card=cards.find(c=>cardId(c)===i.id);
+  const sameAppointment=kind!=='due'||records.some(r=>cardId(r.card)===i.id&&r.revision===i.revision&&r.dueAt===i.dueAt&&r.tier===i.tier&&r.repairRequired===i.repairRequired&&(i.memoryRevision===undefined||i.memoryRevision===r.memoryRevision));
+  // No stale question is ever exposed or graded. Still validate its basic
+  // checkpoint structure above; never use its old options for another card.
+  if(kind==='due'&&(!sameAppointment||t.deferred?.includes(i.id)))continue;
   // A saved cumulative question must still be equivalent to the exact text board.
   // A valid reading/meaning question is not interchangeable with glyph recognition.
   if(kind==='cumulative'&&(q.modality!=='meaning-to-glyph'||q.ordered!==false||card?.componentOnly||card?.radical||!card||[...card.h].length!==1||!session.context.ids.includes(card.lesson)))return null;
@@ -1181,9 +1184,11 @@ function readRecallDraft(kind,saved){
   for(const k of ['stage','optionsShown','hintUsed','outcome','selfRating'])if(replay[k]!==st[k])return null;
   if(JSON.stringify(replay.selected)!==JSON.stringify(st.selected))return null;
  }
- const entry=t.items.find(i=>i.question&&i.state.stage!=='done');
+ const entry=kind==='due'?runtime.review.current(t):t.items.find(i=>i.question&&i.state.stage!=='done');
  if(p.selection.length&&(!entry?.question.ordered||entry.state.stage!=='choices'||p.selection.length>entry.question.answer.length||new Set(p.selection).size!==p.selection.length||p.selection.some(id=>!entry.question.options.some(o=>o.id===id))))return null;
- return {turn:t,cards:new Map(cards.map(c=>[cardId(c),c])),selection:p.selection.slice(),checkpointRaw:saved.raw,...(kind==='due'?{priority:p.priority}:{session})};
+ const draft={turn:t,cards:new Map(cards.map(c=>[cardId(c),c])),selection:p.selection.slice(),checkpointRaw:saved.raw,...(kind==='due'?{priority:p.priority}:{session})};
+ if(kind==='due')reconcileDueScreenDraft(draft,Date.now(),records);
+ return draft;
 }
 
 function activeRecallDraft(){const kind=recallKind();return kind==='cumulative'?smartChallengeDraft:kind==='due'?smartDueDraft:null;}
@@ -1212,7 +1217,7 @@ function smartDueRuntime(){
 // A previously started screening must remain resumable even after midnight
 // or a concurrent admission fills today's intake. It is not a new admission.
 function recallDueCards(){
- return SRS_ACTIVE?srsCandidateDue().map(e=>e.card):dueReviewCards();
+ return SRS_ACTIVE?srsDueCandidates(srsEligibleEntries(),Date.now()).map(e=>e.card):dueReviewCards();
 }
 // Screening must assess a skill that is actually due. A correct answer to
 // a different, early FSRS skill cannot be accepted as a spaced repetition.
@@ -1227,6 +1232,12 @@ function srsRecallModalities(item,card,now){
  if(projection.rows.some(row=>due.has(row.skill)&&row.retrievability===null))modes.push('glyph-to-reading');
  return modes;
 }
+function dueMemoryRevision(item,id){
+ const shared=srsSharedItem(item,id);
+ // A supplemental or adaptive skill can change without touching any of
+ // the 12 legacy gradeRevision fields. Freeze the actual scheduler state.
+ return supplementalFingerprint([shared.memoryInitialDue??null,shared.memoryLegacyDue??null,SRS_ALL_SKILLS.map(k=>srsFold(shared.memorySrs?.[k])),shared.memoryConflicts||[]]);
+}
 function smartDueRecords(cards,admitAt=null){
  const runtime=smartDueRuntime();
  if(!runtime)return [];
@@ -1235,8 +1246,34 @@ function smartDueRecords(cards,admitAt=null){
   if(!stored)return [];
   const item=admitAt===null?stored:{...stored,nextReviewAt:srsAdmissionDue(stored,id,admitAt)};
   const task=!card.radical&&[...card.h].length===1?characterPath([card]).tasks.find(t=>t.h===card.h&&playableAssemblyTask(t)):null;
-  return [{card:{...card,senseId:id},tier:item.tier||0,dueAt:item.nextReviewAt??0,revision:runtime.protocol.gradeRevision(item),repairRequired:!!item.assemblyRetry&&(!SRS_ACTIVE||!!task),parts:task?.parts,...(SRS_ACTIVE?{allowedModalities:srsRecallModalities(item,card,admitAt??Date.now())}:{})}];
+  return [{card:{...card,senseId:id},tier:item.tier||0,dueAt:item.nextReviewAt??0,revision:runtime.protocol.gradeRevision(item),repairRequired:!!item.assemblyRetry&&(!SRS_ACTIVE||!!task),parts:task?.parts,...(SRS_ACTIVE?{allowedModalities:srsRecallModalities(item,card,admitAt??Date.now()),memoryRevision:dueMemoryRevision(stored,id)}:{})}];
  });
+}
+// Preserve the frozen group and every valid answer; only stale cards
+// leave the active cursor. On resume after midnight compare the day of
+// each actual answer, rather than counting all old answers as today's.
+function reconcileDueScreenDraft(draft,now=Date.now(),records=null){
+ const runtime=smartDueRuntime(),review=runtime?.review;
+ const ids=new Set(draft.turn.items.map(i=>i.id));
+ const cards=recallDueCards().filter(c=>ids.has(cardId(c)));
+ records=records??smartDueRecords(cards);
+ if(!review?.reconcile)return records;
+ const excluded=[];
+ if(SRS_ACTIVE){
+  const daily=new Map(),entries=srsEligibleEntries();
+  for(const item of draft.turn.items){
+   const card=cards.find(c=>cardId(c)===item.id);if(!card)continue;
+   const at=item.state?.ratedAt??item.state?.answeredAt??now,day=srsDay(at);
+   if(!daily.has(day)){const end=new Date(at);end.setHours(23,59,59,999);daily.set(day,srsReviewedToday(Math.min(now,end.getTime()),entries));}
+   const state=daily.get(day);
+   if(state.reviewed.has(srsIdentity(item.id,book[item.id]))||state.reviewedFaces.has(srsDailyFace(card)))excluded.push(item.id);
+  }
+ }
+ const before=review.current(draft.turn)?.question.questionId;
+ const next=review.reconcile(draft.turn,records,now,excluded);
+ if(review.current(next)?.question.questionId!==before)draft.selection=[];
+ draft.turn=next;draft.cards=new Map(cards.map(c=>[cardId(c),c]));
+ return records;
 }
 // Inspect actual constructible questions, not merely bank availability. Missing
 // options (including exact-sense drift) must never count as forgotten cards.
@@ -1261,7 +1298,7 @@ function startSmartDuePreview(cards,onlySkills=null){
  if(recallCheckpointBusy)return true;
  const saved=runtime.checkpoint?.read('due');
  smartDueDraft=smartDueDraft||restoreRecallDraft('due',saved);
- if(smartDueDraft){if(onRecallView('due'))renderSmartDuePreview();else go('#review/due');return true;}
+ if(smartDueDraft){reconcileDueScreenDraft(smartDueDraft);if(onRecallView('due'))renderSmartDuePreview();else go('#review/due');return true;}
  if(!cards.length)return false;
  const now=Date.now(),records=smartDueRecords(cards,SRS_ACTIVE?now:null);
  // New FSRS screens must actually test a modeled due skill; existing saved
@@ -1377,9 +1414,16 @@ function closeRecallGameForQueue(s){
  s.completed=s.activities.map(a=>a.key);
  s.finished=s.reviewClosed=true;
 }
+function recallRepairClaimActive(session,ref){
+ // A superseded/skipped plan must not permanently consume an unresolved
+ // source receipt. Retain actual skill grades and genuine completed games.
+ if(session.skillAnswers?.[srsAnswerKey(ref.id,ref.skill)])return true;
+ if(session.finished)return !session.reviewClosed;
+ return !Array.isArray(session.context?.skillTargets)||session.context.skillTargets.some(t=>t.id===ref.id&&t.skills.includes(ref.skill));
+}
 function queuedRecallErrors(now=Date.now()){
  const sessions=Object.values(navigationData.sessions),claimed=new Set();
- for(const session of sessions)for(const ref of session.context?.recallRepairSources||[])claimed.add(ref.source+'|'+ref.id+'|'+ref.skill);
+ for(const session of sessions)for(const ref of session.context?.recallRepairSources||[])if(recallRepairClaimActive(session,ref))claimed.add(ref.source+'|'+ref.id+'|'+ref.skill);
  const pending=new Map();
  for(const source of sessions){
   if(!source.context?.recallBatchQueued&&!source.context?.recallDeferredRecognition)continue;
@@ -1506,7 +1550,7 @@ function recallSummary(decision,plan){
  const count=decision.remediationIds.length-pending.length;
  return '<p role="status">Đúng '+correct+'/'+decision.observations.length+' · '+decision.pass.length+' thẻ vượt qua · '+count+' thẻ cần ôn lại</p>'+
   (pending.length?'<p>'+pending.length+(count?' thẻ luyện kèm (':' thẻ để ôn riêng (')+[...new Set(pending)].join(', ')+').</p>':'')+
-  '<p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại':'')+'</p>';
+  '<p>'+plan.workload+' mục luyện dự kiến'+(decision.defer.length?' · '+decision.defer.length+' thẻ đã đổi lịch hoặc được ôn ở phiên khác · không tính điểm':'')+'</p>';
  }
  const observed=decision.observations;
  const skipped=observed.filter(o=>o.outcome==='skipped').length;
@@ -1526,14 +1570,14 @@ function recallSummary(decision,plan){
   (failed?'<p>'+failed+' thẻ chưa nhớ được gom để luyện chung.</p>':observed.length?'<p>Không có thẻ cần gom vào game luyện lỗi trong lượt này.</p>':'')+
   (pendingRepair?'<p>'+pendingRepair+' thẻ cần ráp lại trong Ôn bằng game, không tính là quên câu vừa trả lời.</p>':'')+
   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
-  (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch, cần kiểm tra lại</p>':'');
+  (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch hoặc được ôn ở phiên khác · không tính điểm</p>':'');
 }
 async function commitSmartDuePreview(draft){
  const runtime=smartDueRuntime(),host=runtime?.accountCommit||runtime?.localCommit;
  if(!host||draft!==smartDueDraft||gameStorage.fenced||recallCheckpointBusy)return false;
- const current=smartDueRecords(recallDueCards().filter(c=>draft.cards.has(cardId(c))));
- const now=Date.now(),decision=runtime.review.finalize(draft.turn,current,now);
- if(!decision||decision.defer.length)return false;
+ const now=Date.now(),current=SRS_ACTIVE?reconcileDueScreenDraft(draft,now):smartDueRecords(recallDueCards().filter(c=>draft.cards.has(cardId(c))));
+ const decision=runtime.review.finalize(draft.turn,current,now);
+ if(!decision)return false;
  const plan=planRecallRemediation(runtime,decision,draft.priority);
  if(!plan)return false;
  if(plan.session)setPackedStart(plan.session);
@@ -1553,6 +1597,7 @@ async function commitSmartDuePreview(draft){
  // Retry is safe only before a receipt exists. Other outcomes stay fenced
  // for normal boot recovery; do not auto-reload into the same network outage.
  if(result.status==='retry')return 'retry';
+ if(result.status==='refresh-required')return 'refresh';
  if(result.status!=='applied')return 'recovery';
  const route=staged.session.finished||deferred||!recallNeedsGame(decision)?'#review/due':sessionLink(staged.session);
  if(result.local&&adoptLocalRecallResult(after,()=>{book=staged.book;navigationData=staged.navigation;smartDueDraft=null;smartDueSelection=[];})){
@@ -1586,6 +1631,7 @@ async function commitCumulativeRecall(draft){
  const origin=location.hash;
  const result=await host.commit({transactionId:staged.session.id,before,after,checkpointKind:'cumulative',...(runtime.checkpoint?{checkpointRaw:draft.checkpointRaw}:{})});
  if(result.status==='retry')return 'retry';
+ if(result.status==='refresh-required')return 'refresh';
  if(result.status!=='applied')return 'recovery';
  if(result.local&&adoptLocalRecallResult(after,()=>{book=JSON.parse(after['hanzi-garden-v1']);navigationData=staged.navigation;smartChallengeDraft=null;smartDueSelection=[];})){
   if(location.hash===origin)go(sessionLink(staged.session),true);
@@ -1616,6 +1662,7 @@ function bindRecallFinish(button,kind,draft,commit,close){
    if(restarting==='retry'){
     started=false;button.onclick=finishClick;button.disabled=false;button.textContent='Thử lưu lại';return;
    }
+   if(restarting==='refresh'){button.textContent='Cập nhật tiến độ · Tiếp tục lượt';button.onclick=()=>location.reload();button.disabled=false;return;}
    if(restarting==='recovery'){ recover();return; }
    if(restarting){
     if(button.disabled){
@@ -1654,11 +1701,11 @@ function renderSmartDuePreview(){
    }else bind('recall-close',close);
    return true;
   }
-  const current=smartDueRecords(recallDueCards().filter(c=>draft.cards.has(cardId(c))));
-  const decision=runtime.review.finalize(draft.turn,current,Date.now());
+  const now=Date.now(),current=SRS_ACTIVE?reconcileDueScreenDraft(draft,now):smartDueRecords(recallDueCards().filter(c=>draft.cards.has(cardId(c))));
+  const decision=runtime.review.finalize(draft.turn,current,now);
   const plan=decision&&planRecallRemediation(runtime,decision,draft.priority);
   frame(decision&&plan?recallSummary(decision,plan)+'<button class="primary" id="recall-close">Đóng</button>':'<p role="status">Chưa lập được lượt ôn an toàn. Không có điểm nào được lưu.</p><button class="primary" id="recall-close">Đóng</button>');
-  if((runtime.accountCommit||runtime.localCommit)&&decision&&plan&&!decision.defer.length){
+  if((runtime.accountCommit||runtime.localCommit)&&decision&&plan){
    const button=page.querySelector('#recall-close');
    button.textContent=!SRS_ACTIVE&&plan.session&&recallNeedsGame(decision)?'Tiếp tục ôn':'Hoàn tất lượt ôn';
    bindRecallFinish(button,'due',draft,commitSmartDuePreview,()=>{if(!onRecallView('due')||activeRecallDraft()!==draft)return;closeRecallCheckpoint('due',draft,()=>{if(smartDueDraft!==draft)return;smartDueDraft=null;if(onRecallView('due')){smartDueSelection=[];renderReview('due');}});});
@@ -2095,7 +2142,7 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,s
 }
 function renderReview(drawerKey=''){
  if(drawerKey==='recall-challenge'){smartChallengeDraft=smartChallengeDraft||restoreRecallDraft('cumulative');if(!renderSmartDuePreview())go('#learn',true);return;}
- if(drawerKey==='due'&&smartDueRuntime()){smartDueDraft=smartDueDraft||restoreRecallDraft('due');if(smartDueDraft&&renderSmartDuePreview())return;if(savedSupplementalTurn()&&renderSupplementalReview())return;}else srsSupplementalDraft=null;
+ if(drawerKey==='due'&&smartDueRuntime()){smartDueDraft=smartDueDraft||restoreRecallDraft('due');if(smartDueDraft){reconcileDueScreenDraft(smartDueDraft);if(renderSmartDuePreview())return;}if(savedSupplementalTurn()&&renderSupplementalReview())return;}else srsSupplementalDraft=null;
  const recentMix=Object.values(navigationData.sessions).filter(s=>s.context.mixBatch&&!s.finished)
   .sort((a,b)=>b.updated-a.updated)[0];
  // Reconcile the actual active turn before calculating its remaining queue.
@@ -2423,7 +2470,7 @@ function reconcileAdaptiveTurn(session,now=Date.now()){
    const ref=session.context.recallRepairSources?.find(r=>r.id===target.id&&r.skill===row.skill);
    if(ref){
     const claimedElsewhere=Object.values(navigationData.sessions).some(other=>other!==session&&
-     other.context?.recallRepairSources?.some(r=>r.source===ref.source&&r.id===ref.id&&r.skill===ref.skill)&&
+     other.context?.recallRepairSources?.some(r=>r.source===ref.source&&r.id===ref.id&&r.skill===ref.skill&&recallRepairClaimActive(other,r))&&
      (other.finished&&!other.reviewClosed||other.skillAnswers?.[key]||!other.finished&&other.id<session.id));
     if(own||!claimedElsewhere&&srsPendingRecallRepair(session,target.id,row.skill,item))rows.push(row);
    }else if(row.due<=now||own||row.skill==='assembly'&&item.assemblyRetry||srsPendingRecallRepair(session,target.id,row.skill,item))rows.push(row);

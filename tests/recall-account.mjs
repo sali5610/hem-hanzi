@@ -44,7 +44,7 @@ async function runAccountTests(create,assert){
  reset();mode='reject';out=await a.begin(id,draft('e'));assert.equal(out.status,'rejected');assert.equal(cloud.revision,7);assert.ok(record);
  reset();mode='switch';out=await a.begin(id,draft('f'));assert.equal(out.status,'uncertain');assert.ok(record);assert.equal(await a.acknowledge(record,id),false);assert.equal((await a.recover(id,clone(cloud))).reason,'identity-or-record');
  reset();cloud.data[bk].休.tier=1;out=await a.begin(id,draft('g'));assert.equal(out.reason,'stale-base');assert.equal(posts,0);assert.equal(record,null);
- reset();local[bk]='{}';out=await a.begin(id,draft('h'));assert.equal(out.reason,'stale-base');assert.equal(posts,0);
+ reset();local[bk]='{}';out=await a.begin(id,draft('h'));assert.equal(out.reason,'stale-local');assert.equal(posts,0);
  reset();const unexpected=draft('i');unexpected.after[keys[1]]='{}';assert.equal((await a.begin(id,unexpected)).reason,'unexpected-partition');
  reset();mode='drop-before';await a.begin(id,draft('j'));cloud.receipts.reset='new-epoch';assert.equal((await a.recover(id,clone(cloud))).reason,'identity-or-record');assert.equal(posts,1);
  reset();await a.begin(id,draft('k'));cloud.data[nk].sessions.k.screenReceipt.pass=[];assert.equal((await a.recover(id,clone(cloud))).reason,'receipt-diverged');
@@ -181,5 +181,5 @@ for(const fixture of [{},{card:{h:'多',p:'duō',m:'bao nhiêu; đến mức nà
  store:testStore,metadataAt:testMetadata,navigator:{locks:{request:async(_name,_opts,fn)=>fn()}},document:{querySelector:()=>({})},makeLocation:reload=>({reload}),assert:(ok,message)=>assert.ok(ok,message)
  });
 }
-assert.equal(hostChecks,24);
+assert.equal(hostChecks,32);
 console.log('actual account host/boot fixture:',hostChecks,'scenarios PASS');

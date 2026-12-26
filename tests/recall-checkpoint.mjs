@@ -46,7 +46,8 @@ async function runCheckpointTests(createCheckpoint,engine,protocol,review,cumula
  saved=await checkpoint.write('due',saved.raw,{turn:tampered,selection:[tile],priority:70});
  assert.equal(reload().restoreRecallDraft('due'),null);
  saved=await checkpoint.write('due',saved.raw,{turn,selection:[tile],priority:70});
- book.休.nextReviewAt=2;assert.equal(reload().restoreRecallDraft('due'),null);book.休.nextReviewAt=1;
+ book.休.nextReviewAt=2;const partial=reload().restoreRecallDraft('due');
+ assert.deepEqual(partial.turn.deferred,['休']);assert.deepEqual(partial.selection,[tile]);assert.equal(review.current(partial.turn).id,'妈妈');book.休.nextReviewAt=1;
  navigationData.sessions['due-test']={};assert.equal(reload().restoreRecallDraft('due'),null);delete navigationData.sessions['due-test'];
  const cum=cumulative.begin({session,boards:[{index:0,page:0,cards:[card]}],studied:()=>true,now,attemptId:'cum-test',rng:()=>.37});
  const cs=await checkpoint.write('cumulative',null,{turn:cum,selection:[],context:session.context});

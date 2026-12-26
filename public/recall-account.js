@@ -51,7 +51,8 @@ export function createAccountRecallCommit({keys,readCloud,readPreflight=readClou
     throw error;
    }
    if(!current(id)||!owns(cloud,id))return {status:'conflict',reason:'identity-or-epoch-changed'};
-   if(!same(project(cloud.data),draft.before)||!same(readSnapshot(),draft.before))return {status:'conflict',reason:'stale-base'};
+   if(!same(readSnapshot(),draft.before))return {status:'conflict',reason:'stale-local'};
+   if(!same(project(cloud.data),draft.before))return {status:'conflict',reason:'stale-base',cloud};
    if(keys.some(k=>k!=='hanzi-garden-v1'&&k!=='hanzi-match-navigation-v1'&&draft.before[k]!==draft.after[k]))return {status:'conflict',reason:'unexpected-partition'};
    const data={...cloud.data};
    for(const k of keys){if(draft.after[k]===null)delete data[k];else data[k]=JSON.parse(draft.after[k]);}

@@ -554,7 +554,7 @@ function accountRecallIdentityCurrent(id){
  return !localPreview&&!v2Gameplay&&!legacyFailure&&!upgradeBlocked&&!resetting&&scope===id.owner&&onlineOwner===id.owner&&activeEpoch===id.epoch&&activeLegacyScope()&&!generationChanged();
 }
 async function accountRecallAdapter(id){
- const {createAccountRecallCommit}=await import('./recall-account.js?v=recall-network-1');
+ const {createAccountRecallCommit}=await import('./recall-account.js?v=recall-conflict-1');
  return createAccountRecallCommit({
   keys:saveKeys,readCloud,readPreflight:readRecallPreflight,
   post:(record,retry)=>cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:id.owner,epoch:id.epoch,device,revision:record.revision,mutation:record.mutation,data:record.data})},retry?35000:15000),
@@ -588,6 +588,7 @@ async function commitRecallLocally(id,draft){
   if(!accountRecallIdentityCurrent(id)||legacyFailure||!legacyViewCurrent())return {status:'conflict',reason:'checkpoint-changed'};
   if(await accountRecallMetadata(id.owner,'get'))return {status:'conflict',reason:'pending-or-identity'};
   if(await readMetadata(incomingInstallKey,null))return {status:'retry',reason:'incoming-install'};
+  if(await readMetadata('pending',null)||running)return {status:'retry',reason:'sync-pending'};
   if(!accountRecallIdentityCurrent(id)||legacyFailure||!legacyViewCurrent()||typeof draft.checkpointRaw!=='string'||store.getItem(checkpointKey)!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
   if(saveKeys.some(k=>store.getItem(scoped(k))!==draft.before[k]))return {status:'conflict',reason:'stale-local'};
   if(saveKeys.some(k=>k!=='hanzi-garden-v1'&&k!=='hanzi-match-navigation-v1'&&draft.before[k]!==draft.after[k]))return {status:'conflict',reason:'unexpected-partition'};
@@ -618,8 +619,12 @@ function accountRecallHost(id){
   readSnapshot:()=>Object.fromEntries(saveKeys.map(k=>[k,store.getItem(scoped(k))])),
   async commit(draft){
    if(!SMART_REVIEW_ACCOUNT_ENABLED||!accountRecallIdentityCurrent(id)||!appReady||signingOut||recallCommitInFlight||!legacyViewCurrent()||typeof navigator.locks?.request!=='function')return {status:'conflict',reason:'account-unavailable'};
-   // No receipt has been written: leave the finished screen available to retry.
-   if(running||syncWriteBlocked)return commitRecallLocally(id,draft);
+   // A concurrent GET may already have found a newer cloud revision.
+   // Keep the finished checkpoint until that sync settles; never grade
+   // blindly over an unresolved incoming or outgoing mutation.
+   if(!draft||typeof draft.checkpointRaw!=='string'||!['due','cumulative'].includes(draft.checkpointKind||'due'))return {status:'conflict',reason:'checkpoint-changed'};
+   if(syncWriteBlocked==='SYNC-RECALL-CONFLICT')return {status:'retry',reason:'unresolved-recall-conflict'};
+   if(running)return {status:'retry',reason:'sync-running'};
    recallCommitInFlight=true;clearTimeout(timer);
    try{const result=await withLegacyReceiptLock(async()=>{return withAccountCheckpointLock(async()=>{
     if(!['due','cumulative'].includes(draft.checkpointKind||'due')||typeof draft.checkpointRaw!=='string'||!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||store.getItem(scoped('recall-checkpoint-v1:'+(draft.checkpointKind||'due')))!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
@@ -627,9 +632,14 @@ function accountRecallHost(id){
     if(await readMetadata('pending',null))return {status:'retry',reason:'sync-pending'};
     const baseline=await readMetadata('baseline',{});
     if(!accountRecallIdentityCurrent(id)||!legacyViewCurrent())return {status:'conflict',reason:'account-unavailable'};
-    if(!sameSave(baseline,snapshot()))return {status:'retry',reason:'local-not-synced'};
     const adapter=await accountRecallAdapter(id);
     const result=await adapter.begin(id,draft);
+    if(result.reason==='stale-base'){
+     // Unsynced local admission/preferences alone are harmless. A verified
+     // different cloud baseline is not: install/merge it through normal boot
+     // before staging any grade, keeping the original screening checkpoint.
+     return sameMergeValue(result.cloud?.data,baseline)?{status:'retry',reason:'local-not-synced'}:{status:'refresh-required',reason:'remote-progress-changed'};
+    }
     // If the server confirmed precisely this staged snapshot, finish the
     // existing journal/install protocol here instead of starting the whole
     // application again. Other remote changes still require normal recovery.
@@ -648,15 +658,16 @@ function accountRecallHost(id){
     }
     return result;
    });},5000);
-   if(result.status==='retry'&&result.reason!=='incoming-install'||result.status==='conflict'&&result.reason==='stale-base'){
+   if(result.status==='retry'&&['local-not-synced','preflight-network'].includes(result.reason)){
     recallCommitInFlight=false;
     return commitRecallLocally(id,draft);
    }
+   if(result.status==='refresh-required'){recallCommitInFlight=false;return result;}
    if(result.status==='retry'){
     recallCommitInFlight=false;
     // A previously scheduled admission write may not have run yet.
     // Let ordinary sync finish, without replacing the screening mid-turn.
-    schedule();
+    if(result.reason==='sync-pending'&&syncWriteBlocked&&!running)sync().catch(syncError);else schedule();
    }
    return result;
    }catch(error){
@@ -807,7 +818,24 @@ async function sync(start=false){
       // Later local edits remain separate and will be merged after acknowledgement.
       const replay=!!(pending?.id&&pending.local&&pending.revision===cloud.revision&&pending.epoch===epoch);
       const local=replay?pending.local:currentLocal;
-      const merged=mergeSave(base,local,cloud.data);
+      let merged;
+      try{merged=mergeSave(base,local,cloud.data);}
+      catch(error){
+        // Two already committed incompatible receipts cannot be safely
+        // reconciled by guessing which grade to erase. Keep both saves.
+        // Authenticated boot may open the valid local copy for export,
+        // but never when a journal/uncertain mutation still needs recovery.
+        if(error?.message==='recall-merge-conflict'&&standaloneHosting&&scope===owner&&owner!=='guest'&&onlineOwner===owner&&
+           activeLegacyScope()&&!generationChanged()&&!legacyFailure&&!upgradeBlocked&&!accountRecord&&!pending&&sameSave(snapshot(),currentLocal)){
+          let safe=false;try{validateTransferData(currentLocal);safe=true;}catch{}
+          if(safe){
+            syncWriteBlocked='SYNC-RECALL-CONFLICT';clearTimeout(timer);queued=false;
+            status('Đã lưu trên máy · Chờ đồng bộ');
+            return {owner,synced:false,conflict:true};
+          }
+        }
+        throw error;
+      }
       // Warm, authenticated boot: there is no incoming state to install and
       // no uncertain mutation to recover. Uploading an entire growing save
       // must not be a prerequisite for opening the game.
@@ -1498,7 +1526,7 @@ let bootStage='INIT';
   }
   // Recover an interrupted preview transaction before loading any gameplay object.
   if(localPreview&&!v2Gameplay&&store.getItem(scoped('recall-commit-v1'))!==null){
-    const {createRecallCommitProtocol}=await import('./recall-commit.js?v=srs-activation-1');
+    const {createRecallCommitProtocol}=await import('./recall-commit.js?v=review-conflict-1');
     const recovered=await localRecallHost(createRecallCommitProtocol()).recover();
     if(recovered.status!=='applied'&&recovered.status!=='empty')throw Error('recall-preview-recovery-conflict');
   }
@@ -1506,7 +1534,7 @@ let bootStage='INIT';
   const enableAccountRecall=SMART_REVIEW_ACCOUNT_ENABLED&&!localPreview&&!v2Gameplay&&!!onlineOwner&&typeof navigator.locks?.request==='function';
   if(SMART_REVIEW_PREVIEW_ENABLED&&localPreview&&!v2Gameplay||enableAccountRecall){
     const [{recallEngine},{createSmartReview},{createRecallCommitProtocol},{createCumulativeRecall}]=await Promise.all([
-      import('./active-recall.js'),import('./smart-review.js?v=review-flow-audit-1'),import('./recall-commit.js?v=srs-activation-1'),import('./cumulative-recall.js')]);
+      import('./active-recall.js'),import('./smart-review.js?v=review-conflict-1'),import('./recall-commit.js?v=review-conflict-1'),import('./cumulative-recall.js')]);
     const review=createSmartReview(recallEngine);
     const protocol=createRecallCommitProtocol();
     smartReviewRuntime={review,protocol,engine:recallEngine,cumulative:createCumulativeRecall(recallEngine,review),checkpoint:enableAccountRecall?accountRecallCheckpoint({owner:scope,epoch:activeEpoch}):typeof navigator.locks?.request==='function'?localRecallCheckpoint():null,accountCommit:enableAccountRecall?accountRecallHost({owner:scope,epoch:activeEpoch}):null,localCommit:!enableAccountRecall&&typeof navigator.locks?.request==='function'?(()=>{const host=localRecallHost(protocol);return {readSnapshot:host.readSnapshot,commit:draft=>commitLocalRecallDraft(host,draft)};})():null};

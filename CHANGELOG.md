@@ -1,3 +1,9 @@
+## 26/12/2026 — Ôn đến hẹn: hoàn tất kiểm tra luồng & xung đột đồng bộ
+- Không lưu điểm từ bản cũ khi cloud đã đổi hoặc giao dịch khác còn đang xử lý; giữ lượt đang ôn để cập nhật tiến độ một cách an toàn. Khi hai bản đã ghi offline thực sự xung đột, giữ cả hai và cho mở bản trên máy để xuất tiến trình, không tự ghi đè.
+- Chỉ bỏ qua thẻ đã đổi lịch/được kiểm tra ở phiên khác; giữ nguyên các câu và đáp án hợp lệ. Nếu mọi thẻ đã bị thay thế, kết thúc lượt không chấm thêm điểm.
+- Tính FSRS theo thời điểm trả lời/đánh giá thực tế qua nửa đêm. Game chữa lỗi đã đóng mà chưa chấm kỹ năng không được làm mất thẻ quên nguồn.
+- Kiểm tra 28 suite liên quan, gồm 32 tình huống account/boot, nhiều lượt không lặp thẻ cùng ngày, batch chữa lỗi, khôi phục sau reload và cả hai trường hợp lượt xung đột một phần/toàn bộ. Không sửa dữ liệu, lịch theo kỹ năng, schema, hosting; development only, chưa deploy.
+
 ## 26/12/2026 — Tiếp tục lượt ôn đang dở
 - Kiểm tra âm & ngữ cảnh lưu thứ tự câu/lựa chọn và màn đáp án; quay lại hoặc reload vẫn tiếp tục đúng vị trí, kể cả qua ngày mới. Kết quả và checkpoint cùng một giao dịch, phục hồi từ bằng chứng FSRS nếu app bị tắt giữa hai lần ghi.
 - Không chấm lại câu đã lưu hoặc thẻ đã đổi lịch; giữ lượt đóng để phiên khác không phục hồi nhầm. Kiểm tra dữ liệu nhập và hợp nhất checkpoint nguyên khối.

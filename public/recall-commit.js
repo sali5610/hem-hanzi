@@ -39,6 +39,8 @@ export function createRecallCommitProtocol(){
  }
  function immutablePlan(turn){
   if(turn?.version!==1||!validText(turn.sessionId)||!Number.isFinite(turn.createdAt)||!Array.isArray(turn.items)||!turn.items.length||turn.items.length>12||new Set(turn.items.map(i=>i.id)).size!==turn.items.length)return null;
+  if(turn.deferred!==undefined&&(!Array.isArray(turn.deferred)||new Set(turn.deferred).size!==turn.deferred.length||turn.deferred.some(id=>!turn.items.some(i=>i.id===id))))return null;
+  if(turn.items.some(i=>i.memoryRevision!==undefined&&(typeof i.memoryRevision!=='string'||!/^[0-9a-f]{16}$/.test(i.memoryRevision))))return null;
   if(turn.items.some(i=>!validText(i.id)||!validText(i.revision)||!Number.isFinite(i.dueAt)||!Number.isInteger(i.tier)||i.tier<0||i.tier>3||typeof i.repairRequired!=='boolean'||(i.question?i.question.cardId!==i.id||i.question.sessionId!==turn.sessionId||!validState(i.state):i.state!==null)))return null;
   return {version:turn.version,sessionId:turn.sessionId,createdAt:turn.createdAt,items:turn.items.map(({state,...i})=>i)};
  }
@@ -51,7 +53,8 @@ export function createRecallCommitProtocol(){
    if(x.question&&!state)return {status:'conflict',reason:'attempt-mismatch',cardId:x.id};
    items.push({...x,state});
   }
-  return {status:'merged',turn:{...a,items}};
+  const excluded=new Set([...(a.deferred||[]),...(b.deferred||[])]);
+  return {status:'merged',turn:{...a,items,...(excluded.size?{deferred:items.filter(i=>excluded.has(i.id)).map(i=>i.id)}:{})}};
  }
  function prepareJournal({transactionId,identity,before,after}){
   if(!validText(transactionId)||!validIdentity(identity)||!validSnapshot(before)||!validSnapshot(after))return null;

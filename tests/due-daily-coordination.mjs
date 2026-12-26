@@ -217,3 +217,83 @@ assert.equal(mergedSession.skillAnsweredAt[leftKey],midnightAfter);
 assert.equal(mergedSession.skillAnsweredAt[rightKey],midnightAfter+1);
 assert.deepEqual(mergeSave(save({...baseSession,skillAnswers:{},updated:midnightBefore}),save(right),save(left))[navKey].sessions[gameId].skillAnsweredAt,mergedSession.skillAnsweredAt);
 console.log('Concurrent adaptive answers merge per skill/time; forgotten-wins retained.');
+
+// A partially answered frozen screening survives an independent device
+// grading one of its cards. The valid wrong answer is kept for the shared
+// repair queue; the new day's answer is the only fresh charge today.
+install(undefined,midnightBefore);seed(15,false,30*day);
+r(`var screenIds=['好','你好','学生'];
+ for(const id of screenIds){const c=reviewCardFor(id),item=book[id];for(const k of srsCardSkills(c))srsRecordItem(item,k,[k==='meaning'?Date.now()-20*864e5:Date.now(),'frozen-'+k,3,'game'],item.nextReviewAt);item.nextReviewAt=srsCardStatus(item,c).due;}
+ persist();startSmartDuePreview(screenIds.map(reviewCardFor));`);
+const frozen=r('smartDueDraft.turn');
+assert.equal(frozen.items.length,3);
+function answerFrozen(turn,correct,at){
+ const q=review.current(turn).question;
+ turn=review.advance(turn,q.questionId,{type:'show-options'},at);
+ const norm=s=>q.normalize==='glyph'?s.normalize('NFC').trim():q.normalize==='pinyin'?s.normalize('NFC').trim().toLowerCase().replace(/\s+/g,''):s.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
+ const opts=q.options.slice();
+ const ids=q.answer.map(a=>opts.splice(opts.findIndex(o=>norm(o.label)===a),1)[0].id);
+ turn=review.advance(turn,q.questionId,correct?{type:'submit',ids}:{type:'skip'},at);
+ return review.advance(turn,q.questionId,{type:'rate',remembered:correct},at);
+}
+const answered=answerFrozen(answerFrozen(frozen,true,midnightBefore),false,midnightBefore);
+const saved={raw:'frozen-fixture',payload:JSON.parse(JSON.stringify({turn:answered,selection:[],priority:r('smartDueDraft.priority')}))};
+const staleId=frozen.items[0].id,wrongId=frozen.items[1].id,freshId=frozen.items[2].id;
+const staleKey=JSON.stringify(staleId);
+r(`var stale=book[${staleKey}],revisionBefore=smartReviewRuntime.protocol.gradeRevision(stale);
+ srsRecordItem(stale,'reading',[Date.now(),'other-device-reading',3,'reading-choice'],stale.nextReviewAt);persist();`);
+assert(r('revisionBefore===smartReviewRuntime.protocol.gradeRevision(stale)'),'legacy revision alone cannot detect this scheduler change');
+const remoteBook=r(`JSON.stringify(book[${staleKey}])`);
+reload(midnightAfter);
+r('this').smartReviewRuntime.checkpoint={read:()=>saved};
+assert(r('startSmartDuePreview([])'));
+assert.deepEqual(Array.from(r('smartDueDraft.turn.deferred')),[staleId]);
+assert.equal(r('smartDueDraft.turn.sessionId'),frozen.sessionId);
+assert.equal(r('smartDueDraft.turn.items[1].state.outcome'),'skipped');
+assert.equal(r('smartReviewRuntime.review.current(smartDueDraft.turn).id'),freshId);
+const final=answerFrozen(r('smartDueDraft.turn'),true,midnightAfter);
+r('smartDueDraft.turn='+JSON.stringify(final));
+assert.equal(await r('commitSmartDuePreview(smartDueDraft)'),true);
+reload(midnightAfter);
+const receipt=r('navigationData.sessions['+JSON.stringify(frozen.sessionId)+'].screenReceipt');
+assert.deepEqual(Array.from(receipt.deferred),[staleId]);
+assert.deepEqual(Array.from(receipt.pass),[freshId]);
+assert.deepEqual(Array.from(receipt.remediation),[wrongId]);
+assert.equal(r(`JSON.stringify(book[${staleKey}])`),remoteBook,'the independent memory update survives');
+assert.equal(r('book['+JSON.stringify(wrongId)+'].lastQualifiedAt'),midnightBefore);
+assert.equal(r('book['+JSON.stringify(freshId)+'].lastQualifiedAt'),midnightAfter);
+assert(!r('srsReviewedToday(Date.now(),srsEligibleEntries()).reviewed.has(srsIdentity('+JSON.stringify(wrongId)+',book['+JSON.stringify(wrongId)+']))'));
+assert(r('srsReviewedToday(Date.now(),srsEligibleEntries()).reviewed.has(srsIdentity('+JSON.stringify(freshId)+',book['+JSON.stringify(freshId)+']))'));
+assert(r('queuedRecallErrors().some(e=>e.id==='+JSON.stringify(wrongId)+')'));
+assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>app.storage.get(k)).map(k=>[k,JSON.parse(app.storage.get(k))]))));
+// A truncated/closed repair claimant with no actual grade must not hide
+// its still-unresolved source. A real skill answer may claim it.
+r(`var queued=queuedRecallErrors().find(e=>e.id===${JSON.stringify(wrongId)});
+ var repair=makeAdaptiveDueSession([queued],true,true);
+ var ref={source:queued.source,id:queued.id,skill:queued.skill};
+ repair.context.recallRepairSources=[ref];repair.context.skillTargets=[];
+ repair.finished=repair.reviewClosed=true;navigationData.sessions[repair.id]=repair;`);
+assert(r('queuedRecallErrors().some(e=>e.id==='+JSON.stringify(wrongId)+')'));
+r("repair.skillAnswers={[srsAnswerKey(ref.id,ref.skill)]:'forgotten'}");
+assert(!r('queuedRecallErrors().some(e=>e.id==='+JSON.stringify(wrongId)+')'));
+console.log('Frozen mixed screen: independent scheduler update deferred; other answers and real answer dates retained, wrong-only queue and orphan claim validated.');
+
+// If all cards change, a receipt-only completion must preserve the book.
+install(undefined,midnightBefore);seed(15,false,-day);
+r("startSmartDuePreview([reviewCardFor('好')])");
+const all=r('smartDueDraft.turn'),allId=all.items[0].id;
+const allSaved={raw:'all-deferred',payload:JSON.parse(JSON.stringify({turn:all,selection:[],priority:r('smartDueDraft.priority')}))};
+r("book['好'].tier=2;persist()");
+reload(midnightAfter);
+r('this').smartReviewRuntime.checkpoint={read:()=>allSaved};
+assert(r('startSmartDuePreview([])'));
+assert.deepEqual(Array.from(r('smartDueDraft.turn.deferred')),[allId]);
+const untouched=app.storage.get(keys[0]);
+assert.equal(await r('commitSmartDuePreview(smartDueDraft)'),true);
+assert.equal(app.storage.get(keys[0]),untouched);
+reload(midnightAfter);
+const allReceipt=r('navigationData.sessions['+JSON.stringify(all.sessionId)+'].screenReceipt');
+assert.equal(allReceipt.observations.length,0);
+assert.deepEqual(Array.from(allReceipt.deferred),[allId]);
+assert.doesNotThrow(()=>validateTransferData(Object.fromEntries(keys.filter(k=>app.storage.get(k)).map(k=>[k,JSON.parse(app.storage.get(k))]))));
+console.log('Fully superseded screening closes with receipt only; book byte-for-byte unchanged.');

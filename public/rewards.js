@@ -217,7 +217,12 @@ function recallFsrsSkill(evidence){
  return m==='meaning-to-glyph'?(evidence.question?.ordered?'composition':'face'):m==='glyph-to-meaning'?'meaning':m==='assembly'||m==='structure'?'assembly':null;
 }
 // Apply one first-choice recall answer to a (possibly detached) card under the FSRS schedule.
+function recallObservedAt(evidence,now){
+ const at=evidence?.ratedAt??evidence?.answeredAt;
+ return Number.isSafeInteger(at)&&at>=0&&at<=now?at:now;
+}
 function applyRecallObservation(item,evidence,remembered,sessionId,now){
+ now=recallObservedAt(evidence,now);
  const skill=recallFsrsSkill(evidence);
  if(!skill||!srsRequiredSkills(item,true).includes(skill))return false;
  const rating=remembered?SRS_RATING.good:SRS_RATING.again;
@@ -228,6 +233,7 @@ function applyRecallObservation(item,evidence,remembered,sessionId,now){
 }
 // FSRS projection for the due-screening commit; same contract as applyLegacyDueGrade.
 function applyFsrsDueGrade(item,remembered,sessionId,now,activeRound,evidence){
+ now=recallObservedAt(evidence,now);
  const canRepair=typeof srsCardSkills==='function'?srsCardSkills(item).includes('assembly'):srsRequiredSkills(item).includes('assembly');
  const repair=canRepair&&(item.assemblyRetry || item.needsReview && item.wrongAssemblyRound === activeRound);
  const skill=recallFsrsSkill(evidence);

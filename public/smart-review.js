@@ -25,11 +25,26 @@ export function createSmartReview(engine){
      if(q)break;
     }
    }
-   return {id,revision:r.revision,dueAt:r.dueAt,tier:r.tier,repairRequired:r.repairRequired===true,question:q,state:q?engine.start(q):null};
+   return {id,revision:r.revision,dueAt:r.dueAt,tier:r.tier,repairRequired:r.repairRequired===true,...(typeof r.memoryRevision==='string'?{memoryRevision:r.memoryRevision}:{}),question:q,state:q?engine.start(q):null};
   });
   return {version:1,sessionId,createdAt:now,items};
  }
- function current(turn){return turn?.items.find(i=>i.question&&i.state?.stage!=='done')||null;}
+ // Deferral preserves the frozen plan and existing answers. It is not
+ // a synthetic skip/rating and never creates a grade or remediation task.
+ function current(turn){return turn?.items.find(i=>!turn.deferred?.includes(i.id)&&i.question&&i.state?.stage!=='done')||null;}
+ function matches(i,latest,now){
+  if(!eligible(latest,now)||latest.revision!==i.revision||latest.dueAt!==i.dueAt||latest.tier!==i.tier||(latest.repairRequired===true)!==i.repairRequired||
+     i.memoryRevision!==undefined&&latest.memoryRevision!==i.memoryRevision)return false;
+  if(!i.question)return true;
+  const mode=i.question.modality==='meaning-to-glyph'&&!i.question.ordered&&[...latest.card.h].length>1?'whole-word':i.question.modality;
+  return (!Array.isArray(latest.allowedModalities)||latest.allowedModalities.includes(mode))&&engine.validateFrozenQuestion(latest.card,i.question,latest.parts);
+ }
+ function reconcile(turn,records,now,externallyReviewed=[]){
+  if(!turn||!Array.isArray(records)||!Number.isFinite(now))return turn;
+  const byId=new Map(records.map(r=>[idOf(r.card),r])),excluded=new Set([...turn.deferred||[],...externallyReviewed]);
+  const deferred=turn.items.filter(i=>excluded.has(i.id)||!matches(i,byId.get(i.id),now)).map(i=>i.id);
+  return JSON.stringify(turn.deferred||[])===JSON.stringify(deferred)?turn:{...turn,deferred};
+ }
  function advance(turn,questionId,action,now=Date.now()){
   const entry=current(turn);
   if(!entry||entry.question.questionId!==questionId||!Number.isFinite(now)||now<turn.createdAt||now<(entry.state.answeredAt??turn.createdAt))return turn;
@@ -42,7 +57,7 @@ export function createSmartReview(engine){
  }
  function view(turn){
   if(!turn)return null;
-  const entry=current(turn),tested=turn.items.filter(i=>i.question&&i.state.stage==='done').length,total=turn.items.filter(i=>i.question).length;
+  const entry=current(turn),tested=turn.items.filter(i=>!turn.deferred?.includes(i.id)&&i.question&&i.state.stage==='done').length,total=turn.items.filter(i=>!turn.deferred?.includes(i.id)&&i.question).length;
   return {tested,total,ready:!entry,question:entry?{id:entry.question.questionId,...engine.view(entry.question,entry.state)}:null};
  }
  function finalize(turn,records,now){
@@ -54,14 +69,14 @@ export function createSmartReview(engine){
    const latest=byId.get(i.id);
    // Never apply a grade from a previous deadline or overwrite a card
    // that has since been updated on another device. Refresh and re-plan.
-   if(!eligible(latest,now)||latest.revision!==i.revision||latest.dueAt!==i.dueAt||latest.tier!==i.tier||(latest.repairRequired===true)!==i.repairRequired){
+   if(turn.deferred?.includes(i.id)||!matches(i,latest,now)){
     defer.push(i.id);continue;
    }
    if(!i.question){remediate.push({id:i.id,reason:'unsupported',grade:null});continue;}
    // A legacy acquisition ID may have multiple reviewed lesson contexts.
    // Never grade a question that no longer matches the current exact card,
    // even when the SRS revision and deadline are unchanged.
-   if(i.question.sessionId!==turn.sessionId||i.question.context!=='due'||(Array.isArray(latest.allowedModalities)&&!latest.allowedModalities.includes(i.question.modality==='meaning-to-glyph'&&!i.question.ordered&&[...latest.card.h].length>1?'whole-word':i.question.modality))||!engine.validateFrozenQuestion(latest.card,i.question,latest.parts)){defer.push(i.id);continue;}
+   if(i.question.sessionId!==turn.sessionId||i.question.context!=='due'){defer.push(i.id);continue;}
    const result=engine.result(i.question,i.state);
    if(!result)return null;
    const observation={...result,id:JSON.stringify([turn.sessionId,i.question.questionId,i.id]),deadline:i.dueAt,revision:i.revision,startedAt:turn.createdAt,answeredAt:i.state.answeredAt??null,ratedAt:i.state.ratedAt??null};
@@ -85,5 +100,5 @@ export function createSmartReview(engine){
   if(!Number.isFinite(workload)||workload<=0||(ids.length>1&&workload>36))return null;
   return {session,workload};
  }
- return Object.freeze({begin,current,advance,view,finalize,prepareRemediation});
+ return Object.freeze({begin,current,advance,view,finalize,reconcile,prepareRemediation});
 }
