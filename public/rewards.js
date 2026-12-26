@@ -316,7 +316,9 @@ function srsEvidenceLabel(row){
 function srsMemoryPanel(card,now=Date.now()){
  const item=book[cardId(card)];
  if(!item||!(item.seen>0||item.cleanRounds>0))return '';
- const memory=srsMemoryStatus(item,card,now),status=memory.core;
+ // Detail views may supply a compact or stale copy. Use the exact same
+ // lesson record that will be graded when this appointment opens.
+ const memory=srsMemoryStatus(item,reviewCardFor(cardId(card))||card,now),status=memory.core;
  const isMeasured=row=>Number.isFinite(row.retrievability)&&!row.historyConflict;
  const measuredCount=status.rows.filter(isMeasured).length;
  const rowHtml=row=>{

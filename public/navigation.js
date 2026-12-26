@@ -2,6 +2,43 @@ const TRANSFER_GROUP_SIZE=6,TRANSFER_GROUPS_SHOWN=6
 const readingLevels=['Dễ','Trung bình','Khó']
 let readingLevel=0
 /* Navigation, activity coverage and durable play sessions. No server is required. */
+// One group per punctuation-delimited clause. Codes follow the reviewed segmentation,
+// including elided subjects. Never use a word's colour to infer its syntax.
+// s subject, S attributive inside subject, p predicate, a adverbial in predicate,
+// t fronted adverbial, o object, d attribute inside object, i indirect object,
+// x particle, v vocative, g fixed expression, f standalone object continuation.
+const readingFrames={
+ 1:{
+ 'lớp':'sapo spo','làm quen':'spo sapo','quốc tịch':'spdo spdo','bận':'sap SSsap',
+ 'gia đình':'spddo po','tuổi':'Sspp Sspp','món':'sppo appo','điểm đến':'sapo apo',
+ 'giờ':'saaap aaap','sách':'sspddo sspo',
+ 'việc làm':'saaap saap','đọc':'sap sapo',
+ 'lịch đi':'sapo apo','sở thích':'sppo sppo','đơn hàng':'ppiddo fff','nghề':'spo spo',
+ 'phương tiện':'spopo sppo','mua sắm':'sppo apo','đang làm':'sap sapo',
+ 'giờ tan làm':'saaap saaap','nơi gặp':'aaaap aaaap','tặng sách':'spiddo',
+ 'bài 1':'v g v g','bài 2':'spo apo','bài 3':'SSsap SSsap','bài 4':'spddo spddo',
+ 'bài 5':'sppo sppo','bài 6':'sappopo sppo','bài 7':'saaap saaap','bài 8':'saaap saap',
+ 'bài 9':'SSspoo SSspoo','bài 10':'saapddo spoo','bài 11':'saapo sapo',
+ 'bài 12':'sapoo sppdo','bài 13':'sppddo sppddo','bài 14':'sssappo sappo','bài 15':'sappo sppo'
+ },
+ 2:{
+ 'giáo viên':'spo sapo spddo','người quen':'spo spo sapo','chị gái':'spdo spddo spdo',
+ 'quan hệ':'spddo sapddo sapddo','gia đình':'spddo spddo po','lớp học':'saaap saaap saaap',
+ 'hẹn':'saaapx saapp aaapx','món ăn':'sppo appo sappo ppo','công việc':'saap saaap saaap',
+ 'sách':'sspddo sspddo spddo','kế hoạch':'sappo tsapo tsppo','điểm hẹn':'saaapx sappo saaapx',
+ 'đổi điểm':'sppo sappo ppo sssppo','chọn món':'sppo appo sappo ppo','gộp đơn':'spddo spddo spddo',
+ 'ca làm':'saaap saaap saaap','tìm người':'saap saap saaap','chuyển quà':'spiddo spiddo',
+ 'nghỉ làm':'saap saap saaap','chênh lệch':'sppddo sppddo sapo','tuyến đi':'sappo aaap appo',
+ 'biết làm':'sppo sappo ppo sappo',
+ 'bài 1':'v g g v g v g','bài 2':'spo sapo sapo spo','bài 3':'SSspdo SSspdo spddox',
+ 'bài 4':'spddo po spddo apddo','bài 5':'spo appo sppo aap','bài 6':'sappopo sapp saap apopo',
+ 'bài 7':'saaap saaap spaapoppo','bài 8':'saap saap ttspppddddo',
+ 'bài 9':'sssapopo SSSSSspoo SSSSspoo','bài 10':'sap sapo saaaaapddddo',
+ 'bài 11':'sappo aaapo saapo pop','bài 12':'sapx apo spoo appop',
+ 'bài 13':'ppiddo piddo sapoo ppdo','bài 14':'sssappo spp appo saaapo',
+ 'bài 15':'sssapo sappo spooo aappo'
+ }
+}
 const ACTIVITY_DEFS=[
  {key:'radicals',name:'Nhận mặt bộ thủ',group:0,stage:0,desc:'Nhớ hình dáng các bộ xuất hiện trong bài'},
  {key:'assembly',name:'Ráp thành chữ',group:1,stage:1,desc:'Đặt các thành phần vào đúng vị trí'},
@@ -1923,13 +1960,55 @@ function srsContextQuestions(){
  }
  return srsContextIndex=index;
 }
+// Only derive questions from the authored lesson sense. A saved gloss or a
+// same-glyph sibling must never become the answer key for another sense.
+let supplementalCatalogue;
+function srsLessonQuestion(card,skill,signature){
+ if(!supplementalCatalogue){
+  const vocab=hskCards.filter(c=>!c.support&&!c.legacyAlias&&!c.wordComponent&&!c.radical&&!c.componentOnly);
+  supplementalCatalogue={vocab,exact:new Map(hskCards.filter(c=>!c.legacyAlias).map(c=>[srsExactCardKey(c),c]))};
+ }
+ const {vocab,exact}=supplementalCatalogue,c=exact.get(signature);
+ if(!c)return null;
+ const reading=skill==='reading',answer=reading?c.p:c.h;
+ let prompt=c.h,why='';
+ if(!reading){
+  // Keep the translation to disambiguate e.g. numbers and personal pronouns.
+  const row=cardSentenceRows(c).find(([zh,,vi])=>zh.includes(c.h)&&vi&&!vi.includes(c.h));
+  if(!row)return null;
+  prompt=row[0].replaceAll(c.h,'＿')+' · '+row[2];
+  why=row[0]+' · '+row[1];
+ }
+ const keys=p=>p.split('/').map(srsReadingKey);
+ const used=new Set(vocab.filter(x=>x.h===c.h).flatMap(x=>keys(x.p)).concat(keys(c.p)));
+ const options=[answer];
+ const seed=[...signature].reduce((n,ch)=>(31*n+ch.codePointAt(0))>>>0,0);
+ for(const sameLength of [true,false]){
+  for(let i=0;i<vocab.length;i++){
+   const x=vocab[(seed+i)%vocab.length];
+   if(x.h===c.h||x.m===c.m||sameLength&&x.h.length!==c.h.length)continue;
+   if(reading){
+    if(x.p.includes('/')||used.has(srsReadingKey(x.p)))continue;
+    used.add(srsReadingKey(x.p));options.push(x.p);
+   }else{
+    if(x.category===c.category||x.pos===c.pos||prompt.includes(x.h)||options.includes(x.h)||x.h.includes(c.h)||c.h.includes(x.h))continue;
+    options.push(x.h);
+   }
+   if(options.length===4)return {prompt,answer,options,why,signature,skill};
+  }
+ }
+ return null;
+}
+const srsSentenceQuestions=new Map();
 function srsSupplementalQuestion(card,skill,variant=0){
  if(!card||card.radical||card.kind==='radical'||card.pos==='Bộ thủ'||card.componentOnly||!card.p)return null;
  const signature=srsExactCardKey(card);
  if(skill==='context'){
   if(card.support||card.wordComponent)return null;
   const questions=srsContextQuestions().get(signature)||[];
-  return questions.length?{...questions[variant%questions.length],signature,skill}:null;
+  if(questions.length)return {...questions[variant%questions.length],signature,skill};
+  if(!srsSentenceQuestions.has(signature))srsSentenceQuestions.set(signature,srsLessonQuestion(card,skill,signature));
+  return srsSentenceQuestions.get(signature);
  }
  if(skill!=='reading')return null;
  const engine=smartDueRuntime()?.engine;
@@ -1937,7 +2016,7 @@ function srsSupplementalQuestion(card,skill,variant=0){
  if(!srsSupplementalQuestionCache.has(signature)){
   const q=engine.makeQuestion({...card,senseId:cardId(card)},{sessionId:'supplemental-probe',questionId:'reading',modality:'glyph-to-reading',rng:()=>0});
   const answer=q?.options.find(o=>srsReadingKey(o.label)===q.answer[0])?.label;
-  srsSupplementalQuestionCache.set(signature,q&&answer&&engine.validateFrozenQuestion({...card,senseId:cardId(card)},q)?{prompt:q.prompt,answer,options:q.options.map(o=>o.label),signature,skill}:null);
+  srsSupplementalQuestionCache.set(signature,q&&answer&&engine.validateFrozenQuestion({...card,senseId:cardId(card)},q)?{prompt:q.prompt,answer,options:q.options.map(o=>o.label),signature,skill}:srsLessonQuestion(card,skill,signature));
  }
  return srsSupplementalQuestionCache.get(signature);
 }
@@ -4096,6 +4175,7 @@ return rows.map(([id,base,swap,scene,q,answers,m,n,guess,hint],i)=>{
  const lesson=Number(id.split('/')[0]),t=lessonPatternLexical[id][base].map(x=>x.slice())
  changes[i].forEach((pos,j)=>t[pos][0]=swap.split(' ')[j])
  const h=t.map(x=>x[0]).join(''), kind=base==='不客气！'?'Cụm giao tiếp cố định':/[。！？]$/u.test(base)?'Mẫu câu':'Cụm từ'
+ if(h==='您多喝一点儿茶。')t[0][2]=1
  const target=scene==='Suy luận'?guess||(h.includes('妈妈')?'妈妈':'饭店'):''
  const clue=hint||(target==='妈妈'?'女 gợi nhóm nghĩa, 马 (mǎ) gợi âm. Âm có thể khác thanh.':'饣 gợi nhóm nghĩa, 反 (fǎn) gợi âm. Đây chỉ là manh mối.')
  const keys=t.filter(x=>x[1]).map(([w])=>{
@@ -4196,6 +4276,94 @@ function transferGroups(pool,history,now=Date.now()){
 // Spaces mark reviewed word boundaries. Reuse the original card sense and token category.
 // Stable combinations keep history keyed by the same text across sessions.
 // Each family varies the facts being tested as well as the people involved.
+// Contrast two roles. Each ordered pair changes the facts and the expected answer.
+// Keep explicit segmentation so hints and prior-study checks use the same card.
+function cumulativeReadings(level){
+ const rows=[]
+ // Alternate which fact is tested, keeping the answer tied to its role.
+ const reverse=[
+  null,
+  ['Người nói chào tạm biệt ai?','Ai được chào tạm biệt trước?'],
+  ['Tôi không biết ai?','Tôi và ai biết nhau?'],
+  ['Ai rất bận?','Người thứ hai là người nước nào?'],
+  ['Ai có hai con?','Ai có con gái nhưng không có anh trai?'],
+  ['Ai biết làm sủi cảo?','Ai thích sủi cảo nhưng không biết làm?'],
+  ['Ai muốn mua bánh bao?','Ai muốn đi siêu thị để mua sữa hôm nay?'],
+  ['Ai đi làm lúc tám giờ?','Ai chưa tan làm lúc sáu giờ chiều?'],
+  ['Ai làm ở bệnh viện?','Ai làm ở nơi khác với người tôi muốn thăm?'],
+  ['Sách của ai ở trên bàn?','Ai mua hai cuốn để trên bàn?'],
+  ['Ai mua hai cân táo?','Ai không mua táo vì giá cao?'],
+  ['Ai đang xem ti vi?','Ai đã lái xe đến bệnh viện hôm qua?'],
+  ['Ai hơi lạnh?','Ai mới định đi khám chiều nay?'],
+  ['Ai muốn uống trà?','Ai được gọi nhiều ly hơn?'],
+  ['Ngoài #, ai cũng biết nói tiếng Trung?','Ai đang viết cho giáo viên?'],
+  ['Ai muốn đi Bắc Kinh?','Ai muốn quay lại Bắc Kinh vì thấy vui?']
+ ]
+ const family='姐姐/chị 哥哥/anh 妹妹/em 妈妈/mẹ 爸爸/ba'
+ function pair(unit,cast,medium,hard){
+  const actors=cast.split(' ').map(s=>s.split('/'))
+  for(let i=0;i<6;i++){
+   const [a,x]=actors[i%actors.length],[b,y]=actors[(i+1+Math.floor(i/actors.length))%actors.length]
+   const [line,meaning,q,answer,note]=level===1?medium:hard
+   const zh=s=>s.replaceAll('A',a).replaceAll('B',b)
+   const vi=s=>s.replaceAll('@',x).replaceAll('#',y)
+   const flip=i%2===1
+   const question=vi(flip?reverse[unit][level-1]:q)
+   const target=flip?({A:'B',B:'A','中国':'泰国'})[answer]:answer
+   const choice=i>=3&&unit!==14&&target!=='中国'&&target!=='泰国'
+   const options=target==='A'?[x,y]:[y,x]
+   rows.push(['bài '+unit,zh(line),question+(choice?'':' Gõ đúng từ trong câu.'),
+    choice?[...options,'Cả hai'].join('|'):zh(target),vi(meaning),vi(note)])
+  }
+ }
+ pair(1,'老师/thầy 同学/bạn\u00a0học 大家/mọi\u00a0người',
+ ['A ， 再见 ！ B ， 谢谢 ！','Chào tạm biệt @! Cảm ơn #!','Người nói cảm ơn ai?','B','Xem cách gọi ngay trước 谢谢.'],
+ ['A ， 谢谢 ！ 不客气 ！ B ， 再见 ！ A ， 再见 ！','Cảm ơn @! Không có gì! Tạm biệt #! Tạm biệt @!','Ai vừa được cảm ơn vừa được chào tạm biệt?','A','Tìm cách gọi lặp lại trước 谢谢 và 再见.'])
+ pair(2,'老师/thầy 学生/học\u00a0sinh 你/bạn',
+ ['我 认识 A ， 不 认识 B 。','Tôi biết @, không biết #.','Tôi biết ai?','A','不 phủ định vế sau.'],
+ ['我 认识 A ， A 也 认识 我 。 我 不 认识 B ， B 认识 我 。','Tôi và @ biết nhau. Tôi không biết #, nhưng # biết tôi.','Ai biết tôi dù tôi không biết họ?','B','Đối chiếu chủ ngữ trước 认识 ở hai vế cuối.'])
+ pair(3,'姐姐/chị 老师/thầy 同学/bạn\u00a0học',
+ ['我 的 A 很 忙 ， 我 的 B 不 忙 。','@ của tôi rất bận, # của tôi không bận.','Ai không bận?','B','Tìm người đứng trước 不忙.'],
+ ['我 的 A 是 中国 人 ， 我 的 B 是 泰国 人 。 你 认识 我 的 A 吗 ？','@ của tôi là người Trung Quốc, # của tôi là người Thái. Bạn có biết @ của tôi không?','Người được hỏi đến ở cuối là người nước nào?','中国','Nối người trong câu hỏi với quốc tịch ở đầu.'])
+ pair(4,"老师/thầy 同学/bạn học 姐姐/chị",
+ ['A 有 两 个 孩子 ， B 有 三 个 孩子 。','@ có hai con, # có ba con.','Ai có ba con?','B','三个孩子 là ba đứa con.'],
+ ['A 有 两 个 女儿 ， 没有 哥哥 。 B 有 一 个 哥哥 ， 也 有 三 个 女儿 。','@ có hai con gái, không có anh trai. # có một anh trai và ba con gái.','Ai có nhiều con gái hơn?','B','So sánh 两个 và 三个 trước 女儿.'])
+ pair(5,family,
+ ['A 会 做 饺子 ， B 会 做 面条儿 。','@ biết làm sủi cảo, # biết làm mì.','Ai biết làm mì?','B','会做 chỉ khả năng làm món ăn.'],
+ ['A 喜欢 饺子 ， 不 会 做 饺子 。 B 会 做 饺子 ， 今天 很 忙 。','@ thích sủi cảo nhưng không biết làm. # biết làm nhưng hôm nay rất bận.','Ai biết làm sủi cảo nhưng đang bận?','B','Phân biệt sở thích và khả năng.'])
+ pair(6,family,
+ ['A 今天 想 去 超市 买 牛奶 ， B 想 买 包子 。','Hôm nay @ muốn đi siêu thị mua sữa, # muốn mua bánh bao.','Ai muốn mua sữa?','A','买 sau 去超市 nêu mục đích.'],
+ ['A 今天 想 去 超市 买 牛奶 ， B 也 想 去 。 B 今天 很 忙 ， 明天 坐 出租车 去 超市 。','Hôm nay @ muốn đi siêu thị mua sữa. # cũng muốn đi nhưng hôm nay bận, mai mới đi taxi đến siêu thị.','Ai cũng muốn đi nhưng phải để hôm sau?','B','Nối 也想去 với lịch ngày mai.'])
+ pair(7,family,
+ ['A 上午 八 点 上班 ， B 下午 五 点 下班 。','@ đi làm lúc tám giờ sáng, # tan làm lúc năm giờ chiều.','Ai tan làm lúc năm giờ?','B','下班 là tan làm.'],
+ ['A 下午 五 点 下班 ， B 六 点 半 下班 。 我 想 六 点 坐 出租车 去 看 电影 。','@ tan làm lúc năm giờ chiều, # lúc sáu rưỡi. Tôi muốn đi taxi xem phim lúc sáu giờ.','Theo lịch, ai đã tan làm trước lúc tôi đi?','A','So sánh 五点 và 六点半 với 六点.'])
+ pair(8,family,
+ ['A 今天 在 医院 工作 ， B 在 学校 工作 。','Hôm nay @ làm ở bệnh viện, # làm ở trường.','Ai làm ở trường?','B','在 đứng trước nơi làm việc.'],
+ ['A 在 医院 工作 ， B 在 学校 工作 。 今天 下午 我 想 去 看 在 医院 工作 的 人 。','@ làm ở bệnh viện, # làm ở trường. Chiều nay tôi muốn thăm người làm ở bệnh viện.','Tôi muốn thăm ai?','A','在医院工作的 bổ nghĩa cho 人.'])
+ pair(9,family,
+ ['A 的 书 在 桌子 上 ， B 的 书 在 椅子 上 。','Sách của @ trên bàn, sách của # trên ghế.','Sách của ai trên ghế?','B','的 chỉ chủ sở hữu.'],
+ ['A 和 B 上午 去 书店 买 书 。 A 买 的 两 本 书 在 桌子 上 ， B 买 的 那 本 在 椅子 上 。','Sáng nay @ và # đi nhà sách mua sách. Hai cuốn @ mua ở trên bàn, cuốn # mua ở trên ghế.','Ai mua cuốn duy nhất nằm trên ghế?','B','那本 thay cho 那本书. Tìm người đứng trước 买的.'])
+ pair(10,family,
+ ['A 在 超市 买 两 斤 苹果 ， B 买 三 斤 。','@ mua hai cân táo ở siêu thị, # mua ba cân.','Ai mua ba cân táo?','B','Vế sau lược bỏ 苹果.'],
+ ['苹果 很 贵 ， A 没 买 苹果 。 B 在 学校 外边 的 超市 买 三 斤 便宜 的 苹果 。','Táo đắt, @ không mua. # mua ba cân táo rẻ ở siêu thị ngoài trường.','Ai thực sự mua táo?','B','没买 phủ định việc mua của người đầu.'])
+ pair(11,family,
+ ['A 在 家 看 电视 ， B 正在 买 书 。','@ đang xem ti vi ở nhà, # đang mua sách.','Ai đang mua sách?','B','看电视 và 买书 là hai hoạt động khác nhau.'],
+ ['A 昨天 开车 去 医院 ， 今天 在 家 看 电视 。 B 今天 也 去 医院 ， 坐 出租车 去 。','Hôm qua @ lái xe đến bệnh viện, hôm nay đang xem ti vi ở nhà. Hôm nay # cũng đến bệnh viện bằng taxi.','Ai đến bệnh viện sau và không tự lái xe?','B','Đối chiếu 昨天 với 今天 và 开车 với 坐出租车.'])
+ pair(12,family,
+ ['A 今天 觉得 有点儿 冷 ， B 想 喝 一点儿 水 。','Hôm nay @ hơi lạnh, # muốn uống chút nước.','Ai muốn uống nước?','B','一点儿 chỉ lượng nước.'],
+ ['A 昨天 生病 了 ， 今天 在 家 。 B 觉得 有点儿 冷 ， 下午 想 去 医院 看病 。','Hôm qua @ bị ốm, hôm nay ở nhà. # thấy hơi lạnh, chiều muốn đến bệnh viện khám.','Ai đã bị ốm từ hôm qua?','A','生病了 cho biết sự thay đổi, 想 chỉ ý định.'])
+ pair(13,family,
+ ['A 想 喝 两 杯 茶 ， B 想 喝 一 杯 水 。','@ muốn uống hai ly trà, # muốn uống một ly nước.','Ai muốn uống nước?','B','一杯水 là một ly nước.'],
+ ['请 给 A 一 杯 茶 ， 给 B 两 杯 水 。 A 今天 觉得 有点儿 冷 ， 想 喝 热 茶 。','Xin cho @ một ly trà và # hai ly nước. Hôm nay @ hơi lạnh, muốn uống trà nóng.','Ai được gọi ít ly hơn và muốn đồ nóng?','A','So số ly sau mỗi cụm 给 rồi kiểm tra 热茶.'])
+ pair(14,family,
+ ['A 和 B 都 会 说 中文 ， B 也 会 写 汉字 。','@ và # đều biết nói tiếng Trung, # còn biết viết chữ Hán.','Ai được nhắc đích danh là biết viết?','B','都 áp dụng cho cả hai, 也 thêm một kỹ năng.'],
+ ['A 和 B 都 会 说 中文 。 A 会 读书 ， 不 会 写 汉字 。 B 正在 给 老师 写 汉字 。','@ và # đều biết nói tiếng Trung. @ biết đọc nhưng không biết viết chữ Hán. # đang viết chữ Hán cho giáo viên.','Ai biết nói nhưng không biết viết chữ Hán?','A','Phân biệt khả năng chung sau 都 với phủ định sau đó.'])
+ pair(15,family,
+ ['A 明年 想 去 北京 ， B 想 去 西安 。','Sang năm @ muốn đi Bắc Kinh, # muốn đi Tây An.','Ai muốn đi Tây An?','B','Ghép từng người với địa điểm sau 想去.'],
+ ['A 和 B 都 爱 北京 。 A 明年 想 去 西安 ， B 觉得 北京 很 好玩儿 ， 明年 还 想 去 北京 。','@ và # đều yêu Bắc Kinh. Sang năm @ muốn đi Tây An, # thấy Bắc Kinh rất vui nên muốn đi Bắc Kinh nữa.','Ai yêu Bắc Kinh nhưng dự định đi thành phố khác?','A','都爱 nói về sở thích chung, 想去 nói về kế hoạch riêng.'])
+ return rows
+}
+
 function readingScenarios(level){
  const rows=[]
  const people=['姐姐','哥哥','妹妹','弟弟','妈妈','爸爸']
@@ -4241,6 +4409,46 @@ function readingScenarios(level){
  }
  return rows
 }
+function readingSyntax(level,topic,tokens){
+ const clauses=readingFrames[level][topic]?.split(' ')
+ if(!clauses)return
+ let group=1,index=0
+ for(const token of tokens){
+  const [word,color]=token
+  if(!color){group++;index=0;continue}
+  const code=clauses[group-1]?.[index++]
+  if(!code)return
+  const id=set=>set.includes(code)?group:0
+  token.splice(2,token.length-2,id('sS'),code==='i'?100+group:id('odf'),id('paoid'),id('at'),id('Sd'))
+  if(word==='在')token[1]=code==='p'?'verb':'grammar'
+  if(word==='给')token[1]=code==='a'?'grammar':'verb'
+  if(word==='和')token[1]='grammar'
+ }
+}
+function readingRole(token){
+ const [w,,...ids]=token
+ const roles=Object.values(patternSyntaxRoles).filter((_,j)=>ids[j]).map(x=>x[0])
+ if(roles.length)return roles.join(' · ')
+ if(['你好','对不起','谢谢','不客气','再见'].includes(w))return 'Lời giao tiếp'
+ if(['同学','老师','大家','女士'].includes(w))return 'Hô ngữ'
+ if(['了','吗','吧','呢'].includes(w))return 'Trợ từ cuối câu'
+ if(['九','点','半'].includes(w))return 'Cụm thời gian'
+ if(w==='书店')return 'Mốc vị trí'
+ if(w==='前')return 'Phương vị'
+ if(['书','男朋友','妹妹'].includes(w))return 'Trung tâm cụm danh từ'
+ return ''
+}
+function readingAnalysis(d){
+ const words=d.t.filter(t=>t[1])
+ const line=renderAnnotatedHanzi(d.h,d.t)
+ const phrase=!words.some(t=>t[4])?({'书店前':'Cụm nơi chốn','九点半':'Cụm thời gian','我男朋友':'Cụm danh từ','两个妹妹':'Cụm danh từ'}[d.h]||'Lời giao tiếp'):''
+ const details=words.map(token=>{
+  const [w,c]=token
+  return '<p><span class="sentence-hanzi" lang="zh-CN">'+renderPatternSlot({category:c},w,0)+'</span> '+d.lex[w].join(' · ')+'<br><small>'+readingRole(token)+'</small></p>'
+ }).join('')
+ return '<div class="sentence-hanzi" lang="zh-CN">'+line+'</div>'+(phrase?'<small>'+phrase+'</small>':'')+'<p>'+words.map(([w])=>d.lex[w][0]).join(' ')+'</p><b>'+d.m+'</b><p>'+transferZh(d.n)+'</p><details><summary>Từ loại và vai trò</summary>'+details+'</details>'
+}
+
 function readingPool(level,limit,bank=transferBank()){
  if(!level)return bank.filter(d=>transferEligible(d,limit))
  const words=new Map()
@@ -4274,15 +4482,21 @@ function readingPool(level,limit,bank=transferBank()){
  ['kế hoạch','我 昨天 去 了 超市 。 今天 我 不 去 超市 ， 明天 我 想 去 书店 。','Điều nào chắc chắn đã xảy ra?','Hôm qua đi siêu thị|Hôm nay đi nhà sách|Đã đi cả hai nơi','Hôm qua tôi đã đi siêu thị. Hôm nay tôi không đi siêu thị, mai tôi muốn đi nhà sách.','了 xác nhận chuyến đi hôm qua. 想 chỉ ý muốn.'],
  ['điểm hẹn','我们 在 书店 前 见 吧 ！ 我 不 能 去 书店 。 我们 在 学校 外边 见 吧 ！','Nếu đồng ý với đề nghị cuối, sẽ gặp bên ngoài nơi nào? Gõ tên nơi đó.','学校','Gặp trước nhà sách nhé! Tôi không đi nhà sách được. Gặp ngoài trường nhé!','Địa điểm đầu bị từ chối. Lời hẹn sau dùng 学校外边.']
  ]
- return prompts.concat(readingScenarios(level)).flatMap(([topic,line,q,answer,m,n,aliases])=>{
+ return prompts.concat(readingScenarios(level),cumulativeReadings(level)).flatMap(([topic,line,q,answer,m,n,aliases])=>{
   const t=[],keys=[],lex={}
   for(const w of line.split(' ')){
-   if(/^[，。！]$/u.test(w)){t.push([w,null,0]);continue}
+   if(/^[，。！？]$/u.test(w)){t.push([w,null,0]);continue}
    const item=words.get(w)
    if(!item)return []
    const {k,d,token}=item
    t.push([w,token[1],0]);lex[w]=d.lex[w]
    if(!keys.includes(k))keys.push(k)
+  }
+  readingSyntax(level,topic,t)
+  for(const [word,color] of t){
+   if(word==='在'&&color==='verb')lex[word]=['zài','động từ','ở, nằm tại']
+   if(word==='给'&&color==='grammar')lex[word]=['gěi','giới từ','cho']
+   if(word==='和')lex[word]=['hé','liên từ','và']
   }
   const lesson=Math.max(...keys.map(k=>k.at)),a=answer.split('|')
   const typed=aliases||a.length===1
@@ -4398,7 +4612,7 @@ function transferEntry(lesson=0,short=false){
  return '<button '+attr+'>Chọn kiểu đọc · Tối đa 3 câu</button>'
 }
 function transferActivityState(n){
- // Use the same level-specific scope as the reader (own lesson or eligible fallback).
+ // Use the same level-specific scope as the reader (advanced levels require current lesson vocabulary).
  // Available levels must all be answered before marking the optional activity complete.
  let progress=[]
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
@@ -4441,7 +4655,7 @@ document.addEventListener('click',event=>{
 // Inside a lesson there is no 3-item cap: every eligible sentence of that lesson, most urgent first.
 function transferLessonPool(n,level=0,pool=readingPool(level,n)){
  const own=pool.filter(d=>d.lesson===n)
- return own.length?own:pool
+ return level||own.length?own:pool
 }
 function transferLessonRun(n){
  return transferGroups(transferLessonPool(n),transferHistory(transferKey())).flatMap(g=>g.items)
@@ -4503,12 +4717,10 @@ function openTransfer(lesson,short,items=null){
    stopSpeech();state=null;level=next
    if(!lesson)readingLevel=level
    pool=readingPool(level,lesson||Infinity)
+   if(lesson)pool=transferLessonPool(lesson,level,pool)
    if(!pool.length)return menu()
-   // Keep the complete in-lesson set. When an advanced level has no
-   // sentences of this lesson, retain the bounded priority-group fallback.
-   const scoped=lesson?transferLessonPool(lesson,level,pool):pool
-   const groups=transferGroups(scoped,history)
-   start(lesson&&(scoped.some(d=>d.lesson===lesson)||!level)?groups.flatMap(g=>g.items):groups[0].items)
+   const groups=transferGroups(pool,history)
+   start(lesson?groups.flatMap(g=>g.items):groups[0].items)
   })
  }
  function menu(){
@@ -4549,7 +4761,7 @@ function openTransfer(lesson,short,items=null){
   const words=d.t.filter(x=>x[1])
   function analyse(){
    used('Phân tích')
-   detail.innerHTML='<div class="sentence-hanzi" lang="zh-CN">'+renderAnnotatedHanzi(d.h,d.t)+'</div><p>'+words.map(([w])=>d.lex[w][0]).join(' ')+'</p><b>'+d.m+'</b><p>'+transferZh(d.n)+'</p><details><summary>Từ loại và vai trò</summary>'+words.map(([w,c,...ids])=>'<p><span class="sentence-hanzi" lang="zh-CN">'+renderPatternSlot({category:c},w,0)+'</span> '+d.lex[w].join(' · ')+'<br><small>'+Object.values(patternSyntaxRoles).filter((_,j)=>ids[j]).map(x=>x[0]).join(' · ')+'</small></p>').join('')+'</details>'
+   detail.innerHTML=readingAnalysis(d)
   }
   button('Gợi ý',()=>{
    tips.replaceChildren()

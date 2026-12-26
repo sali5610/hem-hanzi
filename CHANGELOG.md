@@ -1,3 +1,9 @@
+### 27/12/2026 · Khung phân tích Ra phố thử chữ
+Gắn vai trò cú pháp cho 444 câu nâng cao theo 74 mẫu, sửa nhãn 在, 给, 和 theo ngữ cảnh và phân biệt cụm từ, lời giao tiếp.
+
+### 27/12/2026 · Ra phố thử chữ theo vốn từ tích lũy
+Thêm 90 biến thể Trung bình và 90 biến thể Khó trên 15 bài. Mỗi bài có mẫu riêng kết hợp từ cũ từ bài 2. Không tính câu bài trước thay cho mức nâng cao còn thiếu.
+
 ## 26/12/2026 — Ôn đến hẹn: hoàn tất kiểm tra luồng & xung đột đồng bộ
 - Không lưu điểm từ bản cũ khi cloud đã đổi hoặc giao dịch khác còn đang xử lý; giữ lượt đang ôn để cập nhật tiến độ một cách an toàn. Khi hai bản đã ghi offline thực sự xung đột, giữ cả hai và cho mở bản trên máy để xuất tiến trình, không tự ghi đè.
 - Chỉ bỏ qua thẻ đã đổi lịch/được kiểm tra ở phiên khác; giữ nguyên các câu và đáp án hợp lệ. Nếu mọi thẻ đã bị thay thế, kết thúc lượt không chấm thêm điểm.
@@ -1423,3 +1429,9 @@ Lượt kiểm tra mặt chữ, chọn pinyin và dùng từ trong ngữ cảnh 
 
 ### 27/12/2026 · Footer popup và kết quả ôn
 Popup đọc, Bắt mạch và Hoạt động cuộn phần nội dung riêng. Bỏ qua tách khỏi đáp án. Footer đọc hiển thị Đúng/Sai, lựa chọn sai và đáp án đúng; đã xem lời giải giữ trạng thái không tính điểm. Tổng kết lượt dùng ba số liệu, danh sách thẻ và lịch sử ráp thu gọn. Regression cục bộ: transfer, round-results, context-practice, button-system.
+
+### 27/12/2026 · Mảnh chữ hiếm
+Vẽ nét độc lập với font cho 7 mảnh ở 9 chữ, gồm 𠂋 trong 后. Dùng chung trên bàn ráp, vị trí đã chọn, kết quả và chi tiết cấu tạo. Test character-structures.cjs cục bộ đạt. Chưa kiểm trên iPhone.
+
+### 27/12/2026 · Ôn âm đọc và ngữ cảnh HSK1
+Bổ sung lựa chọn pinyin và câu điền từ có bản dịch cho các mục còn thiếu trong 15 bài. Thẻ chi tiết dùng cùng dữ liệu với lượt ôn, kể cả khi mở từ bản lưu cũ.

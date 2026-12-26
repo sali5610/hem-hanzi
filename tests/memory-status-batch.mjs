@@ -56,3 +56,26 @@ assert.equal(restored.run('JSON.stringify(book['+JSON.stringify(cid)+'].memorySr
 assert(r("startSupplementalReview()&&srsSupplementalDraft.targets.length<=6"));
 assert.match(app.elements.get('#reviewdrawerpage').innerHTML,/Kiểm tra âm & ngữ cảnh/);
 console.log('Independent core and supplementary memory: real catalogue, source, overdue gold, lapse, early/tampered grades, daily/turn cap, save portability, server parity, restore and rendering.');
+
+// Every lesson sense must yield real, restorable answers, even when detail
+// cards come from an older save with only an ID and glyph.
+const audit=r(`hskCards.filter(c=>!c.support&&!c.legacyAlias).map(c=>{
+ const id=cardId(c),item=book[id]={...c,seen:2,nextReviewAt:now-day};
+ const rows=srsSupplementalRows(item,reviewCardFor(id),now);
+ const panel=srsMemoryPanel({h:c.h,senseId:id},now);
+ const ok=rows.length===2&&rows.every(row=>{
+  const q=srsSupplementalQuestion(c,row.skill);
+  if(!q||!row.canTest||!panel.includes(SRS_LABELS[row.skill])||panel.includes('Chưa có câu phù hợp'))return false;
+  const t={id,skill:row.skill,variant:0,order:q.options.map((_,i)=>i).reverse(),questionKey:supplementalQuestionKey(q)};
+  const restored=supplementalTarget({targets:[t],id:'audit'},0)?.question;
+  return restored?.answer===(row.skill==='reading'?c.p:c.h)&&q.prompt&&
+   (row.skill==='reading'||!q.prompt.includes(c.h))&&q.options.length>=2&&
+   new Set(q.options).size===q.options.length&&q.options.includes(q.answer);
+ });
+ return {id,ok};
+})`);
+assert(audit.length>=347&&audit.some(x=>x.id==='你'));
+assert.deepEqual(Array.from(audit.filter(x=>!x.ok),x=>x.id),[]);
+assert(r("srsSupplementalQuestion({...cardFor('你'),m:'unknown sense'},'context')===null"));
+assert(r("srsSupplementalQuestion({...cardFor('你'),m:'unknown sense'},'reading')===null"));
+console.log(audit.length+' lesson entries with reading and context, compact panels and restored variants.');

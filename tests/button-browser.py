@@ -775,6 +775,7 @@ def check_assembly_controls(browser, width, height, touch):
         function prepareRecording(){prepares++}
         function quizMeaning(d){return d.m}
         function escapeText(s){return String(s)}
+        function assemblyGlyphHTML(s){return escapeText(s)}
         function assemblySlotLayout(t,parts){return parts.join('')}
         function bindComponentSounds(){}
         function gameTone(){}

@@ -365,3 +365,11 @@ assert(front(run("characterStructureHTML('面',{h:'前面',traditional:'前面'}
 assert(run('hskCards.filter(c=>c.h.length>1).every(c=>compoundStudyNotes[c.h]?.every(Boolean))'));
 assert(run("hskLessons.every(l=>lessonPath([l.id]).tasks.every(t=>assemblyResultHTML(t,assemblyCard(t)).includes('origin-tip')))"));
 console.log('All short origins, mnemonics, compound notes and solved tasks covered.');
+
+for(const task of run('characterPath(hskCards).tasks')){
+ for(const part of task.parts.filter(g=>g.codePointAt(0)>65535)){
+  const svg=run('assemblyGlyphHTML('+JSON.stringify(part)+')');
+  assert(svg.includes('<path d="M'),task.h+part);
+  if(task.h==='后')assert(run("assemblyResultHTML(characterPath([cardFor('后')]).tasks[0],cardFor('后'))").includes(svg));
+ }
+}
