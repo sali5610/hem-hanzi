@@ -924,10 +924,10 @@ function validateTransferData(data){
     if((cardScope||boardScope)&&memory[0]==='memorySrs'&&[...skills,'reading','context'].includes(memory[1])&&memory[2]==='observations'){
       return Array.isArray(entry)&&entry.length===4&&transferInt(entry[0])&&safeIdentityPart(entry[1])&&entry[1].length<=96&&[1,3].includes(entry[2])&&safeIdentityPart(entry[3])&&entry[3].length<=16&&key===JSON.stringify(entry);
     }
-    if(path.length===4&&path[0]===saveKeys[3]&&path[1]==='sessions'&&['skillAnswers','skillFailures'].includes(path[3])){
+    if(path.length===4&&path[0]===saveKeys[3]&&path[1]==='sessions'&&['skillAnswers','skillFailures','skillAnsweredAt'].includes(path[3])){
       let parts;try{parts=JSON.parse(key)}catch{return false}
       return Array.isArray(parts)&&parts.length===2&&safeIdentityPart(parts[0])&&skills.includes(parts[1])&&key===JSON.stringify(parts)&&
-        (path[3]==='skillAnswers'?['remembered','forgotten'].includes(entry):entry===true);
+        (path[3]==='skillAnswers'?['remembered','forgotten'].includes(entry):path[3]==='skillFailures'?entry===true:transferInt(entry));
     }
     return false;
   }
@@ -1049,6 +1049,7 @@ function validateTransferData(data){
     transferAssert(nav.version===1&&transferObject(nav.coverage)&&transferObject(nav.sessions)&&transferInt(nav.unlocked)&&nav.unlocked>=1,'NAV');
     for(const [id,s] of Object.entries(nav.sessions)){
       transferAssert(transferObject(s)&&s.id===id&&transferObject(s.context)&&Array.isArray(s.activities)&&transferObject(s.boards)&&Array.isArray(s.completed)&&transferInt(s.index)&&transferInt(s.page),'SESSION');
+      if(Object.hasOwn(s,'skillAnsweredAt'))transferAssert(transferObject(s.skillAnsweredAt)&&transferObject(s.skillAnswers)&&Object.entries(s.skillAnsweredAt).every(([key,at])=>transferInt(at)&&Object.hasOwn(s.skillAnswers,key)),'SESSION');
       const hasReceipt=Object.hasOwn(s,'screenReceipt');
       if(hasReceipt)transferAssert(validRecallReceipt(s,id),'RECALL');
       const receiptOnly=s.activities.length===0&&s.screenReceipt&&s.screenReceipt.kind!=='cumulative'&&s.finished===true&&s.index===0&&s.page===0&&s.completed.length===0&&Object.keys(s.boards).length===0&&s.screenReceipt.remediation.length===0;

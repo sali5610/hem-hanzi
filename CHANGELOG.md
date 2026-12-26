@@ -1,3 +1,8 @@
+## 26/12/2026 — Ôn đến hẹn qua ngày mới
+- Ghi thời điểm trả lời riêng từng kỹ năng trong game, không dùng thời điểm cập nhật chung của phiên để xác định đã ôn hôm nay. Giữ lượt đang dở qua nửa đêm và tính thẻ thực sự ôn hôm nay vào giới hạn 60, không tính lại thẻ đã nhận cùng ngày; thẻ luyện chữa lỗi và phần phụ trợ không trở thành lượt ôn mới.
+- Hợp nhất thời điểm giữa hai bản lưu theo từng kỹ năng mà vẫn giữ ưu tiên kết quả quên, kiểm tra khóa và thời điểm trong cả import client/server; bản lưu cũ dùng bằng chứng FSRS thực có, không đoán ngày cho lượt cũ qua hôm sau.
+- Thêm regression nửa đêm, khôi phục, merge, validation, và tách thời hạn FSRS với lượt ôn hiển thị. Không đổi schema database, không deploy.
+
 ### 26/12/2026 · Sửa vòng lặp Ôn đến hẹn và hạn mức chung
 Tách lịch FSRS từng kỹ năng khỏi điều phối trong ngày. Một lần kiểm tra thường/thẻ/ngày, giãn cách cả mặt chữ trùng giữa sense ID nhưng không gộp nghĩa hay bằng chứng. Thẻ quên chỉ vào hàng chữa lỗi; bộ thủ lẻ có đường kiểm tra lại chủ động từ ngày sau. Lỗi ráp độc lập chuyển sang game ráp thay vì mắc kẹt ở câu chọn cấu tạo. Hạn mức 60 dùng chung cốt lõi, âm/ngữ cảnh và game trực tiếp; dashboard/ngăn ôn cùng số thẻ, ghi rõ phần để ngày sau. Giữ lịch FSRS và phiên đang dở, không sửa bản lưu người học.
 

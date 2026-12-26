@@ -20,12 +20,13 @@ function mergeAdaptiveSession(base,local,remote){
  // Never mix board indices across different immutable plans.
  if(local.id!==remote.id||!sameMergeValue(local.activities,remote.activities))return newer;
  const out={...newer,context:{...newer.context},boards:{},reviewBoardOverrides:{},skillAnswers:{},skillFailures:{}};
- const sessions=[local,remote];
+ const sessions=[local,remote],answeredAt={};
  for(const session of sessions){
   for(const [key,value] of Object.entries(session.skillAnswers||{})){
    if(value==='forgotten'||!out.skillAnswers[key])out.skillAnswers[key]=value;
   }
   for(const [key,value] of Object.entries(session.skillFailures||{}))if(value)out.skillFailures[key]=true;
+  for(const [key,at] of Object.entries(session.skillAnsweredAt||{}))if(session.skillAnswers?.[key]&&Number.isSafeInteger(at)&&at>=0)answeredAt[key]=Math.max(answeredAt[key]??0,at);
  }
  for(const key of Object.keys(out.skillFailures))if(out.skillAnswers[key])out.skillAnswers[key]='forgotten';
  const allKeys=new Set([...Object.keys(local.boards||{}),...Object.keys(remote.boards||{}),...Object.keys(local.reviewBoardOverrides||{}),...Object.keys(remote.reviewBoardOverrides||{})]);
@@ -75,6 +76,7 @@ function mergeAdaptiveSession(base,local,remote){
  // Keep ordering stable across reversed local/remote inputs.
  out.skillAnswers=Object.fromEntries(Object.entries(out.skillAnswers).sort(([a],[b])=>a<b?-1:a>b?1:0));
  out.skillFailures=Object.fromEntries(Object.entries(out.skillFailures).sort(([a],[b])=>a<b?-1:a>b?1:0));
+ if(Object.keys(answeredAt).length)out.skillAnsweredAt=Object.fromEntries(Object.entries(answeredAt).sort(([a],[b])=>a<b?-1:a>b?1:0));else delete out.skillAnsweredAt;
  return out;
 }
 // A persisted JSON object may be serialized with a different key order by

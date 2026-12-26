@@ -724,10 +724,10 @@ function reviewableCards(){
 const SRS_DAILY_LIMIT=60;
 function srsDay(now){const d=new Date(now);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function srsDailyLedger(now){const day=srsDay(now),ledger=navigationData.srsDaily;return ledger?.day===day&&ledger.ids&&typeof ledger.ids==='object'?ledger:{day,ids:{}}}
-function srsCappedCandidates(candidates,now,uniqueFace=null){
+function srsCappedCandidates(candidates,now,uniqueFace=null,completedToday=[]){
  const ledger=srsDailyLedger(now),mistake=e=>srsHasMistake(book[e.id]||e.item,e.card);
  const ordered=candidates.map(e=>({e,mistake:Number(mistake(e))})).sort((a,b)=>b.mistake-a.mistake).map(x=>x.e);
- const admitted=new Set(Object.keys(ledger.ids).map(id=>srsIdentity(id,book[id])));
+ const admitted=new Set([...Object.keys(ledger.ids).map(id=>srsIdentity(id,book[id])),...completedToday]);
  let room=Math.max(0,SRS_DAILY_LIMIT-admitted.size);
  const seen=new Set(),faces=new Set();
  return ordered.filter(e=>{
@@ -765,23 +765,27 @@ function srsDailyFace(card){
  return card?.h?(card.radical||card.kind==='radical'||card.pos==='Bộ thủ'?'radical:':'word:')+String(card.h).normalize('NFC').trim():null;
 }
 function srsReviewedToday(now,entries){
- const day=srsDay(now),reviewed=new Set(),reviewedFaces=new Set(),assemblyAttempted=new Set();
+ const day=srsDay(now),reviewed=new Set(),reviewedFaces=new Set(),assemblyAttempted=new Set(),charged=new Set();
  const today=at=>Number.isFinite(at)&&at<=now&&srsDay(at)===day;
  const identity=id=>srsIdentity(id,book[id]);
- const mark=id=>{reviewed.add(identity(id));const face=srsDailyFace(book[id]||reviewCardFor(id));if(face)reviewedFaces.add(face);};
- const add=(id,skill)=>{mark(id);if(skill==='assembly')assemblyAttempted.add(identity(id));};
- for(const session of Object.values(navigationData.sessions)){
+ const mark=(id,charge=true)=>{const key=identity(id);reviewed.add(key);if(charge)charged.add(key);const face=srsDailyFace(book[id]||reviewCardFor(id));if(face)reviewedFaces.add(face);};
+ const add=(id,skill,charge=true)=>{mark(id,charge);if(skill==='assembly')assemblyAttempted.add(identity(id));};
+ const sessions=navigationData.sessions;
+ for(const session of Object.values(sessions)){
   if(!session.context?.dueBatch)continue;
-  // A correct structure-choice with an independent repair is still not
-  // an actual assembly attempt; leave the repair eligible.
-  if(session.screenReceipt){
-   for(const e of session.screenReceipt.observations||[])if(today(e.ratedAt??e.answeredAt??session.updated))mark(e.cardId);
-   continue;
-  }
-  if(!today(session.updated))continue;
-  const targets=new Set(session.context.reviewIds||[]);
+  // Receipt timestamps belong to individual questions, not the last save.
+  // An old correct structure-choice is not an actual assembly attempt.
+  for(const e of session.screenReceipt?.observations||[])if(today(e.ratedAt??e.answeredAt??session.updated))mark(e.cardId);
+  const targets=new Set((session.context.reviewIds||[]).map(identity));
+  const started=Number(/^adaptive-(\d+)-/.exec(session.id)?.[1]);
   for(const key of Object.keys(session.skillAnswers||{})){
-   try{const [id,skill]=JSON.parse(key);if(targets.has(id)&&SRS_SKILLS.includes(skill))add(id,skill);}catch{}
+   try{
+    const [id,skill]=JSON.parse(key),at=session.skillAnsweredAt?.[key];
+    // Only infer same-day legacy answers if the whole session began today.
+    // Updating another board tomorrow is not evidence about yesterday's answer.
+    const answeredToday=Number.isFinite(at)?today(at):today(started)&&today(session.updated);
+    if(answeredToday&&targets.has(identity(id))&&SRS_SKILLS.includes(skill))add(id,skill,!session.context.recallFullRepair);
+   }catch{}
   }
  }
  // Supplemental answers are saved immediately without a session receipt.
@@ -795,17 +799,23 @@ function srsReviewedToday(now,entries){
    for(const e of events){
     if(!Array.isArray(e)||!today(e[0])||typeof e[1]!=='string')continue;
     if(e[1].startsWith('extra-')||e[1].startsWith('due-screen-'))mark(id);
-    else if(e[1].startsWith('adaptive-'))add(id,skill);
+    else if(e[1].startsWith('adaptive-')){
+     const session=sessions[e[1].split(':')[0]];
+     // Practice prerequisites and queued remediation are not fresh intake.
+     // Orphaned legacy evidence still fences repeat assessment conservatively.
+     const charge=!session||!session.context?.recallFullRepair&&session.context?.reviewIds?.some(target=>identity(target)===identity(id));
+     add(id,skill,!!charge);
+    }
    }
   }
  }
- return {reviewed,reviewedFaces,assemblyAttempted};
+ return {reviewed,reviewedFaces,assemblyAttempted,charged};
 }
 // A single daily admission pool for both core/supplemental lanes and actual
 // independent assembly repairs. Each ordinary card is assessed at most once
 // per local day; its other due skills remain due, without synthetic grades.
 function srsDueDailyState(now=Date.now(),entries=srsEligibleEntries(),core=srsCandidateDue(now,entries)){
- const {reviewed,reviewedFaces,assemblyAttempted}=srsReviewedToday(now,entries);
+ const {reviewed,reviewedFaces,assemblyAttempted,charged}=srsReviewedToday(now,entries);
  const errors=smartDueRuntime()?queuedRecallErrors(now):[];
  const key=e=>srsIdentity(e.id,e.item||e.card);
  const queued=new Set(errors.map(key));
@@ -815,14 +825,14 @@ function srsDueDailyState(now=Date.now(),entries=srsEligibleEntries(),core=srsCa
  const ordinary=e=>!reviewed.has(key(e))&&!reviewedFaces.has(srsDailyFace(e.card))&&!queued.has(key(e))&&!repairIds.has(key(e));
  const coreReady=core.filter(ordinary),extraReady=extra.filter(ordinary);
  const repairReady=repairs.filter(e=>!queued.has(key(e))&&!assemblyAttempted.has(key(e)));
- const planned=srsCappedCandidates([...repairReady,...coreReady,...extraReady],now,e=>e.independentRepair?null:srsDailyFace(e.card));
+ const planned=srsCappedCandidates([...repairReady,...coreReady,...extraReady],now,e=>e.independentRepair?null:srsDailyFace(e.card),charged);
  const admitted=new Set(planned.map(key));
  const allowed=e=>admitted.has(key(e));
  // Pending repair receipts have their own count, never duplicate them in
  // the ordinary due total. Count deferred real deadlines distinctly.
  const allDue=new Set([...core,...extra,...repairs].filter(e=>!queued.has(key(e))).map(key));
  const deferred=[...allDue].filter(id=>!admitted.has(id)).length;
- return {cards:planned.map(e=>e.card),core:coreReady.filter(allowed),supplemental:extraReady.filter(allowed),repairs:repairReady.filter(allowed),errors,deferred,reviewedCount:reviewed.size};
+ return {cards:planned.map(e=>e.card),core:coreReady.filter(allowed),supplemental:extraReady.filter(allowed),repairs:repairReady.filter(allowed),errors,deferred,reviewedCount:reviewed.size,charged};
 }
 function dueReviewCards(cards=null){
  const now=Date.now();
@@ -1450,7 +1460,7 @@ function srsSingleRadicalRetry(work,split,now){
  if(split.freshCount||queuedRecallCards(work.errors).length!==1)return null;
  const e=work.errors.find(e=>e.card.radical&&['face','meaning'].includes(e.skill)&&srsDay(e.at)!==srsDay(now)&&
   srsCardStatus(e.item,e.card,now).dueSkills.includes(e.skill));
- if(!e||!srsCappedCandidates([e],now).length)return null;
+ if(!e||!srsCappedCandidates([e],now,null,work.charged).length)return null;
  const {reviewed}=srsReviewedToday(now,[e]);
  if(reviewed.has(srsIdentity(e.id,e.item)))return null;
  const mode=e.skill==='face'?'meaning-to-glyph':'glyph-to-meaning',records=smartDueRecords([e.card],now);
@@ -2260,7 +2270,8 @@ function makeAdaptiveDueSession(candidates=srsCandidateDue(),fullRepair=false,co
   activities,orderVersion:5,groupedCurriculum:false,dualFormat:true,fullPieceBoards:true,balancedRounds:true,
   semanticBoards:true,index:0,page:0,format:'text',boards:{},completed:[],skillAnswers:{},finished:false,updated:now};
 }
-function startAdaptiveDueTurn(candidates=srsCappedCandidates(srsCandidateDue(),Date.now())){
+function startAdaptiveDueTurn(candidates=null){
+ if(candidates===null){const work=srsDueDailyState();candidates=[...work.repairs,...work.core];}
  const session=makeAdaptiveDueSession(candidates.map(e=>({...e,rows:srsRepairRows(e.card,e.rows)})));
  if(!session){go('#review/due');return null;}
  srsAdmit([...new Set((session.context.skillTargets||[]).map(t=>t.id).concat(session.context.reviewIds||[]))]);
@@ -2275,6 +2286,7 @@ function srsRecordSessionAnswer(session,id,skill,remembered){
  session.skillAnswers||={};
  // Restarting a page must not erase its first failed recall.
  if(session.skillAnswers[key]!=='forgotten')session.skillAnswers[key]=answer;
+ (session.skillAnsweredAt||={})[key]=Date.now();
  return session.skillAnswers[key];
 }
 function srsPendingOnBoard(session,index,page){

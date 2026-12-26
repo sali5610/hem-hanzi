@@ -156,3 +156,64 @@ assert(r('outcome.correct'));assert(r('srsCandidateDue().some(e=>e.id===id)'));
 const extraId=r('id');reload();
 assert(!r('srsDueDailyState().cards.some(c=>cardId(c)==='+JSON.stringify(extraId)+')'));
 console.log('One combined 60-card cap, matching drawer/dashboard including supplemental-only, reload-safe cross-skill cooldown.');
+
+// Cross-midnight adaptive game: one card was answered yesterday, another
+// today. Updating the shared session cannot move yesterday's answer to today.
+// Today's completed target must consume an intake slot even when the stored
+// ledger belonged to yesterday (already-started sessions may always finish).
+const midnightBefore=new Date(2026,11,26,23,59).getTime(),midnightAfter=midnightBefore+2*60000;
+install(undefined,midnightBefore);seed(15,false,-day);
+r(`var midnightTargets=srsDueDailyState().core.filter(e=>!e.card.radical).slice(0,2);
+ var session=makeAdaptiveDueSession(midnightTargets.map(e=>({...e,rows:[{skill:'meaning'}]})));
+ navigationData.sessions[session.id]=session;srsAdmit(session.context.reviewIds);
+ var yesterdayId=midnightTargets[0].id,todayId=midnightTargets[1].id;
+ srsRecordSessionAnswer(session,yesterdayId,'meaning',true);navPersist();`);
+const gameId=r('session.id'),yesterdayId=r('yesterdayId'),todayId=r('todayId');
+reload(midnightAfter);
+r(`var resumed=navigationData.sessions[${JSON.stringify(gameId)}];
+ srsRecordSessionAnswer(resumed,${JSON.stringify(todayId)},'meaning',true);
+ resumed.updated=Date.now();persist();navPersist();`);
+reload(midnightAfter);
+const todayKey=r(`srsIdentity(${JSON.stringify(todayId)},book[${JSON.stringify(todayId)}])`);
+const yesterdayKey=r(`srsIdentity(${JSON.stringify(yesterdayId)},book[${JSON.stringify(yesterdayId)}])`);
+assert(r(`srsReviewedToday(Date.now(),srsEligibleEntries()).reviewed.has(${JSON.stringify(todayKey)})`));
+assert(!r(`srsReviewedToday(Date.now(),srsEligibleEntries()).reviewed.has(${JSON.stringify(yesterdayKey)})`),'yesterday answer must not be moved by today session update');
+assert.equal(r('srsDueDailyState().cards.length'),59,'already reviewed today reduces new intake even after midnight');
+assert(r(`srsDueDailyState().charged.has(${JSON.stringify(todayKey)})`));
+const data=Object.fromEntries(keys.filter(k=>app.storage.get(k)).map(k=>[k,JSON.parse(app.storage.get(k))]));
+const cloud=fs.readFileSync('public/cloud-save.js','utf8');
+const validateClient=new Function(cloud.slice(0,cloud.indexOf('\nconst store')).trim()+'\n'+cloud.slice(cloud.indexOf('const TRANSFER_LIMIT='),cloud.indexOf('function transferCurrent('))+'\nreturn validateTransferData;')();
+for(const validator of [validateClient,validateTransferData]){
+ assert.doesNotThrow(()=>validator(data));
+ const broken=JSON.parse(JSON.stringify(data));
+ const times=broken[keys[3]].sessions[gameId].skillAnsweredAt,answerKey=JSON.stringify([todayId,'meaning']);
+ times[answerKey]=-1;assert.throws(()=>validator(broken),/invalid-transfer/);
+ times[answerKey]=midnightAfter;times[JSON.stringify(['invalid-card','meaning'])]=midnightAfter;assert.throws(()=>validator(broken),/invalid-transfer/);
+}
+// Legacy answers without per-answer timestamps use real FSRS events; no
+// inference from unrelated session.updated across a local-day boundary.
+r(`var restored=navigationData.sessions[${JSON.stringify(gameId)}];delete restored.skillAnsweredAt;
+ srsRecordItem(book[${JSON.stringify(todayId)}],'meaning',[Date.now(),restored.id+':0:0',3,'self-report'],Date.now()-864e5);
+ navPersist();persist();`);
+reload(midnightAfter);
+assert(r(`srsReviewedToday(Date.now(),srsEligibleEntries()).reviewed.has(${JSON.stringify(todayKey)})`));
+assert(!r(`srsReviewedToday(Date.now(),srsEligibleEntries()).reviewed.has(${JSON.stringify(yesterdayKey)})`));
+assert.equal(r('srsDueDailyState().cards.length'),59);
+console.log('Cross-midnight answer time: yesterday stays yesterday, today consumes one intake slot; legacy event fallback survives reload.');
+
+// Same session, independently saved answers on two devices. Preserve both
+// timestamps and the most recent timestamp for a repeated answer, without
+// changing the existing forgotten-wins rule.
+const mergeSave=new Function(fs.readFileSync('public/save-merge.js','utf8')+'\nreturn mergeSave;')();
+const navKey=keys[3],nav=JSON.parse(app.storage.get(navKey)),baseSession=nav.sessions[gameId];
+const leftKey=JSON.stringify([yesterdayId,'meaning']),rightKey=JSON.stringify([todayId,'meaning']);
+const left={...baseSession,updated:midnightAfter,skillAnswers:{[leftKey]:'forgotten'},skillAnsweredAt:{[leftKey]:midnightBefore}};
+const right={...baseSession,updated:midnightAfter+1,skillAnswers:{[leftKey]:'remembered',[rightKey]:'remembered'},skillAnsweredAt:{[leftKey]:midnightAfter,[rightKey]:midnightAfter+1}};
+const save=s=>({[navKey]:{...nav,sessions:{[gameId]:s}}});
+const merged=mergeSave(save({...baseSession,skillAnswers:{},updated:midnightBefore}),save(left),save(right));
+const mergedSession=merged[navKey].sessions[gameId];
+assert.equal(mergedSession.skillAnswers[leftKey],'forgotten');
+assert.equal(mergedSession.skillAnsweredAt[leftKey],midnightAfter);
+assert.equal(mergedSession.skillAnsweredAt[rightKey],midnightAfter+1);
+assert.deepEqual(mergeSave(save({...baseSession,skillAnswers:{},updated:midnightBefore}),save(right),save(left))[navKey].sessions[gameId].skillAnsweredAt,mergedSession.skillAnsweredAt);
+console.log('Concurrent adaptive answers merge per skill/time; forgotten-wins retained.');
