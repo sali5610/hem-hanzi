@@ -3313,6 +3313,17 @@ for(const session of playableSavedSessions()){
 }
 // Runs after every boot repair, including the coverage replay above.
 compactFinishedSessions();
+let lastSessionCompactionDay=srsDay(Date.now());
+function compactFinishedSessionsAfterDayChange(now=Date.now()){
+ const day=srsDay(now);
+ if(lastSessionCompactionDay===day)return false;
+ // Same retention policy as bootstrap; never compact a live board. A
+ // long-lived PWA must not require a fresh boot to reclaim old render caches.
+ if(currentView==='play')return false;
+ const changed=compactFinishedSessions(now);
+ lastSessionCompactionDay=day;
+ return changed;
+}
 migrateReadingHistory();
 function switchRecognitionFormat(format){
  if(!playSession || !recognition(activeActivity().key) || queuedTransition)return;
@@ -3507,6 +3518,7 @@ function renderRoute(){
  routeDepartureSaved=false;routeCardOverlay=false;activePageRoute=null;
  if(currentView==='play')suspendPlay();if(activeSpeech)stopSpeech();closeDialogs();for(const id of ['learnpage','lessonpage','reviewpage','reviewdrawerpage','usagepage','playpage','book','playbar'])$('#'+id).hidden=true;document.body.classList.remove('collection-open','screen-play','screen-hub','practice-mode','review-theme');
  const path=hash.split('?')[0];currentView=path.startsWith('#play/')?'play':path.startsWith('#lesson/')?'lesson':path==='#collection'?'collection':(path==='#review'||reviewDrawerKey(hash))?'review':/^#review\/usage(?:\/[^/]+)?$/.test(path)?'usage':'learn';
+ if(currentView!=='play')compactFinishedSessionsAfterDayChange();
  document.body.classList.toggle('review-theme',['review','usage'].includes(currentView));document.body.classList.add(currentView==='play'?'screen-play':'screen-hub');$('#mainnav').hidden=currentView==='play';document.querySelectorAll('[data-nav]').forEach(a=>a.setAttribute('aria-current',(currentView===a.dataset.nav||(currentView==='lesson'&&a.dataset.nav==='learn')||(currentView==='usage'&&a.dataset.nav==='review'))?'page':'false'));
  if(currentView==='play'){
   const id=decodeURIComponent(path.slice(6));

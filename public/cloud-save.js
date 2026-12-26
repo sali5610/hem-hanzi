@@ -209,6 +209,9 @@ function legacyAction(action,checkpoint){
 const gameStorage={
   // Both paths share the synchronous gameplay action boundary.
   get atomicActions(){return true},
+  // Legacy transactions are atomic at the action boundary too, but only V2
+  // uses immutable, per-event records. Do not infer the memory format from atomicActions.
+  get retainsSrsEvidence(){return !!v2Gameplay},
   get fenced(){return recallCommitInFlight||!!legacyFailure||v2Gameplay?.state().error?.code==='generation-changed'||v2Gameplay?.state().closed===true},
   runAction(action,checkpoint){return v2Gameplay?v2Gameplay.runAction(action,checkpoint):legacyAction(action,checkpoint)},
   batchWrites(write){return v2Gameplay?write():legacyAction(write)},

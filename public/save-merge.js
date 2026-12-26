@@ -11,7 +11,21 @@ function mergeSrsHistory(local,remote){
   const old=events.get(e[1]);
   if(!old||e[2]<old[2]||e[2]===old[2]&&(cmp(e,old)<0||e[0]===old[0]&&e[3]<old[3]))events.set(e[1],e);
  }
- return {base,events:[...events.values()].sort(cmp)};
+ const out={base,events:[...events.values()].sort(cmp)};
+ // Legacy atomic actions previously wrote V2-style retained observations.
+ // Preserve every valid content-addressed observation on concurrent saves,
+ // including evidence older than the selected compacted checkpoint. The
+ // FSRS canonical replay (after boot) resolves duplicate boards and grades.
+ const maps=[local?.observations,remote?.observations].filter(m=>m&&typeof m==='object'&&!Array.isArray(m));
+ if(maps.length){
+  const retained=new Map();
+  for(const map of maps)for(const [key,e] of Object.entries(map)){
+   if(!Array.isArray(e)||e.length!==4||!Number.isSafeInteger(e[0])||e[0]<0||typeof e[1]!=='string'||!e[1].length||e[1].length>96||![1,3].includes(e[2])||typeof e[3]!=='string'||e[3].length>16||key!==JSON.stringify(e))continue;
+   retained.set(key,e);
+  }
+  out.observations=Object.fromEntries([...retained].sort(([a],[b])=>a<b?-1:a>b?1:0));
+ }
+ return out;
 }
 const sameSave = (a,b) => JSON.stringify(a) === JSON.stringify(b);
 function mergeAdaptiveSession(base,local,remote){

@@ -41,6 +41,28 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   assert.equal(t.memory.has('hanzi-legacy-imported'),false);
   assert.equal((await t.run('sync()')).synced,true);
  }
+ // Actual legacy sync must not discard V2-shaped observations accidentally
+ // recorded by older legacy actions when two devices change the same skill.
+ {
+  const book='hanzi-garden-v1',prefix='hanzi-user:player:',a=[1800000000000,'phone',3,'game'],b=[1800086400000,'tablet',1,'hint'];
+  const card=history=>({h:'好',seen:1,memorySrs:{face:history}});
+  const base={[key]:{xp:10},[book]:{'好':card({base:null,events:[]})}};
+  const local={[key]:{xp:10},[book]:{'好':card({base:null,events:[],observations:{[JSON.stringify(a)]:a}})}};
+  const remote={[key]:{xp:10},[book]:{'好':card({base:null,events:[b]})}};
+  const t=setup({standaloneShell:true,local:10,remote:10});
+  for(const [k,v] of Object.entries(local))t.memory.set(prefix+k,JSON.stringify(v));
+  t.memory.set(prefix+'baseline',JSON.stringify(base));
+  let posted;
+  t.ctx.fetch=async(_,options)=>{
+   if(options.method==='POST'){posted=JSON.parse(options.body).data;return {ok:true,status:200};}
+   return {ok:true,status:200,json:async()=>({owner:'player',revision:2,data:remote,receipts:{}})};
+  };
+  assert.equal((await t.run('sync(true)')).synced,true);
+  const history=posted[book]['好'].memorySrs.face;
+  assert.deepEqual(history.observations,{[JSON.stringify(a)]:a});
+  assert.deepEqual(history.events,[b]);
+  assert.deepEqual(JSON.parse(t.memory.get(prefix+book)),posted[book],'installed exact merged book');
+ }
  // Corruption in the authenticated account's own progress must still stop
  // sync, not silently replace it with the cloud snapshot or discard it.
  {

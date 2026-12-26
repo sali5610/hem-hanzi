@@ -68,7 +68,7 @@ function srsCaptureEvidence(item,skill,good,source,legacyDue){
   return changed;
  }catch(error){
   // Fail open to the established learner flow; CI treats model errors as failures.
-  console.error('Could not record adaptive memory evidence',error);if(srsRetainsEvidence())throw error;return false;
+  console.error('Could not record adaptive memory evidence',error);if(gameStorage.atomicActions)throw error;return false;
  }
 }
 // Reconstructing an owned prerequisite is practice, not a fresh

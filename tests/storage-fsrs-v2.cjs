@@ -46,7 +46,7 @@ const t=1800000000000,day=86400000;
  const delta=recordDelta(bundle.records,legacyToRecords(restored,null,{}).records);assert.deepEqual(delta,{puts:[],deletes:[]});
  // Reviewed aliases share a projection without changing source history.
  const {legacyIdentityRegistry}=await import('../public/storage-legacy-registry.mjs');
- c.registry=legacyIdentityRegistry();c.gameStorage={atomicActions:true};c.cardId=x=>x.senseId||x.h;
+ c.registry=legacyIdentityRegistry();c.gameStorage={atomicActions:true,retainsSrsEvidence:true};c.cardId=x=>x.senseId||x.h;
  run('srsSetIdentityRegistry(registry)');
  c.book={'水':{h:'水',senseId:'水',seen:2,nextReviewAt:t+day,memorySrs:{face:{base:null,events:[[t,'old-water',3,'self-rating']]}}},
  '水-12':{h:'水',senseId:'水-12',seen:1,nextReviewAt:t+2*day},

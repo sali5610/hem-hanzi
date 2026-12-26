@@ -1,3 +1,9 @@
+## 26/12/2026 — Giảm dung lượng FSRS và bảo toàn bằng chứng khi sync
+- Tách cờ giao dịch legacy khỏi cờ lưu bằng chứng bất biến của Storage V2; lịch sử legacy mới trở lại checkpoint + 8 sự kiện gần nhất, vẫn giữ nguyên đường rollback khi lưu lỗi.
+- Giữ nguyên bằng chứng đã lưu dạng retained, ghi sự kiện mới một lần, merge cả hai dạng lưu giữa thiết bị thay vì đánh mất observations; vẫn giữ nguyên quy tắc lỗi thắng nếu trùng bàn. Không chuyển đổi/xoá dữ liệu cũ.
+- PWA mở qua ngày mới dọn render cache của phiên đã hoàn thành ngày trước ngay khi về màn hình ngoài game, giữ mọi lượt đang dở, kết quả, lịch sử và receipt.
+- Regression dung lượng, FSRS, sync, V2, khôi phục, codec và phiên qua nửa đêm. Không thay kiến trúc lưu trữ/hosting hoặc deploy.
+
 ## 26/12/2026 — Ôn đến hẹn qua ngày mới
 - Ghi thời điểm trả lời riêng từng kỹ năng trong game, không dùng thời điểm cập nhật chung của phiên để xác định đã ôn hôm nay. Giữ lượt đang dở qua nửa đêm và tính thẻ thực sự ôn hôm nay vào giới hạn 60, không tính lại thẻ đã nhận cùng ngày; thẻ luyện chữa lỗi và phần phụ trợ không trở thành lượt ôn mới.
 - Hợp nhất thời điểm giữa hai bản lưu theo từng kỹ năng mà vẫn giữ ưu tiên kết quả quên, kiểm tra khóa và thời điểm trong cả import client/server; bản lưu cũ dùng bằng chứng FSRS thực có, không đoán ngày cho lượt cũ qua hôm sau.
