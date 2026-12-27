@@ -1,3 +1,6 @@
+### 28/12/2026 · Rà tranh ở 48px
+Xem 543 ảnh khác đường dẫn của 653 lượt thẻ trên 4 bảng thu nhỏ. Thêm 9 nhóm cảnh và 13 gợi nghĩa ngắn ở phần hiển thị khi trùng cảnh. Giữ ảnh gốc, cách chia bàn, lịch ôn. Base 9d279717. PASS dependency-batches (kiểm tra đường dẫn nhóm và chú thích), card-gallery, assembly-review, round-results, game-audio, asset-versions. Chưa thử thiết bị hoặc đo tỷ lệ nhận diện với người học.
+
 ### 28/12/2026 · Tranh dễ lẫn trên cùng bàn
 Đối chiếu 653 lượt thẻ với 543 đường dẫn có file, xem mẫu 24 ảnh thu nhỏ. Phân biệt cảnh nghề y, mắc bệnh và thời gian khi cùng bàn bằng chú thích sẵn có ở Nhớ chữ đơn và lời gợi nghĩa ở bàn cũ. Giữ cách chia bàn và tranh gốc. Base 1dae7249. PASS dependency-batches, card-gallery, assembly-review, round-results, game-audio, asset-versions. Chưa rà tay toàn kho hay thử iPhone thật.
 

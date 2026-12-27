@@ -515,10 +515,27 @@ function boardClue(tile){
 }
 // Render-only groups: changing planner conflicts would move saved board indices.
 const captionScenes=[
+ ['approved-today','approved-yesterday','approved-tomorrow','modern-approved-date','modern-approved-month','l5-65e5','l5-661f-671f','part-671f','part-4eca','part-6628','modern-next','part-660e-next','modern-approved-next-year','modern-approved-last-year'],
+ ['modern-am','modern-pm','part-5348','part-65e9','modern-sundial','modern-approved-morning','modern-approved-afternoon','l7-65e9-4e0a','l15-65e9'],
+ ['l7-5206-949f','l7-5206','l7-70b9','part-949f','part-65f6'],
+ ['l9-5b66-4e60','l9-8bfb-4e66','part-8bfb','part-4e60','u5b66-751f','part-751f-student','l14-5199'],
+ ['part-6821','l8-5b66-6821','l14-4e2d-5b66','l14-5c0f-5b66','l11-5927-5b66','part-9662'],
+ ['modern-approved-scene-apple','part-679c','l10-6c34-679c','l10-82f9-679c','l10-65a4','l8-591a','l10-5c11'],
+ ['part-7c73','part-996d','l8-996d','l6-7c73-996d'],
+ ['part-997a','l5-997a-5b50','l6-5305-5b50'],
+ ['part-9762','part-6761','l5-9762-6761-513f'],
  ['surname-hu','professional-badge','l11-533b','part-533b','l8-533b-751f','l8-80e1-533b-751f','l7-533b-9662','modern-examine','l12-770b-75c5'],
  ['first-symptom','l12-75c5','part-75c5','l12-751f-75c5'],
  ['l7-70b9','l7-5206','part-949f','part-65f6','part-95f4-interval','right-now','l7-73b0-5728','l15-65f6-95f4']
 ].map(names=>new Set(names.map(name=>'hsk/'+name)));
+const shortSceneCues=new Map([
+ ['modern-am','trước trưa'],['modern-pm','sau trưa'],['modern-next','ngày mai'],
+ ['part-660e-next','năm sau'],['modern-approved-scene-apple','trong từ táo'],
+ ['modern-garment-unit','đếm quần áo'],['modern-approved-general-counter','lượng từ chung'],
+ ['modern-small-degree','một chút'],['part-95f4-interval','khoảng thời gian'],
+ ['part-751f-student','người học'],['l14-4e0a-school','theo học'],
+ ['modern-suffix','hậu tố'],['modern-animal-count','đếm con vật']
+].map(([name,cue])=>['hsk/'+name,cue]));
 function similarTileScenes(a,b){
  const left=cardImage(a),right=cardImage(b);
  return captionScenes.some(group=>group.has(left)&&group.has(right));
@@ -531,7 +548,7 @@ function boardArt(tile,label=undefined){
   if(!close)return picture;
   const d=currentCardContext(tile.d);
   const short={日:'ngày · viết',号:'ngày · nói',杯:'cốc',二:'số hai',两:'hai · đếm'};
-  const cue=(d.h==='号'&&!d.m.startsWith('ngày')?'số':short[d.h])||String(label??boardClue(tile)).split(/[;(]/)[0].trim();
+  const cue=shortSceneCues.get(cardImage(d))||(d.h==='号'&&!d.m.startsWith('ngày')?'số':short[d.h])||String(label??boardClue(tile)).split(/[;(]/)[0].trim();
   return picture+'<span class="scene-caption">'+escapeText(cue.length<=18?cue:currentCardContext(tile.d).p)+'</span>';
  }
  // Older saved boards can contain distractors the current planner separates.
