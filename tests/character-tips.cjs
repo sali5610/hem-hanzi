@@ -1,0 +1,10 @@
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const src = require('node:fs').readFileSync('public/character-structures.js','utf8');
+const data = src.slice(src.indexOf('const shortOrigins'),src.indexOf('function conciseOrigin'));
+const tips = vm.runInNewContext(data+';shortOrigins');
+const check = t => assert.doesNotMatch(t,/\p{Script=Han}{2}/u);
+assert.throws(()=>check('Nhớ qua 手机'));
+for(const [,t] of Object.values(tips)) check(t);
+for(const [,t] of src.slice(src.indexOf('function conciseOrigin'),src.indexOf('class="origin-tip"')).matchAll(/tip='([^']+)'/g)) check(t);
+console.log(Object.keys(tips).length,'character tips checked');

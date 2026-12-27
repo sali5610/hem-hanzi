@@ -1,3 +1,6 @@
+### 27/12/2026 · Mẹo nhớ chữ đơn
+Thay liên tưởng phụ thuộc từ ghép bằng dấu hiệu trên mặt chữ, sửa cả mẹo theo ngữ cảnh. `node tests/character-tips.cjs` kiểm tra 316 mục và các ngoại lệ. `node --check public/character-structures.js` đạt. Chưa kiểm tra giao diện.
+
 ### 27/12/2026 · Đa dạng cấu trúc Ra phố thử chữ
 Thêm 60 tình huống có khung cú pháp. Mỗi lượt trong bài lấy một câu mỗi khung, luân phiên biến thể theo lịch sử. Nhóm đọc ở tiệm cũng tách các câu trùng khung. Giữ lịch sử theo nguyên văn.
 
