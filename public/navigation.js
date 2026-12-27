@@ -4882,7 +4882,10 @@ function openTransfer(lesson,short,items=null){
    for(const b of at('options').children)b.disabled=true
    const hints=[...current.hints],correct=k===0
    const mode=hints.includes('Phân tích')?'Đã xem lời giải':hints.length?'Có gợi ý':'Tự đọc'
-   if(mode!=='Đã xem lời giải')gameTone(correct?'right':'wrong')
+   // Answer feedback is independent of grading. End the in-flight reading
+   // before playing the cue, since the mixer suppresses effects during speech.
+   if(activeSpeech&&progress.sound!==false&&mixerLevels.effects>0)stopSpeech()
+   gameTone(correct?'right':'wrong')
    answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
    if(!transferSave(key,d,hints,correct,!prior))saved=false
    history=transferHistory(key)

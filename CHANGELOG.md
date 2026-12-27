@@ -1,3 +1,6 @@
+### 27/12/2026 · Âm báo khi trả lời Ra phố thử chữ
+Bài học và ôn tập phát âm đúng hoặc sai một lần khi chọn hoặc gõ đáp án, kể cả sau khi mở Phân tích. Dừng giọng đọc còn phát khi nộp nếu bật hiệu ứng. Giữ nguyên cách chấm điểm.
+
 ### 27/12/2026 · Mẹo nhớ chữ đơn
 Thay liên tưởng phụ thuộc từ ghép bằng dấu hiệu trên mặt chữ, sửa cả mẹo theo ngữ cảnh. `node tests/character-tips.cjs` kiểm tra 316 mục và các ngoại lệ. `node --check public/character-structures.js` đạt. Chưa kiểm tra giao diện.
 

@@ -412,6 +412,40 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  x("answer7();action7('Tiếp tục').onclick()")
  assert(x('reader7.html').includes('3 / 3 · '))
  x("answer7();action7('Kết quả').onclick();reader7.close();transferPlan=keepPlan7")
+ // Exercise the shared reader through both entry points and the real media fallback.
+ x(`
+ const heard7=[]
+ var Audio=class{
+  constructor(src){this.src=src;this.readyState=4;this.paused=true}
+  load(){}
+  play(){this.paused=false;heard7.push(this.src);return Promise.resolve()}
+  pause(){this.paused=true}
+ }
+ preloadGameSounds()
+ const cueCase7=(lesson,typed,correct,reveal,listening,muted)=>{
+  const d=typed?readingPool(1,15).find(r=>r.typed):bank7[0]
+  openTransfer(lesson,false,[d])
+  if(reveal)region7('tools').children.find(b=>b.textContent==='Phân tích').onclick()
+  if(listening)activeSpeech={source:{stop(){heard7.push('stopped')}}}
+  heard7.length=0
+  progress.sound=!muted
+  const buttons=region7('options').children
+  if(typed){buttons[0].value=correct?d.a[0]:'錯';buttons[0].oninput()}
+  const send=typed?buttons[1]:buttons.find(b=>b.textContent===d.a[correct?0:1])
+  send.onclick();send.onclick()
+  progress.sound=true
+  reader7.close()
+  return heard7.slice()
+ }
+ `)
+ for(const lesson of [0,1])for(const typed of [false,true])for(const correct of [false,true]){
+  const cue='assets/audio/warm-'+(correct?'place':'wrong')+'.wav?v=1'
+  const submit=(reveal,listening,muted=false)=>Array.from(x('cueCase7('+[lesson,typed,correct,reveal,listening,muted].join(',')+')'))
+  assert.deepEqual(submit(false,false),[cue])
+  assert.deepEqual(submit(false,true),['stopped',cue])
+  assert.deepEqual(submit(true,false),[cue])
+  assert.deepEqual(submit(false,false,true),[])
+ }
  console.log('Phase 7 reader: exact full plans, short cap, level switch, actual progress and synced-history copy PASS')
 }
 
