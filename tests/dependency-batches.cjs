@@ -214,7 +214,7 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
   const pair=boards.flat().filter(c=>['医','生'].includes(c.h));
   tiles=pair.map((d,key)=>({d,key,image:true}));
   if(!tiles.some(t=>boardArt(t).includes('professional-badge.webp'))||!tiles.every(t=>boardArt(t).includes('<img')))throw Error('Missing illustration');
-  for(const [a,b,close] of [['professional-badge','part-533b',true],['first-symptom','part-75c5',true],['l7-70b9','part-949f',true],['surname-hu','l7-5206',false],
+  for(const [a,b,close] of [['professional-badge','part-533b',true],['first-symptom','part-75c5',true],['l7-70b9','part-949f',false],['surname-hu','l7-5206',false],
    ['modern-am','modern-pm',true],['part-4eca','part-6628',true],['part-8bfb','part-4e60',true],
    ['part-7c73','part-996d',true],['part-679c','modern-approved-scene-apple',true],
    ['part-9762','part-6761',true],['part-6821','l8-5b66-6821',true]]){
@@ -224,6 +224,17 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
     if(!html.includes('<img')||html.includes('scene-caption')!==close)throw Error('Scene cue '+a+' '+b);
    }
   }
+  const activeTimeSession=playSession;
+  for(const saved of [s,old]){
+   playSession=saved;
+   tiles=[...timeArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
+   if(tiles.length!==9)throw Error('Time artwork count');
+   for(const tile of tiles){
+    const html=boardArt(tile);
+    if(!html.includes('.webp?v=time-20261228')||html.includes('scene-caption'))throw Error('Time picture hidden');
+   }
+  }
+  playSession=activeTimeSession;
   const assets=new Set(hskCards.map(cardImage));
   for(const asset of [...captionScenes.flatMap(group=>[...group]),...shortSceneCues.keys()]){
    if(!assets.has(asset))throw Error('Unknown caption asset '+asset);

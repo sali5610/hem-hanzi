@@ -1,3 +1,6 @@
+### 28/12/2026 · Thay 9 tranh thời gian đã duyệt
+Thay WebP 360px cho 点 (giờ), 分 (phút), 钟, 时间, 现在, 分钟, 上午, 中午, 下午. Tăng phiên bản ảnh, giữ hình khi gặp nhau trên bàn mới và cũ. Không đổi cách chia bàn. Base c8cf10b. Xem ở 48px. PASS card-gallery, round-results, dependency-batches, standalone-offline-shell, asset-versions và lesson-image-contexts (tách kiểm tra bàn 6 cặp và cách chia cũ, 23884 bàn trộn/tổng ôn/đến hạn, 3159 cửa sổ luyện lại). Chưa thử iPhone thật, không deploy.
+
 ### 28/12/2026 · Phase 8.1 — Báo cáo lịch sử học cục bộ
 Chạy node scripts/learning-validation.mjs <file.json> với bản xuất v1. Tổng hợp lựa chọn đã xác minh theo kỹ năng, tách gợi ý, lần đọc đầu và nguồn tiếp xúc mẫu. Đếm thẻ đã trả lời trong kiểm tra đến hẹn theo ngày Việt Nam, không bao gồm mọi hoạt động ôn. Không suy ra khả năng tự nhớ, câu mới độc lập hoặc thời gian học. Base 724f0f6. PASS tests/adaptive-learning.mjs và chạy cục bộ trên bản xuất lịch sử. Không lưu bản xuất hoặc số liệu cá nhân vào repo. Chưa có so sánh trước/sau.
 

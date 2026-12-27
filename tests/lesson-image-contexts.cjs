@@ -70,6 +70,7 @@ for(const pair of ['牛奶 奶','吃 好吃','吃 面条儿','好吃 面条儿',
    for(const balanced of [false,true])
     assert.equal(run('recognitionBoards('+data+',12,true,'+balanced+').length'),split?2:1,pair+' '+a.asset+' '+b.asset);
    assert.equal(run('recognitionBoards('+data+',12,false).length'),1,pair);
+   if(split&&["现在 时间","现在 点"].includes(pair)){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=time-20261228'))}finally{tiles=old}})()"),pair);continue;}
    assert.equal(run('(()=>{const old=tiles;try{tiles='+data+'.map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes("radical-clue"))}finally{tiles=old}})()'),split,pair);
   }
  }
@@ -277,7 +278,7 @@ const sceneChecks=[
  ['part-54e5','part-73a9'], // 哥 → 玩
 ];
 const checkScene=run(`(()=>{
- const cards=new Map(hskCards.map(c=>[cardImage(c),c]));
+ const cards=new Map(hskCards.map(c=>[originalScene(c),c]));
  return (x,y,split)=>{
   const pair=[cards.get('hsk/'+x),cards.get('hsk/'+y)];
   if(!pair.every(Boolean))return false;
@@ -288,7 +289,8 @@ const checkScene=run(`(()=>{
     for(const balanced of [true,false])
      if(recognitionBoards(order,12,true,balanced).length!==(split?2:1))return false;
     tiles=order.map((d,key)=>({d:{...d,image:'stale-image'},key,image:true}));
-    if(!tiles.every(t=>boardArt(t).includes('radical-clue')===split))return false;
+    const cue=split||['modern-am modern-pm','modern-next part-671f'].includes(x+' '+y);
+    if(!tiles.every(t=>boardArt(t).includes('radical-clue')===cue))return false;
    }
    return true;
   }finally{tiles=old}
@@ -329,7 +331,8 @@ const packedAudit=run(`(()=>{
    const flat=groups[k].flat();
    if(flat.length!==pool.length||new Set(flat).size!==pool.length||pool.some(c=>!flat.includes(c)))throw Error('coverage '+lesson);
    for(const b of groups[k]){
-    if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('picture board '+lesson+' '+k);
+    if(k==='characters'&&session.characterBoardVersion){if(b.length<2||b.length>6||new Set(b.map(c=>c.h)).size!==b.length)throw Error('character board '+lesson);}
+    else if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('picture board '+lesson+' '+k);
     pages++;
    }
   }
@@ -348,9 +351,12 @@ console.log('Packed lesson recognition boards',packedAudit);
 const mixedAudit=run(`(()=>{
  let boards=0,changed=0;
  const signature=g=>JSON.stringify(['characters','radicals'].map(k=>g[k].map(b=>b.map(c=>cardId(c)))));
- function audit(ctx){
-  const s=makeSession(ctx),g=groupsForSession(s);
-  if(ctx.type==='mix'){
+ function audit(ctx,previous=false){
+  const s=makeSession(ctx);
+  if(previous)delete s.characterBoardVersion;
+  else if(s.characterBoardVersion)audit(ctx,true);
+  const g=groupsForSession(s);
+  if(previous&&ctx.type==='mix'){
    const legacy={...s};
    if(ctx.ids.length>=3)legacy.pictureBalance=2;
    else delete legacy.pictureBalance;
@@ -369,7 +375,8 @@ const mixedAudit=run(`(()=>{
    const flat=g[key].flat(),seen=new Set(flat);
    if(flat.length!==cards.length||seen.size!==cards.length||cards.some(c=>!seen.has(c)))throw Error('coverage '+ctx.ids);
    for(const b of g[key]){
-    if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('board '+ctx.type+' '+ctx.ids);
+    if(key==='characters'&&s.characterBoardVersion){if(b.length<2||b.length>6||new Set(b.map(c=>c.h)).size!==b.length)throw Error('character board '+ctx.ids);}
+    else if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('board '+ctx.type+' '+ctx.ids);
     boards++;
    }
   }
