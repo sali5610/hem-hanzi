@@ -139,7 +139,7 @@ const source=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path+' 
 })().catch(error=>window.accountResult={error:String(error.stack||error)});
 """
 # Standalone reads (ff8130d) update the sign-in link and hide the reset button, as on the real page.
-account_html = '<!doctype html><meta charset="utf-8"><a id="signin-save"></a><button id="reset-progress"></button><script type="module" src="/__recall_account.js"></script>'
+account_html = '<!doctype html><meta charset="utf-8"><a id="signin-save"></a><button id="reset-progress"></button><button id="sync-now" hidden></button><script type="module" src="/__recall_account.js"></script>'
 
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *_):
@@ -410,7 +410,7 @@ def check_account(browser, url):
             page.goto(url+'/__recall_account?case='+case)
             page.wait_for_function('!!window.accountResult',timeout=30000)
             result=page.evaluate('window.accountResult')
-            assert result.get('checks')==16 and not errors,(browser.browser_type.name,case,result,errors)
+            assert result.get('checks')==17 and not errors,(browser.browser_type.name,case,result,errors)
             print(f'{browser.browser_type.name}: {result["checks"]} {case} account host/boot scenarios with native IndexedDB/Web Locks PASS',flush=True)
         finally:
             context.close()

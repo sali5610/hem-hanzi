@@ -108,8 +108,13 @@ def check(engine):
         try:
             page.goto(origin+'/#lesson/1',wait_until='domcontentloaded')
             page.wait_for_function('typeof appReady!=="undefined" && appReady',timeout=60000)
-            page.wait_for_function('async()=>!!(await navigator.serviceWorker.getRegistration())?.active',timeout=120000)
-            page.reload(wait_until='domcontentloaded')
+            page.wait_for_function('async()=>(await navigator.serviceWorker.getRegistration())?.active?.state==="activated"',timeout=120000)
+            # Reopen as a fresh document, like relaunching the PWA. Chromium may
+            # route a navigation straight after activation to the network.
+            for attempt in range(15):
+                page.reload(wait_until='domcontentloaded')
+                if page.evaluate('!!navigator.serviceWorker.controller'):break
+                page.wait_for_timeout(1000)
             page.wait_for_function('navigator.serviceWorker.controller && typeof appReady!=="undefined" && appReady',timeout=60000)
             page.wait_for_function("document.querySelector('#offline-media-status').textContent==='Đã sẵn sàng học ngoại tuyến'",timeout=180000)
             assert page.evaluate('offlineAdmissionCurrent() && !offlineMode && scope===onlineOwner')
