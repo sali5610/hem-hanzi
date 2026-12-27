@@ -1699,3 +1699,6 @@ Base 0347218. Local catalogue before: reading 45/347, context 99/347. Preserve e
 QA 52026411731 trên d90038d: 7/8, button-browser check_assembly_controls lỗi vì 0347218 dùng assemblyGlyphHTML (character-structures.js) trong renderer ráp; fixture thiếu stub. Thêm stub; app không đổi.
 
 QA 52027374916 8/8 trên 975d1c8. PR #46 main b21df4c trùng nội dung. Publish 52028157696 SUCCESS. Worker 429f5504-f61f-438d-a4a9-b514ae98062a, rollback b9794657-5fef-4749-b9a7-c3e753d319bc. PASS trang gốc 200, Google login start 302, live character-structures.js?v=<hash> immutable có assemblyGlyphHTML. Lần release sau ghim rollback 429f5504.
+
+### 27/12/2026 · Yêu cầu release 7 commit offline local-first, ghép chữ, gợi nhớ · base cab0a58
+f46244c..cab0a58. recall-planner-acceptance: a392c17 (characterBoardVersion, bảng ghép 6 cặp) làm số bảng cộng dồn đủ điều kiện sau thử thách giảm (thẻ hợp lệ 1-3:16→18, 4-6:21→11, 7-9:14→6, 10-12:10→10, 13-15:24→4), vì cumulative chỉ nhận bảng mà mọi thẻ còn meaning-to-glyph. Mỗi nhóm còn ≥1 bảng nên kiểm tra cộng dồn vẫn chạy; hạ ngưỡng test theo cách xếp mới. CẦN XEM LẠI: có muốn cumulative chọn theo thẻ thay vì cả bảng không. App không đổi.
