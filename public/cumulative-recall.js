@@ -8,7 +8,7 @@ import {validateRecallEvidence} from './recall-evidence.js';
 export function createCumulativeRecall(engine,review){
  const idOf=c=>c?.senseId||c?.h;
  function validGroup(ids){return Array.isArray(ids)&&ids.length===3&&ids.every(Number.isInteger)&&ids[0]>0&&(ids[0]-1)%3===0&&ids[1]===ids[0]+1&&ids[2]===ids[1]+1;}
- function begin({session,boards,studied,now,rng=Math.random,attemptId}={}){
+ function begin({session,boards,studied,faceDue,now,rng=Math.random,attemptId}={}){
   const ids=session?.context?.ids;
   if(session?.context?.type!=='challenge'||!validGroup(ids)||!session.groupedCurriculum||session.finished||Object.keys(session.boards||{}).length||session.completed?.length||!Array.isArray(boards)||typeof studied!=='function'||!Number.isFinite(now)||typeof attemptId!=='string'||!attemptId)return null;
   const candidates=[];
@@ -19,7 +19,11 @@ export function createCumulativeRecall(engine,review){
    if(cards.some(c=>!c||!poolIds.has(idOf(c))||c.componentOnly||c.radical||[...c.h].length!==1||!ids.includes(c.lesson)||!studied(c)||!engine.available(c).includes('meaning-to-glyph')))continue;
    candidates.push(b);
   }
-  // Deterministic selection: first complete eligible board in original plan order.
+  // Count only the tested skill. Stable ties preserve curriculum order.
+  if(typeof faceDue==='function'){
+   const scores=new Map(candidates.map(b=>[b,b.cards.filter(c=>faceDue(c)).length]));
+   candidates.sort((a,b)=>scores.get(b)-scores.get(a));
+  }
   for(const board of candidates){
    const items=board.cards.map((c,i)=>{
     const id=idOf(c);

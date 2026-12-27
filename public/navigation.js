@@ -1361,7 +1361,9 @@ function startCumulativeRecallPreview(session){
  if(restored&&restored.session.id===session.id){smartChallengeDraft=restored;go('#review/recall-challenge');return true;}
  if(restored)return false;
  const boards=cumulativeRecallBoards(session);
- const turn=runtime.cumulative.begin({session,boards,studied:c=>lessonComplete(c.lesson)&&!!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0),now:Date.now(),attemptId:'cumulative-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
+ const now=Date.now();
+ const faceDue=c=>SRS_ACTIVE&&srsCardStatus(book[cardId(c)],c,now).dueSkills.includes('face');
+ const turn=runtime.cumulative.begin({session,boards,faceDue,studied:c=>lessonComplete(c.lesson)&&!!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0),now:Date.now(),attemptId:'cumulative-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
  if(!turn)return false;
  smartChallengeDraft={turn,session,cards:new Map(boards.find(b=>b.index===turn.position.index&&b.page===turn.position.page).cards.map(c=>[cardId(c),c]))};
  const draft=smartChallengeDraft,origin=location.hash;draft.checkpointRaw=saved?.raw??null;draft.selection=[];

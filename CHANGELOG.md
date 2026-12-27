@@ -1,3 +1,6 @@
+### 28/12/2026 · Tổng ôn và cập nhật offline
+Ưu tiên bàn chữ đủ điều kiện có nhiều thẻ đến hạn nhận mặt nhất, giữ thứ tự khi hòa và chỉ thay bàn nếu đạt toàn bộ. Khi chuyển cache, tiếp tục sao chép sau lỗi từng file và giữ cache nguồn nếu có lỗi để thử lại lần kích hoạt sau.
+
 ### 28/12/2026 · Rút gọn kho Ra phố thử chữ
 Bỏ sinh hàng loạt biến thể thay từ. Lọc theo vai trò và dấu hiệu ngữ pháp trước khi chia nhóm, tính tiến độ và chạy liên mức. Giữ dữ liệu lịch sử gốc. Khi đã học đủ thẻ, còn 102 câu Dễ, 63 Trung bình, 66 Khó.
 

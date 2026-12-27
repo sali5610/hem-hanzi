@@ -14,9 +14,13 @@ const {webcrypto}=require('node:crypto');
   assert.match(html,/<html data-hh-hosting="standalone" lang="vi"/);
   const origin='https://fixture.test',normalize=v=>new URL(typeof v==='string'?v:v.url,origin).href;
   const map=new Map(),events={},requests=[];
-  const caches={keys:async()=>[...map.keys()],delete:async k=>map.delete(k),open:async k=>{
+  let rejectCopy=false;
+ const caches={keys:async()=>[...map.keys()],delete:async k=>map.delete(k),open:async k=>{
    if(!map.has(k))map.set(k,new Map());const entries=map.get(k);
-   return {match:async v=>entries.get(normalize(v))?.clone(),put:async(v,r)=>entries.set(normalize(v),r.clone()),delete:async v=>entries.delete(normalize(v)),keys:async()=>[...entries.keys()].map(url=>({url}))};
+   return {match:async v=>entries.get(normalize(v))?.clone(),put:async(v,r)=>{
+    if(rejectCopy&&k==='hh-static-media-v1'){rejectCopy=false;throw new Error('quota');}
+    entries.set(normalize(v),r.clone());
+   },delete:async v=>entries.delete(normalize(v)),keys:async()=>[...entries.keys()].map(url=>({url}))};
   }};
   let connection=true,auth='signed-in',failedFile='';
   const ctx=vm.createContext({self:{location:{origin},addEventListener:(name,fn)=>events[name]=fn},caches,crypto:webcrypto,URL,Response,Headers,AbortController,setTimeout,clearTimeout,fetch:async(req,options)=>{
@@ -76,7 +80,11 @@ const {webcrypto}=require('node:crypto');
   // A new release keeps verified, unchanged media instead of discarding it.
   const nextCtx=vm.createContext({...ctx,self:{location:{origin},addEventListener:(name,fn)=>events[name]=fn}});
   vm.runInContext(source.replace(/const RELEASE=("[^"]+")/,'const RELEASE="next-release"'),nextCtx);
-  connection=true;const beforeInstall=requests.length;await lifecycle('install');await lifecycle('activate');
+  connection=true;const beforeInstall=requests.length;await lifecycle('install');
+  rejectCopy=true;await lifecycle('activate');
+  assert.ok([...map.values()].includes(cached),'source retained after failed copy');
+  assert.equal(map.get('hh-static-media-v1').size,report.total-1,'other copies continue');
+  await lifecycle('activate');
   assert.equal([...map.keys()].filter(k=>k.startsWith('hh-static-shell-v1-')).length,1,'old shell removed');
   assert(!requests.slice(beforeInstall).some(p=>p.startsWith('/assets/hsk/')),'install does not refetch media');const fetched=requests.length;connection=false;report=await warm(false);
   assert.equal(report.done,report.total,'media survives release activation');assert.equal(requests.length,fetched);

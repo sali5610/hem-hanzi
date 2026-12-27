@@ -1,3 +1,7 @@
+### 28/12/2026 · Tổng ôn và cập nhật offline
+Ưu tiên bàn chữ đủ điều kiện có nhiều thẻ đến hạn nhận mặt nhất, giữ thứ tự khi hòa và chỉ thay bàn nếu đạt toàn bộ. Khi chuyển cache, tiếp tục sao chép sau lỗi từng file và giữ cache nguồn nếu có lỗi để thử lại lần kích hoạt sau.
+Base 2f2131f. Node 24 PASS 18 suites (offline shell, cloud-save, recall-account/resume, cumulative recall/substitution, planner acceptance, SRS activation, transfer, character tips, compound notes, card gallery, character structures, pattern highlights, card recordings, speech quality, audio recovery, asset versions sau prepare-fsrs và stamp). Audit 697 MP3 không thiếu file. Chưa nghiệm thu iOS thật, nghe 19 clip, rà thủ công ngữ nghĩa hay đo hiệu quả dài hạn. Không deploy.
+
 ### 28/12/2026 · Rút gọn kho Ra phố thử chữ
 Bỏ sinh hàng loạt biến thể thay từ. Lọc theo vai trò và dấu hiệu ngữ pháp trước khi chia nhóm, tính tiến độ và chạy liên mức. Giữ dữ liệu lịch sử gốc. Khi đã học đủ thẻ, còn 102 câu Dễ, 63 Trung bình, 66 Khó.
 Base a5801e0d144c50d5b964b8ff671522baac362fdc. Node 24 transfer.cjs, reading-drawer.cjs, syntax and stamp --check passed. 45 lesson/level combinations, unique normalized constructions and separate negation scopes. No device QA.
