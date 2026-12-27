@@ -39,6 +39,75 @@ const readingFrames={
  'bài 15':'sssapo sappo spooo aappo'
  }
 }
+// Independent prompts, with the clause roles next to the reviewed word boundaries.
+// Each row belongs to its own family. Eligibility still comes from the actual cards.
+const readingContrasts={1:[],2:[]}
+for(const [level,source] of [[1,`1|v g g|老师 ， 谢谢 ！ 不客气 ！|Ai được cảm ơn?|老师|Cảm ơn thầy! Không có gì!|不客气 đáp lại lời cảm ơn.
+1|v g v g g|同学 ， 你好 ！ 老师 ， 再见 ！ 再见 ！|Ai được chào lúc gặp mặt?|同学|Chào bạn! Tạm biệt thầy! Tạm biệt!|你好 dùng khi gặp mặt.
+2|spo spo|你 是 老师 ？ 我 是 学生 。|Người trả lời giữ vai trò gì?|学生|Bạn là giáo viên à? Tôi là học sinh.|Câu sau cho biết vai trò thật.
+2|appo saap|很 高兴 认识 你 ， 我 也 很 高兴 。|Từ nào diễn tả cảm xúc chung?|高兴|Rất vui được biết bạn. Tôi cũng rất vui.|也 nối hai cảm xúc giống nhau.
+3|spddo spddo|这 是 谁 的 姐姐 ？ 她 是 我 的 姐姐 。|Người được giới thiệu là ai trong gia đình?|姐姐|Đây là chị của ai? Chị ấy là chị tôi.|谁的 hỏi về quan hệ.
+3|SSsap spox|我 的 老师 很 忙 ， 你 认识 她 吗 ？|她 chỉ ai?|老师|Cô giáo tôi rất bận, bạn biết cô ấy không?|她 thay cho người nhắc ở vế đầu.
+4|spddo pddo|你 有 几 个 孩子 ？ 有 两 个 女儿 。|Các con của người trả lời là trai hay gái? Gõ từ chỉ quan hệ.|女儿|Bạn có mấy con? Tôi có hai con gái.|几个 hỏi số lượng.
+4|Ssapp sx|我 妹妹 今年 八 岁 ， 你 呢 ？|Từ nào cho biết tuổi tính theo năm nay?|今年|Em gái tôi năm nay tám tuổi, còn bạn?|呢 chuyển câu hỏi sang người nghe.
+5|sppox sap|你 会 做 饺子 吗 ？ 我 不 会 。|Món nào người trả lời chưa biết làm?|饺子|Bạn biết làm sủi cảo không? Tôi không biết.|不会 lược hành động đã hỏi.
+5|SSSsap|姐姐 的 新 电脑 真 好看 ！|Vật gì được khen đẹp?|电脑|Máy tính mới của chị đẹp thật!|新 bổ nghĩa cho 电脑, 真 nhấn mạnh lời khen.
+6|sppo sppo|你 想 买 什么 ？ 我 想 买 牛奶 。|Người trả lời định mua gì?|牛奶|Bạn muốn mua gì? Tôi muốn mua sữa.|什么 hỏi vật cần mua.
+6|tspopo|明天 我们 坐 出租车 去 超市 。|Đi siêu thị bằng gì?|出租车|Mai chúng tôi đi taxi đến siêu thị.|坐 đứng trước phương tiện.
+7|saap aaapx|我们 几 点 见 ？ 下午 三 点 见 吧 ！|Họ đề nghị gặp vào buổi nào?|下午|Mấy giờ mình gặp? Ba giờ chiều nhé!|吧 đánh dấu lời đề nghị.
+7|tspppo|晚上 我 想 去 看 电影 。|Người nói muốn xem gì?|电影|Tối nay tôi muốn đi xem phim.|想 diễn tả dự định.
+8|spo spo|你 在 哪儿 ？ 我 在 书店 。|Người trả lời đang ở đâu?|书店|Bạn ở đâu? Tôi ở nhà sách.|在 đứng trước địa điểm.
+8|saapddo|我 在 学校 看见 你 的 老师 。|Tôi gặp giáo viên ở đâu?|学校|Tôi thấy giáo viên của bạn ở trường.|在学校 bổ nghĩa cho 看见.
+9|sspddo pddo|桌子 上 有 几 本 书 ？ 有 三 本 书 。|Có mấy cuốn sách?|三|Trên bàn có mấy cuốn sách? Có ba cuốn.|本 đếm sách.
+9|SSspo poo|那 本 书 在 哪儿 ？ 在 椅子 上 。|Sách nằm trên vật gì?|椅子|Cuốn sách kia ở đâu? Trên ghế.|Câu trả lời lược 那本书.
+10|SSsap spx|那 件 衣服 很 贵 ， 你 买 吗 ？|Vật gì bị chê đắt?|衣服|Bộ đồ kia đắt quá, bạn mua không?|件 đếm quần áo.
+10|sappddo|我 今天 想 买 两 斤 水果 。|Người nói muốn mua loại thực phẩm nào?|水果|Hôm nay tôi muốn mua hai cân trái cây.|两斤 chỉ khối lượng.
+11|sapo sapo|你 正在 做 什么 ？ 我 正在 看 电视 。|Người trả lời đang xem gì?|电视|Bạn đang làm gì? Tôi đang xem ti vi.|正在 đánh dấu hành động đang diễn ra.
+11|tsappo|昨天 弟弟 没 开车 去 学校 。|Hôm qua ai không lái xe đến trường?|弟弟|Hôm qua em trai không lái xe đến trường.|没 phủ định hành động trong quá khứ.
+12|spx appop|妈妈 生病 了 ， 今天 想 去 医院 看病 。|Mẹ muốn đi đâu?|医院|Mẹ bị bệnh rồi, hôm nay muốn đến bệnh viện khám.|看病 nêu mục đích.
+12|sap sppdo|天 有点儿 热 ， 我 想 喝 一点儿 水 。|Người nói muốn uống gì?|水|Trời hơi nóng, tôi muốn uống chút nước.|有点儿 chỉ mức độ, 一点儿 chỉ lượng.
+13|sppo ppiddo|你 想 喝 什么 ？ 请 给 我 一 杯 茶 。|Khách gọi đồ uống gì?|茶|Bạn muốn uống gì? Cho tôi một ly trà.|请 mở đầu lời yêu cầu.
+13|sppiddox|我 可以 问 您 一 个 问题 吗 ？|Người nói muốn xin phép làm gì? Gõ động từ chính.|问|Tôi có thể hỏi ông một câu không?|可以…吗 dùng để xin phép.
+14|apo sap|不要 看 电视 ， 妹妹 正在 读书 。|Ai đang đọc sách?|妹妹|Đừng xem ti vi, em gái đang đọc sách.|不要 đứng trước việc cần tránh.
+14|saapdo|他们 不 都 是 中文 老师 。|Từ nào đứng sau 不 để diễn tả không phải tất cả?|都|Không phải tất cả họ đều là giáo viên tiếng Trung.|不都 khác với 都不.
+15|spoox ap|你 觉得 北京 好玩儿 吗 ？ 很 好玩儿 ！|Thành phố nào được khen thú vị?|北京|Bạn thấy Bắc Kinh vui không? Vui lắm!|觉得 mở đầu nhận xét.
+15|tsssppo|明年 我 和 姐姐 想 去 西安 。|Hai người định đi đâu?|西安|Năm sau tôi và chị muốn đi Tây An.|明年 đặt thời gian lên đầu câu.`],[2,`1|g v g g v g|你好 ！ 同学 ， 谢谢 ！ 不客气 ！ 大家 ， 再见 ！|Ai được cảm ơn trước khi cả nhóm được chào tạm biệt?|同学|Xin chào! Cảm ơn bạn! Không có gì! Tạm biệt mọi người!|Phân biệt lời cảm ơn và lời tạm biệt.
+1|v g g g v g g|老师 ， 你好 ！ 你好 ！ 谢谢 ！ 老师 ， 再见 ！ 再见 ！|Người được gọi cả lúc gặp và lúc chia tay là ai?|老师|Chào thầy! Xin chào! Cảm ơn! Tạm biệt thầy! Tạm biệt!|Cách gọi lặp lại ở hai lượt thoại.
+2|sapo spo sapo|我 不 是 老师 ， 我 是 学生 。 你 也 是 学生 ？|Người nói phủ nhận nghề nào?|老师|Tôi không phải giáo viên, tôi là học sinh. Bạn cũng là học sinh à?|不是 phủ định vai trò đầu.
+2|g spo sapo appo|对不起 ， 你 认识 我 ？ 我 不 认识 你 。 很 高兴 认识 你 ！|Cụm nào mở đầu khi bắt chuyện?|对不起|Xin lỗi, bạn biết tôi à? Tôi không biết bạn. Rất vui được làm quen!|Phân biệt cách mở lời và lời làm quen cuối.
+3|spddo spddo apdo|她 是 哪 国 人 ？ 她 是 我 的 老师 ， 也 是 中国 人 。|Cô giáo là người nước nào?|中国|Cô ấy là người nước nào? Cô ấy là giáo viên của tôi, cũng là người Trung Quốc.|也 bổ sung quốc tịch.
+3|spo spddo sapx|你 认识 谁 ？ 我 认识 你 的 姐姐 。 她 很 忙 吗 ？|Người được hỏi có bận không là ai?|姐姐|Bạn biết ai? Tôi biết chị bạn. Chị ấy có bận không?|Theo dõi người mà 她 thay thế.
+4|spddo spddo sx spo|你 有 几 个 孩子 ？ 我 有 两 个 女儿 。 你 呢 ？ 我 没有 孩子 。|Người trả lời đầu tiên có mấy con?|两|Bạn có mấy con? Tôi có hai con gái. Còn bạn? Tôi chưa có con.|你呢 đổi người trả lời.
+4|Ssapp Ssapp Sspp|我 哥哥 今年 十 岁 ， 我 妹妹 今年 六 岁 。 你 妹妹 几 岁 ？|Ai trong nhà người kể nhỏ tuổi hơn?|妹妹|Anh tôi năm nay mười tuổi, em gái sáu tuổi. Em gái bạn mấy tuổi?|Phân biệt 我 với 你.
+5|sppox sap aappo|你 会 做 面条儿 吗 ？ 我 不 会 ， 也 不 会 做 饺子 。|Món thứ hai người nói không biết làm là gì?|饺子|Bạn biết làm mì không? Không, tôi cũng không biết làm sủi cảo.|也不 thêm một phủ định.
+5|tsap sppx Ssp|今天 妈妈 很 忙 。 你 会 做饭 吗 ？ 我 哥哥 会 。|Ai có thể nấu thay mẹ?|哥哥|Hôm nay mẹ rất bận. Bạn biết nấu ăn không? Anh tôi biết.|会 ở cuối lược 做饭.
+6|sapo popo sx sppddo|你 明天 去 哪儿 ？ 去 超市 买 东西 。 你 呢 ？ 我 想 买 两 个 包子 。|Người cuối muốn mua món gì?|包子|Mai bạn đi đâu? Đi siêu thị mua đồ. Còn bạn? Tôi muốn mua hai cái bánh bao.|Sau 你呢 là kế hoạch của người khác.
+6|SSsap sppx sapp spo|这 个 手机 真 好看 ！ 你 想 买 吗 ？ 我 不 想 买 ， 我 有 手机 。|Vật được khen nhưng không mua là gì?|手机|Điện thoại này đẹp thật! Bạn muốn mua không? Tôi không muốn mua, tôi có điện thoại rồi.|Khen đẹp không đồng nghĩa muốn mua.
+7|tsap sapox aaapx|今天 我 下午 上课 。 你 晚上 有 事 吗 ？ 六 点 半 见 吧 ！|Họ hẹn gặp vào buổi nào?|晚上|Hôm nay tôi học buổi chiều. Tối bạn bận không? Sáu rưỡi gặp nhé!|Giờ hẹn gắn với buổi vừa hỏi.
+7|saap aaap spppo|你 几 点 下班 ？ 下午 五 点 下班 。 我 想 去 看 电影 。|Sau giờ làm người trả lời muốn xem gì?|电影|Bạn mấy giờ tan làm? Năm giờ chiều. Tôi muốn đi xem phim.|下班 được nhắc lại trước dự định.
+8|sappx sapp aaapx|你 上午 能 到 吗 ？ 我 不 能 到 。 下午 在 学校 见 吧 ！|Địa điểm đề xuất sau khi lỡ buổi sáng là đâu?|学校|Sáng bạn đến được không? Tôi không đến được. Chiều gặp ở trường nhé!|不能 phủ định khả năng đến buổi sáng.
+8|tspo sapo saap|今天 你 在 哪儿 ？ 我 没 看见 你 。 我 在 医院 工作 。|Người nói làm việc ở đâu?|医院|Hôm nay bạn ở đâu? Tôi không thấy bạn. Tôi làm ở bệnh viện.|Địa điểm đứng giữa 在 và 工作.
+9|SSsx sspddo spddox|我 的 书 呢 ？ 桌子 上 有 一 本 书 。 那 是 你 的 书 吗 ？|Người kia thấy sách trên vật gì?|桌子|Sách của tôi đâu? Trên bàn có một cuốn sách. Đó có phải sách của bạn không?|Có sách trên bàn chưa xác nhận chủ sở hữu.
+9|saapox sapo saap|你 在 家 看 电视 吗 ？ 我 没 看 电视 ， 我 在 家 读书 。|Người ở nhà đang làm gì?|读书|Bạn xem ti vi ở nhà à? Tôi không xem, tôi đọc sách ở nhà.|Phân biệt hoạt động bị phủ nhận và hoạt động có thật.
+10|SSspp Ssap appdo|这 件 衣服 多少 钱 ？ 这 件 很 贵 ， 不 想 买 这 件 。|Người nói không muốn mua thứ gì?|衣服|Bộ đồ này bao nhiêu tiền? Bộ này đắt quá, tôi không muốn mua.|这件 thay thế danh từ phía trước.
+10|sppox sap sppddo|你 想 买 苹果 吗 ？ 苹果 很 便宜 ， 我 想 买 三 斤 苹果 。|Người nói chọn bao nhiêu cân?|三|Bạn muốn mua táo không? Táo rẻ lắm, tôi muốn mua ba cân.|斤 đứng sau số lượng.
+11|saaap saap aappp|你 昨天 几 点 起床 ？ 我 六 点 起床 ， 八 点 开车 去 上班 。|Người trả lời làm gì lúc sáu giờ?|起床|Hôm qua bạn mấy giờ dậy? Tôi dậy lúc sáu giờ, tám giờ lái xe đi làm.|Mốc đầu chỉ lúc thức dậy.
+11|Sspox sap saap|你 弟弟 是 大学生 吗 ？ 他 不 是 ， 他 在 医院 工作 。|Em trai làm việc ở đâu?|医院|Em trai bạn là sinh viên à? Không, em ấy làm ở bệnh viện.|不是 bác bỏ phỏng đoán.
+12|sapx sap ppddo|你 今天 冷 吗 ？ 我 有点儿 冷 ， 想 喝 一点儿 热 水 。|Người trả lời muốn uống gì?|水|Hôm nay bạn lạnh không? Tôi hơi lạnh, muốn uống chút nước nóng.|热 bổ nghĩa cho 水.
+12|Sspxx sapx aapo|你 妈妈 生病 了 吗 ？ 她 昨天 生病 了 ， 今天 没 去 公司 。|Hôm nay mẹ không đến đâu?|公司|Mẹ bạn ốm à? Hôm qua mẹ bị ốm, hôm nay không đến công ty.|昨天 và 今天 tách hai sự việc.
+13|spppx p ppidddo|我 可以 问 一下 吗 ？ 可以 。 请 给 我 两 杯 热 茶 。|Khách gọi mấy ly trà?|两|Tôi hỏi chút được không? Được. Cho tôi hai ly trà nóng.|两杯 chỉ số ly.
+13|sppox sapo ppiddo|您 要 喝 茶 吗 ？ 我 不 喝 茶 ， 请 给 我 一 杯 水 。|Sau khi từ chối trà, khách gọi gì?|水|Ông uống trà không? Tôi không uống trà, cho tôi một ly nước.|Đọc yêu cầu sau lời từ chối.
+14|sappox aap Ssappo|他们 都 会 写 汉字 吗 ？ 不 都 会 。 我 妹妹 也 会 说 中文 。|Ai được nhắc là biết nói tiếng Trung?|妹妹|Họ đều biết viết chữ Hán à? Không phải tất cả. Em gái tôi cũng biết nói tiếng Trung.|不都 phủ định toàn bộ nhóm cùng biết viết.
+14|spooo sssaaap sapo|老师 说 不要 看 电视 ， 我 和 妹妹 都 在 家 读书 。 我们 明天 写 汉字 。|Ngày mai họ dự định viết gì?|汉字|Thầy bảo đừng xem ti vi, tôi và em gái đều đọc sách ở nhà. Mai chúng tôi viết chữ Hán.|明天 xác định việc tiếp theo.
+15|sapox saap tsssppo|你 今年 去 北京 吗 ？ 我 今年 不 去 ， 明年 我 和 妈妈 想 去 北京 。|Người nói định đi với ai?|妈妈|Năm nay bạn đi Bắc Kinh à? Năm nay tôi không đi, năm sau muốn đi cùng mẹ.|明年 nói về tương lai.
+15|spx spoo saappx|西安 好玩儿 吗 ？ 我 觉得 很 好玩儿 。 你 明年 也 想 去 吗 ？|Hai người đang nói về thành phố nào?|西安|Tây An vui không? Tôi thấy rất vui. Năm sau bạn cũng muốn đi à?|也 liên kết hai người.`]]){
+ for(const line of source.split('\n')){
+  const [unit,frame,zh,q,answer,meaning,note]=line.split('|')
+  const topic='cảnh '+unit+'-'+readingContrasts[level].length
+  readingFrames[level][topic]=frame
+  readingContrasts[level].push([topic,zh,q+' Gõ chữ Hán.',answer,meaning,note])
+ }
+}
 const ACTIVITY_DEFS=[
  {key:'radicals',name:'Nhận mặt bộ thủ',group:0,stage:0,desc:'Nhớ hình dáng các bộ xuất hiện trong bài'},
  {key:'assembly',name:'Ráp thành chữ',group:1,stage:1,desc:'Đặt các thành phần vào đúng vị trí'},
@@ -2640,7 +2709,7 @@ function makeSession(ctx,only='all',legacyComponents=false){
  if(mixBatch)ctx={...ctx,mixBatch:true,origin:mixReviewLink(ctx.ids)};
  if(ctx.dueBatch)ctx.followupsPlanned=true;
  if(!activities.length)return null;
- return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:2}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:mixBatch?{pictureBalance:ctx.ids.length>=3?3:2}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
+ return {...(!legacyComponents&&['lesson','challenge','mix'].includes(ctx.type)?{characterBoardVersion:1}:{}),groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:2}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:mixBatch?{pictureBalance:ctx.ids.length>=3?3:2}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
 }
 // Flush the old board before replacing its session or changing its page key.
 // Detach it so route departure cannot write the old snapshot into the new plan.
@@ -2955,6 +3024,30 @@ const curriculumGroups=new WeakMap();
 // A batch ID is shared across all activities; page indices stay compact for checkpoints.
 // Improve the greedy plan without deleting any learning target or prerequisite.
 // A move carries the dependency closure that would otherwise be out of order.
+// A pair occupies two tiles. Only repeated written forms require separate boards.
+// Prefer distinct scenes within the same number of evenly sized boards.
+function characterBoards(items,cardOf=x=>x){
+ const forms=new Map();
+ for(const item of items){
+  const h=cardOf(item).h;
+  if(!forms.has(h))forms.set(h,[]);
+  forms.get(h).push(item);
+ }
+ const boards=Array.from({length:Math.max(Math.ceil(items.length/6),...[...forms.values()].map(a=>a.length))},()=>[]);
+ for(const copies of [...forms.values()].sort((a,b)=>b.length-a.length)){
+  const available=new Set(boards);
+  for(const item of copies){
+   let best,score=Infinity;
+   for(const board of available){
+    const cost=board.length*10+board.filter(x=>pictureHintNeeded(cardOf(x),cardOf(item))).length;
+    if(cost<score){best=board;score=cost}
+   }
+   best.push(item);available.delete(best);
+  }
+ }
+ return boards.sort((a,b)=>b.length-a.length);
+}
+
 function curriculumRounds(items,key,balance){
  const rounds=[];
  for(const n of items){
@@ -2975,13 +3068,13 @@ function curriculumRounds(items,key,balance){
  return rounds;
 }
 
-function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictureBalance=false){
+function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictureBalance=false,dense=false){
  const locations=new Map(),dependents=new Map(nodes.map(n=>[n,[]]));
  batches.forEach((b,i)=>keys.forEach(k=>b[k].forEach(n=>locations.set(n,i))));
  for(const n of nodes)for(const dep of n.deps)dependents.get(dep).push(n);
  const total=Object.fromEntries(keys.map(k=>[k,nodes.filter(n=>n.key===k).length]));
  const counts=batches.map(b=>Object.fromEntries(keys.map(k=>[k,b[k].length])));
- const cost=(k,n)=>(n===1&&total[k]>1?100000:0)+(n?100+n*n:0);
+ const cost=(k,n)=> (dense&&k==='characters'&&n ? (n<4||n===7?5000:0)+Math.ceil(n/6)*300+n*n : 0)+(n===1&&total[k]>1?100000:0)+(n?100+n*n:0);
  function candidate(node,to){
   const from=locations.get(node);
   if(from===to||from<lockedThrough||to<lockedThrough)return null;
@@ -3010,11 +3103,13 @@ function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictu
   let best=null;
   function consider(c){if(c&&c.delta<0&&(!best||c.delta<best.delta))best=c;}
   for(let i=lockedThrough;i<batches.length;i++)for(const k of keys){
-   if(counts[i][k]!==1||total[k]<2)continue;
+   const size=counts[i][k];
+   const short=dense&&k==='characters'&&size>0&&(size<4||size===7);
+   if((size!==1&&!short)||total[k]<2)continue;
    const nearby=counts.map((_,j)=>j).filter(j=>j!==i&&j>=lockedThrough)
     .sort((a,b)=>Math.abs(a-i)-Math.abs(b-i)||a-b).slice(0,8);
    for(const j of nearby){
-    consider(candidate(batches[i][k][0],j));
+    for(const n of batches[i][k])consider(candidate(n,j));
     if(counts[j][k]>=3)for(const n of batches[j][k])consider(candidate(n,i));
    }
   }
@@ -3056,7 +3151,7 @@ function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictu
  }
  // One conflicting pair needs four cards to form two playable rounds.
  // Version 1 lesson sessions keep their original three-card repair.
- if(pictureBalance)for(let i=lockedThrough+1;i<batches.length;i++){
+ if(pictureBalance&&!dense)for(let i=lockedThrough+1;i<batches.length;i++){
   const target=batches[i].characters;
   if(target.length===2&&pictureBalance>=2&&limit>=4&&visualConflict(target[0].card,target[1].card)){
    for(let j=i-1;j>=lockedThrough;j--){
@@ -3193,7 +3288,7 @@ function packedCurriculumGroups(session){
   batches.push(batch);local.forEach(n=>assigned.add(n));
  }
  const locked=session.groupPlanLockedThrough||0;
- if(session.groupPlanVersion>=2)balanceCurriculumBatches(batches,nodes,keys,limit,locked,session.pictureBalance);
+ if(session.groupPlanVersion>=2)balanceCurriculumBatches(batches,nodes,keys,limit,locked,session.pictureBalance,!!session.characterBoardVersion);
  let batchNumber=0;
  for(let i=0;i<batches.length;i++){
   const batch=batches[i];
@@ -3205,9 +3300,10 @@ function packedCurriculumGroups(session){
    if(session.context.relatedDue>=2)batch[key]=interleaveDueNodes(batch[key],key);
 
    // Keep the group together even if two cards cannot share the same matching board.
-   let rounds=curriculumRounds(batch[key],key,session.groupPlanVersion>=2&&i>=locked);
+   const dense=key==='characters'&&session.characterBoardVersion&&i>=locked;
+   let rounds=dense?characterBoards(batch[key],n=>n.card):curriculumRounds(batch[key],key,session.groupPlanVersion>=2&&i>=locked);
    // Keep cumulative recognition within lesson contexts where possible, never add a singleton.
-   if(session.componentPlanVersion===2&&session.context.type==='challenge'&&key==='characters'){
+   if(!dense&&session.componentPlanVersion===2&&session.context.type==='challenge'&&key==='characters'){
     rounds=rounds.flatMap(round=>{
      const remaining=new Set(round),sets=[];
      for(const lesson of [...session.context.ids,null]){
@@ -3424,6 +3520,7 @@ function activityBoards(activity,session=playSession) {
  const size=balanced?(kind==='words'||kind==='assembly'?10:12):pageSize(kind);
  const cards=activity.pool;
  if(kind==='words')return session?.groupPlanVersion>=2?spreadRounds([...cards].sort((a,b)=>a.h.length-b.h.length),size):[2,3].flatMap(n=>spreadRounds(cards.filter(d=>n===2?d.h.length===2:d.h.length>=3),size)).filter(b=>b.length);
+ if(kind==='characters'&&session?.characterBoardVersion)return characterBoards(cards);
  if(recognition(kind))return recognitionBoards(cards,size,session?.context.type==='lesson'||session?.semanticBoards,balanced);
  if(balanced)return spreadRounds(cards,size,kind==='pairs'?2:1);
  return Array.from({length:Math.ceil(cards.length/size)},(_,i)=>cards.slice(i*size,(i+1)*size));
@@ -4249,8 +4346,23 @@ function transferPriority(d,history,now=Date.now()){
  const read=!answered?30:last.hints.length?15:0,recent=answered&&now-last.at<86400000?20:0
  return Math.max(1,Math.min(99,Math.round(30+read+39*words-recent)))
 }
+// Use the actual clause structure, not names, nouns or topic IDs, as the repeat key.
+function readingShape(d){
+ const [,level,topic]=d.id.split('/')
+ if(d.id.startsWith('reading/'))return readingFrames[level][topic]
+ return d.t.map(([,color,...ids])=>color?ids.map(n=>n?1:0).join('').padEnd(6,'0'):'|').join('/')
+}
+function variedReadingRun(rows){
+ const seen=new Set()
+ return rows.filter(d=>{
+  const shape=readingShape(d)
+  if(seen.has(shape))return false
+  seen.add(shape)
+  return true
+ })
+}
 function transferGroups(pool,history,now=Date.now()){
- const ranked=pool.map(d=>({d,p:transferPriority(d,history,now)}))
+ const ranked=pool.map(d=>({d,shape:readingShape(d),p:transferPriority(d,history,now)}))
   .sort((a,b)=>b.p-a.p||(history[a.d.h]?.at||0)-(history[b.d.h]?.at||0)||a.d.lesson-b.d.lesson)
  const groups=[]
  while(ranked.length){
@@ -4263,9 +4375,11 @@ function transferGroups(pool,history,now=Date.now()){
   const group=[ranked.shift()]
   while(group.length<TRANSFER_GROUP_SIZE&&ranked.length){
    const anchor=ranked[0].p
-   // Prefer a different pattern and scene when it is about as urgent.
-   const i=ranked.findIndex(x=>x.p>=anchor-10&&!group.some(g=>g.d.id===x.d.id||(!x.d.id.startsWith("reading/")&&g.d.scene===x.d.scene)))
-   group.push(ranked.splice(Math.max(0,i),1)[0])
+   const different=x=>!group.some(g=>g.shape===x.shape)
+   let i=ranked.findIndex(x=>different(x)&&x.p>=anchor-10&&!group.some(g=>g.d.id===x.d.id||(!x.d.id.startsWith('reading/')&&g.d.scene===x.d.scene)))
+   if(i<0)i=ranked.findIndex(different)
+   if(i<0)break
+   group.push(ranked.splice(i,1)[0])
   }
   const scores=group.map(x=>x.p)
   groups.push({items:group.map(x=>x.d),error:scores.includes(100),
@@ -4482,7 +4596,7 @@ function readingPool(level,limit,bank=transferBank()){
  ['kế hoạch','我 昨天 去 了 超市 。 今天 我 不 去 超市 ， 明天 我 想 去 书店 。','Điều nào chắc chắn đã xảy ra?','Hôm qua đi siêu thị|Hôm nay đi nhà sách|Đã đi cả hai nơi','Hôm qua tôi đã đi siêu thị. Hôm nay tôi không đi siêu thị, mai tôi muốn đi nhà sách.','了 xác nhận chuyến đi hôm qua. 想 chỉ ý muốn.'],
  ['điểm hẹn','我们 在 书店 前 见 吧 ！ 我 不 能 去 书店 。 我们 在 学校 外边 见 吧 ！','Nếu đồng ý với đề nghị cuối, sẽ gặp bên ngoài nơi nào? Gõ tên nơi đó.','学校','Gặp trước nhà sách nhé! Tôi không đi nhà sách được. Gặp ngoài trường nhé!','Địa điểm đầu bị từ chối. Lời hẹn sau dùng 学校外边.']
  ]
- return prompts.concat(readingScenarios(level),cumulativeReadings(level)).flatMap(([topic,line,q,answer,m,n,aliases])=>{
+ return prompts.concat(readingScenarios(level),cumulativeReadings(level),readingContrasts[level]).flatMap(([topic,line,q,answer,m,n,aliases])=>{
   const t=[],keys=[],lex={}
   for(const w of line.split(' ')){
    if(/^[，。！？]$/u.test(w)){t.push([w,null,0]);continue}
@@ -4579,7 +4693,7 @@ function transferPlan(pool,history,mode){
   if(!history[d.h])return prior&&(!prior.correct||prior.hints.length)?0:1
   return history[d.h].correct&&!history[d.h].hints.length?3:2
  }
- return choices.sort((a,b)=>rank(a)-rank(b)||(history[a.h]?.at||0)-(history[b.h]?.at||0)).slice(0,3)
+ return variedReadingRun(choices.sort((a,b)=>rank(a)-rank(b)||(history[a.h]?.at||0)-(history[b.h]?.at||0))).slice(0,3)
 }
 function transferExposure(key,d){
  if(!key||key!==transferKey())return false
@@ -4650,15 +4764,20 @@ document.addEventListener('click',event=>{
  const b=event.target.closest?.('[data-transfer]')
  if(!b||b.disabled||gameStorage.fenced)return
  const lesson=Number(b.dataset.transfer)
- if(lesson)openTransfer(lesson,false,transferLessonRun(lesson));else openTransfer(0,b.hasAttribute('data-short'))
+ if(lesson)openLessonReading(lesson);else openTransfer(0,b.hasAttribute('data-short'))
 })
-// Inside a lesson there is no 3-item cap: every eligible sentence of that lesson, most urgent first.
+// Keep all eligible texts for progress. Select one per structure when the reader opens.
 function transferLessonPool(n,level=0,pool=readingPool(level,n)){
  const own=pool.filter(d=>d.lesson===n)
  return level||own.length?own:pool
 }
 function transferLessonRun(n){
- return transferGroups(transferLessonPool(n),transferHistory(transferKey())).flatMap(g=>g.items)
+ return lessonReadingRun(transferLessonPool(n),transferHistory(transferKey()))
+}
+function lessonReadingRun(pool,history){
+ const pending=pool.filter(d=>!history[d.h]?.correct||history[d.h].seenOnly)
+ const candidates=pending.length?pending:pool
+ return variedReadingRun(transferGroups(candidates,history).flatMap(g=>g.items))
 }
 // Presentation only: answer modes represent observed support, not a memory score.
 // Use the existing skill-heading/progress component; never grade viewed solutions.
@@ -4678,8 +4797,20 @@ function transferResultHTML(answers,total,saved){
   (answers.length?'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.mode==='Đã xem lời giải'?'· Không tính điểm':a.correct?'✓ · Đúng':'× · Sai')+' · '+a.mode+'</p>').join(''):'')+
   '<small>'+(saved?'Lịch sử đọc được lưu cùng tiến trình học.':'Có kết quả chưa lưu được trên máy.')+'</small>';
 }
-function openTransfer(lesson,short,items=null){
- let level=lesson?0:readingLevel
+// Freeze the eligible lesson once. A skipped question stays unread for next time,
+// but neither skips nor mistakes can reinsert a question into the current session.
+function openLessonReading(lesson){
+ const history=transferHistory(transferKey()),bank=transferBank()
+ const levels=readingLevels.map((_,i)=>transferLessonPool(lesson,i,readingPool(i,lesson,bank)))
+ const pending=levels.map(rows=>rows.filter(d=>!history[d.h]||history[d.h].seenOnly))
+ const plans=(pending.some(rows=>rows.length)?pending:levels).map((rows,level)=>({
+  level,rows:transferGroups(rows,history).flatMap(g=>g.items)
+ })).filter(plan=>plan.rows.length)
+ if(plans.length)openTransfer(lesson,false,plans[0].rows,plans)
+}
+function openTransfer(lesson,short,items=null,plans=null){
+ let level=plans?.[0]?.level??(lesson?0:readingLevel)
+ let skipped=0
  const key=transferKey(),origin=location.hash||'#learn'
  let pool=readingPool(level,lesson||Infinity).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
@@ -4710,17 +4841,37 @@ function openTransfer(lesson,short,items=null){
   if(/\p{Script=Han}/u.test(label)){if(/^[\p{Script=Han}\p{P}\p{S}\s\d]+$/u.test(label))b.lang='zh-CN';else b.innerHTML=transferZh(label)}
   root.append(b);return b
  }
+ function advance(){
+  stopSpeech();state=null
+  if(key!==transferKey()||gameStorage.fenced){exit();return}
+  if(++index<batch.length)return read()
+  if(plans?.length>1){
+   plans.shift()
+   level=plans[0].level
+   batch=plans[0].rows
+   index=0
+   return read()
+  }
+  report()
+ }
  function chooseLevel(){
   panel.querySelectorAll?.('[data-difficulty]').forEach(b=>b.onclick=()=>{
    const next=Number(b.dataset.difficulty)
    if(level===next)return
+   if(plans){
+    const pos=plans.findIndex(p=>p.level===next)
+    if(pos<1||state?.done)return
+    stopSpeech();state=null
+    plans.unshift(...plans.splice(pos,1))
+    level=next;batch=plans[0].rows;index=0
+    return read()
+   }
    stopSpeech();state=null;level=next
    if(!lesson)readingLevel=level
    pool=readingPool(level,lesson||Infinity)
    if(lesson)pool=transferLessonPool(lesson,level,pool)
    if(!pool.length)return menu()
-   const groups=transferGroups(pool,history)
-   start(lesson?groups.flatMap(g=>g.items):groups[0].items)
+   start(lesson?lessonReadingRun(pool,history):transferGroups(pool,history)[0].items)
   })
  }
  function menu(){
@@ -4757,6 +4908,9 @@ function openTransfer(lesson,short,items=null){
   history=transferHistory(key)
   frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div>')
   chooseLevel()
+  if(plans)panel.querySelectorAll?.('[data-difficulty]').forEach(b=>{
+   b.disabled=!plans.some(p=>p.level===Number(b.dataset.difficulty))
+  })
   const at=x=>panel.querySelector('.'+x),tools=at('tools'),tips=at('tips'),detail=at('analysis'),result=at('feedback')
   const words=d.t.filter(x=>x[1])
   function analyse(){
@@ -4792,17 +4946,19 @@ function openTransfer(lesson,short,items=null){
    for(const b of at('options').children)b.disabled=true
    const hints=[...current.hints],correct=k===0
    const mode=hints.includes('Phân tích')?'Đã xem lời giải':hints.length?'Có gợi ý':'Tự đọc'
-   if(mode!=='Đã xem lời giải')gameTone(correct?'right':'wrong')
+   // Answer feedback is independent of grading. End the in-flight reading
+   // before playing the cue, since the mixer suppresses effects during speech.
+   if(activeSpeech&&progress.sound!==false&&mixerLevels.effects>0)stopSpeech()
+   gameTone(correct?'right':'wrong')
    answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
    if(!transferSave(key,d,hints,correct,!prior))saved=false
    history=transferHistory(key)
    const verdict=mode==='Đã xem lời giải'?'neutral':correct?'right':'wrong'
    result.innerHTML='<strong class="answer-verdict '+verdict+'">'+(verdict==='neutral'?'Đã xem lời giải':correct?'✓ Đúng':'✕ Sai')+'</strong><small>'+transferZh(verdict==='neutral'?'Không tính điểm':correct?mode:'Đã chọn: '+selected+' · Đáp án đúng: '+(d.typed?d.accepted[0]:d.a[0]))+'</small>'
    analyse();panel.querySelector('.transfer-skip').hidden=true
-   const next=button(index+1===batch.length?'Kết quả':'Tiếp tục',()=>{
+   const next=button(index+1===batch.length&&!(plans?.length>1)?'Kết quả':'Tiếp tục',()=>{
     if(state!==current)return
-    stopSpeech();state=null
-    if(++index<batch.length)read();else report()
+    advance()
    },result)
    next.className='primary';focusForKeyboard(next);next.scrollIntoView?.({block:'nearest'})
    // A frozen lesson/shop group must keep every scheduled sentence. A variant
@@ -4810,7 +4966,7 @@ function openTransfer(lesson,short,items=null){
    // chooser may substitute a new sentence under its existing three-item cap.
    const shortEasy=boundedEasy&&!level
    const samePattern=x=>x.fresh&&x.id===d.id&&!batch.slice(0,index+1).some(a=>a.h===x.h)
-   const variant=batch.slice(index+1).find(samePattern)||(shortEasy?pool.find(samePattern):null)
+   const variant=!plans&&batch.slice(index+1).find(samePattern)||(shortEasy?pool.find(samePattern):null)
    if(d.fresh&&variant&&index<2){
     const label=({'4/grammar-1-1':'Đổi người thân','7/text-2-2':'Đổi giờ học','6/grammar-2-2':'Đổi điểm đến','6/grammar-1-1':'Đổi món','7/text-3-1':'Đổi giờ tan làm','3/grammar-1-1':'Đổi người nói'})[d.id]
     if(label)button(label,()=>{
@@ -4844,13 +5000,14 @@ function openTransfer(lesson,short,items=null){
   }
   button('Bỏ qua',()=>{
    if(current.done||state!==current)return
-   stopSpeech();state=null
-   if(++index<batch.length)read();else report()
+   skipped++
+   advance()
   },panel.querySelector('.popup-actions')).className='transfer-skip'
  }
  function report(){
-  gameTone(scoreCue(answers.filter(a=>a.correct&&a.mode==='Tự đọc').length,batch.length))
-  frame('Kết quả đọc',transferResultHTML(answers,batch.length,saved))
+  const total=plans?answers.length+skipped:batch.length
+  gameTone(scoreCue(answers.filter(a=>a.correct&&a.mode==='Tự đọc').length,total))
+  frame('Kết quả đọc',transferResultHTML(answers,total,saved))
   if(!short&&!items&&!level)button('Chọn kiểu đọc',menu,panel.querySelector('.popup-actions'))
   button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
  }

@@ -945,6 +945,68 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   failed=false;elements['app-loading-retry'].onclick();assert.equal(await boot,true);
   assert.equal(t.reloads(),0);assert.equal(reads,3);assert.equal(t.run('onlineOwner'),'player');
  }
+ // A previously verified standalone account can reopen and continue locally.
+ // Fresh documents share only durable storage/metadata, not runtime objects.
+ {
+  const first=setup({standaloneShell:true,local:10,remote:10});
+  assert.equal((await first.run('sync(true)')).synced,true);
+  assert.equal(first.run('offlineAdmissionCurrent()'),true);
+  const reload=()=>{
+   const next=setup({standaloneShell:true,sharedMemory:first.memory,remote:10});
+   next.ctx.previousMetadata=first.run('metadataMemory');
+   next.run('metadataAt=async(action,id,value)=>{if(action==="get")return previousMetadata.get(id);if(action==="put")previousMetadata.set(id,value);else previousMetadata.delete(id)}');
+   next.ctx.navigator={onLine:false};
+   next.ctx.document.getElementById=id=>({});
+   next.ctx.fetch=async()=>{assert.fail('known offline boot must not fetch')};
+   return next;
+  };
+  let t=reload();
+  assert.equal(await t.run('bootLegacySync()'),true);
+  assert.equal(t.run('offlineMode'),true);assert.equal(t.run('onlineOwner'),'player');
+  t.run('captureLegacyView()');
+  t.run(`gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":12}'))`);
+  assert.equal(t.xp(),12);assert.equal(t.writes(),0);
+  assert.match(t.ui['#save-status'].textContent,/Ngoại tuyến/);
+  await t.run('sync()'); // no pending POST/journal if definitely offline
+  assert.equal(await t.run("readMetadata('pending',null)"),null);
+  t=reload();assert.equal(await t.run('bootLegacySync()'),true);assert.equal(t.xp(),12);
+  t.run('captureLegacyView()');
+  let remote={owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}},posted=0;
+  t.ctx.navigator.onLine=true;
+  t.ctx.fetch=async(_,o)=>{
+   if(o.method==='POST'){
+    const body=JSON.parse(o.body);assert.equal(body.owner,'player');assert.equal(body.revision,remote.revision);
+    remote={owner:'player',revision:remote.revision+1,data:body.data,receipts:{[body.device]:body.mutation}};posted++;
+   }
+   return {ok:true,status:200,json:async()=>remote};
+  };
+  assert.equal((await t.run('sync()')).synced,true);
+  assert.equal(remote.data[key].xp,12);assert.equal(t.run('offlineMode'),false);
+  await t.run('sync()');assert.equal(posted,1,'reconnection must not grade twice');
+  // A confirmed HTTP rejection is not a transport failure; no offline bypass.
+  const denied=reload();denied.ctx.navigator.onLine=true;denied.ctx.showAppLoadingError=()=>{};
+  denied.ctx.fetch=async()=>({ok:false,status:401});
+  assert.equal(await denied.run('bootLegacySync()'),false);
+  assert.equal(denied.run('offlineAdmissionCurrent()'),false);assert.equal(denied.xp(),12);
+  // Owner and epoch binding, missing partition, incomplete incoming recovery.
+  for(const scenario of ['owner','epoch','missing','incoming','account-journal']){
+   const a=setup({standaloneShell:true,local:10,remote:10});
+   await a.run('sync(true)');a.ctx.navigator={onLine:false};
+   if(scenario==='owner')a.memory.set('hanzi-active-player','other');
+   if(scenario==='epoch')a.memory.set('hanzi-user:player:reset-epoch','different');
+   if(scenario==='missing')a.memory.delete('hanzi-user:player:'+key);
+   if(scenario==='incoming')await a.run("writeMetadata(incomingInstallKey,{version:1})");
+   if(scenario==='account-journal')await a.run("accountRecallMetadata('player','put',{version:1})");
+   assert.equal(await a.run('openVerifiedOffline()'),false,scenario);
+  }
+  // A warm connection that fails its short read can also open locally.
+  const warm=setup({standaloneShell:true,local:10,remote:10});
+  await warm.run('sync(true)');warm.ctx.navigator={onLine:true};
+  let reads=0;warm.ctx.fetch=async()=>{reads++;throw new TypeError('network');};
+  assert.equal(await warm.run('bootLegacySync()'),true);assert.equal(reads,1);
+  assert.equal(warm.run('offlineMode'),true);
+ }
+ console.log('offline owner-bound boot, local durable write, exact reconnection and recovery fences PASS');
  console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
  completed=true;

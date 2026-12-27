@@ -1,3 +1,25 @@
+### 27/12/2026 · Học và ôn ngoại tuyến
+Bản Cloudflare đăng nhập Google: tải giao diện HSK1 theo release, chuẩn bị tranh/âm thanh và dữ liệu tĩnh trong Cache Storage; xác nhận mức sẵn sàng trong Cài đặt. Tài khoản đã đồng bộ trên thiết bị có thể mở lại và học/ôn khi mất kết nối, lưu tiến trình bằng adapter local hiện có, tự đồng bộ qua CAS khi có mạng. Không cache API, cookie, HTML đăng nhập hay dữ liệu tài khoản; giữ các chốt bảo vệ journal/epoch/owner và không cho phiên chưa xác minh mở dữ liệu offline. Lần đầu cần mạng để đăng nhập và tải nội dung. Không thay gameplay, SRS, schema, hosting hay dữ liệu người học.
+
+### 27/12/2026 · Nhớ chữ đơn
+Phiên học, trộn bài và tổng ôn mới chia đều tối đa 6 cặp, giữ hai chế độ cùng bộ chữ. Chỉ tách chữ viết giống hệt nhau, giữ tranh và thêm chú thích khi cảnh dễ lẫn. Thay 6 tranh theo nghĩa của 关, 呢, 胡, 现 và hai ngữ cảnh của 生. Phiên đang chơi giữ số bàn cũ. Không đổi lịch ôn.
+
+### 27/12/2026 · Mẹo tự nhớ HSK1
+Rà 316 mục chữ, viết lại 139 mẹo chữ và 194 mẹo từ ghép. Thêm 23 mẹo theo nghĩa thẻ, phân biệt đuôi âm và nghĩa chữ trong từ. Mẹo dựa vào hình, âm hoặc thứ tự ngay trên thẻ. Không dùng liên tưởng làm từ nguyên.
+Kiểm tra node --check hai file nội dung, node tests/character-tips.cjs (653 thẻ, gồm thẻ thành phần) và node tests/compound-notes.cjs đạt. Chưa chạy trình duyệt.
+
+### 27/12/2026 · Ra phố thử chữ xuyên suốt bài
+Tự chuyển Dễ → Trung bình → Khó trong cùng hộp đọc, bỏ qua mức đã làm hết hoặc chưa đủ từ. Gộp kết quả cuối bài. Câu bỏ qua để lần sau. Nhóm ôn độc lập giữ nguyên.
+
+### 27/12/2026 · Âm báo khi trả lời Ra phố thử chữ
+Bài học và ôn tập phát âm đúng hoặc sai một lần khi chọn hoặc gõ đáp án, kể cả sau khi mở Phân tích. Dừng giọng đọc còn phát khi nộp nếu bật hiệu ứng. Giữ nguyên cách chấm điểm.
+
+### 27/12/2026 · Mẹo nhớ chữ đơn
+Thay liên tưởng phụ thuộc từ ghép bằng dấu hiệu trên mặt chữ, sửa cả mẹo theo ngữ cảnh. `node tests/character-tips.cjs` kiểm tra 316 mục và các ngoại lệ. `node --check public/character-structures.js` đạt. Chưa kiểm tra giao diện.
+
+### 27/12/2026 · Đa dạng cấu trúc Ra phố thử chữ
+Thêm 60 tình huống có khung cú pháp. Mỗi lượt trong bài lấy một câu mỗi khung, luân phiên biến thể theo lịch sử. Nhóm đọc ở tiệm cũng tách các câu trùng khung. Giữ lịch sử theo nguyên văn.
+
 ### 27/12/2026 · Khung phân tích Ra phố thử chữ
 Gắn vai trò cú pháp cho 444 câu nâng cao theo 74 mẫu, sửa nhãn 在, 给, 和 theo ngữ cảnh và phân biệt cụm từ, lời giao tiếp.
 

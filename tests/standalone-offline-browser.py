@@ -1,0 +1,157 @@
+"""Real HTTP + actual legacy learner, native Cache Storage/IDB and SW.
+No real login, learner data, or cloud writes. Optional small-media QA fixture
+is for local source-only checkouts; the release job uses the full asset tree.
+"""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from urllib.parse import urlsplit
+import base64, copy, functools, json, os, re, shutil, socket, subprocess
+from playwright.sync_api import sync_playwright
+
+root=Path(__file__).resolve().parents[1]
+owner='offline-fixture-owner'
+key='hanzi-garden-v1'
+nav='hanzi-match-navigation-v1'
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self,*args): pass
+    def end_headers(self):
+        self.send_header('Cache-Control','no-store')
+        super().end_headers()
+    def send_body(self, status, body, content='text/html; charset=utf-8', **headers):
+        self.send_response(status)
+        self.send_header('Content-Type',content)
+        self.send_header('Content-Length',str(len(body)))
+        for k,v in headers.items(): self.send_header(k,v)
+        self.end_headers()
+        self.wfile.write(body)
+    def disconnect(self):
+        if not self.server.disconnected:return False
+        self.close_connection=True
+        try:self.connection.shutdown(socket.SHUT_RDWR)
+        except OSError:pass
+        return True
+    def do_GET(self):
+        if self.disconnect():return
+        path=urlsplit(self.path).path
+        if path=='/api/progress':
+            if not self.server.signed_in:
+                self.send_body(401,b'{}','application/json',**{'X-HH-Hosting':'standalone'});return
+            self.send_body(200,json.dumps(self.server.account).encode(),'application/json',**{'X-HH-Hosting':'standalone'});return
+        if path in ('/','/index.html'):
+            if not self.server.signed_in:
+                self.send_body(200,b'<html><title>Fixture login</title>Log in</html>');return
+            html=(Path(self.directory)/'index.html').read_text().replace('<html ','<html data-hh-hosting="standalone" ',1)
+            self.send_body(200,html.encode(),**{'X-HH-Shell':'direct-v1'});return
+        if path=='/hh-offline-shell.html' and (not self.server.signed_in or self.headers.get('X-HH-Offline-Shell')!='1'):
+            self.send_body(401,b'');return
+        if path.startswith('/auth/') or path.startswith('/api/'):
+            self.send_body(401,b'{}','application/json');return
+        return super().do_GET()
+    def do_POST(self):
+        if self.disconnect():return
+        if urlsplit(self.path).path!='/api/progress' or not self.server.signed_in:
+            self.send_body(401,b'{}','application/json');return
+        body=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        account=self.server.account
+        if body['owner']!=owner or body['revision']!=account['revision'] or body['epoch']!=(account['receipts'].get('reset') or ''):
+            self.send_body(409,b'{}','application/json');return
+        # Use the actual server portable validator for every submitted snapshot.
+        check=subprocess.run(['node','--input-type=module','-e',
+            "import {validateTransferData} from './worker/portable-progress-validation.mjs'; import {readFileSync} from 'node:fs'; validateTransferData(JSON.parse(readFileSync(0,'utf8')));"],
+            input=json.dumps(body['data']),text=True,capture_output=True,cwd=root)
+        if check.returncode:
+            self.server.rejected.append(check.stderr)
+            self.send_body(400,b'{}','application/json');return
+        self.server.posts.append(copy.deepcopy(body))
+        account.update(revision=account['revision']+1,data=body['data'])
+        account['receipts'][body['device']]=body['mutation']
+        self.send_body(200,b'{}','application/json')
+
+def prepare(folder):
+    for f in (root/'public').iterdir():
+        if f.is_file():shutil.copyfile(f,folder/f.name)
+    if os.environ.get('HH_OFFLINE_TEST_SMALL_MEDIA')=='1':
+        # Synthetic assets only: tests game state, SW, storage and CAS, not
+        # artwork/audio quality. CI uses the real full media directory.
+        paths={'favicon.svg','apple-touch-icon.png','assets/hanzi-loading.gif','assets/review-kitten.webp','assets/hsk/fixture.webp'}
+        for css in folder.glob('*.css'):
+            paths.update(re.findall(r"""url\(\s*['"]?(assets/[^'"\)\s?#]+)""",css.read_text()))
+        (folder/'assets/pho').mkdir(parents=True,exist_ok=True)
+        png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+eZ3sAAAAASUVORK5CYII=')
+        for name in paths:
+            path=folder/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(png)
+        media='/assets/hsk/fixture.webp'
+    else:
+        (folder/'assets').symlink_to(root/'public/assets',target_is_directory=True)
+        media='/assets/hsk/approved-today.webp'
+    subprocess.run(['node',str(root/'scripts/prepare-pwa-shell.mjs'),str(folder),'--standalone-offline-navigation'],check=True)
+    return media
+
+def check(engine):
+    with TemporaryDirectory() as tmp:
+        folder=Path(tmp);media=prepare(folder)
+        server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=tmp))
+        server.disconnected=False;server.signed_in=True;server.posts=[];server.rejected=[]
+        server.account={'owner':owner,'revision':1,'data':{key:{'好':{'h':'好','p':'hǎo','m':'tốt','tier':1,'seen':2,'wrong':0}}},'receipts':{}}
+        thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+        origin='http://127.0.0.1:'+str(server.server_port)
+        launch={}
+        if engine.name=='chromium' and os.environ.get('HH_TEST_CHROMIUM'):launch['executable_path']=os.environ['HH_TEST_CHROMIUM']
+        browser=engine.launch(**launch)
+        ctx=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',service_workers='allow')
+        ctx.route('https://**',lambda route:route.abort()) # typography fallback, no external dependencies
+        page=ctx.new_page()
+        errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+        try:
+            page.goto(origin+'/#lesson/1',wait_until='domcontentloaded')
+            page.wait_for_function('typeof appReady!=="undefined" && appReady',timeout=60000)
+            page.wait_for_function('async()=>(await navigator.serviceWorker.getRegistration())?.active?.state==="activated"',timeout=120000)
+            # Reopen as a fresh document, like relaunching the PWA. Chromium may
+            # route a navigation straight after activation to the network.
+            for attempt in range(15):
+                page.reload(wait_until='domcontentloaded')
+                if page.evaluate('!!navigator.serviceWorker.controller'):break
+                page.wait_for_timeout(1000)
+            page.wait_for_function('navigator.serviceWorker.controller && typeof appReady!=="undefined" && appReady',timeout=60000)
+            page.wait_for_function("document.querySelector('#offline-media-status').textContent==='Đã sẵn sàng học ngoại tuyến'",timeout=180000)
+            assert page.evaluate('offlineAdmissionCurrent() && !offlineMode && scope===onlineOwner')
+            assert page.evaluate("""async()=> !(await caches.match('/')) && !(await caches.match('/api/progress')) && !(await caches.match('/auth/google/session'))""")
+            assert page.evaluate('async p=>!!(await caches.match(p))',media)
+            # Sever the real origin. Both the worker and document lose the API.
+            server.disconnected=True
+            page.evaluate('async()=>{try{await sync()}catch(e){syncError(e)}}')
+            assert page.evaluate('offlineMode')
+            page.locator('#startlesson').click()
+            page.wait_for_function("currentView==='play' && !!playSession")
+            page.evaluate('()=>pick(tiles.findIndex(t=>!t.done))')
+            state=page.evaluate("""()=>({session:playSession.id,token:roundToken,selected:JSON.stringify(selected),raw:localStorage.getItem(scoped('hanzi-match-navigation-v1'))})""")
+            assert state['raw'] and state['selected']!='[]'
+            page.reload(wait_until='domcontentloaded')
+            page.wait_for_function('typeof appReady!=="undefined" && appReady && offlineMode && !!playSession',timeout=60000)
+            assert page.evaluate("""s=>playSession.id===s.session&&roundToken===s.token&&JSON.stringify(selected)===s.selected""",state)
+            assert page.evaluate("async p=>(await fetch(p)).ok",media)
+            assert page.evaluate("async()=>{try{await fetch('/api/progress');return false}catch{return true}}")
+            # Reconnection must flush once through real revision/receipt logic.
+            server.disconnected=False
+            page.evaluate("window.dispatchEvent(new Event('online'))")
+            page.wait_for_function('!offlineMode && !running',timeout=60000)
+            page.evaluate('async()=>{await sync()}')
+            assert not server.rejected,server.rejected
+            assert state['session'] in server.account['data'][nav]['sessions']
+            n=len(server.posts);page.evaluate('async()=>{await sync()}');assert len(server.posts)==n
+            # A successful online navigation to login is authoritative, not
+            # replaced by the cached authenticated shell.
+            server.signed_in=False
+            page.reload(wait_until='domcontentloaded')
+            assert page.title()=='Fixture login',errors
+            print(engine.name+' standalone offline shell, real legacy board recovery and CAS reconnect PASS',flush=True)
+        finally:
+            ctx.close();browser.close();server.shutdown();server.server_close();thread.join()
+
+if __name__=='__main__':
+    with sync_playwright() as p:
+        engines=[p.chromium] if os.environ.get('HH_TEST_CHROMIUM') else [p.chromium,p.webkit]
+        for engine in engines:check(engine)

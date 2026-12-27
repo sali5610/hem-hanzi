@@ -13,6 +13,33 @@ let upgradeBlocked=false;
 let scope=store.getItem('hanzi-active-player') || 'guest';
 let onlineOwner=null, timer, running=false, queued=false, appReady=false, bootSyncPending=false;
 let syncWriteBlocked='';
+let offlineMode=false;
+const offlineAdmissionKey='hanzi-offline-admission-v1';
+const networkOffline=()=>typeof navigator!=='undefined'&&navigator.onLine===false;
+// This is permission to open an already verified LOCAL copy on this device,
+// not an authentication token, and is never sent to the server.
+function offlineAdmissionCurrent(){
+  if(!standaloneHosting||scope==='guest'||!activeLegacyScope()||generationChanged()||upgradeBlocked||localPreview)return false;
+  try{
+    const marker=JSON.parse(store.getItem(offlineAdmissionKey)||'null');
+    return marker?.owner===scope&&marker.epoch===activeEpoch&&marker.device===device;
+  }catch{return false;}
+}
+function revokeOfflineAdmission(){
+  try{store.removeItem(offlineAdmissionKey);}catch{}
+}
+function rememberOfflineAdmission(){
+  if(!standaloneHosting||scope==='guest'||onlineOwner!==scope||!activeLegacyScope()||generationChanged()||legacyFailure||upgradeBlocked)return;
+  try{store.setItem(offlineAdmissionKey,JSON.stringify({owner:scope,epoch:activeEpoch,device}));}catch{}
+}
+function offlineTransport(error){
+  return !error?.lockWait&&(error?.syncOperation==='read'&&transientSyncTransport(error)||error?.syncOperation==='read'&&/^(read):(502|503|504)$/.test(error.message||'')&&!error.progressReason&&!error.preview);
+}
+function offlineStatus(){
+  status('Ngoại tuyến · Đã lưu trên máy');
+  document.querySelector('#sync-now').hidden=false;
+}
+
 const safeWriteReason=reason=>/^(?:REQUEST-JSON|REQUEST-ENVELOPE|SAVE-PARTITIONS|PORTABLE-[A-Z]+)$/.test(reason||'')?reason:'';
 const device=store.getItem('hanzi-device') || crypto.randomUUID();
 store.setItem('hanzi-device',device);
@@ -27,11 +54,14 @@ if (legacyMusic !== null) {
 }
 const badge = document.querySelector('#save-status');
 function status(message){
+  if(offlineMode&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị)/.test(message))message='Ngoại tuyến · Đã lưu trên máy';
   const held=!!syncWriteBlocked&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị|Đang đồng bộ)/.test(message);
   badge.textContent=held?'Chưa đồng bộ · Đã giữ bản trên máy ('+syncWriteBlocked+')':message;
-  document.querySelector('#sync-now').hidden=!held;
+  document.querySelector('#sync-now').hidden=!(held||offlineMode);
 }
 function syncError(error){
+  if(standaloneHosting&&(error?.message==='read:401'||error?.message==='write:401'||error?.message==='read:403'||error?.message==='read:426'))revokeOfflineAdmission();
+  if(appReady&&offlineAdmissionCurrent()&&(networkOffline()||offlineTransport(error))&&!legacyFailure){offlineMode=true;offlineStatus();return;}
   if(legacyFailure){showLegacyFailure();return;}
   const message=error?.message;
   status(error?.lockWait?'Phiên khác đang đồng bộ · Đã giữ tiến độ trên máy · Thử lại':message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
@@ -57,7 +87,7 @@ async function cloudRequest(options={},timeout=15000,path='/api/progress',consum
 function transientSyncTransport(error){return error?.name==='AbortError'||error?.name==='TypeError'}
 function taggedSyncTransport(error,operation){if(transientSyncTransport(error))error.syncOperation=operation;return error;}
 function transientSyncResponse(response){return [502,503,504].includes(response.status)&&!response.headers.get('X-HH-Preview')&&!response.headers.get('X-HH-Progress-Error')}
-function syncResponseError(operation,response){const error=Error(operation+':'+response.status);error.progressReason=response.headers.get('X-HH-Progress-Error');return error}
+function syncResponseError(operation,response){const error=Error(operation+':'+response.status);error.progressReason=response.headers.get('X-HH-Progress-Error');error.preview=response.headers.get('X-HH-Preview');error.syncOperation=operation;return error}
 function waitSyncRetry(){return new Promise(resolve=>setTimeout(resolve,750))}
 function canRefresh(){
   // A screening remains a live game even while its detail dialog is closed.
@@ -68,13 +98,13 @@ function canRefresh(){
 }
 
 function schedule(){
-  if(localPreview||signingOut||legacyFailure||syncWriteBlocked)return;
+  if(localPreview||signingOut||legacyFailure||syncWriteBlocked||offlineMode||networkOffline())return;
   if(!appReady){bootSyncPending=true;return;}
   clearTimeout(timer);
   timer=setTimeout(()=>sync().catch(syncError),550);
 }
 function flushAccountPreferences(){
-  if(!appReady||!onlineOwner||localPreview||resetting||signingOut||legacyFailure||syncWriteBlocked)return;
+  if(!appReady||!onlineOwner||localPreview||offlineMode||networkOffline()||resetting||signingOut||legacyFailure||syncWriteBlocked)return;
   clearTimeout(timer);sync().catch(syncError);
 }
 let resetting=false,signingOut=false;
@@ -165,7 +195,8 @@ function resumeCachedPage(event){
   // Do not discard a recoverable, not-yet-saved action simply because Safari
   // restores the same document from its back/forward cache.
   if(legacyFailure){showLegacyFailure();return;}
-  if(v2Gameplay||standaloneHosting||!legacyViewCurrent())location.reload();
+  if(v2Gameplay||!legacyViewCurrent()||standaloneHosting&&!offlineAdmissionCurrent())location.reload();
+  else if(standaloneHosting&&!networkOffline())sync().catch(syncError);
 }
 function retryLegacyFailure(){
   const failure=legacyFailure;if(!failure)return;
@@ -350,20 +381,20 @@ async function installIncomingWithRecovery(data,baseline,owner,epoch,start,expli
   await clearMetadata(incomingInstallKey);
   return incomingIdentityCurrent(owner,epoch);
 }
-async function readCloud(){
+async function readCloud(shortBoot=false){
   // Keep the deadline active through body download. A stalled PWA request
   // must not share its URL with the second attempt, even on a warm resume.
-  for(let attempt=0;attempt<2;attempt++){
+  for(let attempt=0;attempt<(shortBoot?1:2);attempt++){
     if(attempt)await waitSyncRetry();
     const path=attempt?'/api/progress?retry='+Date.now().toString(36):'/api/progress';
     try{
-      return await cloudRequest({},attempt?35000:15000,path,async response=>{
-        if(!attempt&&transientSyncResponse(response))throw Error('retry-gateway');
+      return await cloudRequest({},shortBoot?5000:attempt?35000:15000,path,async response=>{
+        if(!shortBoot&&!attempt&&transientSyncResponse(response))throw Error('retry-gateway');
         return readCloudResponse(response);
       });
     }catch(error){
-      if(!attempt&&(error.message==='retry-gateway'||transientSyncTransport(error)))continue;
-      if(attempt)throw taggedSyncTransport(error,'read');
+      if(!shortBoot&&!attempt&&(error.message==='retry-gateway'||transientSyncTransport(error)))continue;
+      if(shortBoot||attempt){error.syncOperation='read';throw taggedSyncTransport(error,'read');}
       throw error;
     }
   }
@@ -625,6 +656,12 @@ function accountRecallHost(id){
    if(!draft||typeof draft.checkpointRaw!=='string'||!['due','cumulative'].includes(draft.checkpointKind||'due'))return {status:'conflict',reason:'checkpoint-changed'};
    if(syncWriteBlocked==='SYNC-RECALL-CONFLICT')return {status:'retry',reason:'unresolved-recall-conflict'};
    if(running)return {status:'retry',reason:'sync-running'};
+   // A known-offline result is committed against the exact local checkpoint,
+   // without a doomed HTTP preflight or a new cloud mutation journal.
+   if(offlineMode||networkOffline()){
+    if(!offlineAdmissionCurrent())return {status:'retry',reason:'offline-unverified'};
+    return commitRecallLocally(id,draft);
+   }
    recallCommitInFlight=true;clearTimeout(timer);
    try{const result=await withLegacyReceiptLock(async()=>{return withAccountCheckpointLock(async()=>{
     if(!['due','cumulative'].includes(draft.checkpointKind||'due')||typeof draft.checkpointRaw!=='string'||!accountRecallIdentityCurrent(id)||!legacyViewCurrent()||store.getItem(scoped('recall-checkpoint-v1:'+(draft.checkpointKind||'due')))!==draft.checkpointRaw)return {status:'conflict',reason:'checkpoint-changed'};
@@ -685,6 +722,10 @@ function accountRecallHost(id){
 
 async function sync(start=false){
   if(localPreview||legacyFailure||recallCommitInFlight)return;
+  if(!start&&!v2Gameplay&&networkOffline()){
+    if(offlineAdmissionCurrent()){offlineMode=true;offlineStatus();}
+    return;
+  }
   if(v2Gameplay){
     if(resetting)return;
     if(running){queued=true;return;}
@@ -716,7 +757,7 @@ async function sync(start=false){
     if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
     if(!start&&(!activeLegacyScope()||generationChanged())){location.reload();return}
     if(!syncLegacyViewCurrent(start))return;
-    let cloud=await readCloud();
+    let cloud=await readCloud(start&&offlineAdmissionCurrent());
     if(legacyFailure)return;
     if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
     if(!syncLegacyViewCurrent(start))return;
@@ -729,7 +770,9 @@ async function sync(start=false){
     }
     if(start&&!standaloneHosting)migrateLegacyGuest();
     const owner=cloud?.owner || 'guest';
-    if(!start && owner!==scope){location.reload();return}
+    if(!start && owner!==scope){revokeOfflineAdmission();location.reload();return}
+    if(owner!==scope)revokeOfflineAdmission();
+    offlineMode=false;
     scope=owner;
     store.setItem('hanzi-active-player',scope);
     activeEpoch=store.getItem(scoped('reset-epoch'))||'';
@@ -957,6 +1000,7 @@ async function sync(start=false){
       if(legacyFailure)return;
       if(!sameSave(latest,local))queued=true;
       syncWriteBlocked='';
+      rememberOfflineAdmission();
       status(hasIncoming && !start ? 'Đã gửi tiến độ · Dữ liệu mới sẽ cập nhật khi thoát bàn chơi' : standaloneHosting?'Đã đồng bộ với tài khoản Google':'Đã đồng bộ với tài khoản ChatGPT');
       return {owner,synced:true};
     }
@@ -1175,7 +1219,7 @@ function transferCurrent(){
 }
 async function importPortableProgress(data){
   validateTransferData(data);
-  if(syncWriteBlocked||!transferCurrent()||scope==='guest'||onlineOwner!==scope)throw Error('transfer-signin');
+  if(offlineMode||networkOffline()||syncWriteBlocked||!transferCurrent()||scope==='guest'||onlineOwner!==scope)throw Error('transfer-signin');
   const owner=scope,initialEpoch=activeEpoch;
   const current=()=>scope===owner&&onlineOwner===owner&&activeEpoch===initialEpoch&&activeLegacyScope()&&!generationChanged()&&!legacyFailure&&!upgradeBlocked&&legacyViewCurrent()&&!location.hash.startsWith('#play/');
   resetting=true;clearTimeout(timer);
@@ -1282,7 +1326,7 @@ async function signOutAccount(){
       if(!response.ok||(await response.json()).signedIn!==false)throw Error('signout-failed');
       success=true;
       onlineOwner=null;
-      if(store.getItem('hanzi-active-player')===owner)store.removeItem('hanzi-active-player');
+      if(store.getItem('hanzi-active-player')===owner){revokeOfflineAdmission();store.removeItem('hanzi-active-player');}
       location.replace('/');
       return;
     }
@@ -1376,7 +1420,7 @@ function setupProgressTransfer(){
   };
   upload.onclick=()=>{
     if(busy||!ready())return;
-    if(scope==='guest'||onlineOwner!==scope){say('Đăng nhập tài khoản nhận tiến trình trước khi nhập file.');return;}
+    if(scope==='guest'||onlineOwner!==scope||offlineMode||networkOffline()){say('Đăng nhập và kết nối mạng trước khi nhập file.');return;}
     file.click();
   };
   dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault()});
@@ -1400,6 +1444,37 @@ function setupProgressTransfer(){
   };
 }
 
+// Prepare versioned static assets independently of gameplay and cloud sync.
+// The service worker never receives any account identifier or progress.
+function setupOfflineShell(){
+  const label=document.querySelector('#offline-media-status');
+  if(!label||!standaloneHosting||localPreview||!offlineAdmissionCurrent()||typeof navigator==='undefined'||!navigator.serviceWorker)return;
+  label.hidden=false;
+  label.textContent='Đang chuẩn bị nội dung ngoại tuyến…';
+  let activeWorker=null,complete=false,warming=false;
+  const warm=()=>{
+    if(warming||complete||!activeWorker)return;
+    warming=true;activeWorker.postMessage({type:'hh-warm-learning-media',download:!networkOffline()});
+  };
+  navigator.serviceWorker.addEventListener('message',event=>{
+    const data=event.data;
+    if(data?.type!=='hh-offline-media'||!Number.isSafeInteger(data.done)||!Number.isSafeInteger(data.total)||!Number.isSafeInteger(data.failed)||data.total<0||data.done<0||data.failed<0||data.done+data.failed>data.total)return;
+    label.textContent=data.done===data.total?(navigator.serviceWorker.controller?'Đã sẵn sàng học ngoại tuyến':'Đã tải nội dung · Mở lại app để dùng ngoại tuyến'):data.done+data.failed===data.total?'Nội dung ngoại tuyến tải chưa đủ · Tiếp tục khi có mạng':'Đang tải nội dung ngoại tuyến · '+Math.floor(100*data.done/Math.max(1,data.total))+'%';
+    if(data.done+data.failed===data.total){complete=data.done===data.total;warming=false;}
+  });
+  const attach=async()=>{
+    try{
+      const registration=await navigator.serviceWorker.getRegistration();
+      if(registration?.active){activeWorker=registration.active;warm();}
+      if(networkOffline()){if(!activeWorker)label.textContent='Chưa tải nội dung ngoại tuyến';return;}
+      await navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'});
+      activeWorker=(await navigator.serviceWorker.ready).active;warm();
+    }catch{label.textContent='Chưa chuẩn bị xong nội dung ngoại tuyến · Thử lại khi có mạng';}
+  };
+  addEventListener('online',()=>{warming=false;attach();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!networkOffline()){warming=false;warm();}});
+  attach();
+}
 // Report only stable, non-personal diagnostic codes. A failed script must
 // not be followed by scripts that depend on its partially initialized state.
 function bootFailureCode(error,stage){
@@ -1419,15 +1494,41 @@ function bootFailureCode(error,stage){
   }
   return stage;
 }
-// Retry only the verified sync bootstrap in the same document. Repeated
-// navigation would reload the authenticated shell and all assets on iOS,
-// while the network is already failing. No cached owner is accepted here.
+// Open only an owner/epoch-bound copy previously admitted by successful
+// online sync. An uncertain account journal or incoming install stays fenced.
+async function openVerifiedOffline(){
+  if(!offlineAdmissionCurrent()||legacyFailure)return false;
+  if(!await checkOfflineIncomingRecovery())return false;
+  try{
+    const owner=scope,epoch=activeEpoch;
+    const base=await readMetadata('baseline',null);
+    if(!transferObject(base)||!offlineAdmissionCurrent()||scope!==owner||activeEpoch!==epoch)return false;
+    const data=snapshot();
+    if(Object.keys(data).length)validateTransferData(data);
+    // If the cache has lost a saved partition, never start an empty account.
+    if(Object.keys(base).some(k=>!Object.hasOwn(data,k)))return false;
+    onlineOwner=owner;offlineMode=true;offlineStatus();return true;
+  }catch{return false;}
+}
+// First login and explicit server denial still require the verified online
+// bootstrap. Only a transport failure may use the last verified local copy.
 async function bootLegacySync(){
  for(;;){
-  try{await sync(true);return !legacyFailure;}
+  if(networkOffline()&&standaloneHosting){
+   if(await openVerifiedOffline())return true;
+   if(legacyFailure)return false;
+   showAppLoadingError('SYNC-OFFLINE-LOGIN');return false;
+  }
+  if(legacyFailure)return false;
+  try{
+   const result=await sync(true);
+   if(result?.synced||result?.backgroundWrite)rememberOfflineAdmission();
+   return !legacyFailure;
+  }
   catch(error){
    syncError(error);
    if(legacyFailure)return false;
+   if(standaloneHosting&&offlineTransport(error)&&await openVerifiedOffline())return true;
    if(!standaloneHosting&&!upgradeBlocked){
     if(!await checkOfflineIncomingRecovery())return false;
     migrateLegacyGuest();return true;
@@ -1552,6 +1653,7 @@ let bootStage='INIT';
   activeEpoch=store.getItem(scoped('reset-epoch')) || '';
   setupProgressTransfer();
   setupAccountLogout();
+  setupOfflineShell();
   const reset=document.querySelector('#reset-progress');
   if(v2Gameplay&&scope!=='guest'){reset.hidden=true;reset.disabled=true;} // Authenticated reset remains gated; guest reset is local only.
   reset.onclick=async()=>{
@@ -1588,12 +1690,13 @@ let bootStage='INIT';
   };
   addEventListener('hashchange',()=>{if(canRefresh())schedule()});
   // A timed-out or offline write is held locally; retry it when the network may be back.
-  const resumeSync=()=>{if(/^WRITE-(?:TIMEOUT|NETWORK)$/.test(syncWriteBlocked)&&appReady&&!running&&!legacyFailure&&!signingOut)sync().catch(syncError);else schedule();};
+  const resumeSync=()=>{if(networkOffline())return;if(offlineMode&&appReady&&!running&&!legacyFailure&&!signingOut){sync().catch(syncError);return;}if(/^WRITE-(?:TIMEOUT|NETWORK)$/.test(syncWriteBlocked)&&appReady&&!running&&!legacyFailure&&!signingOut)sync().catch(syncError);else schedule();};
   addEventListener('online',resumeSync);
+  addEventListener('offline',()=>{if(offlineAdmissionCurrent()){offlineMode=true;clearTimeout(timer);offlineStatus();}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeSync()});
   setInterval(()=>{if(!document.hidden)resumeSync()},60000);
   if(legacyFailure)showLegacyFailure();else {
-    if(syncWriteBlocked)status('Đã lưu trên máy · Chờ đồng bộ');
+    if(offlineMode)offlineStatus();else if(syncWriteBlocked)status('Đã lưu trên máy · Chờ đồng bộ');
     document.getElementById('app-loading').hidden = true;
     if(bootSyncPending){bootSyncPending=false;schedule();}
   }

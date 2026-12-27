@@ -109,7 +109,18 @@ function wordPartImage(d){
   return 'hsk/part-'+d.h.codePointAt(0).toString(16);
  return '';
 }
+// Keep the original scene keys for saved plans whose page indices depend on them.
 function cardImage(card) {
+ const d=currentCardContext(card);
+ if(d.wordComponent&&d.h==='胡'&&d.exampleWord==='胡医生')return 'hsk/surname-hu';
+ if(d.wordComponent&&d.h==='现'&&d.exampleWord==='现在')return 'hsk/right-now';
+ if(d.wordComponent&&d.h==='生'&&d.exampleWord==='生病')return 'hsk/first-symptom';
+ if(d.wordComponent&&d.h==='生'&&d.exampleWord==='医生')return 'hsk/professional-badge';
+ if(d.wordComponent&&d.h==='关'&&d.exampleWord==='没关系')return 'hsk/related-puzzle';
+ if(d.h==='呢'&&d.lesson===7&&!d.radical)return 'hsk/emphasis-umbrella';
+ return originalScene(card);
+}
+function originalScene(card) {
  if(card.componentOnly)return '';
  if(card.radical || card.pos==='Bộ thủ' || cardType(card)==='radical'){
   const number=radicalImages[card.h];
@@ -489,6 +500,10 @@ function artClue(card,quiz=false){
 // A restored board can contain two identical Vietnamese clues. Only the
 // ambiguous pair needs its reading, and only after the face is revealed.
 function boardClue(tile){
+ const asset=cardImage(tile.d);
+ if(asset==='hsk/professional-badge')return 'người làm nghề';
+ if(asset==='hsk/related-puzzle')return 'liên quan';
+ if(asset==='hsk/emphasis-umbrella')return 'đấy, cơ';
  const meaning=quizMeaning(tile.d);
  const normalize=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
  const same=tiles.some(other=>other.image && other.key!==tile.key &&
@@ -498,6 +513,15 @@ function boardClue(tile){
 }
 function boardArt(tile,label=undefined){
  if(tile.d.componentOnly)return '<span class="tile-hanzi">'+escapeText(tile.d.h)+'</span>';
+ if(typeof playSession!=='undefined'&&playSession?.characterBoardVersion&&activeActivity()?.key==='characters'){
+  const picture=art(tile.d,'tile-art');
+  const close=tiles.some(other=>other.image&&other.key!==tile.key&&pictureHintNeeded(tile.d,other.d));
+  if(!close)return picture;
+  const d=currentCardContext(tile.d);
+  const short={日:'ngày · viết',号:'ngày · nói',杯:'cốc',二:'số hai',两:'hai · đếm'};
+  const cue=(d.h==='号'&&!d.m.startsWith('ngày')?'số':short[d.h])||String(label??boardClue(tile)).split(/[;(]/)[0].trim();
+  return picture+'<span class="scene-caption">'+escapeText(cue.length<=18?cue:currentCardContext(tile.d).p)+'</span>';
+ }
  // Older saved boards can contain distractors the current planner separates.
  const shared=tiles.some(other=>other.image && other.key!==tile.key && visualConflict(tile.d,other.d));
  return shared ? '<span class="radical-clue">'+escapeText(label??boardClue(tile))+'</span>' : art(tile.d,'tile-art');
@@ -1433,8 +1457,12 @@ const sceneDistractors=new Map([
  ['hsk/l9-524d-8fb9',['它']]
 ]);
 function visualConflict(a,b){
- const image=cardImage(a);
- const other=cardImage(b);
+ const image=originalScene(a);
+ const other=originalScene(b);
+ return sceneConflict(a,b,image,other);
+}
+function pictureHintNeeded(a,b){return sceneConflict(a,b,cardImage(a),cardImage(b))}
+function sceneConflict(a,b,image,other){
  if(pictureScenes.get(image)?.has(other))return true;
  if(sceneDistractors.get(image)?.includes(b.h)||sceneDistractors.get(other)?.includes(a.h))return true;
  // Keep classroom scenes apart without grouping the work-shift sense of 班.

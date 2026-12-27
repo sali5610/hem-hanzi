@@ -4,9 +4,16 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,join} from 'node:path';
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
-export async function preparePwaShell(root,{publicOfflineNavigation=false}={}){
+export async function preparePwaShell(root,{publicOfflineNavigation=false,standaloneOfflineNavigation=false}={}){
  root=root instanceof URL?fileURLToPath(root):resolve(root);
- const files=new Set(['index.html','favicon.svg','apple-touch-icon.png','assets/hanzi-loading.gif','assets/review-kitten.webp']);
+ const shellName=standaloneOfflineNavigation?'hh-offline-shell.html':'index.html';
+ if(standaloneOfflineNavigation){
+  const index=await readFile(join(root,'index.html'),'utf8');
+  // Unlike the authenticated HTML response, this generated file is static and
+  // contains no user/session data. The client still checks owner/epoch at boot.
+  await writeFile(join(root,shellName),index.replace(/<html(?=[\s>])/,'<html data-hh-hosting="standalone"'));
+ }
+ const files=new Set([shellName,'favicon.svg','apple-touch-icon.png','assets/hanzi-loading.gif','assets/review-kitten.webp']);
  for(const entry of await readdir(root,{withFileTypes:true})){
   if(entry.isFile()&&/\.(?:js|mjs|css)$/.test(entry.name)&&entry.name!=='pwa-shell-sw.js')files.add(entry.name);
  }
@@ -22,7 +29,7 @@ export async function preparePwaShell(root,{publicOfflineNavigation=false}={}){
   for(const e of await readdir(join(root,dir),{withFileTypes:true})){
    const name=dir+'/'+e.name;
    if(e.isDirectory()){await walk(name);continue;}
-   if(!e.isFile()||!/\.(?:webp|png|jpe?g|gif|svg|mp3|wav|ogg|m4a)$/i.test(e.name)||files.has(name))continue;
+   if(!e.isFile()||!/\.(?:webp|png|jpe?g|gif|svg|mp3|wav|ogg|m4a|json|woff2?)$/i.test(e.name)||files.has(name))continue;
    const bytes=await readFile(join(root,name));
    if(bytes.length>16*1024*1024)throw Error('Media exceeds per-file verification budget: '+name);
    media['/'+name.split('/').map(encodeURIComponent).join('/')]={sha:digest(bytes),bytes:bytes.length};
@@ -31,11 +38,11 @@ export async function preparePwaShell(root,{publicOfflineNavigation=false}={}){
  await walk('assets');
  const orderedMedia=Object.fromEntries(Object.entries(media).sort(([a],[b])=>a<b?-1:a>b?1:0));
  const template=await readFile(new URL('./pwa-shell-worker.js',import.meta.url),'utf8');
- const version=digest(template+JSON.stringify(publicOfflineNavigation)+JSON.stringify(entries)+JSON.stringify(orderedMedia));
- const source='const PUBLIC_OFFLINE_NAVIGATION='+JSON.stringify(publicOfflineNavigation)+';\nconst RELEASE='+JSON.stringify(version)+';\nconst SHELL='+JSON.stringify(entries)+';\nconst MEDIA='+JSON.stringify(orderedMedia)+';\n'+template;
+ const version=digest(template+JSON.stringify([publicOfflineNavigation,standaloneOfflineNavigation])+JSON.stringify(entries)+JSON.stringify(orderedMedia));
+ const source='const PUBLIC_OFFLINE_NAVIGATION='+JSON.stringify(publicOfflineNavigation)+';\nconst STANDALONE_OFFLINE_NAVIGATION='+JSON.stringify(standaloneOfflineNavigation)+';\nconst RELEASE='+JSON.stringify(version)+';\nconst SHELL='+JSON.stringify(entries)+';\nconst MEDIA='+JSON.stringify(orderedMedia)+';\n'+template;
  await writeFile(join(root,'pwa-shell-sw.js'),source);
  return version;
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
- await preparePwaShell(process.argv[2]||new URL('../public/',import.meta.url),{publicOfflineNavigation:process.argv.includes('--qa-public-offline-navigation')});
+ await preparePwaShell(process.argv[2]||new URL('../public/',import.meta.url),{publicOfflineNavigation:process.argv.includes('--qa-public-offline-navigation'),standaloneOfflineNavigation:process.argv.includes('--standalone-offline-navigation')});
 }

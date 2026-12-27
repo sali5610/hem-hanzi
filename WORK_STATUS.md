@@ -1,3 +1,30 @@
+### 27/12/2026 · Học và ôn ngoại tuyến
+Base a392c17a3bd03fc705f3bf3c32c9cd85876bec4f (rebased from 60e818cfc4f7982dfc16f05d51558d6422d8ef11, preserving concurrent illustration/matching updates). Root cause: standalone entry explicitly denied SW and static offline navigation; bootLegacySync required network even though the legacy gameplay adapter already persisted all four scoped partitions. Generate a static non-personal release shell and verified asset manifest only for standalone portable build; auth continues network-first, cached shell only on transport failure or a verified online shell pinned to its controller release, never login/gate/error HTML or API. Offline admission is device, owner and reset-epoch bound after verified sync; validates local snapshot and baseline, preserves unresolved account/incoming journals and refuses missing partitions. Known-offline actions and verified exact recall checkpoint commit locally without a new HTTP request; ordinary CAS/receipts synchronize on reconnect, no guest claim or new database. Larger media pack warms incrementally with six concurrent requests and resumable cache progress; missing/evicted content reports incomplete, first preparation requires an online session. Existing external webfonts/device TTS remain fallback-dependent. No production data access, hosting/domain/schema change, staging/main/production publish or V2 activation.
+Local Node 24 PASS: cloud-save (warm/cold boot, network-only fallback, owner/epoch denial, local saved action, exact reconnect, missing/corrupt and incoming/recall journal fences), recall-account (34 host/boot scenarios incl known-offline real screening and exact-once reconnect), standalone-offline-shell (actual generated SW in disposable platform mock, cache/login/503 fences, partial/full media, offline ranges and route admission), asset-versions 34 files and source/Python syntax. Added real HTTP native browser fixture to existing pwa-shell QA and portable built-entry assertions. Local native browser attempt could not launch (Chromium binary missing, no Playwright Chromium/WebKit installed); full-asset standalone build, native Cache Storage and actual iPhone/PWA process/reconnect, authenticated production device and real simultaneous offline devices remain unverified. No full release QA or deploy. Local-only learning requires prior successful online boot and prepared assets; divergent/uncertain receipts still require non-destructive recovery rather than speculative overwrite.
+
+### 27/12/2026 · Nhớ chữ đơn
+Phiên học, trộn bài và tổng ôn mới chia đều tối đa 6 cặp, giữ hai chế độ cùng bộ chữ. Chỉ tách chữ viết giống hệt nhau, giữ tranh và thêm chú thích khi cảnh dễ lẫn. Thay 6 tranh theo nghĩa của 关, 呢, 胡, 现 và hai ngữ cảnh của 生. Phiên đang chơi giữ số bàn cũ. Không đổi lịch ôn.
+Kiểm tra Node trên 15 bài (456 lượt chữ, 95 bàn), 5 nhóm tổng ôn và 5 nhóm trộn ba bài đều đạt 4–6 cặp. Tái hiện 生看 ở phiên cũ Bài 8. Phiên mới có 7 bàn. Qua dependency-batches, assembly-prerequisites, round-results, assembly-review, lesson-panels, game-audio, asset-versions. Chưa kiểm tra trực tiếp trên iPhone hay duyệt tay từng ảnh trong kho.
+
+### 27/12/2026 · Mẹo tự nhớ HSK1
+Rà 316 mục chữ, viết lại 139 mẹo chữ và 194 mẹo từ ghép. Thêm 23 mẹo theo nghĩa thẻ, phân biệt đuôi âm và nghĩa chữ trong từ. Mẹo dựa vào hình, âm hoặc thứ tự ngay trên thẻ. Không dùng liên tưởng làm từ nguyên.
+Kiểm tra node --check hai file nội dung, node tests/character-tips.cjs (653 thẻ, gồm thẻ thành phần) và node tests/compound-notes.cjs đạt. Chưa chạy trình duyệt.
+
+### 27/12/2026 · Ra phố thử chữ xuyên suốt bài
+Tự chuyển Dễ → Trung bình → Khó trong cùng hộp đọc, bỏ qua mức đã làm hết hoặc chưa đủ từ. Gộp kết quả cuối bài. Câu bỏ qua để lần sau. Nhóm ôn độc lập giữ nguyên.
+Base 60e818cfc4f7982dfc16f05d51558d6422d8ef11. Node 24 transfer.cjs (full lesson, skip/resume, completed middle level, repeated click), reading-drawer.cjs, game-audio.cjs, syntax and asset stamp --check passed. No device QA.
+
+### 27/12/2026 · Âm báo khi trả lời Ra phố thử chữ
+Bài học và ôn tập phát âm đúng hoặc sai một lần khi chọn hoặc gõ đáp án, kể cả sau khi mở Phân tích. Dừng giọng đọc còn phát khi nộp nếu bật hiệu ứng. Giữ nguyên cách chấm điểm.
+Base 24d1043ee3a5e55fa61a63ac034996e5693c1a3c. Reproduced missing wrong cue during speech. Node 24 transfer.cjs (32 media fallback cases), reading-drawer.cjs, game-audio.cjs, syntax and stamp --check passed. No device QA or release.
+
+### 27/12/2026 · Mẹo nhớ chữ đơn
+Thay liên tưởng phụ thuộc từ ghép bằng dấu hiệu trên mặt chữ, sửa cả mẹo theo ngữ cảnh. `node tests/character-tips.cjs` kiểm tra 316 mục và các ngoại lệ. `node --check public/character-structures.js` đạt. Chưa kiểm tra giao diện.
+
+### 27/12/2026 · Đa dạng cấu trúc Ra phố thử chữ
+Thêm 60 tình huống có khung cú pháp. Mỗi lượt trong bài lấy một câu mỗi khung, luân phiên biến thể theo lịch sử. Nhóm đọc ở tiệm cũng tách các câu trùng khung. Giữ lịch sử theo nguyên văn.
+Base d3ff52af4b86f394a7489da28f13a3f6c3960453. Node 24 transfer.cjs, reading-drawer.cjs, syntax and asset stamp --check passed. 638 entries. Verified 45 lesson/level combinations with complete vocabulary, including reachability across rounds. No device QA or release.
+
 ### 27/12/2026 · Khung phân tích Ra phố thử chữ
 Gắn vai trò cú pháp cho 444 câu nâng cao theo 74 mẫu, sửa nhãn 在, 给, 和 theo ngữ cảnh và phân biệt cụm từ, lời giao tiếp.
 Base 840f9daf91981c9fcf1e10f07e377a62ce5e2653. Node 24 transfer.cjs, reading-drawer.cjs, syntax and asset stamp --check passed. Rendered analysis audit across 578 items, token categories and roles, frame lengths and subject boundaries. No device QA or deployment.
@@ -1670,3 +1697,9 @@ Base 0347218. Local catalogue before: reading 45/347, context 99/347. Preserve e
 ### 27/12/2026 · Yêu cầu release 4 commit đọc/ngữ cảnh/linh kiện hiếm · base 1f2c749
 0347218, 358c464, 840f9da, 1f2c749. Prebuild PASS, asset hash hiện hành.
 QA 52026411731 trên d90038d: 7/8, button-browser check_assembly_controls lỗi vì 0347218 dùng assemblyGlyphHTML (character-structures.js) trong renderer ráp; fixture thiếu stub. Thêm stub; app không đổi.
+
+QA 52027374916 8/8 trên 975d1c8. PR #46 main b21df4c trùng nội dung. Publish 52028157696 SUCCESS. Worker 429f5504-f61f-438d-a4a9-b514ae98062a, rollback b9794657-5fef-4749-b9a7-c3e753d319bc. PASS trang gốc 200, Google login start 302, live character-structures.js?v=<hash> immutable có assemblyGlyphHTML. Lần release sau ghim rollback 429f5504.
+
+### 27/12/2026 · Yêu cầu release 7 commit offline local-first, ghép chữ, gợi nhớ · base cab0a58
+f46244c..cab0a58. recall-planner-acceptance: a392c17 (characterBoardVersion, bảng ghép 6 cặp) làm số bảng cộng dồn đủ điều kiện sau thử thách giảm (thẻ hợp lệ 1-3:16→18, 4-6:21→11, 7-9:14→6, 10-12:10→10, 13-15:24→4), vì cumulative chỉ nhận bảng mà mọi thẻ còn meaning-to-glyph. Mỗi nhóm còn ≥1 bảng nên kiểm tra cộng dồn vẫn chạy; hạ ngưỡng test theo cách xếp mới. CẦN XEM LẠI: có muốn cumulative chọn theo thẻ thay vì cả bảng không. App không đổi.
+QA 52119624727 trên d84de3f: 6/8. Sửa test, app không đổi: recall-browser fixture account thiếu #sync-now (offlineStatus của cab0a58 bật nút này; lỗi bị catch nên openVerifiedOffline trả false) và giờ 17 kịch bản/case; authenticated-bootstrap: 503 thường giờ mở bản offline đã xác minh, 503 save-unverified không phải lỗi tạm nên Thử lại khởi động mới (hhRetry), kiểm không POST; standalone-offline-browser: Chromium có thể đi thẳng network ngay sau khi SW activate, nên reload lặp đến khi có controller (tối đa 15s).

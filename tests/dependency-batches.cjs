@@ -17,7 +17,11 @@ const qa=run(`(()=>{
    for(let i=0;i<g[k].length;i++){
     const b=g[k][i],num=g.batchNumbers[k][i];
     batches.set(num,(batches.get(num)||0)+b.length);
-    if(recognition(k)&&b.some((c,j)=>b.slice(j+1).some(d=>visualConflict(c,d))))throw Error('Ambiguous recognition board');
+    if(k==='characters'&&s.characterBoardVersion){
+     if(b.length>6||new Set(b.map(c=>c.h)).size!==b.length)throw Error('Invalid character board');
+     if(ctx.type==='lesson'&&b.length<4)throw Error('Short lesson board '+ctx.ids);
+     if(new Set(b.map(cardImage)).size!==b.length)throw Error('Duplicate art on character board');
+    }else if(recognition(k)&&b.some((c,j)=>b.slice(j+1).some(d=>visualConflict(c,d))))throw Error('Ambiguous recognition board');
     if(k==='words'&&b.some((c,j)=>j&&b[j-1].h.length>c.h.length))throw Error('Long word before short word');
    }
    if([...batches.values()].some(n=>n>12))throw Error('Group exceeds 12 cards');
@@ -179,4 +183,39 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
  while(matched<total()||$('#detail').open){if(++guard>80)throw Error('Mix stalled');if($('#detail').open){$(s.pendingGrade?'#grade-yes':'#continue').click();continue}const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,j)=>i!==j&&!t.done&&matchingTiles(tiles[i],t));pick(i);pick(j);settleTransition()}
  const old=JSON.stringify(s.boards[pos]);if(!s.boards[pos].complete)throw Error('Old board incomplete');startContext(ctx);
  if(boardKey()===pos||JSON.stringify(s.boards[pos])!==old||s.boards[boardKey()].complete)throw Error('Mix resume overwritten');})()`);
+}
+
+// Cross-lesson collisions and the actual lesson 8 saved/new page boundaries.
+{
+ const {run}=makeApp();
+ run(`(()=>{
+  const images=new Map();
+  for(const {id} of hskLessons){
+   const s=makeSession(lessonContext(id)),a=s.activities.find(a=>a.key==='characters');
+   const boards=activityBoards(a,s);
+   if(activityPages(a,s)!==boards.length*2)throw Error('Missing matching format');
+   for(const c of a.pool){
+    const asset=cardImage(c);
+    if(!asset||images.has(asset)&&images.get(asset)!==c.h)throw Error('Shared character illustration '+c.h);
+    images.set(asset,c.h);
+   }
+  }
+  const s=makeSession(lessonContext(8));
+  const old={...s};delete old.characterBoardVersion;
+  if(groupsForSession(old).characters[1].map(c=>c.h).join('')!=='生看')throw Error('Saved board moved');
+  playSession=s;s.index=s.activities.findIndex(a=>a.key==='characters');
+  const boards=groupsForSession(s).characters;
+  for(const [i,b] of boards.entries()){
+   for(const page of [2*i,2*i+1]){
+    lessonPage=page;
+    if(lessonChunk('characters').map(cardId).join()!==b.map(cardId).join())throw Error('Format mismatch');
+   }
+  }
+  const pair=boards.flat().filter(c=>['医','生'].includes(c.h));
+  tiles=pair.map((d,key)=>({d,key,image:true}));
+  if(!tiles.some(t=>boardArt(t).includes('professional-badge.webp'))||!tiles.every(t=>boardArt(t).includes('<img')))throw Error('Missing illustration');
+  if(characterBoards(Array.from('一二三四五六七八九十百千万两',h=>({h}))).map(b=>b.length).join()!=='5,5,4')throw Error('Unbalanced tail');
+  if(characterBoards([{h:'班'},{h:'班'}]).length!==2)throw Error('Identical written prompts');
+ })()`);
+ console.log('Character matching: distinct artwork, paired formats, restored lesson 8, balanced tail.');
 }

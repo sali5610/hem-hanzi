@@ -158,10 +158,10 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  assert(other.run(`modeNotes().length>0&&modeNotes().every(x=>x.endsWith('Đã đọc hết, lượt này ôn lại câu cũ'))`),other.run('JSON.stringify(modeNotes())'))
  console.log('Transfer bank',bank.length,'items, every lesson ≥6, guesses with own clues, unread and exhausted notes')
 }
-// Lesson entrances run every eligible sentence of that lesson, most urgent first; Han text carries lang for the hanzi face.
+// Lesson entrances run one representative per structure, most urgent first; Han text carries lang for the hanzi face.
 {
  const run6=run('transferLessonRun(6).map(d=>d.h)'),own=run('transferBank().filter(d=>d.lesson===6&&transferEligible(d,6)).length')
- assert(run6.length===own&&own>3,run6.length+' vs '+own)
+ assert(run6.length===run("new Set(transferLessonPool(6).map(readingShape)).size")&&run6.length<=own&&run6.length>3,run6.length+' vs '+own)
  assert.equal(run('transferZh("饣 gợi ăn, 反 (fǎn)")'),'<span lang="zh-CN">饣</span> gợi ăn, <span lang="zh-CN">反</span> (fǎn)')
 }
 // Reading history syncs: it lives in navigationData.reading, merges per sentence and migrates the old device-only key once.
@@ -205,20 +205,37 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}`)
  for(const level of [1,2]){
   const rows=x('readingPool('+level+',Infinity)')
-  assert.equal(rows.length,222,rows.map(r=>r.id).join(','))
-  assert.equal(new Set(rows.map(r=>r.h)).size,222)
+  assert.equal(rows.length,252,rows.map(r=>r.id).join(','))
+  assert.equal(new Set(rows.map(r=>r.h)).size,252)
   assert(rows.every(r=>r.t.map(t=>t[0]).join('')===r.h&&r.keys.every(k=>r.lex[k.w].length===3)))
-  assert.equal(rows.filter(r=>r.typed).length,level===1?126:129)
+  assert.equal(rows.filter(r=>r.typed).length,level===1?156:159)
   assert(rows.every(r=>r.typed?r.accepted.includes(r.a[0]):new Set(r.a).size===3))
-  assert.equal(new Set(rows.map(r=>r.id)).size,37)
-  assert(x('transferGroups(readingPool('+level+',Infinity),{}).every(g=>new Set(g.items.map(d=>d.id)).size===6)'))
-  assert.equal(x('readingPool('+level+',1).length'),6)
+  assert.equal(new Set(rows.map(r=>r.id)).size,67)
+  assert(x('transferGroups(readingPool('+level+',Infinity),{}).every(g=>new Set(g.items.map(readingShape)).size===6)'))
+  assert.equal(x('readingPool('+level+',1).length'),8)
  }
 }
 {
  const x=makeApp(undefined,undefined,null,{legacyStorage:true}).run; x("for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1};for(const l of hskLessons)navigationData.coverage[l.id]={characters:[1]}")
  assert.equal(x('transferLessonPool(9,2,readingPool(2,8)).length'),0)
  assert.equal(x('transferLessonPool(9,1,readingPool(1,8)).length'),0)
+ for(const level of [0,1,2]){
+  x(`{
+   const pool=readingPool(${level},15)
+   for(let n=1;n<=15;n++){
+    const rows=pool.filter(d=>d.lesson===n)
+    const plan=lessonReadingRun(rows,{})
+    if(plan.length<3||new Set(plan.map(readingShape)).size!==plan.length)throw Error('repeated structure '+n)
+    const history={}
+    for(let turn=0;turn<rows.length;turn++){
+     if(Object.keys(history).length===rows.length)break
+     if(lessonReadingRun(rows,history).some(d=>history[d.h]))throw Error("replayed correct reading")
+     for(const d of lessonReadingRun(rows,history))history[d.h]={at:Date.now(),correct:true,hints:[]}
+    }
+    if(transferReadProgress(rows,history).read!==rows.length)throw Error('unreachable reading '+n)
+   }
+  }`)
+ }
  const audit=x(`(()=>{
   const all=[...transferBank(),...readingPool(1,15),...readingPool(2,15)]
   return all.map(d=>{
@@ -232,7 +249,7 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
     (!d.t.some((t,i)=>t[4]&&d.t[i-1]?.[2])||html.includes('pattern-clause-divider'))}
   })
  })()`)
- assert.equal(audit.length,578)
+ assert.equal(audit.length,638)
  assert.deepEqual(Array.from(audit.filter(r=>!r.valid),r=>r.h),[])
  assert(x("readingPool(2,9).filter(r=>r.lesson===9&&r.id.endsWith('/bài 9')).every(r=>r.lex['在'][1]==='động từ'&&(readingAnalysis(r).match(/pattern-clause-divider/g)||[]).length===3)"))
  assert(x("readingPool(2,14).some(r=>r.lex['给']?.[1]==='giới từ')"))
@@ -306,7 +323,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert(x("$('#lessonpage').innerHTML===origLessonMarkup7&&window.scrollY===326"))
  assert.equal(x('JSON.stringify([book,navigationData.coverage])'),previous)
  // Each lesson has its own advanced progress.
- assert.match(x('transferActivity(1)'),/Trung bình: 0\/6 · Khó: 0\/6/)
+ assert.match(x('transferActivity(1)'),/Trung bình: 0\/8 · Khó: 0\/8/)
  assert(x('transferActivityState(15).progress[1].total===readingPool(1,15).filter(d=>d.lesson===15).length'))
  assert(x('transferActivityState(15).progress[2].total===readingPool(2,15).filter(d=>d.lesson===15).length'))
  // All-level progress is shown even when the shop is on a different selected level.
@@ -365,15 +382,15 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  x('openTransfer(0,false,plan7.slice(0,5));answer7()')
  assert.equal(x("!!action7('Đổi người thân')"),false)
  x('reader7.close()')
- // A full lesson level switch uses the full eligible set in that level.
+ // Switching levels uses the same varied plan as opening a lesson.
  x('openTransfer(7,false,transferLessonRun(7));reader7.tabs[1].onclick()')
- const mediumLength=x('readingPool(1,7).filter(d=>d.lesson===7).length')
- assert(mediumLength>6)
- assert(x('reader7.html').includes('1 / '+mediumLength+' · '),'in-lesson level switch keeps the whole own-lesson plan')
+ const mediumLength=x('lessonReadingRun(transferLessonPool(7,1),{}).length')
+ assert(mediumLength>=3)
+ assert(x('reader7.html').includes('1 / '+mediumLength+' · '),'in-lesson level switch keeps the distinct lesson structures')
  x('reader7.close()')
  x('openTransfer(15,false,transferLessonRun(15));reader7.tabs[1].onclick()')
- assert.equal(x('readingPool(1,15).filter(d=>d.lesson===15).length'),6)
- assert(x('reader7.html').includes('1 / 6 · '),'lesson 15 uses its own medium plan')
+ assert.equal(x('readingPool(1,15).filter(d=>d.lesson===15).length'),8)
+ assert(x('reader7.html').includes('1 / 3 · '),'lesson 15 uses three distinct structures')
  x('reader7.close()')
  // Submit an actual answer in each advanced mode, then close the reader.
  x('openTransfer(7,false,transferLessonRun(7));reader7.tabs[1].onclick()')
@@ -395,6 +412,74 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  x("answer7();action7('Tiếp tục').onclick()")
  assert(x('reader7.html').includes('3 / 3 · '))
  x("answer7();action7('Kết quả').onclick();reader7.close();transferPlan=keepPlan7")
+ // Real lesson entry: one dialog, one final report, no requeue on skip or error.
+ x(`
+ const walkLesson7=(n,skipFirst=false)=>{
+  const counts=transferActivityState(n).progress.map(p=>p.total-p.read)
+  const total=counts.reduce((a,b)=>a+b,0)
+  openLessonReading(n)
+  const dialog=reader7,seen=new Set()
+  for(const [level,count] of counts.entries())for(let i=0;i<count;i++){
+   if(reader7!==dialog||!dialog.open||!dialog.html.includes('<small>'+readingLevels[level]+' · '))throw Error('wrong level '+level)
+   const h=sentence7()
+   if(!h||seen.has(h))throw Error('repeat '+h)
+   seen.add(h)
+   if(skipFirst&&seen.size===1){
+    region7('popup-actions').children.find(b=>b.textContent==='Bỏ qua').onclick()
+    continue
+   }
+   const options=region7('options').children
+   if(options[0].placeholder){options[0].value='錯';options[1].onclick()}
+   else options[0].onclick()
+   const next=action7(seen.size===total?'Kết quả':'Tiếp tục')
+   if(!next)throw Error('unexpected report at '+seen.size)
+   next.onclick();next.onclick()
+  }
+  const ok=dialog.html.includes('Đã trả lời '+(total-Number(skipFirst))+'/'+total+' câu')&&(!skipFirst||dialog.html.includes('Bỏ qua 1'))
+  dialog.close()
+  return ok
+ }
+ `)
+ assert(x('walkLesson7(15,true)'))
+ assert.equal(x('transferActivityState(15).progress[0].read'),x('transferActivityState(15).progress[0].total-1'))
+ assert(x('walkLesson7(15)'))
+ assert(x('transferActivityState(15).complete'))
+ x('for(const d of transferLessonPool(10,1))transferSave(transferKey(),d,[],true,true)')
+ assert(x('walkLesson7(10)'),'skip completed middle level')
+ // Exercise the shared reader through both entry points and the real media fallback.
+ x(`
+ const heard7=[]
+ var Audio=class{
+  constructor(src){this.src=src;this.readyState=4;this.paused=true}
+  load(){}
+  play(){this.paused=false;heard7.push(this.src);return Promise.resolve()}
+  pause(){this.paused=true}
+ }
+ preloadGameSounds()
+ const cueCase7=(lesson,typed,correct,reveal,listening,muted)=>{
+  const d=typed?readingPool(1,15).find(r=>r.typed):bank7[0]
+  openTransfer(lesson,false,[d])
+  if(reveal)region7('tools').children.find(b=>b.textContent==='Phân tích').onclick()
+  if(listening)activeSpeech={source:{stop(){heard7.push('stopped')}}}
+  heard7.length=0
+  progress.sound=!muted
+  const buttons=region7('options').children
+  if(typed){buttons[0].value=correct?d.a[0]:'錯';buttons[0].oninput()}
+  const send=typed?buttons[1]:buttons.find(b=>b.textContent===d.a[correct?0:1])
+  send.onclick();send.onclick()
+  progress.sound=true
+  reader7.close()
+  return heard7.slice()
+ }
+ `)
+ for(const lesson of [0,1])for(const typed of [false,true])for(const correct of [false,true]){
+  const cue='assets/audio/warm-'+(correct?'place':'wrong')+'.wav?v=1'
+  const submit=(reveal,listening,muted=false)=>Array.from(x('cueCase7('+[lesson,typed,correct,reveal,listening,muted].join(',')+')'))
+  assert.deepEqual(submit(false,false),[cue])
+  assert.deepEqual(submit(false,true),['stopped',cue])
+  assert.deepEqual(submit(true,false),[cue])
+  assert.deepEqual(submit(false,false,true),[])
+ }
  console.log('Phase 7 reader: exact full plans, short cap, level switch, actual progress and synced-history copy PASS')
 }
 

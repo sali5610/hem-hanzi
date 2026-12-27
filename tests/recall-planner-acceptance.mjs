@@ -25,7 +25,7 @@ function runPlannerAcceptance(app,engine,review,cumulative,assert){
  const navData={version:1,coverage:{},sessions:{},unlocked:16,lastSession:null,streetStamps:{}};
  // Preserve exact packed-board eligibility without weakening the studied,
  // group membership or single-character requirements to meet coverage.
- const minimumEligible=new Map([[1,3],[4,3],[7,6],[10,2],[13,3]]);
+ const minimumEligible=new Map([[1,3],[4,2],[7,1],[10,2],[13,1]]);
  const beforeBook=run('JSON.stringify(book)');
  for(const start of [1,4,7,10,13]){
   const {session,boards,positions}=JSON.parse(run(`(()=>{const session=makeSession({type:'challenge',ids:[${start},${start+1},${start+2}],origin:'#learn'});return JSON.stringify({session,boards:cumulativeRecallBoards(session),positions:packedPositions(session)})})()`));

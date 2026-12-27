@@ -1,0 +1,87 @@
+// Real generated service-worker source, isolated Cache/Fetch platform mock.
+// Native browser/account acceptance is exercised separately in pwa-shell QA.
+const assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),vm=require('node:vm');
+const {webcrypto}=require('node:crypto');
+(async()=>{
+ const folder=await fs.mkdtemp(path.join(os.tmpdir(),'hh-offline-shell-'));
+ try{
+  const files={'index.html':'<!doctype html><html lang="vi"><title>Fixture</title>','app.js':'/* fixture boot */','style.css':'/* fixture style */','favicon.svg':'svg','apple-touch-icon.png':'png','assets/hanzi-loading.gif':'gif','assets/review-kitten.webp':'kitten','assets/pho/house.webp':'house','assets/hsk/one.webp':'one','assets/hsk/two.webp':'two','assets/mandarin/one.mp3':'1234567890','assets/living-world/lesson-room-10.json':'{"tiles":[]}'};
+  for(const [name,body] of Object.entries(files)){const file=path.join(folder,name);await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,body);}
+  const {preparePwaShell}=await import('../scripts/prepare-pwa-shell.mjs');
+  await preparePwaShell(folder,{standaloneOfflineNavigation:true});
+  const source=await fs.readFile(path.join(folder,'pwa-shell-sw.js'),'utf8');
+  const html=await fs.readFile(path.join(folder,'hh-offline-shell.html'),'utf8');
+  assert.match(html,/<html data-hh-hosting="standalone" lang="vi"/);
+  const origin='https://fixture.test',normalize=v=>new URL(typeof v==='string'?v:v.url,origin).href;
+  const map=new Map(),events={},requests=[];
+  const caches={keys:async()=>[...map.keys()],delete:async k=>map.delete(k),open:async k=>{
+   if(!map.has(k))map.set(k,new Map());const entries=map.get(k);
+   return {match:async v=>entries.get(normalize(v))?.clone(),put:async(v,r)=>entries.set(normalize(v),r.clone())};
+  }};
+  let connection=true,auth='signed-in',failedFile='';
+  const ctx=vm.createContext({self:{location:{origin},addEventListener:(name,fn)=>events[name]=fn},caches,crypto:webcrypto,URL,Response,Headers,AbortController,setTimeout,clearTimeout,fetch:async(req,options)=>{
+   const pathname=new URL(normalize(req)).pathname;requests.push(pathname);
+   if(!connection)throw new TypeError('offline');
+   if(pathname==='/'||pathname==='/index.html'){
+    if(auth==='signed-in')return new Response('ONLINE USER SHELL',{headers:{'X-HH-Shell':'direct-v1'}});
+    if(auth==='gated')return new Response('Maintenance',{status:503});
+    return new Response('Login',{status:200});
+   }
+   if(pathname==='/hh-offline-shell.html'){assert.equal(options.headers['X-HH-Offline-Shell'],'1');return new Response(html);}
+   if(pathname===failedFile)return new Response('broken',{status:502});
+   const file=pathname.slice(1);
+   if(!Object.hasOwn(files,file))return new Response('',{status:404});
+   return new Response(files[file]);
+  }});
+  vm.runInContext(source,ctx);
+  const lifecycle=async(name)=>{
+   let job;events[name]({waitUntil:p=>job=p});await job;
+  };
+  await lifecycle('install');await lifecycle('activate');
+  const cached=[...map.values()][0];
+  assert.equal(cached.has(origin+'/hh-offline-shell.html'),true);
+  assert.equal(cached.has(origin+'/'),false);
+  const handle=(url,mode='navigate',method='GET',headers={})=>{
+   let response;events.fetch({request:{method,url:origin+url,mode,headers:new Headers(headers)},respondWith:p=>response=p});return response;
+  };
+  assert.equal(await (await handle('/')).text(),html,'verified online shell pins release');
+  auth='signed-out';assert.equal(await (await handle('/')).text(),'Login','online login cannot be bypassed');
+  auth='gated';assert.equal((await handle('/')).status,503,'maintenance cannot be bypassed');
+  assert.equal(handle('/api/progress','cors'),undefined);assert.equal(handle('/api/progress','cors','POST'),undefined);
+  assert.equal(handle('/auth/google/session','cors'),undefined);
+  assert.equal(handle('/hh-offline-shell.html'),undefined,'direct alternate navigation is not intercepted');
+  assert.equal(handle('/?unrelated=1'),undefined);
+  connection=false;assert.equal(await (await handle('/index.html?hhRetry=abc')).text(),html);
+  assert.equal(await (await handle('/app.js?v=local&retry=abc','cors')).text(),files['app.js']);
+  // Populate all allowlisted learning media, with a partial interrupted pack.
+  connection=true;failedFile='/assets/hsk/two.webp';
+  const warm=async download=>{
+   const reports=[];let job;events.message({data:{type:'hh-warm-learning-media',download},source:{postMessage:m=>reports.push({...m})},waitUntil:p=>job=p});await job;return reports.at(-1);
+  };
+  let report=await warm(true);assert.equal(report.failed,1);assert.equal(report.done+report.failed,report.total);
+  const before=requests.filter(x=>x==='/assets/hsk/one.webp').length;
+  failedFile='';report=await warm(true);assert.equal(report.failed,0);assert.equal(report.done,report.total);
+  assert.equal(requests.filter(x=>x==='/assets/hsk/one.webp').length,before,'resume only fetches missing assets');
+  connection=false;report=await warm(false);assert.equal(report.done,report.total);
+  assert.equal(await (await handle('/assets/hsk/two.webp?v=local','cors')).text(),'two');
+  assert.equal(await (await handle('/assets/living-world/lesson-room-10.json','cors')).text(),'{"tiles":[]}');
+  const audio=await handle('/assets/mandarin/one.mp3','cors','GET',{Range:'bytes=0-3'});
+  assert.equal(audio.status,206);assert.equal(await audio.text(),'1234');
+  assert.equal(cached.has(origin+'/api/progress'),false);
+  // If an optional file is evicted, don't falsely report the pack complete.
+  cached.delete(origin+'/assets/hsk/one.webp');report=await warm(false);assert.equal(report.failed,1);
+  // Real gate logic, with synthetic identity service. No D1 or OAuth accessed.
+  const entry=await fs.readFile(path.join(__dirname,'../worker/standalone-entry.mjs'),'utf8');
+  const gate=new Function('portableProgressEnabled','verifiedStandaloneSession','standaloneProgressContext',entry.replace(/^import .*;\n/gm,'').replace('export async function standaloneEntry','async function standaloneEntry')+'\nreturn standaloneEntry;')(
+   env=>env.HH_PORTABLE_PROGRESS==='1'&&env.HH_PROGRESS_STAGING!=='1',async req=>req.headers.get('Cookie')==='valid',async()=>({error:401}));
+  const env={HH_AUTH_DB:{},HH_GOOGLE_STAGING:'1',HH_AUTH_ORIGIN:origin,HH_PORTABLE_PROGRESS:'1'};
+  const get=(pathname,headers={},override={})=>gate(new Request(origin+pathname,{headers}),{...env,...override});
+  assert.equal(await get('/pwa-shell-sw.js',{Cookie:'valid'}),null);
+  assert.equal((await get('/pwa-shell-sw.js')).status,401);
+  assert.equal((await get('/pwa-shell-sw.js',{Cookie:'valid'},{HH_PORTABLE_PROGRESS:'0'})).status,404);
+  assert.equal((await get('/hh-offline-shell.html',{Cookie:'valid'})).status,404);
+  assert.equal(await get('/hh-offline-shell.html',{Cookie:'valid','X-HH-Offline-Shell':'1'}),null);
+  assert.equal((await get('/hh-offline-shell.html',{'X-HH-Offline-Shell':'1'})).status,401);
+  console.log('standalone offline SW: exact static shell, online auth/gates, interrupted media, offline range/cache and auth route fences PASS');
+ }finally{await fs.rm(folder,{recursive:true,force:true});}
+})().catch(e=>{console.error(e);process.exitCode=1;});

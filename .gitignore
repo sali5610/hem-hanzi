@@ -49,3 +49,4 @@ yarn-error.log*
 /public/fsrs-vendor.LICENSE.txt
 
 /public/pwa-shell-sw.js
+/public/hh-offline-shell.html
