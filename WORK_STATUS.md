@@ -1708,3 +1708,5 @@ QA 52122530410 8/8 trên 4e68b1f. PR #47 main 57684d9 trùng nội dung. Publish
 
 ### 27/12/2026 · Sửa hình minh họa không hiện khi ngoại tuyến
 Nguyên nhân: media học (≈61 MB, 1685 file) nằm chung cache release hh-static-shell-v1-<RELEASE>; mỗi lần deploy, SW mới activate xóa cache cũ nên toàn bộ hình phải tải lại, chỉ khi app mở và có mạng. Sửa scripts/pwa-shell-worker.js: media ở cache bền hh-static-media-v1, mỗi entry có header X-HH-Sha256; activate chuyển media đã xác minh (sha+size) từ cache release cũ sang trước khi xóa, và bỏ entry không còn trong MEDIA/sai sha. Test: standalone-offline-shell.cjs kiểm media ngoài cache release, migrate từ cache cũ, release mới không tải lại; standalone-offline-browser.py offline mọi hình thẻ HSK (543) phải hiện.
+
+QA 52129524951 8/8 trên 02b00be. PR #48 main f0ae537 trùng nội dung. Publish 52130419773 SUCCESS (smoke tự động PASS). Worker ef7e321f-dce8-427f-a344-bcb7aa1ad767, rollback 1f0a70f4-52fa-4470-ad00-4dd0e2cd66ee. Lần release sau ghim rollback ef7e321f.
