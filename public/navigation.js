@@ -2709,7 +2709,7 @@ function makeSession(ctx,only='all',legacyComponents=false){
  if(mixBatch)ctx={...ctx,mixBatch:true,origin:mixReviewLink(ctx.ids)};
  if(ctx.dueBatch)ctx.followupsPlanned=true;
  if(!activities.length)return null;
- return {groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:2}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:mixBatch?{pictureBalance:ctx.ids.length>=3?3:2}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
+ return {...(!legacyComponents&&['lesson','challenge','mix'].includes(ctx.type)?{characterBoardVersion:1}:{}),groupedCurriculum:only==='all'&&['lesson','challenge','mix','review'].includes(ctx.type),fullPieceBoards:true,...(shapePlan?{componentPlanVersion:2}:{}),groupPlanVersion:2,...(ctx.type==='lesson'&&only==='all'?{pictureBalance:1}:mixBatch?{pictureBalance:ctx.ids.length>=3?3:2}:{}),orderVersion:5,id,context:ctx,activities,index:0,page:0,boards:{},completed:ctx.type==='lesson'&&!lessonComplete(ctx.lesson)?activities.filter(a=>activityComplete(ctx.lesson,a.key)).map(a=>a.key):[],format:'text',semanticBoards:true,balancedRounds:true,dualFormat:true,finished:false,updated:Date.now()};
 }
 // Flush the old board before replacing its session or changing its page key.
 // Detach it so route departure cannot write the old snapshot into the new plan.
@@ -3024,6 +3024,30 @@ const curriculumGroups=new WeakMap();
 // A batch ID is shared across all activities; page indices stay compact for checkpoints.
 // Improve the greedy plan without deleting any learning target or prerequisite.
 // A move carries the dependency closure that would otherwise be out of order.
+// A pair occupies two tiles. Only repeated written forms require separate boards.
+// Prefer distinct scenes within the same number of evenly sized boards.
+function characterBoards(items,cardOf=x=>x){
+ const forms=new Map();
+ for(const item of items){
+  const h=cardOf(item).h;
+  if(!forms.has(h))forms.set(h,[]);
+  forms.get(h).push(item);
+ }
+ const boards=Array.from({length:Math.max(Math.ceil(items.length/6),...[...forms.values()].map(a=>a.length))},()=>[]);
+ for(const copies of [...forms.values()].sort((a,b)=>b.length-a.length)){
+  const available=new Set(boards);
+  for(const item of copies){
+   let best,score=Infinity;
+   for(const board of available){
+    const cost=board.length*10+board.filter(x=>pictureHintNeeded(cardOf(x),cardOf(item))).length;
+    if(cost<score){best=board;score=cost}
+   }
+   best.push(item);available.delete(best);
+  }
+ }
+ return boards.sort((a,b)=>b.length-a.length);
+}
+
 function curriculumRounds(items,key,balance){
  const rounds=[];
  for(const n of items){
@@ -3044,13 +3068,13 @@ function curriculumRounds(items,key,balance){
  return rounds;
 }
 
-function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictureBalance=false){
+function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictureBalance=false,dense=false){
  const locations=new Map(),dependents=new Map(nodes.map(n=>[n,[]]));
  batches.forEach((b,i)=>keys.forEach(k=>b[k].forEach(n=>locations.set(n,i))));
  for(const n of nodes)for(const dep of n.deps)dependents.get(dep).push(n);
  const total=Object.fromEntries(keys.map(k=>[k,nodes.filter(n=>n.key===k).length]));
  const counts=batches.map(b=>Object.fromEntries(keys.map(k=>[k,b[k].length])));
- const cost=(k,n)=>(n===1&&total[k]>1?100000:0)+(n?100+n*n:0);
+ const cost=(k,n)=> (dense&&k==='characters'&&n ? (n<4||n===7?5000:0)+Math.ceil(n/6)*300+n*n : 0)+(n===1&&total[k]>1?100000:0)+(n?100+n*n:0);
  function candidate(node,to){
   const from=locations.get(node);
   if(from===to||from<lockedThrough||to<lockedThrough)return null;
@@ -3079,11 +3103,13 @@ function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictu
   let best=null;
   function consider(c){if(c&&c.delta<0&&(!best||c.delta<best.delta))best=c;}
   for(let i=lockedThrough;i<batches.length;i++)for(const k of keys){
-   if(counts[i][k]!==1||total[k]<2)continue;
+   const size=counts[i][k];
+   const short=dense&&k==='characters'&&size>0&&(size<4||size===7);
+   if((size!==1&&!short)||total[k]<2)continue;
    const nearby=counts.map((_,j)=>j).filter(j=>j!==i&&j>=lockedThrough)
     .sort((a,b)=>Math.abs(a-i)-Math.abs(b-i)||a-b).slice(0,8);
    for(const j of nearby){
-    consider(candidate(batches[i][k][0],j));
+    for(const n of batches[i][k])consider(candidate(n,j));
     if(counts[j][k]>=3)for(const n of batches[j][k])consider(candidate(n,i));
    }
   }
@@ -3125,7 +3151,7 @@ function balanceCurriculumBatches(batches,nodes,keys,limit,lockedThrough=0,pictu
  }
  // One conflicting pair needs four cards to form two playable rounds.
  // Version 1 lesson sessions keep their original three-card repair.
- if(pictureBalance)for(let i=lockedThrough+1;i<batches.length;i++){
+ if(pictureBalance&&!dense)for(let i=lockedThrough+1;i<batches.length;i++){
   const target=batches[i].characters;
   if(target.length===2&&pictureBalance>=2&&limit>=4&&visualConflict(target[0].card,target[1].card)){
    for(let j=i-1;j>=lockedThrough;j--){
@@ -3262,7 +3288,7 @@ function packedCurriculumGroups(session){
   batches.push(batch);local.forEach(n=>assigned.add(n));
  }
  const locked=session.groupPlanLockedThrough||0;
- if(session.groupPlanVersion>=2)balanceCurriculumBatches(batches,nodes,keys,limit,locked,session.pictureBalance);
+ if(session.groupPlanVersion>=2)balanceCurriculumBatches(batches,nodes,keys,limit,locked,session.pictureBalance,!!session.characterBoardVersion);
  let batchNumber=0;
  for(let i=0;i<batches.length;i++){
   const batch=batches[i];
@@ -3274,9 +3300,10 @@ function packedCurriculumGroups(session){
    if(session.context.relatedDue>=2)batch[key]=interleaveDueNodes(batch[key],key);
 
    // Keep the group together even if two cards cannot share the same matching board.
-   let rounds=curriculumRounds(batch[key],key,session.groupPlanVersion>=2&&i>=locked);
+   const dense=key==='characters'&&session.characterBoardVersion&&i>=locked;
+   let rounds=dense?characterBoards(batch[key],n=>n.card):curriculumRounds(batch[key],key,session.groupPlanVersion>=2&&i>=locked);
    // Keep cumulative recognition within lesson contexts where possible, never add a singleton.
-   if(session.componentPlanVersion===2&&session.context.type==='challenge'&&key==='characters'){
+   if(!dense&&session.componentPlanVersion===2&&session.context.type==='challenge'&&key==='characters'){
     rounds=rounds.flatMap(round=>{
      const remaining=new Set(round),sets=[];
      for(const lesson of [...session.context.ids,null]){
@@ -3493,6 +3520,7 @@ function activityBoards(activity,session=playSession) {
  const size=balanced?(kind==='words'||kind==='assembly'?10:12):pageSize(kind);
  const cards=activity.pool;
  if(kind==='words')return session?.groupPlanVersion>=2?spreadRounds([...cards].sort((a,b)=>a.h.length-b.h.length),size):[2,3].flatMap(n=>spreadRounds(cards.filter(d=>n===2?d.h.length===2:d.h.length>=3),size)).filter(b=>b.length);
+ if(kind==='characters'&&session?.characterBoardVersion)return characterBoards(cards);
  if(recognition(kind))return recognitionBoards(cards,size,session?.context.type==='lesson'||session?.semanticBoards,balanced);
  if(balanced)return spreadRounds(cards,size,kind==='pairs'?2:1);
  return Array.from({length:Math.ceil(cards.length/size)},(_,i)=>cards.slice(i*size,(i+1)*size));

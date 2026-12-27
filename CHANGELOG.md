@@ -1,3 +1,6 @@
+### 27/12/2026 · Nhớ chữ đơn
+Phiên học, trộn bài và tổng ôn mới chia đều tối đa 6 cặp, giữ hai chế độ cùng bộ chữ. Chỉ tách chữ viết giống hệt nhau, giữ tranh và thêm chú thích khi cảnh dễ lẫn. Thay 6 tranh theo nghĩa của 关, 呢, 胡, 现 và hai ngữ cảnh của 生. Phiên đang chơi giữ số bàn cũ. Không đổi lịch ôn.
+
 ### 27/12/2026 · Mẹo tự nhớ HSK1
 Rà 316 mục chữ, viết lại 139 mẹo chữ và 194 mẹo từ ghép. Thêm 23 mẹo theo nghĩa thẻ, phân biệt đuôi âm và nghĩa chữ trong từ. Mẹo dựa vào hình, âm hoặc thứ tự ngay trên thẻ. Không dùng liên tưởng làm từ nguyên.
 Kiểm tra node --check hai file nội dung, node tests/character-tips.cjs (653 thẻ, gồm thẻ thành phần) và node tests/compound-notes.cjs đạt. Chưa chạy trình duyệt.
