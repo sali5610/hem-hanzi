@@ -1,3 +1,7 @@
+### 28/12/2026 · Ra phố thử chữ theo nghĩa trong câu
+Mức Trung bình và Khó chọn thẻ 在, 了, 和, 要 theo cách dùng thay cho thẻ đầu tiên gặp trong kho. Gợi ý và Phân tích phân biệt hai vai trò 在 ngay trong cùng đoạn. Sửa viết hoa bản dịch. Giữ nguyên câu Hán và lịch sử.
+Base 902ab6f. PASS transfer (gồm kiểm tra nghĩa và 45 tổ hợp bài/mức), reading-drawer, pattern-highlights, card-gallery và asset-versions. Xem mẫu sáu ảnh thu nhỏ. Chưa kiểm tra iOS thật, toàn bộ tranh hoặc âm thanh bằng tai.
+
 ### 28/12/2026 · Tổng ôn và cập nhật offline
 Ưu tiên bàn chữ đủ điều kiện có nhiều thẻ đến hạn nhận mặt nhất, giữ thứ tự khi hòa và chỉ thay bàn nếu đạt toàn bộ. Khi chuyển cache, tiếp tục sao chép sau lỗi từng file và giữ cache nguồn nếu có lỗi để thử lại lần kích hoạt sau.
 Base 2f2131f. Node 24 PASS 18 suites (offline shell, cloud-save, recall-account/resume, cumulative recall/substitution, planner acceptance, SRS activation, transfer, character tips, compound notes, card gallery, character structures, pattern highlights, card recordings, speech quality, audio recovery, asset versions sau prepare-fsrs và stamp). Audit 697 MP3 không thiếu file. Chưa nghiệm thu iOS thật, nghe 19 clip, rà thủ công ngữ nghĩa hay đo hiệu quả dài hạn. Không deploy.

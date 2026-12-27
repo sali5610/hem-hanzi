@@ -239,6 +239,15 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
    }
   }`)
  }
+ const exactSenses=x(`(()=>{
+  const pool=[...readingPool(1,15),...readingPool(2,15)]
+  const mixed=pool.find(d=>d.h.includes('你在哪儿')&&d.h.includes('我在医院工作'))
+  const keys=(part,key)=>pool.some(d=>d.h.includes(part)&&d.keys.some(k=>k.key===key))
+  return mixed&&keys('买了','了-14')&&keys('生病了','了-12')&&keys('您要喝','要-11')&&keys('哥哥要两杯','要-13')&&
+   mixed.keys.some(k=>k.key==='在-7')&&mixed.keys.some(k=>k.key==='在-8')&&
+   mixed.t.filter(t=>t[0]==='在').map(t=>readingGloss(mixed,t)[1]).join('/')==='động từ/giới từ'
+ })()`)
+ assert.equal(exactSenses,true)
  const audit=x(`(()=>{
   const all=[...transferBank(),...readingPool(1,15),...readingPool(2,15)]
   return all.map(d=>{
