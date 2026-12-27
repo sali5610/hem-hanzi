@@ -1,3 +1,6 @@
+### 28/12/2026 · Phase 8.1 — Báo cáo lịch sử học cục bộ
+Chạy node scripts/learning-validation.mjs <file.json> với bản xuất v1. Tổng hợp lựa chọn đã xác minh theo kỹ năng, tách gợi ý, lần đọc đầu và nguồn tiếp xúc mẫu. Đếm thẻ đã trả lời trong kiểm tra đến hẹn theo ngày Việt Nam, không bao gồm mọi hoạt động ôn. Không suy ra khả năng tự nhớ, câu mới độc lập hoặc thời gian học. Base 724f0f6. PASS tests/adaptive-learning.mjs và chạy cục bộ trên bản xuất lịch sử. Không lưu bản xuất hoặc số liệu cá nhân vào repo. Chưa có so sánh trước/sau.
+
 ### 28/12/2026 · Rà tranh ở 48px
 Xem 543 ảnh khác đường dẫn của 653 lượt thẻ trên 4 bảng thu nhỏ. Thêm 9 nhóm cảnh và 13 gợi nghĩa ngắn ở phần hiển thị khi trùng cảnh. Giữ ảnh gốc, cách chia bàn, lịch ôn. Base 9d279717. PASS dependency-batches (kiểm tra đường dẫn nhóm và chú thích), card-gallery, assembly-review, round-results, game-audio, asset-versions. Chưa thử thiết bị hoặc đo tỷ lệ nhận diện với người học.
 
