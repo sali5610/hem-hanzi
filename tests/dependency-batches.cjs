@@ -214,6 +214,13 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
   const pair=boards.flat().filter(c=>['医','生'].includes(c.h));
   tiles=pair.map((d,key)=>({d,key,image:true}));
   if(!tiles.some(t=>boardArt(t).includes('professional-badge.webp'))||!tiles.every(t=>boardArt(t).includes('<img')))throw Error('Missing illustration');
+  for(const [a,b,close] of [['professional-badge','part-533b',true],['first-symptom','part-75c5',true],['l7-70b9','part-949f',true],['surname-hu','l7-5206',false]]){
+   tiles=[a,b].map((name,key)=>({d:hskCards.find(c=>cardImage(c)==='hsk/'+name),key,image:true}));
+   for(const tile of tiles){
+    const html=boardArt(tile);
+    if(!html.includes('<img')||html.includes('scene-caption')!==close)throw Error('Scene cue '+a+' '+b);
+   }
+  }
   if(characterBoards(Array.from('一二三四五六七八九十百千万两',h=>({h}))).map(b=>b.length).join()!=='5,5,4')throw Error('Unbalanced tail');
   if(characterBoards([{h:'班'},{h:'班'}]).length!==2)throw Error('Identical written prompts');
  })()`);

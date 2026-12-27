@@ -501,21 +501,33 @@ function artClue(card,quiz=false){
 // ambiguous pair needs its reading, and only after the face is revealed.
 function boardClue(tile){
  const asset=cardImage(tile.d);
+ if(asset==='hsk/first-symptom')return 'bắt đầu mắc bệnh';
+ if(asset==='hsk/right-now')return 'hiện tại';
  if(asset==='hsk/professional-badge')return 'người làm nghề';
  if(asset==='hsk/related-puzzle')return 'liên quan';
  if(asset==='hsk/emphasis-umbrella')return 'đấy, cơ';
  const meaning=quizMeaning(tile.d);
  const normalize=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
  const same=tiles.some(other=>other.image && other.key!==tile.key &&
-  normalize(quizMeaning(other.d))===normalize(meaning) && visualConflict(tile.d,other.d));
+  normalize(quizMeaning(other.d))===normalize(meaning) && (visualConflict(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
  const reading=same?String(currentCardContext(tile.d).p||'').trim():'';
  return reading&&!/\p{Script=Han}/u.test(reading)?meaning+' · '+reading:meaning;
+}
+// Render-only groups: changing planner conflicts would move saved board indices.
+const captionScenes=[
+ ['surname-hu','professional-badge','l11-533b','part-533b','l8-533b-751f','l8-80e1-533b-751f','l7-533b-9662','modern-examine','l12-770b-75c5'],
+ ['first-symptom','l12-75c5','part-75c5','l12-751f-75c5'],
+ ['l7-70b9','l7-5206','part-949f','part-65f6','part-95f4-interval','right-now','l7-73b0-5728','l15-65f6-95f4']
+].map(names=>new Set(names.map(name=>'hsk/'+name)));
+function similarTileScenes(a,b){
+ const left=cardImage(a),right=cardImage(b);
+ return captionScenes.some(group=>group.has(left)&&group.has(right));
 }
 function boardArt(tile,label=undefined){
  if(tile.d.componentOnly)return '<span class="tile-hanzi">'+escapeText(tile.d.h)+'</span>';
  if(typeof playSession!=='undefined'&&playSession?.characterBoardVersion&&activeActivity()?.key==='characters'){
   const picture=art(tile.d,'tile-art');
-  const close=tiles.some(other=>other.image&&other.key!==tile.key&&pictureHintNeeded(tile.d,other.d));
+  const close=tiles.some(other=>other.image&&other.key!==tile.key&&(pictureHintNeeded(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
   if(!close)return picture;
   const d=currentCardContext(tile.d);
   const short={日:'ngày · viết',号:'ngày · nói',杯:'cốc',二:'số hai',两:'hai · đếm'};
@@ -523,7 +535,7 @@ function boardArt(tile,label=undefined){
   return picture+'<span class="scene-caption">'+escapeText(cue.length<=18?cue:currentCardContext(tile.d).p)+'</span>';
  }
  // Older saved boards can contain distractors the current planner separates.
- const shared=tiles.some(other=>other.image && other.key!==tile.key && visualConflict(tile.d,other.d));
+ const shared=tiles.some(other=>other.image && other.key!==tile.key && (visualConflict(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
  return shared ? '<span class="radical-clue">'+escapeText(label??boardClue(tile))+'</span>' : art(tile.d,'tile-art');
 }
 

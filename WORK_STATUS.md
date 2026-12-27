@@ -1,3 +1,6 @@
+### 28/12/2026 · Tranh dễ lẫn trên cùng bàn
+Đối chiếu 653 lượt thẻ với 543 đường dẫn có file, xem mẫu 24 ảnh thu nhỏ. Phân biệt cảnh nghề y, mắc bệnh và thời gian khi cùng bàn bằng chú thích sẵn có ở Nhớ chữ đơn và lời gợi nghĩa ở bàn cũ. Giữ cách chia bàn và tranh gốc. Base 1dae7249. PASS dependency-batches, card-gallery, assembly-review, round-results, game-audio, asset-versions. Chưa rà tay toàn kho hay thử iPhone thật.
+
 ### 28/12/2026 · Ra phố thử chữ theo nghĩa trong câu
 Mức Trung bình và Khó chọn thẻ 在, 了, 和, 要 theo cách dùng thay cho thẻ đầu tiên gặp trong kho. Gợi ý và Phân tích phân biệt hai vai trò 在 ngay trong cùng đoạn. Sửa viết hoa bản dịch. Giữ nguyên câu Hán và lịch sử.
 Base 902ab6f. PASS transfer (gồm kiểm tra nghĩa và 45 tổ hợp bài/mức), reading-drawer, pattern-highlights, card-gallery và asset-versions. Xem mẫu sáu ảnh thu nhỏ. Chưa kiểm tra iOS thật, toàn bộ tranh hoặc âm thanh bằng tai.
