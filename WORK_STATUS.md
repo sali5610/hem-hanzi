@@ -1,3 +1,7 @@
+### 27/12/2026 · Đa dạng cấu trúc Ra phố thử chữ
+Thêm 60 tình huống có khung cú pháp. Mỗi lượt trong bài lấy một câu mỗi khung, luân phiên biến thể theo lịch sử. Nhóm đọc ở tiệm cũng tách các câu trùng khung. Giữ lịch sử theo nguyên văn.
+Base d3ff52af4b86f394a7489da28f13a3f6c3960453. Node 24 transfer.cjs, reading-drawer.cjs, syntax and asset stamp --check passed. 638 entries. Verified 45 lesson/level combinations with complete vocabulary, including reachability across rounds. No device QA or release.
+
 ### 27/12/2026 · Khung phân tích Ra phố thử chữ
 Gắn vai trò cú pháp cho 444 câu nâng cao theo 74 mẫu, sửa nhãn 在, 给, 和 theo ngữ cảnh và phân biệt cụm từ, lời giao tiếp.
 Base 840f9daf91981c9fcf1e10f07e377a62ce5e2653. Node 24 transfer.cjs, reading-drawer.cjs, syntax and asset stamp --check passed. Rendered analysis audit across 578 items, token categories and roles, frame lengths and subject boundaries. No device QA or deployment.

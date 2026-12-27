@@ -25,7 +25,7 @@ export const ASSET_VERSIONS={
  "mandarin-recordings.js": "631f76833a8e",
  "memory-srs.js": "0124299c5847",
  "navigation.css": "ec0e5a0f1380",
- "navigation.js": "38ae199cb26a",
+ "navigation.js": "96c8ea7b2fe0",
  "radical-notes.js": "1ec43400310a",
  "rewards.css": "fc5d5bc24aed",
  "rewards.js": "37af19123a42",
