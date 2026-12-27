@@ -21,6 +21,12 @@ export async function serveStandaloneAsset(request,env){
     }
     return shellResponse;
   }
+  if(url.pathname==='/pwa-shell-sw.js'||url.pathname==='/hh-offline-shell.html'){
+    const headers=new Headers(response.headers);
+    headers.set('Cache-Control','private, no-store');
+    headers.set('X-Content-Type-Options','nosniff');
+    return new Response(response.body,{status:response.status,headers});
+  }
   // A URL carrying the current content hash can never change meaning; let browsers keep it.
   // Any other version keeps the asset binding's revalidating headers.
   const file=url.pathname.slice(1);

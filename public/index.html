@@ -48,7 +48,7 @@ body:has(#app-loading:not([hidden])) :is(#mainnav, #open-settings) { visibility:
   <p id="settings-audio-status" role="status" aria-live="polite" hidden></p>
   <fieldset id="learning-data" class="settings-group">
     <legend>Dữ liệu học</legend>
-    <div class="settings-sync"><span id="save-status" role="status">Đang tải tiến độ…</span> <a id="signin-save" hidden target="_top" href="/signin-with-chatgpt?return_to=%2F">Đăng nhập để đồng bộ</a> <button id="sync-now" type="button" hidden>Đồng bộ ngay</button></div>
+    <div class="settings-sync"><span id="save-status" role="status">Đang tải tiến độ…</span> <a id="signin-save" hidden target="_top" href="/signin-with-chatgpt?return_to=%2F">Đăng nhập để đồng bộ</a> <button id="sync-now" type="button" hidden>Đồng bộ ngay</button><div id="offline-media-status" hidden role="status"></div></div>
     <div id="progress-transfer" hidden>
     <p class="transfer-help">Tải file sao lưu tiến trình trên thiết bị. Nhập vào tài khoản chưa có tiến trình học.</p>
     <div class="transfer-actions">
@@ -96,6 +96,7 @@ function showAppLoadingError(code='BOOT-ENTRY') {
   const safeCode=/^(?:SYNC-[A-Z0-9-]+|BOOT-[a-zA-Z0-9-]+|INIT|FINALIZE)$/.test(code)?code:'BOOT-ENTRY';
   document.getElementById('app-loading').hidden=false;
   const syncMessages={
+    'SYNC-OFFLINE-LOGIN':'Cần kết nối mạng lần đầu hoặc đăng nhập lại để mở bản lưu trên máy.',
     'SYNC-RECALL-CONFLICT':'Tiến trình ôn trên máy và tài khoản đang xung đột. Dữ liệu được giữ nguyên, chưa đồng bộ.',
     'SYNC-REVISION-CONFLICT':'Chưa xác nhận được bản lưu trên server. Dữ liệu được giữ nguyên.',
     'SYNC-IDENTITY':'Tài khoản đã thay đổi trong lúc đồng bộ. Hãy thử lại.',
@@ -125,4 +126,4 @@ if(PWA_SHELL_ENABLED && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'}).catch(error=>console.warn('Offline shell unavailable',error));
 }
 </script><script id="hh-asset-versions">window.HH_ASSET_VERSIONS={"compound-notes.js":"47ec4d6f2ffa","learning.js":"830ffce7bb98","curriculum.js":"431af51e0084","study-cards.js":"8c05d794f34e","hsk-data.js":"3a932fa7d777","mandarin-recordings.js":"631f76833a8e","context-data.js":"802a0dea1bc5","app.js":"d5a4ffe7711f","hsk.js":"6df60c4c7bb6","radical-notes.js":"1ec43400310a","character-structure-data.js":"27108e678ea5","character-structures.js":"9bf99dd4de35","fsrs-vendor.js":"0a27443c51c1","memory-srs.js":"0124299c5847","rewards.js":"37af19123a42","navigation.js":"56068c065a3b","han-viet.js":"62efe37769d3","card-gallery.js":"5e0a08ca17c3","context-practice.js":"78dcafaa4572","feedback.js":"9d0008cd29be"};</script>
-<script src="save-merge.js?v=f50bed7dcd50" onerror="showAppLoadingError('BOOT-LOAD-save-merge')"></script><script src="cloud-save.js?v=0e6dce269ca3" onerror="showAppLoadingError('BOOT-LOAD-cloud-save')"></script></body></html>
+<script src="save-merge.js?v=f50bed7dcd50" onerror="showAppLoadingError('BOOT-LOAD-save-merge')"></script><script src="cloud-save.js?v=e23c19e542e8" onerror="showAppLoadingError('BOOT-LOAD-cloud-save')"></script></body></html>

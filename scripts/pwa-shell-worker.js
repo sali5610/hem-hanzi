@@ -3,9 +3,14 @@ const PREFIX='hh-static-shell-v1-';
 const CACHE=PREFIX+RELEASE;
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 async function verified(path,expected,size){
- const response=await fetch(path,{cache:'reload',credentials:'same-origin',redirect:'error'});
+ const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),15000);
+ let response,bytes;
+ try{
+  response=await fetch(path,{cache:'reload',credentials:'same-origin',redirect:'error',signal:controller.signal,headers:path==='/hh-offline-shell.html'?{'X-HH-Offline-Shell':'1'}:undefined});
+  if(response.status!==200||response.redirected)throw Error('Missing static resource '+path);
+  bytes=await response.clone().arrayBuffer();
+ }finally{clearTimeout(deadline);}
  if(response.status!==200||response.redirected)throw Error('Missing static resource '+path);
- const bytes=await response.clone().arrayBuffer();
  if((size!==undefined&&bytes.byteLength!==size)||hex(await crypto.subtle.digest('SHA-256',bytes))!==expected)throw Error('Incomplete release '+path);
  return response;
 }
@@ -14,7 +19,12 @@ self.addEventListener('install',event=>{
   const cache=await caches.open(CACHE);
   try{
    // Verify exact bytes and install all core resources or none.
-   for(const [path,expected] of Object.entries(SHELL))await cache.put(path,await verified(path,expected));
+   const entries=Object.entries(SHELL);
+   // Small bounded batches shorten cold installation without an unbounded
+   // wave of competing requests on a mobile connection.
+   for(let i=0;i<entries.length;i+=6)await Promise.allSettled(entries.slice(i,i+6).map(async([path,expected])=>cache.put(path,await verified(path,expected)))).then(results=>{
+    const failure=results.find(r=>r.status==='rejected');if(failure)throw failure.reason;
+   });
   }catch(error){await caches.delete(CACHE);throw error;}
  })());
  // No skipWaiting: existing clients finish their current release.
@@ -63,18 +73,68 @@ async function audioRange(response,header,size){
  const headers=new Headers({'Content-Type':response.headers.get('Content-Type')||'application/octet-stream','Content-Length':String(end-start+1),'Content-Range':'bytes '+start+'-'+end+'/'+size,'Accept-Ranges':'bytes'});
  return new Response(bytes.slice(start,end+1),{status:206,headers});
 }
+// Keep the server authoritative whenever it responds: a login, denial, or
+// maintenance response must never be replaced by cached learner HTML. On
+// transport failure only, return the inert, verified offline shell.
+async function standaloneNavigation(request){
+ const cache=await caches.open(CACHE),shell=await cache.match('/hh-offline-shell.html');
+ let response;
+ try{
+  const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),5000);
+  try{response=await fetch(request,{signal:controller.signal});}finally{clearTimeout(deadline);}
+ }catch{return shell||Response.error();}
+ // Pin a successful authenticated entry to this worker's release until
+ // natural SW activation, avoiding new HTML with old unversioned imports.
+ return response.ok&&response.headers.get('X-HH-Shell')==='direct-v1'&&shell?shell:response;
+}
+// Warm the entire HSK1 learning-media pack incrementally. Cache Storage
+// survives worker termination; retry only missing allowlisted bytes next time.
+// Shell installation is independent of this larger download.
+let warmJob=null;
+const warmClients=new Set();
+async function warmLearningMedia(download){
+ const paths=Object.keys(MEDIA);
+ const cache=await caches.open(CACHE);
+ let cursor=0,done=0,failed=0;
+ const report=()=>{for(const source of warmClients)try{source.postMessage({type:'hh-offline-media',done,total:paths.length,failed});}catch{}};
+ async function run(){
+  while(cursor<paths.length){
+   const path=paths[cursor++],entry=MEDIA[path];
+   try{
+    if(!await cache.match(path)){
+     if(!download){failed++;continue;}
+     const r=await staticResponse(path,entry.sha,entry.bytes);
+     if(!await cache.match(path))await cache.put(path,r);
+    }
+    done++;
+   }catch{failed++;}
+   if((done+failed)%50===0)report();
+  }
+ }
+ report();
+ await Promise.all(Array.from({length:6},run));report();
+}
+self.addEventListener('message',event=>{
+ if(!STANDALONE_OFFLINE_NAVIGATION||event.data?.type!=='hh-warm-learning-media'||!event.source)return;
+ warmClients.add(event.source);
+ if(!warmJob)warmJob=warmLearningMedia(event.data.download!==false).finally(()=>{warmJob=null;warmClients.clear();});
+ event.waitUntil(warmJob);
+});
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==self.location.origin)return;
  let path=url.pathname;
  if(req.mode==='navigate'){
-  // Default builds must honor the server's authenticated entry response.
-  // Only an explicitly public guest QA shell may cache navigations.
-  if(!PUBLIC_OFFLINE_NAVIGATION)return;
-  if(url.search||!['/','/index.html'].includes(path))return;
+  if(!['/','/index.html'].includes(path))return;
+  if(STANDALONE_OFFLINE_NAVIGATION){
+   if([...url.searchParams.keys()].some(k=>k!=='hhRetry'))return;
+   event.respondWith(standaloneNavigation(req));return;
+  }
+  // QA public guest navigation remains independent of authentication.
+  if(!PUBLIC_OFFLINE_NAVIGATION||url.search)return;
   path='/index.html';
  }else{
-  if(path==='/index.html'||[...url.searchParams.keys()].some(k=>k!=='v'))return;
+  if(path==='/index.html'||path==='/hh-offline-shell.html'||[...url.searchParams.keys()].some(k=>k!=='v'&&!(STANDALONE_OFFLINE_NAVIGATION&&k==='retry')))return;
  }
  const shell=Object.hasOwn(SHELL,path),media=Object.hasOwn(MEDIA,path)?MEDIA[path]:null;
  if(!shell&&!media)return;

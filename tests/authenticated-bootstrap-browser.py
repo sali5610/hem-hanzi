@@ -17,7 +17,7 @@ KEY='hanzi-garden-v1'
 
 def check(engine):
     browser=engine.launch()
-    context=browser.new_context(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce')
+    context=browser.new_context(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce',service_workers='block')
     account={'owner':OWNER,'revision':1,'data':{KEY:{'好':{'h':'好','p':'hǎo','m':'tốt','tier':1,'seen':2,'wrong':0,'upgradeTimes':[{'tier':1,'at':123}]} }},'receipts':{}}
     errors=[]; posts=[]; faults={'script':False,'sync':False,'write':False,'recallOff':False,'transportRead':0}; rejected=[]
     def serve(route):
@@ -28,7 +28,7 @@ def check(engine):
                 route.abort('failed');return
             headers={'X-HH-Hosting':'standalone','Cache-Control':'no-store'}
             if faults['sync']:
-                route.fulfill(status=503,headers=headers,json={});return
+                route.fulfill(status=503,headers={**headers,'X-HH-Progress-Error':'save-unverified'},json={});return
             if route.request.method=='POST':
                 body=route.request.post_data_json
                 assert body['owner']==OWNER

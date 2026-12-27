@@ -1,3 +1,6 @@
+### 27/12/2026 · Học và ôn ngoại tuyến
+Bản Cloudflare đăng nhập Google: tải giao diện HSK1 theo release, chuẩn bị tranh/âm thanh và dữ liệu tĩnh trong Cache Storage; xác nhận mức sẵn sàng trong Cài đặt. Tài khoản đã đồng bộ trên thiết bị có thể mở lại và học/ôn khi mất kết nối, lưu tiến trình bằng adapter local hiện có, tự đồng bộ qua CAS khi có mạng. Không cache API, cookie, HTML đăng nhập hay dữ liệu tài khoản; giữ các chốt bảo vệ journal/epoch/owner và không cho phiên chưa xác minh mở dữ liệu offline. Lần đầu cần mạng để đăng nhập và tải nội dung. Không thay gameplay, SRS, schema, hosting hay dữ liệu người học.
+
 ### 27/12/2026 · Nhớ chữ đơn
 Phiên học, trộn bài và tổng ôn mới chia đều tối đa 6 cặp, giữ hai chế độ cùng bộ chữ. Chỉ tách chữ viết giống hệt nhau, giữ tranh và thêm chú thích khi cảnh dễ lẫn. Thay 6 tranh theo nghĩa của 关, 呢, 胡, 现 và hai ngữ cảnh của 生. Phiên đang chơi giữ số bàn cũ. Không đổi lịch ôn.
 

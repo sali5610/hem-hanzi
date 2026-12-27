@@ -49,6 +49,7 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   let scope=store.getItem('hanzi-active-player')||'guest',onlineOwner=scope,activeEpoch=store.getItem('hanzi-user:'+scope+':reset-epoch')||'';
   const scoped=k=>'hanzi-user:'+scope+':'+k;
   let localPreview=false,v2Gameplay=null,legacyFailure=null,legacyObserved=null,upgradeBlocked=false,resetting=false,signingOut=false,appReady=true,running=false,recallCommitInFlight=false,queued=false,timer,syncWriteBlocked='',standaloneHosting=true;
+  ${slice('let offlineMode=false;','const safeWriteReason=')}
   const SMART_REVIEW_ACCOUNT_ENABLED=true;
   const status=()=>{},schedule=()=>{},canRefresh=()=>true,showLegacyFailure=()=>{},retryLegacyFailure=()=>{},transientSyncResponse=()=>false;
   const generationChanged=()=>activeEpoch!==(store.getItem(scoped('reset-epoch'))||'');
@@ -65,7 +66,8 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   ${slice('const accountRecallKey=','async function sync(start').replace('return metadataAt(action,','return faultMetadata(action,').replace(" const {createAccountRecallCommit}=await import('./recall-account.js?v=recall-conflict-1');",'')}
   ${slice('async function sync(start','// Portable progress')}
   ${slice('const TRANSFER_LIMIT=','function emptyTransferTarget(')}
-  return {host:accountRecallHost(${JSON.stringify(identity)}),sync,checkOfflineIncomingRecovery,readMetadata,writeMetadata,clearMetadata,accountRecallMetadata,checkpoint:accountRecallCheckpoint(${JSON.stringify(identity)}),snapshot,fenced:()=>legacyFailure?.error?.message||null,rawMetadata,captureLegacyView,adoptLocalRecallResult};
+  ${slice('async function openVerifiedOffline(){','// First login and explicit server denial')}
+  return {openVerifiedOffline,host:accountRecallHost(${JSON.stringify(identity)}),sync,checkOfflineIncomingRecovery,readMetadata,writeMetadata,clearMetadata,accountRecallMetadata,checkpoint:accountRecallCheckpoint(${JSON.stringify(identity)}),snapshot,fenced:()=>legacyFailure?.error?.message||null,rawMetadata,captureLegacyView,adoptLocalRecallResult};
  `);
  const environment=()=>build(store,navigator,document,makeLocation(()=>loads++),async(options,timeout,path,consume)=>{if(options?.method!=='POST')reads.push({timeout,path});const response=await transport(options);return consume?consume(response):response},externalMetadata,(action,key,value)=>{
   if(failedAck&&action==='delete'&&key===accountKey){failedAck=false;throw Error('fixture ack interrupted')}
@@ -73,7 +75,7 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
  },createAccountRecallCommit,{randomUUID:()=> 'mutation-'+(++serial)});
  async function seed(){
   for(const k of [...keys,'reset-epoch','recall-checkpoint-v1:due'])store.removeItem(prefix+k);
-  store.setItem('hanzi-active-player',identity.owner);store.setItem(prefix+'reset-epoch',identity.epoch);
+  store.removeItem('hanzi-offline-admission-v1');store.setItem('hanzi-active-player',identity.owner);store.setItem(prefix+'reset-epoch',identity.epoch);
   for(const [k,v] of Object.entries(base))store.setItem(prefix+k,JSON.stringify(v));
   store.setItem(prefix+'recall-checkpoint-v1:due',checkpointRaw);store.setItem('hanzi-legacy-imported','1');
   cloud={owner:identity.owner,revision:7,receipts:{reset:identity.epoch},data:clone(base)};
@@ -98,6 +100,17 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   await verifyInstalled(env,loss==='lost-before'?2:1);
   if(loss==='lost-before')equal(posts[1],posts[0],'retry exact same request');
   env=environment();equal((await env.sync(true)).synced,true);await verifyInstalled(env,loss==='lost-before'?2:1);checks++;
+ }
+ // With a prior verified online save, finish the same real screening
+ // without a cloud read or mutation. Reconnect through the ordinary CAS.
+ {
+  const env=await seed();await env.sync(true);
+  const before=reads.length;assert(await env.openVerifiedOffline(),'verified local admission');
+  const saved=await env.host.commit(draft);equal(saved.status,'applied');equal(saved.local,true);
+  equal(env.snapshot(),target);equal(posts.length,0);equal(reads.length,before);
+  equal(store.getItem(prefix+'recall-checkpoint-v1:due'),null);
+  env.captureLegacyView();equal((await env.sync()).synced,true);
+  equal(cloud.data,target);equal(posts.length,1);equal((await env.sync()).synced,true);equal(posts.length,1);checks++;
  }
  // The actual install/ack order must survive either IDB boundary failure.
  for(const failure of ['baseline','ack']){

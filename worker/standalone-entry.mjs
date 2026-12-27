@@ -4,6 +4,15 @@ const page=(message,login,status=200)=>new Response('<!doctype html><html lang="
 const loginPage=()=>new Response('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102d29"><title>Hẻm Hanzi · Đăng nhập</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/login.css?v=1"></head><body><main class="login"><div class="login-art"><img src="/apple-touch-icon.png" width="100" height="100" alt=""></div><div class="login-copy"><p class="eyebrow">HẺM HANZI</p><h1>Chào mừng đến hẻm</h1><p>Học chữ Hán mỗi ngày, khám phá từng góc phố.</p></div><a class="google-login" href="/auth/google/start"><svg aria-hidden="true" viewBox="0 0 48 48" width="20" height="20"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.6h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.8z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.7l-6.6-5a12.4 12.4 0 0 1-18.5-6.6H5.6v5.1A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.4 27.7a12 12 0 0 1 0-7.4v-5.1H5.6a20 20 0 0 0 0 17.6z"/><path fill="#EA4335" d="M24 11.8c3 0 5.7 1 7.8 3l5.8-5.8A20 20 0 0 0 5.6 15.2l6.8 5.1A12.1 12.1 0 0 1 24 11.8z"/></svg><span>Đăng nhập bằng Google</span></a><p class="login-note">Tiến trình học và cài đặt được lưu theo tài khoản.</p></main></body></html>',{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"private, no-store","Content-Security-Policy":"default-src 'none'; style-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}});
 export async function standaloneEntry(req,env){
   const url=new URL(req.url);
+  // The generated offline shell and SW are shipped only on the portable
+  // learner build. Both require the normal verified origin/session; the
+  // static offline shell is not a public alternate login URL.
+  if(['/pwa-shell-sw.js','/hh-offline-shell.html'].includes(url.pathname)&&env.HH_AUTH_DB){
+    if(!portableProgressEnabled(env)||url.origin!==env.HH_AUTH_ORIGIN||req.method!=='GET'||
+       (url.pathname==='/hh-offline-shell.html'&&req.headers.get('X-HH-Offline-Shell')!=='1'))return new Response(null,{status:404,headers:{'Cache-Control':'private, no-store'}});
+    try{if(await verifiedStandaloneSession(req,env))return null;}catch{}
+    return new Response(null,{status:401,headers:{'Cache-Control':'private, no-store'}});
+  }
   // Before import, only a verified Google session can open the learner shell.
   // Public static assets contain no progress or identity; the normal request
   // guard still sanitizes headers and rejects all API aliases and unsafe methods.
