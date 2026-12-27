@@ -4736,7 +4736,7 @@ document.addEventListener('click',event=>{
  const b=event.target.closest?.('[data-transfer]')
  if(!b||b.disabled||gameStorage.fenced)return
  const lesson=Number(b.dataset.transfer)
- if(lesson)openTransfer(lesson,false,transferLessonRun(lesson));else openTransfer(0,b.hasAttribute('data-short'))
+ if(lesson)openLessonReading(lesson);else openTransfer(0,b.hasAttribute('data-short'))
 })
 // Keep all eligible texts for progress. Select one per structure when the reader opens.
 function transferLessonPool(n,level=0,pool=readingPool(level,n)){
@@ -4769,8 +4769,20 @@ function transferResultHTML(answers,total,saved){
   (answers.length?'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.mode==='Đã xem lời giải'?'· Không tính điểm':a.correct?'✓ · Đúng':'× · Sai')+' · '+a.mode+'</p>').join(''):'')+
   '<small>'+(saved?'Lịch sử đọc được lưu cùng tiến trình học.':'Có kết quả chưa lưu được trên máy.')+'</small>';
 }
-function openTransfer(lesson,short,items=null){
- let level=lesson?0:readingLevel
+// Freeze the eligible lesson once. A skipped question stays unread for next time,
+// but neither skips nor mistakes can reinsert a question into the current session.
+function openLessonReading(lesson){
+ const history=transferHistory(transferKey()),bank=transferBank()
+ const levels=readingLevels.map((_,i)=>transferLessonPool(lesson,i,readingPool(i,lesson,bank)))
+ const pending=levels.map(rows=>rows.filter(d=>!history[d.h]||history[d.h].seenOnly))
+ const plans=(pending.some(rows=>rows.length)?pending:levels).map((rows,level)=>({
+  level,rows:transferGroups(rows,history).flatMap(g=>g.items)
+ })).filter(plan=>plan.rows.length)
+ if(plans.length)openTransfer(lesson,false,plans[0].rows,plans)
+}
+function openTransfer(lesson,short,items=null,plans=null){
+ let level=plans?.[0]?.level??(lesson?0:readingLevel)
+ let skipped=0
  const key=transferKey(),origin=location.hash||'#learn'
  let pool=readingPool(level,lesson||Infinity).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
@@ -4801,10 +4813,31 @@ function openTransfer(lesson,short,items=null){
   if(/\p{Script=Han}/u.test(label)){if(/^[\p{Script=Han}\p{P}\p{S}\s\d]+$/u.test(label))b.lang='zh-CN';else b.innerHTML=transferZh(label)}
   root.append(b);return b
  }
+ function advance(){
+  stopSpeech();state=null
+  if(key!==transferKey()||gameStorage.fenced){exit();return}
+  if(++index<batch.length)return read()
+  if(plans?.length>1){
+   plans.shift()
+   level=plans[0].level
+   batch=plans[0].rows
+   index=0
+   return read()
+  }
+  report()
+ }
  function chooseLevel(){
   panel.querySelectorAll?.('[data-difficulty]').forEach(b=>b.onclick=()=>{
    const next=Number(b.dataset.difficulty)
    if(level===next)return
+   if(plans){
+    const pos=plans.findIndex(p=>p.level===next)
+    if(pos<1||state?.done)return
+    stopSpeech();state=null
+    plans.unshift(...plans.splice(pos,1))
+    level=next;batch=plans[0].rows;index=0
+    return read()
+   }
    stopSpeech();state=null;level=next
    if(!lesson)readingLevel=level
    pool=readingPool(level,lesson||Infinity)
@@ -4847,6 +4880,9 @@ function openTransfer(lesson,short,items=null){
   history=transferHistory(key)
   frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div>')
   chooseLevel()
+  if(plans)panel.querySelectorAll?.('[data-difficulty]').forEach(b=>{
+   b.disabled=!plans.some(p=>p.level===Number(b.dataset.difficulty))
+  })
   const at=x=>panel.querySelector('.'+x),tools=at('tools'),tips=at('tips'),detail=at('analysis'),result=at('feedback')
   const words=d.t.filter(x=>x[1])
   function analyse(){
@@ -4892,10 +4928,9 @@ function openTransfer(lesson,short,items=null){
    const verdict=mode==='Đã xem lời giải'?'neutral':correct?'right':'wrong'
    result.innerHTML='<strong class="answer-verdict '+verdict+'">'+(verdict==='neutral'?'Đã xem lời giải':correct?'✓ Đúng':'✕ Sai')+'</strong><small>'+transferZh(verdict==='neutral'?'Không tính điểm':correct?mode:'Đã chọn: '+selected+' · Đáp án đúng: '+(d.typed?d.accepted[0]:d.a[0]))+'</small>'
    analyse();panel.querySelector('.transfer-skip').hidden=true
-   const next=button(index+1===batch.length?'Kết quả':'Tiếp tục',()=>{
+   const next=button(index+1===batch.length&&!(plans?.length>1)?'Kết quả':'Tiếp tục',()=>{
     if(state!==current)return
-    stopSpeech();state=null
-    if(++index<batch.length)read();else report()
+    advance()
    },result)
    next.className='primary';focusForKeyboard(next);next.scrollIntoView?.({block:'nearest'})
    // A frozen lesson/shop group must keep every scheduled sentence. A variant
@@ -4903,7 +4938,7 @@ function openTransfer(lesson,short,items=null){
    // chooser may substitute a new sentence under its existing three-item cap.
    const shortEasy=boundedEasy&&!level
    const samePattern=x=>x.fresh&&x.id===d.id&&!batch.slice(0,index+1).some(a=>a.h===x.h)
-   const variant=batch.slice(index+1).find(samePattern)||(shortEasy?pool.find(samePattern):null)
+   const variant=!plans&&batch.slice(index+1).find(samePattern)||(shortEasy?pool.find(samePattern):null)
    if(d.fresh&&variant&&index<2){
     const label=({'4/grammar-1-1':'Đổi người thân','7/text-2-2':'Đổi giờ học','6/grammar-2-2':'Đổi điểm đến','6/grammar-1-1':'Đổi món','7/text-3-1':'Đổi giờ tan làm','3/grammar-1-1':'Đổi người nói'})[d.id]
     if(label)button(label,()=>{
@@ -4937,13 +4972,14 @@ function openTransfer(lesson,short,items=null){
   }
   button('Bỏ qua',()=>{
    if(current.done||state!==current)return
-   stopSpeech();state=null
-   if(++index<batch.length)read();else report()
+   skipped++
+   advance()
   },panel.querySelector('.popup-actions')).className='transfer-skip'
  }
  function report(){
-  gameTone(scoreCue(answers.filter(a=>a.correct&&a.mode==='Tự đọc').length,batch.length))
-  frame('Kết quả đọc',transferResultHTML(answers,batch.length,saved))
+  const total=plans?answers.length+skipped:batch.length
+  gameTone(scoreCue(answers.filter(a=>a.correct&&a.mode==='Tự đọc').length,total))
+  frame('Kết quả đọc',transferResultHTML(answers,total,saved))
   if(!short&&!items&&!level)button('Chọn kiểu đọc',menu,panel.querySelector('.popup-actions'))
   button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
  }

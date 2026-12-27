@@ -1,3 +1,6 @@
+### 27/12/2026 · Ra phố thử chữ xuyên suốt bài
+Tự chuyển Dễ → Trung bình → Khó trong cùng hộp đọc, bỏ qua mức đã làm hết hoặc chưa đủ từ. Gộp kết quả cuối bài. Câu bỏ qua để lần sau. Nhóm ôn độc lập giữ nguyên.
+
 ### 27/12/2026 · Âm báo khi trả lời Ra phố thử chữ
 Bài học và ôn tập phát âm đúng hoặc sai một lần khi chọn hoặc gõ đáp án, kể cả sau khi mở Phân tích. Dừng giọng đọc còn phát khi nộp nếu bật hiệu ứng. Giữ nguyên cách chấm điểm.
 

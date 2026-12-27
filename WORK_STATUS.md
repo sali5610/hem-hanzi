@@ -1,3 +1,7 @@
+### 27/12/2026 · Ra phố thử chữ xuyên suốt bài
+Tự chuyển Dễ → Trung bình → Khó trong cùng hộp đọc, bỏ qua mức đã làm hết hoặc chưa đủ từ. Gộp kết quả cuối bài. Câu bỏ qua để lần sau. Nhóm ôn độc lập giữ nguyên.
+Base 60e818cfc4f7982dfc16f05d51558d6422d8ef11. Node 24 transfer.cjs (full lesson, skip/resume, completed middle level, repeated click), reading-drawer.cjs, game-audio.cjs, syntax and asset stamp --check passed. No device QA.
+
 ### 27/12/2026 · Âm báo khi trả lời Ra phố thử chữ
 Bài học và ôn tập phát âm đúng hoặc sai một lần khi chọn hoặc gõ đáp án, kể cả sau khi mở Phân tích. Dừng giọng đọc còn phát khi nộp nếu bật hiệu ứng. Giữ nguyên cách chấm điểm.
 Base 24d1043ee3a5e55fa61a63ac034996e5693c1a3c. Reproduced missing wrong cue during speech. Node 24 transfer.cjs (32 media fallback cases), reading-drawer.cjs, game-audio.cjs, syntax and stamp --check passed. No device QA or release.

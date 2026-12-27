@@ -412,6 +412,40 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  x("answer7();action7('Tiếp tục').onclick()")
  assert(x('reader7.html').includes('3 / 3 · '))
  x("answer7();action7('Kết quả').onclick();reader7.close();transferPlan=keepPlan7")
+ // Real lesson entry: one dialog, one final report, no requeue on skip or error.
+ x(`
+ const walkLesson7=(n,skipFirst=false)=>{
+  const counts=transferActivityState(n).progress.map(p=>p.total-p.read)
+  const total=counts.reduce((a,b)=>a+b,0)
+  openLessonReading(n)
+  const dialog=reader7,seen=new Set()
+  for(const [level,count] of counts.entries())for(let i=0;i<count;i++){
+   if(reader7!==dialog||!dialog.open||!dialog.html.includes('<small>'+readingLevels[level]+' · '))throw Error('wrong level '+level)
+   const h=sentence7()
+   if(!h||seen.has(h))throw Error('repeat '+h)
+   seen.add(h)
+   if(skipFirst&&seen.size===1){
+    region7('popup-actions').children.find(b=>b.textContent==='Bỏ qua').onclick()
+    continue
+   }
+   const options=region7('options').children
+   if(options[0].placeholder){options[0].value='錯';options[1].onclick()}
+   else options[0].onclick()
+   const next=action7(seen.size===total?'Kết quả':'Tiếp tục')
+   if(!next)throw Error('unexpected report at '+seen.size)
+   next.onclick();next.onclick()
+  }
+  const ok=dialog.html.includes('Đã trả lời '+(total-Number(skipFirst))+'/'+total+' câu')&&(!skipFirst||dialog.html.includes('Bỏ qua 1'))
+  dialog.close()
+  return ok
+ }
+ `)
+ assert(x('walkLesson7(15,true)'))
+ assert.equal(x('transferActivityState(15).progress[0].read'),x('transferActivityState(15).progress[0].total-1'))
+ assert(x('walkLesson7(15)'))
+ assert(x('transferActivityState(15).complete'))
+ x('for(const d of transferLessonPool(10,1))transferSave(transferKey(),d,[],true,true)')
+ assert(x('walkLesson7(10)'),'skip completed middle level')
  // Exercise the shared reader through both entry points and the real media fallback.
  x(`
  const heard7=[]
