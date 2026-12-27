@@ -16,7 +16,7 @@ const {webcrypto}=require('node:crypto');
   const map=new Map(),events={},requests=[];
   const caches={keys:async()=>[...map.keys()],delete:async k=>map.delete(k),open:async k=>{
    if(!map.has(k))map.set(k,new Map());const entries=map.get(k);
-   return {match:async v=>entries.get(normalize(v))?.clone(),put:async(v,r)=>entries.set(normalize(v),r.clone())};
+   return {match:async v=>entries.get(normalize(v))?.clone(),put:async(v,r)=>entries.set(normalize(v),r.clone()),delete:async v=>entries.delete(normalize(v)),keys:async()=>[...entries.keys()].map(url=>({url}))};
   }};
   let connection=true,auth='signed-in',failedFile='';
   const ctx=vm.createContext({self:{location:{origin},addEventListener:(name,fn)=>events[name]=fn},caches,crypto:webcrypto,URL,Response,Headers,AbortController,setTimeout,clearTimeout,fetch:async(req,options)=>{
@@ -69,7 +69,19 @@ const {webcrypto}=require('node:crypto');
   assert.equal(audio.status,206);assert.equal(await audio.text(),'1234');
   assert.equal(cached.has(origin+'/api/progress'),false);
   // If an optional file is evicted, don't falsely report the pack complete.
-  cached.delete(origin+'/assets/hsk/one.webp');report=await warm(false);assert.equal(report.failed,1);
+  assert.equal(cached.has(origin+'/assets/hsk/one.webp'),false,'media is stored outside the release cache');
+  // Existing devices hold media inside the old release cache: migrate it.
+  for(const [url,r] of map.get('hh-static-media-v1'))cached.set(url,new Response(await r.clone().arrayBuffer()));
+  map.delete('hh-static-media-v1');
+  // A new release keeps verified, unchanged media instead of discarding it.
+  const nextCtx=vm.createContext({...ctx,self:{location:{origin},addEventListener:(name,fn)=>events[name]=fn}});
+  vm.runInContext(source.replace(/const RELEASE=("[^"]+")/,'const RELEASE="next-release"'),nextCtx);
+  connection=true;const beforeInstall=requests.length;await lifecycle('install');await lifecycle('activate');
+  assert.equal([...map.keys()].filter(k=>k.startsWith('hh-static-shell-v1-')).length,1,'old shell removed');
+  assert(!requests.slice(beforeInstall).some(p=>p.startsWith('/assets/hsk/')),'install does not refetch media');const fetched=requests.length;connection=false;report=await warm(false);
+  assert.equal(report.done,report.total,'media survives release activation');assert.equal(requests.length,fetched);
+  const mediaCache=map.get('hh-static-media-v1');
+  mediaCache.delete(origin+'/assets/hsk/one.webp');report=await warm(false);assert.equal(report.failed,1);
   // Real gate logic, with synthetic identity service. No D1 or OAuth accessed.
   const entry=await fs.readFile(path.join(__dirname,'../worker/standalone-entry.mjs'),'utf8');
   const gate=new Function('portableProgressEnabled','verifiedStandaloneSession','standaloneProgressContext',entry.replace(/^import .*;\n/gm,'').replace('export async function standaloneEntry','async function standaloneEntry')+'\nreturn standaloneEntry;')(

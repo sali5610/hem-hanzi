@@ -1,6 +1,10 @@
 // Generated constants above. Explicit static allowlists only, never API/auth data.
 const PREFIX='hh-static-shell-v1-';
 const CACHE=PREFIX+RELEASE;
+// Learning media outlives releases: each entry carries its verified digest,
+// so an unchanged image is never discarded and re-downloaded on deploy.
+const MEDIA_CACHE='hh-static-media-v1';
+const SHA_HEADER='X-HH-Sha256';
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 async function verified(path,expected,size){
  const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),15000);
@@ -29,15 +33,41 @@ self.addEventListener('install',event=>{
  })());
  // No skipWaiting: existing clients finish their current release.
 });
+async function mediaEntry(cache,path,expected){
+ const cached=await cache.match(path);
+ return cached&&cached.headers.get(SHA_HEADER)===expected?cached:null;
+}
+async function storeMedia(cache,path,response,expected){
+ const headers=new Headers(response.headers);headers.set(SHA_HEADER,expected);
+ const stored=new Response(await response.clone().arrayBuffer(),{status:200,headers});
+ await cache.put(path,stored.clone());
+ return stored;
+}
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
-  for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==CACHE)await caches.delete(name);
+  const media=await caches.open(MEDIA_CACHE);
+  for(const name of await caches.keys()){
+   if(!name.startsWith(PREFIX)||name===CACHE)continue;
+   // Carry verified media from a previous release before removing it.
+   try{
+    const old=await caches.open(name);
+    for(const [path,entry] of Object.entries(MEDIA)){
+     if(await mediaEntry(media,path,entry.sha))continue;
+     const r=await old.match(path);if(!r)continue;
+     const bytes=await r.clone().arrayBuffer();
+     if(bytes.byteLength===entry.bytes&&hex(await crypto.subtle.digest('SHA-256',bytes))===entry.sha)await storeMedia(media,path,r,entry.sha);
+    }
+   }catch{}
+   await caches.delete(name);
+  }
+  // Drop media no longer in this release; never touch other caches.
+  try{for(const req of await media.keys()){const path=new URL(req.url).pathname;const entry=MEDIA[path];const r=entry&&await media.match(req);if(!entry||r?.headers.get(SHA_HEADER)!==entry.sha)await media.delete(req);}}catch{}
  })());
  // No clients.claim: uncontrolled documents may contain another build.
 });
 const loading=new Map();
-async function staticResponse(path,expected,size){
- const cache=await caches.open(CACHE),cached=await cache.match(path);
+async function staticResponse(path,expected,size,isMedia=false){
+ const cache=await caches.open(isMedia?MEDIA_CACHE:CACHE),cached=isMedia?await mediaEntry(cache,path,expected):await cache.match(path);
  if(cached)return cached;
  // Repair evicted shell entries and fetch optional media only if the server
  // still serves exactly this release. Never substitute a newer asset.
@@ -47,6 +77,7 @@ async function staticResponse(path,expected,size){
    const response=await verified(path,expected,size);
    // Quota may prevent offline reuse, but verified bytes can still be used
    // online. Never delete learner data or another application's cache.
+   if(isMedia){try{return await storeMedia(cache,path,response,expected);}catch{return response;}}
    try{await cache.put(path,response.clone());}catch{}
    return response;
   })();
@@ -94,17 +125,17 @@ let warmJob=null;
 const warmClients=new Set();
 async function warmLearningMedia(download){
  const paths=Object.keys(MEDIA);
- const cache=await caches.open(CACHE);
+ const cache=await caches.open(MEDIA_CACHE);
  let cursor=0,done=0,failed=0;
  const report=()=>{for(const source of warmClients)try{source.postMessage({type:'hh-offline-media',done,total:paths.length,failed});}catch{}};
  async function run(){
   while(cursor<paths.length){
    const path=paths[cursor++],entry=MEDIA[path];
    try{
-    if(!await cache.match(path)){
+    if(!await mediaEntry(cache,path,entry.sha)){
      if(!download){failed++;continue;}
-     const r=await staticResponse(path,entry.sha,entry.bytes);
-     if(!await cache.match(path))await cache.put(path,r);
+     await staticResponse(path,entry.sha,entry.bytes,true);
+     if(!await mediaEntry(cache,path,entry.sha)){failed++;continue;}
     }
     done++;
    }catch{failed++;}
@@ -142,7 +173,7 @@ self.addEventListener('fetch',event=>{
  if(range&&(!media||!/\.(?:mp3|wav|ogg|m4a)$/i.test(path)))return;
  event.respondWith((async()=>{
   try{
-   const response=await staticResponse(path,shell?SHELL[path]:media.sha,media?.bytes);
+   const response=await staticResponse(path,shell?SHELL[path]:media.sha,media?.bytes,!shell);
    return range?audioRange(response,range,media.bytes):response;
   }catch{return Response.error();}
  })());

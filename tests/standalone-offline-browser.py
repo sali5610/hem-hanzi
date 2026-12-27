@@ -132,6 +132,11 @@ def check(engine):
             page.reload(wait_until='domcontentloaded')
             page.wait_for_function('typeof appReady!=="undefined" && appReady && offlineMode && !!playSession',timeout=60000)
             assert page.evaluate("""s=>playSession.id===s.session&&roundToken===s.token&&JSON.stringify(selected)===s.selected""",state)
+            # Every actual card illustration renders from the offline media pack.
+            if os.environ.get('HH_OFFLINE_TEST_SMALL_MEDIA')!='1':
+                art=page.evaluate('''async()=>{const src=[...new Set(hskCards.map(c=>/src="([^"]+)"/.exec(art(c,'tile-art'))?.[1]).filter(Boolean))],bad=[];
+                  await Promise.all(src.map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{bad.push(u);r()};i.src=u})));return {total:src.length,bad}}''')
+                assert art['total']>400 and not art['bad'],art
             assert page.evaluate("async p=>(await fetch(p)).ok",media)
             assert page.evaluate("async()=>{try{await fetch('/api/progress');return false}catch{return true}}")
             # Reconnection must flush once through real revision/receipt logic.

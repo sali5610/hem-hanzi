@@ -18,8 +18,10 @@ if code==403:
     match=re.search(r"(?i)(?:error\s*(?:code\s*)?)(1\d{3})\b",page)
     print("403 diagnostics:", "CF-Ray",headers.get("CF-Ray","missing"),"server",headers.get("Server","missing"),"Cloudflare error",match.group(1) if match else "not identified","challenge",headers.get("cf-mitigated","none"))
 assert code==200 and "Đăng nhập bằng Google" in body.decode("utf-8"), "Gated entry not confirmed"
-for path in ["/%69ndex.html","/index","/pwa-shell-sw.js"]:
+for path in ["/%69ndex.html","/index","/hh-offline-shell.html"]:
     assert get(path)[0]==404, "Unexpected asset access before migration"
+# The offline shell worker exists only behind a verified Google session.
+assert get("/pwa-shell-sw.js")[0]==401, "Offline shell worker not session-locked"
 assert get("/api/progress")[0]==401, "Unauthenticated progress read not locked"
 assert get("/api/progress/import")[0]==405, "Import method not locked"
 assert get("/assets/street.webp")[0]==200, "Preview asset unavailable"
