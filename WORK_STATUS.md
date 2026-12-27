@@ -1,3 +1,6 @@
+### 28/12/2026 · 医 trong bài 11
+Thay tranh ngành y bằng sách xanh và ống nghe đã duyệt. Giữ tranh thành phần chữa bệnh. Base da1327d. Xem 48px, PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results. Chưa thử iPhone thật, không deploy.
+
 ### 28/12/2026 · 8 tranh y tế được duyệt
 Thay 医院, 医生, 胡医生, 病人, 看病, 看 trong 看病, 生病 và 病 độc lập. Giữ ảnh 医 chờ duyệt. Cập nhật phiên bản cache ảnh, giữ hình trên bàn đã lưu và bàn mới. Base bde28e7. Xem 48px, PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results. Chưa kiểm iPhone thật, không deploy.
 

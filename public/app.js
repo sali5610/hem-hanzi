@@ -481,7 +481,7 @@ function quizMeaning(card) {
 }
 
 const timeArtwork=new Set('l7-70b9 l7-5206 part-949f l15-65f6-95f4 l7-73b0-5728 l7-5206-949f modern-approved-morning modern-sundial modern-approved-afternoon'.split(' ').map(name=>'hsk/'+name));
-const medicalArtwork=new Set('l7-533b-9662 l8-533b-751f l8-80e1-533b-751f l8-75c5-4eba l12-770b-75c5 modern-examine l12-751f-75c5 l12-75c5'.split(' ').map(name=>'hsk/'+name));
+const medicalArtwork=new Set('l11-533b l7-533b-9662 l8-533b-751f l8-80e1-533b-751f l8-75c5-4eba l12-770b-75c5 modern-examine l12-751f-75c5 l12-75c5'.split(' ').map(name=>'hsk/'+name));
 function distinctApprovedArt(a,b){
  const left=cardImage(a);
  const group=timeArtwork.has(left)?timeArtwork:medicalArtwork;
