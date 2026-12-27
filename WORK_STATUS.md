@@ -1,3 +1,7 @@
+### 27/12/2026 · Mẹo tự nhớ HSK1
+Rà 316 mục chữ, viết lại 139 mẹo chữ và 194 mẹo từ ghép. Thêm 23 mẹo theo nghĩa thẻ, phân biệt đuôi âm và nghĩa chữ trong từ. Mẹo dựa vào hình, âm hoặc thứ tự ngay trên thẻ. Không dùng liên tưởng làm từ nguyên.
+Kiểm tra node --check hai file nội dung, node tests/character-tips.cjs (653 thẻ, gồm thẻ thành phần) và node tests/compound-notes.cjs đạt. Chưa chạy trình duyệt.
+
 ### 27/12/2026 · Ra phố thử chữ xuyên suốt bài
 Tự chuyển Dễ → Trung bình → Khó trong cùng hộp đọc, bỏ qua mức đã làm hết hoặc chưa đủ từ. Gộp kết quả cuối bài. Câu bỏ qua để lần sau. Nhóm ôn độc lập giữ nguyên.
 Base 60e818cfc4f7982dfc16f05d51558d6422d8ef11. Node 24 transfer.cjs (full lesson, skip/resume, completed middle level, repeated click), reading-drawer.cjs, game-audio.cjs, syntax and asset stamp --check passed. No device QA.
