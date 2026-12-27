@@ -1,3 +1,6 @@
+### 28/12/2026 · 8 tranh y tế được duyệt
+Thay 医院, 医生, 胡医生, 病人, 看病, 看 trong 看病, 生病 và 病 độc lập. Giữ ảnh 医 chờ duyệt. Cập nhật phiên bản cache ảnh, giữ hình trên bàn đã lưu và bàn mới. Base bde28e7. Xem 48px, PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results. Chưa kiểm iPhone thật, không deploy.
+
 ### 28/12/2026 · Thay 9 tranh thời gian đã duyệt
 Thay WebP 360px cho 点 (giờ), 分 (phút), 钟, 时间, 现在, 分钟, 上午, 中午, 下午. Tăng phiên bản ảnh, giữ hình khi gặp nhau trên bàn mới và cũ. Không đổi cách chia bàn. Base c8cf10b. Xem ở 48px. PASS card-gallery, round-results, dependency-batches, standalone-offline-shell, asset-versions và lesson-image-contexts (tách kiểm tra bàn 6 cặp và cách chia cũ, 23884 bàn trộn/tổng ôn/đến hạn, 3159 cửa sổ luyện lại). Chưa thử iPhone thật, không deploy.
 

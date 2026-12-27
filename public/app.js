@@ -481,11 +481,13 @@ function quizMeaning(card) {
 }
 
 const timeArtwork=new Set('l7-70b9 l7-5206 part-949f l15-65f6-95f4 l7-73b0-5728 l7-5206-949f modern-approved-morning modern-sundial modern-approved-afternoon'.split(' ').map(name=>'hsk/'+name));
-function distinctTimeArt(a,b){
+const medicalArtwork=new Set('l7-533b-9662 l8-533b-751f l8-80e1-533b-751f l8-75c5-4eba l12-770b-75c5 modern-examine l12-751f-75c5 l12-75c5'.split(' ').map(name=>'hsk/'+name));
+function distinctApprovedArt(a,b){
  const left=cardImage(a);
- if(!timeArtwork.has(left))return false;
+ const group=timeArtwork.has(left)?timeArtwork:medicalArtwork;
+ if(!group.has(left))return false;
  const right=cardImage(b);
- return left!==right&&timeArtwork.has(right);
+ return left!==right&&group.has(right);
 }
 function art(card, cls = '', study = false) {
  const d=currentCardContext(card);
@@ -499,7 +501,7 @@ function art(card, cls = '', study = false) {
  }
  const example=lessonExampleWord(d);
  const meaning=quiz?quizMeaning(d):example && cardImage(example)===asset ? example.m : d.m;
- return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${timeArtwork.has(asset)?'time-20261228':(asset==='hsk/part-5c0f'||asset==='hsk/modern-feel')?'leaf-opinion-1':asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
+ return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${timeArtwork.has(asset)?'time-20261228':medicalArtwork.has(asset)?'medical-20261228':(asset==='hsk/part-5c0f'||asset==='hsk/modern-feel')?'leaf-opinion-1':asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
 }
 function artClue(card,quiz=false){
  return `<span class="radical-clue">${escapeText(quiz?quizMeaning(card):currentCardContext(card).m)}</span>`;
@@ -551,7 +553,7 @@ function boardArt(tile,label=undefined){
  if(tile.d.componentOnly)return '<span class="tile-hanzi">'+escapeText(tile.d.h)+'</span>';
  if(typeof playSession!=='undefined'&&playSession?.characterBoardVersion&&activeActivity()?.key==='characters'){
   const picture=art(tile.d,'tile-art');
-  const close=tiles.some(other=>other.image&&other.key!==tile.key&&!distinctTimeArt(tile.d,other.d)&&(pictureHintNeeded(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
+  const close=tiles.some(other=>other.image&&other.key!==tile.key&&!distinctApprovedArt(tile.d,other.d)&&(pictureHintNeeded(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
   if(!close)return picture;
   const d=currentCardContext(tile.d);
   const short={日:'ngày · viết',号:'ngày · nói',杯:'cốc',二:'số hai',两:'hai · đếm'};
@@ -559,7 +561,7 @@ function boardArt(tile,label=undefined){
   return picture+'<span class="scene-caption">'+escapeText(cue.length<=18?cue:currentCardContext(tile.d).p)+'</span>';
  }
  // Older saved boards can contain distractors the current planner separates.
- const shared=tiles.some(other=>other.image && other.key!==tile.key && !distinctTimeArt(tile.d,other.d) && (visualConflict(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
+ const shared=tiles.some(other=>other.image && other.key!==tile.key && !distinctApprovedArt(tile.d,other.d) && (visualConflict(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
  return shared ? '<span class="radical-clue">'+escapeText(label??boardClue(tile))+'</span>' : art(tile.d,'tile-art');
 }
 

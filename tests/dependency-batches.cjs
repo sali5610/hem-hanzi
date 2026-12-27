@@ -227,6 +227,8 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
   const activeTimeSession=playSession;
   for(const saved of [s,old]){
    playSession=saved;
+   tiles=[...medicalArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
+   if(tiles.length!==8||tiles.some(t=>t.d.h==='医'||!boardArt(t).includes('.webp?v=medical-20261228')||boardArt(t).includes('scene-caption')))throw Error('Medical artwork');
    tiles=[...timeArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
    if(tiles.length!==9)throw Error('Time artwork count');
    for(const tile of tiles){
