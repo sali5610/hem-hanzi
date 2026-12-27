@@ -1,3 +1,6 @@
+### 28/12/2026 · Rút gọn kho Ra phố thử chữ
+Bỏ sinh hàng loạt biến thể thay từ. Lọc theo vai trò và dấu hiệu ngữ pháp trước khi chia nhóm, tính tiến độ và chạy liên mức. Giữ dữ liệu lịch sử gốc. Khi đã học đủ thẻ, còn 102 câu Dễ, 63 Trung bình, 66 Khó.
+
 ### 27/12/2026 · Học và ôn ngoại tuyến
 Bản Cloudflare đăng nhập Google: tải giao diện HSK1 theo release, chuẩn bị tranh/âm thanh và dữ liệu tĩnh trong Cache Storage; xác nhận mức sẵn sàng trong Cài đặt. Tài khoản đã đồng bộ trên thiết bị có thể mở lại và học/ôn khi mất kết nối, lưu tiến trình bằng adapter local hiện có, tự đồng bộ qua CAS khi có mạng. Không cache API, cookie, HTML đăng nhập hay dữ liệu tài khoản; giữ các chốt bảo vệ journal/epoch/owner và không cho phiên chưa xác minh mở dữ liệu offline. Lần đầu cần mạng để đăng nhập và tải nội dung. Không thay gameplay, SRS, schema, hosting hay dữ liệu người học.
 

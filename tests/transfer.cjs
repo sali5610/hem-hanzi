@@ -86,16 +86,16 @@ function mockNode(){
 }
 document.createElement=mockNode;let panel6
 document.body.append=x=>panel6=x;window.removeEventListener=()=>{}
-openTransfer(4,true)
+openTransfer(4,false,[fam,...readingPool(0,4).filter(d=>d.h!==fam.h).slice(0,2)])
 const click6=(parent,label)=>parent.children.find(x=>x.textContent===label).onclick()
 const region6=k=>panel6.querySelector('.'+k)
 `)
-assert(run('panel6.open&&panel6.html.includes("我有两个妹妹。")'))
+assert(run('panel6.open&&panel6.html.includes(fam.h)'))
 run(`click6(region6('tools'),'Gợi ý');click6(region6('tips'),'我')
  if(region6('tips').children.at(-1).children.length!==1)throw Error('unexpected hint controls')
  const submit6=region6('options').children[0].onclick;submit6();submit6()`)
-assert.equal(run("transferHistory(key6)['我有两个妹妹。'].attempts"),1)
-assert.equal(run("transferHistory(key6)['我有两个妹妹。'].assisted"),1)
+assert.equal(run("transferHistory(key6)[fam.h].attempts"),3)
+assert.equal(run("transferHistory(key6)[fam.h].assisted"),2)
 run(`click6(region6('feedback'),'Tiếp tục');click6(region6('tools'),'Phân tích')
  region6('options').children[0].onclick();submit6();panel6.close()`)
 assert(run("Object.values(transferHistory(key6)).some(v=>v.hints.includes('Phân tích')&&!v.independent&&!v.assisted)"))
@@ -205,14 +205,14 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}`)
  for(const level of [1,2]){
   const rows=x('readingPool('+level+',Infinity)')
-  assert.equal(rows.length,252,rows.map(r=>r.id).join(','))
-  assert.equal(new Set(rows.map(r=>r.h)).size,252)
+  assert.equal(rows.length,level===1?63:66,rows.map(r=>r.id).join(','))
+  assert.equal(new Set(rows.map(r=>r.h)).size,rows.length)
   assert(rows.every(r=>r.t.map(t=>t[0]).join('')===r.h&&r.keys.every(k=>r.lex[k.w].length===3)))
-  assert.equal(rows.filter(r=>r.typed).length,level===1?156:159)
+  assert.equal(rows.filter(r=>r.typed).length,level===1?48:49)
   assert(rows.every(r=>r.typed?r.accepted.includes(r.a[0]):new Set(r.a).size===3))
-  assert.equal(new Set(rows.map(r=>r.id)).size,67)
-  assert(x('transferGroups(readingPool('+level+',Infinity),{}).every(g=>new Set(g.items.map(readingShape)).size===6)'))
-  assert.equal(x('readingPool('+level+',1).length'),8)
+  assert.equal(new Set(rows.map(r=>r.id)).size,rows.length)
+  assert(x('transferGroups(readingPool('+level+',Infinity),{}).every(g=>new Set(g.items.map(readingConstruction)).size===g.items.length)'))
+  assert.equal(x('readingPool('+level+',1).length'),3)
  }
 }
 {
@@ -222,8 +222,11 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const level of [0,1,2]){
   x(`{
    const pool=readingPool(${level},15)
+   if(new Set(pool.map(readingConstruction)).size!==pool.length)throw Error('duplicate construction')
+   if(!${level}&&(!pool.some(d=>d.h.includes('都不'))||!pool.some(d=>d.h.includes('不都'))))throw Error('lost negation contrast')
    for(let n=1;n<=15;n++){
     const rows=pool.filter(d=>d.lesson===n)
+    if(${level}&&new Set(rows.map(readingShape)).size!==rows.length)throw Error("duplicate clause frame "+n)
     const plan=lessonReadingRun(rows,{})
     if(plan.length<3||new Set(plan.map(readingShape)).size!==plan.length)throw Error('repeated structure '+n)
     const history={}
@@ -249,17 +252,18 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
     (!d.t.some((t,i)=>t[4]&&d.t[i-1]?.[2])||html.includes('pattern-clause-divider'))}
   })
  })()`)
- assert.equal(audit.length,638)
+ assert.equal(audit.length,263)
  assert.deepEqual(Array.from(audit.filter(r=>!r.valid),r=>r.h),[])
  assert(x("readingPool(2,9).filter(r=>r.lesson===9&&r.id.endsWith('/bài 9')).every(r=>r.lex['在'][1]==='động từ'&&(readingAnalysis(r).match(/pattern-clause-divider/g)||[]).length===3)"))
  assert(x("readingPool(2,14).some(r=>r.lex['给']?.[1]==='giới từ')"))
  const pools=[0,1,2].map(l=>x('readingPool('+l+',Infinity)'))
+ assert.deepEqual(pools.map(rows=>rows.length),[102,63,66])
  assert.equal(new Set(pools.flat().map(r=>r.h)).size,pools.flat().length)
  for(let unit=1;unit<=15;unit++){
   const tiers=pools.map(rows=>rows.filter(r=>r.lesson===unit))
   for(const tier of tiers.slice(1)){
    const added=tier.filter(r=>r.id.endsWith('/bài '+unit))
-   assert.equal(added.length,6)
+   assert.equal(added.length,1)
    for(const r of added){
     assert(r.keys.every(k=>k.at<=unit)&&r.keys.some(k=>k.at===unit),r.h)
     if(unit>1)assert(r.keys.some(k=>k.at<unit),r.h)
@@ -323,7 +327,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert(x("$('#lessonpage').innerHTML===origLessonMarkup7&&window.scrollY===326"))
  assert.equal(x('JSON.stringify([book,navigationData.coverage])'),previous)
  // Each lesson has its own advanced progress.
- assert.match(x('transferActivity(1)'),/Trung bình: 0\/8 · Khó: 0\/8/)
+ assert.match(x('transferActivity(1)'),/Trung bình: 0\/3 · Khó: 0\/3/)
  assert(x('transferActivityState(15).progress[1].total===readingPool(1,15).filter(d=>d.lesson===15).length'))
  assert(x('transferActivityState(15).progress[2].total===readingPool(2,15).filter(d=>d.lesson===15).length'))
  // All-level progress is shown even when the shop is on a different selected level.
@@ -346,7 +350,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}
  activityComplete=()=>true
- const bank7=readingPool(0,Infinity),family7=bank7.filter(d=>d.id==='4/grammar-1-1'&&d.fresh)
+ const bank7=readingPool(0,Infinity),family7=transferBank().filter(d=>d.id==='4/grammar-1-1'&&d.fresh)
  const plan7=[family7[0],...bank7.filter(d=>d.id!==family7[0].id&&d.lesson<=4&&d.fresh).slice(0,4),family7[1]]
  function node7(){return {children:[],slots:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},
   querySelector(k){return this.slots[k]??=node7()},querySelectorAll(k){return k==='[data-difficulty]'?this.tabs??=[]:[]},
@@ -389,7 +393,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert(x('reader7.html').includes('1 / '+mediumLength+' · '),'in-lesson level switch keeps the distinct lesson structures')
  x('reader7.close()')
  x('openTransfer(15,false,transferLessonRun(15));reader7.tabs[1].onclick()')
- assert.equal(x('readingPool(1,15).filter(d=>d.lesson===15).length'),8)
+ assert.equal(x('readingPool(1,15).filter(d=>d.lesson===15).length'),3)
  assert(x('reader7.html').includes('1 / 3 · '),'lesson 15 uses three distinct structures')
  x('reader7.close()')
  // Submit an actual answer in each advanced mode, then close the reader.

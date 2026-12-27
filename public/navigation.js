@@ -12,10 +12,10 @@ const readingFrames={
  'lớp':'sapo spo','làm quen':'spo sapo','quốc tịch':'spdo spdo','bận':'sap SSsap',
  'gia đình':'spddo po','tuổi':'Sspp Sspp','món':'sppo appo','điểm đến':'sapo apo',
  'giờ':'saaap aaap','sách':'sspddo sspo',
- 'việc làm':'saaap saap','đọc':'sap sapo',
- 'lịch đi':'sapo apo','sở thích':'sppo sppo','đơn hàng':'ppiddo fff','nghề':'spo spo',
- 'phương tiện':'spopo sppo','mua sắm':'sppo apo','đang làm':'sap sapo',
- 'giờ tan làm':'saaap saaap','nơi gặp':'aaaap aaaap','tặng sách':'spiddo',
+ 'đọc':'sap sapo',
+ 'sở thích':'sppo sppo','đơn hàng':'ppiddo fff','nghề':'spo spo',
+ 'phương tiện':'spopo sppo','mua sắm':'sppo apo',
+ 'nơi gặp':'aaaap aaaap','tặng sách':'spiddo',
  'bài 1':'v g v g','bài 2':'spo apo','bài 3':'SSsap SSsap','bài 4':'spddo spddo',
  'bài 5':'sppo sppo','bài 6':'sappopo sppo','bài 7':'saaap saaap','bài 8':'saaap saap',
  'bài 9':'SSspoo SSspoo','bài 10':'saapddo spoo','bài 11':'saapo sapo',
@@ -27,7 +27,7 @@ const readingFrames={
  'hẹn':'saaapx saapp aaapx','món ăn':'sppo appo sappo ppo','công việc':'saap saaap saaap',
  'sách':'sspddo sspddo spddo','kế hoạch':'sappo tsapo tsppo','điểm hẹn':'saaapx sappo saaapx',
  'đổi điểm':'sppo sappo ppo sssppo','chọn món':'sppo appo sappo ppo','gộp đơn':'spddo spddo spddo',
- 'ca làm':'saaap saaap saaap','tìm người':'saap saap saaap','chuyển quà':'spiddo spiddo',
+ 'tìm người':'saap saap saaap','chuyển quà':'spiddo spiddo',
  'nghỉ làm':'saap saap saaap','chênh lệch':'sppddo sppddo sapo','tuyến đi':'sappo aaap appo',
  'biết làm':'sppo sappo ppo sappo',
  'bài 1':'v g g v g v g','bài 2':'spo sapo sapo spo','bài 3':'SSspdo SSspdo spddox',
@@ -108,6 +108,56 @@ for(const [level,source] of [[1,`1|v g g|老师 ， 谢谢 ！ 不客气 ！|Ai 
   readingContrasts[level].push([topic,zh,q+' Gõ chữ Hán.',answer,meaning,note])
  }
 }
+// One authored example per construction. Retain original sentence keys for history.
+const readingExamples={1:[
+ ["sở thích","哥哥 喜欢 吃 包子 ， 妹妹 喜欢 吃 面包 。","妹妹 thích ăn món gì?","bánh mì|bánh bao|Cả hai món","anh trai thích ăn bánh bao, em gái thích ăn bánh mì.","Đọc món sau 喜欢吃 của 妹妹."],
+ ["đơn hàng","请 给 我 三 杯 茶 ， 四 杯 水 。","Khách gọi mấy ly trà? Gõ số.","三|3","Cho tôi 3 ly trà và 4 ly nước.","茶 là trà, 水 là nước.",true],
+ ["nghề","弟弟 是 老师 ， 妈妈 是 医生 。","Ai là bác sĩ? Gõ cách gọi trong câu.","妈妈","em trai là giáo viên, mẹ là bác sĩ.","老师 dạy học, 医生 khám bệnh."],
+ ["phương tiện","妈妈 坐 出租车 去 学校 ， 爸爸 开车 去 书店 。","Người đi taxi đi đâu?","trường|nhà sách|bệnh viện","mẹ đi taxi đến trường, ba lái xe đến nhà sách.","坐出租车 là đi taxi, 开车 là lái xe."],
+ ["mua sắm","爸爸 买 了 包子 ， 没 买 米饭 。","Món nào không được mua? Gõ tên món.","米饭","ba đã mua bánh bao, không mua cơm.","没买 phủ định hành động mua."],
+ ["nơi gặp","上午 在 学校 前 见 ， 下午 在 超市 外边 见 。","Buổi sáng gặp ở đâu?","Trước trường|Bên ngoài siêu thị|Trước siêu thị","Sáng gặp trước trường, chiều gặp bên ngoài siêu thị.","前 chỉ phía trước, 外边 chỉ bên ngoài."],
+ ["tặng sách","弟弟 给 爸爸 两 本 书 。","Ai nhận sách? Gõ cách gọi trong câu.","爸爸","em trai tặng ba 2 quyển sách.","Người đứng sau 给 nhận sách."],
+ ["bài 1","同学 ， 再见 ！ 老师 ， 谢谢 ！","Người nói cảm ơn ai?","thầy|bạn học|Cả hai","Chào tạm biệt bạn học! Cảm ơn thầy!","Xem cách gọi ngay trước 谢谢."],
+ ["bài 2","我 认识 你 ， 不 认识 学生 。","Tôi không biết ai?","học sinh|bạn|Cả hai","Tôi biết bạn, không biết học sinh.","不 phủ định vế sau."],
+ ["bài 3","我 的 姐姐 很 忙 ， 我 的 老师 不 忙 。","Ai không bận? Gõ đúng từ trong câu.","老师","chị của tôi rất bận, thầy của tôi không bận.","Tìm người đứng trước 不忙."],
+ ["bài 4","同学 有 两 个 孩子 ， 姐姐 有 三 个 孩子 。","Ai có hai con? Gõ đúng từ trong câu.","同学","bạn học có hai con, chị có ba con.","三个孩子 là ba đứa con."],
+ ["bài 5","妹妹 会 做 饺子 ， 妈妈 会 做 面条儿 。","Ai biết làm mì? Gõ đúng từ trong câu.","妈妈","em biết làm sủi cảo, mẹ biết làm mì.","会做 chỉ khả năng làm món ăn."],
+ ["bài 6","妈妈 今天 想 去 超市 买 牛奶 ， 爸爸 想 买 包子 。","Ai muốn mua bánh bao?","ba|mẹ|Cả hai","Hôm nay mẹ muốn đi siêu thị mua sữa, ba muốn mua bánh bao.","买 sau 去超市 nêu mục đích."],
+ ["bài 7","爸爸 上午 八 点 上班 ， 姐姐 下午 五 点 下班 。","Ai tan làm lúc năm giờ?","chị|ba|Cả hai","ba đi làm lúc tám giờ sáng, chị tan làm lúc năm giờ chiều.","下班 là tan làm."],
+ ["bài 8","姐姐 今天 在 医院 工作 ， 妹妹 在 学校 工作 。","Ai làm ở bệnh viện?","chị|em|Cả hai","Hôm nay chị làm ở bệnh viện, em làm ở trường.","在 đứng trước nơi làm việc."],
+ ["bài 9","姐姐 的 书 在 桌子 上 ， 哥哥 的 书 在 椅子 上 。","Sách của ai trên ghế? Gõ đúng từ trong câu.","哥哥","Sách của chị trên bàn, sách của anh trên ghế.","的 chỉ chủ sở hữu."],
+ ["bài 10","哥哥 在 超市 买 两 斤 苹果 ， 妹妹 买 三 斤 。","Ai mua hai cân táo? Gõ đúng từ trong câu.","哥哥","anh mua hai cân táo ở siêu thị, em mua ba cân.","Vế sau lược bỏ 苹果."],
+ ["bài 11","妹妹 在 家 看 电视 ， 妈妈 正在 买 书 。","Ai đang mua sách? Gõ đúng từ trong câu.","妈妈","em đang xem ti vi ở nhà, mẹ đang mua sách.","看电视 và 买书 là hai hoạt động khác nhau."],
+ ["bài 12","妈妈 今天 觉得 有点儿 冷 ， 爸爸 想 喝 一点儿 水 。","Ai hơi lạnh?","mẹ|ba|Cả hai","Hôm nay mẹ hơi lạnh, ba muốn uống chút nước.","一点儿 chỉ lượng nước."],
+ ["bài 13","爸爸 想 喝 两 杯 茶 ， 姐姐 想 喝 一 杯 水 。","Ai muốn uống nước?","chị|ba|Cả hai","ba muốn uống hai ly trà, chị muốn uống một ly nước.","一杯水 là một ly nước."],
+ ["bài 14","姐姐 和 妹妹 都 会 说 中文 ， 妹妹 也 会 写 汉字 。","Ngoài em, ai cũng biết nói tiếng Trung? Gõ đúng từ trong câu.","姐姐","chị và em đều biết nói tiếng Trung, em còn biết viết chữ Hán.","都 áp dụng cho cả hai, 也 thêm một kỹ năng."],
+ ["bài 15","姐姐 明年 想 去 北京 ， 哥哥 想 去 西安 。","Ai muốn đi Tây An? Gõ đúng từ trong câu.","哥哥","Sang năm chị muốn đi Bắc Kinh, anh muốn đi Tây An.","Ghép từng người với địa điểm sau 想去."]
+],2:[
+ ["đổi điểm","姐姐 想 去 学校 。 哥哥 不 想 去 学校 ， 想 去 医院 。 姐姐 和 哥哥 去 了 医院 。","Hai người cuối cùng đi đâu? Gõ địa điểm.","医院","chị gái muốn đi trường. anh trai muốn đi bệnh viện thay vì trường. Cả hai đã đi bệnh viện.","想 chỉ mong muốn. 去了 cho biết chuyến đi đã diễn ra."],
+ ["chọn món","哥哥 爱 吃 包子 ， 也 爱 吃 面包 。 妹妹 不 爱 吃 包子 ， 爱 吃 面包 。","Nếu muốn chọn món cả hai đều thích, nên chọn gì?","bánh mì|bánh bao|Không có món chung","anh trai thích cả bánh bao và bánh mì. em gái không thích bánh bao nhưng thích bánh mì.","Loại món sau 不爱吃."],
+ ["gộp đơn","哥哥 要 两 杯 茶 。 妹妹 要 三 杯 茶 。 妈妈 要 一 杯 水 。","Cần chuẩn bị tổng cộng mấy ly trà? Gõ số.","五|5","anh trai gọi 2 ly trà, em gái gọi 3 ly trà, mẹ gọi một ly nước.","Chỉ cộng trà của anh trai và em gái, bỏ ly nước.",true],
+ ["tìm người","妈妈 在 学校 工作 。 爸爸 在 书店 工作 。 哥哥 也 在 书店 工作 。","Ai làm khác nơi với hai người kia?","mẹ|ba|anh trai","mẹ làm ở trường, ba và anh trai làm ở nhà sách.","也 cho biết anh trai làm cùng nơi với ba."],
+ ["chuyển quà","爸爸 给 姐姐 一 本 书 。 姐姐 给 妹妹 一 个 苹果 。","Ai vừa nhận sách vừa tặng trái cây? Gõ cách gọi trong đoạn.","姐姐","ba tặng chị gái một quyển sách. chị gái tặng em gái một quả táo.","Tìm người đứng sau 给 lần đầu và trước 给 lần sau."],
+ ["nghỉ làm","姐姐 今天 不 上班 。 妹妹 明天 不 上班 。 弟弟 今天 也 不 上班 。","Chỉ ai được nói rõ là nghỉ ngày mai?","em gái|chị gái|em trai","chị gái nghỉ hôm nay, em gái nghỉ mai, em trai cũng nghỉ hôm nay.","也 nối hai người nghỉ hôm nay. Chỉ em gái được nhắc cùng 明天."],
+ ["chênh lệch","哥哥 买 了 四 本 书 。 弟弟 买 了 两 本 书 。 妈妈 没 买 书 。","Hai người đã mua sách chênh nhau mấy quyển? Gõ số.","二|2","anh trai mua 4 quyển, em trai mua 2 quyển, mẹ không mua.","Lấy 4 trừ 2.",true],
+ ["tuyến đi","妹妹 昨天 去 了 学校 ， 今天 在 超市 工作 ， 明天 想 去 医院 。","Nơi nào mới chỉ nằm trong dự định?","bệnh viện|trường|siêu thị","em gái hôm qua đi trường, hôm nay làm ở siêu thị, mai muốn đi bệnh viện.","明天想去 đánh dấu dự định ngày mai."],
+ ["biết làm","弟弟 会 做 包子 。 爸爸 不 会 做 包子 ， 会 做 饺子 。 姐姐 也 会 做 包子 。","Ai được nói rõ là biết làm sủi cảo nhưng không biết làm bánh bao? Gõ cách gọi trong đoạn.","爸爸","em trai biết làm bánh bao. ba không biết làm bánh bao nhưng biết làm sủi cảo. chị gái cũng biết làm bánh bao.","Cần thỏa cả hai điều kiện 不会做 và 会做."],
+ ["bài 1","同学 ， 谢谢 ！ 不客气 ！ 老师 ， 再见 ！ 同学 ， 再见 ！","Ai vừa được cảm ơn vừa được chào tạm biệt?","bạn học|thầy|Cả hai","Cảm ơn bạn học! Không có gì! Tạm biệt thầy! Tạm biệt bạn học!","Tìm cách gọi lặp lại trước 谢谢 và 再见."],
+ ["bài 2","我 认识 你 ， 你 也 认识 我 。 我 不 认识 学生 ， 学生 认识 我 。","Tôi và ai biết nhau?","bạn|học sinh|Cả hai","Tôi và bạn biết nhau. Tôi không biết học sinh, nhưng học sinh biết tôi.","Đối chiếu chủ ngữ trước 认识 ở hai vế cuối."],
+ ["bài 3","我 的 姐姐 是 中国 人 ， 我 的 老师 是 泰国 人 。 你 认识 我 的 姐姐 吗 ？","Người được hỏi đến ở cuối là người nước nào? Gõ đúng từ trong câu.","中国","chị của tôi là người Trung Quốc, thầy của tôi là người Thái. Bạn có biết chị của tôi không?","Nối người trong câu hỏi với quốc tịch ở đầu."],
+ ["bài 4","同学 有 两 个 女儿 ， 没有 哥哥 。 姐姐 有 一 个 哥哥 ， 也 有 三 个 女儿 。","Ai có con gái nhưng không có anh trai? Gõ đúng từ trong câu.","同学","bạn học có hai con gái, không có anh trai. chị có một anh trai và ba con gái.","So sánh 两个 và 三个 trước 女儿."],
+ ["bài 5","妹妹 喜欢 饺子 ， 不 会 做 饺子 。 妈妈 会 做 饺子 ， 今天 很 忙 。","Ai biết làm sủi cảo nhưng đang bận? Gõ đúng từ trong câu.","妈妈","em thích sủi cảo nhưng không biết làm. mẹ biết làm nhưng hôm nay rất bận.","Phân biệt sở thích và khả năng."],
+ ["bài 6","妈妈 今天 想 去 超市 买 牛奶 ， 爸爸 也 想 去 。 爸爸 今天 很 忙 ， 明天 坐 出租车 去 超市 。","Ai muốn đi siêu thị để mua sữa hôm nay?","mẹ|ba|Cả hai","Hôm nay mẹ muốn đi siêu thị mua sữa. ba cũng muốn đi nhưng hôm nay bận, mai mới đi taxi đến siêu thị.","Nối 也想去 với lịch ngày mai."],
+ ["bài 7","爸爸 下午 五 点 下班 ， 姐姐 六 点 半 下班 。 我 想 六 点 坐 出租车 去 看 电影 。","Theo lịch, ai đã tan làm trước lúc tôi đi?","ba|chị|Cả hai","ba tan làm lúc năm giờ chiều, chị lúc sáu rưỡi. Tôi muốn đi taxi xem phim lúc sáu giờ.","So sánh 五点 và 六点半 với 六点."],
+ ["bài 8","姐姐 在 医院 工作 ， 妹妹 在 学校 工作 。 今天 下午 我 想 去 看 在 医院 工作 的 人 。","Ai làm ở nơi khác với người tôi muốn thăm?","em|chị|Cả hai","chị làm ở bệnh viện, em làm ở trường. Chiều nay tôi muốn thăm người làm ở bệnh viện.","在医院工作的 bổ nghĩa cho 人."],
+ ["bài 9","姐姐 和 哥哥 上午 去 书店 买 书 。 姐姐 买 的 两 本 书 在 桌子 上 ， 哥哥 买 的 那 本 在 椅子 上 。","Ai mua cuốn duy nhất nằm trên ghế? Gõ đúng từ trong câu.","哥哥","Sáng nay chị và anh đi nhà sách mua sách. Hai cuốn chị mua ở trên bàn, cuốn anh mua ở trên ghế.","那本 thay cho 那本书. Tìm người đứng trước 买的."],
+ ["bài 10","苹果 很 贵 ， 哥哥 没 买 苹果 。 妹妹 在 学校 外边 的 超市 买 三 斤 便宜 的 苹果 。","Ai không mua táo vì giá cao? Gõ đúng từ trong câu.","哥哥","Táo đắt, anh không mua. em mua ba cân táo rẻ ở siêu thị ngoài trường.","没买 phủ định việc mua của người đầu."],
+ ["bài 11","妹妹 昨天 开车 去 医院 ， 今天 在 家 看 电视 。 妈妈 今天 也 去 医院 ， 坐 出租车 去 。","Ai đến bệnh viện sau và không tự lái xe? Gõ đúng từ trong câu.","妈妈","Hôm qua em lái xe đến bệnh viện, hôm nay đang xem ti vi ở nhà. Hôm nay mẹ cũng đến bệnh viện bằng taxi.","Đối chiếu 昨天 với 今天 và 开车 với 坐出租车."],
+ ["bài 12","妈妈 昨天 生病 了 ， 今天 在 家 。 爸爸 觉得 有点儿 冷 ， 下午 想 去 医院 看病 。","Ai mới định đi khám chiều nay?","ba|mẹ|Cả hai","Hôm qua mẹ bị ốm, hôm nay ở nhà. ba thấy hơi lạnh, chiều muốn đến bệnh viện khám.","生病了 cho biết sự thay đổi, 想 chỉ ý định."],
+ ["bài 13","请 给 爸爸 一 杯 茶 ， 给 姐姐 两 杯 水 。 爸爸 今天 觉得 有点儿 冷 ， 想 喝 热 茶 。","Ai được gọi ít ly hơn và muốn đồ nóng?","ba|chị|Cả hai","Xin cho ba một ly trà và chị hai ly nước. Hôm nay ba hơi lạnh, muốn uống trà nóng.","So số ly sau mỗi cụm 给 rồi kiểm tra 热茶."],
+ ["bài 14","姐姐 和 妹妹 都 会 说 中文 。 姐姐 会 读书 ， 不 会 写 汉字 。 妹妹 正在 给 老师 写 汉字 。","Ai đang viết cho giáo viên? Gõ đúng từ trong câu.","妹妹","chị và em đều biết nói tiếng Trung. chị biết đọc nhưng không biết viết chữ Hán. em đang viết chữ Hán cho giáo viên.","Phân biệt khả năng chung sau 都 với phủ định sau đó."],
+ ["bài 15","姐姐 和 哥哥 都 爱 北京 。 姐姐 明年 想 去 西安 ， 哥哥 觉得 北京 很 好玩儿 ， 明年 还 想 去 北京 。","Ai yêu Bắc Kinh nhưng dự định đi thành phố khác? Gõ đúng từ trong câu.","姐姐","chị và anh đều yêu Bắc Kinh. Sang năm chị muốn đi Tây An, anh thấy Bắc Kinh rất vui nên muốn đi Bắc Kinh nữa.","都爱 nói về sở thích chung, 想去 nói về kế hoạch riêng."]
+]}
 const ACTIVITY_DEFS=[
  {key:'radicals',name:'Nhận mặt bộ thủ',group:0,stage:0,desc:'Nhớ hình dáng các bộ xuất hiện trong bài'},
  {key:'assembly',name:'Ráp thành chữ',group:1,stage:1,desc:'Đặt các thành phần vào đúng vị trí'},
@@ -4387,141 +4437,24 @@ function transferGroups(pool,history,now=Date.now()){
  }
  return groups.sort((a,b)=>Number(b.error)-Number(a.error)||b.priority-a.priority)
 }
-// Spaces mark reviewed word boundaries. Reuse the original card sense and token category.
-// Stable combinations keep history keyed by the same text across sessions.
-// Each family varies the facts being tested as well as the people involved.
-// Contrast two roles. Each ordered pair changes the facts and the expected answer.
-// Keep explicit segmentation so hints and prior-study checks use the same card.
-function cumulativeReadings(level){
- const rows=[]
- // Alternate which fact is tested, keeping the answer tied to its role.
- const reverse=[
-  null,
-  ['Người nói chào tạm biệt ai?','Ai được chào tạm biệt trước?'],
-  ['Tôi không biết ai?','Tôi và ai biết nhau?'],
-  ['Ai rất bận?','Người thứ hai là người nước nào?'],
-  ['Ai có hai con?','Ai có con gái nhưng không có anh trai?'],
-  ['Ai biết làm sủi cảo?','Ai thích sủi cảo nhưng không biết làm?'],
-  ['Ai muốn mua bánh bao?','Ai muốn đi siêu thị để mua sữa hôm nay?'],
-  ['Ai đi làm lúc tám giờ?','Ai chưa tan làm lúc sáu giờ chiều?'],
-  ['Ai làm ở bệnh viện?','Ai làm ở nơi khác với người tôi muốn thăm?'],
-  ['Sách của ai ở trên bàn?','Ai mua hai cuốn để trên bàn?'],
-  ['Ai mua hai cân táo?','Ai không mua táo vì giá cao?'],
-  ['Ai đang xem ti vi?','Ai đã lái xe đến bệnh viện hôm qua?'],
-  ['Ai hơi lạnh?','Ai mới định đi khám chiều nay?'],
-  ['Ai muốn uống trà?','Ai được gọi nhiều ly hơn?'],
-  ['Ngoài #, ai cũng biết nói tiếng Trung?','Ai đang viết cho giáo viên?'],
-  ['Ai muốn đi Bắc Kinh?','Ai muốn quay lại Bắc Kinh vì thấy vui?']
- ]
- const family='姐姐/chị 哥哥/anh 妹妹/em 妈妈/mẹ 爸爸/ba'
- function pair(unit,cast,medium,hard){
-  const actors=cast.split(' ').map(s=>s.split('/'))
-  for(let i=0;i<6;i++){
-   const [a,x]=actors[i%actors.length],[b,y]=actors[(i+1+Math.floor(i/actors.length))%actors.length]
-   const [line,meaning,q,answer,note]=level===1?medium:hard
-   const zh=s=>s.replaceAll('A',a).replaceAll('B',b)
-   const vi=s=>s.replaceAll('@',x).replaceAll('#',y)
-   const flip=i%2===1
-   const question=vi(flip?reverse[unit][level-1]:q)
-   const target=flip?({A:'B',B:'A','中国':'泰国'})[answer]:answer
-   const choice=i>=3&&unit!==14&&target!=='中国'&&target!=='泰国'
-   const options=target==='A'?[x,y]:[y,x]
-   rows.push(['bài '+unit,zh(line),question+(choice?'':' Gõ đúng từ trong câu.'),
-    choice?[...options,'Cả hai'].join('|'):zh(target),vi(meaning),vi(note)])
-  }
- }
- pair(1,'老师/thầy 同学/bạn\u00a0học 大家/mọi\u00a0người',
- ['A ， 再见 ！ B ， 谢谢 ！','Chào tạm biệt @! Cảm ơn #!','Người nói cảm ơn ai?','B','Xem cách gọi ngay trước 谢谢.'],
- ['A ， 谢谢 ！ 不客气 ！ B ， 再见 ！ A ， 再见 ！','Cảm ơn @! Không có gì! Tạm biệt #! Tạm biệt @!','Ai vừa được cảm ơn vừa được chào tạm biệt?','A','Tìm cách gọi lặp lại trước 谢谢 và 再见.'])
- pair(2,'老师/thầy 学生/học\u00a0sinh 你/bạn',
- ['我 认识 A ， 不 认识 B 。','Tôi biết @, không biết #.','Tôi biết ai?','A','不 phủ định vế sau.'],
- ['我 认识 A ， A 也 认识 我 。 我 不 认识 B ， B 认识 我 。','Tôi và @ biết nhau. Tôi không biết #, nhưng # biết tôi.','Ai biết tôi dù tôi không biết họ?','B','Đối chiếu chủ ngữ trước 认识 ở hai vế cuối.'])
- pair(3,'姐姐/chị 老师/thầy 同学/bạn\u00a0học',
- ['我 的 A 很 忙 ， 我 的 B 不 忙 。','@ của tôi rất bận, # của tôi không bận.','Ai không bận?','B','Tìm người đứng trước 不忙.'],
- ['我 的 A 是 中国 人 ， 我 的 B 是 泰国 人 。 你 认识 我 的 A 吗 ？','@ của tôi là người Trung Quốc, # của tôi là người Thái. Bạn có biết @ của tôi không?','Người được hỏi đến ở cuối là người nước nào?','中国','Nối người trong câu hỏi với quốc tịch ở đầu.'])
- pair(4,"老师/thầy 同学/bạn học 姐姐/chị",
- ['A 有 两 个 孩子 ， B 有 三 个 孩子 。','@ có hai con, # có ba con.','Ai có ba con?','B','三个孩子 là ba đứa con.'],
- ['A 有 两 个 女儿 ， 没有 哥哥 。 B 有 一 个 哥哥 ， 也 有 三 个 女儿 。','@ có hai con gái, không có anh trai. # có một anh trai và ba con gái.','Ai có nhiều con gái hơn?','B','So sánh 两个 và 三个 trước 女儿.'])
- pair(5,family,
- ['A 会 做 饺子 ， B 会 做 面条儿 。','@ biết làm sủi cảo, # biết làm mì.','Ai biết làm mì?','B','会做 chỉ khả năng làm món ăn.'],
- ['A 喜欢 饺子 ， 不 会 做 饺子 。 B 会 做 饺子 ， 今天 很 忙 。','@ thích sủi cảo nhưng không biết làm. # biết làm nhưng hôm nay rất bận.','Ai biết làm sủi cảo nhưng đang bận?','B','Phân biệt sở thích và khả năng.'])
- pair(6,family,
- ['A 今天 想 去 超市 买 牛奶 ， B 想 买 包子 。','Hôm nay @ muốn đi siêu thị mua sữa, # muốn mua bánh bao.','Ai muốn mua sữa?','A','买 sau 去超市 nêu mục đích.'],
- ['A 今天 想 去 超市 买 牛奶 ， B 也 想 去 。 B 今天 很 忙 ， 明天 坐 出租车 去 超市 。','Hôm nay @ muốn đi siêu thị mua sữa. # cũng muốn đi nhưng hôm nay bận, mai mới đi taxi đến siêu thị.','Ai cũng muốn đi nhưng phải để hôm sau?','B','Nối 也想去 với lịch ngày mai.'])
- pair(7,family,
- ['A 上午 八 点 上班 ， B 下午 五 点 下班 。','@ đi làm lúc tám giờ sáng, # tan làm lúc năm giờ chiều.','Ai tan làm lúc năm giờ?','B','下班 là tan làm.'],
- ['A 下午 五 点 下班 ， B 六 点 半 下班 。 我 想 六 点 坐 出租车 去 看 电影 。','@ tan làm lúc năm giờ chiều, # lúc sáu rưỡi. Tôi muốn đi taxi xem phim lúc sáu giờ.','Theo lịch, ai đã tan làm trước lúc tôi đi?','A','So sánh 五点 và 六点半 với 六点.'])
- pair(8,family,
- ['A 今天 在 医院 工作 ， B 在 学校 工作 。','Hôm nay @ làm ở bệnh viện, # làm ở trường.','Ai làm ở trường?','B','在 đứng trước nơi làm việc.'],
- ['A 在 医院 工作 ， B 在 学校 工作 。 今天 下午 我 想 去 看 在 医院 工作 的 人 。','@ làm ở bệnh viện, # làm ở trường. Chiều nay tôi muốn thăm người làm ở bệnh viện.','Tôi muốn thăm ai?','A','在医院工作的 bổ nghĩa cho 人.'])
- pair(9,family,
- ['A 的 书 在 桌子 上 ， B 的 书 在 椅子 上 。','Sách của @ trên bàn, sách của # trên ghế.','Sách của ai trên ghế?','B','的 chỉ chủ sở hữu.'],
- ['A 和 B 上午 去 书店 买 书 。 A 买 的 两 本 书 在 桌子 上 ， B 买 的 那 本 在 椅子 上 。','Sáng nay @ và # đi nhà sách mua sách. Hai cuốn @ mua ở trên bàn, cuốn # mua ở trên ghế.','Ai mua cuốn duy nhất nằm trên ghế?','B','那本 thay cho 那本书. Tìm người đứng trước 买的.'])
- pair(10,family,
- ['A 在 超市 买 两 斤 苹果 ， B 买 三 斤 。','@ mua hai cân táo ở siêu thị, # mua ba cân.','Ai mua ba cân táo?','B','Vế sau lược bỏ 苹果.'],
- ['苹果 很 贵 ， A 没 买 苹果 。 B 在 学校 外边 的 超市 买 三 斤 便宜 的 苹果 。','Táo đắt, @ không mua. # mua ba cân táo rẻ ở siêu thị ngoài trường.','Ai thực sự mua táo?','B','没买 phủ định việc mua của người đầu.'])
- pair(11,family,
- ['A 在 家 看 电视 ， B 正在 买 书 。','@ đang xem ti vi ở nhà, # đang mua sách.','Ai đang mua sách?','B','看电视 và 买书 là hai hoạt động khác nhau.'],
- ['A 昨天 开车 去 医院 ， 今天 在 家 看 电视 。 B 今天 也 去 医院 ， 坐 出租车 去 。','Hôm qua @ lái xe đến bệnh viện, hôm nay đang xem ti vi ở nhà. Hôm nay # cũng đến bệnh viện bằng taxi.','Ai đến bệnh viện sau và không tự lái xe?','B','Đối chiếu 昨天 với 今天 và 开车 với 坐出租车.'])
- pair(12,family,
- ['A 今天 觉得 有点儿 冷 ， B 想 喝 一点儿 水 。','Hôm nay @ hơi lạnh, # muốn uống chút nước.','Ai muốn uống nước?','B','一点儿 chỉ lượng nước.'],
- ['A 昨天 生病 了 ， 今天 在 家 。 B 觉得 有点儿 冷 ， 下午 想 去 医院 看病 。','Hôm qua @ bị ốm, hôm nay ở nhà. # thấy hơi lạnh, chiều muốn đến bệnh viện khám.','Ai đã bị ốm từ hôm qua?','A','生病了 cho biết sự thay đổi, 想 chỉ ý định.'])
- pair(13,family,
- ['A 想 喝 两 杯 茶 ， B 想 喝 一 杯 水 。','@ muốn uống hai ly trà, # muốn uống một ly nước.','Ai muốn uống nước?','B','一杯水 là một ly nước.'],
- ['请 给 A 一 杯 茶 ， 给 B 两 杯 水 。 A 今天 觉得 有点儿 冷 ， 想 喝 热 茶 。','Xin cho @ một ly trà và # hai ly nước. Hôm nay @ hơi lạnh, muốn uống trà nóng.','Ai được gọi ít ly hơn và muốn đồ nóng?','A','So số ly sau mỗi cụm 给 rồi kiểm tra 热茶.'])
- pair(14,family,
- ['A 和 B 都 会 说 中文 ， B 也 会 写 汉字 。','@ và # đều biết nói tiếng Trung, # còn biết viết chữ Hán.','Ai được nhắc đích danh là biết viết?','B','都 áp dụng cho cả hai, 也 thêm một kỹ năng.'],
- ['A 和 B 都 会 说 中文 。 A 会 读书 ， 不 会 写 汉字 。 B 正在 给 老师 写 汉字 。','@ và # đều biết nói tiếng Trung. @ biết đọc nhưng không biết viết chữ Hán. # đang viết chữ Hán cho giáo viên.','Ai biết nói nhưng không biết viết chữ Hán?','A','Phân biệt khả năng chung sau 都 với phủ định sau đó.'])
- pair(15,family,
- ['A 明年 想 去 北京 ， B 想 去 西安 。','Sang năm @ muốn đi Bắc Kinh, # muốn đi Tây An.','Ai muốn đi Tây An?','B','Ghép từng người với địa điểm sau 想去.'],
- ['A 和 B 都 爱 北京 。 A 明年 想 去 西安 ， B 觉得 北京 很 好玩儿 ， 明年 还 想 去 北京 。','@ và # đều yêu Bắc Kinh. Sang năm @ muốn đi Tây An, # thấy Bắc Kinh rất vui nên muốn đi Bắc Kinh nữa.','Ai yêu Bắc Kinh nhưng dự định đi thành phố khác?','A','都爱 nói về sở thích chung, 想去 nói về kế hoạch riêng.'])
- return rows
+// Preserve grammatical contrasts (e.g. 都不 vs 不都), not different fillers.
+function readingConstruction(d){
+ const form=d.t.map(([word,color,...roles])=>{
+  if(!color)return word==='？'?'?':'/'
+  const slot=color==='grammar'||/^(是|有|没有|能|会|想|要|可以|在|给|几|多少|谁|什么|哪儿|怎么|哪|呢|吗)$/.test(word)?word:
+   color==='people'||color==='noun'?'N':color
+  return slot+roles.map(n=>n?'1':'0').join('').padEnd(6,'0')
+ }).join(' ')
+ return (d.target?'guess:':'')+form
 }
-
-function readingScenarios(level){
- const rows=[]
- const people=['姐姐','哥哥','妹妹','弟弟','妈妈','爸爸']
- const names=['chị gái','anh trai','em gái','em trai','mẹ','ba']
- const places=['学校','医院','书店','超市'],vn=['trường','bệnh viện','nhà sách','siêu thị']
- const foods=['饺子','包子','面包','米饭'],foodVi=['sủi cảo','bánh bao','bánh mì','cơm']
- const numbers='零一二三四五六七八九十'
- const count=n=>n===2?'两':numbers[n]
- const add=(...row)=>rows.push(row)
- for(let i=0;i<12;i++){
-  const a=i%6,b=(a+1+Math.floor(i/6))%6,c=(a+3)%6
-  const [A,B,C]=[a,b,c].map(j=>people[j]),[x,y,z]=[a,b,c].map(j=>names[j])
-  const p=i%4,r=(p+1+Math.floor(i/4))%4,s=[0,1,2,3].find(j=>j!==p&&j!==r)
-  const P=places[p],R=places[r],S=places[s],u=vn[p],v=vn[r],w=vn[s]
-  const F=foods[p],G=foods[r],f=foodVi[p],g=foodVi[r]
-  const m=p+1,n=r+1,M=count(m),N=count(n),late=i%2===1
-  const who=late?B:A,person=late?y:x
-  const trio=[x,y,z].join('|')
-  const num=(topic,line,q,value,meaning,why)=>add(topic,line,q+' Gõ số.',numbers[value]+'|'+value,meaning,why,true)
-  if(level===1){
-   add('lịch đi',A+' 今天 去 '+P+' ， 明天 去 '+R+' 。',(late?'Ngày mai':'Hôm nay')+' đi đâu? Gõ địa điểm.',late?R:P,x+' hôm nay đi '+u+', ngày mai đi '+v+'.','今天 là hôm nay, 明天 là ngày mai.')
-   add('sở thích',A+' 喜欢 吃 '+F+' ， '+B+' 喜欢 吃 '+G+' 。',who+' thích ăn món gì?',[late?g:f,late?f:g,'Cả hai món'].join('|'),x+' thích ăn '+f+', '+y+' thích ăn '+g+'.','Đọc món sau 喜欢吃 của '+who+'.')
-   num('đơn hàng','请 给 我 '+M+' 杯 茶 ， '+N+' 杯 水 。','Khách gọi mấy ly '+(late?'nước lọc':'trà')+'?',late?n:m,'Cho tôi '+m+' ly trà và '+n+' ly nước.','茶 là trà, 水 là nước.')
-   add('nghề',A+' 是 老师 ， '+B+' 是 医生 。','Ai là '+(late?'bác sĩ':'giáo viên')+'? Gõ cách gọi trong câu.',who,x+' là giáo viên, '+y+' là bác sĩ.','老师 dạy học, 医生 khám bệnh.')
-   add('phương tiện',A+' 坐 出租车 去 '+P+' ， '+B+' 开车 去 '+R+' 。','Người '+(late?'lái xe':'đi taxi')+' đi đâu?',[late?v:u,late?u:v,w].join('|'),x+' đi taxi đến '+u+', '+y+' lái xe đến '+v+'.','坐出租车 là đi taxi, 开车 là lái xe.')
-   add('mua sắm',A+' 买 了 '+F+' ， 没 买 '+G+' 。','Món nào '+(late?'không được mua':'đã được mua')+'? Gõ tên món.',late?G:F,x+' đã mua '+f+', không mua '+g+'.','没买 phủ định hành động mua.')
-   add('đang làm',A+' 正在 读书 ， '+B+' 正在 看 电视 。',who+' đang làm gì?',late?'Xem ti vi|Đọc sách|Làm việc':'Đọc sách|Xem ti vi|Làm việc',x+' đang đọc sách, '+y+' đang xem ti vi.','正在 chỉ việc đang diễn ra.')
-   num('giờ tan làm',A+' 下午 '+M+' 点 下班 ， '+B+' 下午 '+N+' 点 下班 。',who+' tan làm lúc mấy giờ chiều?',late?n:m,x+' tan làm lúc '+m+' giờ chiều, '+y+' lúc '+n+' giờ chiều.','Ghép giờ đứng trước 下班 với đúng người.')
-   add('nơi gặp','上午 在 '+P+' 前 见 ， 下午 在 '+R+' 外边 见 。','Buổi '+(late?'chiều':'sáng')+' gặp ở đâu?',late?'Bên ngoài '+v+'|Trước '+u+'|Bên ngoài '+u:'Trước '+u+'|Bên ngoài '+v+'|Trước '+v,'Sáng gặp trước '+u+', chiều gặp bên ngoài '+v+'.','前 chỉ phía trước, 外边 chỉ bên ngoài.')
-   add('tặng sách',A+' 给 '+B+' '+M+' 本 书 。','Ai '+(late?'nhận':'tặng')+' sách? Gõ cách gọi trong câu.',who,x+' tặng '+y+' '+m+' quyển sách.','Người đứng sau 给 nhận sách.')
-  }else{
-   add('đổi điểm',A+' 想 去 '+P+' 。 '+B+' 不 想 去 '+P+' ， 想 去 '+R+' 。 '+A+' 和 '+B+' 去 了 '+R+' 。','Hai người cuối cùng đi đâu? Gõ địa điểm.',R,x+' muốn đi '+u+'. '+y+' muốn đi '+v+' thay vì '+u+'. Cả hai đã đi '+v+'.','想 chỉ mong muốn. 去了 cho biết chuyến đi đã diễn ra.')
-   add('chọn món',A+' 爱 吃 '+F+' ， 也 爱 吃 '+G+' 。 '+B+' 不 爱 吃 '+(late?F:G)+' ， 爱 吃 '+(late?G:F)+' 。','Nếu muốn chọn món cả hai đều thích, nên chọn gì?',late?g+'|'+f+'|Không có món chung':f+'|'+g+'|Không có món chung',x+' thích cả '+f+' và '+g+'. '+y+' không thích '+(late?f:g)+' nhưng thích '+(late?g:f)+'.','Loại món sau 不爱吃.')
-   num('gộp đơn',A+' 要 '+M+' 杯 茶 。 '+B+' 要 '+N+' 杯 茶 。 '+C+' 要 一 杯 水 。','Cần chuẩn bị tổng cộng mấy ly trà?',m+n,x+' gọi '+m+' ly trà, '+y+' gọi '+n+' ly trà, '+z+' gọi một ly nước.','Chỉ cộng trà của '+x+' và '+y+', bỏ ly nước.')
-   add('ca làm',A+' 下午 '+M+' 点 下班 。 '+B+' 下午 '+N+' 点 下班 。 '+C+' 下午 五 点 下班 。','Ai tan làm thứ hai? Gõ cách gọi trong đoạn.',m>n?A:B,x+' tan làm lúc '+m+' giờ chiều, '+y+' lúc '+n+' giờ chiều, '+z+' lúc 5 giờ chiều.','Trong hai người về trước 5 giờ, chọn người về muộn hơn.')
-   add('tìm người',A+' 在 '+P+' 工作 。 '+B+' 在 '+R+' 工作 。 '+C+' 也 在 '+R+' 工作 。','Ai làm khác nơi với hai người kia?',trio,x+' làm ở '+u+', '+y+' và '+z+' làm ở '+v+'.','也 cho biết '+z+' làm cùng nơi với '+y+'.')
-   add('chuyển quà',A+' 给 '+B+' 一 本 书 。 '+B+' 给 '+C+' 一 个 苹果 。','Ai vừa nhận sách vừa tặng trái cây? Gõ cách gọi trong đoạn.',B,x+' tặng '+y+' một quyển sách. '+y+' tặng '+z+' một quả táo.','Tìm người đứng sau 给 lần đầu và trước 给 lần sau.')
-   add('nghỉ làm',A+' 今天 不 上班 。 '+B+' 明天 不 上班 。 '+C+' 今天 也 不 上班 。','Chỉ ai được nói rõ là nghỉ ngày mai?',[y,x,z].join('|'),x+' nghỉ hôm nay, '+y+' nghỉ mai, '+z+' cũng nghỉ hôm nay.','也 nối hai người nghỉ hôm nay. Chỉ '+y+' được nhắc cùng 明天.')
-   num('chênh lệch',A+' 买 了 '+M+' 本 书 。 '+B+' 买 了 '+N+' 本 书 。 '+C+' 没 买 书 。','Hai người đã mua sách chênh nhau mấy quyển?',Math.abs(m-n),x+' mua '+m+' quyển, '+y+' mua '+n+' quyển, '+z+' không mua.','Lấy '+Math.max(m,n)+' trừ '+Math.min(m,n)+'.')
-   add('tuyến đi',A+' 昨天 去 了 '+P+' ， 今天 在 '+R+' 工作 ， 明天 想 去 '+S+' 。','Nơi nào mới chỉ nằm trong dự định?',[w,u,v].join('|'),x+' hôm qua đi '+u+', hôm nay làm ở '+v+', mai muốn đi '+w+'.','明天想去 đánh dấu dự định ngày mai.')
-   add('biết làm',A+' 会 做 '+F+' 。 '+B+' 不 会 做 '+F+' ， 会 做 '+G+' 。 '+C+' 也 会 做 '+F+' 。','Ai được nói rõ là biết làm '+g+' nhưng không biết làm '+f+'? Gõ cách gọi trong đoạn.',B,x+' biết làm '+f+'. '+y+' không biết làm '+f+' nhưng biết làm '+g+'. '+z+' cũng biết làm '+f+'.','Cần thỏa cả hai điều kiện 不会做 và 会做.')
-  }
- }
- return rows
+function distinctReadings(rows){
+ const seen=new Set()
+ return rows.filter(d=>{
+  const key=readingConstruction(d)
+  if(seen.has(key))return false
+  seen.add(key)
+  return true
+ })
 }
 function readingSyntax(level,topic,tokens){
  const clauses=readingFrames[level][topic]?.split(' ')
@@ -4564,7 +4497,7 @@ function readingAnalysis(d){
 }
 
 function readingPool(level,limit,bank=transferBank()){
- if(!level)return bank.filter(d=>transferEligible(d,limit))
+ if(!level)return distinctReadings(bank.filter(d=>transferEligible(d,limit)))
  const words=new Map()
  for(const d of bank)if(!d.target)for(const k of d.keys){
   if(!words.has(k.w))words.set(k.w,{k,d,token:d.t.find(x=>x[0]===k.w)})
@@ -4580,7 +4513,6 @@ function readingPool(level,limit,bank=transferBank()){
  ['điểm đến','我 今天 去 学校 ， 明天 去 超市 。','Ngày mai đi đâu? Gõ tên địa điểm.','超市','Hôm nay tôi đi học ở trường, ngày mai đi siêu thị.','Tìm địa điểm sau 明天.'],
  ['giờ','我 上午 九 点 上课 ， 下午 五 点 下课 。','Lịch học nào đúng?','9h–17h|9h–15h|5h–9h','Tôi vào học lúc chín giờ sáng và tan học lúc năm giờ chiều.','下午五点 là 17 giờ.'],
  ['sách','桌子 上 有 两 本 书 ， 椅子 上 没有 书 。','Sách ở trên vật nào? Gõ tên đồ vật.','桌子','Trên bàn có hai quyển sách, trên ghế không có sách.','有 và 没有 cho biết nơi có và không có sách.'],
- ['việc làm','爸爸 不 在 学校 工作 ， 妈妈 在 学校 工作 。','Ai làm ở trường?','Chỉ mẹ|Chỉ ba|Cả hai','Ba không làm ở trường, mẹ làm ở trường.','不 chỉ phủ định việc của ba.'],
  ['đọc','弟弟 正在 读书 ， 哥哥 正在 看 电视 。','Ai đang đọc sách? Gõ từ chỉ người.','弟弟','Em trai đang đọc sách, anh trai đang xem ti vi.','Ghép 读书 với chủ ngữ của vế đầu.']
  ]:[
  ['giáo viên','我 是 学生 。 你 也 是 学生 。 她 是 我们 的 老师 。','Ai dạy cả hai người? Gõ đại từ trong đoạn.','她','Tôi là học sinh. Bạn cũng là học sinh. Cô ấy là giáo viên của chúng ta.','我们 gộp tôi và bạn. 她 là người dạy cả hai.'],
@@ -4596,7 +4528,7 @@ function readingPool(level,limit,bank=transferBank()){
  ['kế hoạch','我 昨天 去 了 超市 。 今天 我 不 去 超市 ， 明天 我 想 去 书店 。','Điều nào chắc chắn đã xảy ra?','Hôm qua đi siêu thị|Hôm nay đi nhà sách|Đã đi cả hai nơi','Hôm qua tôi đã đi siêu thị. Hôm nay tôi không đi siêu thị, mai tôi muốn đi nhà sách.','了 xác nhận chuyến đi hôm qua. 想 chỉ ý muốn.'],
  ['điểm hẹn','我们 在 书店 前 见 吧 ！ 我 不 能 去 书店 。 我们 在 学校 外边 见 吧 ！','Nếu đồng ý với đề nghị cuối, sẽ gặp bên ngoài nơi nào? Gõ tên nơi đó.','学校','Gặp trước nhà sách nhé! Tôi không đi nhà sách được. Gặp ngoài trường nhé!','Địa điểm đầu bị từ chối. Lời hẹn sau dùng 学校外边.']
  ]
- return prompts.concat(readingScenarios(level),cumulativeReadings(level),readingContrasts[level]).flatMap(([topic,line,q,answer,m,n,aliases])=>{
+ return distinctReadings(prompts.concat(readingExamples[level],readingContrasts[level]).flatMap(([topic,line,q,answer,m,n,aliases])=>{
   const t=[],keys=[],lex={}
   for(const w of line.split(' ')){
    if(/^[，。！？]$/u.test(w)){t.push([w,null,0]);continue}
@@ -4617,7 +4549,7 @@ function readingPool(level,limit,bank=transferBank()){
   const row={lesson,id:'reading/'+level+'/'+topic,h:t.map(x=>x[0]).join(''),t,keys,lex,q,m,n,typed,
    a:typed?[a[0]]:a,accepted:typed?a:null,scene:'Tin nhắn',kind:typed?'Tự gõ':'Chọn đáp án',fresh:true,mode:'Đọc ngoài đời'}
   return transferEligible(row,limit)?[row]:[]
- })
+ }))
 }
 function readingTabs(level,progress=[]){
  return '<div class="reading-tabs" role="group" aria-label="Độ khó">'+readingLevels.map((label,i)=>{
@@ -5018,7 +4950,7 @@ function renderTransferFinish(finishedLesson,lesson){
  document.querySelector('#transfer-finish')?.remove?.()
  if(!finishedLesson)return
  try{
-  if(!transferBank().some(d=>d.fresh&&transferEligible(d,lesson)))return
+  if(!readingPool(0,lesson).some(d=>d.fresh))return
   $('#nextstage').insertAdjacentHTML?.('afterend',transferEntry(lesson,true).replace('<button ','<button id="transfer-finish" '))
  }catch(error){
   // Reading is optional. Never interrupt the original finish/continue handlers.
