@@ -1,3 +1,6 @@
+### 29/12/2026 · Ra phố thử chữ
+Gộp nghe, xếp câu, điền từ và ráp lời đáp vào lượt học và nhóm ôn. Tính mỗi câu một lần, lưu kỹ năng cùng kết quả đầu. Giữ lượt đọc ngắn và dữ liệu cũ. PASS tests/transfer.cjs, 34 hash. Chưa chạy trình duyệt hoặc iPhone, chưa deploy.
+
 ### 28/12/2026 · Release 37c0221
 Full QA 52317639689 SUCCESS 8/8 đúng SHA `37c022188a18db9ae651a38a1c0e29267c993fc3` (extended-regression rerun 161816415672 sau timeout cài FFmpeg; giữ nguyên kết quả bảy job khác). PR #49 merge main `51b3fd1e307989dfd8597b8c1b241d27e7aa234c`, trùng toàn bộ cây nội dung candidate. Publish 52322207127 SUCCESS, smoke live full bundle gate và Google login start PASS. Worker version `56417cfd-a6dd-4ace-b0a2-c6b492aedc6b`; rollback xác nhận `ef7e321f-dce8-427f-a344-bcb7aa1ad767`. Giữ nguyên Worker/domain, D1/OAuth, progress gates và dữ liệu người học. Chưa nghiệm thu iPhone/PWA vật lý và tài khoản thật; không coi smoke tự động là kiểm chứng authenticated sync. Release tiếp theo ghim rollback `56417cfd-a6dd-4ace-b0a2-c6b492aedc6b`.
 

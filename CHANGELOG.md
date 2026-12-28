@@ -1,3 +1,6 @@
+### 29/12/2026 · Ra phố thử chữ
+Gộp nghe, xếp câu, điền từ và ráp lời đáp vào lượt học và nhóm ôn. Tính mỗi câu một lần, lưu kỹ năng cùng kết quả đầu. Giữ lượt đọc ngắn và dữ liệu cũ. PASS tests/transfer.cjs, 34 hash. Chưa chạy trình duyệt hoặc iPhone, chưa deploy.
+
 ### 28/12/2026 · Sửa căn giữa ô vuông trên WebKit khi nghiệm thu
 Mặt quân của bàn hình vuông dùng bốn cạnh thay cho chiều cao phần trăm trong nút aspect-ratio. Giữ inset 5px khi hiện chữ/úp, inset 0 khi hiện tranh; giữ bố cục, hit area và gameplay. Tăng hash cache. Thêm chẩn đoán tâm và kích thước trong browser test; fixture offline đợi đồng bộ online ổn định trước khi reload thường, vẫn kiểm offline media, reload, CAS reconnect và login gate.
 

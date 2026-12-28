@@ -49,13 +49,13 @@ assert(run("$('#lessonpage').innerHTML.includes('data-transfer=\"6\"')"))
  assert(/disabled/.test(row())&&row().includes('Mở sau khi hoàn thành Ghép thành từ'),row())
  run("activityComplete=()=>true;renderLessonPage(6)")
  assert(!/disabled/.test(row())&&/\d+ câu/.test(row()),row())
- const lessonCopy='Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.'
+ const lessonCopy='Luyện đọc, nghe và ráp câu theo ngữ cảnh.'
  assert(row().includes(lessonCopy),row())
  assert(run(`hskLessons.every(l=>transferActivity(l.id).includes(${JSON.stringify(lessonCopy)}))`),'copy is shared across every lesson')
  run(`var copyPool=transferLessonPool,copyHistory=transferHistory;
   transferHistory=()=>Object.fromEntries(transferLessonPool(6).map(d=>[d.h,{correct:true}]));
   renderLessonPage(6)`)
- assert(row().includes('Đã đọc')&&row().includes(lessonCopy)&&!row().includes('disabled'),row())
+ assert(row().includes('Đã làm')&&row().includes(lessonCopy)&&!row().includes('disabled'),row())
  run('transferHistory=copyHistory;transferLessonPool=()=>[];renderLessonPage(6)')
  assert(row().includes('Chưa có câu đọc phù hợp với từ đã học')&&row().includes('disabled'),row())
  run('transferLessonPool=copyPool')
@@ -86,6 +86,7 @@ function mockNode(){
 }
 document.createElement=mockNode;let panel6
 document.body.append=x=>panel6=x;window.removeEventListener=()=>{}
+readingExercise=()=>null
 openTransfer(4,false,[fam,...readingPool(0,4).filter(d=>d.h!==fam.h).slice(0,2)])
 const click6=(parent,label)=>parent.children.find(x=>x.textContent===label).onclick()
 const region6=k=>panel6.querySelector('.'+k)
@@ -155,7 +156,7 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  other.run(`openTransfer(1,false)`)
  assert(other.run(`modeNotes().length>0&&modeNotes().every(x=>/\\d+ câu chưa đọc$/.test(x))`),other.run('JSON.stringify(modeNotes())'))
  other.run(`menuPanel.close();const readKey=transferKey();for(const d of transferBank().filter(d=>transferEligible(d,1)))transferSave(readKey,d,[],true,true);openTransfer(1,false)`)
- assert(other.run(`modeNotes().length>0&&modeNotes().every(x=>x.endsWith('Đã đọc hết, lượt này ôn lại câu cũ'))`),other.run('JSON.stringify(modeNotes())'))
+ assert(other.run(`modeNotes().length>0&&modeNotes().every(x=>x.endsWith('Đã làm hết, lượt này ôn lại câu cũ'))`),other.run('JSON.stringify(modeNotes())'))
  console.log('Transfer bank',bank.length,'items, every lesson ≥6, guesses with own clues, unread and exhausted notes')
 }
 // Lesson entrances run one representative per structure, most urgent first; Han text carries lang for the hanzi face.
@@ -313,7 +314,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert.deepEqual(Array.from(x('transferActivityState(4).progress.map(p=>p.read)')),[0,0,0],'exposure alone does not count')
  assert.match(x('transferActivity(4)'),/Dễ: 0\/\d+ · Trung bình: 0\/\d+ · Khó: 0\/\d+/)
  x('transferSave(key7,list7[0],[],false,true)')
- assert.equal(x('transferActivityState(4).status'),x('"Đã đọc 1/"+total7'))
+ assert.equal(x('transferActivityState(4).status'),x('"Đã làm 1/"+total7'))
  const previous=x('JSON.stringify([book,navigationData.coverage])')
  // Update the stable lesson row without replacing the button or page.
  x(`const row7=document.querySelector('#lessonpage .activity-row[data-transfer="4"]')
@@ -323,7 +324,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  window.scrollY=326
  refreshTransferActivity(4)`)
  assert.equal(x('row7.dataset.complete'),'false')
- assert.equal(x("elements7.get('.activity-meta').textContent"),x('"Đã đọc 1/"+total7'))
+ assert.equal(x("elements7.get('.activity-meta').textContent"),x('"Đã làm 1/"+total7'))
  x('for(const d of list7.slice(1))transferSave(key7,d,[],true,true);refreshTransferActivity(4)')
  assert.equal(x('row7.dataset.complete'),'false','finishing easy must not mark the available advanced levels complete')
  x('transferSave(key7,lists7[1][0],["Nghĩa"],false,true);transferSave(key7,lists7[1][0],[],true);refreshTransferActivity(4)')
@@ -332,7 +333,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  x('for(const d of lists7.slice(1).flat())transferSave(key7,d,[],true);refreshTransferActivity(4)')
  assert.equal(x('row7.dataset.complete'),'true')
  assert.equal(x("elements7.get('.activity-marker').textContent"),'✓')
- assert.equal(x("elements7.get('.activity-meta').textContent"),x('"Đã đọc "+total7+"/"+total7'))
+ assert.equal(x("elements7.get('.activity-meta').textContent"),x('"Đã làm "+total7+"/"+total7'))
  assert(x("$('#lessonpage').innerHTML===origLessonMarkup7&&window.scrollY===326"))
  assert.equal(x('JSON.stringify([book,navigationData.coverage])'),previous)
  // Each lesson has its own advanced progress.
@@ -359,9 +360,12 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}
  activityComplete=()=>true
+ const selectExercise=readingExercise
+ // Keep deterministic reading-only fixtures for the variant and media checks.
+ readingExercise=()=>null
  const bank7=readingPool(0,Infinity),family7=transferBank().filter(d=>d.id==='4/grammar-1-1'&&d.fresh)
  const plan7=[family7[0],...bank7.filter(d=>d.id!==family7[0].id&&d.lesson<=4&&d.fresh).slice(0,4),family7[1]]
- function node7(){return {children:[],slots:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},
+ function node7(){return {before(){},children:[],slots:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},
   querySelector(k){return this.slots[k]??=node7()},querySelectorAll(k){return k==='[data-difficulty]'?this.tabs??=[]:[]},
   showModal(){this.open=true},focus(){},remove(){},setAttribute(){},
   close(){this.open=false;this.onclose?.()},set innerHTML(s){this.html=s;this.children=[];this.slots={};this.tabs=[0,1,2].map(i=>({dataset:{difficulty:String(i)}}))}}}
@@ -427,6 +431,9 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  x("answer7();action7('Kết quả').onclick();reader7.close();transferPlan=keepPlan7")
  // Real lesson entry: one dialog, one final report, no requeue on skip or error.
  x(`
+ readingExercise=selectExercise
+ let currentRow,exercise
+ readingExercise=(d,...args)=>{currentRow=d;return exercise=selectExercise(d,...args)}
  const walkLesson7=(n,skipFirst=false)=>{
   const counts=transferActivityState(n).progress.map(p=>p.total-p.read)
   const total=counts.reduce((a,b)=>a+b,0)
@@ -434,7 +441,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
   const dialog=reader7,seen=new Set()
   for(const [level,count] of counts.entries())for(let i=0;i<count;i++){
    if(reader7!==dialog||!dialog.open||!dialog.html.includes('<small>'+readingLevels[level]+' · '))throw Error('wrong level '+level)
-   const h=sentence7()
+   const h=currentRow.h
    if(!h||seen.has(h))throw Error('repeat '+h)
    seen.add(h)
    if(skipFirst&&seen.size===1){
@@ -442,7 +449,15 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
     continue
    }
    const options=region7('options').children
-   if(options[0].placeholder){options[0].value='錯';options[1].onclick()}
+   if(exercise){
+    region7('tools').children.at(-1).onclick()
+    const spec=drillSpec(exercise,currentRow)
+    if(spec.reply||spec.words){
+     for(const w of spec.words||spec.reply.paths[0])options.find(b=>b.textContent===w&&!b.disabled).onclick()
+     action7('Kiểm tra').onclick()
+    }else if(spec.choices)options[0].onclick()
+    else{options[0].value=spec.answer;action7('Kiểm tra').onclick()}
+   }else if(options[0].placeholder){options[0].value='錯';options[1].onclick()}
    else options[0].onclick()
    const next=action7(seen.size===total?'Kết quả':'Tiếp tục')
    if(!next)throw Error('unexpected report at '+seen.size)
@@ -461,6 +476,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert(x('walkLesson7(10)'),'skip completed middle level')
  // Exercise the shared reader through both entry points and the real media fallback.
  x(`
+ readingExercise=()=>null
  const heard7=[]
  var Audio=class{
   constructor(src){this.src=src;this.readyState=4;this.paused=true}
@@ -640,15 +656,16 @@ profileTest.run(`(()=>{
  let dialog
  document.body.append=n=>dialog=n
  readingPool=(level)=>level===1?[sample]:[]
- openTransfer(0,false,null,null,true)
+ openTransfer(0,false,[sample])
  const region=k=>dialog.querySelector('.'+k)
- region('popup-scroll').children[3].onclick()
+ if(dialog.html.includes('Luyện thêm'))throw Error('separate entry')
  const choose=w=>region('options').children.find(b=>b.textContent===w).onclick()
  const check=region('feedback').children[0]
  choose('什么');check.onclick()
  if(!region('tips').html.includes('Thử lại')||!check.disabled)throw Error('retry')
  choose('想买');choose('牛奶');check.onclick()
  const v=transferHistory(transferKey())[drillKey('reply',sample)]
+ if(transferHistory(transferKey())[sample.h]?.correct!==false)throw Error('shared progress')
  if(!region('feedback').html.includes('Đã sửa đúng')||v.correct||v.fault!=='object'||v.attempts!==1)throw Error('first attempt')
 })()`)
 console.log('21 replies: two valid paths, wrong chips, order, retry and first attempt PASS')

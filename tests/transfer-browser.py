@@ -113,6 +113,8 @@ with sync_playwright() as pw:
             assert len(stored) == 3, (where, stored)
 
             # 1b. Priority groups: the first group opens directly, has no mode menu, and the list re-ranks after close.
+            # Pin the format for this reading-specific priority and typography fixture.
+            page.evaluate('readingExercise=()=>null')
             first = page.evaluate("transferShopState().groups[0].items.map(d=>d.h)")
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#reviewdrawerpage [data-reading-group]')].every(b=>b.getBoundingClientRect().right<=innerWidth+1)"), (where, 'groups overflow')
             page.locator('#reviewdrawerpage #startreading').click()
@@ -165,7 +167,7 @@ with sync_playwright() as pw:
             page.locator('#lessonpage .lesson-pattern-section > summary').click()
             page.wait_for_function("Object.keys(navigationData.patternSeen||{}).some(id=>id.startsWith('6/'))")
             row = page.locator('#lessonpage [data-transfer="6"]')
-            assert row.locator('small:not([data-reading-progress])').inner_text() == 'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.', where
+            assert row.locator('small:not([data-reading-progress])').inner_text() == 'Luyện đọc, nghe và ráp câu theo ngữ cảnh.', where
             fonts = page.evaluate("""() => {
               const row=document.querySelector('#lessonpage [data-transfer="6"]');
               const style=e=>getComputedStyle(e).fontFamily;

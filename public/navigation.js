@@ -4852,7 +4852,7 @@ function transferDrawerCaption(state=transferShopState()){
  if(!state.pool.length&&readingLevel)return "Chưa đủ từ đã học cho mức này"
  if(!state.pool.length)return 'Học xong một bài để mở'
  if(!state.groups.length)return 'Đã luyện xong · Chờ lượt ôn tiếp'
- return (state.unread?state.unread+' câu chưa đọc':'Đã đọc hết, ôn lại câu cũ')+' · '+state.groups.length+' nhóm'
+ return (state.unread?state.unread+' câu chưa đọc':'Đã làm hết, ôn lại câu cũ')+' · '+state.groups.length+' nhóm'
 }
 function transferGroupMarkup(group,index){
  const urgent=[...new Map(group.items.flatMap(d=>transferUrgentWords(d)).map(k=>[k.w,k])).values()]
@@ -4875,10 +4875,10 @@ function transferPriorityHelpMarkup(){
 }
 function renderTransferDrawer(page){
  const state=transferShopState(true),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
- page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(state.suggested!==readingLevel&&state.progress[state.suggested]?.total?'Gợi ý luyện mức '+readingLevels[state.suggested]+' · ':'')+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã đọc hết'):'')+(state.stats?' · Tự làm đúng '+state.stats.solo+' · Có gợi ý '+state.stats.assisted+' · Sai '+state.stats.wrong+' · Xem giải '+state.stats.revealed:'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(state.suggested!==readingLevel&&state.progress[state.suggested]?.total?'Gợi ý luyện mức '+readingLevels[state.suggested]+' · ':'')+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã làm hết'):'')+(state.stats?' · Tự làm đúng '+state.stats.solo+' · Có gợi ý '+state.stats.assisted+' · Sai '+state.stats.wrong+' · Xem giải '+state.stats.revealed:'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
   +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):state.pool.length?'<p>Đã luyện xong. Câu vừa làm sẽ nghỉ ít nhất một ngày.</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
-  +(state.progress.some(p=>p.total)?drillEntry(0):'')+(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
+  +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
  page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{readingLevel=Number(b.dataset.difficulty);renderTransferDrawer(page)})
  const open=i=>{if(!gameStorage.fenced&&shown[i])openTransfer(0,false,shown[i].items)}
  page.querySelector('#startreading').onclick=()=>open(0)
@@ -4907,9 +4907,10 @@ function transferExposure(key,d){
  history[d.h]={at:Date.now(),hints:[],seenOnly:true}
  return transferWrite(history)
 }
-function transferSave(key,d,hints,correct,initial=false,fault=null,lookups=[]){
+function transferSave(key,d,hints,correct,initial=false,fault=null,lookups=[],exercise=null){
  if(!key||key!==transferKey())return false
  const history=transferHistory(key),old=history[d.h]
+ if(exercise)drillSave(key,exercise,d,correct,hints.length>0,fault,history)
  const source=history[d.reviewSource]
  if(source&&d.reviewSource!==d.h&&!source.retryAfter&&source.at<=Date.now()-864e5&&
     ['wrong','assisted','revealed'].includes(readingOutcome(source))){
@@ -4961,13 +4962,13 @@ function transferActivityState(n){
  }}catch(error){console.warn('Reading entry unavailable',error)}
  const total=progress.reduce((sum,p)=>sum+p.total,0),read=progress.reduce((sum,p)=>sum+p.read,0)
  const open=!locked&&total>0,complete=open&&read===total
- const status=locked?'Chưa mở':read?'Đã đọc '+read+'/'+total:total+' câu'
- const note=locked?'Mở sau khi hoàn thành '+locked.name:read?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới. Tự làm đúng '+solo+'/'+read+' câu đã trả lời':total?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
+ const status=locked?'Chưa mở':read?'Đã làm '+read+'/'+total:total+' câu'
+ const note=locked?'Mở sau khi hoàn thành '+locked.name:read?'Luyện đọc, nghe và ráp câu theo ngữ cảnh. Tự làm đúng '+solo+'/'+read+' câu đã trả lời':total?'Luyện đọc, nghe và ráp câu theo ngữ cảnh.':'Chưa có câu đọc phù hợp với từ đã học'
  return {open,complete,status,note,progress,marker:complete?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0')}
 }
 function transferActivity(n){
  const {open,complete,status,note,marker,progress}=transferActivityState(n)
- return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small><small data-reading-progress '+(progress.length?'':'hidden')+'>'+transferLevelProgressText(progress)+'</small></span></button>'+(open?drillEntry(n):'')+'</div>'
+ return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small><small data-reading-progress '+(progress.length?'':'hidden')+'>'+transferLevelProgressText(progress)+'</small></span></button>'+'</div>'
 }
 function refreshTransferActivity(n){
  // Keep the original button, keyboard focus, open lesson disclosures and scroll.
@@ -4986,8 +4987,6 @@ function refreshTransferActivity(n){
  if(levels){levels.hidden=!progress.length;levels.textContent=transferLevelProgressText(progress)}
 }
 document.addEventListener('click',event=>{
- const drill=event.target.closest?.('[data-drill]')
- if(drill&&!gameStorage.fenced)return openTransfer(Number(drill.dataset.drill),false,null,null,true)
  const b=event.target.closest?.('[data-transfer]')
  if(!b||b.disabled||gameStorage.fenced)return
  const lesson=Number(b.dataset.transfer)
@@ -5036,8 +5035,14 @@ function openLessonReading(lesson){
  if(plans.length)openTransfer(lesson,false,plans[0].rows,plans)
 }
 const readingDrills={listen:'Nghe hiểu',order:'Sắp xếp câu',fill:'Điền từ',reply:'Phản hồi hội thoại'}
-function drillEntry(n){
- return '<button type="button" class="transfer-mode" data-drill="'+n+'">Luyện thêm</button>'
+function readingExercise(d,level,index,history){
+ if(d.target||d.reviewSource)return null
+ const turn=(history[d.h]?.attempts||0)+index
+ if(drillSpec('reply',d)&&!(history[drillKey('reply',d)]?.correct))return 'reply'
+ if(turn%2===0)return null
+ const kinds=[['listen','fill','order'],['fill','order','listen'],['order','listen','fill']][level]
+ const offset=Math.floor(turn/2)%3
+ return [...kinds.slice(offset),...kinds.slice(0,offset)].find(k=>drillSpec(k,d))||null
 }
 function drillKey(kind,d){return 'practice/'+kind+'/'+d.h}
 // Fixed context stays visible. Only reviewed sequences of whole chips earn credit.
@@ -5106,17 +5111,17 @@ function drillNorm(v){return String(v).normalize('NFKC').replace(/[。！？，�
 function drillCorrect(spec,value){
  return (spec.accepted||[spec.answer]).some(a=>drillNorm(a)===drillNorm(value))
 }
-function drillSave(key,kind,d,correct,help,fault=null){
+function drillSave(key,kind,d,correct,help,fault=null,pending=null){
  if(!key||key!==transferKey()||gameStorage.fenced)return false
- const history=transferHistory(key),id=drillKey(kind,d)
+ const history=pending||transferHistory(key),id=drillKey(kind,d)
  history[id]={at:Date.now(),correct,...(fault?{fault}:{}),hints:help?['Gợi ý']:[],attempts:(history[id]?.attempts||0)+1}
+ if(pending)return true
  return transferWrite(history)
 }
-function openTransfer(lesson,short,items=null,plans=null,drills=false){
+function openTransfer(lesson,short,items=null,plans=null){
  let level=plans?.[0]?.level??(lesson?0:readingLevel)
  let skipped=0
  const key=transferKey(),origin=location.hash||'#learn'
- if(drills&&!key)return
  let pool=readingPool(level,lesson||Infinity).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
  panel.id='transfer-reader'
@@ -5188,7 +5193,7 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
     const b=button(mode,()=>start(options,true)),note=document.createElement('small')
     const unread=pool.filter(d=>(mode==='Đọc câu mới'?d.fresh:d.mode===mode)&&(!history[d.h]||history[d.h].seenOnly)).length
     b.className='transfer-mode'
-    note.textContent=unread?unread+' câu chưa đọc':'Đã đọc hết, lượt này ôn lại câu cũ'
+    note.textContent=unread?unread+' câu chưa đọc':'Đã làm hết, lượt này ôn lại câu cũ'
     b.append(note)
    }
    else if(!level&&pool.length&&mode==='Đoán chữ lạ'){
@@ -5206,6 +5211,8 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
  }
  function read(){
   const d=batch[index]
+  const kind=key&&!short&&readingExercise(d,level,index,history)
+  if(kind)return practice(kind,d,!!history[d.h])
   const current=state={hints:new Set(),lookups:new Set(),done:false}
   const used=label=>{if(!current.done)current.hints.add(label)}
   const prior=!!history[d.h]
@@ -5323,46 +5330,20 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
   if(!short&&!items&&!level)button('Chọn kiểu đọc',menu,panel.querySelector('.popup-actions'))
   button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
  }
- function practiceMenu(){
-  stopSpeech()
-  state=null
-  const bank=transferBank(),rows=readingLevels.flatMap((_,i)=>{
-   const all=readingPool(i,lesson||Infinity,bank)
-   return lesson?transferLessonPool(lesson,i,all):all
-  })
-  const savedRows=transferHistory(key)
-  frame('Luyện thêm','<p>'+(lesson?'Bài '+lesson:'Từ đã học')+' · Tối đa 6 câu mỗi lượt</p>')
-  for(const [kind,label] of Object.entries(readingDrills)){
-   const record=d=>savedRows[drillKey(kind,d)]
-   const rank=d=>!record(d)?1:Date.now()-record(d).at<864e5?3:!record(d).correct||record(d).hints.length?0:2
-   const list=rows.filter(d=>drillSpec(kind,d)).sort((a,b)=>rank(a)-rank(b)||(record(a)?.at||0)-(record(b)?.at||0))
-   const count=list.filter(d=>record(d)?.correct&&!record(d).hints.length).length
-   const b=button(label+(list.length?' · Tự làm đúng '+count+'/'+list.length:' · Chưa đủ câu'),()=>{
-    if(!list.length||key!==transferKey())return
-    gameTone('opening')
-    practice(kind,list.slice(0,6))
-   })
-   b.disabled=!list.length;b.className='transfer-mode'
-  }
- }
- function practice(kind,list){
-  let pos=0,solo=0,wrong=0,helped=0,stored=true
-  function show(){
-   stopSpeech()
-   if(key!==transferKey()||gameStorage.fenced)return exit()
-   if(pos===list.length){
-    state=null
-    gameTone(scoreCue(solo,list.length))
-    frame(readingDrills[kind],(kind==='reply'?'<small>Tính theo lần trả lời đầu tiên</small>':'')+'<p>Tự làm đúng '+solo+'/'+list.length+' · Đúng có gợi ý '+helped+' · Sai '+wrong+'</p><small>Bỏ qua '+(list.length-solo-wrong-helped)+(stored?'':' · Có kết quả chưa lưu được')+'</small>')
-    button('Luyện thêm',practiceMenu)
-    button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
-    return
+ function practice(kind,d,prior){
+   const spec=drillSpec(kind,d),token=state={},listening=kind==='listen'
+   function record(correct,help,fault=null){
+    answers.push({h:d.h,mode:help?'Có gợi ý':'Tự đọc',correct,newText:d.fresh&&!prior})
+    if(!transferSave(key,d,help?['Gợi ý']:[],correct,!prior,fault,[],kind))saved=false
+    history=transferHistory(key)
    }
-   const d=list[pos],spec=drillSpec(kind,d),token=state={},listening=kind==='listen'
    let done=false,help=false,heard=false,firstFault=null
    const live=()=>state===token&&!done&&key===transferKey()&&!gameStorage.fenced
-   frame(readingDrills[kind]+' · '+(pos+1)+' / '+list.length,
+   frame((index+1)+' / '+batch.length+' · '+readingDrills[kind],
+    (index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+readingDrills[kind]+'</small>'+
     (listening?'':'<section class="transfer-text" lang="zh-CN">'+escapeText(spec.text||'')+'</section>')+'<div class="tools"></div><div class="tips" role="status"></div><h3>'+transferZh(spec.prompt)+'</h3><div class="options"></div><div class="analysis"></div>')
+   chooseLevel()
+   if(plans)panel.querySelectorAll?.('[data-difficulty]').forEach(b=>{b.disabled=!plans.some(p=>p.level===Number(b.dataset.difficulty))})
    const area=x=>panel.querySelector('.'+x),tools=area('tools'),options=area('options'),tips=area('tips'),feedback=area('feedback')
    function hint(){
     if(!live())return
@@ -5379,7 +5360,7 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
     },tools)
    }
    button(listening||kind==='order'?'Xem chữ':'Gợi ý',hint,tools)
-   const skip=button('Bỏ qua',()=>{if(live()){if(firstFault)wrong++;pos++;show()}},panel.querySelector('.popup-actions'))
+   const skip=button('Bỏ qua',()=>{if(live()){if(!firstFault)skipped++;advance()}},panel.querySelector('.popup-actions'))
    skip.className='transfer-skip'
    function answer(value){
     if(!live()||!drillNorm(value))return
@@ -5387,13 +5368,12 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
     done=true;stopSpeech();skip.hidden=true
     for(const el of [...options.children,...tools.children])el.disabled=true
     const ok=drillCorrect(spec,value)
-    if(!ok||firstFault)wrong++;else if(help)helped++;else solo++
-    if(!firstFault&&!drillSave(key,kind,d,ok,help))stored=false
+    if(!firstFault)record(ok,help)
     gameTone(ok?'right':'wrong')
     feedback.innerHTML='<strong class="answer-verdict '+(ok?'right':'wrong')+'">'+(ok?(firstFault?'✓ Đã sửa đúng':help?'✓ Đúng có gợi ý':'✓ Đúng'):'✕ Sai')+'</strong>'
     const reason=!ok&&listening&&d.typed?shortAnswerFeedback(d,value):''
     area('analysis').innerHTML='<p>'+transferZh(ok?'Đáp án · '+(spec.reply?value:spec.answer):'Đã trả lời · '+value+' · Đáp án · '+spec.answer)+'</p>'+(reason?'<p>'+transferZh(reason)+'</p>':'')+readingAnalysis(d)
-    const next=button(pos+1===list.length?'Kết quả':'Tiếp tục',()=>{if(state===token){pos++;show()}},feedback)
+    const next=button(index+1===batch.length&&!(plans?.length>1)?'Kết quả':'Tiếp tục',()=>{if(state===token)advance()},feedback)
     next.className='primary';focusForKeyboard(next)
    }
    function shuffled(values){
@@ -5419,7 +5399,7 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
      const parts=chosen.map(c=>c.word),error=checkReply(r,parts)
      if(error&&!firstFault){
       firstFault=error.fault
-      if(!drillSave(key,kind,d,false,help,firstFault))stored=false
+      record(false,help,firstFault)
       gameTone('wrong')
       tips.innerHTML='<strong>Thử lại</strong> · '+transferZh(error.note)
       for(const c of chosen)c.b.disabled=false
@@ -5448,10 +5428,8 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
     check.disabled=true;input.oninput=()=>check.disabled=done||!drillNorm(input.value)
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();check.click()}}
    }
-  }
-  show()
  }
- if(drills)practiceMenu();else if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'),true);else menu()
+ if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'),true);else menu()
  panel.showModal()
 }
 function renderTransferFinish(finishedLesson,lesson){
