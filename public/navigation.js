@@ -4609,11 +4609,27 @@ const readingConfusions={
  '1/bài 9':['owner','姐姐'],'2/chuyển quà':['owner','爸爸','妹妹'],
  '1/đọc':['actor','哥哥'],'1/bài 5':['actor','妹妹'],'1/bài 11':['actor','妹妹']
 }
-const readingLabels={time:'Mốc thời gian',plan:'Kế hoạch cuối cùng',negation:'Phủ định',quantity:'Số lượng',owner:'Người sở hữu hoặc nhận',actor:'Người thực hiện'}
+const readingLabels={place:'Địa điểm',inference:'Suy luận',time:'Mốc thời gian',plan:'Kế hoạch cuối cùng',negation:'Phủ định',quantity:'Số lượng',owner:'Người sở hữu hoặc nhận',actor:'Người thực hiện'}
+// These are comprehension targets, not diagnoses of the learner or a word.
+function readingTarget(d){
+ const reviewed=readingConfusions[d.id.replace(/^reading\//,'')]?.[0]
+ if(reviewed)return reviewed
+ const q=d.q||''
+ if(/mấy giờ|lúc nào|khi nào|thứ mấy|ngày nào|buổi nào|khung giờ|dời bao lâu|thứ hai trong ngày/i.test(q))return 'time'
+ if(/ở đâu|đi đâu|điểm đến|nơi nào|vật nào|khác nơi|rẽ hướng|thành phố nào/i.test(q))return 'place'
+ if(/số lượng|mấy (quyển|cái|con|ly|em|người|cuốn)|bao nhiêu (tuổi|học sinh)|chênh nhau|nhiều hơn/i.test(q))return 'quantity'
+ if(/chắc chắn|chưa biết|nhận định nào|được nói rõ/i.test(q))return 'inference'
+ if(/ai nhận|của ai|thuộc về ai/i.test(q))return 'owner'
+ if(/ai không|món nào không|từ chối|phủ nhận/i.test(q))return 'negation'
+ if(/^Ai |^Chỉ ai |^Ngoài .+ai /i.test(q))return 'actor'
+ return null
+}
 function readingError(d,selected){
  const rule=readingConfusions[d.id.replace(/^reading\//,'')]
  const value=String(selected).normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')
- return rule&&rule.slice(1).includes(value)?rule[0]:'context'
+ if(rule&&rule.slice(1).includes(value))return rule[0]
+ if(!d.typed&&d.a.slice(1).includes(selected))return readingTarget(d)||'context'
+ return 'context'
 }
 function readingDialogue(d){
  const split=d.h.indexOf('？')
@@ -4648,19 +4664,25 @@ function readingReviewGroups(pool,history,now=Date.now()){
  for(const d of pool){
   const v=history[d.h],state=readingOutcome(v)
   if(state==='pending'){ready.push(d);continue}
+  if(v.retryAfter>now)continue
   const days=state==='solo'?[1,3,7,14][Math.min(3,Math.max(0,(v.streak||1)-1))]:1
   if(now-v.at<days*864e5)continue
   ready.push(d)
   if(state!=='solo')due.push(d)
  }
- const deferred=new Set()
+ const deferred=new Set(),sources=new Map()
+ const pending=ready.filter(x=>readingOutcome(history[x.h])==='pending')
  for(const d of due){
-  const fault=history[d.h].fault
-  const matching=ready.filter(x=>x.h!==d.h&&!boost.has(x.h)&&readingOutcome(history[x.h])==='pending')
-  const alternate=(fault&&fault!=='context'&&matching.find(x=>readingConfusions[x.id.replace(/^reading\//,'')]?.[0]===fault))||ready.find(x=>x.h!==d.h&&!boost.has(x.h)&&readingOutcome(history[x.h])==='pending'&&readingFocus(x)===readingFocus(d))
-  if(alternate){boost.add(alternate.h);deferred.add(d.h)}
+  const v=history[d.h]
+  if(v.retryAfter)continue // one transfer check, then revisit the original
+  const target=readingLabels[v.fault]?v.fault:readingTarget(d)
+  const available=pending.filter(x=>!boost.has(x.h))
+  const alternate=(target&&available.find(x=>readingTarget(x)===target&&readingShape(x)!==readingShape(d)))||
+   available.find(x=>readingFocus(x)===readingFocus(d))
+  if(alternate){boost.add(alternate.h);deferred.add(d.h);sources.set(alternate.h,d.h)}
  }
- return transferGroups(ready.filter(d=>!deferred.has(d.h)),history,now,boost)
+ const rows=ready.filter(d=>!deferred.has(d.h)).map(d=>sources.has(d.h)?{...d,reviewSource:sources.get(d.h)}:d)
+ return transferGroups(rows,history,now,boost)
 }
 function transferShopState(allLevels=false){
  try{
@@ -4690,7 +4712,7 @@ function transferGroupMarkup(group,index){
 function transferPriorityHelpMarkup(){
  return `<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên câu đọc (%)</summary><div class="due-help-body">
   <p class="due-help-note">Câu dùng chữ đã học. Câu từng đọc sai hoặc có từ đến hạn ôn được ưu tiên. Điểm này dùng để xếp nhóm.</p>
-  <div class="due-help-section"><h3>Điểm ưu tiên nhóm</h3><p class="due-help-note">Câu sai hoặc cần hỗ trợ nghỉ 1 ngày, sau đó ưu tiên câu mới cùng kỹ năng nếu có (99%). Tự làm đúng liên tiếp ôn sau 1, 3, 7 rồi 14 ngày. 70% câu cấp thiết nhất · 30% điểm trung bình · ${TRANSFER_GROUP_SIZE} câu mỗi nhóm.</p></div>
+  <div class="due-help-section"><h3>Điểm ưu tiên nhóm</h3><p class="due-help-note">Câu sai hoặc cần hỗ trợ nghỉ 1 ngày, sau đó ưu tiên câu mới cùng kỹ năng nếu có (99%). Sau câu thay thế, câu gốc nghỉ 3 ngày nếu tự làm đúng, còn lại 1 ngày. Tự làm đúng liên tiếp ôn sau 1, 3, 7 rồi 14 ngày. 70% câu cấp thiết nhất · 30% điểm trung bình · ${TRANSFER_GROUP_SIZE} câu mỗi nhóm.</p></div>
   <div class="due-help-section"><h3>Điểm từng câu</h3>
    <div class="due-help-error"><span>Lần đọc trước sai <small>Nhóm được ưu tiên trước</small></span><strong>100%</strong></div>
    <p class="due-help-note">Xem lời giải 85%. Các câu khác tối đa 99%: điểm nền 30 · +30 chưa đọc hoặc +15 lần trước cần gợi ý · tối đa +39 khi câu có từ đến hạn ôn hoặc từ hay nhầm · −20 nếu vừa đọc trong 24 giờ.</p></div>
@@ -4733,6 +4755,12 @@ function transferExposure(key,d){
 function transferSave(key,d,hints,correct,initial=false,fault=null){
  if(!key||key!==transferKey())return false
  const history=transferHistory(key),old=history[d.h]
+ const source=history[d.reviewSource]
+ if(source&&d.reviewSource!==d.h&&!source.retryAfter&&source.at<=Date.now()-864e5&&
+    ['wrong','assisted','revealed'].includes(readingOutcome(source))){
+  // Preserve the actual outcome and timestamp. Only postpone the source prompt.
+  history[d.reviewSource]={...source,retryAfter:Date.now()+(correct&&!hints.length?3:1)*864e5}
+ }
  const first=(!old||(old.seenOnly&&initial))&&d.fresh,assisted=hints.length>0,graded=!hints.includes('Phân tích')
  // 'lesson' = only the lesson was studied; otherwise the measured source that showed this pattern before the answer.
  const exposure=navigationData.patternSeen?.[d.id]?.via||'lesson'

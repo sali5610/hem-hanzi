@@ -1,3 +1,6 @@
+### 28/12/2026 · Ôn câu thay thế
+127/267 câu có mục tiêu luyện, 83 câu hỗ trợ nhãn ôn khi chọn sai hoặc gõ trúng phương án nhiễu. Hoãn câu gốc 3 ngày khi tự đúng câu thay thế, 1 ngày nếu cần hỗ trợ hoặc sai. Giữ kết quả gốc. PASS transfer, asset-versions. Chưa thử iPhone.
+
 ### 28/12/2026 · 9 tranh di chuyển
 Thay 车, 出租车, 开车, 坐 (đi bằng phương tiện và ngồi), 火车, 飞机, 机场, 大兴机场. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
 

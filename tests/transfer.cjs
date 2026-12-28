@@ -529,7 +529,7 @@ assert(run(`(()=>{
  const v={at:now,hints:[],correct:false},h={[a.h]:v}
  if(readingReviewGroups([a],h,now).length)return false
  const groups=readingReviewGroups([a,b],h,now+day)
- if(groups.length!==1||groups[0].items.length!==1||groups[0].items[0]!==b||groups[0].priority!==99)return false
+ if(groups.length!==1||groups[0].items.length!==1||groups[0].items[0].h!==b.h||groups[0].priority!==99)return false
  if(readingOutcome({...v,hints:['Phân tích']})!=='revealed'||readingOutcome({...v,correct:true,hints:['Nghe']})!=='assisted')return false
  v.correct=true
  return [1,3,7,14].every((days,i)=>{
@@ -542,5 +542,18 @@ assert(run(`(()=>{
  const fault=readingError(a,' 茶。')
  if(fault!=='negation'||readingError(a,'咖啡')!=='context'||!readingDialogue(a).includes('B ·'))return false
  const groups=readingReviewGroups([a,b],{[a.h]:{at:1,hints:[],correct:false,fault}},86400001)
- return groups.length===1&&groups[0].items.length===1&&groups[0].items[0]===b
+ return groups.length===1&&groups[0].items.length===1&&groups[0].items[0].h===b.h
+})()`))
+const reviewFixture=makeApp(undefined,undefined,null,{legacyStorage:true})
+reviewFixture.run('var pri={a:transferBank()[0],b:transferBank()[1]}')
+assert(reviewFixture.run(`(()=>{
+ const key=transferKey(),now=Date.now(),day=864e5
+ const a={...pri.a,id:'reading/1/bận'},b={...pri.b,id:'reading/1/bài 3'}
+ const h={[a.h]:{at:now-day,hints:[],correct:false}}
+ const alt=readingReviewGroups([a,b],h,now)[0].items[0]
+ if(alt.reviewSource!==a.h||!transferWrite(h)||!transferSave(key,alt,[],true,true))return false
+ const saved=transferHistory(key)
+ if(saved[a.h].correct||saved[a.h].at!==now-day||saved[a.h].retryAfter<now+3*day)return false
+ if(readingReviewGroups([a],saved,now+day).length||readingReviewGroups([a],saved,saved[a.h].retryAfter).length!==1)return false
+ return readingError({...a,id:'test',typed:false,q:'Hẹn gặp lúc mấy giờ?',a:['9','8']},'8')==='time'
 })()`))
