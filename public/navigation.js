@@ -108,6 +108,10 @@ for(const [level,source] of [[1,`1|v g g|老师 ， 谢谢 ！ 不客气 ！|Ai 
   readingContrasts[level].push([topic,zh,q+' Gõ chữ Hán.',answer,meaning,note])
  }
 }
+Object.assign(readingFrames[2],{
+ 'hỏi giờ':'sapox saapo apo','gọi nước':'sppo sapo ppiddo',
+ 'hỏi nghề':'spox sapo Sspo','mượn sách':'spddox pddo pddo'
+})
 // One authored example per construction. Retain original sentence keys for history.
 const readingExamples={1:[
  ["sở thích","哥哥 喜欢 吃 包子 ， 妹妹 喜欢 吃 面包 。","妹妹 thích ăn món gì?","bánh mì|bánh bao|Cả hai món","Anh trai thích ăn bánh bao, em gái thích ăn bánh mì.","Đọc món sau 喜欢吃 của 妹妹."],
@@ -133,6 +137,10 @@ const readingExamples={1:[
  ["bài 14","姐姐 和 妹妹 都 会 说 中文 ， 妹妹 也 会 写 汉字 。","Ngoài em, ai cũng biết nói tiếng Trung? Gõ đúng từ trong câu.","姐姐","Chị và em đều biết nói tiếng Trung, em còn biết viết chữ Hán.","都 áp dụng cho cả hai, 也 thêm một kỹ năng."],
  ["bài 15","姐姐 明年 想 去 北京 ， 哥哥 想 去 西安 。","Ai muốn đi Tây An? Gõ đúng từ trong câu.","哥哥","Sang năm chị muốn đi Bắc Kinh, anh muốn đi Tây An.","Ghép từng người với địa điểm sau 想去."]
 ],2:[
+ ["hỏi giờ","你 今天 去 学校 吗 ？ 我 今天 不 去 学校 ， 明天 去 学校 。","Bạn cần ghi ngày đi học vào lịch. Gõ ngày được xác nhận.","明天","Hôm nay bạn đi học à? Hôm nay tôi không đến trường, mai tôi đến trường.","不去 bác bỏ hôm nay. 明天 mở đầu lịch mới."],
+ ["gọi nước","你 想 喝 什么 ？ 我 不 喝 茶 ， 请 给 我 两 杯 水 。","Gõ tên đồ uống cần mang ra.","水","Bạn muốn uống gì? Tôi không uống trà, cho tôi hai ly nước.","Lời gọi món nằm sau 请给我."],
+ ["hỏi nghề","你 是 医生 吗 ？ 我 不 是 医生 ， 我 姐姐 是 医生 。","Ai là bác sĩ? Gõ từ chỉ quan hệ.","姐姐","Bạn là bác sĩ à? Tôi không phải bác sĩ, chị tôi là bác sĩ.","不是 phủ định nghề của người trả lời."],
+ ["mượn sách","你 有 三 本 书 吗 ？ 有 两 本 书 ， 没有 三 本 书 。","Gõ số sách thực có bằng chữ Hán.","两|二|2","Bạn có ba quyển sách không? Tôi có hai quyển, không có ba quyển.","三 là số trong câu hỏi, 两 là số được xác nhận.",true],
  ["đổi điểm","姐姐 想 去 学校 。 哥哥 不 想 去 学校 ， 想 去 医院 。 姐姐 和 哥哥 去 了 医院 。","Hai người cuối cùng đi đâu? Gõ địa điểm.","医院","Chị gái muốn đi trường. Anh trai muốn đi bệnh viện thay vì trường. Cả hai đã đi bệnh viện.","想 chỉ mong muốn. 去了 cho biết chuyến đi đã diễn ra."],
  ["chọn món","哥哥 爱 吃 包子 ， 也 爱 吃 面包 。 妹妹 不 爱 吃 包子 ， 爱 吃 面包 。","Nếu muốn chọn món cả hai đều thích, nên chọn gì?","bánh mì|bánh bao|Không có món chung","Anh trai thích cả bánh bao và bánh mì. Em gái không thích bánh bao nhưng thích bánh mì.","Loại món sau 不爱吃."],
  ["gộp đơn","哥哥 要 两 杯 茶 。 妹妹 要 三 杯 茶 。 妈妈 要 一 杯 水 。","Cần chuẩn bị tổng cộng mấy ly trà? Gõ số.","五|5","Anh trai gọi 2 ly trà, em gái gọi 3 ly trà, mẹ gọi một ly nước.","Chỉ cộng trà của anh trai và em gái, bỏ ly nước.",true],
@@ -4590,6 +4598,28 @@ function transferReadProgress(pool,history){
 function transferLevelProgressText(progress){
  return progress.map(({total,read},i)=>readingLevels[i]+': '+(total?read+'/'+total:'Chưa có câu')).join(' · ')
 }
+// Only classify an observed distractor. Free text never enters the saved record.
+const readingConfusions={
+ '1/điểm đến':['time','学校'],'2/hỏi giờ':['time','今天'],
+ '2/điểm hẹn':['plan','书店'],'2/đổi điểm':['plan','学校'],
+ '2/gọi nước':['negation','茶'],'1/lớp':['negation','老师'],
+ '2/hỏi nghề':['negation','我'],'1/bài 3':['negation','姐姐'],
+ '2/mượn sách':['quantity','三','3'],'1/đơn hàng':['quantity','四','4'],
+ '2/gộp đơn':['quantity','六','6'],'2/sách':['quantity','六','6'],
+ '1/bài 9':['owner','姐姐'],'2/chuyển quà':['owner','爸爸','妹妹'],
+ '1/đọc':['actor','哥哥'],'1/bài 5':['actor','妹妹'],'1/bài 11':['actor','妹妹']
+}
+const readingLabels={time:'Mốc thời gian',plan:'Kế hoạch cuối cùng',negation:'Phủ định',quantity:'Số lượng',owner:'Người sở hữu hoặc nhận',actor:'Người thực hiện'}
+function readingError(d,selected){
+ const rule=readingConfusions[d.id.replace(/^reading\//,'')]
+ const value=String(selected).normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')
+ return rule&&rule.slice(1).includes(value)?rule[0]:'context'
+}
+function readingDialogue(d){
+ const split=d.h.indexOf('？')
+ if(!d.id.startsWith('reading/')||split<0||split===d.h.length-1||d.h.slice(split+1).includes('？')||d.h.slice(0,split).match(/[。！]/))return escapeText(d.h)
+ return [d.h.slice(0,split+1),d.h.slice(split+1)].map((line,i)=>'<div><small lang="vi">'+(i?'B':'A')+' · </small>'+escapeText(line)+'</div>').join('')
+}
 function readingOutcome(v){
  if(!v||v.seenOnly)return 'pending'
  if(v.hints?.includes('Phân tích'))return 'revealed'
@@ -4625,7 +4655,9 @@ function readingReviewGroups(pool,history,now=Date.now()){
  }
  const deferred=new Set()
  for(const d of due){
-  const alternate=ready.find(x=>x.h!==d.h&&!boost.has(x.h)&&readingOutcome(history[x.h])==='pending'&&readingFocus(x)===readingFocus(d))
+  const fault=history[d.h].fault
+  const matching=ready.filter(x=>x.h!==d.h&&!boost.has(x.h)&&readingOutcome(history[x.h])==='pending')
+  const alternate=(fault&&fault!=='context'&&matching.find(x=>readingConfusions[x.id.replace(/^reading\//,'')]?.[0]===fault))||ready.find(x=>x.h!==d.h&&!boost.has(x.h)&&readingOutcome(history[x.h])==='pending'&&readingFocus(x)===readingFocus(d))
   if(alternate){boost.add(alternate.h);deferred.add(d.h)}
  }
  return transferGroups(ready.filter(d=>!deferred.has(d.h)),history,now,boost)
@@ -4698,13 +4730,13 @@ function transferExposure(key,d){
  history[d.h]={at:Date.now(),hints:[],seenOnly:true}
  return transferWrite(history)
 }
-function transferSave(key,d,hints,correct,initial=false){
+function transferSave(key,d,hints,correct,initial=false,fault=null){
  if(!key||key!==transferKey())return false
  const history=transferHistory(key),old=history[d.h]
  const first=(!old||(old.seenOnly&&initial))&&d.fresh,assisted=hints.length>0,graded=!hints.includes('Phân tích')
  // 'lesson' = only the lesson was studied; otherwise the measured source that showed this pattern before the answer.
  const exposure=navigationData.patternSeen?.[d.id]?.via||'lesson'
- history[d.h]={at:Date.now(),correct,hints,exposure,streak:correct&&!assisted?Math.min(4,(old?.streak||0)+Number(!old?.streak||Date.now()-old.at>=864e5)):0,first:old?.first||(first?{correct,hints,exposure}:null),
+ history[d.h]={at:Date.now(),correct,hints,exposure,fault:!correct&&graded?fault:null,streak:correct&&!assisted?Math.min(4,(old?.streak||0)+Number(!old?.streak||Date.now()-old.at>=864e5)):0,first:old?.first||(first?{correct,hints,exposure}:null),
  attempts:(old?.attempts||0)+1,independent:(old?.independent||0)+Number(!assisted),
  assisted:(old?.assisted||0)+Number(assisted&&graded),solved:(old?.solved||0)+Number(correct&&!assisted)}
  return transferWrite(history)
@@ -4906,7 +4938,7 @@ function openTransfer(lesson,short,items=null,plans=null){
   const prior=!!history[d.h]
   if(!transferExposure(key,d))saved=false
   history=transferHistory(key)
-  frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div>')
+  frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+readingDialogue(d)+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div>')
   chooseLevel()
   if(plans)panel.querySelectorAll?.('[data-difficulty]').forEach(b=>{
    b.disabled=!plans.some(p=>p.level===Number(b.dataset.difficulty))
@@ -4952,11 +4984,13 @@ function openTransfer(lesson,short,items=null,plans=null){
    if(activeSpeech&&progress.sound!==false&&mixerLevels.effects>0)stopSpeech()
    gameTone(correct?'right':'wrong')
    answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
-   if(!transferSave(key,d,hints,correct,!prior))saved=false
+   const fault=!correct&&mode!=='Đã xem lời giải'?readingError(d,selected):null
+   if(!transferSave(key,d,hints,correct,!prior,fault))saved=false
    history=transferHistory(key)
    const verdict=mode==='Đã xem lời giải'?'neutral':correct?'right':'wrong'
    result.innerHTML='<strong class="answer-verdict '+verdict+'">'+(verdict==='neutral'?'Đã xem lời giải':correct?'✓ Đúng':'✕ Sai')+'</strong><small>'+transferZh(verdict==='neutral'?'Không tính điểm':correct?mode:'Đã chọn: '+selected+' · Đáp án đúng: '+(d.typed?d.accepted[0]:d.a[0]))+'</small>'
-   analyse();panel.querySelector('.transfer-skip').hidden=true
+   analyse();if(readingLabels[fault])detail.innerHTML='<b>Ôn lại · '+readingLabels[fault]+'</b>'+detail.innerHTML
+   panel.querySelector('.transfer-skip').hidden=true
    const next=button(index+1===batch.length&&!(plans?.length>1)?'Kết quả':'Tiếp tục',()=>{
     if(state!==current)return
     advance()

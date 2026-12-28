@@ -1,3 +1,6 @@
+### 28/12/2026 · Hội thoại và lỗi đọc hiểu
+Thêm 4 đoạn khó, tách lượt hỏi đáp A/B, nhận diện 6 nhóm lỗi trên 17 câu có đáp án nhiễu xác định. Ưu tiên câu cùng mục tiêu khi đến hẹn. Không lưu nội dung gõ, không đổi SRS từ. PASS transfer và asset-versions. Chưa thử iPhone.
+
 ### 28/12/2026 · Ra phố thử chữ
 Tách tiến độ và tự làm đúng, thống kê câu chứa từ ở cả ba mức. Nhóm ưu tiên nghỉ 1/3/7/14 ngày, chọn câu khác cùng mục tiêu nếu có. Điều chỉnh tình huống lịch học, gọi món, xác nhận nơi gặp. Không ghi điểm từ. PASS transfer và asset-versions cục bộ, chưa thử iOS.
 

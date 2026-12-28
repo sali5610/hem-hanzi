@@ -205,10 +205,10 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}`)
  for(const level of [1,2]){
   const rows=x('readingPool('+level+',Infinity)')
-  assert.equal(rows.length,level===1?63:66,rows.map(r=>r.id).join(','))
+  assert.equal(rows.length,level===1?63:70,rows.map(r=>r.id).join(','))
   assert.equal(new Set(rows.map(r=>r.h)).size,rows.length)
   assert(rows.every(r=>r.t.map(t=>t[0]).join('')===r.h&&r.keys.every(k=>r.lex[k.w].length===3)))
-  assert.equal(rows.filter(r=>r.typed).length,level===1?48:49)
+  assert.equal(rows.filter(r=>r.typed).length,level===1?48:53)
   assert(rows.every(r=>r.typed?r.accepted.includes(r.a[0]):new Set(r.a).size===3))
   assert.equal(new Set(rows.map(r=>r.id)).size,rows.length)
   assert(x('transferGroups(readingPool('+level+',Infinity),{}).every(g=>new Set(g.items.map(readingConstruction)).size===g.items.length)'))
@@ -261,12 +261,12 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
     (!d.t.some((t,i)=>t[4]&&d.t[i-1]?.[2])||html.includes('pattern-clause-divider'))}
   })
  })()`)
- assert.equal(audit.length,263)
+ assert.equal(audit.length,267)
  assert.deepEqual(Array.from(audit.filter(r=>!r.valid),r=>r.h),[])
  assert(x("readingPool(2,9).filter(r=>r.lesson===9&&r.id.endsWith('/bài 9')).every(r=>r.lex['在'][1]==='động từ'&&(readingAnalysis(r).match(/pattern-clause-divider/g)||[]).length===3)"))
  assert(x("readingPool(2,14).some(r=>r.lex['给']?.[1]==='giới từ')"))
  const pools=[0,1,2].map(l=>x('readingPool('+l+',Infinity)'))
- assert.deepEqual(pools.map(rows=>rows.length),[102,63,66])
+ assert.deepEqual(pools.map(rows=>rows.length),[102,63,70])
  assert.equal(new Set(pools.flat().map(r=>r.h)).size,pools.flat().length)
  for(let unit=1;unit<=15;unit++){
   const tiers=pools.map(rows=>rows.filter(r=>r.lesson===unit))
@@ -370,7 +370,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  const region7=k=>reader7.querySelector('.'+k)
  const answer7=()=>region7('options').children[0].onclick()
  const action7=label=>region7('feedback').children.find(b=>b.textContent===label)
- const sentence7=()=>reader7.html.match(/class="transfer-text"[^>]*>([^<]+)/)?.[1]
+ const sentence7=()=>reader7.html.match(/class="transfer-text"[^>]*>(.*?)<[/]section>/)?.[1]?.replace(/<small[^>]*>[AB] · <[/]small>|<[^>]+>/g,"")
  const runPlan7=lesson=>{
   openTransfer(lesson,false,plan7)
   const seen=[sentence7()];answer7();action7('Đổi người thân').onclick()
@@ -536,4 +536,11 @@ assert(run(`(()=>{
   v.streak=i+1
   return !readingReviewGroups([a],h,now+day*days-1).length&&readingReviewGroups([a],h,now+day*days).length===1
  })
+})()`))
+assert(run(`(()=>{
+ const pool=readingPool(2,Infinity),a=pool.find(d=>d.id==='reading/2/gọi nước'),b=pool.find(d=>d.id==='reading/2/hỏi nghề')
+ const fault=readingError(a,' 茶。')
+ if(fault!=='negation'||readingError(a,'咖啡')!=='context'||!readingDialogue(a).includes('B ·'))return false
+ const groups=readingReviewGroups([a,b],{[a.h]:{at:1,hints:[],correct:false,fault}},86400001)
+ return groups.length===1&&groups[0].items.length===1&&groups[0].items[0]===b
 })()`))
