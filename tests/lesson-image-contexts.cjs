@@ -314,7 +314,7 @@ const checkScene=run(`(()=>{
      if(!tiles.every(t=>boardArt(t).includes('.webp?v=calendar-20261228')))return false;
      continue;
     }
-    const school=['u5b66-751f', 'u8001-5e08', 'u540c-5b66', 'l8-5b66-6821', 'l7-4e0a-8bfe', 'l7-4e0b-8bfe', 'l9-5b66-4e60', 'l9-8bfb-4e66', 'l14-5199'];
+    const school=['u5b66-751f', 'u8001-5e08', 'u540c-5b66', 'l8-5b66-6821', 'l7-4e0a-8bfe', 'l7-4e0b-8bfe', 'l9-5b66-4e60', 'l9-8bfb-4e66', 'l14-5199', 'l14-5c0f-5b66', 'l14-4e2d-5b66', 'l11-5927-5b66', 'part-6821', 'part-8bfb', 'part-4e60', 'part-751f-student', 'part-9662'];
     if(school.includes(x)&&school.includes(y)){
      if(!tiles.every(t=>boardArt(t).includes('.webp?v=school-20261228')))return false;
      continue;

@@ -482,7 +482,7 @@ function quizMeaning(card) {
 
 const timeArtwork=new Set('l7-70b9 l7-5206 part-949f l15-65f6-95f4 l7-73b0-5728 l7-5206-949f modern-approved-morning modern-sundial modern-approved-afternoon'.split(' ').map(name=>'hsk/'+name));
 const medicalArtwork=new Set('l11-533b l7-533b-9662 l8-533b-751f l8-80e1-533b-751f l8-75c5-4eba l12-770b-75c5 modern-examine l12-751f-75c5 l12-75c5'.split(' ').map(name=>'hsk/'+name));
-const schoolArtwork=new Set('u5b66-751f u8001-5e08 u540c-5b66 l8-5b66-6821 l7-4e0a-8bfe l7-4e0b-8bfe l9-5b66-4e60 l9-8bfb-4e66 l14-5199'.split(' ').map(name=>'hsk/'+name));
+const schoolArtwork=new Set('u5b66-751f u8001-5e08 u540c-5b66 l8-5b66-6821 l7-4e0a-8bfe l7-4e0b-8bfe l9-5b66-4e60 l9-8bfb-4e66 l14-5199 l14-5c0f-5b66 l14-4e2d-5b66 l11-5927-5b66 part-6821 part-8bfb part-4e60 part-751f-student part-9662'.split(' ').map(name=>'hsk/'+name));
 const foodArtwork=new Set('part-7c73 l8-996d l6-7c73-996d part-997a l5-997a-5b50 l6-5305-5b50 part-9762 l5-9762-6761-513f part-996d'.split(' ').map(name=>'hsk/'+name));
 const marketArtwork=new Set('l10-82f9-679c l10-6c34-679c part-679c l8-591a l10-5c11 l10-65a4 l6-4e70 l13-5356 l10-94b1'.split(' ').map(name=>'hsk/'+name));
 const transportArtwork=new Set('l11-8f66 l6-51fa-79df-8f66 l11-5f00-8f66 l6-5750 l13-5750 l14-706b-8f66 l15-98de-673a l15-673a-573a l15-5927-5174-673a-573a'.split(' ').map(name=>'hsk/'+name));

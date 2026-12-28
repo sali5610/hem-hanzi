@@ -1,3 +1,6 @@
+### 28/12/2026 · Batch 8 trường học
+Thay 小学, 中学, 大学, 校, 读, 习, 生 (người học), 院. Đã thay 71 tranh, còn 20 tranh ưu tiên cần rà. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
 ### 28/12/2026 · Luyện thêm trong Ra phố thử chữ
 Thêm nghe hiểu, sắp xếp theo lời đọc, điền từ và gõ lời đáp theo mẫu, tối đa 6 câu. Lưu riêng từng dạng trong lịch sử, không ghi điểm SRS. PASS transfer, 34 asset, Chromium 320/390/430 với 1 hội thoại và giọng đọc giả lập. Chưa thử iPhone và âm thật.
 
