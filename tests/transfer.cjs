@@ -522,3 +522,18 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  run('panel6.close()');
 }
 console.log('Reading results: actual answered/skipped, fresh/repeated, hinted, revealed and ungraded evidence.');
+
+assert(run(`(()=>{
+ const day=864e5,now=20*day
+ const a={...pri.a,id:'reading/1/bận'},b={...pri.b,id:'reading/1/bài 3'}
+ const v={at:now,hints:[],correct:false},h={[a.h]:v}
+ if(readingReviewGroups([a],h,now).length)return false
+ const groups=readingReviewGroups([a,b],h,now+day)
+ if(groups.length!==1||groups[0].items.length!==1||groups[0].items[0]!==b||groups[0].priority!==99)return false
+ if(readingOutcome({...v,hints:['Phân tích']})!=='revealed'||readingOutcome({...v,correct:true,hints:['Nghe']})!=='assisted')return false
+ v.correct=true
+ return [1,3,7,14].every((days,i)=>{
+  v.streak=i+1
+  return !readingReviewGroups([a],h,now+day*days-1).length&&readingReviewGroups([a],h,now+day*days).length===1
+ })
+})()`))

@@ -1,3 +1,6 @@
+### 28/12/2026 · Ra phố thử chữ
+Tách tiến độ và tự làm đúng, thống kê câu chứa từ ở cả ba mức. Nhóm ưu tiên nghỉ 1/3/7/14 ngày, chọn câu khác cùng mục tiêu nếu có. Điều chỉnh tình huống lịch học, gọi món, xác nhận nơi gặp. Không ghi điểm từ. PASS transfer và asset-versions cục bộ, chưa thử iOS.
+
 ### 28/12/2026 · Bắt mạch dùng từ
 Thêm tiến độ từng câu, dấu đúng/sai, xem trước chữ đồng âm, tách giải thích và bổ sung hiệu ứng chuyển bước, nghe xong. Nút chính sát thanh điều hướng trên điện thoại. Không đổi cách chấm. Regression context-practice và hash 34 tài nguyên đạt. Đo bố cục mẫu Chromium 320/390/430 px, còn kiểm tra âm thanh và thao tác trên iPhone thật.
 

@@ -111,7 +111,7 @@ for(const [level,source] of [[1,`1|v g g|老师 ， 谢谢 ！ 不客气 ！|Ai 
 // One authored example per construction. Retain original sentence keys for history.
 const readingExamples={1:[
  ["sở thích","哥哥 喜欢 吃 包子 ， 妹妹 喜欢 吃 面包 。","妹妹 thích ăn món gì?","bánh mì|bánh bao|Cả hai món","Anh trai thích ăn bánh bao, em gái thích ăn bánh mì.","Đọc món sau 喜欢吃 của 妹妹."],
- ["đơn hàng","请 给 我 三 杯 茶 ， 四 杯 水 。","Khách gọi mấy ly trà? Gõ số.","三|3","Cho tôi 3 ly trà và 4 ly nước.","茶 là trà, 水 là nước.",true],
+ ["đơn hàng","请 给 我 三 杯 茶 ， 四 杯 水 。","Điền số lượng vào phiếu gọi món “茶 ___ 杯”.","三|3","Cho tôi 3 ly trà và 4 ly nước.","茶 là trà, 水 là nước.",true],
  ["nghề","弟弟 是 老师 ， 妈妈 是 医生 。","Ai là bác sĩ? Gõ cách gọi trong câu.","妈妈","Em trai là giáo viên, mẹ là bác sĩ.","老师 dạy học, 医生 khám bệnh."],
  ["phương tiện","妈妈 坐 出租车 去 学校 ， 爸爸 开车 去 书店 。","Người đi taxi đi đâu?","trường|nhà sách|bệnh viện","Mẹ đi taxi đến trường, ba lái xe đến nhà sách.","坐出租车 là đi taxi, 开车 là lái xe."],
  ["mua sắm","爸爸 买 了 包子 ， 没 买 米饭 。","Món nào không được mua? Gõ tên món.","米饭","Ba đã mua bánh bao, không mua cơm.","没买 phủ định hành động mua."],
@@ -4389,6 +4389,7 @@ function transferUrgentWords(d,now=Date.now()){
 }
 function transferPriority(d,history,now=Date.now()){
  const last=history[d.h],answered=last&&!last.seenOnly
+ if(answered&&last.hints?.includes("Phân tích"))return 85
  if(answered&&!last.correct)return 100
  let words=0
  for(const k of transferUrgentWords(d,now)){
@@ -4413,8 +4414,8 @@ function variedReadingRun(rows){
   return true
  })
 }
-function transferGroups(pool,history,now=Date.now()){
- const ranked=pool.map(d=>({d,shape:readingShape(d),p:transferPriority(d,history,now)}))
+function transferGroups(pool,history,now=Date.now(),boost=new Set()){
+ const ranked=pool.map(d=>({d,shape:readingShape(d),p:boost.has(d.h)?99:transferPriority(d,history,now)}))
   .sort((a,b)=>b.p-a.p||(history[a.d.h]?.at||0)-(history[b.d.h]?.at||0)||a.d.lesson-b.d.lesson)
  const groups=[]
  while(ranked.length){
@@ -4518,7 +4519,7 @@ function readingPool(level,limit,bank=transferBank()){
  ['tuổi','我 妹妹 十 岁 ， 我 女儿 八 岁 。','Ai nhỏ tuổi hơn? Gõ từ chỉ quan hệ, bỏ 我.','女儿','Em gái tôi mười tuổi, con gái tôi tám tuổi.','八 nhỏ hơn 十 nên con gái ít tuổi hơn.'],
  ['món','我 会 做 饺子 ， 不 会 做 面条儿 。','Món nào người kể biết làm?','Sủi cảo|Mì|Cả hai','Tôi biết làm sủi cảo, không biết làm mì.','不会 chỉ đứng trước món thứ hai.'],
  ['điểm đến','我 今天 去 学校 ， 明天 去 超市 。','Ngày mai đi đâu? Gõ tên địa điểm.','超市','Hôm nay tôi đi học ở trường, ngày mai đi siêu thị.','Tìm địa điểm sau 明天.'],
- ['giờ','我 上午 九 点 上课 ， 下午 五 点 下课 。','Lịch học nào đúng?','9h–17h|9h–15h|5h–9h','Tôi vào học lúc chín giờ sáng và tan học lúc năm giờ chiều.','下午五点 là 17 giờ.'],
+ ['giờ','我 上午 九 点 上课 ， 下午 五 点 下课 。','Chọn khung giờ để ghi vào lịch học.','9h–17h|9h–15h|5h–9h','Tôi vào học lúc chín giờ sáng và tan học lúc năm giờ chiều.','下午五点 là 17 giờ.'],
  ['sách','桌子 上 有 两 本 书 ， 椅子 上 没有 书 。','Sách ở trên vật nào? Gõ tên đồ vật.','桌子','Trên bàn có hai quyển sách, trên ghế không có sách.','有 và 没有 cho biết nơi có và không có sách.'],
  ['đọc','弟弟 正在 读书 ， 哥哥 正在 看 电视 。','Ai đang đọc sách? Gõ từ chỉ người.','弟弟','Em trai đang đọc sách, anh trai đang xem ti vi.','Ghép 读书 với chủ ngữ của vế đầu.']
  ]:[
@@ -4533,7 +4534,7 @@ function readingPool(level,limit,bank=transferBank()){
  ['công việc','妈妈 在 医院 工作 。 爸爸 不 在 医院 工作 。 哥哥 也 在 医院 工作 。','Trong ba người, nhận định nào đúng?','Hai người làm ở bệnh viện, chưa rõ nghề|Hai người chắc chắn là bác sĩ|Chỉ mẹ làm ở bệnh viện','Mẹ làm ở bệnh viện. Ba không làm ở bệnh viện. Anh trai cũng làm ở bệnh viện.','也 nối anh trai với mẹ. Nơi làm việc chưa cho biết nghề.'],
  ['sách','桌子 上 有 两 本 书 。 椅子 上 有 三 本 书 。 我 有 一 本 书 。','Chỉ tính sách trên bàn và ghế, có mấy quyển? Gõ một chữ số.','五|5','Trên bàn có hai quyển, trên ghế có ba quyển. Tôi có một quyển.','Hai cộng ba là năm. Chưa biết sách của tôi ở đâu.',true],
  ['kế hoạch','我 昨天 去 了 超市 。 今天 我 不 去 超市 ， 明天 我 想 去 书店 。','Điều nào chắc chắn đã xảy ra?','Hôm qua đi siêu thị|Hôm nay đi nhà sách|Đã đi cả hai nơi','Hôm qua tôi đã đi siêu thị. Hôm nay tôi không đi siêu thị, mai tôi muốn đi nhà sách.','了 xác nhận chuyến đi hôm qua. 想 chỉ ý muốn.'],
- ['điểm hẹn','我们 在 书店 前 见 吧 ！ 我 不 能 去 书店 。 我们 在 学校 外边 见 吧 ！','Nếu đồng ý với đề nghị cuối, sẽ gặp bên ngoài nơi nào? Gõ tên nơi đó.','学校','Gặp trước nhà sách nhé! Tôi không đi nhà sách được. Gặp ngoài trường nhé!','Địa điểm đầu bị từ chối. Lời hẹn sau dùng 学校外边.']
+ ['điểm hẹn','我们 在 书店 前 见 吧 ！ 我 不 能 去 书店 。 我们 在 学校 外边 见 吧 ！','Nhắn lại để xác nhận nơi gặp cuối cùng. Điền vào “好，在___外边见！”','学校','Gặp trước nhà sách nhé! Tôi không đi nhà sách được. Gặp ngoài trường nhé!','Địa điểm đầu bị từ chối. Lời hẹn sau dùng 学校外边.']
  ]
  return distinctReadings(prompts.concat(readingExamples[level],readingContrasts[level]).flatMap(([topic,line,q,answer,m,n,aliases])=>{
   const t=[],keys=[],lex={}
@@ -4569,7 +4570,7 @@ function readingPool(level,limit,bank=transferBank()){
   const lesson=Math.max(...keys.map(k=>k.at)),a=answer.split('|')
   const typed=aliases||a.length===1
   const row={lesson,id:'reading/'+level+'/'+topic,h:t.map(x=>x[0]).join(''),t,keys,lex,q,m,n,typed,
-   a:typed?[a[0]]:a,accepted:typed?a:null,scene:'Tin nhắn',kind:typed?'Tự gõ':'Chọn đáp án',fresh:true,mode:'Đọc ngoài đời'}
+   a:typed?[a[0]]:a,accepted:typed?a:null,scene:({'hẹn':'Đổi lịch hẹn','điểm hẹn':'Đổi nơi gặp','đơn hàng':'Gọi món','lớp học':'Lịch học','kế hoạch':'Kế hoạch đi chơi'})[topic]||'Tin nhắn',kind:typed?'Tự gõ':'Chọn đáp án',fresh:true,mode:'Đọc ngoài đời'}
   return transferEligible(row,limit)?[row]:[]
  }))
 }
@@ -4589,18 +4590,59 @@ function transferReadProgress(pool,history){
 function transferLevelProgressText(progress){
  return progress.map(({total,read},i)=>readingLevels[i]+': '+(total?read+'/'+total:'Chưa có câu')).join(' · ')
 }
+function readingOutcome(v){
+ if(!v||v.seenOnly)return 'pending'
+ if(v.hints?.includes('Phân tích'))return 'revealed'
+ return !v.correct?'wrong':v.hints?.length?'assisted':'solo'
+}
+function readingSummary(pool,history){
+ const stats={pending:0,wrong:0,revealed:0,assisted:0,solo:0}
+ for(const h of new Set(pool.map(d=>d.h)))stats[readingOutcome(history[h])]++
+ return stats
+}
+// Curated comprehension targets. Never infer a vocabulary lapse from a sentence.
+function readingFocus(d){
+ const families=[
+ ['1/bận','1/bài 3','1/bài 2','1/mua sắm','1/món'],
+ ['1/bài 4','1/bài 10','1/đơn hàng','1/gia đình'],
+ ['1/bài 7','1/giờ','1/điểm đến'],
+ ['1/bài 8','1/bài 9','1/sách','1/phương tiện'],
+ ['1/bài 5','1/bài 6','1/bài 11','1/đọc','1/sở thích'],
+ ['2/lớp học','2/hẹn','2/kế hoạch','2/điểm hẹn'],
+ ['2/sách','2/gia đình'],['2/giáo viên','2/quan hệ','2/chị gái']]
+ const family=families.findIndex(a=>a.includes(d.id.replace(/^reading\//,'')))
+ return family<0?d.id:'focus/'+family
+}
+function readingReviewGroups(pool,history,now=Date.now()){
+ const due=[],ready=[],boost=new Set()
+ for(const d of pool){
+  const v=history[d.h],state=readingOutcome(v)
+  if(state==='pending'){ready.push(d);continue}
+  const days=state==='solo'?[1,3,7,14][Math.min(3,Math.max(0,(v.streak||1)-1))]:1
+  if(now-v.at<days*864e5)continue
+  ready.push(d)
+  if(state!=='solo')due.push(d)
+ }
+ const deferred=new Set()
+ for(const d of due){
+  const alternate=ready.find(x=>x.h!==d.h&&!boost.has(x.h)&&readingOutcome(history[x.h])==='pending'&&readingFocus(x)===readingFocus(d))
+  if(alternate){boost.add(alternate.h);deferred.add(d.h)}
+ }
+ return transferGroups(ready.filter(d=>!deferred.has(d.h)),history,now,boost)
+}
 function transferShopState(allLevels=false){
  try{
   const history=transferHistory(transferKey()),bank=transferBank()
   const pools=allLevels?readingLevels.map((_,i)=>readingPool(i,Infinity,bank)):null
   const pool=pools?pools[readingLevel]:readingPool(readingLevel,Infinity,bank)
   const {total,read}=transferReadProgress(pool,history)
-  return {pool,history,groups:transferGroups(pool,history),unread:total-read,progress:pools?pools.map(p=>transferReadProgress(p,history)):[]}
+  return {pool,history,stats:readingSummary(pool,history),groups:readingReviewGroups(pool,history),unread:total-read,progress:pools?pools.map(p=>transferReadProgress(p,history)):[]}
  }catch(error){console.warn('Reading groups unavailable',error);return {pool:[],history:{},groups:[],unread:0,progress:[]}}
 }
 function transferDrawerCaption(state=transferShopState()){
  if(!state.pool.length&&readingLevel)return "Chưa đủ từ đã học cho mức này"
  if(!state.pool.length)return 'Học xong một bài để mở'
+ if(!state.groups.length)return 'Đã luyện xong · Chờ lượt ôn tiếp'
  return (state.unread?state.unread+' câu chưa đọc':'Đã đọc hết, ôn lại câu cũ')+' · '+state.groups.length+' nhóm'
 }
 function transferGroupMarkup(group,index){
@@ -4616,16 +4658,16 @@ function transferGroupMarkup(group,index){
 function transferPriorityHelpMarkup(){
  return `<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên câu đọc (%)</summary><div class="due-help-body">
   <p class="due-help-note">Câu dùng chữ đã học. Câu từng đọc sai hoặc có từ đến hạn ôn được ưu tiên. Điểm này dùng để xếp nhóm.</p>
-  <div class="due-help-section"><h3>Điểm ưu tiên nhóm</h3><p class="due-help-note">70% câu cấp thiết nhất · 30% điểm trung bình · ${TRANSFER_GROUP_SIZE} câu mỗi nhóm.</p></div>
+  <div class="due-help-section"><h3>Điểm ưu tiên nhóm</h3><p class="due-help-note">Câu sai hoặc cần hỗ trợ nghỉ 1 ngày, sau đó ưu tiên câu mới cùng kỹ năng nếu có (99%). Tự làm đúng liên tiếp ôn sau 1, 3, 7 rồi 14 ngày. 70% câu cấp thiết nhất · 30% điểm trung bình · ${TRANSFER_GROUP_SIZE} câu mỗi nhóm.</p></div>
   <div class="due-help-section"><h3>Điểm từng câu</h3>
    <div class="due-help-error"><span>Lần đọc trước sai <small>Nhóm được ưu tiên trước</small></span><strong>100%</strong></div>
-   <p class="due-help-note">Các câu khác tối đa 99%: điểm nền 30 · +30 chưa đọc hoặc +15 lần trước cần gợi ý · tối đa +39 khi câu có từ đến hạn ôn hoặc từ hay nhầm · −20 nếu vừa đọc trong 24 giờ.</p></div>
+   <p class="due-help-note">Xem lời giải 85%. Các câu khác tối đa 99%: điểm nền 30 · +30 chưa đọc hoặc +15 lần trước cần gợi ý · tối đa +39 khi câu có từ đến hạn ôn hoặc từ hay nhầm · −20 nếu vừa đọc trong 24 giờ.</p></div>
  </div></details>`
 }
 function renderTransferDrawer(page){
  const state=transferShopState(true),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
- page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã đọc hết'):'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
-  +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã đọc hết'):'')+(state.stats?' · Tự làm đúng '+state.stats.solo+' · Có gợi ý '+state.stats.assisted+' · Sai '+state.stats.wrong+' · Xem giải '+state.stats.revealed:'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+  +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):state.pool.length?'<p>Đã luyện xong. Câu vừa làm sẽ nghỉ ít nhất một ngày.</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
   +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
  page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{readingLevel=Number(b.dataset.difficulty);renderTransferDrawer(page)})
@@ -4662,17 +4704,21 @@ function transferSave(key,d,hints,correct,initial=false){
  const first=(!old||(old.seenOnly&&initial))&&d.fresh,assisted=hints.length>0,graded=!hints.includes('Phân tích')
  // 'lesson' = only the lesson was studied; otherwise the measured source that showed this pattern before the answer.
  const exposure=navigationData.patternSeen?.[d.id]?.via||'lesson'
- history[d.h]={at:Date.now(),correct,hints,exposure,first:old?.first||(first?{correct,hints,exposure}:null),
+ history[d.h]={at:Date.now(),correct,hints,exposure,streak:correct&&!assisted?Math.min(4,(old?.streak||0)+Number(!old?.streak||Date.now()-old.at>=864e5)):0,first:old?.first||(first?{correct,hints,exposure}:null),
  attempts:(old?.attempts||0)+1,independent:(old?.independent||0)+Number(!assisted),
  assisted:(old?.assisted||0)+Number(assisted&&graded),solved:(old?.solved||0)+Number(correct&&!assisted)}
  return transferWrite(history)
 }
 function transferEvidence(card){
  const history=transferHistory(transferKey())
- const observations=transferBank().filter(d=>d.keys.some(k=>k.key===cardId(card))).map(d=>history[d.h]?.first).filter(v=>v&&Array.isArray(v.hints)&&!v.hints.includes('Phân tích'))
- if(!observations.length)return ''
+ const bank=transferBank()
+ const related=readingLevels.flatMap((_,i)=>readingPool(i,Infinity,bank)).filter(d=>d.keys.some(k=>k.key===cardId(card)))
+ const stats=readingSummary(related,history)
+ const detail=stats.solo+stats.assisted+stats.wrong+stats.revealed?' · Câu chứa từ này: tự đúng '+stats.solo+', cần luyện '+(stats.assisted+stats.wrong+stats.revealed):''
+ const observations=bank.filter(d=>d.keys.some(k=>k.key===cardId(card))).map(d=>history[d.h]?.first).filter(v=>v&&Array.isArray(v.hints)&&!v.hints.includes('Phân tích'))
+ if(!observations.length)return detail?'Ra phố thử chữ'+detail:''
  const solo=observations.filter(v=>!v.hints.length)
- return 'Ra phố thử chữ · Câu mới có từ này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
+ return 'Ra phố thử chữ · Câu mới có từ này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)+detail
 }
 function transferEntry(lesson=0,short=false){
  const attr='type="button" data-transfer="'+lesson+'"'
@@ -4682,16 +4728,16 @@ function transferEntry(lesson=0,short=false){
 function transferActivityState(n){
  // Use the same level-specific scope as the reader (advanced levels require current lesson vocabulary).
  // Available levels must all be answered before marking the optional activity complete.
- let progress=[]
+ let progress=[],solo=0
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
  try{if(!locked){
   const bank=transferBank(),history=transferHistory(transferKey())
-  progress=readingLevels.map((_,i)=>transferReadProgress(transferLessonPool(n,i,readingPool(i,n,bank)),history))
+  progress=readingLevels.map((_,i)=>{const rows=transferLessonPool(n,i,readingPool(i,n,bank));solo+=readingSummary(rows,history).solo;return transferReadProgress(rows,history)})
  }}catch(error){console.warn('Reading entry unavailable',error)}
  const total=progress.reduce((sum,p)=>sum+p.total,0),read=progress.reduce((sum,p)=>sum+p.read,0)
  const open=!locked&&total>0,complete=open&&read===total
  const status=locked?'Chưa mở':read?'Đã đọc '+read+'/'+total:total+' câu'
- const note=locked?'Mở sau khi hoàn thành '+locked.name:total?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
+ const note=locked?'Mở sau khi hoàn thành '+locked.name:read?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới. Tự làm đúng '+solo+'/'+read+' câu đã trả lời':total?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
  return {open,complete,status,note,progress,marker:complete?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0')}
 }
 function transferActivity(n){
