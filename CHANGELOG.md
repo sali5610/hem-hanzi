@@ -1,3 +1,6 @@
+### 28/12/2026 · Căn giữa nét chữ trên quân
+Căn tâm thị giác Hán tự trên component quân chung bằng bù 0,1em theo cỡ chữ; dùng cùng markup khi lật/gợi ý, giữ kích thước, tranh, màu, hit area, cách chấm và checkpoint. Base 430522ce. Chromium fixture 320/390/430/820/1440 px PASS; lật/gợi ý thật của renderer 390/820/1440 PASS; 8 chữ báo lỗi lệch tâm nét khoảng -1,5 đến +0,25 CSS px sau sửa (trước +2 đến +3,75). PASS vocabulary-tint, syntax và 34 hash. Chưa thử Safari/WebKit và iPhone thật; không chạy full QA hoặc deploy.
+
 ### 28/12/2026 · Ráp cụm phản hồi hội thoại
 21 đoạn, hai cách ráp mỗi đoạn, giữ vế cố định ở câu dài. Cho sửa một lần, lưu kết quả đầu và loại lỗi trong lịch sử luyện thêm. Không tác động SRS. PASS transfer và 34 hash. Chưa kiểm tra iPhone.
 

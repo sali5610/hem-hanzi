@@ -670,7 +670,7 @@ function compactBoardClue(tile,label){
  return collision?label:cue;
 }
 function boardArt(tile,label=undefined){
- if(tile.d.componentOnly)return '<span class="tile-hanzi">'+escapeText(tile.d.h)+'</span>';
+ if(tile.d.componentOnly)return tileTextFace(tile.d.h);
  if(typeof playSession!=='undefined'&&playSession?.characterBoardVersion&&activeActivity()?.key==='characters'){
   const picture=art(tile.d,'tile-art');
   const close=tiles.some(other=>other.image&&other.key!==tile.key&&!distinctApprovedArt(tile.d,other.d)&&(pictureHintNeeded(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
@@ -1631,6 +1631,7 @@ function sceneConflict(a,b,image,other){
 // Reuse tile DOM and face markup while the same board is active. Rebuilding
 // every tile on a tap restarts image layout/decoding and delays the visible flip.
 let paintedBoard=null;
+function tileTextFace(text){return '<span class="tile-hanzi">'+escapeText(text)+'</span>';}
 const matchMotionMs=200;
 // A semantic tint belongs to a vocabulary sense, not to a radical or a quiz answer.
 function vocabularyTint(card){
@@ -1662,7 +1663,7 @@ function render(){
  if(!reuse){
   if(mode===3)prepareRecording(activeWords[wordIndex]);else tiles.forEach(tile=>prepareRecording(tile.d));
   const labels=tiles.map(t=>t.image?boardClue(t):'');
-  const faces=tiles.map((t,i)=>t.image?boardArt(t,labels[i]):'<span class="tile-hanzi">'+escapeText(t.text)+'</span>');
+  const faces=tiles.map((t,i)=>t.image?boardArt(t,labels[i]):tileTextFace(t.text));
   const states=tiles.map((t,i)=>tileAppearance(t,i,labels[i]));
   board.innerHTML=tiles.map((t,i)=>{
    const s=states[i];return `<button class="${s.cls}" data-i="${i}" ${t.done?'disabled':''} aria-label="${escapeText(s.label)}" lang="${s.lang}" aria-pressed="${s.pressed}"><span class="tile-face">${s.hide?'<span class="tile-back">漢</span>':faces[i]}</span></button>`;
@@ -2056,7 +2057,7 @@ function startReview(){if(!practice)returnStage=stage;practice=true;practiceDone
 function exitPractice(){practice=false;reviewPool=null;practiceDone={};closeCollection();startStage(returnStage)}
 $('#enterpractice').onclick=startReview;$('#exitpractice').onclick=exitPractice;
 
-$('#hint').onclick=()=>{if(mode===4){hintAssembly();return}if(locked||hints<=0||matched===total())return;hints--;let ids=[];if(mode===3){const need=wordTiles(activeWords[wordIndex])[selected.length];ids=[tiles.findIndex((t,i)=>!selected.includes(i)&&t.text===need)]}else{const a=selected.length?selected[0]:tiles.findIndex(t=>!t.done);if(a<0)return;ids=[a,tiles.findIndex((t,i)=>i!==a&&!t.done&&matchingTiles(t,tiles[a]))]}const epoch=round;ids=ids.filter(i=>i>=0);if(mode===3&&ids.length&&typeof srsCaptureWordFailure==='function'){roundHinted.add(activeWords[wordIndex].h);srsCaptureWordFailure(activeWords[wordIndex],true)}const hintedChars=new Set();ids.forEach(i=>{roundHinted.add(tiles[i].d.h);if(!hintedChars.has(tiles[i].d.h)){if (!isHiddenMemoryBoard()) record(tiles[i].d,false,true);hintedChars.add(tiles[i].d.h)}const el=document.querySelector(`[data-i="${i}"]`);el.classList.add('hinted');if(variant==='memory'){el.querySelector('.tile-face').innerHTML=tiles[i].image?art(tiles[i].d,'tile-art'):tiles[i].text;el.setAttribute('aria-label',visibleTileLabel(tiles[i]));el.setAttribute('lang',visibleTileLang(tiles[i]))}});updateHUD();$('#status').textContent='Gợi ý đang sáng · cặp này cần ôn lại.';if(typeof savePlayState==='function')savePlayState();setTimeout(()=>{if(epoch===round&&!locked)render()},1500)};
+$('#hint').onclick=()=>{if(mode===4){hintAssembly();return}if(locked||hints<=0||matched===total())return;hints--;let ids=[];if(mode===3){const need=wordTiles(activeWords[wordIndex])[selected.length];ids=[tiles.findIndex((t,i)=>!selected.includes(i)&&t.text===need)]}else{const a=selected.length?selected[0]:tiles.findIndex(t=>!t.done);if(a<0)return;ids=[a,tiles.findIndex((t,i)=>i!==a&&!t.done&&matchingTiles(t,tiles[a]))]}const epoch=round;ids=ids.filter(i=>i>=0);if(mode===3&&ids.length&&typeof srsCaptureWordFailure==='function'){roundHinted.add(activeWords[wordIndex].h);srsCaptureWordFailure(activeWords[wordIndex],true)}const hintedChars=new Set();ids.forEach(i=>{roundHinted.add(tiles[i].d.h);if(!hintedChars.has(tiles[i].d.h)){if (!isHiddenMemoryBoard()) record(tiles[i].d,false,true);hintedChars.add(tiles[i].d.h)}const el=document.querySelector(`[data-i="${i}"]`);el.classList.add('hinted');if(variant==='memory'){el.querySelector('.tile-face').innerHTML=tiles[i].image?art(tiles[i].d,'tile-art'):tileTextFace(tiles[i].text);el.classList.toggle('long-text',!tiles[i].image&&tiles[i].text.length>1);el.setAttribute('aria-label',visibleTileLabel(tiles[i]));el.setAttribute('lang',visibleTileLang(tiles[i]))}});updateHUD();$('#status').textContent='Gợi ý đang sáng · cặp này cần ôn lại.';if(typeof savePlayState==='function')savePlayState();setTimeout(()=>{if(epoch===round&&!locked)render()},1500)};
 document.querySelectorAll('[data-match]').forEach(b=>b.onclick=()=>{const next=b.dataset.match;if(progress.matchMode===next)return;lessonPage=0;progress.matchMode=next;mode=selectedMode(0);persist();init()});
 let roundResultsReturnY=0;
 function showRoundResults(){
