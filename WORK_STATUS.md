@@ -1,3 +1,6 @@
+### 28/12/2026 · Hoàn tất batch 7
+Thay 去年, 今, 明年 bằng lịch 12 tháng không ghi năm. Đã thay 63 tranh, còn 28 tranh ưu tiên cần rà. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
 ### 28/12/2026 · Ra phố thử chữ – mục tiêu và hồ sơ
 274 câu có mục tiêu xác định, 7 câu đối chiếu mới. 236 câu có lựa chọn hoặc đáp án nhiễu đã gắn nhãn. Hồ sơ ngữ cảnh hiển thị tra từ và tự đọc, giữ điểm SRS. Gợi ý mức dựa trên 3–5 câu gần nhất, ngưỡng tự đúng 80%. PASS transfer và asset-versions, chưa thử iPhone.
 

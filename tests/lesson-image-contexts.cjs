@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const foodPaths=new Set('part-7c73 l8-996d l6-7c73-996d part-997a l5-997a-5b50 l6-5305-5b50 part-9762 l5-9762-6761-513f part-996d'.split(' ').map(name=>'hsk/'+name));
 const marketPaths=new Set('l10-82f9-679c l10-6c34-679c part-679c l8-591a l10-5c11 l10-65a4 l6-4e70 l13-5356 l10-94b1'.split(' ').map(name=>'hsk/'+name));
 const transportPaths=new Set('l11-8f66 l6-51fa-79df-8f66 l11-5f00-8f66 l6-5750 l13-5750 l14-706b-8f66 l15-98de-673a l15-673a-573a l15-5927-5174-673a-573a'.split(' ').map(name=>'hsk/'+name));
-const calendarPaths=new Set('approved-yesterday approved-today approved-tomorrow l5-661f-671f modern-approved-month part-671f'.split(' ').map(name=>'hsk/'+name));
+const calendarPaths=new Set('approved-yesterday approved-today approved-tomorrow l5-661f-671f modern-approved-month part-671f modern-approved-last-year part-4eca modern-approved-next-year'.split(' ').map(name=>'hsk/'+name));
 const {run}=require('./game-harness.cjs').makeApp([],'#learn',null,{legacyStorage:true});
 
 // Every lesson context must survive gallery selection and stale saved image fields.
