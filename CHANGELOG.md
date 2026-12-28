@@ -1,3 +1,6 @@
+### 28/12/2026 · Gợi ý bàn cũ
+102 nghĩa rút gọn trên ô thay tranh dễ nhầm. Giữ nhãn đầy đủ cho trình đọc màn hình và khi trùng gợi ý. PASS shared-learning-art, card-gallery, lesson-image-contexts, vocabulary-tint, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa kiểm trực quan iPhone. Không deploy.
+
 ### 28/12/2026 · Chữ trong ô vuông
 Cỡ chữ theo mặt ô cho từ dài và nghĩa tiếng Việt dự phòng. Tính kích thước lý thuyết 178 mục × 8 độ rộng. PASS shared-learning-art, vocabulary-tint, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa kiểm trình duyệt, iPhone hay nghĩa dài trên bàn lưu cũ. Không deploy.
 

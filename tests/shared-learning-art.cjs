@@ -149,3 +149,18 @@ for(const width of [60,72,80,94,110,128,160,200]){
   }
 }
 console.log('Square tile text geometry:',words.length,'entries at 8 inner widths');
+
+assert(run(`(()=>{
+ const old=tiles;
+ try{
+  const d=hskCards.find(d=>quizMeaning(d)==='lượng từ chung cho người và vật');
+  const t={d,key:1,image:true};
+  tiles=[t];
+  const full=boardClue(t);
+  if(compactBoardClue(t,full)!=='đếm người, vật'||visibleTileLabel(t)!==full)return false;
+  if(compactBoardClue(t,'nghĩa khác')!=='nghĩa khác')return false;
+  tiles.push({key:2,image:true,d:{h:'A',m:'đếm người, vật'}});
+  return compactBoardClue(t,full)===full &&
+   [...compactBoardMeanings].every(([meaning,cue])=>cue.length<=18&&cue.length<meaning.length);
+ }finally{tiles=old}
+})()`),'shorten only known senses and preserve distinct accessible clues');

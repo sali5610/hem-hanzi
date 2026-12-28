@@ -550,6 +550,121 @@ function similarTileScenes(a,b){
  const left=cardImage(a),right=cardImage(b);
  return captionScenes.some(group=>group.has(left)&&group.has(right));
 }
+// Exact senses only. Keep full boardClue labels for assistive technology.
+const compactBoardMeanings=new Map([
+ ["ngài; ông; bà; thầy/cô (kính ngữ)", "ngài (kính ngữ)"],
+ ["không sao; không có việc gì", "không sao"],
+ ["chúng tôi; chúng ta", "chúng tôi, ta"],
+ ["lượng từ chung cho người và vật", "đếm người, vật"],
+ ["còn… thì sao? (hỏi tiếp)", "còn… thì sao?"],
+ ["lượng từ đếm người trong gia đình", "đếm người nhà"],
+ ["ngày (trong cách ghi ngày tháng)", "ngày ghi lịch"],
+ ["nó (chỉ vật hoặc con vật)", "nó (vật, thú)"],
+ ["điện thoại; cuộc gọi", "điện thoại"],
+ ["đồ đạc; thứ; món đồ", "đồ đạc"],
+ ["một ít; một số (lượng từ)", "một ít"],
+ ["đi bằng; ngồi (phương tiện)", "đi bằng xe"],
+ ["giờ (khi nói mấy giờ)", "giờ trên đồng hồ"],
+ ["buổi sáng (trước trưa)", "buổi sáng"],
+ ["vào học; học trên lớp", "vào học"],
+ ["lớp học (nhóm học sinh)", "lớp học"],
+ ["phút (đơn vị đo khoảng thời gian)", "phút"],
+ ["con (lượng từ đếm động vật)", "đếm con vật"],
+ ["ở, tại (giới thiệu nơi làm việc gì)", "ở, tại"],
+ ["to, lớn (kích thước)", "to, lớn"],
+ ["lượng từ đếm cửa hàng, doanh nghiệp hoặc hộ gia đình", "đếm cửa hàng"],
+ ["trên (sau danh từ thường đọc nhẹ); phía trên", "phía trên"],
+ ["cuốn, quyển (đếm sách)", "đếm sách"],
+ ["làm (một việc hoặc hoạt động)", "làm một việc"],
+ ["hay, êm tai (âm thanh hoặc giọng hát)", "êm tai"],
+ ["đồng; tệ (cách nói thường ngày)", "tệ (khẩu ngữ)"],
+ ["cân Trung Quốc (500 g ở Trung Quốc đại lục)", "cân (500 g)"],
+ ["lượng từ đếm từng món quần áo", "đếm áo quần"],
+ ["nhân dân tệ (đơn vị tiền)", "nhân dân tệ"],
+ ["nam; thuộc giới nam", "nam"],
+ ["biết (một thông tin)", "biết"],
+ ["đang (việc đang diễn ra)", "đang diễn ra"],
+ ["xe, phương tiện có bánh", "xe"],
+ ["đang (đứng trước hành động)", "đang làm"],
+ ["theo học (một cấp học)", "theo học"],
+ ["thức dậy, ra khỏi giường", "thức dậy"],
+ ["rồi (báo tình hình đã thay đổi)", "đổi rồi"],
+ ["cảm thấy; thấy rằng", "cảm thấy"],
+ ["rơi; đổ xuống (mưa, tuyết)", "mưa rơi"],
+ ["đi khám bệnh (góc nhìn người bệnh)", "đi khám bệnh"],
+ ["một chút; một ít (chỉ lượng)", "một chút"],
+ ["ngày (đơn vị đếm thời lượng)", "đếm số ngày"],
+ ["rồi mới; sau đó (hành động kế tiếp)", "rồi mới"],
+ ["bạn trai (người yêu)", "bạn trai"],
+ ["lại (việc đã xảy ra thêm lần nữa)", "lại lần nữa"],
+ ["lại; lại một lần nữa (việc đã lặp lại)", "lại lần nữa"],
+ ["ông; ngài (cách xưng hô lịch sự)", "ông, ngài"],
+ ["lên, bước lên (tàu, xe)", "lên xe"],
+ ["khởi hành, chạy (tàu, xe)", "khởi hành"],
+ ["một số (người hoặc vật)", "một số"],
+ ["đánh dấu hành động đã xảy ra hoặc được hoàn tất; không tự xác định thì quá khứ", "đã xảy ra"],
+ ["tiếng Hán, tiếng Trung", "tiếng Trung"],
+ ["vào học, theo học (một cấp học)", "vào học"],
+ ["họ (nhóm nam hoặc nhóm có cả nam và nữ)", "họ (có nam)"],
+ ["chúng (đồ vật hoặc con vật)", "chúng (vật)"],
+ ["thích; rất thích làm gì", "rất thích"],
+ ["cái nào; người nào (chọn trong một nhóm)", "cái nào?"],
+ ["vui; thú vị (khi chơi hoặc đi tham quan)", "chơi vui"],
+ ["Bắc Kinh (thủ đô Trung Quốc)", "Bắc Kinh"],
+ ["giờ; tiếng đồng hồ (khoảng thời gian)", "tiếng đồng hồ"],
+ ["người nhà; thành viên gia đình", "người nhà"],
+ ["thời gian; thời gian rảnh", "thời gian"],
+ ["sân bay Đại Hưng (ở Bắc Kinh)", "sân bay Đại Hưng"],
+ ["hai (trước lượng từ)", "hai khi đếm"],
+ ["to, lớn; trong từ chỉ mọi người, gợi phạm vi cả nhóm", "cả nhóm"],
+ ["nhà, gia đình; trong từ chỉ mọi người, không chỉ nhà riêng", "nhà, gia đình"],
+ ["yếu tố kính trọng trong danh xưng thầy, cô; không chỉ tuổi tác", "kính gọi thầy cô"],
+ ["Âm qì trong từ “không có gì”", "âm qì"],
+ ["hướng tới người chịu ảnh hưởng; thành phần của lời xin lỗi cố định", "đối với"],
+ ["niềm vui, hứng khởi", "hứng khởi"],
+ ["Trung, chỉ Trung Quốc", "Trung Quốc"],
+ ["pháp; chỉ nước Pháp", "nước Pháp"],
+ ["hậu tố danh từ, đọc nhẹ zi", "đuôi nhẹ zi"],
+ ["tốt; đứng trước động từ để đánh giá trải nghiệm nhìn", "nhìn đẹp"],
+ ["sáng khi đứng riêng; chỉ thời điểm kế tiếp trong từ ngày mai", "mai (ngày tới)"],
+ ["Âm dōng trong từ “đồ đạc; thứ; món đồ”", "âm dōng"],
+ ["tốt; đứng trước động từ để đánh giá trải nghiệm ăn", "ăn ngon"],
+ ["bình an khi đứng riêng; trong tên thành phố Tây An là yếu tố tên riêng", "An ở Tây An"],
+ ["phần trước trong một khoảng thời gian", "phần trước"],
+ ["phần sau trong một khoảng thời gian", "phần sau"],
+ ["tốt; đứng trước động từ để đánh giá trải nghiệm nghe", "nghe hay"],
+ ["nhân viên; thành viên", "thành viên"],
+ ["thành phần nhận diện tên quả táo; không dùng riêng với nghĩa quả táo", "trong quả táo"],
+ ["Âm pián trong từ “rẻ; vừa túi tiền”", "âm pián"],
+ ["Âm shāng trong từ “cửa hàng”", "âm shāng"],
+ ["quần áo; âm đọc nhẹ", "quần áo"],
+ ["âm nhẹ me trong từ hỏi ý kiến “thấy thế nào?”", "âm nhẹ me"],
+ ["Âm dà trong từ “trường đại học”", "âm dà"],
+ ["chỉ người theo học trong danh xưng; không phải nghĩa sinh ra", "người học"],
+ ["một chút, mức độ nhẹ", "chút ít"],
+ ["người; dùng trong danh xưng lịch sự", "trong danh xưng"],
+ ["lượng từ chung; có thể đọc nhẹ", "đếm (âm nhẹ)"],
+ ["Âm zhōng trong từ “buổi trưa”", "âm zhōng"],
+ ["Âm jiàn trong từ “nghe thấy”", "âm jiàn"],
+ ["Âm míng trong từ “năm sau”", "âm míng"],
+ ["Âm xiǎo trong từ “trường tiểu học”", "tiểu học"],
+ ["hậu tố chỉ số nhiều", "chỉ số nhiều"],
+ ["nó (vật hoặc con vật)", "nó (vật, thú)"],
+ ["Âm hǎo trong từ “vui; thú vị (khi chơi hoặc đi tham quan)”", "âm hǎo"],
+ ["Âm xī trong từ “Tây An (thành phố)”", "Tây ở Tây An"],
+ ["Âm xiǎo trong từ “giờ; tiếng đồng hồ (khoảng thời gian)”", "giờ đồng hồ"],
+ ["khoảng; khoảng cách", "khoảng cách"],
+]);
+function compactBoardClue(tile,label){
+ const cue=compactBoardMeanings.get(label);
+ if(!cue)return label;
+ const collision=tiles.some(other=>{
+  if(!other.image||other.key===tile.key)return false;
+  const full=boardClue(other);
+  return full!==label&&(compactBoardMeanings.get(full)||full)===cue;
+ });
+ return collision?label:cue;
+}
 function boardArt(tile,label=undefined){
  if(tile.d.componentOnly)return '<span class="tile-hanzi">'+escapeText(tile.d.h)+'</span>';
  if(typeof playSession!=='undefined'&&playSession?.characterBoardVersion&&activeActivity()?.key==='characters'){
@@ -563,7 +678,7 @@ function boardArt(tile,label=undefined){
  }
  // Older saved boards can contain distractors the current planner separates.
  const shared=tiles.some(other=>other.image && other.key!==tile.key && !distinctApprovedArt(tile.d,other.d) && (visualConflict(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
- return shared ? '<span class="radical-clue">'+escapeText(label??boardClue(tile))+'</span>' : art(tile.d,'tile-art');
+ return shared ? '<span class="radical-clue">'+escapeText(compactBoardClue(tile,label??boardClue(tile)))+'</span>' : art(tile.d,'tile-art');
 }
 
 const modes=[['木','Nhớ mặt chữ','Ghép chữ giống nhau'],['画','Chữ & hình','Ghép chữ với tranh'],['氵','Cùng một bộ','Ghép chữ chung bộ thủ'],['拼','Ghép thành từ','Ráp 2–3 chữ']];
