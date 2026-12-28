@@ -480,6 +480,20 @@ function quizMeaning(card) {
  return reading?'Âm '+reading:'Nghĩa theo ngữ cảnh';
 }
 
+const timeArtwork=new Set('l7-70b9 l7-5206 part-949f l15-65f6-95f4 l7-73b0-5728 l7-5206-949f modern-approved-morning modern-sundial modern-approved-afternoon modern-am part-5348 modern-pm part-65e9 l7-65e9-4e0a l15-65e9 part-65f6 part-95f4-interval right-now'.split(' ').map(name=>'hsk/'+name));
+const medicalArtwork=new Set('l11-533b l7-533b-9662 l8-533b-751f l8-80e1-533b-751f l8-75c5-4eba l12-770b-75c5 modern-examine l12-751f-75c5 l12-75c5'.split(' ').map(name=>'hsk/'+name));
+const schoolArtwork=new Set('u5b66-751f u8001-5e08 u540c-5b66 l8-5b66-6821 l7-4e0a-8bfe l7-4e0b-8bfe l9-5b66-4e60 l9-8bfb-4e66 l14-5199 l14-5c0f-5b66 l14-4e2d-5b66 l11-5927-5b66 part-6821 part-8bfb part-4e60 part-751f-student part-9662'.split(' ').map(name=>'hsk/'+name));
+const foodArtwork=new Set('part-7c73 l8-996d l6-7c73-996d part-997a l5-997a-5b50 l6-5305-5b50 part-9762 l5-9762-6761-513f part-996d'.split(' ').map(name=>'hsk/'+name));
+const marketArtwork=new Set('l10-82f9-679c l10-6c34-679c part-679c l8-591a l10-5c11 l10-65a4 l6-4e70 l13-5356 l10-94b1'.split(' ').map(name=>'hsk/'+name));
+const transportArtwork=new Set('l11-8f66 l6-51fa-79df-8f66 l11-5f00-8f66 l6-5750 l13-5750 l14-706b-8f66 l15-98de-673a l15-673a-573a l15-5927-5174-673a-573a'.split(' ').map(name=>'hsk/'+name));
+const calendarArtwork=new Set('approved-yesterday approved-today approved-tomorrow l5-661f-671f modern-approved-month part-671f modern-approved-last-year part-4eca modern-approved-next-year'.split(' ').map(name=>'hsk/'+name));
+function distinctApprovedArt(a,b){
+ const left=cardImage(a);
+ const group=timeArtwork.has(left)?timeArtwork:schoolArtwork.has(left)?schoolArtwork:foodArtwork.has(left)?foodArtwork:marketArtwork.has(left)?marketArtwork:transportArtwork.has(left)?transportArtwork:calendarArtwork.has(left)?calendarArtwork:medicalArtwork;
+ if(!group.has(left))return false;
+ const right=cardImage(b);
+ return left!==right&&group.has(right);
+}
 function art(card, cls = '', study = false) {
  const d=currentCardContext(card);
  if(d.componentOnly)return '<span class="tile-hanzi" lang="zh-CN">'+escapeText(d.h)+'</span>';
@@ -492,7 +506,7 @@ function art(card, cls = '', study = false) {
  }
  const example=lessonExampleWord(d);
  const meaning=quiz?quizMeaning(d):example && cardImage(example)===asset ? example.m : d.m;
- return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${(asset==='hsk/part-5c0f'||asset==='hsk/modern-feel')?'leaf-opinion-1':asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
+ return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${timeArtwork.has(asset)?'time-20261228':medicalArtwork.has(asset)?'medical-20261228':schoolArtwork.has(asset)?'school-20261228':foodArtwork.has(asset)?'food-20261228':marketArtwork.has(asset)?'market-20261228':transportArtwork.has(asset)?'transport-20261228':calendarArtwork.has(asset)?'calendar-20261228':(asset==='hsk/part-5c0f'||asset==='hsk/modern-feel')?'leaf-opinion-1':asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
 }
 function artClue(card,quiz=false){
  return `<span class="radical-clue">${escapeText(quiz?quizMeaning(card):currentCardContext(card).m)}</span>`;
@@ -501,30 +515,174 @@ function artClue(card,quiz=false){
 // ambiguous pair needs its reading, and only after the face is revealed.
 function boardClue(tile){
  const asset=cardImage(tile.d);
+ if(asset==='hsk/first-symptom')return 'bắt đầu mắc bệnh';
+ if(asset==='hsk/right-now')return 'hiện tại';
  if(asset==='hsk/professional-badge')return 'người làm nghề';
  if(asset==='hsk/related-puzzle')return 'liên quan';
  if(asset==='hsk/emphasis-umbrella')return 'đấy, cơ';
  const meaning=quizMeaning(tile.d);
  const normalize=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
  const same=tiles.some(other=>other.image && other.key!==tile.key &&
-  normalize(quizMeaning(other.d))===normalize(meaning) && visualConflict(tile.d,other.d));
+  normalize(quizMeaning(other.d))===normalize(meaning) && (visualConflict(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
  const reading=same?String(currentCardContext(tile.d).p||'').trim():'';
  return reading&&!/\p{Script=Han}/u.test(reading)?meaning+' · '+reading:meaning;
 }
+// Render-only groups: changing planner conflicts would move saved board indices.
+const captionScenes=[
+ ['approved-today','approved-yesterday','approved-tomorrow','modern-approved-date','modern-approved-month','l5-65e5','l5-661f-671f','part-671f','part-4eca','part-6628','modern-next','part-660e-next','modern-approved-next-year','modern-approved-last-year'],
+ ['modern-am','modern-pm','part-5348','part-65e9','modern-sundial','modern-approved-morning','modern-approved-afternoon','l7-65e9-4e0a','l15-65e9'],
+ ['l7-5206-949f','l7-5206','l7-70b9','part-949f','part-65f6'],
+ ['l9-5b66-4e60','l9-8bfb-4e66','part-8bfb','part-4e60','u5b66-751f','part-751f-student','l14-5199'],
+ ['part-6821','l8-5b66-6821','l14-4e2d-5b66','l14-5c0f-5b66','l11-5927-5b66','part-9662'],
+ ['modern-approved-scene-apple','part-679c','l10-6c34-679c','l10-82f9-679c','l10-65a4','l8-591a','l10-5c11'],
+ ['part-7c73','part-996d','l8-996d','l6-7c73-996d'],
+ ['part-997a','l5-997a-5b50','l6-5305-5b50'],
+ ['part-9762','part-6761','l5-9762-6761-513f'],
+ ['surname-hu','professional-badge','l11-533b','part-533b','l8-533b-751f','l8-80e1-533b-751f','l7-533b-9662','modern-examine','l12-770b-75c5'],
+ ['first-symptom','l12-75c5','part-75c5','l12-751f-75c5'],
+ ['l7-70b9','l7-5206','part-949f','part-65f6','part-95f4-interval','right-now','l7-73b0-5728','l15-65f6-95f4']
+].map(names=>new Set(names.map(name=>'hsk/'+name)));
+const shortSceneCues=new Map([
+ ['modern-am','trước trưa'],['modern-pm','sau trưa'],['modern-next','ngày mai'],
+ ['part-660e-next','năm sau'],['modern-approved-scene-apple','trong từ táo'],
+ ['modern-garment-unit','đếm quần áo'],['modern-approved-general-counter','lượng từ chung'],
+ ['modern-small-degree','một chút'],['part-95f4-interval','khoảng thời gian'],
+ ['part-751f-student','người học'],['l14-4e0a-school','theo học'],
+ ['modern-suffix','hậu tố'],['modern-animal-count','đếm con vật']
+].map(([name,cue])=>['hsk/'+name,cue]));
+function similarTileScenes(a,b){
+ const left=cardImage(a),right=cardImage(b);
+ return captionScenes.some(group=>group.has(left)&&group.has(right));
+}
+// Exact senses only. Keep full boardClue labels for assistive technology.
+const compactBoardMeanings=new Map([
+ ["ngài; ông; bà; thầy/cô (kính ngữ)", "ngài (kính ngữ)"],
+ ["không sao; không có việc gì", "không sao"],
+ ["chúng tôi; chúng ta", "chúng tôi, ta"],
+ ["lượng từ chung cho người và vật", "đếm người, vật"],
+ ["còn… thì sao? (hỏi tiếp)", "còn… thì sao?"],
+ ["lượng từ đếm người trong gia đình", "đếm người nhà"],
+ ["ngày (trong cách ghi ngày tháng)", "ngày ghi lịch"],
+ ["nó (chỉ vật hoặc con vật)", "nó (vật, thú)"],
+ ["điện thoại; cuộc gọi", "điện thoại"],
+ ["đồ đạc; thứ; món đồ", "đồ đạc"],
+ ["một ít; một số (lượng từ)", "một ít"],
+ ["đi bằng; ngồi (phương tiện)", "đi bằng xe"],
+ ["giờ (khi nói mấy giờ)", "giờ trên đồng hồ"],
+ ["buổi sáng (trước trưa)", "buổi sáng"],
+ ["vào học; học trên lớp", "vào học"],
+ ["lớp học (nhóm học sinh)", "lớp học"],
+ ["phút (đơn vị đo khoảng thời gian)", "phút"],
+ ["con (lượng từ đếm động vật)", "đếm con vật"],
+ ["ở, tại (giới thiệu nơi làm việc gì)", "ở, tại"],
+ ["to, lớn (kích thước)", "to, lớn"],
+ ["lượng từ đếm cửa hàng, doanh nghiệp hoặc hộ gia đình", "đếm cửa hàng"],
+ ["trên (sau danh từ thường đọc nhẹ); phía trên", "phía trên"],
+ ["cuốn, quyển (đếm sách)", "đếm sách"],
+ ["làm (một việc hoặc hoạt động)", "làm một việc"],
+ ["hay, êm tai (âm thanh hoặc giọng hát)", "êm tai"],
+ ["đồng; tệ (cách nói thường ngày)", "tệ (khẩu ngữ)"],
+ ["cân Trung Quốc (500 g ở Trung Quốc đại lục)", "cân (500 g)"],
+ ["lượng từ đếm từng món quần áo", "đếm áo quần"],
+ ["nhân dân tệ (đơn vị tiền)", "nhân dân tệ"],
+ ["nam; thuộc giới nam", "nam"],
+ ["biết (một thông tin)", "biết"],
+ ["đang (việc đang diễn ra)", "đang diễn ra"],
+ ["xe, phương tiện có bánh", "xe"],
+ ["đang (đứng trước hành động)", "đang làm"],
+ ["theo học (một cấp học)", "theo học"],
+ ["thức dậy, ra khỏi giường", "thức dậy"],
+ ["rồi (báo tình hình đã thay đổi)", "đổi rồi"],
+ ["cảm thấy; thấy rằng", "cảm thấy"],
+ ["rơi; đổ xuống (mưa, tuyết)", "mưa rơi"],
+ ["đi khám bệnh (góc nhìn người bệnh)", "đi khám bệnh"],
+ ["một chút; một ít (chỉ lượng)", "một chút"],
+ ["ngày (đơn vị đếm thời lượng)", "đếm số ngày"],
+ ["rồi mới; sau đó (hành động kế tiếp)", "rồi mới"],
+ ["bạn trai (người yêu)", "bạn trai"],
+ ["lại (việc đã xảy ra thêm lần nữa)", "lại lần nữa"],
+ ["lại; lại một lần nữa (việc đã lặp lại)", "lại lần nữa"],
+ ["ông; ngài (cách xưng hô lịch sự)", "ông, ngài"],
+ ["lên, bước lên (tàu, xe)", "lên xe"],
+ ["khởi hành, chạy (tàu, xe)", "khởi hành"],
+ ["một số (người hoặc vật)", "một số"],
+ ["đánh dấu hành động đã xảy ra hoặc được hoàn tất; không tự xác định thì quá khứ", "đã xảy ra"],
+ ["tiếng Hán, tiếng Trung", "tiếng Trung"],
+ ["vào học, theo học (một cấp học)", "vào học"],
+ ["họ (nhóm nam hoặc nhóm có cả nam và nữ)", "họ (có nam)"],
+ ["chúng (đồ vật hoặc con vật)", "chúng (vật)"],
+ ["thích; rất thích làm gì", "rất thích"],
+ ["cái nào; người nào (chọn trong một nhóm)", "cái nào?"],
+ ["vui; thú vị (khi chơi hoặc đi tham quan)", "chơi vui"],
+ ["Bắc Kinh (thủ đô Trung Quốc)", "Bắc Kinh"],
+ ["giờ; tiếng đồng hồ (khoảng thời gian)", "tiếng đồng hồ"],
+ ["người nhà; thành viên gia đình", "người nhà"],
+ ["thời gian; thời gian rảnh", "thời gian"],
+ ["sân bay Đại Hưng (ở Bắc Kinh)", "sân bay Đại Hưng"],
+ ["hai (trước lượng từ)", "hai khi đếm"],
+ ["to, lớn; trong từ chỉ mọi người, gợi phạm vi cả nhóm", "cả nhóm"],
+ ["nhà, gia đình; trong từ chỉ mọi người, không chỉ nhà riêng", "nhà, gia đình"],
+ ["yếu tố kính trọng trong danh xưng thầy, cô; không chỉ tuổi tác", "kính gọi thầy cô"],
+ ["Âm qì trong từ “không có gì”", "âm qì"],
+ ["hướng tới người chịu ảnh hưởng; thành phần của lời xin lỗi cố định", "đối với"],
+ ["niềm vui, hứng khởi", "hứng khởi"],
+ ["Trung, chỉ Trung Quốc", "Trung Quốc"],
+ ["pháp; chỉ nước Pháp", "nước Pháp"],
+ ["hậu tố danh từ, đọc nhẹ zi", "đuôi nhẹ zi"],
+ ["tốt; đứng trước động từ để đánh giá trải nghiệm nhìn", "nhìn đẹp"],
+ ["sáng khi đứng riêng; chỉ thời điểm kế tiếp trong từ ngày mai", "mai (ngày tới)"],
+ ["Âm dōng trong từ “đồ đạc; thứ; món đồ”", "âm dōng"],
+ ["tốt; đứng trước động từ để đánh giá trải nghiệm ăn", "ăn ngon"],
+ ["bình an khi đứng riêng; trong tên thành phố Tây An là yếu tố tên riêng", "An ở Tây An"],
+ ["phần trước trong một khoảng thời gian", "phần trước"],
+ ["phần sau trong một khoảng thời gian", "phần sau"],
+ ["tốt; đứng trước động từ để đánh giá trải nghiệm nghe", "nghe hay"],
+ ["nhân viên; thành viên", "thành viên"],
+ ["thành phần nhận diện tên quả táo; không dùng riêng với nghĩa quả táo", "trong quả táo"],
+ ["Âm pián trong từ “rẻ; vừa túi tiền”", "âm pián"],
+ ["Âm shāng trong từ “cửa hàng”", "âm shāng"],
+ ["quần áo; âm đọc nhẹ", "quần áo"],
+ ["âm nhẹ me trong từ hỏi ý kiến “thấy thế nào?”", "âm nhẹ me"],
+ ["Âm dà trong từ “trường đại học”", "âm dà"],
+ ["chỉ người theo học trong danh xưng; không phải nghĩa sinh ra", "người học"],
+ ["một chút, mức độ nhẹ", "chút ít"],
+ ["người; dùng trong danh xưng lịch sự", "trong danh xưng"],
+ ["lượng từ chung; có thể đọc nhẹ", "đếm (âm nhẹ)"],
+ ["Âm zhōng trong từ “buổi trưa”", "âm zhōng"],
+ ["Âm jiàn trong từ “nghe thấy”", "âm jiàn"],
+ ["Âm míng trong từ “năm sau”", "âm míng"],
+ ["Âm xiǎo trong từ “trường tiểu học”", "tiểu học"],
+ ["hậu tố chỉ số nhiều", "chỉ số nhiều"],
+ ["nó (vật hoặc con vật)", "nó (vật, thú)"],
+ ["Âm hǎo trong từ “vui; thú vị (khi chơi hoặc đi tham quan)”", "âm hǎo"],
+ ["Âm xī trong từ “Tây An (thành phố)”", "Tây ở Tây An"],
+ ["Âm xiǎo trong từ “giờ; tiếng đồng hồ (khoảng thời gian)”", "giờ đồng hồ"],
+ ["khoảng; khoảng cách", "khoảng cách"],
+]);
+function compactBoardClue(tile,label){
+ const cue=compactBoardMeanings.get(label);
+ if(!cue)return label;
+ const collision=tiles.some(other=>{
+  if(!other.image||other.key===tile.key)return false;
+  const full=boardClue(other);
+  return full!==label&&(compactBoardMeanings.get(full)||full)===cue;
+ });
+ return collision?label:cue;
+}
 function boardArt(tile,label=undefined){
- if(tile.d.componentOnly)return '<span class="tile-hanzi">'+escapeText(tile.d.h)+'</span>';
+ if(tile.d.componentOnly)return tileTextFace(tile.d.h);
  if(typeof playSession!=='undefined'&&playSession?.characterBoardVersion&&activeActivity()?.key==='characters'){
   const picture=art(tile.d,'tile-art');
-  const close=tiles.some(other=>other.image&&other.key!==tile.key&&pictureHintNeeded(tile.d,other.d));
+  const close=tiles.some(other=>other.image&&other.key!==tile.key&&!distinctApprovedArt(tile.d,other.d)&&(pictureHintNeeded(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
   if(!close)return picture;
   const d=currentCardContext(tile.d);
   const short={日:'ngày · viết',号:'ngày · nói',杯:'cốc',二:'số hai',两:'hai · đếm'};
-  const cue=(d.h==='号'&&!d.m.startsWith('ngày')?'số':short[d.h])||String(label??boardClue(tile)).split(/[;(]/)[0].trim();
+  const cue=shortSceneCues.get(cardImage(d))||(d.h==='号'&&!d.m.startsWith('ngày')?'số':short[d.h])||String(label??boardClue(tile)).split(/[;(]/)[0].trim();
   return picture+'<span class="scene-caption">'+escapeText(cue.length<=18?cue:currentCardContext(tile.d).p)+'</span>';
  }
  // Older saved boards can contain distractors the current planner separates.
- const shared=tiles.some(other=>other.image && other.key!==tile.key && visualConflict(tile.d,other.d));
- return shared ? '<span class="radical-clue">'+escapeText(label??boardClue(tile))+'</span>' : art(tile.d,'tile-art');
+ const shared=tiles.some(other=>other.image && other.key!==tile.key && !distinctApprovedArt(tile.d,other.d) && (visualConflict(tile.d,other.d)||similarTileScenes(tile.d,other.d)));
+ return shared ? '<span class="radical-clue">'+escapeText(compactBoardClue(tile,label??boardClue(tile)))+'</span>' : art(tile.d,'tile-art');
 }
 
 const modes=[['木','Nhớ mặt chữ','Ghép chữ giống nhau'],['画','Chữ & hình','Ghép chữ với tranh'],['氵','Cùng một bộ','Ghép chữ chung bộ thủ'],['拼','Ghép thành từ','Ráp 2–3 chữ']];
@@ -1473,6 +1631,7 @@ function sceneConflict(a,b,image,other){
 // Reuse tile DOM and face markup while the same board is active. Rebuilding
 // every tile on a tap restarts image layout/decoding and delays the visible flip.
 let paintedBoard=null;
+function tileTextFace(text){return '<span class="tile-hanzi">'+escapeText(text)+'</span>';}
 const matchMotionMs=200;
 // A semantic tint belongs to a vocabulary sense, not to a radical or a quiz answer.
 function vocabularyTint(card){
@@ -1504,7 +1663,7 @@ function render(){
  if(!reuse){
   if(mode===3)prepareRecording(activeWords[wordIndex]);else tiles.forEach(tile=>prepareRecording(tile.d));
   const labels=tiles.map(t=>t.image?boardClue(t):'');
-  const faces=tiles.map((t,i)=>t.image?boardArt(t,labels[i]):'<span class="tile-hanzi">'+escapeText(t.text)+'</span>');
+  const faces=tiles.map((t,i)=>t.image?boardArt(t,labels[i]):tileTextFace(t.text));
   const states=tiles.map((t,i)=>tileAppearance(t,i,labels[i]));
   board.innerHTML=tiles.map((t,i)=>{
    const s=states[i];return `<button class="${s.cls}" data-i="${i}" ${t.done?'disabled':''} aria-label="${escapeText(s.label)}" lang="${s.lang}" aria-pressed="${s.pressed}"><span class="tile-face">${s.hide?'<span class="tile-back">漢</span>':faces[i]}</span></button>`;
@@ -1898,7 +2057,7 @@ function startReview(){if(!practice)returnStage=stage;practice=true;practiceDone
 function exitPractice(){practice=false;reviewPool=null;practiceDone={};closeCollection();startStage(returnStage)}
 $('#enterpractice').onclick=startReview;$('#exitpractice').onclick=exitPractice;
 
-$('#hint').onclick=()=>{if(mode===4){hintAssembly();return}if(locked||hints<=0||matched===total())return;hints--;let ids=[];if(mode===3){const need=wordTiles(activeWords[wordIndex])[selected.length];ids=[tiles.findIndex((t,i)=>!selected.includes(i)&&t.text===need)]}else{const a=selected.length?selected[0]:tiles.findIndex(t=>!t.done);if(a<0)return;ids=[a,tiles.findIndex((t,i)=>i!==a&&!t.done&&matchingTiles(t,tiles[a]))]}const epoch=round;ids=ids.filter(i=>i>=0);if(mode===3&&ids.length&&typeof srsCaptureWordFailure==='function'){roundHinted.add(activeWords[wordIndex].h);srsCaptureWordFailure(activeWords[wordIndex],true)}const hintedChars=new Set();ids.forEach(i=>{roundHinted.add(tiles[i].d.h);if(!hintedChars.has(tiles[i].d.h)){if (!isHiddenMemoryBoard()) record(tiles[i].d,false,true);hintedChars.add(tiles[i].d.h)}const el=document.querySelector(`[data-i="${i}"]`);el.classList.add('hinted');if(variant==='memory'){el.querySelector('.tile-face').innerHTML=tiles[i].image?art(tiles[i].d,'tile-art'):tiles[i].text;el.setAttribute('aria-label',visibleTileLabel(tiles[i]));el.setAttribute('lang',visibleTileLang(tiles[i]))}});updateHUD();$('#status').textContent='Gợi ý đang sáng · cặp này cần ôn lại.';if(typeof savePlayState==='function')savePlayState();setTimeout(()=>{if(epoch===round&&!locked)render()},1500)};
+$('#hint').onclick=()=>{if(mode===4){hintAssembly();return}if(locked||hints<=0||matched===total())return;hints--;let ids=[];if(mode===3){const need=wordTiles(activeWords[wordIndex])[selected.length];ids=[tiles.findIndex((t,i)=>!selected.includes(i)&&t.text===need)]}else{const a=selected.length?selected[0]:tiles.findIndex(t=>!t.done);if(a<0)return;ids=[a,tiles.findIndex((t,i)=>i!==a&&!t.done&&matchingTiles(t,tiles[a]))]}const epoch=round;ids=ids.filter(i=>i>=0);if(mode===3&&ids.length&&typeof srsCaptureWordFailure==='function'){roundHinted.add(activeWords[wordIndex].h);srsCaptureWordFailure(activeWords[wordIndex],true)}const hintedChars=new Set();ids.forEach(i=>{roundHinted.add(tiles[i].d.h);if(!hintedChars.has(tiles[i].d.h)){if (!isHiddenMemoryBoard()) record(tiles[i].d,false,true);hintedChars.add(tiles[i].d.h)}const el=document.querySelector(`[data-i="${i}"]`);el.classList.add('hinted');if(variant==='memory'){el.querySelector('.tile-face').innerHTML=tiles[i].image?art(tiles[i].d,'tile-art'):tileTextFace(tiles[i].text);el.classList.toggle('long-text',!tiles[i].image&&tiles[i].text.length>1);el.setAttribute('aria-label',visibleTileLabel(tiles[i]));el.setAttribute('lang',visibleTileLang(tiles[i]))}});updateHUD();$('#status').textContent='Gợi ý đang sáng · cặp này cần ôn lại.';if(typeof savePlayState==='function')savePlayState();setTimeout(()=>{if(epoch===round&&!locked)render()},1500)};
 document.querySelectorAll('[data-match]').forEach(b=>b.onclick=()=>{const next=b.dataset.match;if(progress.matchMode===next)return;lessonPage=0;progress.matchMode=next;mode=selectedMode(0);persist();init()});
 let roundResultsReturnY=0;
 function showRoundResults(){

@@ -12,10 +12,10 @@ const readingFrames={
  'lớp':'sapo spo','làm quen':'spo sapo','quốc tịch':'spdo spdo','bận':'sap SSsap',
  'gia đình':'spddo po','tuổi':'Sspp Sspp','món':'sppo appo','điểm đến':'sapo apo',
  'giờ':'saaap aaap','sách':'sspddo sspo',
- 'việc làm':'saaap saap','đọc':'sap sapo',
- 'lịch đi':'sapo apo','sở thích':'sppo sppo','đơn hàng':'ppiddo fff','nghề':'spo spo',
- 'phương tiện':'spopo sppo','mua sắm':'sppo apo','đang làm':'sap sapo',
- 'giờ tan làm':'saaap saaap','nơi gặp':'aaaap aaaap','tặng sách':'spiddo',
+ 'đọc':'sap sapo',
+ 'sở thích':'sppo sppo','đơn hàng':'ppiddo fff','nghề':'spo spo',
+ 'phương tiện':'spopo sppo','mua sắm':'sppo apo',
+ 'nơi gặp':'aaaap aaaap','tặng sách':'spiddo',
  'bài 1':'v g v g','bài 2':'spo apo','bài 3':'SSsap SSsap','bài 4':'spddo spddo',
  'bài 5':'sppo sppo','bài 6':'sappopo sppo','bài 7':'saaap saaap','bài 8':'saaap saap',
  'bài 9':'SSspoo SSspoo','bài 10':'saapddo spoo','bài 11':'saapo sapo',
@@ -27,7 +27,7 @@ const readingFrames={
  'hẹn':'saaapx saapp aaapx','món ăn':'sppo appo sappo ppo','công việc':'saap saaap saaap',
  'sách':'sspddo sspddo spddo','kế hoạch':'sappo tsapo tsppo','điểm hẹn':'saaapx sappo saaapx',
  'đổi điểm':'sppo sappo ppo sssppo','chọn món':'sppo appo sappo ppo','gộp đơn':'spddo spddo spddo',
- 'ca làm':'saaap saaap saaap','tìm người':'saap saap saaap','chuyển quà':'spiddo spiddo',
+ 'tìm người':'saap saap saaap','chuyển quà':'spiddo spiddo',
  'nghỉ làm':'saap saap saaap','chênh lệch':'sppddo sppddo sapo','tuyến đi':'sappo aaap appo',
  'biết làm':'sppo sappo ppo sappo',
  'bài 1':'v g g v g v g','bài 2':'spo sapo sapo spo','bài 3':'SSspdo SSspdo spddox',
@@ -108,6 +108,64 @@ for(const [level,source] of [[1,`1|v g g|老师 ， 谢谢 ！ 不客气 ！|Ai 
   readingContrasts[level].push([topic,zh,q+' Gõ chữ Hán.',answer,meaning,note])
  }
 }
+Object.assign(readingFrames[2],{
+ 'hỏi giờ':'sapox saapo apo','gọi nước':'sppo sapo ppiddo',
+ 'hỏi nghề':'spox sapo Sspo','mượn sách':'spddox pddo pddo'
+})
+// One authored example per construction. Retain original sentence keys for history.
+const readingExamples={1:[
+ ["sở thích","哥哥 喜欢 吃 包子 ， 妹妹 喜欢 吃 面包 。","妹妹 thích ăn món gì?","bánh mì|bánh bao|Cả hai món","Anh trai thích ăn bánh bao, em gái thích ăn bánh mì.","Đọc món sau 喜欢吃 của 妹妹."],
+ ["đơn hàng","请 给 我 三 杯 茶 ， 四 杯 水 。","Điền số lượng vào phiếu gọi món “茶 ___ 杯”.","三|3","Cho tôi 3 ly trà và 4 ly nước.","茶 là trà, 水 là nước.",true],
+ ["nghề","弟弟 是 老师 ， 妈妈 是 医生 。","Ai là bác sĩ? Gõ cách gọi trong câu.","妈妈","Em trai là giáo viên, mẹ là bác sĩ.","老师 dạy học, 医生 khám bệnh."],
+ ["phương tiện","妈妈 坐 出租车 去 学校 ， 爸爸 开车 去 书店 。","Người đi taxi đi đâu?","trường|nhà sách|bệnh viện","Mẹ đi taxi đến trường, ba lái xe đến nhà sách.","坐出租车 là đi taxi, 开车 là lái xe."],
+ ["mua sắm","爸爸 买 了 包子 ， 没 买 米饭 。","Món nào không được mua? Gõ tên món.","米饭","Ba đã mua bánh bao, không mua cơm.","没买 phủ định hành động mua."],
+ ["nơi gặp","上午 在 学校 前 见 ， 下午 在 超市 外边 见 。","Buổi sáng gặp ở đâu?","Trước trường|Bên ngoài siêu thị|Trước siêu thị","Sáng gặp trước trường, chiều gặp bên ngoài siêu thị.","前 chỉ phía trước, 外边 chỉ bên ngoài."],
+ ["tặng sách","弟弟 给 爸爸 两 本 书 。","Ai nhận sách? Gõ cách gọi trong câu.","爸爸","Em trai tặng ba 2 quyển sách.","Người đứng sau 给 nhận sách."],
+ ["bài 1","同学 ， 再见 ！ 老师 ， 谢谢 ！","Người nói cảm ơn ai?","thầy|bạn học|Cả hai","Chào tạm biệt bạn học! Cảm ơn thầy!","Xem cách gọi ngay trước 谢谢."],
+ ["bài 2","我 认识 你 ， 不 认识 学生 。","Tôi không biết ai?","học sinh|bạn|Cả hai","Tôi biết bạn, không biết học sinh.","不 phủ định vế sau."],
+ ["bài 3","我 的 姐姐 很 忙 ， 我 的 老师 不 忙 。","Ai không bận? Gõ đúng từ trong câu.","老师","Chị của tôi rất bận, thầy của tôi không bận.","Tìm người đứng trước 不忙."],
+ ["bài 4","同学 有 两 个 孩子 ， 姐姐 有 三 个 孩子 。","Ai có hai con? Gõ đúng từ trong câu.","同学","Bạn học có hai con, chị có ba con.","三个孩子 là ba đứa con."],
+ ["bài 5","妹妹 会 做 饺子 ， 妈妈 会 做 面条儿 。","Ai biết làm mì? Gõ đúng từ trong câu.","妈妈","Em biết làm sủi cảo, mẹ biết làm mì.","会做 chỉ khả năng làm món ăn."],
+ ["bài 6","妈妈 今天 想 去 超市 买 牛奶 ， 爸爸 想 买 包子 。","Ai muốn mua bánh bao?","ba|mẹ|Cả hai","Hôm nay mẹ muốn đi siêu thị mua sữa, ba muốn mua bánh bao.","买 sau 去超市 nêu mục đích."],
+ ["bài 7","爸爸 上午 八 点 上班 ， 姐姐 下午 五 点 下班 。","Ai tan làm lúc năm giờ?","chị|ba|Cả hai","Ba đi làm lúc tám giờ sáng, chị tan làm lúc năm giờ chiều.","下班 là tan làm."],
+ ["bài 8","姐姐 今天 在 医院 工作 ， 妹妹 在 学校 工作 。","Ai làm ở bệnh viện?","chị|em|Cả hai","Hôm nay chị làm ở bệnh viện, em làm ở trường.","在 đứng trước nơi làm việc."],
+ ["bài 9","姐姐 的 书 在 桌子 上 ， 哥哥 的 书 在 椅子 上 。","Sách của ai trên ghế? Gõ đúng từ trong câu.","哥哥","Sách của chị trên bàn, sách của anh trên ghế.","的 chỉ chủ sở hữu."],
+ ["bài 10","哥哥 在 超市 买 两 斤 苹果 ， 妹妹 买 三 斤 。","Ai mua hai cân táo? Gõ đúng từ trong câu.","哥哥","Anh mua hai cân táo ở siêu thị, em mua ba cân.","Vế sau lược bỏ 苹果."],
+ ["bài 11","妹妹 在 家 看 电视 ， 妈妈 正在 买 书 。","Ai đang mua sách? Gõ đúng từ trong câu.","妈妈","Em đang xem ti vi ở nhà, mẹ đang mua sách.","看电视 và 买书 là hai hoạt động khác nhau."],
+ ["bài 12","妈妈 今天 觉得 有点儿 冷 ， 爸爸 想 喝 一点儿 水 。","Ai hơi lạnh?","mẹ|ba|Cả hai","Hôm nay mẹ hơi lạnh, ba muốn uống chút nước.","一点儿 chỉ lượng nước."],
+ ["bài 13","爸爸 想 喝 两 杯 茶 ， 姐姐 想 喝 一 杯 水 。","Ai muốn uống nước?","chị|ba|Cả hai","Ba muốn uống hai ly trà, chị muốn uống một ly nước.","一杯水 là một ly nước."],
+ ["bài 14","姐姐 和 妹妹 都 会 说 中文 ， 妹妹 也 会 写 汉字 。","Ngoài em, ai cũng biết nói tiếng Trung? Gõ đúng từ trong câu.","姐姐","Chị và em đều biết nói tiếng Trung, em còn biết viết chữ Hán.","都 áp dụng cho cả hai, 也 thêm một kỹ năng."],
+ ["bài 15","姐姐 明年 想 去 北京 ， 哥哥 想 去 西安 。","Ai muốn đi Tây An? Gõ đúng từ trong câu.","哥哥","Sang năm chị muốn đi Bắc Kinh, anh muốn đi Tây An.","Ghép từng người với địa điểm sau 想去."]
+],2:[
+ ["hỏi giờ","你 今天 去 学校 吗 ？ 我 今天 不 去 学校 ， 明天 去 学校 。","Bạn cần ghi ngày đi học vào lịch. Gõ ngày được xác nhận.","明天","Hôm nay bạn đi học à? Hôm nay tôi không đến trường, mai tôi đến trường.","不去 bác bỏ hôm nay. 明天 mở đầu lịch mới."],
+ ["gọi nước","你 想 喝 什么 ？ 我 不 喝 茶 ， 请 给 我 两 杯 水 。","Gõ tên đồ uống cần mang ra.","水","Bạn muốn uống gì? Tôi không uống trà, cho tôi hai ly nước.","Lời gọi món nằm sau 请给我."],
+ ["hỏi nghề","你 是 医生 吗 ？ 我 不 是 医生 ， 我 姐姐 是 医生 。","Ai là bác sĩ? Gõ từ chỉ quan hệ.","姐姐","Bạn là bác sĩ à? Tôi không phải bác sĩ, chị tôi là bác sĩ.","不是 phủ định nghề của người trả lời."],
+ ["mượn sách","你 有 三 本 书 吗 ？ 有 两 本 书 ， 没有 三 本 书 。","Gõ số sách thực có bằng chữ Hán.","两|二|2","Bạn có ba quyển sách không? Tôi có hai quyển, không có ba quyển.","三 là số trong câu hỏi, 两 là số được xác nhận.",true],
+ ["đổi điểm","姐姐 想 去 学校 。 哥哥 不 想 去 学校 ， 想 去 医院 。 姐姐 和 哥哥 去 了 医院 。","Hai người cuối cùng đi đâu? Gõ địa điểm.","医院","Chị gái muốn đi trường. Anh trai muốn đi bệnh viện thay vì trường. Cả hai đã đi bệnh viện.","想 chỉ mong muốn. 去了 cho biết chuyến đi đã diễn ra."],
+ ["chọn món","哥哥 爱 吃 包子 ， 也 爱 吃 面包 。 妹妹 不 爱 吃 包子 ， 爱 吃 面包 。","Nếu muốn chọn món cả hai đều thích, nên chọn gì?","bánh mì|bánh bao|Không có món chung","Anh trai thích cả bánh bao và bánh mì. Em gái không thích bánh bao nhưng thích bánh mì.","Loại món sau 不爱吃."],
+ ["gộp đơn","哥哥 要 两 杯 茶 。 妹妹 要 三 杯 茶 。 妈妈 要 一 杯 水 。","Cần chuẩn bị tổng cộng mấy ly trà? Gõ số.","五|5","Anh trai gọi 2 ly trà, em gái gọi 3 ly trà, mẹ gọi một ly nước.","Chỉ cộng trà của anh trai và em gái, bỏ ly nước.",true],
+ ["tìm người","妈妈 在 学校 工作 。 爸爸 在 书店 工作 。 哥哥 也 在 书店 工作 。","Ai làm khác nơi với hai người kia?","mẹ|ba|anh trai","Mẹ làm ở trường, ba và anh trai làm ở nhà sách.","也 cho biết anh trai làm cùng nơi với ba."],
+ ["chuyển quà","爸爸 给 姐姐 一 本 书 。 姐姐 给 妹妹 一 个 苹果 。","Ai vừa nhận sách vừa tặng trái cây? Gõ cách gọi trong đoạn.","姐姐","Ba tặng chị gái một quyển sách. Chị gái tặng em gái một quả táo.","Tìm người đứng sau 给 lần đầu và trước 给 lần sau."],
+ ["nghỉ làm","姐姐 今天 不 上班 。 妹妹 明天 不 上班 。 弟弟 今天 也 不 上班 。","Chỉ ai được nói rõ là nghỉ ngày mai?","em gái|chị gái|em trai","Chị gái nghỉ hôm nay, em gái nghỉ mai, em trai cũng nghỉ hôm nay.","也 nối hai người nghỉ hôm nay. Chỉ em gái được nhắc cùng 明天."],
+ ["chênh lệch","哥哥 买 了 四 本 书 。 弟弟 买 了 两 本 书 。 妈妈 没 买 书 。","Hai người đã mua sách chênh nhau mấy quyển? Gõ số.","二|2","Anh trai mua 4 quyển, em trai mua 2 quyển, mẹ không mua.","Lấy 4 trừ 2.",true],
+ ["tuyến đi","妹妹 昨天 去 了 学校 ， 今天 在 超市 工作 ， 明天 想 去 医院 。","Nơi nào mới chỉ nằm trong dự định?","bệnh viện|trường|siêu thị","Em gái hôm qua đi trường, hôm nay làm ở siêu thị, mai muốn đi bệnh viện.","明天想去 đánh dấu dự định ngày mai."],
+ ["biết làm","弟弟 会 做 包子 。 爸爸 不 会 做 包子 ， 会 做 饺子 。 姐姐 也 会 做 包子 。","Ai được nói rõ là biết làm sủi cảo nhưng không biết làm bánh bao? Gõ cách gọi trong đoạn.","爸爸","Em trai biết làm bánh bao. Ba không biết làm bánh bao nhưng biết làm sủi cảo. Chị gái cũng biết làm bánh bao.","Cần thỏa cả hai điều kiện 不会做 và 会做."],
+ ["bài 1","同学 ， 谢谢 ！ 不客气 ！ 老师 ， 再见 ！ 同学 ， 再见 ！","Ai vừa được cảm ơn vừa được chào tạm biệt?","bạn học|thầy|Cả hai","Cảm ơn bạn học! Không có gì! Tạm biệt thầy! Tạm biệt bạn học!","Tìm cách gọi lặp lại trước 谢谢 và 再见."],
+ ["bài 2","我 认识 你 ， 你 也 认识 我 。 我 不 认识 学生 ， 学生 认识 我 。","Tôi và ai biết nhau?","bạn|học sinh|Cả hai","Tôi và bạn biết nhau. Tôi không biết học sinh, nhưng học sinh biết tôi.","Đối chiếu chủ ngữ trước 认识 ở hai vế cuối."],
+ ["bài 3","我 的 姐姐 是 中国 人 ， 我 的 老师 是 泰国 人 。 你 认识 我 的 姐姐 吗 ？","Người được hỏi đến ở cuối là người nước nào? Gõ đúng từ trong câu.","中国","Chị của tôi là người Trung Quốc, thầy của tôi là người Thái. Bạn có biết chị của tôi không?","Nối người trong câu hỏi với quốc tịch ở đầu."],
+ ["bài 4","同学 有 两 个 女儿 ， 没有 哥哥 。 姐姐 有 一 个 哥哥 ， 也 有 三 个 女儿 。","Ai có con gái nhưng không có anh trai? Gõ đúng từ trong câu.","同学","Bạn học có hai con gái, không có anh trai. Chị có một anh trai và ba con gái.","So sánh 两个 và 三个 trước 女儿."],
+ ["bài 5","妹妹 喜欢 饺子 ， 不 会 做 饺子 。 妈妈 会 做 饺子 ， 今天 很 忙 。","Ai biết làm sủi cảo nhưng đang bận? Gõ đúng từ trong câu.","妈妈","Em thích sủi cảo nhưng không biết làm. Mẹ biết làm nhưng hôm nay rất bận.","Phân biệt sở thích và khả năng."],
+ ["bài 6","妈妈 今天 想 去 超市 买 牛奶 ， 爸爸 也 想 去 。 爸爸 今天 很 忙 ， 明天 坐 出租车 去 超市 。","Ai muốn đi siêu thị để mua sữa hôm nay?","mẹ|ba|Cả hai","Hôm nay mẹ muốn đi siêu thị mua sữa. Ba cũng muốn đi nhưng hôm nay bận, mai mới đi taxi đến siêu thị.","Nối 也想去 với lịch ngày mai."],
+ ["bài 7","爸爸 下午 五 点 下班 ， 姐姐 六 点 半 下班 。 我 想 六 点 坐 出租车 去 看 电影 。","Theo lịch, ai đã tan làm trước lúc tôi đi?","ba|chị|Cả hai","Ba tan làm lúc năm giờ chiều, chị lúc sáu rưỡi. Tôi muốn đi taxi xem phim lúc sáu giờ.","So sánh 五点 và 六点半 với 六点."],
+ ["bài 8","姐姐 在 医院 工作 ， 妹妹 在 学校 工作 。 今天 下午 我 想 去 看 在 医院 工作 的 人 。","Ai làm ở nơi khác với người tôi muốn thăm?","em|chị|Cả hai","Chị làm ở bệnh viện, em làm ở trường. Chiều nay tôi muốn thăm người làm ở bệnh viện.","在医院工作的 bổ nghĩa cho 人."],
+ ["bài 9","姐姐 和 哥哥 上午 去 书店 买 书 。 姐姐 买 的 两 本 书 在 桌子 上 ， 哥哥 买 的 那 本 在 椅子 上 。","Ai mua cuốn duy nhất nằm trên ghế? Gõ đúng từ trong câu.","哥哥","Sáng nay chị và anh đi nhà sách mua sách. Hai cuốn chị mua ở trên bàn, cuốn anh mua ở trên ghế.","那本 thay cho 那本书. Tìm người đứng trước 买的."],
+ ["bài 10","苹果 很 贵 ， 哥哥 没 买 苹果 。 妹妹 在 学校 外边 的 超市 买 三 斤 便宜 的 苹果 。","Ai không mua táo vì giá cao? Gõ đúng từ trong câu.","哥哥","Táo đắt, anh không mua. Em mua ba cân táo rẻ ở siêu thị ngoài trường.","没买 phủ định việc mua của người đầu."],
+ ["bài 11","妹妹 昨天 开车 去 医院 ， 今天 在 家 看 电视 。 妈妈 今天 也 去 医院 ， 坐 出租车 去 。","Ai đến bệnh viện sau và không tự lái xe? Gõ đúng từ trong câu.","妈妈","Hôm qua em lái xe đến bệnh viện, hôm nay đang xem ti vi ở nhà. Hôm nay mẹ cũng đến bệnh viện bằng taxi.","Đối chiếu 昨天 với 今天 và 开车 với 坐出租车."],
+ ["bài 12","妈妈 昨天 生病 了 ， 今天 在 家 。 爸爸 觉得 有点儿 冷 ， 下午 想 去 医院 看病 。","Ai mới định đi khám chiều nay?","ba|mẹ|Cả hai","Hôm qua mẹ bị ốm, hôm nay ở nhà. Ba thấy hơi lạnh, chiều muốn đến bệnh viện khám.","生病了 cho biết sự thay đổi, 想 chỉ ý định."],
+ ["bài 13","请 给 爸爸 一 杯 茶 ， 给 姐姐 两 杯 水 。 爸爸 今天 觉得 有点儿 冷 ， 想 喝 热 茶 。","Ai được gọi ít ly hơn và muốn đồ nóng?","ba|chị|Cả hai","Xin cho ba một ly trà và chị hai ly nước. Hôm nay ba hơi lạnh, muốn uống trà nóng.","So số ly sau mỗi cụm 给 rồi kiểm tra 热茶."],
+ ["bài 14","姐姐 和 妹妹 都 会 说 中文 。 姐姐 会 读书 ， 不 会 写 汉字 。 妹妹 正在 给 老师 写 汉字 。","Ai đang viết cho giáo viên? Gõ đúng từ trong câu.","妹妹","Chị và em đều biết nói tiếng Trung. Chị biết đọc nhưng không biết viết chữ Hán. Em đang viết chữ Hán cho giáo viên.","Phân biệt khả năng chung sau 都 với phủ định sau đó."],
+ ["bài 15","姐姐 和 哥哥 都 爱 北京 。 姐姐 明年 想 去 西安 ， 哥哥 觉得 北京 很 好玩儿 ， 明年 还 想 去 北京 。","Ai yêu Bắc Kinh nhưng dự định đi thành phố khác? Gõ đúng từ trong câu.","姐姐","Chị và anh đều yêu Bắc Kinh. Sang năm chị muốn đi Tây An, anh thấy Bắc Kinh rất vui nên muốn đi Bắc Kinh nữa.","都爱 nói về sở thích chung, 想去 nói về kế hoạch riêng."]
+]}
 const ACTIVITY_DEFS=[
  {key:'radicals',name:'Nhận mặt bộ thủ',group:0,stage:0,desc:'Nhớ hình dáng các bộ xuất hiện trong bài'},
  {key:'assembly',name:'Ráp thành chữ',group:1,stage:1,desc:'Đặt các thành phần vào đúng vị trí'},
@@ -1311,7 +1369,9 @@ function startCumulativeRecallPreview(session){
  if(restored&&restored.session.id===session.id){smartChallengeDraft=restored;go('#review/recall-challenge');return true;}
  if(restored)return false;
  const boards=cumulativeRecallBoards(session);
- const turn=runtime.cumulative.begin({session,boards,studied:c=>lessonComplete(c.lesson)&&!!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0),now:Date.now(),attemptId:'cumulative-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
+ const now=Date.now();
+ const faceDue=c=>SRS_ACTIVE&&srsCardStatus(book[cardId(c)],c,now).dueSkills.includes('face');
+ const turn=runtime.cumulative.begin({session,boards,faceDue,studied:c=>lessonComplete(c.lesson)&&!!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0),now:Date.now(),attemptId:'cumulative-screen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
  if(!turn)return false;
  smartChallengeDraft={turn,session,cards:new Map(boards.find(b=>b.index===turn.position.index&&b.page===turn.position.page).cards.map(c=>[cardId(c),c]))};
  const draft=smartChallengeDraft,origin=location.hash;draft.checkpointRaw=saved?.raw??null;draft.selection=[];
@@ -4050,11 +4110,8 @@ function attachLearningAdvice(root,kind,card=null){
    const comparisons=kind==='mistakes'?api.comparisonRecommendations({groups,profiles,usageMisses:navigationData.usageMisses,
     questionsFor:g=>g.kind==='sound'?soundQuestions(g,hskCards):g.questions,
     relatedGroupsFor:c=>knowledgeComparisonGroups([c],groups)}).groups:[];
+   if(card)transferEvidence(card,profiles[0])
    api.renderLearningAdvice(body,{kind,profiles,comparisons,targets,now,active:!!turn});
-   if(card){
-    const evidence=transferEvidence(card)
-    if(evidence){const line=document.createElement('p');line.textContent=evidence;body.append(line)}
-   }
   }catch{
    if(ticket===version&&panel.isConnected)body.textContent='Chưa tải được gợi ý. Đóng rồi mở lại để thử.';
   }
@@ -4337,6 +4394,7 @@ function transferUrgentWords(d,now=Date.now()){
 }
 function transferPriority(d,history,now=Date.now()){
  const last=history[d.h],answered=last&&!last.seenOnly
+ if(answered&&last.hints?.includes("Phân tích"))return 85
  if(answered&&!last.correct)return 100
  let words=0
  for(const k of transferUrgentWords(d,now)){
@@ -4361,8 +4419,8 @@ function variedReadingRun(rows){
   return true
  })
 }
-function transferGroups(pool,history,now=Date.now()){
- const ranked=pool.map(d=>({d,shape:readingShape(d),p:transferPriority(d,history,now)}))
+function transferGroups(pool,history,now=Date.now(),boost=new Set()){
+ const ranked=pool.map(d=>({d,shape:readingShape(d),p:boost.has(d.h)?99:transferPriority(d,history,now)}))
   .sort((a,b)=>b.p-a.p||(history[a.d.h]?.at||0)-(history[b.d.h]?.at||0)||a.d.lesson-b.d.lesson)
  const groups=[]
  while(ranked.length){
@@ -4387,141 +4445,24 @@ function transferGroups(pool,history,now=Date.now()){
  }
  return groups.sort((a,b)=>Number(b.error)-Number(a.error)||b.priority-a.priority)
 }
-// Spaces mark reviewed word boundaries. Reuse the original card sense and token category.
-// Stable combinations keep history keyed by the same text across sessions.
-// Each family varies the facts being tested as well as the people involved.
-// Contrast two roles. Each ordered pair changes the facts and the expected answer.
-// Keep explicit segmentation so hints and prior-study checks use the same card.
-function cumulativeReadings(level){
- const rows=[]
- // Alternate which fact is tested, keeping the answer tied to its role.
- const reverse=[
-  null,
-  ['Người nói chào tạm biệt ai?','Ai được chào tạm biệt trước?'],
-  ['Tôi không biết ai?','Tôi và ai biết nhau?'],
-  ['Ai rất bận?','Người thứ hai là người nước nào?'],
-  ['Ai có hai con?','Ai có con gái nhưng không có anh trai?'],
-  ['Ai biết làm sủi cảo?','Ai thích sủi cảo nhưng không biết làm?'],
-  ['Ai muốn mua bánh bao?','Ai muốn đi siêu thị để mua sữa hôm nay?'],
-  ['Ai đi làm lúc tám giờ?','Ai chưa tan làm lúc sáu giờ chiều?'],
-  ['Ai làm ở bệnh viện?','Ai làm ở nơi khác với người tôi muốn thăm?'],
-  ['Sách của ai ở trên bàn?','Ai mua hai cuốn để trên bàn?'],
-  ['Ai mua hai cân táo?','Ai không mua táo vì giá cao?'],
-  ['Ai đang xem ti vi?','Ai đã lái xe đến bệnh viện hôm qua?'],
-  ['Ai hơi lạnh?','Ai mới định đi khám chiều nay?'],
-  ['Ai muốn uống trà?','Ai được gọi nhiều ly hơn?'],
-  ['Ngoài #, ai cũng biết nói tiếng Trung?','Ai đang viết cho giáo viên?'],
-  ['Ai muốn đi Bắc Kinh?','Ai muốn quay lại Bắc Kinh vì thấy vui?']
- ]
- const family='姐姐/chị 哥哥/anh 妹妹/em 妈妈/mẹ 爸爸/ba'
- function pair(unit,cast,medium,hard){
-  const actors=cast.split(' ').map(s=>s.split('/'))
-  for(let i=0;i<6;i++){
-   const [a,x]=actors[i%actors.length],[b,y]=actors[(i+1+Math.floor(i/actors.length))%actors.length]
-   const [line,meaning,q,answer,note]=level===1?medium:hard
-   const zh=s=>s.replaceAll('A',a).replaceAll('B',b)
-   const vi=s=>s.replaceAll('@',x).replaceAll('#',y)
-   const flip=i%2===1
-   const question=vi(flip?reverse[unit][level-1]:q)
-   const target=flip?({A:'B',B:'A','中国':'泰国'})[answer]:answer
-   const choice=i>=3&&unit!==14&&target!=='中国'&&target!=='泰国'
-   const options=target==='A'?[x,y]:[y,x]
-   rows.push(['bài '+unit,zh(line),question+(choice?'':' Gõ đúng từ trong câu.'),
-    choice?[...options,'Cả hai'].join('|'):zh(target),vi(meaning),vi(note)])
-  }
- }
- pair(1,'老师/thầy 同学/bạn\u00a0học 大家/mọi\u00a0người',
- ['A ， 再见 ！ B ， 谢谢 ！','Chào tạm biệt @! Cảm ơn #!','Người nói cảm ơn ai?','B','Xem cách gọi ngay trước 谢谢.'],
- ['A ， 谢谢 ！ 不客气 ！ B ， 再见 ！ A ， 再见 ！','Cảm ơn @! Không có gì! Tạm biệt #! Tạm biệt @!','Ai vừa được cảm ơn vừa được chào tạm biệt?','A','Tìm cách gọi lặp lại trước 谢谢 và 再见.'])
- pair(2,'老师/thầy 学生/học\u00a0sinh 你/bạn',
- ['我 认识 A ， 不 认识 B 。','Tôi biết @, không biết #.','Tôi biết ai?','A','不 phủ định vế sau.'],
- ['我 认识 A ， A 也 认识 我 。 我 不 认识 B ， B 认识 我 。','Tôi và @ biết nhau. Tôi không biết #, nhưng # biết tôi.','Ai biết tôi dù tôi không biết họ?','B','Đối chiếu chủ ngữ trước 认识 ở hai vế cuối.'])
- pair(3,'姐姐/chị 老师/thầy 同学/bạn\u00a0học',
- ['我 的 A 很 忙 ， 我 的 B 不 忙 。','@ của tôi rất bận, # của tôi không bận.','Ai không bận?','B','Tìm người đứng trước 不忙.'],
- ['我 的 A 是 中国 人 ， 我 的 B 是 泰国 人 。 你 认识 我 的 A 吗 ？','@ của tôi là người Trung Quốc, # của tôi là người Thái. Bạn có biết @ của tôi không?','Người được hỏi đến ở cuối là người nước nào?','中国','Nối người trong câu hỏi với quốc tịch ở đầu.'])
- pair(4,"老师/thầy 同学/bạn học 姐姐/chị",
- ['A 有 两 个 孩子 ， B 有 三 个 孩子 。','@ có hai con, # có ba con.','Ai có ba con?','B','三个孩子 là ba đứa con.'],
- ['A 有 两 个 女儿 ， 没有 哥哥 。 B 有 一 个 哥哥 ， 也 有 三 个 女儿 。','@ có hai con gái, không có anh trai. # có một anh trai và ba con gái.','Ai có nhiều con gái hơn?','B','So sánh 两个 và 三个 trước 女儿.'])
- pair(5,family,
- ['A 会 做 饺子 ， B 会 做 面条儿 。','@ biết làm sủi cảo, # biết làm mì.','Ai biết làm mì?','B','会做 chỉ khả năng làm món ăn.'],
- ['A 喜欢 饺子 ， 不 会 做 饺子 。 B 会 做 饺子 ， 今天 很 忙 。','@ thích sủi cảo nhưng không biết làm. # biết làm nhưng hôm nay rất bận.','Ai biết làm sủi cảo nhưng đang bận?','B','Phân biệt sở thích và khả năng.'])
- pair(6,family,
- ['A 今天 想 去 超市 买 牛奶 ， B 想 买 包子 。','Hôm nay @ muốn đi siêu thị mua sữa, # muốn mua bánh bao.','Ai muốn mua sữa?','A','买 sau 去超市 nêu mục đích.'],
- ['A 今天 想 去 超市 买 牛奶 ， B 也 想 去 。 B 今天 很 忙 ， 明天 坐 出租车 去 超市 。','Hôm nay @ muốn đi siêu thị mua sữa. # cũng muốn đi nhưng hôm nay bận, mai mới đi taxi đến siêu thị.','Ai cũng muốn đi nhưng phải để hôm sau?','B','Nối 也想去 với lịch ngày mai.'])
- pair(7,family,
- ['A 上午 八 点 上班 ， B 下午 五 点 下班 。','@ đi làm lúc tám giờ sáng, # tan làm lúc năm giờ chiều.','Ai tan làm lúc năm giờ?','B','下班 là tan làm.'],
- ['A 下午 五 点 下班 ， B 六 点 半 下班 。 我 想 六 点 坐 出租车 去 看 电影 。','@ tan làm lúc năm giờ chiều, # lúc sáu rưỡi. Tôi muốn đi taxi xem phim lúc sáu giờ.','Theo lịch, ai đã tan làm trước lúc tôi đi?','A','So sánh 五点 và 六点半 với 六点.'])
- pair(8,family,
- ['A 今天 在 医院 工作 ， B 在 学校 工作 。','Hôm nay @ làm ở bệnh viện, # làm ở trường.','Ai làm ở trường?','B','在 đứng trước nơi làm việc.'],
- ['A 在 医院 工作 ， B 在 学校 工作 。 今天 下午 我 想 去 看 在 医院 工作 的 人 。','@ làm ở bệnh viện, # làm ở trường. Chiều nay tôi muốn thăm người làm ở bệnh viện.','Tôi muốn thăm ai?','A','在医院工作的 bổ nghĩa cho 人.'])
- pair(9,family,
- ['A 的 书 在 桌子 上 ， B 的 书 在 椅子 上 。','Sách của @ trên bàn, sách của # trên ghế.','Sách của ai trên ghế?','B','的 chỉ chủ sở hữu.'],
- ['A 和 B 上午 去 书店 买 书 。 A 买 的 两 本 书 在 桌子 上 ， B 买 的 那 本 在 椅子 上 。','Sáng nay @ và # đi nhà sách mua sách. Hai cuốn @ mua ở trên bàn, cuốn # mua ở trên ghế.','Ai mua cuốn duy nhất nằm trên ghế?','B','那本 thay cho 那本书. Tìm người đứng trước 买的.'])
- pair(10,family,
- ['A 在 超市 买 两 斤 苹果 ， B 买 三 斤 。','@ mua hai cân táo ở siêu thị, # mua ba cân.','Ai mua ba cân táo?','B','Vế sau lược bỏ 苹果.'],
- ['苹果 很 贵 ， A 没 买 苹果 。 B 在 学校 外边 的 超市 买 三 斤 便宜 的 苹果 。','Táo đắt, @ không mua. # mua ba cân táo rẻ ở siêu thị ngoài trường.','Ai thực sự mua táo?','B','没买 phủ định việc mua của người đầu.'])
- pair(11,family,
- ['A 在 家 看 电视 ， B 正在 买 书 。','@ đang xem ti vi ở nhà, # đang mua sách.','Ai đang mua sách?','B','看电视 và 买书 là hai hoạt động khác nhau.'],
- ['A 昨天 开车 去 医院 ， 今天 在 家 看 电视 。 B 今天 也 去 医院 ， 坐 出租车 去 。','Hôm qua @ lái xe đến bệnh viện, hôm nay đang xem ti vi ở nhà. Hôm nay # cũng đến bệnh viện bằng taxi.','Ai đến bệnh viện sau và không tự lái xe?','B','Đối chiếu 昨天 với 今天 và 开车 với 坐出租车.'])
- pair(12,family,
- ['A 今天 觉得 有点儿 冷 ， B 想 喝 一点儿 水 。','Hôm nay @ hơi lạnh, # muốn uống chút nước.','Ai muốn uống nước?','B','一点儿 chỉ lượng nước.'],
- ['A 昨天 生病 了 ， 今天 在 家 。 B 觉得 有点儿 冷 ， 下午 想 去 医院 看病 。','Hôm qua @ bị ốm, hôm nay ở nhà. # thấy hơi lạnh, chiều muốn đến bệnh viện khám.','Ai đã bị ốm từ hôm qua?','A','生病了 cho biết sự thay đổi, 想 chỉ ý định.'])
- pair(13,family,
- ['A 想 喝 两 杯 茶 ， B 想 喝 一 杯 水 。','@ muốn uống hai ly trà, # muốn uống một ly nước.','Ai muốn uống nước?','B','一杯水 là một ly nước.'],
- ['请 给 A 一 杯 茶 ， 给 B 两 杯 水 。 A 今天 觉得 有点儿 冷 ， 想 喝 热 茶 。','Xin cho @ một ly trà và # hai ly nước. Hôm nay @ hơi lạnh, muốn uống trà nóng.','Ai được gọi ít ly hơn và muốn đồ nóng?','A','So số ly sau mỗi cụm 给 rồi kiểm tra 热茶.'])
- pair(14,family,
- ['A 和 B 都 会 说 中文 ， B 也 会 写 汉字 。','@ và # đều biết nói tiếng Trung, # còn biết viết chữ Hán.','Ai được nhắc đích danh là biết viết?','B','都 áp dụng cho cả hai, 也 thêm một kỹ năng.'],
- ['A 和 B 都 会 说 中文 。 A 会 读书 ， 不 会 写 汉字 。 B 正在 给 老师 写 汉字 。','@ và # đều biết nói tiếng Trung. @ biết đọc nhưng không biết viết chữ Hán. # đang viết chữ Hán cho giáo viên.','Ai biết nói nhưng không biết viết chữ Hán?','A','Phân biệt khả năng chung sau 都 với phủ định sau đó.'])
- pair(15,family,
- ['A 明年 想 去 北京 ， B 想 去 西安 。','Sang năm @ muốn đi Bắc Kinh, # muốn đi Tây An.','Ai muốn đi Tây An?','B','Ghép từng người với địa điểm sau 想去.'],
- ['A 和 B 都 爱 北京 。 A 明年 想 去 西安 ， B 觉得 北京 很 好玩儿 ， 明年 还 想 去 北京 。','@ và # đều yêu Bắc Kinh. Sang năm @ muốn đi Tây An, # thấy Bắc Kinh rất vui nên muốn đi Bắc Kinh nữa.','Ai yêu Bắc Kinh nhưng dự định đi thành phố khác?','A','都爱 nói về sở thích chung, 想去 nói về kế hoạch riêng.'])
- return rows
+// Preserve grammatical contrasts (e.g. 都不 vs 不都), not different fillers.
+function readingConstruction(d){
+ const form=d.t.map(([word,color,...roles])=>{
+  if(!color)return word==='？'?'?':'/'
+  const slot=color==='grammar'||/^(是|有|没有|能|会|想|要|可以|在|给|几|多少|谁|什么|哪儿|怎么|哪|呢|吗)$/.test(word)?word:
+   color==='people'||color==='noun'?'N':color
+  return slot+roles.map(n=>n?'1':'0').join('').padEnd(6,'0')
+ }).join(' ')
+ return (d.target?'guess:':'')+form
 }
-
-function readingScenarios(level){
- const rows=[]
- const people=['姐姐','哥哥','妹妹','弟弟','妈妈','爸爸']
- const names=['chị gái','anh trai','em gái','em trai','mẹ','ba']
- const places=['学校','医院','书店','超市'],vn=['trường','bệnh viện','nhà sách','siêu thị']
- const foods=['饺子','包子','面包','米饭'],foodVi=['sủi cảo','bánh bao','bánh mì','cơm']
- const numbers='零一二三四五六七八九十'
- const count=n=>n===2?'两':numbers[n]
- const add=(...row)=>rows.push(row)
- for(let i=0;i<12;i++){
-  const a=i%6,b=(a+1+Math.floor(i/6))%6,c=(a+3)%6
-  const [A,B,C]=[a,b,c].map(j=>people[j]),[x,y,z]=[a,b,c].map(j=>names[j])
-  const p=i%4,r=(p+1+Math.floor(i/4))%4,s=[0,1,2,3].find(j=>j!==p&&j!==r)
-  const P=places[p],R=places[r],S=places[s],u=vn[p],v=vn[r],w=vn[s]
-  const F=foods[p],G=foods[r],f=foodVi[p],g=foodVi[r]
-  const m=p+1,n=r+1,M=count(m),N=count(n),late=i%2===1
-  const who=late?B:A,person=late?y:x
-  const trio=[x,y,z].join('|')
-  const num=(topic,line,q,value,meaning,why)=>add(topic,line,q+' Gõ số.',numbers[value]+'|'+value,meaning,why,true)
-  if(level===1){
-   add('lịch đi',A+' 今天 去 '+P+' ， 明天 去 '+R+' 。',(late?'Ngày mai':'Hôm nay')+' đi đâu? Gõ địa điểm.',late?R:P,x+' hôm nay đi '+u+', ngày mai đi '+v+'.','今天 là hôm nay, 明天 là ngày mai.')
-   add('sở thích',A+' 喜欢 吃 '+F+' ， '+B+' 喜欢 吃 '+G+' 。',who+' thích ăn món gì?',[late?g:f,late?f:g,'Cả hai món'].join('|'),x+' thích ăn '+f+', '+y+' thích ăn '+g+'.','Đọc món sau 喜欢吃 của '+who+'.')
-   num('đơn hàng','请 给 我 '+M+' 杯 茶 ， '+N+' 杯 水 。','Khách gọi mấy ly '+(late?'nước lọc':'trà')+'?',late?n:m,'Cho tôi '+m+' ly trà và '+n+' ly nước.','茶 là trà, 水 là nước.')
-   add('nghề',A+' 是 老师 ， '+B+' 是 医生 。','Ai là '+(late?'bác sĩ':'giáo viên')+'? Gõ cách gọi trong câu.',who,x+' là giáo viên, '+y+' là bác sĩ.','老师 dạy học, 医生 khám bệnh.')
-   add('phương tiện',A+' 坐 出租车 去 '+P+' ， '+B+' 开车 去 '+R+' 。','Người '+(late?'lái xe':'đi taxi')+' đi đâu?',[late?v:u,late?u:v,w].join('|'),x+' đi taxi đến '+u+', '+y+' lái xe đến '+v+'.','坐出租车 là đi taxi, 开车 là lái xe.')
-   add('mua sắm',A+' 买 了 '+F+' ， 没 买 '+G+' 。','Món nào '+(late?'không được mua':'đã được mua')+'? Gõ tên món.',late?G:F,x+' đã mua '+f+', không mua '+g+'.','没买 phủ định hành động mua.')
-   add('đang làm',A+' 正在 读书 ， '+B+' 正在 看 电视 。',who+' đang làm gì?',late?'Xem ti vi|Đọc sách|Làm việc':'Đọc sách|Xem ti vi|Làm việc',x+' đang đọc sách, '+y+' đang xem ti vi.','正在 chỉ việc đang diễn ra.')
-   num('giờ tan làm',A+' 下午 '+M+' 点 下班 ， '+B+' 下午 '+N+' 点 下班 。',who+' tan làm lúc mấy giờ chiều?',late?n:m,x+' tan làm lúc '+m+' giờ chiều, '+y+' lúc '+n+' giờ chiều.','Ghép giờ đứng trước 下班 với đúng người.')
-   add('nơi gặp','上午 在 '+P+' 前 见 ， 下午 在 '+R+' 外边 见 。','Buổi '+(late?'chiều':'sáng')+' gặp ở đâu?',late?'Bên ngoài '+v+'|Trước '+u+'|Bên ngoài '+u:'Trước '+u+'|Bên ngoài '+v+'|Trước '+v,'Sáng gặp trước '+u+', chiều gặp bên ngoài '+v+'.','前 chỉ phía trước, 外边 chỉ bên ngoài.')
-   add('tặng sách',A+' 给 '+B+' '+M+' 本 书 。','Ai '+(late?'nhận':'tặng')+' sách? Gõ cách gọi trong câu.',who,x+' tặng '+y+' '+m+' quyển sách.','Người đứng sau 给 nhận sách.')
-  }else{
-   add('đổi điểm',A+' 想 去 '+P+' 。 '+B+' 不 想 去 '+P+' ， 想 去 '+R+' 。 '+A+' 和 '+B+' 去 了 '+R+' 。','Hai người cuối cùng đi đâu? Gõ địa điểm.',R,x+' muốn đi '+u+'. '+y+' muốn đi '+v+' thay vì '+u+'. Cả hai đã đi '+v+'.','想 chỉ mong muốn. 去了 cho biết chuyến đi đã diễn ra.')
-   add('chọn món',A+' 爱 吃 '+F+' ， 也 爱 吃 '+G+' 。 '+B+' 不 爱 吃 '+(late?F:G)+' ， 爱 吃 '+(late?G:F)+' 。','Nếu muốn chọn món cả hai đều thích, nên chọn gì?',late?g+'|'+f+'|Không có món chung':f+'|'+g+'|Không có món chung',x+' thích cả '+f+' và '+g+'. '+y+' không thích '+(late?f:g)+' nhưng thích '+(late?g:f)+'.','Loại món sau 不爱吃.')
-   num('gộp đơn',A+' 要 '+M+' 杯 茶 。 '+B+' 要 '+N+' 杯 茶 。 '+C+' 要 一 杯 水 。','Cần chuẩn bị tổng cộng mấy ly trà?',m+n,x+' gọi '+m+' ly trà, '+y+' gọi '+n+' ly trà, '+z+' gọi một ly nước.','Chỉ cộng trà của '+x+' và '+y+', bỏ ly nước.')
-   add('ca làm',A+' 下午 '+M+' 点 下班 。 '+B+' 下午 '+N+' 点 下班 。 '+C+' 下午 五 点 下班 。','Ai tan làm thứ hai? Gõ cách gọi trong đoạn.',m>n?A:B,x+' tan làm lúc '+m+' giờ chiều, '+y+' lúc '+n+' giờ chiều, '+z+' lúc 5 giờ chiều.','Trong hai người về trước 5 giờ, chọn người về muộn hơn.')
-   add('tìm người',A+' 在 '+P+' 工作 。 '+B+' 在 '+R+' 工作 。 '+C+' 也 在 '+R+' 工作 。','Ai làm khác nơi với hai người kia?',trio,x+' làm ở '+u+', '+y+' và '+z+' làm ở '+v+'.','也 cho biết '+z+' làm cùng nơi với '+y+'.')
-   add('chuyển quà',A+' 给 '+B+' 一 本 书 。 '+B+' 给 '+C+' 一 个 苹果 。','Ai vừa nhận sách vừa tặng trái cây? Gõ cách gọi trong đoạn.',B,x+' tặng '+y+' một quyển sách. '+y+' tặng '+z+' một quả táo.','Tìm người đứng sau 给 lần đầu và trước 给 lần sau.')
-   add('nghỉ làm',A+' 今天 不 上班 。 '+B+' 明天 不 上班 。 '+C+' 今天 也 不 上班 。','Chỉ ai được nói rõ là nghỉ ngày mai?',[y,x,z].join('|'),x+' nghỉ hôm nay, '+y+' nghỉ mai, '+z+' cũng nghỉ hôm nay.','也 nối hai người nghỉ hôm nay. Chỉ '+y+' được nhắc cùng 明天.')
-   num('chênh lệch',A+' 买 了 '+M+' 本 书 。 '+B+' 买 了 '+N+' 本 书 。 '+C+' 没 买 书 。','Hai người đã mua sách chênh nhau mấy quyển?',Math.abs(m-n),x+' mua '+m+' quyển, '+y+' mua '+n+' quyển, '+z+' không mua.','Lấy '+Math.max(m,n)+' trừ '+Math.min(m,n)+'.')
-   add('tuyến đi',A+' 昨天 去 了 '+P+' ， 今天 在 '+R+' 工作 ， 明天 想 去 '+S+' 。','Nơi nào mới chỉ nằm trong dự định?',[w,u,v].join('|'),x+' hôm qua đi '+u+', hôm nay làm ở '+v+', mai muốn đi '+w+'.','明天想去 đánh dấu dự định ngày mai.')
-   add('biết làm',A+' 会 做 '+F+' 。 '+B+' 不 会 做 '+F+' ， 会 做 '+G+' 。 '+C+' 也 会 做 '+F+' 。','Ai được nói rõ là biết làm '+g+' nhưng không biết làm '+f+'? Gõ cách gọi trong đoạn.',B,x+' biết làm '+f+'. '+y+' không biết làm '+f+' nhưng biết làm '+g+'. '+z+' cũng biết làm '+f+'.','Cần thỏa cả hai điều kiện 不会做 và 会做.')
-  }
- }
- return rows
+function distinctReadings(rows){
+ const seen=new Set()
+ return rows.filter(d=>{
+  const key=readingConstruction(d)
+  if(seen.has(key))return false
+  seen.add(key)
+  return true
+ })
 }
 function readingSyntax(level,topic,tokens){
  const clauses=readingFrames[level][topic]?.split(' ')
@@ -4552,19 +4493,24 @@ function readingRole(token){
  if(['书','男朋友','妹妹'].includes(w))return 'Trung tâm cụm danh từ'
  return ''
 }
+function readingGloss(d,token){
+ const [w,color]=token
+ if(w==='在')return color==='verb'?['zài','động từ','ở, nằm tại']:['zài','giới từ','ở, tại nơi diễn ra hành động']
+ return d.lex[w]
+}
 function readingAnalysis(d){
  const words=d.t.filter(t=>t[1])
  const line=renderAnnotatedHanzi(d.h,d.t)
  const phrase=!words.some(t=>t[4])?({'书店前':'Cụm nơi chốn','九点半':'Cụm thời gian','我男朋友':'Cụm danh từ','两个妹妹':'Cụm danh từ'}[d.h]||'Lời giao tiếp'):''
  const details=words.map(token=>{
   const [w,c]=token
-  return '<p><span class="sentence-hanzi" lang="zh-CN">'+renderPatternSlot({category:c},w,0)+'</span> '+d.lex[w].join(' · ')+'<br><small>'+readingRole(token)+'</small></p>'
+  return '<p><span class="sentence-hanzi" lang="zh-CN">'+renderPatternSlot({category:c},w,0)+'</span> '+readingGloss(d,token).join(' · ')+'<br><small>'+readingRole(token)+'</small></p>'
  }).join('')
  return '<div class="sentence-hanzi" lang="zh-CN">'+line+'</div>'+(phrase?'<small>'+phrase+'</small>':'')+'<p>'+words.map(([w])=>d.lex[w][0]).join(' ')+'</p><b>'+d.m+'</b><p>'+transferZh(d.n)+'</p><details><summary>Từ loại và vai trò</summary>'+details+'</details>'
 }
 
 function readingPool(level,limit,bank=transferBank()){
- if(!level)return bank.filter(d=>transferEligible(d,limit))
+ if(!level)return distinctReadings(bank.filter(d=>transferEligible(d,limit)))
  const words=new Map()
  for(const d of bank)if(!d.target)for(const k of d.keys){
   if(!words.has(k.w))words.set(k.w,{k,d,token:d.t.find(x=>x[0]===k.w)})
@@ -4578,9 +4524,8 @@ function readingPool(level,limit,bank=transferBank()){
  ['tuổi','我 妹妹 十 岁 ， 我 女儿 八 岁 。','Ai nhỏ tuổi hơn? Gõ từ chỉ quan hệ, bỏ 我.','女儿','Em gái tôi mười tuổi, con gái tôi tám tuổi.','八 nhỏ hơn 十 nên con gái ít tuổi hơn.'],
  ['món','我 会 做 饺子 ， 不 会 做 面条儿 。','Món nào người kể biết làm?','Sủi cảo|Mì|Cả hai','Tôi biết làm sủi cảo, không biết làm mì.','不会 chỉ đứng trước món thứ hai.'],
  ['điểm đến','我 今天 去 学校 ， 明天 去 超市 。','Ngày mai đi đâu? Gõ tên địa điểm.','超市','Hôm nay tôi đi học ở trường, ngày mai đi siêu thị.','Tìm địa điểm sau 明天.'],
- ['giờ','我 上午 九 点 上课 ， 下午 五 点 下课 。','Lịch học nào đúng?','9h–17h|9h–15h|5h–9h','Tôi vào học lúc chín giờ sáng và tan học lúc năm giờ chiều.','下午五点 là 17 giờ.'],
+ ['giờ','我 上午 九 点 上课 ， 下午 五 点 下课 。','Chọn khung giờ để ghi vào lịch học.','9h–17h|9h–15h|5h–9h','Tôi vào học lúc chín giờ sáng và tan học lúc năm giờ chiều.','下午五点 là 17 giờ.'],
  ['sách','桌子 上 有 两 本 书 ， 椅子 上 没有 书 。','Sách ở trên vật nào? Gõ tên đồ vật.','桌子','Trên bàn có hai quyển sách, trên ghế không có sách.','有 và 没有 cho biết nơi có và không có sách.'],
- ['việc làm','爸爸 不 在 学校 工作 ， 妈妈 在 学校 工作 。','Ai làm ở trường?','Chỉ mẹ|Chỉ ba|Cả hai','Ba không làm ở trường, mẹ làm ở trường.','不 chỉ phủ định việc của ba.'],
  ['đọc','弟弟 正在 读书 ， 哥哥 正在 看 电视 。','Ai đang đọc sách? Gõ từ chỉ người.','弟弟','Em trai đang đọc sách, anh trai đang xem ti vi.','Ghép 读书 với chủ ngữ của vế đầu.']
  ]:[
  ['giáo viên','我 是 学生 。 你 也 是 学生 。 她 是 我们 的 老师 。','Ai dạy cả hai người? Gõ đại từ trong đoạn.','她','Tôi là học sinh. Bạn cũng là học sinh. Cô ấy là giáo viên của chúng ta.','我们 gộp tôi và bạn. 她 là người dạy cả hai.'],
@@ -4594,9 +4539,9 @@ function readingPool(level,limit,bank=transferBank()){
  ['công việc','妈妈 在 医院 工作 。 爸爸 不 在 医院 工作 。 哥哥 也 在 医院 工作 。','Trong ba người, nhận định nào đúng?','Hai người làm ở bệnh viện, chưa rõ nghề|Hai người chắc chắn là bác sĩ|Chỉ mẹ làm ở bệnh viện','Mẹ làm ở bệnh viện. Ba không làm ở bệnh viện. Anh trai cũng làm ở bệnh viện.','也 nối anh trai với mẹ. Nơi làm việc chưa cho biết nghề.'],
  ['sách','桌子 上 有 两 本 书 。 椅子 上 有 三 本 书 。 我 有 一 本 书 。','Chỉ tính sách trên bàn và ghế, có mấy quyển? Gõ một chữ số.','五|5','Trên bàn có hai quyển, trên ghế có ba quyển. Tôi có một quyển.','Hai cộng ba là năm. Chưa biết sách của tôi ở đâu.',true],
  ['kế hoạch','我 昨天 去 了 超市 。 今天 我 不 去 超市 ， 明天 我 想 去 书店 。','Điều nào chắc chắn đã xảy ra?','Hôm qua đi siêu thị|Hôm nay đi nhà sách|Đã đi cả hai nơi','Hôm qua tôi đã đi siêu thị. Hôm nay tôi không đi siêu thị, mai tôi muốn đi nhà sách.','了 xác nhận chuyến đi hôm qua. 想 chỉ ý muốn.'],
- ['điểm hẹn','我们 在 书店 前 见 吧 ！ 我 不 能 去 书店 。 我们 在 学校 外边 见 吧 ！','Nếu đồng ý với đề nghị cuối, sẽ gặp bên ngoài nơi nào? Gõ tên nơi đó.','学校','Gặp trước nhà sách nhé! Tôi không đi nhà sách được. Gặp ngoài trường nhé!','Địa điểm đầu bị từ chối. Lời hẹn sau dùng 学校外边.']
+ ['điểm hẹn','我们 在 书店 前 见 吧 ！ 我 不 能 去 书店 。 我们 在 学校 外边 见 吧 ！','Nhắn lại để xác nhận nơi gặp cuối cùng. Điền vào “好，在___外边见！”','学校','Gặp trước nhà sách nhé! Tôi không đi nhà sách được. Gặp ngoài trường nhé!','Địa điểm đầu bị từ chối. Lời hẹn sau dùng 学校外边.']
  ]
- return prompts.concat(readingScenarios(level),cumulativeReadings(level),readingContrasts[level]).flatMap(([topic,line,q,answer,m,n,aliases])=>{
+ return distinctReadings(prompts.concat(readingExamples[level],readingContrasts[level]).flatMap(([topic,line,q,answer,m,n,aliases])=>{
   const t=[],keys=[],lex={}
   for(const w of line.split(' ')){
    if(/^[，。！？]$/u.test(w)){t.push([w,null,0]);continue}
@@ -4607,7 +4552,22 @@ function readingPool(level,limit,bank=transferBank()){
    if(!keys.includes(k))keys.push(k)
   }
   readingSyntax(level,topic,t)
-  for(const [word,color] of t){
+  // Resolve reviewed uses after syntax is known. One sentence may need both 在 cards.
+  const contextual=new Set()
+  for(const [i,[word,color]] of t.entries()){
+   const sense=word==='在'?(color==='verb'?'在-7':'在-8'):
+    word==='和'?'和':word==='要'?(t[i+1]?.[0]==='喝'?'要-11':'要-13'):
+    word==='了'?(['买','去'].includes(t[i-1]?.[0])?'了-14':'了-12'):null
+   if(sense&&!contextual.has(sense)){
+    const card=hskCards.find(c=>!c.support&&cardId(c)===sense)
+    if(!card)return []
+    const previous=keys.findIndex(k=>k.w===word&&!contextual.has(k.key))
+    const resolved={w:word,key:sense,at:card.lesson}
+    if(previous<0)keys.push(resolved)
+    else keys[previous]=resolved
+    contextual.add(sense)
+    lex[word]=[card.p,card.pos.toLowerCase(),card.m]
+   }
    if(word==='在'&&color==='verb')lex[word]=['zài','động từ','ở, nằm tại']
    if(word==='给'&&color==='grammar')lex[word]=['gěi','giới từ','cho']
    if(word==='和')lex[word]=['hé','liên từ','và']
@@ -4615,9 +4575,9 @@ function readingPool(level,limit,bank=transferBank()){
   const lesson=Math.max(...keys.map(k=>k.at)),a=answer.split('|')
   const typed=aliases||a.length===1
   const row={lesson,id:'reading/'+level+'/'+topic,h:t.map(x=>x[0]).join(''),t,keys,lex,q,m,n,typed,
-   a:typed?[a[0]]:a,accepted:typed?a:null,scene:'Tin nhắn',kind:typed?'Tự gõ':'Chọn đáp án',fresh:true,mode:'Đọc ngoài đời'}
+   a:typed?[a[0]]:a,accepted:typed?a:null,scene:({'hẹn':'Đổi lịch hẹn','điểm hẹn':'Đổi nơi gặp','đơn hàng':'Gọi món','lớp học':'Lịch học','kế hoạch':'Kế hoạch đi chơi'})[topic]||'Tin nhắn',kind:typed?'Tự gõ':'Chọn đáp án',fresh:true,mode:'Đọc ngoài đời'}
   return transferEligible(row,limit)?[row]:[]
- })
+ }))
 }
 function readingTabs(level,progress=[]){
  return '<div class="reading-tabs" role="group" aria-label="Độ khó">'+readingLevels.map((label,i)=>{
@@ -4635,18 +4595,263 @@ function transferReadProgress(pool,history){
 function transferLevelProgressText(progress){
  return progress.map(({total,read},i)=>readingLevels[i]+': '+(total?read+'/'+total:'Chưa có câu')).join(' · ')
 }
+// Only classify an observed distractor. Free text never enters the saved record.
+const readingConfusions={
+ '1/điểm đến':['time','学校'],'2/hỏi giờ':['time','今天'],
+ '2/điểm hẹn':['plan','书店'],'2/đổi điểm':['plan','学校'],
+ '2/gọi nước':['negation','茶'],'1/lớp':['negation','老师'],
+ '2/hỏi nghề':['negation','我'],'1/bài 3':['negation','姐姐'],
+ '2/mượn sách':['quantity','三','3'],'1/đơn hàng':['quantity','四','4'],
+ '2/gộp đơn':['quantity','六','6'],'2/sách':['quantity','六','6'],
+ '1/bài 9':['owner','姐姐'],'2/chuyển quà':['owner','爸爸','妹妹'],
+ '1/đọc':['actor','哥哥'],'1/bài 5':['actor','妹妹'],'1/bài 11':['actor','妹妹']
+}
+const readingLabels={place:'Địa điểm',inference:'Suy luận',time:'Mốc thời gian',plan:'Kế hoạch cuối cùng',negation:'Phủ định',quantity:'Số lượng',owner:'Người sở hữu hoặc nhận',actor:'Người thực hiện'}
+const readingGoals=new Map([
+ ...["我会做饺子。", "她们都会写汉字。", "我们都会说中文。", "我会做饺子，不会做面条儿。", "你会做饺子吗？我不会。", "我会做饺子，也会做面条儿。妹妹不会做饺子，会做面条儿。", "弟弟会做包子。爸爸不会做包子，会做饺子。姐姐也会做包子。", "你会做面条儿吗？我不会，也不会做饺子。"].map(h=>[h,"ability"]),
+ ...["同学，再见！", "同学，对不起！", "妈妈也喜欢做饭。", "我们去哪儿买东西？", "妈妈坐出租车去。", "晚上去看电影吧！", "我晚上在家读书。", "哥哥下午在家看电视。", "弟弟正在读书。", "爸爸去医院看病。", "你可以问一下。", "我可以问您两个问题吗？", "您多喝一点儿茶。", "你们多吃一点儿。", "我想喝牛奶。", "明天我们坐出租车去超市。", "我可以问您一个问题吗？", "你在家看电视吗？我没看电视，我在家读书。", "你昨天几点起床？我六点起床，八点开车去上班。"].map(h=>[h,"action"]),
+ ...["妹妹生病了。", "爸爸生病了。", "我很忙，我的姐姐不忙。", "我妹妹十岁，我女儿八岁。", "弟弟正在读书，哥哥正在看电视。", "弟弟是老师，妈妈是医生。", "同学有两个孩子，姐姐有三个孩子。", "妹妹会做饺子，妈妈会做面条儿。", "妈妈今天想去超市买牛奶，爸爸想买包子。", "爸爸上午八点上班，姐姐下午五点下班。", "姐姐今天在医院工作，妹妹在学校工作。", "哥哥在超市买两斤苹果，妹妹买三斤。", "妹妹在家看电视，妈妈正在买书。", "妈妈今天觉得有点儿冷，爸爸想喝一点儿水。", "爸爸想喝两杯茶，姐姐想喝一杯水。", "姐姐和妹妹都会说中文，妹妹也会写汉字。", "姐姐明年想去北京，哥哥想去西安。", "不要看电视，妹妹正在读书。", "我是学生。你也是学生。她是我们的老师。", "同学有两个女儿，没有哥哥。姐姐有一个哥哥，也有三个女儿。", "妹妹喜欢饺子，不会做饺子。妈妈会做饺子，今天很忙。", "妈妈今天想去超市买牛奶，爸爸也想去。爸爸今天很忙，明天坐出租车去超市。", "姐姐在医院工作，妹妹在学校工作。今天下午我想去看在医院工作的人。", "姐姐和哥哥上午去书店买书。姐姐买的两本书在桌子上，哥哥买的那本在椅子上。", "妹妹昨天开车去医院，今天在家看电视。妈妈今天也去医院，坐出租车去。", "妈妈昨天生病了，今天在家。爸爸觉得有点儿冷，下午想去医院看病。", "请给爸爸一杯茶，给姐姐两杯水。爸爸今天觉得有点儿冷，想喝热茶。", "姐姐和妹妹都会说中文。姐姐会读书，不会写汉字。妹妹正在给老师写汉字。", "姐姐和哥哥都爱北京。姐姐明年想去西安，哥哥觉得北京很好玩儿，明年还想去北京。", "我哥哥今年十岁，我妹妹今年六岁。你妹妹几岁？", "今天妈妈很忙。你会做饭吗？我哥哥会。", "他们都会写汉字吗？不都会。我妹妹也会说中文。"].map(h=>[h,"actor"]),
+ ...["我认识你。你认识她。她不认识我。", "妈妈在医院工作。爸爸不在医院工作。哥哥也在医院工作。"].map(h=>[h,"inference"]),
+ ...["你男朋友是哪国人？", "姐姐忙吗？", "这是谁的姐姐？", "你有女儿吗？", "她有几个孩子？", "我有一个哥哥，你呢？", "哥哥会做饺子吗？", "你明天有事吗？", "那本书是谁的？", "这个电脑多少钱？", "水果多少钱一斤？", "妹妹能穿这件吗？", "你什么时候能到医院？", "姐姐忙不忙？", "你是不是大学生？", "你今天要做什么？", "弟弟明天要去哪儿？", "他昨天怎么没来公司？", "女士，您喝什么？", "请不要看电视。", "他们不都是老师。", "你在哪儿看病？", "他们不都是中文老师。"].map(h=>[h,"intent"]),
+ ...["她没有哥哥。", "我不会做面条儿。", "我不想吃包子。", "今天我不上班。", "妈妈没看见它。", "爸爸不在学校工作。", "我明天不能到。", "椅子上没有书。", "我明天不想开车。", "弟弟还没起床。", "那里不可以吃饭。", "我昨天没看电视。", "他们都不是医生。", "爸爸不忙。", "我不是老师，我是学生。", "爸爸买了包子，没买米饭。", "我认识你，不认识学生。", "我的姐姐很忙，我的老师不忙。", "昨天弟弟没开车去学校。", "你想喝什么？我不喝茶，请给我两杯水。", "你是医生吗？我不是医生，我姐姐是医生。", "苹果很贵，哥哥没买苹果。妹妹在学校外边的超市买三斤便宜的苹果。", "我不是老师，我是学生。你也是学生？", "这件衣服多少钱？这件很贵，不想买这件。", "您要喝茶吗？我不喝茶，请给我一杯水。"].map(h=>[h,"negation"]),
+ ...["请给我两杯茶。", "我上午在家看电视。", "我想买包子。", "我想买饺子。", "我的新电脑真好看！", "我想去超市买包子。", "饺子非常好吃。", "桌子上有两本书。", "请给我一杯水。", "我买了一个手机。", "我在学校吃药。", "姐姐的新电脑真好看！", "你想买什么？我想买牛奶。", "晚上我想去看电影。", "那件衣服很贵，你买吗？", "我今天想买两斤水果。", "你正在做什么？我正在看电视。", "天有点儿热，我想喝一点儿水。", "你想喝什么？请给我一杯茶。", "你明天去哪儿？去超市买东西。你呢？我想买两个包子。", "这个手机真好看！你想买吗？我不想买，我有手机。", "你几点下班？下午五点下班。我想去看电影。", "你今天冷吗？我有点儿冷，想喝一点儿热水。", "老师说不要看电视，我和妹妹都在家读书。我们明天写汉字。"].map(h=>[h,"object"]),
+ ...["我男朋友", "我给妹妹一个苹果。", "弟弟给爸爸两本书。", "姐姐的书在桌子上，哥哥的书在椅子上。", "爸爸给姐姐一本书。姐姐给妹妹一个苹果。"].map(h=>[h,"owner"]),
+ ...["他坐出租车去医院。", "书店前", "他坐出租车去学校。", "我今年想去西安。", "我今天要去饭店。", "他坐出租车去饭店。", "我哥哥也在医院工作。", "我是泰国人。", "她是中国人。", "我们在书店前见吧。", "我在家吃午饭。", "你能去医院吗？", "我们下午在书店外边见吧。", "那儿的水果真便宜！", "妈妈明年想去西安。", "我们在学校外边见吧！", "我想去西安，还想去北京。", "我是中国人，她是泰国人。", "桌子上有两本书，椅子上没有书。", "妈妈坐出租车去学校，爸爸开车去书店。", "上午在学校前见，下午在超市外边见。", "你在哪儿？我在书店。", "我在学校看见你的老师。", "那本书在哪儿？在椅子上。", "妈妈生病了，今天想去医院看病。", "你觉得北京好玩儿吗？很好玩儿！", "明年我和姐姐想去西安。", "妈妈在学校工作。爸爸在书店工作。哥哥也在书店工作。", "我的姐姐是中国人，我的老师是泰国人。你认识我的姐姐吗？", "她是哪国人？她是我的老师，也是中国人。", "你上午能到吗？我不能到。下午在学校见吧！", "今天你在哪儿？我没看见你。我在医院工作。", "我的书呢？桌子上有一本书。那是你的书吗？", "你弟弟是大学生吗？他不是，他在医院工作。", "你妈妈生病了吗？她昨天生病了，今天没去公司。", "西安好玩儿吗？我觉得很好玩儿。你明年也想去吗？"].map(h=>[h,"place"]),
+ ...["我昨天去了超市。今天我不去超市，明天我想去书店。", "我们在书店前见吧！我不能去书店。我们在学校外边见吧！", "姐姐想去学校。哥哥不想去学校，想去医院。姐姐和哥哥去了医院。", "妹妹昨天去了学校，今天在超市工作，明天想去医院。"].map(h=>[h,"plan"]),
+ ...["我们去那边吃米饭。", "我爱吃面条儿，也爱吃饺子。", "我也喜欢猫。", "哥哥喜欢吃包子，妹妹喜欢吃面包。", "哥哥爱吃包子，也爱吃面包。妹妹不爱吃包子，爱吃面包。"].map(h=>[h,"preference"]),
+ ...["我要三斤苹果。", "我昨天买了三本书。", "我女儿今年八岁。", "我有十个学生。", "两个妹妹", "我妹妹十岁。", "请给我两个面包。", "请给我三杯茶，四杯水。", "桌子上有几本书？有三本书。", "我有两个妹妹。她有一个哥哥，没有妹妹。", "桌子上有两本书。椅子上有三本书。我有一本书。", "你有三本书吗？有两本书，没有三本书。", "哥哥要两杯茶。妹妹要三杯茶。妈妈要一杯水。", "哥哥买了四本书。弟弟买了两本书。妈妈没买书。", "你有几个孩子？我有两个女儿。你呢？我没有孩子。", "你想买苹果吗？苹果很便宜，我想买三斤苹果。", "我可以问一下吗？可以。请给我两杯热茶。"].map(h=>[h,"quantity"]),
+ ...["我有两个哥哥。", "你买的书", "我妈妈也在医院工作。", "我有两个妹妹。", "你不认识我。", "我认识你们。", "我和姐姐读书。", "我认识你，你不认识我。", "我有两个妹妹，没有哥哥。", "这是谁的姐姐？她是我的姐姐。", "我的老师很忙，你认识她吗？", "你有几个孩子？有两个女儿。", "她是我的老师。她也是你的姐姐。我不是你的老师。", "我认识你，你也认识我。我不认识学生，学生认识我。", "你认识谁？我认识你的姐姐。她很忙吗？", "你今年去北京吗？我今年不去，明年我和妈妈想去北京。"].map(h=>[h,"relation"]),
+ ...["我是老师。", "她是老师。", "你不是学生。", "医生下午四点下班。", "你是老师？我是学生。", "我是泰国人。她是我的姐姐。她是中文老师。"].map(h=>[h,"role"]),
+ ...["不客气！", "谢谢你们！", "谢谢同学！", "大家，再见！", "同学，你好！", "很高兴认识大家！", "同学，再见！老师，谢谢！", "老师，谢谢！不客气！", "同学，你好！老师，再见！再见！", "同学，谢谢！不客气！老师，再见！同学，再见！", "你好！同学，谢谢！不客气！大家，再见！", "老师，你好！你好！谢谢！老师，再见！再见！", "对不起，你认识我？我不认识你。很高兴认识你！"].map(h=>[h,"social"]),
+ ...["牛奶很便宜。", "同学也很高兴。", "我们不忙。", "这个杯子很便宜。", "这些衣服很贵。", "那件衣服不贵。", "妹妹觉得有点儿冷。", "天热了。", "中国很好玩儿。", "很高兴认识你，我也很高兴。"].map(h=>[h,"state"]),
+ ...["我下午三点上课。", "我下午六点下班。", "我下午四点上课。", "我明天要去超市。", "我晚上六点下班。", "今天六月十号。", "今天星期三。", "我们上午十点见吧！", "她下午五点下课。", "我上午九点上课。", "九点半", "你上午九点能到吗？", "我今天去学校，明天去超市。", "我上午九点上课，下午五点下课。", "我妹妹今年八岁，你呢？", "我们几点见？下午三点见吧！", "我上午九点上课。哥哥上午十点上课。妹妹下午三点上课。", "我们上午十点见吧！我上午不能到。下午三点见吧！", "你今天去学校吗？我今天不去学校，明天去学校。", "姐姐今天不上班。妹妹明天不上班。弟弟今天也不上班。", "爸爸下午五点下班，姐姐六点半下班。我想六点坐出租车去看电影。", "今天我下午上课。你晚上有事吗？六点半见吧！"].map(h=>[h,"time"]),
+])
+Object.assign(readingLabels,{"role": "Vai trò và nghề nghiệp", "object": "Đồ vật và món cần chọn", "social": "Lời giao tiếp", "relation": "Quan hệ và đại từ", "ability": "Khả năng", "state": "Đặc điểm và trạng thái", "action": "Hành động", "intent": "Ý của người nói", "preference": "Sở thích và lựa chọn"})
+const readingContrastsByText=new Map([
+ ["我是中国人，她是泰国人。", ["中国"]],
+ ["我妹妹十岁，我女儿八岁。", ["妹妹"]],
+ ["桌子上有两本书，椅子上没有书。", ["椅子"]],
+ ["弟弟是老师，妈妈是医生。", ["弟弟"]],
+ ["爸爸买了包子，没买米饭。", ["包子"]],
+ ["弟弟给爸爸两本书。", ["弟弟"]],
+ ["同学有两个孩子，姐姐有三个孩子。", ["姐姐"]],
+ ["哥哥在超市买两斤苹果，妹妹买三斤。", ["妹妹"]],
+ ["姐姐和妹妹都会说中文，妹妹也会写汉字。", ["妹妹"]],
+ ["姐姐明年想去北京，哥哥想去西安。", ["姐姐"]],
+ ["同学，你好！老师，再见！再见！", ["老师"]],
+ ["你是老师？我是学生。", ["老师"]],
+ ["我的老师很忙，你认识她吗？", ["我"]],
+ ["我妹妹今年八岁，你呢？", ["八"]],
+ ["明天我们坐出租车去超市。", ["超市"]],
+ ["我们几点见？下午三点见吧！", ["上午"]],
+ ["我在学校看见你的老师。", ["老师"]],
+ ["那本书在哪儿？在椅子上。", ["书"]],
+ ["我是学生。你也是学生。她是我们的老师。", ["我", "你"]],
+ ["我是泰国人。她是我的姐姐。她是中文老师。", ["泰国"]],
+ ["我上午九点上课。哥哥上午十点上课。妹妹下午三点上课。", ["我", "妹妹"]],
+ ["我会做饺子，也会做面条儿。妹妹不会做饺子，会做面条儿。", ["饺子"]],
+ ["哥哥买了四本书。弟弟买了两本书。妈妈没买书。", ["四", "4"]],
+ ["弟弟会做包子。爸爸不会做包子，会做饺子。姐姐也会做包子。", ["弟弟", "姐姐"]],
+ ["我的姐姐是中国人，我的老师是泰国人。你认识我的姐姐吗？", ["泰国"]],
+ ["同学有两个女儿，没有哥哥。姐姐有一个哥哥，也有三个女儿。", ["姐姐"]],
+ ["妹妹喜欢饺子，不会做饺子。妈妈会做饺子，今天很忙。", ["妹妹"]],
+ ["姐姐和哥哥上午去书店买书。姐姐买的两本书在桌子上，哥哥买的那本在椅子上。", ["姐姐"]],
+ ["苹果很贵，哥哥没买苹果。妹妹在学校外边的超市买三斤便宜的苹果。", ["妹妹"]],
+ ["妹妹昨天开车去医院，今天在家看电视。妈妈今天也去医院，坐出租车去。", ["妹妹"]],
+ ["姐姐和妹妹都会说中文。姐姐会读书，不会写汉字。妹妹正在给老师写汉字。", ["姐姐"]],
+ ["姐姐和哥哥都爱北京。姐姐明年想去西安，哥哥觉得北京很好玩儿，明年还想去北京。", ["哥哥"]],
+ ["你好！同学，谢谢！不客气！大家，再见！", ["大家"]],
+ ["我不是老师，我是学生。你也是学生？", ["学生"]],
+ ["对不起，你认识我？我不认识你。很高兴认识你！", ["认识", "高兴"]],
+ ["我哥哥今年十岁，我妹妹今年六岁。你妹妹几岁？", ["哥哥"]],
+ ["你会做面条儿吗？我不会，也不会做饺子。", ["面条儿", "面条"]],
+ ["今天妈妈很忙。你会做饭吗？我哥哥会。", ["妈妈"]],
+ ["你明天去哪儿？去超市买东西。你呢？我想买两个包子。", ["东西"]],
+ ["今天我下午上课。你晚上有事吗？六点半见吧！", ["下午"]],
+ ["你上午能到吗？我不能到。下午在学校见吧！", ["上午"]],
+ ["你在家看电视吗？我没看电视，我在家读书。", ["电视", "看电视"]],
+ ["你昨天几点起床？我六点起床，八点开车去上班。", ["开车", "上班"]],
+ ["我可以问一下吗？可以。请给我两杯热茶。", ["一", "1"]],
+ ["您要喝茶吗？我不喝茶，请给我一杯水。", ["茶"]],
+ ["老师说不要看电视，我和妹妹都在家读书。我们明天写汉字。", ["电视"]],
+])
+readingFrames[1]["đối chiếu 0"]="sappo appo"
+readingExamples[1].push(["đối chiếu 0", "姐姐 很 喜欢 喝 茶 ， 不 喜欢 喝 水 。", "Chị thích uống gì? Gõ chữ Hán.", "茶", "Chị rất thích uống trà, không thích uống nước.", "喜欢 đứng trước đồ uống được thích."])
+readingGoals.set("姐姐很喜欢喝茶，不喜欢喝水。","preference")
+readingContrastsByText.set("姐姐很喜欢喝茶，不喜欢喝水。",["水"])
+readingFrames[1]["đối chiếu 1"]="Ssapo po"
+readingExamples[1].push(["đối chiếu 1", "我 哥哥 不 是 学生 ， 是 老师 。", "Anh trai làm nghề gì? Gõ chữ Hán.", "老师", "Anh tôi không phải học sinh, anh là giáo viên.", "不是 loại trừ 学生."])
+readingGoals.set("我哥哥不是学生，是老师。","role")
+readingContrastsByText.set("我哥哥不是学生，是老师。",["学生"])
+readingFrames[1]["đối chiếu 2"]="sssap sap"
+readingExamples[1].push(["đối chiếu 2", "妈妈 和 爸爸 很 忙 ， 我 很 高兴 。", "Người kể cảm thấy thế nào? Gõ chữ Hán.", "高兴", "Ba mẹ rất bận, tôi rất vui.", "Tìm trạng thái sau 我."])
+readingGoals.set("妈妈和爸爸很忙，我很高兴。","state")
+readingContrastsByText.set("妈妈和爸爸很忙，我很高兴。",["忙"])
+readingFrames[1]["đối chiếu 3"]="sssaapo"
+readingExamples[1].push(["đối chiếu 3", "姐姐 和 哥哥 都 不 喝 茶 。", "Từ nào đứng trước 不 để nói cả hai đều không uống trà? Gõ chữ Hán.", "都", "Chị và anh đều không uống trà.", "都不 phủ định việc uống trà của cả hai."])
+readingGoals.set("姐姐和哥哥都不喝茶。","intent")
+readingContrastsByText.set("姐姐和哥哥都不喝茶。",["和"])
+readingFrames[2]["đối chiếu 4"]="spdo spo sapdo"
+readingExamples[2].push(["đối chiếu 4", "妈妈 是 中文 老师 。 爸爸 是 医生 。 姐姐 也 是 中文 老师 。", "Gõ nghề của người duy nhất không dạy tiếng Trung. Gõ chữ Hán.", "医生", "Mẹ là giáo viên tiếng Trung. Ba là bác sĩ. Chị cũng là giáo viên tiếng Trung.", "也 nối hai người cùng nghề."])
+readingGoals.set("妈妈是中文老师。爸爸是医生。姐姐也是中文老师。","role")
+readingContrastsByText.set("妈妈是中文老师。爸爸是医生。姐姐也是中文老师。",["老师"])
+readingFrames[2]["đối chiếu 5"]="sppo sapo sppo"
+readingExamples[2].push(["đối chiếu 5", "哥哥 喜欢 喝 水 。 妹妹 不 喝 水 ， 她 喜欢 喝 茶 。", "Em gái thích uống gì? Gõ chữ Hán.", "茶", "Anh thích uống nước. Em gái không uống nước, em thích uống trà.", "她 chỉ 妹妹."])
+readingGoals.set("哥哥喜欢喝水。妹妹不喝水，她喜欢喝茶。","preference")
+readingContrastsByText.set("哥哥喜欢喝水。妹妹不喝水，她喜欢喝茶。",["水"])
+readingFrames[2]["đối chiếu 6"]="spiddo spio spddoo"
+readingExamples[2].push(["đối chiếu 6", "妈妈 给 哥哥 一 本 书 。 哥哥 给 妹妹 书 。 书 在 妹妹 的 桌子 上 。", "Ai nhận sách từ mẹ? Gõ chữ Hán.", "哥哥", "Mẹ đưa anh một quyển sách. Anh đưa sách cho em gái. Sách ở trên bàn của em gái.", "Tìm người nhận ngay sau 给 ở câu đầu."])
+readingGoals.set("妈妈给哥哥一本书。哥哥给妹妹书。书在妹妹的桌子上。","owner")
+readingContrastsByText.set("妈妈给哥哥一本书。哥哥给妹妹书。书在妹妹的桌子上。",["妹妹"])
+function readingTarget(d){return readingGoals.get(d.h)||null}
+// Reviewed short answers are scoped to a single prompt. Never use fuzzy matching to award credit.
+const readingShortAnswers=new Map([
+ ["老师，谢谢！不客气！", {"accept": ["教師", "教师", "老師"], "wrong": ["谢谢", "不客气"], "note": "Cần người được cảm ơn, không phải lời đáp."}],
+ ["很高兴认识你，我也很高兴。", {"accept": ["很高兴", "高興", "很高興"], "wrong": ["认识", "你"], "note": "Tìm cảm xúc sau 很."}],
+ ["这是谁的姐姐？她是我的姐姐。", {"accept": ["姊姊", "姐", "我的姐姐", "我姐姐"], "wrong": ["我", "谁"], "note": "Cần từ chỉ quan hệ gia đình."}],
+ ["你有几个孩子？有两个女儿。", {"accept": ["女兒", "两个女儿", "兩個女兒"], "wrong": ["孩子", "两", "两个"], "note": "Cần từ cho biết quan hệ và giới tính."}],
+ ["你会做饺子吗？我不会。", {"accept": ["餃子"], "wrong": ["做", "会", "不会"], "note": "Cần tên món sau 做."}],
+ ["姐姐的新电脑真好看！", {"accept": ["電腦", "新电脑", "新電腦"], "wrong": ["姐姐", "好看"], "note": "Cần đồ vật, không phải người sở hữu hay lời khen."}],
+ ["你想买什么？我想买牛奶。", {"accept": ["奶", "买牛奶", "我想买牛奶"], "wrong": ["买", "什么"], "note": "Cần thứ được mua."}],
+ ["晚上我想去看电影。", {"accept": ["電影", "看电影", "看電影"], "wrong": ["晚上", "看"], "note": "Cần thứ được xem."}],
+ ["你在哪儿？我在书店。", {"accept": ["書店", "在书店", "在書店", "我在书店"], "wrong": ["哪儿", "我", "在"], "note": "Tìm địa điểm sau 在 trong lời đáp."}],
+ ["桌子上有几本书？有三本书。", {"accept": ["三本", "三本书", "三本書"], "wrong": ["桌子", "书", "本"], "note": "Cần số quyển sách."}],
+ ["那件衣服很贵，你买吗？", {"accept": ["衣裳", "那件衣服"], "wrong": ["贵", "买"], "note": "Cần tên món đồ được mô tả."}],
+ ["我今天想买两斤水果。", {"accept": ["两斤水果", "兩斤水果"], "wrong": ["两", "两斤", "斤"], "note": "Cần loại thực phẩm, không phải số cân."}],
+ ["你正在做什么？我正在看电视。", {"accept": ["電視", "看电视", "看電視", "正在看电视"], "wrong": ["正在", "做"], "note": "Tìm từ đứng sau 看."}],
+ ["昨天弟弟没开车去学校。", {"accept": ["弟"], "wrong": ["昨天", "学校", "开车"], "note": "Tìm người đứng trước 没."}],
+ ["妈妈生病了，今天想去医院看病。", {"accept": ["醫院", "去医院", "去醫院"], "wrong": ["妈妈", "生病", "看病"], "note": "Cần nơi đến, không phải người hay mục đích."}],
+ ["天有点儿热，我想喝一点儿水。", {"accept": ["一点儿水", "一点水", "喝水"], "wrong": ["热", "喝", "一点儿"], "note": "Cần tên đồ uống."}],
+ ["你想喝什么？请给我一杯茶。", {"accept": ["一杯茶", "喝茶"], "wrong": ["杯", "一杯", "喝"], "note": "Cần đồ uống sau lượng từ."}],
+ ["我可以问您一个问题吗？", {"accept": ["問"], "wrong": ["问题", "可以", "您"], "note": "Cần động từ chính, không phải danh từ hay từ chỉ khả năng."}],
+ ["不要看电视，妹妹正在读书。", {"accept": ["妹"], "wrong": ["电视", "读书"], "note": "Tìm người đứng trước 正在."}],
+ ["他们不都是中文老师。", {"accept": [], "wrong": ["不", "不都", "不是"], "note": "Chỉ gõ một chữ ngay sau 不."}],
+ ["你觉得北京好玩儿吗？很好玩儿！", {"accept": ["北京市"], "wrong": ["好玩儿", "好玩"], "note": "Cần tên thành phố được nhận xét."}],
+ ["明年我和姐姐想去西安。", {"accept": ["西安市", "去西安"], "wrong": ["明年", "姐姐"], "note": "Cần điểm đến sau 去."}],
+ ["老师，你好！你好！谢谢！老师，再见！再见！", {"accept": ["老師", "教师", "教師"], "wrong": ["你好", "再见", "谢谢"], "note": "Tìm người được gọi ở cả hai lượt."}],
+ ["她是哪国人？她是我的老师，也是中国人。", {"accept": ["中國", "中国人", "中國人"], "wrong": ["老师", "她"], "note": "Cần tên nước hoặc quốc tịch."}],
+ ["你认识谁？我认识你的姐姐。她很忙吗？", {"accept": ["你姐姐", "你的姐姐", "姐", "姊姊"], "wrong": ["我", "你"], "note": "Tìm người mà 她 nhắc lại."}],
+ ["你有几个孩子？我有两个女儿。你呢？我没有孩子。", {"accept": ["二", "兩", "两个", "兩個", "两个女儿", "兩個女兒"], "wrong": ["没有", "零", "〇"], "note": "Cần số con của người trả lời đầu tiên."}],
+ ["这个手机真好看！你想买吗？我不想买，我有手机。", {"accept": ["手機", "这个手机", "這個手機"], "wrong": ["好看", "买"], "note": "Cần vật được khen."}],
+ ["你几点下班？下午五点下班。我想去看电影。", {"accept": ["電影", "看电影", "看電影"], "wrong": ["五点", "下班"], "note": "Cần nội dung muốn xem sau giờ làm."}],
+ ["今天你在哪儿？我没看见你。我在医院工作。", {"accept": ["醫院", "在医院", "在醫院", "在医院工作"], "wrong": ["工作", "今天", "我"], "note": "Cần nơi làm việc sau 在."}],
+ ["我的书呢？桌子上有一本书。那是你的书吗？", {"accept": ["桌", "桌子上", "在桌子上"], "wrong": ["书", "一本"], "note": "Cần vật đỡ quyển sách."}],
+ ["这件衣服多少钱？这件很贵，不想买这件。", {"accept": ["这件衣服", "這件衣服", "衣裳"], "wrong": ["贵", "多少钱"], "note": "Cần món đồ bị từ chối."}],
+ ["你想买苹果吗？苹果很便宜，我想买三斤苹果。", {"accept": ["三斤", "三斤苹果", "三斤蘋果"], "wrong": ["苹果", "斤", "便宜"], "note": "Cần số cân đã chọn."}],
+ ["你弟弟是大学生吗？他不是，他在医院工作。", {"accept": ["醫院", "在医院", "在醫院", "在医院工作", "他在医院工作"], "wrong": ["大学生", "弟弟", "工作"], "note": "Tìm nơi đứng sau 在."}],
+ ["你今天冷吗？我有点儿冷，想喝一点儿热水。", {"accept": ["热水", "熱水", "一点儿热水", "一点热水", "喝热水"], "wrong": ["冷", "热", "喝"], "note": "Cần đồ uống, có thể kèm nhiệt độ."}],
+ ["你妈妈生病了吗？她昨天生病了，今天没去公司。", {"accept": ["去公司"], "wrong": ["妈妈", "昨天", "生病"], "note": "Cần địa điểm sau 没去."}],
+ ["他们都会写汉字吗？不都会。我妹妹也会说中文。", {"accept": ["妹", "我的妹妹", "我妹妹"], "wrong": ["他们", "中文", "汉字"], "note": "Cần người được nhắc ở câu cuối."}],
+ ["你今年去北京吗？我今年不去，明年我和妈妈想去北京。", {"accept": ["媽媽", "妈", "母亲", "母親", "我妈妈"], "wrong": ["北京", "明年", "我"], "note": "Cần người đi cùng, không phải nơi đến hay thời gian."}],
+ ["西安好玩儿吗？我觉得很好玩儿。你明年也想去吗？", {"accept": ["西安市"], "wrong": ["明年", "好玩儿", "好玩"], "note": "Cần tên thành phố ở câu hỏi đầu."}]
+])
+function readingAccepted(d){
+ return [...d.accepted,...(readingShortAnswers.get(d.h)?.accept||[])]
+}
+function shortAnswerFeedback(d,raw){
+ const rule=readingShortAnswers.get(d.h)
+ if(!rule)return ''
+ const v=drillNorm(raw),a=d.a[0]
+ if(!v||readingAccepted(d).includes(v))return ''
+ if(rule.wrong.includes(v)){
+  if(d.h==='你弟弟是大学生吗？他不是，他在医院工作。'){
+   if(v==='大学生')return '大学生 chỉ sinh viên. Câu hỏi cần nơi làm việc.'
+   if(v==='弟弟')return '弟弟 là người được hỏi đến. Cần nơi em trai làm việc.'
+   if(v==='工作')return '工作 là hành động. Tìm địa điểm sau 在.'
+  }
+  return rule.note
+ }
+ if(/^[0-9]+$/.test(v)&&['两','三'].includes(a))return 'Câu này yêu cầu viết số bằng chữ Hán.'
+ if(v===a+a||v.split('').some((c,i)=>i&&c===v[i-1]&&v.slice(0,i)+v.slice(i+1)===a))return 'Có thể gõ lặp chữ. Kiểm tra lại từ vừa nhập.'
+ if(v.length<a.length&&a.includes(v))return 'Chưa đủ chữ trong từ cần tìm.'
+ if(v.length>1&&v!==a&&[...a].reverse().join('')===v)return 'Kiểm tra thứ tự các chữ.'
+ if(v.length>a.length&&v.includes(a)&&d.h.includes(v))return 'Cụm trả lời có thêm chữ. Chỉ lấy phần câu hỏi yêu cầu.'
+ return ''
+}
+function readingError(d,selected){
+ if(d.typed&&readingShortAnswers.get(d.h)?.wrong.includes(drillNorm(selected)))return readingTarget(d)||'context'
+ const rule=readingConfusions[d.id.replace(/^reading\//,'')]
+ const value=String(selected).normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')
+ if(rule&&rule.slice(1).includes(value))return rule[0]
+ if(readingContrastsByText.get(d.h)?.includes(value)||(!d.typed&&d.a.slice(1).includes(selected)))return readingTarget(d)||'context'
+ return 'context'
+}
+function readingDialogue(d){
+ const split=d.h.indexOf('？')
+ if(!d.id.startsWith('reading/')||split<0||split===d.h.length-1||d.h.slice(split+1).includes('？')||d.h.slice(0,split).match(/[。！]/))return escapeText(d.h)
+ return [d.h.slice(0,split+1),d.h.slice(split+1)].map((line,i)=>'<div><small lang="vi">'+(i?'B':'A')+' · </small>'+escapeText(line)+'</div>').join('')
+}
+function readingOutcome(v){
+ if(!v||v.seenOnly)return 'pending'
+ if(v.hints?.includes('Phân tích'))return 'revealed'
+ return !v.correct?'wrong':v.hints?.length?'assisted':'solo'
+}
+function readingSummary(pool,history){
+ const stats={pending:0,wrong:0,revealed:0,assisted:0,solo:0}
+ for(const h of new Set(pool.map(d=>d.h)))stats[readingOutcome(history[h])]++
+ return stats
+}
+// Curated comprehension targets. Never infer a vocabulary lapse from a sentence.
+function readingFocus(d){
+ const families=[
+ ['1/bận','1/bài 3','1/bài 2','1/mua sắm','1/món'],
+ ['1/bài 4','1/bài 10','1/đơn hàng','1/gia đình'],
+ ['1/bài 7','1/giờ','1/điểm đến'],
+ ['1/bài 8','1/bài 9','1/sách','1/phương tiện'],
+ ['1/bài 5','1/bài 6','1/bài 11','1/đọc','1/sở thích'],
+ ['2/lớp học','2/hẹn','2/kế hoạch','2/điểm hẹn'],
+ ['2/sách','2/gia đình'],['2/giáo viên','2/quan hệ','2/chị gái']]
+ const family=families.findIndex(a=>a.includes(d.id.replace(/^reading\//,'')))
+ return family<0?d.id:'focus/'+family
+}
+function readingReviewGroups(pool,history,now=Date.now()){
+ const due=[],ready=[],boost=new Set()
+ for(const d of pool){
+  const v=history[d.h],state=readingOutcome(v)
+  if(state==='pending'){ready.push(d);continue}
+  if(v.retryAfter>now)continue
+  const days=state==='solo'?[1,3,7,14][Math.min(3,Math.max(0,(v.streak||1)-1))]:1
+  if(now-v.at<days*864e5)continue
+  ready.push(d)
+  if(state!=='solo')due.push(d)
+ }
+ const deferred=new Set(),sources=new Map()
+ const pending=ready.filter(x=>readingOutcome(history[x.h])==='pending')
+ for(const d of due){
+  const v=history[d.h]
+  if(v.retryAfter)continue // one transfer check, then revisit the original
+  const target=readingLabels[v.fault]?v.fault:readingTarget(d)
+  const available=pending.filter(x=>!boost.has(x.h))
+  const alternate=(target&&available.find(x=>readingTarget(x)===target&&readingShape(x)!==readingShape(d)))||
+   available.find(x=>readingFocus(x)===readingFocus(d))||available.find(x=>target&&readingTarget(x)===target)
+  if(alternate){boost.add(alternate.h);deferred.add(d.h);sources.set(alternate.h,d.h)}
+ }
+ const rows=ready.filter(d=>!deferred.has(d.h)).map(d=>sources.has(d.h)?{...d,reviewSource:sources.get(d.h)}:d)
+ return transferGroups(rows,history,now,boost)
+}
+function readingRecommendation(pools,history){
+ let level=0
+ for(let i=0;i<pools.length;i++){
+  if(!pools[i].length)continue
+  const recent=pools[i].map(d=>history[d.h]).filter(v=>v&&!v.seenOnly).sort((a,b)=>b.at-a.at).slice(0,5)
+  level=i
+  if(recent.length<3||recent.filter(v=>readingOutcome(v)==='solo').length/recent.length<.8)break
+ }
+ return level
+}
 function transferShopState(allLevels=false){
  try{
   const history=transferHistory(transferKey()),bank=transferBank()
   const pools=allLevels?readingLevels.map((_,i)=>readingPool(i,Infinity,bank)):null
   const pool=pools?pools[readingLevel]:readingPool(readingLevel,Infinity,bank)
   const {total,read}=transferReadProgress(pool,history)
-  return {pool,history,groups:transferGroups(pool,history),unread:total-read,progress:pools?pools.map(p=>transferReadProgress(p,history)):[]}
+  return {pool,history,suggested:pools?readingRecommendation(pools,history):0,stats:readingSummary(pool,history),groups:readingReviewGroups(pool,history),unread:total-read,progress:pools?pools.map(p=>transferReadProgress(p,history)):[]}
  }catch(error){console.warn('Reading groups unavailable',error);return {pool:[],history:{},groups:[],unread:0,progress:[]}}
 }
 function transferDrawerCaption(state=transferShopState()){
  if(!state.pool.length&&readingLevel)return "Chưa đủ từ đã học cho mức này"
  if(!state.pool.length)return 'Học xong một bài để mở'
+ if(!state.groups.length)return 'Đã luyện xong · Chờ lượt ôn tiếp'
  return (state.unread?state.unread+' câu chưa đọc':'Đã đọc hết, ôn lại câu cũ')+' · '+state.groups.length+' nhóm'
 }
 function transferGroupMarkup(group,index){
@@ -4662,18 +4867,18 @@ function transferGroupMarkup(group,index){
 function transferPriorityHelpMarkup(){
  return `<details class="lesson-vocabulary due-priority-help"><summary>Mức ưu tiên câu đọc (%)</summary><div class="due-help-body">
   <p class="due-help-note">Câu dùng chữ đã học. Câu từng đọc sai hoặc có từ đến hạn ôn được ưu tiên. Điểm này dùng để xếp nhóm.</p>
-  <div class="due-help-section"><h3>Điểm ưu tiên nhóm</h3><p class="due-help-note">70% câu cấp thiết nhất · 30% điểm trung bình · ${TRANSFER_GROUP_SIZE} câu mỗi nhóm.</p></div>
+  <div class="due-help-section"><h3>Điểm ưu tiên nhóm</h3><p class="due-help-note">Câu sai hoặc cần hỗ trợ nghỉ 1 ngày, sau đó ưu tiên câu mới cùng kỹ năng nếu có (99%). Sau câu thay thế, câu gốc nghỉ 3 ngày nếu tự làm đúng, còn lại 1 ngày. Tự làm đúng liên tiếp ôn sau 1, 3, 7 rồi 14 ngày. 70% câu cấp thiết nhất · 30% điểm trung bình · ${TRANSFER_GROUP_SIZE} câu mỗi nhóm.</p></div>
   <div class="due-help-section"><h3>Điểm từng câu</h3>
    <div class="due-help-error"><span>Lần đọc trước sai <small>Nhóm được ưu tiên trước</small></span><strong>100%</strong></div>
-   <p class="due-help-note">Các câu khác tối đa 99%: điểm nền 30 · +30 chưa đọc hoặc +15 lần trước cần gợi ý · tối đa +39 khi câu có từ đến hạn ôn hoặc từ hay nhầm · −20 nếu vừa đọc trong 24 giờ.</p></div>
+   <p class="due-help-note">Xem lời giải 85%. Các câu khác tối đa 99%: điểm nền 30 · +30 chưa đọc hoặc +15 lần trước cần gợi ý · tối đa +39 khi câu có từ đến hạn ôn hoặc từ hay nhầm · −20 nếu vừa đọc trong 24 giờ.</p></div>
  </div></details>`
 }
 function renderTransferDrawer(page){
  const state=transferShopState(true),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
- page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã đọc hết'):'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
-  +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(state.suggested!==readingLevel&&state.progress[state.suggested]?.total?'Gợi ý luyện mức '+readingLevels[state.suggested]+' · ':'')+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã đọc hết'):'')+(state.stats?' · Tự làm đúng '+state.stats.solo+' · Có gợi ý '+state.stats.assisted+' · Sai '+state.stats.wrong+' · Xem giải '+state.stats.revealed:'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+  +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):state.pool.length?'<p>Đã luyện xong. Câu vừa làm sẽ nghỉ ít nhất một ngày.</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
-  +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
+  +(state.progress.some(p=>p.total)?drillEntry(0):'')+(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
  page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{readingLevel=Number(b.dataset.difficulty);renderTransferDrawer(page)})
  const open=i=>{if(!gameStorage.fenced&&shown[i])openTransfer(0,false,shown[i].items)}
  page.querySelector('#startreading').onclick=()=>open(0)
@@ -4702,23 +4907,43 @@ function transferExposure(key,d){
  history[d.h]={at:Date.now(),hints:[],seenOnly:true}
  return transferWrite(history)
 }
-function transferSave(key,d,hints,correct,initial=false){
+function transferSave(key,d,hints,correct,initial=false,fault=null,lookups=[]){
  if(!key||key!==transferKey())return false
  const history=transferHistory(key),old=history[d.h]
+ const source=history[d.reviewSource]
+ if(source&&d.reviewSource!==d.h&&!source.retryAfter&&source.at<=Date.now()-864e5&&
+    ['wrong','assisted','revealed'].includes(readingOutcome(source))){
+  // Preserve the actual outcome and timestamp. Only postpone the source prompt.
+  history[d.reviewSource]={...source,retryAfter:Date.now()+(correct&&!hints.length?3:1)*864e5}
+ }
  const first=(!old||(old.seenOnly&&initial))&&d.fresh,assisted=hints.length>0,graded=!hints.includes('Phân tích')
  // 'lesson' = only the lesson was studied; otherwise the measured source that showed this pattern before the answer.
  const exposure=navigationData.patternSeen?.[d.id]?.via||'lesson'
- history[d.h]={at:Date.now(),correct,hints,exposure,first:old?.first||(first?{correct,hints,exposure}:null),
+ history[d.h]={at:Date.now(),correct,hints,exposure,lookups:[...lookups].filter(id=>d.keys.some(k=>k.key===id)),fault:!correct&&graded?fault:null,streak:correct&&!assisted?Math.min(4,(old?.streak||0)+Number(!old?.streak||Date.now()-old.at>=864e5)):0,first:old?.first||(first?{correct,hints,exposure}:null),
  attempts:(old?.attempts||0)+1,independent:(old?.independent||0)+Number(!assisted),
  assisted:(old?.assisted||0)+Number(assisted&&graded),solved:(old?.solved||0)+Number(correct&&!assisted)}
  return transferWrite(history)
 }
-function transferEvidence(card){
+function transferEvidence(card,profile){
  const history=transferHistory(transferKey())
- const observations=transferBank().filter(d=>d.keys.some(k=>k.key===cardId(card))).map(d=>history[d.h]?.first).filter(v=>v&&Array.isArray(v.hints)&&!v.hints.includes('Phân tích'))
- if(!observations.length)return ''
+ const bank=transferBank()
+ const related=readingLevels.flatMap((_,i)=>readingPool(i,Infinity,bank)).filter(d=>d.keys.some(k=>k.key===cardId(card)))
+ const stats=readingSummary(related,history)
+ const context=profile?.rows.find(row=>row.skill==='context')
+ if(context&&context.applicable&&!context.historyAmbiguous&&!context.historyConflict){
+  const lookedUp=related.filter(d=>history[d.h]?.lookups?.includes(cardId(card))).length
+  const count=related.length-stats.pending
+  if(count){
+   context.readingPractice={...stats,lookedUp}
+   context.readingNote='Câu chứa từ này · Tự làm đúng '+stats.solo+'/'+count+(lookedUp?' · Tra từ '+lookedUp+' câu':'')
+   if(context.status==='Chưa đủ dữ liệu')context.status='Đã gặp trong câu'
+  }
+ }
+ const detail=stats.solo+stats.assisted+stats.wrong+stats.revealed?' · Câu chứa từ này: tự đúng '+stats.solo+', cần luyện '+(stats.assisted+stats.wrong+stats.revealed):''
+ const observations=bank.filter(d=>d.keys.some(k=>k.key===cardId(card))).map(d=>history[d.h]?.first).filter(v=>v&&Array.isArray(v.hints)&&!v.hints.includes('Phân tích'))
+ if(!observations.length)return detail?'Ra phố thử chữ'+detail:''
  const solo=observations.filter(v=>!v.hints.length)
- return 'Ra phố thử chữ · Câu mới có từ này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)
+ return 'Ra phố thử chữ · Câu mới có từ này · Tự đọc đúng '+(solo.length?solo.filter(v=>v.correct).length+'/'+solo.length:'chưa thử')+' · Có gợi ý '+(observations.length-solo.length)+detail
 }
 function transferEntry(lesson=0,short=false){
  const attr='type="button" data-transfer="'+lesson+'"'
@@ -4728,21 +4953,21 @@ function transferEntry(lesson=0,short=false){
 function transferActivityState(n){
  // Use the same level-specific scope as the reader (advanced levels require current lesson vocabulary).
  // Available levels must all be answered before marking the optional activity complete.
- let progress=[]
+ let progress=[],solo=0
  const locked=lessonComplete(n)?null:ACTIVITY_DEFS.find(a=>!activityComplete(n,a.key))
  try{if(!locked){
   const bank=transferBank(),history=transferHistory(transferKey())
-  progress=readingLevels.map((_,i)=>transferReadProgress(transferLessonPool(n,i,readingPool(i,n,bank)),history))
+  progress=readingLevels.map((_,i)=>{const rows=transferLessonPool(n,i,readingPool(i,n,bank));solo+=readingSummary(rows,history).solo;return transferReadProgress(rows,history)})
  }}catch(error){console.warn('Reading entry unavailable',error)}
  const total=progress.reduce((sum,p)=>sum+p.total,0),read=progress.reduce((sum,p)=>sum+p.read,0)
  const open=!locked&&total>0,complete=open&&read===total
  const status=locked?'Chưa mở':read?'Đã đọc '+read+'/'+total:total+' câu'
- const note=locked?'Mở sau khi hoàn thành '+locked.name:total?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
+ const note=locked?'Mở sau khi hoàn thành '+locked.name:read?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới. Tự làm đúng '+solo+'/'+read+' câu đã trả lời':total?'Vận dụng chữ đã học để đọc câu trong ngữ cảnh mới.':'Chưa có câu đọc phù hợp với từ đã học'
  return {open,complete,status,note,progress,marker:complete?'✓':String(ACTIVITY_DEFS.length+1).padStart(2,'0')}
 }
 function transferActivity(n){
  const {open,complete,status,note,marker,progress}=transferActivityState(n)
- return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small><small data-reading-progress '+(progress.length?'':'hidden')+'>'+transferLevelProgressText(progress)+'</small></span></button></div>'
+ return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small><small data-reading-progress '+(progress.length?'':'hidden')+'>'+transferLevelProgressText(progress)+'</small></span></button>'+(open?drillEntry(n):'')+'</div>'
 }
 function refreshTransferActivity(n){
  // Keep the original button, keyboard focus, open lesson disclosures and scroll.
@@ -4761,6 +4986,8 @@ function refreshTransferActivity(n){
  if(levels){levels.hidden=!progress.length;levels.textContent=transferLevelProgressText(progress)}
 }
 document.addEventListener('click',event=>{
+ const drill=event.target.closest?.('[data-drill]')
+ if(drill&&!gameStorage.fenced)return openTransfer(Number(drill.dataset.drill),false,null,null,true)
  const b=event.target.closest?.('[data-transfer]')
  if(!b||b.disabled||gameStorage.fenced)return
  const lesson=Number(b.dataset.transfer)
@@ -4808,10 +5035,88 @@ function openLessonReading(lesson){
  })).filter(plan=>plan.rows.length)
  if(plans.length)openTransfer(lesson,false,plans[0].rows,plans)
 }
-function openTransfer(lesson,short,items=null,plans=null){
+const readingDrills={listen:'Nghe hiểu',order:'Sắp xếp câu',fill:'Điền từ',reply:'Phản hồi hội thoại'}
+function drillEntry(n){
+ return '<button type="button" class="transfer-mode" data-drill="'+n+'">Luyện thêm</button>'
+}
+function drillKey(kind,d){return 'practice/'+kind+'/'+d.h}
+// Fixed context stays visible. Only reviewed sequences of whole chips earn credit.
+const replyFrames=new Map([
+ ["你是老师？我是学生。", ["", "", ["我", "是", "学生"], ["是", "学生"], "老师", "role", "Chọn vai trò của người trả lời."]],
+ ["这是谁的姐姐？她是我的姐姐。", ["", "", ["她", "是", "我的", "姐姐"], ["是", "我的", "姐姐"], "谁的", "owner", "Đổi từ hỏi sở hữu thành của tôi."]],
+ ["你有几个孩子？有两个女儿。", ["", "", ["有", "两个", "女儿"], ["我", "有", "两个", "女儿"], "几个", "quantity", "Thay từ hỏi bằng số lượng cụ thể."]],
+ ["你会做饺子吗？我不会。", ["", "", ["我", "不", "会"], ["不", "会"], "吗", "negation", "Đặt từ phủ định trước động từ chỉ khả năng."]],
+ ["你想买什么？我想买牛奶。", ["", "", ["我", "想买", "牛奶"], ["想买", "牛奶"], "什么", "object", "Đặt món muốn mua sau 想买."]],
+ ["我们几点见？下午三点见吧！", ["", "", ["下午", "三点", "见吧"], ["我们", "下午", "三点", "见吧"], "几点", "time", "Nêu buổi rồi đến giờ, sau đó mới đề nghị gặp."]],
+ ["你在哪儿？我在书店。", ["", "", ["我", "在", "书店"], ["在", "书店"], "哪儿", "place", "Đặt địa điểm sau 在."]],
+ ["桌子上有几本书？有三本书。", ["", "", ["有", "三本", "书"], ["桌子上", "有", "三本", "书"], "几本", "quantity", "Số lượng đi với 本 trước danh từ."]],
+ ["那本书在哪儿？在椅子上。", ["", "", ["在", "椅子", "上"], ["那本书", "在", "椅子", "上"], "哪儿", "place", "Đặt vật làm mốc giữa 在 và từ chỉ phương vị."]],
+ ["你正在做什么？我正在看电视。", ["", "", ["我", "正在", "看电视"], ["正在", "看电视"], "做什么", "action", "Đặt 正在 trước hành động."]],
+ ["你想喝什么？请给我一杯茶。", ["", "", ["请", "给我", "一杯", "茶"], ["给我", "一杯", "茶"], "什么", "object", "Sau lời yêu cầu là số lượng và đồ uống."]],
+ ["你觉得北京好玩儿吗？很好玩儿！", ["", "", ["很", "好玩儿"], ["北京", "很", "好玩儿"], "吗", "state", "Trả lời bằng mức độ và nhận xét về địa điểm."]],
+ ["你想喝什么？我不喝茶，请给我两杯水。", ["我不喝茶，", "", ["请", "给我", "两杯", "水"], ["给我", "两杯", "水"], "茶", "object", "Chọn đồ uống khác với món vừa từ chối."]],
+ ["你是医生吗？我不是医生，我姐姐是医生。", ["我不是医生，", "", ["我姐姐", "是", "医生"], ["我的姐姐", "是", "医生"], "不是", "negation", "Vế sau khẳng định nghề của chị."]],
+ ["你有三本书吗？有两本书，没有三本书。", ["", "，没有三本书", ["有", "两本", "书"], ["我", "有", "两本", "书"], "三本", "quantity", "Vế đầu nói số sách thực có."]],
+ ["她是哪国人？她是我的老师，也是中国人。", ["她是我的老师，", "", ["也", "是", "中国人"], ["她", "也", "是", "中国人"], "哪国人", "relation", "Thêm quốc tịch sau 也是."]],
+ ["你会做面条儿吗？我不会，也不会做饺子。", ["我不会，", "", ["也", "不会", "做饺子"], ["我", "也", "不会", "做饺子"], "会", "negation", "Vế sau thêm một món cũng không biết làm."]],
+ ["你在家看电视吗？我没看电视，我在家读书。", ["我没看电视，", "", ["我", "在家", "读书"], ["在家", "读书"], "看电视", "action", "Nơi chốn đứng trước hoạt động thực sự đang làm."]],
+ ["这件衣服多少钱？这件很贵，不想买这件。", ["这件很贵，", "", ["不", "想买", "这件"], ["我", "不", "想买", "这件"], "很贵", "negation", "Phủ định ý muốn mua, rồi nêu món đồ."]],
+ ["你弟弟是大学生吗？他不是，他在医院工作。", ["他不是，", "", ["他", "在医院", "工作"], ["在医院", "工作"], "大学生", "place", "Đặt nơi làm việc trước hành động."]],
+ ["您要喝茶吗？我不喝茶，请给我一杯水。", ["我不喝茶，", "", ["请", "给我", "一杯", "水"], ["给我", "一杯", "水"], "茶", "object", "Chọn đồ uống sau lời từ chối trà."]]
+])
+function replyParts(d){
+ const row=replyFrames.get(d.h)
+ if(!row)return null
+ const [before,after,main,variant,foil,goal,tip]=row
+ const paths=[main,variant]
+ const chips=[...new Set([...main,...variant,foil])]
+ return {before,after,paths,chips,foil,goal,tip}
+}
+function checkReply(r,parts){
+ if(r.paths.some(path=>path.length===parts.length&&path.every((w,i)=>w===parts[i])))return null
+ if(parts.includes(r.foil))return {fault:r.goal,note:r.tip}
+ if(r.paths.some(path=>parts.every((w,i)=>path[i]===w)))return {fault:'incomplete',note:'Còn thiếu một phần của lời đáp.'}
+ return {fault:'order',note:'Kiểm tra thứ tự các cụm. '+r.tip}
+}
+function drillSpec(kind,d){
+ if(d.target)return null
+ const words=d.t.filter(t=>t[1]).map(t=>t[0])
+ if(kind==='listen')return {prompt:d.q,answer:d.a[0],choices:d.typed?null:d.a,accepted:d.typed?readingAccepted(d):null}
+ if(kind==='order'){
+  if(words.length<3||words.length>10||new Set(words).size<2)return null
+  return {prompt:'Xếp theo đúng lời đọc · '+d.m,answer:words.join(''),words}
+ }
+ if(kind==='fill'){
+  const w=words.find(w=>w===d.a[0]&&words.filter(x=>x===w).length===1)||
+   words.find(w=>w.length>1&&words.filter(x=>x===w).length===1)
+  if(!w||words.length<2)return null
+  return {prompt:d.m,text:d.t.map(t=>t[0]===w?'＿＿':t[0]).join(''),answer:w}
+ }
+ if(kind==='reply'){
+  const pair=d.h.match(/^([^。！？]+？)([^。！？]+[。！])$/u)
+  if(!pair||pair[2].length>13)return null
+  const reply=replyParts(d)
+  if(!reply)return null
+  return {text:pair[1],prompt:'Ráp lời đáp · '+d.m,answer:pair[2],reply,
+   accepted:reply.paths.map(path=>reply.before+path.join('')+reply.after)}
+ }
+ return null
+}
+function drillNorm(v){return String(v).normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')}
+function drillCorrect(spec,value){
+ return (spec.accepted||[spec.answer]).some(a=>drillNorm(a)===drillNorm(value))
+}
+function drillSave(key,kind,d,correct,help,fault=null){
+ if(!key||key!==transferKey()||gameStorage.fenced)return false
+ const history=transferHistory(key),id=drillKey(kind,d)
+ history[id]={at:Date.now(),correct,...(fault?{fault}:{}),hints:help?['Gợi ý']:[],attempts:(history[id]?.attempts||0)+1}
+ return transferWrite(history)
+}
+function openTransfer(lesson,short,items=null,plans=null,drills=false){
  let level=plans?.[0]?.level??(lesson?0:readingLevel)
  let skipped=0
  const key=transferKey(),origin=location.hash||'#learn'
+ if(drills&&!key)return
  let pool=readingPool(level,lesson||Infinity).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
  panel.id='transfer-reader'
@@ -4901,12 +5206,12 @@ function openTransfer(lesson,short,items=null,plans=null){
  }
  function read(){
   const d=batch[index]
-  const current=state={hints:new Set(),done:false}
+  const current=state={hints:new Set(),lookups:new Set(),done:false}
   const used=label=>{if(!current.done)current.hints.add(label)}
   const prior=!!history[d.h]
   if(!transferExposure(key,d))saved=false
   history=transferHistory(key)
-  frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+d.h+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div>')
+  frame((index+1)+' / '+batch.length+' · '+d.scene,(index===0&&(lesson||!items)?readingTabs(level):'')+'<small>'+readingLevels[level]+' · '+d.kind+(level?'':navigationData.patternSeen?.[d.id]?' · Mẫu đã gặp':' · Mẫu chưa gặp trực tiếp')+(prior?' · Đọc lại':'')+'</small><section class="transfer-text" lang="zh-CN" data-scene="'+d.scene+'">'+readingDialogue(d)+'</section><div class="tools"></div><div class="tips"></div><div class="analysis"></div><h3>'+transferZh(d.q)+'</h3><div class="options"></div>')
   chooseLevel()
   if(plans)panel.querySelectorAll?.('[data-difficulty]').forEach(b=>{
    b.disabled=!plans.some(p=>p.level===Number(b.dataset.difficulty))
@@ -4921,10 +5226,12 @@ function openTransfer(lesson,short,items=null,plans=null){
    tips.replaceChildren()
    const field=document.createElement('p')
    const show=(w,rest)=>{field.replaceChildren();const zh=document.createElement('span');zh.lang='zh-CN';zh.textContent=w;field.append(zh,rest?' · '+rest:' ')}
-   for(const [w] of words)button(w,()=>{
+   for(const token of words){const [w]=token;button(w,()=>{
     used('Pinyin');used('Nghĩa')
-    show(w,d.lex[w][0]+' · '+d.lex[w][2])
-   },tips)
+     if(!current.done){const matches=d.keys.filter(k=>k.w===w);if(matches.length===1)current.lookups.add(matches[0].key)}
+    const [pinyin,,meaning]=readingGloss(d,token)
+    show(w,pinyin+' · '+meaning)
+   },tips)}
    if(d.target)button('Thành phần',()=>{used('Thành phần');field.innerHTML=transferZh(d.clue)},tips)
    tips.append(field)
   },tools)
@@ -4951,11 +5258,16 @@ function openTransfer(lesson,short,items=null,plans=null){
    if(activeSpeech&&progress.sound!==false&&mixerLevels.effects>0)stopSpeech()
    gameTone(correct?'right':'wrong')
    answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
-   if(!transferSave(key,d,hints,correct,!prior))saved=false
+   const fault=!correct&&mode!=='Đã xem lời giải'?readingError(d,selected):null
+   if(!transferSave(key,d,hints,correct,!prior,fault,current.lookups))saved=false
    history=transferHistory(key)
    const verdict=mode==='Đã xem lời giải'?'neutral':correct?'right':'wrong'
    result.innerHTML='<strong class="answer-verdict '+verdict+'">'+(verdict==='neutral'?'Đã xem lời giải':correct?'✓ Đúng':'✕ Sai')+'</strong><small>'+transferZh(verdict==='neutral'?'Không tính điểm':correct?mode:'Đã chọn: '+selected+' · Đáp án đúng: '+(d.typed?d.accepted[0]:d.a[0]))+'</small>'
-   analyse();panel.querySelector('.transfer-skip').hidden=true
+   analyse()
+   const reason=fault&&d.typed?shortAnswerFeedback(d,selected):''
+   if(reason)detail.innerHTML='<p>'+transferZh(reason)+'</p>'+detail.innerHTML
+   else if(readingLabels[fault])detail.innerHTML='<b>Ôn lại · '+readingLabels[fault]+'</b>'+detail.innerHTML
+   panel.querySelector('.transfer-skip').hidden=true
    const next=button(index+1===batch.length&&!(plans?.length>1)?'Kết quả':'Tiếp tục',()=>{
     if(state!==current)return
     advance()
@@ -4985,7 +5297,7 @@ function openTransfer(lesson,short,items=null,plans=null){
    const normalize=v=>v.normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')
    const check=button('Kiểm tra',()=>{
     const value=normalize(input.value)
-    if(value)submit(d.accepted.includes(value)?0:1,input.value)
+    if(value)submit(readingAccepted(d).includes(value)?0:1,input.value)
    },options)
    check.disabled=true
    input.oninput=()=>{check.disabled=current.done||!normalize(input.value)}
@@ -5011,14 +5323,142 @@ function openTransfer(lesson,short,items=null,plans=null){
   if(!short&&!items&&!level)button('Chọn kiểu đọc',menu,panel.querySelector('.popup-actions'))
   button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
  }
- if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'),true);else menu()
+ function practiceMenu(){
+  stopSpeech()
+  state=null
+  const bank=transferBank(),rows=readingLevels.flatMap((_,i)=>{
+   const all=readingPool(i,lesson||Infinity,bank)
+   return lesson?transferLessonPool(lesson,i,all):all
+  })
+  const savedRows=transferHistory(key)
+  frame('Luyện thêm','<p>'+(lesson?'Bài '+lesson:'Từ đã học')+' · Tối đa 6 câu mỗi lượt</p>')
+  for(const [kind,label] of Object.entries(readingDrills)){
+   const record=d=>savedRows[drillKey(kind,d)]
+   const rank=d=>!record(d)?1:Date.now()-record(d).at<864e5?3:!record(d).correct||record(d).hints.length?0:2
+   const list=rows.filter(d=>drillSpec(kind,d)).sort((a,b)=>rank(a)-rank(b)||(record(a)?.at||0)-(record(b)?.at||0))
+   const count=list.filter(d=>record(d)?.correct&&!record(d).hints.length).length
+   const b=button(label+(list.length?' · Tự làm đúng '+count+'/'+list.length:' · Chưa đủ câu'),()=>{
+    if(!list.length||key!==transferKey())return
+    gameTone('opening')
+    practice(kind,list.slice(0,6))
+   })
+   b.disabled=!list.length;b.className='transfer-mode'
+  }
+ }
+ function practice(kind,list){
+  let pos=0,solo=0,wrong=0,helped=0,stored=true
+  function show(){
+   stopSpeech()
+   if(key!==transferKey()||gameStorage.fenced)return exit()
+   if(pos===list.length){
+    state=null
+    gameTone(scoreCue(solo,list.length))
+    frame(readingDrills[kind],(kind==='reply'?'<small>Tính theo lần trả lời đầu tiên</small>':'')+'<p>Tự làm đúng '+solo+'/'+list.length+' · Đúng có gợi ý '+helped+' · Sai '+wrong+'</p><small>Bỏ qua '+(list.length-solo-wrong-helped)+(stored?'':' · Có kết quả chưa lưu được')+'</small>')
+    button('Luyện thêm',practiceMenu)
+    button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
+    return
+   }
+   const d=list[pos],spec=drillSpec(kind,d),token=state={},listening=kind==='listen'
+   let done=false,help=false,heard=false,firstFault=null
+   const live=()=>state===token&&!done&&key===transferKey()&&!gameStorage.fenced
+   frame(readingDrills[kind]+' · '+(pos+1)+' / '+list.length,
+    (listening?'':'<section class="transfer-text" lang="zh-CN">'+escapeText(spec.text||'')+'</section>')+'<div class="tools"></div><div class="tips" role="status"></div><h3>'+transferZh(spec.prompt)+'</h3><div class="options"></div><div class="analysis"></div>')
+   const area=x=>panel.querySelector('.'+x),tools=area('tools'),options=area('options'),tips=area('tips'),feedback=area('feedback')
+   function hint(){
+    if(!live())return
+    help=true
+    if(spec.reply){tips.innerHTML=transferZh(spec.reply.tip);return}
+    tips.innerHTML=transferZh(listening?d.h:kind==='fill'?d.lex[spec.answer][0]:kind==='order'?d.h:spec.words.map(w=>d.lex[w][0]).join(' '))
+   }
+   if(listening||kind==='order'){
+    const audio=button('Nghe',()=>{
+     if(!live())return
+     speak(d.h,audio,()=>{if(live()){heard=true;if(!help)tips.textContent=''}},reason=>{
+      if(live()&&!help)tips.textContent=reason==='muted'?'Giọng đọc đang tắt. Bật âm hoặc xem chữ.':'Thử nghe lại hoặc xem chữ.'
+     })
+    },tools)
+   }
+   button(listening||kind==='order'?'Xem chữ':'Gợi ý',hint,tools)
+   const skip=button('Bỏ qua',()=>{if(live()){if(firstFault)wrong++;pos++;show()}},panel.querySelector('.popup-actions'))
+   skip.className='transfer-skip'
+   function answer(value){
+    if(!live()||!drillNorm(value))return
+    if((listening||kind==='order')&&!heard&&!help){tips.textContent='Nghe hết câu hoặc chọn Xem chữ.';return}
+    done=true;stopSpeech();skip.hidden=true
+    for(const el of [...options.children,...tools.children])el.disabled=true
+    const ok=drillCorrect(spec,value)
+    if(!ok||firstFault)wrong++;else if(help)helped++;else solo++
+    if(!firstFault&&!drillSave(key,kind,d,ok,help))stored=false
+    gameTone(ok?'right':'wrong')
+    feedback.innerHTML='<strong class="answer-verdict '+(ok?'right':'wrong')+'">'+(ok?(firstFault?'✓ Đã sửa đúng':help?'✓ Đúng có gợi ý':'✓ Đúng'):'✕ Sai')+'</strong>'
+    const reason=!ok&&listening&&d.typed?shortAnswerFeedback(d,value):''
+    area('analysis').innerHTML='<p>'+transferZh(ok?'Đáp án · '+(spec.reply?value:spec.answer):'Đã trả lời · '+value+' · Đáp án · '+spec.answer)+'</p>'+(reason?'<p>'+transferZh(reason)+'</p>':'')+readingAnalysis(d)
+    const next=button(pos+1===list.length?'Kết quả':'Tiếp tục',()=>{if(state===token){pos++;show()}},feedback)
+    next.className='primary';focusForKeyboard(next)
+   }
+   function shuffled(values){
+    const out=values.slice()
+    for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+    if((kind==='order'||kind==='reply')&&out.every((x,i)=>x===values[i]))out.push(out.shift())
+    return out
+   }
+   if(spec.reply){
+    const r=spec.reply,chosen=[],display=document.createElement('div')
+    display.className='transfer-text';display.lang='zh-CN';display.setAttribute('aria-live','polite')
+    options.before(display)
+    const refresh=()=>{
+     display.textContent=r.before+(chosen.map(c=>c.word).join('')||'＿＿')+r.after
+     check.disabled=undo.disabled=!chosen.length
+    }
+    for(const word of shuffled(r.chips)){
+     const b=button(word,()=>{if(live()&&!b.disabled){chosen.push({word,b});b.disabled=true;refresh()}},options)
+    }
+    const undo=button('Hoàn tác',()=>{if(live()&&chosen.length){chosen.pop().b.disabled=false;refresh()}},options)
+    const check=button('Kiểm tra',()=>{
+     if(!live()||!chosen.length)return
+     const parts=chosen.map(c=>c.word),error=checkReply(r,parts)
+     if(error&&!firstFault){
+      firstFault=error.fault
+      if(!drillSave(key,kind,d,false,help,firstFault))stored=false
+      gameTone('wrong')
+      tips.innerHTML='<strong>Thử lại</strong> · '+transferZh(error.note)
+      for(const c of chosen)c.b.disabled=false
+      chosen.length=0;refresh();return
+     }
+     tips.textContent=''
+     answer(r.before+parts.join('')+r.after)
+    },feedback)
+    check.className='primary';refresh()
+   }else if(kind==='order'){
+    const selected=[],display=area('transfer-text')
+    const refresh=()=>{display.textContent=selected.map(x=>x.word).join('')||'…';check.disabled=selected.length!==spec.words.length;undo.disabled=!selected.length}
+    for(const word of shuffled(spec.words)){
+     const b=button(word,()=>{if(live()&&!b.disabled){selected.push({word,b});b.disabled=true;refresh()}},options)
+    }
+    const undo=button('Hoàn tác',()=>{if(live()&&selected.length){selected.pop().b.disabled=false;refresh()}},options)
+    const check=button('Kiểm tra',()=>answer(selected.map(x=>x.word).join('')),feedback);check.className='primary'
+    refresh()
+   }else if(spec.choices){
+    for(const v of shuffled(spec.choices))button(v,()=>answer(v),options)
+   }else{
+    const input=document.createElement('input')
+    input.autocomplete='off';input.placeholder=spec.accepted?.some(x=>/^\d+$/.test(x))?'Nhập số':'Gõ chữ Hán'
+    input.setAttribute('aria-label',spec.prompt);options.append(input)
+    const check=button('Kiểm tra',()=>answer(input.value),feedback);check.className='primary'
+    check.disabled=true;input.oninput=()=>check.disabled=done||!drillNorm(input.value)
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();check.click()}}
+   }
+  }
+  show()
+ }
+ if(drills)practiceMenu();else if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'),true);else menu()
  panel.showModal()
 }
 function renderTransferFinish(finishedLesson,lesson){
  document.querySelector('#transfer-finish')?.remove?.()
  if(!finishedLesson)return
  try{
-  if(!transferBank().some(d=>d.fresh&&transferEligible(d,lesson)))return
+  if(!readingPool(0,lesson).some(d=>d.fresh))return
   $('#nextstage').insertAdjacentHTML?.('afterend',transferEntry(lesson,true).replace('<button ','<button id="transfer-finish" '))
  }catch(error){
   // Reading is optional. Never interrupt the original finish/continue handlers.

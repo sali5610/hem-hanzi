@@ -1,4 +1,8 @@
 const assert=require('node:assert/strict');
+const foodPaths=new Set('part-7c73 l8-996d l6-7c73-996d part-997a l5-997a-5b50 l6-5305-5b50 part-9762 l5-9762-6761-513f part-996d'.split(' ').map(name=>'hsk/'+name));
+const marketPaths=new Set('l10-82f9-679c l10-6c34-679c part-679c l8-591a l10-5c11 l10-65a4 l6-4e70 l13-5356 l10-94b1'.split(' ').map(name=>'hsk/'+name));
+const transportPaths=new Set('l11-8f66 l6-51fa-79df-8f66 l11-5f00-8f66 l6-5750 l13-5750 l14-706b-8f66 l15-98de-673a l15-673a-573a l15-5927-5174-673a-573a'.split(' ').map(name=>'hsk/'+name));
+const calendarPaths=new Set('approved-yesterday approved-today approved-tomorrow l5-661f-671f modern-approved-month part-671f modern-approved-last-year part-4eca modern-approved-next-year'.split(' ').map(name=>'hsk/'+name));
 const {run}=require('./game-harness.cjs').makeApp([],'#learn',null,{legacyStorage:true});
 
 // Every lesson context must survive gallery selection and stale saved image fields.
@@ -70,6 +74,11 @@ for(const pair of ['牛奶 奶','吃 好吃','吃 面条儿','好吃 面条儿',
    for(const balanced of [false,true])
     assert.equal(run('recognitionBoards('+data+',12,true,'+balanced+').length'),split?2:1,pair+' '+a.asset+' '+b.asset);
    assert.equal(run('recognitionBoards('+data+',12,false).length'),1,pair);
+   if(split&&["现在 时间","现在 点"].includes(pair)){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=time-20261228'))}finally{tiles=old}})()"),pair);continue;}
+   if([a,b].every(r=>foodPaths.has(r.asset))){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=food-20261228'))}finally{tiles=old}})()"),pair);continue;}
+   if([a,b].every(r=>marketPaths.has(r.asset))){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=market-20261228'))}finally{tiles=old}})()"),pair);continue;}
+   if([a,b].every(r=>transportPaths.has(r.asset))){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=transport-20261228'))}finally{tiles=old}})()"),pair);continue;}
+   if([a,b].every(r=>calendarPaths.has(r.asset))){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=calendar-20261228'))}finally{tiles=old}})()"),pair);continue;}
    assert.equal(run('(()=>{const old=tiles;try{tiles='+data+'.map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes("radical-clue"))}finally{tiles=old}})()'),split,pair);
   }
  }
@@ -93,6 +102,7 @@ for(const pair of ['上 火车','上 开','火车 开','坐 出租车','坐 车'
    for(const balanced of [false,true])
     assert.equal(run('recognitionBoards('+data+',12,true,'+balanced+').length'),split?2:1,label);
    assert.equal(run('recognitionBoards('+data+',12,false).length'),1,label);
+   if([a,b].every(r=>transportPaths.has("hsk/"+r.id))){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=transport-20261228'))}finally{tiles=old}})()"),pair);continue;}
    assert.equal(run('(()=>{const old=tiles;try{tiles='+data+'.map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes("radical-clue"))}finally{tiles=old}})()'),split,label);
   }
  }
@@ -277,7 +287,7 @@ const sceneChecks=[
  ['part-54e5','part-73a9'], // 哥 → 玩
 ];
 const checkScene=run(`(()=>{
- const cards=new Map(hskCards.map(c=>[cardImage(c),c]));
+ const cards=new Map(hskCards.map(c=>[originalScene(c),c]));
  return (x,y,split)=>{
   const pair=[cards.get('hsk/'+x),cards.get('hsk/'+y)];
   if(!pair.every(Boolean))return false;
@@ -288,7 +298,38 @@ const checkScene=run(`(()=>{
     for(const balanced of [true,false])
      if(recognitionBoards(order,12,true,balanced).length!==(split?2:1))return false;
     tiles=order.map((d,key)=>({d:{...d,image:'stale-image'},key,image:true}));
-    if(!tiles.every(t=>boardArt(t).includes('radical-clue')===split))return false;
+    if(foodArtwork.has("hsk/"+x)&&foodArtwork.has("hsk/"+y)){
+     if(!tiles.every(t=>boardArt(t).includes('.webp?v=food-20261228')))return false;
+     continue;
+    }
+    if(marketArtwork.has("hsk/"+x)&&marketArtwork.has("hsk/"+y)){
+     if(!tiles.every(t=>boardArt(t).includes('.webp?v=market-20261228')))return false;
+     continue;
+    }
+    if(transportArtwork.has("hsk/"+x)&&transportArtwork.has("hsk/"+y)){
+     if(!tiles.every(t=>boardArt(t).includes('.webp?v=transport-20261228')))return false;
+     continue;
+    }
+    if(calendarArtwork.has("hsk/"+x)&&calendarArtwork.has("hsk/"+y)){
+     if(!tiles.every(t=>boardArt(t).includes('.webp?v=calendar-20261228')))return false;
+     continue;
+    }
+    if(timeArtwork.has("hsk/"+x)&&timeArtwork.has("hsk/"+y)){
+     if(!tiles.every(t=>boardArt(t).includes('.webp?v=time-20261228')))return false;
+     continue;
+    }
+    const school=['u5b66-751f', 'u8001-5e08', 'u540c-5b66', 'l8-5b66-6821', 'l7-4e0a-8bfe', 'l7-4e0b-8bfe', 'l9-5b66-4e60', 'l9-8bfb-4e66', 'l14-5199', 'l14-5c0f-5b66', 'l14-4e2d-5b66', 'l11-5927-5b66', 'part-6821', 'part-8bfb', 'part-4e60', 'part-751f-student', 'part-9662'];
+    if(school.includes(x)&&school.includes(y)){
+     if(!tiles.every(t=>boardArt(t).includes('.webp?v=school-20261228')))return false;
+     continue;
+    }
+    const updated=['l11-533b','l7-533b-9662','l8-533b-751f','l8-80e1-533b-751f','l8-75c5-4eba','l12-770b-75c5','modern-examine','l12-751f-75c5','l12-75c5'];
+    if(updated.includes(x)&&updated.includes(y)){
+     if(!tiles.every(t=>boardArt(t).includes('.webp?v=medical-20261228')))return false;
+     continue;
+    }
+    const cue=split||['modern-next part-671f'].includes(x+' '+y);
+    if(!tiles.every(t=>boardArt(t).includes('radical-clue')===cue))return false;
    }
    return true;
   }finally{tiles=old}
@@ -329,7 +370,8 @@ const packedAudit=run(`(()=>{
    const flat=groups[k].flat();
    if(flat.length!==pool.length||new Set(flat).size!==pool.length||pool.some(c=>!flat.includes(c)))throw Error('coverage '+lesson);
    for(const b of groups[k]){
-    if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('picture board '+lesson+' '+k);
+    if(k==='characters'&&session.characterBoardVersion){if(b.length<2||b.length>6||new Set(b.map(c=>c.h)).size!==b.length)throw Error('character board '+lesson);}
+    else if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('picture board '+lesson+' '+k);
     pages++;
    }
   }
@@ -348,9 +390,12 @@ console.log('Packed lesson recognition boards',packedAudit);
 const mixedAudit=run(`(()=>{
  let boards=0,changed=0;
  const signature=g=>JSON.stringify(['characters','radicals'].map(k=>g[k].map(b=>b.map(c=>cardId(c)))));
- function audit(ctx){
-  const s=makeSession(ctx),g=groupsForSession(s);
-  if(ctx.type==='mix'){
+ function audit(ctx,previous=false){
+  const s=makeSession(ctx);
+  if(previous)delete s.characterBoardVersion;
+  else if(s.characterBoardVersion)audit(ctx,true);
+  const g=groupsForSession(s);
+  if(previous&&ctx.type==='mix'){
    const legacy={...s};
    if(ctx.ids.length>=3)legacy.pictureBalance=2;
    else delete legacy.pictureBalance;
@@ -369,7 +414,8 @@ const mixedAudit=run(`(()=>{
    const flat=g[key].flat(),seen=new Set(flat);
    if(flat.length!==cards.length||seen.size!==cards.length||cards.some(c=>!seen.has(c)))throw Error('coverage '+ctx.ids);
    for(const b of g[key]){
-    if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('board '+ctx.type+' '+ctx.ids);
+    if(key==='characters'&&s.characterBoardVersion){if(b.length<2||b.length>6||new Set(b.map(c=>c.h)).size!==b.length)throw Error('character board '+ctx.ids);}
+    else if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('board '+ctx.type+' '+ctx.ids);
     boards++;
    }
   }

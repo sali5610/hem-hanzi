@@ -49,16 +49,18 @@ self.addEventListener('activate',event=>{
   for(const name of await caches.keys()){
    if(!name.startsWith(PREFIX)||name===CACHE)continue;
    // Carry verified media from a previous release before removing it.
+   let migrated=true;
    try{
     const old=await caches.open(name);
-    for(const [path,entry] of Object.entries(MEDIA)){
+    for(const [path,entry] of Object.entries(MEDIA))try{
      if(await mediaEntry(media,path,entry.sha))continue;
      const r=await old.match(path);if(!r)continue;
      const bytes=await r.clone().arrayBuffer();
      if(bytes.byteLength===entry.bytes&&hex(await crypto.subtle.digest('SHA-256',bytes))===entry.sha)await storeMedia(media,path,r,entry.sha);
-    }
-   }catch{}
-   await caches.delete(name);
+    }catch{migrated=false;}
+   }catch{migrated=false;}
+   // Keep the source for retry on the next activation after a cache failure.
+   if(migrated)await caches.delete(name);
   }
   // Drop media no longer in this release; never touch other caches.
   try{for(const req of await media.keys()){const path=new URL(req.url).pathname;const entry=MEDIA[path];const r=entry&&await media.match(req);if(!entry||r?.headers.get(SHA_HEADER)!==entry.sha)await media.delete(req);}}catch{}

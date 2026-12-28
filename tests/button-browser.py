@@ -270,15 +270,19 @@ def check_assembly_reveal(browser, width, height, touch):
 # Exercise the production board renderer with real DOM, not a replacement mock.
 def check_fast_flip(browser, width, height, touch):
     page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, is_mobile=touch)
-    page.set_content('<!doctype html><html lang="vi"><meta name="viewport" content="width=device-width,initial-scale=1"><body class="screen-play"><main id="playpage" class="game-layout"><section class="arena"><div class="table-surface"><div id="board" class="board recognition-board"></div></div></section><aside class="right-rail"></aside></main></body></html>')
-    for name in links.styles:
-        page.add_style_tag(content=(root / name).read_text())
+    styles=''.join('<style>'+(root / name).read_text()+'</style>' for name in links.styles)
+    page.set_content('<!doctype html><html lang="vi"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'<body class="screen-play"><main id="playpage" class="game-layout"><section class="arena"><div class="table-surface"><div id="board" class="board recognition-board"></div></div><button id="hint">Gợi ý</button><div id="status"></div></section><aside class="right-rail"></aside></main></body></html>')
     source=(root / 'app.js').read_text()
     renderer=source[source.index('let paintedBoard=null;'):source.index('function animateMatch')]
+    hint_handler=next(line for line in source.splitlines() if line.startswith("$('#hint').onclick=()=>{if(mode===4)"))
     page.add_script_tag(content="""
       const $=s=>document.querySelector(s);
       let mode=0,variant='memory',selected=[],tiles=[{text:'亻',d:{h:'亻'},done:false},{text:'口',d:{h:'口'},done:false}];
-      let preparations=0;
+      let preparations=0,locked=false,hints=3,matched=0,round=0,roundHinted=new Set();
+      function total(){return tiles.length/2}
+      function matchingTiles(a,b){return a!==b}
+      function isHiddenMemoryBoard(){return true}
+      const setTimeout=()=>0; // Explicitly restore the hinted face below.
       function prepareRecording(){preparations++}
       function updateHUD(){}
       function currentCardContext(d){return d}
@@ -286,7 +290,7 @@ def check_fast_flip(browser, width, height, touch):
       function escapeText(s){return String(s)}
       function boardArt(t){return '<span>'+t.text+'</span>'}
       function pick(i){selected=selected.includes(i)?[]:[i];render();$('#board [data-i="'+i+'"]').classList.add('just-flipped')}
-    """+renderer+"\nrender();window.first=$('#board [data-i=\"0\"]');window.second=$('#board [data-i=\"1\"]');")
+    """+renderer+"\n"+hint_handler+"\nrender();window.first=$('#board [data-i=\"0\"]');window.second=$('#board [data-i=\"1\"]');")
     # Use the live screen-play layout rather than the legacy three-column grid.
     columns = page.locator('#board').evaluate('e=>getComputedStyle(e).gridTemplateColumns.trim().split(/\\s+/).length')
     # Recognition boards intentionally use four columns on phones, six on larger screens.
@@ -300,12 +304,13 @@ def check_fast_flip(browser, width, height, touch):
     tile=page.locator('[data-i="0"]')
     assert tile.get_attribute('lang') == 'vi'
     assert tile.get_attribute('aria-label') == 'Ô úp 1'
-    page.evaluate("""() => {
-        const tile=first;tile.classList.add('hinted');
-        tile.setAttribute('aria-label',visibleTileLabel(tiles[0]));
-        tile.setAttribute('lang',visibleTileLang(tiles[0]));
-        render();
-    }""")
+    page.locator('#hint').click()
+    assert tile.locator('.tile-hanzi').text_content() == '亻'
+    assert tile.locator('.tile-hanzi').evaluate("""e=>{
+      const s=getComputedStyle(e),m=new DOMMatrixReadOnly(s.transform);
+      return Math.abs(m.m42+parseFloat(s.fontSize)*.1)<.1;
+    }"""), (browser.browser_type.name,width,'hinted glyph optical centre')
+    page.evaluate('render()')
     assert tile.get_attribute('lang') == 'vi'
     assert tile.get_attribute('aria-label') == 'Ô úp 1'
     def interact():
@@ -319,6 +324,10 @@ def check_fast_flip(browser, width, height, touch):
     assert page.evaluate('selected') == [0]
     assert tile.get_attribute('aria-pressed') == 'true'
     assert tile.locator('.tile-hanzi').text_content() == '亻'
+    assert tile.locator('.tile-hanzi').evaluate("""e=>{
+      const s=getComputedStyle(e),m=new DOMMatrixReadOnly(s.transform);
+      return Math.abs(m.m42+parseFloat(s.fontSize)*.1)<.1;
+    }"""), (browser.browser_type.name,width,'revealed glyph optical centre')
     assert page.evaluate('preparations') == 2
     assert hit_areas(), (browser.browser_type.name,width,'revealed hit areas')
     interact()
@@ -338,6 +347,38 @@ def check_fast_flip(browser, width, height, touch):
     assert tile.locator('.tile-face').inner_text().strip() == '亻'
     print(f'{browser.browser_type.name} {width}x{height} first-tap flip PASS',flush=True)
     page.close()
+
+# Glyph correction must be proportional and leave board/face geometry untouched.
+def check_tile_text_alignment(browser, width, height, touch):
+    page=browser.new_page(viewport={'width':width,'height':height},has_touch=touch,reduced_motion='reduce')
+    styles=''.join('<style>'+(root / name).read_text()+'</style>' for name in links.styles)
+    page.set_content('<!doctype html><html lang="vi"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'<body class="screen-play"><main id="playpage" class="game-layout"><section class="arena"><div class="table-surface"><div id="board" class="board"></div></div></section></main></body></html>')
+    for board in ['recognition-board','image-board','word-board']:
+        for state in ['', 'selected', 'hinted']:
+            page.locator('#board').evaluate("""(e,[board,state])=>{
+              e.className='board '+board;
+              const words=['椅','友','朋','天','子','本','和','学'];
+              if(board!=='recognition-board')words.push('大兴机场');
+              e.innerHTML=words.map(h=>
+                '<button lang="zh-CN" class="tile '+state+(h.length>1?' long-text':'')+'"><span class="tile-face"><span class="tile-hanzi">'+h+'</span></span></button>').join('');
+            }""",[board,state])
+            for tile in page.locator('#board .tile').all():
+                metrics=tile.evaluate("""e=>{
+                  const f=e.querySelector('.tile-face'),g=f.firstElementChild;
+                  const a=e.getBoundingClientRect(),b=f.getBoundingClientRect(),c=g.getBoundingClientRect();
+                  const s=getComputedStyle(g),m=new DOMMatrixReadOnly(s.transform);
+                  const dx=(b.x+b.width/2)-(a.x+a.width/2),dy=(b.y+b.height/2)-(a.y+a.height/2);
+                  const gx=(c.x+c.width/2)-(b.x+b.width/2),gy=(c.y+c.height/2)-(b.y+b.height/2)-m.m42;
+                  const optical=m.m42+parseFloat(s.fontSize)*.1;
+                  const inside=c.top>=a.top-1 && c.bottom<=a.bottom+1;
+                  const square=e.parentElement.classList.contains('image-board')?Math.abs(a.width-a.height)<1:true;
+                  return {dx,dy,gx,gy,optical,inside,square,face:[b.width,b.height],tile:[a.width,a.height],
+                    ok:Math.abs(dx)<1 && Math.abs(dy)<1 && Math.abs(gx)<1 && Math.abs(gy)<1
+                    && Math.abs(optical)<.1 && inside && square && b.width>0 && b.height>0};
+                }""")
+                assert metrics['ok'],(browser.browser_type.name,width,board,state,tile.inner_text(),metrics)
+    page.close()
+    print(f'{browser.browser_type.name} {width}x{height} tile text alignment PASS',flush=True)
 
 def check_group_status(browser, width, height, touch):
     page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
@@ -816,7 +857,7 @@ with sync_playwright() as pw:
     for engine in [pw.chromium, pw.webkit]:
         browser = engine.launch()
         for size in [(390,844,True),(820,1180,True),(1440,900,False)]:
-            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame,check_pattern_geometry,check_phase7_controls,check_town_cat,check_assembly_controls):
+            for test in (check,check_settings,check_result_spacing,check_drawer_back,check_assembly_reveal,check_fast_flip,check_tile_text_alignment,check_group_status,check_active_arena_spacing,check_focus_policy,check_card_comparison_gutter,check_collection_dashboard_surface,check_vocabulary_image_frame,check_pattern_geometry,check_phase7_controls,check_town_cat,check_assembly_controls):
                 try:
                     result = test(browser,*size)
                     if result:

@@ -86,16 +86,16 @@ function mockNode(){
 }
 document.createElement=mockNode;let panel6
 document.body.append=x=>panel6=x;window.removeEventListener=()=>{}
-openTransfer(4,true)
+openTransfer(4,false,[fam,...readingPool(0,4).filter(d=>d.h!==fam.h).slice(0,2)])
 const click6=(parent,label)=>parent.children.find(x=>x.textContent===label).onclick()
 const region6=k=>panel6.querySelector('.'+k)
 `)
-assert(run('panel6.open&&panel6.html.includes("我有两个妹妹。")'))
+assert(run('panel6.open&&panel6.html.includes(fam.h)'))
 run(`click6(region6('tools'),'Gợi ý');click6(region6('tips'),'我')
  if(region6('tips').children.at(-1).children.length!==1)throw Error('unexpected hint controls')
  const submit6=region6('options').children[0].onclick;submit6();submit6()`)
-assert.equal(run("transferHistory(key6)['我有两个妹妹。'].attempts"),1)
-assert.equal(run("transferHistory(key6)['我有两个妹妹。'].assisted"),1)
+assert.equal(run("transferHistory(key6)[fam.h].attempts"),3)
+assert.equal(run("transferHistory(key6)[fam.h].assisted"),2)
 run(`click6(region6('feedback'),'Tiếp tục');click6(region6('tools'),'Phân tích')
  region6('options').children[0].onclick();submit6();panel6.close()`)
 assert(run("Object.values(transferHistory(key6)).some(v=>v.hints.includes('Phân tích')&&!v.independent&&!v.assisted)"))
@@ -205,14 +205,14 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}`)
  for(const level of [1,2]){
   const rows=x('readingPool('+level+',Infinity)')
-  assert.equal(rows.length,252,rows.map(r=>r.id).join(','))
-  assert.equal(new Set(rows.map(r=>r.h)).size,252)
+  assert.equal(rows.length,level===1?67:73,rows.map(r=>r.id).join(','))
+  assert.equal(new Set(rows.map(r=>r.h)).size,rows.length)
   assert(rows.every(r=>r.t.map(t=>t[0]).join('')===r.h&&r.keys.every(k=>r.lex[k.w].length===3)))
-  assert.equal(rows.filter(r=>r.typed).length,level===1?156:159)
+  assert.equal(rows.filter(r=>r.typed).length,level===1?52:56)
   assert(rows.every(r=>r.typed?r.accepted.includes(r.a[0]):new Set(r.a).size===3))
-  assert.equal(new Set(rows.map(r=>r.id)).size,67)
-  assert(x('transferGroups(readingPool('+level+',Infinity),{}).every(g=>new Set(g.items.map(readingShape)).size===6)'))
-  assert.equal(x('readingPool('+level+',1).length'),8)
+  assert.equal(new Set(rows.map(r=>r.id)).size,rows.length)
+  assert(x('transferGroups(readingPool('+level+',Infinity),{}).every(g=>new Set(g.items.map(readingConstruction)).size===g.items.length)'))
+  assert.equal(x('readingPool('+level+',1).length'),3)
  }
 }
 {
@@ -222,8 +222,11 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const level of [0,1,2]){
   x(`{
    const pool=readingPool(${level},15)
+   if(new Set(pool.map(readingConstruction)).size!==pool.length)throw Error('duplicate construction')
+   if(!${level}&&(!pool.some(d=>d.h.includes('都不'))||!pool.some(d=>d.h.includes('不都'))))throw Error('lost negation contrast')
    for(let n=1;n<=15;n++){
     const rows=pool.filter(d=>d.lesson===n)
+    if(${level}&&new Set(rows.map(readingShape)).size!==rows.length)throw Error("duplicate clause frame "+n)
     const plan=lessonReadingRun(rows,{})
     if(plan.length<3||new Set(plan.map(readingShape)).size!==plan.length)throw Error('repeated structure '+n)
     const history={}
@@ -236,6 +239,15 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
    }
   }`)
  }
+ const exactSenses=x(`(()=>{
+  const pool=[...readingPool(1,15),...readingPool(2,15)]
+  const mixed=pool.find(d=>d.h.includes('你在哪儿')&&d.h.includes('我在医院工作'))
+  const keys=(part,key)=>pool.some(d=>d.h.includes(part)&&d.keys.some(k=>k.key===key))
+  return mixed&&keys('买了','了-14')&&keys('生病了','了-12')&&keys('您要喝','要-11')&&keys('哥哥要两杯','要-13')&&
+   mixed.keys.some(k=>k.key==='在-7')&&mixed.keys.some(k=>k.key==='在-8')&&
+   mixed.t.filter(t=>t[0]==='在').map(t=>readingGloss(mixed,t)[1]).join('/')==='động từ/giới từ'
+ })()`)
+ assert.equal(exactSenses,true)
  const audit=x(`(()=>{
   const all=[...transferBank(),...readingPool(1,15),...readingPool(2,15)]
   return all.map(d=>{
@@ -249,17 +261,18 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
     (!d.t.some((t,i)=>t[4]&&d.t[i-1]?.[2])||html.includes('pattern-clause-divider'))}
   })
  })()`)
- assert.equal(audit.length,638)
+ assert.equal(audit.length,274)
  assert.deepEqual(Array.from(audit.filter(r=>!r.valid),r=>r.h),[])
  assert(x("readingPool(2,9).filter(r=>r.lesson===9&&r.id.endsWith('/bài 9')).every(r=>r.lex['在'][1]==='động từ'&&(readingAnalysis(r).match(/pattern-clause-divider/g)||[]).length===3)"))
  assert(x("readingPool(2,14).some(r=>r.lex['给']?.[1]==='giới từ')"))
  const pools=[0,1,2].map(l=>x('readingPool('+l+',Infinity)'))
+ assert.deepEqual(pools.map(rows=>rows.length),[102,67,73])
  assert.equal(new Set(pools.flat().map(r=>r.h)).size,pools.flat().length)
  for(let unit=1;unit<=15;unit++){
   const tiers=pools.map(rows=>rows.filter(r=>r.lesson===unit))
   for(const tier of tiers.slice(1)){
    const added=tier.filter(r=>r.id.endsWith('/bài '+unit))
-   assert.equal(added.length,6)
+   assert.equal(added.length,1)
    for(const r of added){
     assert(r.keys.every(k=>k.at<=unit)&&r.keys.some(k=>k.at===unit),r.h)
     if(unit>1)assert(r.keys.some(k=>k.at<unit),r.h)
@@ -323,7 +336,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert(x("$('#lessonpage').innerHTML===origLessonMarkup7&&window.scrollY===326"))
  assert.equal(x('JSON.stringify([book,navigationData.coverage])'),previous)
  // Each lesson has its own advanced progress.
- assert.match(x('transferActivity(1)'),/Trung bình: 0\/8 · Khó: 0\/8/)
+ assert.match(x('transferActivity(1)'),/Trung bình: 0\/3 · Khó: 0\/3/)
  assert(x('transferActivityState(15).progress[1].total===readingPool(1,15).filter(d=>d.lesson===15).length'))
  assert(x('transferActivityState(15).progress[2].total===readingPool(2,15).filter(d=>d.lesson===15).length'))
  // All-level progress is shown even when the shop is on a different selected level.
@@ -346,7 +359,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}
  activityComplete=()=>true
- const bank7=readingPool(0,Infinity),family7=bank7.filter(d=>d.id==='4/grammar-1-1'&&d.fresh)
+ const bank7=readingPool(0,Infinity),family7=transferBank().filter(d=>d.id==='4/grammar-1-1'&&d.fresh)
  const plan7=[family7[0],...bank7.filter(d=>d.id!==family7[0].id&&d.lesson<=4&&d.fresh).slice(0,4),family7[1]]
  function node7(){return {children:[],slots:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},
   querySelector(k){return this.slots[k]??=node7()},querySelectorAll(k){return k==='[data-difficulty]'?this.tabs??=[]:[]},
@@ -357,7 +370,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  const region7=k=>reader7.querySelector('.'+k)
  const answer7=()=>region7('options').children[0].onclick()
  const action7=label=>region7('feedback').children.find(b=>b.textContent===label)
- const sentence7=()=>reader7.html.match(/class="transfer-text"[^>]*>([^<]+)/)?.[1]
+ const sentence7=()=>reader7.html.match(/class="transfer-text"[^>]*>(.*?)<[/]section>/)?.[1]?.replace(/<small[^>]*>[AB] · <[/]small>|<[^>]+>/g,"")
  const runPlan7=lesson=>{
   openTransfer(lesson,false,plan7)
   const seen=[sentence7()];answer7();action7('Đổi người thân').onclick()
@@ -389,7 +402,7 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  assert(x('reader7.html').includes('1 / '+mediumLength+' · '),'in-lesson level switch keeps the distinct lesson structures')
  x('reader7.close()')
  x('openTransfer(15,false,transferLessonRun(15));reader7.tabs[1].onclick()')
- assert.equal(x('readingPool(1,15).filter(d=>d.lesson===15).length'),8)
+ assert.equal(x('readingPool(1,15).filter(d=>d.lesson===15).length'),3)
  assert(x('reader7.html').includes('1 / 3 · '),'lesson 15 uses three distinct structures')
  x('reader7.close()')
  // Submit an actual answer in each advanced mode, then close the reader.
@@ -509,3 +522,133 @@ assert(deepReading.run("$('#reviewdrawerpage').innerHTML.includes('data-difficul
  run('panel6.close()');
 }
 console.log('Reading results: actual answered/skipped, fresh/repeated, hinted, revealed and ungraded evidence.');
+
+assert(run(`(()=>{
+ const day=864e5,now=20*day
+ const a={...pri.a,id:'reading/1/bận'},b={...pri.b,id:'reading/1/bài 3'}
+ const v={at:now,hints:[],correct:false},h={[a.h]:v}
+ if(readingReviewGroups([a],h,now).length)return false
+ const groups=readingReviewGroups([a,b],h,now+day)
+ if(groups.length!==1||groups[0].items.length!==1||groups[0].items[0].h!==b.h||groups[0].priority!==99)return false
+ if(readingOutcome({...v,hints:['Phân tích']})!=='revealed'||readingOutcome({...v,correct:true,hints:['Nghe']})!=='assisted')return false
+ v.correct=true
+ return [1,3,7,14].every((days,i)=>{
+  v.streak=i+1
+  return !readingReviewGroups([a],h,now+day*days-1).length&&readingReviewGroups([a],h,now+day*days).length===1
+ })
+})()`))
+assert(run(`(()=>{
+ const pool=readingPool(2,Infinity),a=pool.find(d=>d.id==='reading/2/gọi nước'),b=pool.find(d=>d.id==='reading/2/hỏi nghề')
+ const fault=readingError(a,' 茶。')
+ if(fault!=='negation'||readingError(a,'咖啡')!=='context'||!readingDialogue(a).includes('B ·'))return false
+ const groups=readingReviewGroups([a,b],{[a.h]:{at:1,hints:[],correct:false,fault}},86400001)
+ return groups.length===1&&groups[0].items.length===1&&groups[0].items[0].h===b.h
+})()`))
+const reviewFixture=makeApp(undefined,undefined,null,{legacyStorage:true})
+reviewFixture.run('var pri={a:transferBank()[0],b:transferBank()[1]}')
+assert(reviewFixture.run(`(()=>{
+ const key=transferKey(),now=Date.now(),day=864e5
+ const a={...pri.a,id:'reading/1/bận'},b={...pri.b,id:'reading/1/bài 3'}
+ const h={[a.h]:{at:now-day,hints:[],correct:false}}
+ const alt=readingReviewGroups([a,b],h,now)[0].items[0]
+ if(alt.reviewSource!==a.h||!transferWrite(h)||!transferSave(key,alt,[],true,true))return false
+ const saved=transferHistory(key)
+ if(saved[a.h].correct||saved[a.h].at!==now-day||saved[a.h].retryAfter<now+3*day)return false
+ if(readingReviewGroups([a],saved,now+day).length||readingReviewGroups([a],saved,saved[a.h].retryAfter).length!==1)return false
+ return readingError({...a,h:'我下午三点上课。',id:'test',typed:false,q:'Hẹn gặp lúc mấy giờ?',a:['9','8']},'8')==='time'
+})()`))
+const profileTest=makeApp(undefined,undefined,null,{legacyStorage:true})
+profileTest.run(`for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
+ for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}
+ const pools=[transferBank(),readingPool(1,15),readingPool(2,15)]
+ for(const pool of pools)for(const d of pool){
+  const goal=readingTarget(d)
+  if(!readingLabels[goal]||!pool.some(x=>x.h!==d.h&&readingTarget(x)===goal))throw Error(d.h)
+  for(const w of readingContrastsByText.get(d.h)||[])if(d.accepted?.includes(w)||readingError(d,w)!==goal)throw Error(w)
+ }
+ const row={skill:'context',applicable:true,status:'Chưa đủ dữ liệu'}
+ const d=pools[1].find(d=>d.h==='我今天去学校，明天去超市。')
+ const id=d.keys.find(k=>k.w==='学校').key
+ const before=JSON.stringify(book)
+ transferSave(transferKey(),d,['Nghĩa'],true,true,null,[id])
+ transferEvidence(hskCards.find(c=>cardId(c)===id),{rows:[row]})
+ if(row.readingPractice?.lookedUp!==1||row.readingPractice.solo||JSON.stringify(book)!==before)throw Error('context profile')
+ const history=Object.fromEntries(pools[0].slice(0,5).map((d,i)=>[d.h,{correct:i!==0,hints:[],at:i}]))
+ if(readingRecommendation(pools,history)!==1)throw Error('advance')
+ history[pools[0][1].h].hints=['Nghe']
+ if(readingRecommendation(pools,history)!==0)throw Error('support')
+`)
+profileTest.run(`(()=>{
+ const bank=readingLevels.flatMap((_,i)=>readingPool(i,Infinity))
+ const key=transferKey(),bookBefore=JSON.stringify(book)
+ for(const kind of Object.keys(readingDrills)){
+  const rows=bank.filter(d=>drillSpec(kind,d))
+  if(!rows.length)throw Error(kind)
+  for(const d of rows){
+   const spec=drillSpec(kind,d)
+   if(!drillCorrect(spec,spec.answer)||drillCorrect(spec,'錯錯')||d.target)throw Error(kind+d.h)
+   if(kind==='fill'&&spec.text.replace('＿＿',spec.answer)!==d.h)throw Error('mask')
+   if(kind==='order'&&!drillCorrect(spec,spec.words.join('')))throw Error('order')
+  }
+  const d=rows[0],before=JSON.stringify(transferHistory(key)[d.h])
+  if(drillSave('stale',kind,d,true,false)||!drillSave(key,kind,d,true,true))throw Error('save guard')
+  const h=transferHistory(key)
+  if(!h[drillKey(kind,d)].hints.length||JSON.stringify(h[d.h])!==before)throw Error('reading isolation')
+ }
+ if(JSON.stringify(book)!==bookBefore)throw Error('SRS mutation')
+})()`)
+profileTest.run(`(()=>{
+ const all=[...transferBank(),...readingPool(1,15),...readingPool(2,15)]
+ const short=all.filter(d=>readingShortAnswers.has(d.h))
+ if(short.length!==38||all.length!==274)throw Error('short answer coverage')
+ for(const d of all){
+  if(!readingTarget(d))throw Error('missing target '+d.h)
+  if(d.typed&&!readingShortAnswers.has(d.h)&&!readingContrastsByText.has(d.h)&&!readingConfusions[d.id.slice(8)])throw Error('missing typed rule '+d.h)
+ }
+ for(const d of short){
+  const rule=readingShortAnswers.get(d.h),spec=drillSpec('listen',d)
+  for(const a of [d.a[0],...rule.accept]){
+   if(!readingAccepted(d).includes(a)||shortAnswerFeedback(d,a)||!drillCorrect(spec,' '+a+'。'))throw Error('alias '+d.h+a)
+  }
+  for(const v of rule.wrong){
+   if(drillCorrect(spec,v)||!shortAnswerFeedback(d,v)||readingError(d,v)!==readingTarget(d))throw Error('contrast '+d.h+v)
+  }
+  if(readingError(d,'無關內容')!=='context'||shortAnswerFeedback(d,'無關內容'))throw Error('unknown')
+ }
+ const hospital=short.find(d=>d.h.startsWith('你弟弟是大学生'))
+ for(const [v,match] of [['医','Chưa đủ'],['医院院','lặp'],['院医','thứ tự'],['医院工作','thêm chữ'],['工作','hành động'],['大学生','sinh viên'],['弟弟','người']]){
+  if(!shortAnswerFeedback(hospital,v).includes(match))throw Error(v)
+ }
+ if(readingError(hospital,'医院院')!=='context'||readingAccepted(hospital).includes('不在医院'))throw Error('false positive')
+ const hot=short.find(d=>d.h.includes('热水'))
+ if(!readingAccepted(hot).includes('热水')||drillCorrect(drillSpec('fill',hot),'热水'))throw Error('scope')
+})()`)
+console.log('38 short answers: aliases, distractors, typing, unknown inputs and 274 targets PASS')
+profileTest.run(`(()=>{
+ const rows=pools.flat().filter(d=>drillSpec('reply',d))
+ if(rows.length!==21||replyFrames.size!==21)throw Error('reply coverage')
+ for(const d of rows){
+  const spec=drillSpec('reply',d),r=spec.reply
+  for(const path of r.paths){
+   if(path.some(x=>!r.chips.includes(x))||new Set(path).size!==path.length||checkReply(r,path)||!drillCorrect(spec,r.before+path.join('')+r.after))throw Error(d.h)
+  }
+  if(!checkReply(r,[r.foil])||!checkReply(r,r.paths[0].slice().reverse())||!checkReply(r,[]))throw Error('bad sequence '+d.h)
+ }
+ const sample=rows.find(d=>d.h==='你想买什么？我想买牛奶。')
+ function elem(){return {children:[],slots:{},before(){},append(x){this.children.push(x)},remove(){},setAttribute(){},focus(){},showModal(){},querySelector(k){return this.slots[k]??=elem()},set innerHTML(s){this.html=s;this.children=[];this.slots={}}}}
+ document.createElement=elem
+ let dialog
+ document.body.append=n=>dialog=n
+ readingPool=(level)=>level===1?[sample]:[]
+ openTransfer(0,false,null,null,true)
+ const region=k=>dialog.querySelector('.'+k)
+ region('popup-scroll').children[3].onclick()
+ const choose=w=>region('options').children.find(b=>b.textContent===w).onclick()
+ const check=region('feedback').children[0]
+ choose('什么');check.onclick()
+ if(!region('tips').html.includes('Thử lại')||!check.disabled)throw Error('retry')
+ choose('想买');choose('牛奶');check.onclick()
+ const v=transferHistory(transferKey())[drillKey('reply',sample)]
+ if(!region('feedback').html.includes('Đã sửa đúng')||v.correct||v.fault!=='object'||v.attempts!==1)throw Error('first attempt')
+})()`)
+console.log('21 replies: two valid paths, wrong chips, order, retry and first attempt PASS')

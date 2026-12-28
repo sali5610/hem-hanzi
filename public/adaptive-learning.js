@@ -491,6 +491,7 @@ export function renderLearningAdvice(body,{kind,profiles,comparisons=[],targets=
    if(r.historyConflict)notes.push('Dữ liệu chưa nhất quán');
    else if(r.historyAmbiguous)notes.push('Chưa tách được lịch sử theo nghĩa');
    if(r.applicable){
+    if(r.skill==='context'&&r.readingNote)notes.push(r.readingNote);
     if(r.supportedCorrect)notes.push('Đúng khi có lựa chọn × '+r.supportedCorrect);
     if(r.assistedCorrect)notes.push('Đúng sau gợi ý × '+r.assistedCorrect);
     if(r.skipped)notes.push('Bỏ qua × '+r.skipped);
@@ -503,6 +504,7 @@ export function renderLearningAdvice(body,{kind,profiles,comparisons=[],targets=
     if(r.historyCompacted)notes.push('Chỉ tính lịch sử còn lưu');
    }
    const [state,badge]=({
+    'Đã gặp trong câu':['seen','Đã gặp trong câu'],
     'Cần luyện thêm':['retry','!  Cần luyện'],
     'Có bằng chứng luyện tập':['seen','✓  Đã luyện'],
     'Không áp dụng':['off','—  Không áp dụng']

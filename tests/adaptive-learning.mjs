@@ -356,3 +356,21 @@ assert.equal(reversedMixed.proposedItems,mixed.proposedItems);
 assert.deepEqual(reversedMixed.plans[0].fullReviewIds,[cardId(partner)]);
 assert.deepEqual(reversedMixed.today,[[cardId(partner),cardId(rest)]]);
 assert.deepEqual(JSON.parse(run('JSON.stringify({book,navigationData})')),bare);
+
+// Phase 8: a later correct answer must not erase a first miss.
+const {learningSnapshot}=await import('../scripts/learning-validation.mjs');
+const sample8=clone(reviewedArchive);
+const row8=(hints,correct=false)=>({at:now,correct:true,hints:[],first:{correct,hints,exposure:'lesson'}});
+sample8.data[nk].reading={privateSentence:row8([]),hint:row8(['Nghĩa'],true),audio:row8(['Nghe']),shown:row8(['Phân tích']),missing:{at:now,hints:[]}};
+const original8=JSON.stringify(sample8);
+const snapshot8=learningSnapshot(sample8,now+10);
+assert.equal(JSON.stringify(sample8),original8);
+assert.deepEqual(snapshot8.firstReading,{'lesson/noHint':{correct:0,n:1},'lesson/assisted':{correct:1,n:1},'lesson/audio':{correct:0,n:1}});
+assert.equal(snapshot8.excluded.revealed,1);
+assert.equal(snapshot8.excluded.noFirstReading,1);
+assert.deepEqual(Object.values(snapshot8.recognition),[{correct:1,n:1}]);
+assert.deepEqual(Object.values(snapshot8.observedDueCardsByDayICT),[1]);
+assert.equal(snapshot8.unaidedRetention,null);
+assert.doesNotMatch(JSON.stringify(snapshot8),/privateSentence|actual-receipt/);
+assert.throws(()=>learningSnapshot(invalid,now),/invalid-transfer/);
+console.log('Phase 8 snapshot: verified choices, first reading, hints, missing data and privacy PASS');

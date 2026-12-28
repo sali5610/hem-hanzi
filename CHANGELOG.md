@@ -1,3 +1,97 @@
+### 28/12/2026 · Sửa căn giữa ô vuông trên WebKit khi nghiệm thu
+Mặt quân của bàn hình vuông dùng bốn cạnh thay cho chiều cao phần trăm trong nút aspect-ratio. Giữ inset 5px khi hiện chữ/úp, inset 0 khi hiện tranh; giữ bố cục, hit area và gameplay. Tăng hash cache. Thêm chẩn đoán tâm và kích thước trong browser test; fixture offline đợi đồng bộ online ổn định trước khi reload thường, vẫn kiểm offline media, reload, CAS reconnect và login gate.
+
+### 28/12/2026 · Căn giữa nét chữ trên quân
+Căn tâm thị giác Hán tự trên component quân chung bằng bù 0,1em theo cỡ chữ; dùng cùng markup khi lật/gợi ý, giữ kích thước, tranh, màu, hit area, cách chấm và checkpoint. Base 430522ce. Chromium fixture 320/390/430/820/1440 px PASS; lật/gợi ý thật của renderer 390/820/1440 PASS; 8 chữ báo lỗi lệch tâm nét khoảng -1,5 đến +0,25 CSS px sau sửa (trước +2 đến +3,75). PASS vocabulary-tint, syntax và 34 hash. Chưa thử Safari/WebKit và iPhone thật; không chạy full QA hoặc deploy.
+
+### 28/12/2026 · Ráp cụm phản hồi hội thoại
+21 đoạn, hai cách ráp mỗi đoạn, giữ vế cố định ở câu dài. Cho sửa một lần, lưu kết quả đầu và loại lỗi trong lịch sử luyện thêm. Không tác động SRS. PASS transfer và 34 hash. Chưa kiểm tra iPhone.
+
+### 28/12/2026 · Batch 9 thời gian
+Thay 上, 午, 下, 早 (hai ngữ cảnh), 早上, 时, 间, 现. Đã thay 80 tranh, còn 11 tranh ưu tiên cần rà. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
+### 28/12/2026 · 38 câu tự gõ
+Chấp nhận biến thể theo từng câu đọc và nghe, giải thích nhầm vai trò, thiếu/thừa, lặp, đảo chữ. Giữ nguyên chấm điền từ và SRS. PASS transfer (274 câu, 15 bài), asset-versions (34). Chưa thử iPhone.
+
+### 28/12/2026 · Batch 8 trường học
+Thay 小学, 中学, 大学, 校, 读, 习, 生 (người học), 院. Đã thay 71 tranh, còn 20 tranh ưu tiên cần rà. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
+### 28/12/2026 · Luyện thêm trong Ra phố thử chữ
+Thêm nghe hiểu, sắp xếp theo lời đọc, điền từ và gõ lời đáp theo mẫu, tối đa 6 câu. Lưu riêng từng dạng trong lịch sử, không ghi điểm SRS. PASS transfer, 34 asset, Chromium 320/390/430 với 1 hội thoại và giọng đọc giả lập. Chưa thử iPhone và âm thật.
+
+### 28/12/2026 · Hoàn tất batch 7
+Thay 去年, 今, 明年 bằng lịch 12 tháng không ghi năm. Đã thay 63 tranh, còn 28 tranh ưu tiên cần rà. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
+### 28/12/2026 · Ra phố thử chữ – mục tiêu và hồ sơ
+274 câu có mục tiêu xác định, 7 câu đối chiếu mới. 236 câu có lựa chọn hoặc đáp án nhiễu đã gắn nhãn. Hồ sơ ngữ cảnh hiển thị tra từ và tự đọc, giữ điểm SRS. Gợi ý mức dựa trên 3–5 câu gần nhất, ngưỡng tự đúng 80%. PASS transfer và asset-versions, chưa thử iPhone.
+
+### 28/12/2026 · 6 tranh lịch
+Thay 昨天, 今天, 明天, 星期, 月, 期. Chờ duyệt 去年, 今, 明年 không ghi số năm. Còn 31 tranh cần rà hoặc duyệt. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
+### 28/12/2026 · Ôn câu thay thế
+127/267 câu có mục tiêu luyện, 83 câu hỗ trợ nhãn ôn khi chọn sai hoặc gõ trúng phương án nhiễu. Hoãn câu gốc 3 ngày khi tự đúng câu thay thế, 1 ngày nếu cần hỗ trợ hoặc sai. Giữ kết quả gốc. PASS transfer, asset-versions. Chưa thử iPhone.
+
+### 28/12/2026 · 9 tranh di chuyển
+Thay 车, 出租车, 开车, 坐 (đi bằng phương tiện và ngồi), 火车, 飞机, 机场, 大兴机场. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
+### 28/12/2026 · Hội thoại và lỗi đọc hiểu
+Thêm 4 đoạn khó, tách lượt hỏi đáp A/B, nhận diện 6 nhóm lỗi trên 17 câu có đáp án nhiễu xác định. Ưu tiên câu cùng mục tiêu khi đến hẹn. Không lưu nội dung gõ, không đổi SRS từ. PASS transfer và asset-versions. Chưa thử iPhone.
+
+### 28/12/2026 · Ra phố thử chữ
+Tách tiến độ và tự làm đúng, thống kê câu chứa từ ở cả ba mức. Nhóm ưu tiên nghỉ 1/3/7/14 ngày, chọn câu khác cùng mục tiêu nếu có. Điều chỉnh tình huống lịch học, gọi món, xác nhận nơi gặp. Không ghi điểm từ. PASS transfer và asset-versions cục bộ, chưa thử iOS.
+
+### 28/12/2026 · Bắt mạch dùng từ
+Thêm tiến độ từng câu, dấu đúng/sai, xem trước chữ đồng âm, tách giải thích và bổ sung hiệu ứng chuyển bước, nghe xong. Nút chính sát thanh điều hướng trên điện thoại. Không đổi cách chấm. Regression context-practice và hash 34 tài nguyên đạt. Đo bố cục mẫu Chromium 320/390/430 px, còn kiểm tra âm thanh và thao tác trên iPhone thật.
+
+### 28/12/2026 · 9 tranh đi chợ
+Bản màu 3 đã duyệt cho 苹果, 水果, 果, 多 (nhiều), 少, 斤, 买, 卖, 钱. Giữ 多 dạng hỏi. Cập nhật cache, giữ tranh trên bàn mới và cũ. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
+### 28/12/2026 · 9 tranh đồ ăn
+Thay 米, 饭 (bữa ăn), 米饭, 饺, 饺子, 包子, 面, 面条儿, 饭 (thành phần). Giữ 条. Cập nhật cache và hiển thị tranh khi chung bàn mới/cũ. Xem 48px, PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
+### 28/12/2026 · Gợi ý bàn cũ
+102 nghĩa rút gọn trên ô thay tranh dễ nhầm. Giữ nhãn đầy đủ cho trình đọc màn hình và khi trùng gợi ý. PASS shared-learning-art, card-gallery, lesson-image-contexts, vocabulary-tint, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa kiểm trực quan iPhone. Không deploy.
+
+### 28/12/2026 · Chữ trong ô vuông
+Cỡ chữ theo mặt ô cho từ dài và nghĩa tiếng Việt dự phòng. Tính kích thước lý thuyết 178 mục × 8 độ rộng. PASS shared-learning-art, vocabulary-tint, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa kiểm trình duyệt, iPhone hay nghĩa dài trên bàn lưu cũ. Không deploy.
+
+### 28/12/2026 · Ô lật vuông
+Bàn chữ–hình dùng ô 1:1 cả khi úp và mở, giữ trọn tranh và số cột hiện có. PASS shared-learning-art, standalone-offline-shell, asset-versions, round-results, dependency-batches. Đã rà CSS các breakpoint, chưa kiểm trực quan trên trình duyệt hay iPhone. Không deploy.
+
+### 28/12/2026 · Tile hình và 上课
+Giữ trọn tranh trong khung dọc bằng contain, căn giữa. Thay tranh 上课 đã duyệt, hoàn tất 9 tranh trường học. Base f9f54a8. PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, shared-learning-art. Chưa kiểm trình duyệt/iPhone, không deploy.
+
+### 28/12/2026 · 8 tranh trường học
+Thay 学生, 老师, 同学, 学校, 下课, 学习, 读书, 写. Giữ nguyên 上课 chờ duyệt. Cập nhật cache và giữ tranh khi cùng bàn. Base 43ba711. Xem ở 48px, PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results. Chưa kiểm iPhone thật, không deploy.
+
+### 28/12/2026 · 医 trong bài 11
+Thay tranh ngành y bằng sách xanh và ống nghe đã duyệt. Giữ tranh thành phần chữa bệnh. Base da1327d. Xem 48px, PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results. Chưa thử iPhone thật, không deploy.
+
+### 28/12/2026 · 8 tranh y tế được duyệt
+Thay 医院, 医生, 胡医生, 病人, 看病, 看 trong 看病, 生病 và 病 độc lập. Giữ ảnh 医 chờ duyệt. Cập nhật phiên bản cache ảnh, giữ hình trên bàn đã lưu và bàn mới. Base bde28e7. Xem 48px, PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results. Chưa kiểm iPhone thật, không deploy.
+
+### 28/12/2026 · Thay 9 tranh thời gian đã duyệt
+Thay WebP 360px cho 点 (giờ), 分 (phút), 钟, 时间, 现在, 分钟, 上午, 中午, 下午. Tăng phiên bản ảnh, giữ hình khi gặp nhau trên bàn mới và cũ. Không đổi cách chia bàn. Base c8cf10b. Xem ở 48px. PASS card-gallery, round-results, dependency-batches, standalone-offline-shell, asset-versions và lesson-image-contexts (tách kiểm tra bàn 6 cặp và cách chia cũ, 23884 bàn trộn/tổng ôn/đến hạn, 3159 cửa sổ luyện lại). Chưa thử iPhone thật, không deploy.
+
+### 28/12/2026 · Phase 8.1 — Báo cáo lịch sử học cục bộ
+Chạy node scripts/learning-validation.mjs <file.json> với bản xuất v1. Tổng hợp lựa chọn đã xác minh theo kỹ năng, tách gợi ý, lần đọc đầu và nguồn tiếp xúc mẫu. Đếm thẻ đã trả lời trong kiểm tra đến hẹn theo ngày Việt Nam, không bao gồm mọi hoạt động ôn. Không suy ra khả năng tự nhớ, câu mới độc lập hoặc thời gian học. Base 724f0f6. PASS tests/adaptive-learning.mjs và chạy cục bộ trên bản xuất lịch sử. Không lưu bản xuất hoặc số liệu cá nhân vào repo. Chưa có so sánh trước/sau.
+
+### 28/12/2026 · Rà tranh ở 48px
+Xem 543 ảnh khác đường dẫn của 653 lượt thẻ trên 4 bảng thu nhỏ. Thêm 9 nhóm cảnh và 13 gợi nghĩa ngắn ở phần hiển thị khi trùng cảnh. Giữ ảnh gốc, cách chia bàn, lịch ôn. Base 9d279717. PASS dependency-batches (kiểm tra đường dẫn nhóm và chú thích), card-gallery, assembly-review, round-results, game-audio, asset-versions. Chưa thử thiết bị hoặc đo tỷ lệ nhận diện với người học.
+
+### 28/12/2026 · Tranh dễ lẫn trên cùng bàn
+Đối chiếu 653 lượt thẻ với 543 đường dẫn có file, xem mẫu 24 ảnh thu nhỏ. Phân biệt cảnh nghề y, mắc bệnh và thời gian khi cùng bàn bằng chú thích sẵn có ở Nhớ chữ đơn và lời gợi nghĩa ở bàn cũ. Giữ cách chia bàn và tranh gốc. Base 1dae7249. PASS dependency-batches, card-gallery, assembly-review, round-results, game-audio, asset-versions. Chưa rà tay toàn kho hay thử iPhone thật.
+
+### 28/12/2026 · Ra phố thử chữ theo nghĩa trong câu
+Mức Trung bình và Khó chọn thẻ 在, 了, 和, 要 theo cách dùng thay cho thẻ đầu tiên gặp trong kho. Gợi ý và Phân tích phân biệt hai vai trò 在 ngay trong cùng đoạn. Sửa viết hoa bản dịch. Giữ nguyên câu Hán và lịch sử.
+Base 902ab6f. PASS transfer (gồm kiểm tra nghĩa và 45 tổ hợp bài/mức), reading-drawer, pattern-highlights, card-gallery và asset-versions. Xem mẫu sáu ảnh thu nhỏ. Chưa kiểm tra iOS thật, toàn bộ tranh hoặc âm thanh bằng tai.
+
+### 28/12/2026 · Tổng ôn và cập nhật offline
+Ưu tiên bàn chữ đủ điều kiện có nhiều thẻ đến hạn nhận mặt nhất, giữ thứ tự khi hòa và chỉ thay bàn nếu đạt toàn bộ. Khi chuyển cache, tiếp tục sao chép sau lỗi từng file và giữ cache nguồn nếu có lỗi để thử lại lần kích hoạt sau.
+
+### 28/12/2026 · Rút gọn kho Ra phố thử chữ
+Bỏ sinh hàng loạt biến thể thay từ. Lọc theo vai trò và dấu hiệu ngữ pháp trước khi chia nhóm, tính tiến độ và chạy liên mức. Giữ dữ liệu lịch sử gốc. Khi đã học đủ thẻ, còn 102 câu Dễ, 63 Trung bình, 66 Khó.
+
 ### 27/12/2026 · Học và ôn ngoại tuyến
 Bản Cloudflare đăng nhập Google: tải giao diện HSK1 theo release, chuẩn bị tranh/âm thanh và dữ liệu tĩnh trong Cache Storage; xác nhận mức sẵn sàng trong Cài đặt. Tài khoản đã đồng bộ trên thiết bị có thể mở lại và học/ôn khi mất kết nối, lưu tiến trình bằng adapter local hiện có, tự đồng bộ qua CAS khi có mạng. Không cache API, cookie, HTML đăng nhập hay dữ liệu tài khoản; giữ các chốt bảo vệ journal/epoch/owner và không cho phiên chưa xác minh mở dữ liệu offline. Lần đầu cần mạng để đăng nhập và tải nội dung. Không thay gameplay, SRS, schema, hosting hay dữ liệu người học.
 

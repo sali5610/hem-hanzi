@@ -124,3 +124,43 @@ restoredNumeralReview.advance(480);
 assert.match(restoredNumeralReview.run("$('#detailbody').innerHTML"),/numeral-brush-5\.webp/);
 assert.equal(restoredNumeralReview.run('playSession.pendingGrade'),'五');
 console.log('Old 五 review checkpoint resumes and opens the current numeral, without losing grading.');
+
+// Portrait memory tiles must preserve edge details of square illustrations.
+assert.match(require('node:fs').readFileSync(join(__dirname,'../public/rewards.css'),'utf8'),
+  /\.image-board \.tile \.tile-art\s*\{[^}]*object-fit:\s*contain\b/);
+
+// The board, not the revealed picture, determines both faces' geometry.
+const squareRule=require('node:fs').readFileSync(join(__dirname,'../public/rewards.css'),'utf8')
+  .match(/#board\.image-board\s*>\s*\.tile\s*\{([^}]*)\}/)?.[1];
+assert(squareRule);
+for(const property of ['box-sizing:border-box','width:100%','height:auto','min-height:0','aspect-ratio:1 / 1','align-self:start'])
+  assert(squareRule.split(';').includes(property),property);
+
+const tileCSS=require('node:fs').readFileSync(join(__dirname,'../public/rewards.css'),'utf8');
+assert.match(tileCSS,/#board\.image-board \.tile-face\{container-type:inline-size\}/);
+assert.match(tileCSS,/\.long-text \.tile-hanzi\{[^}]*clamp\(20px,24cqi,30px\)/);
+assert.match(tileCSS,/\.image-board \.radical-clue\{[^}]*overflow-wrap:anywhere[^}]*15cqi/);
+const words=run('hskCards.map(d=>d.h).filter(h=>h.length>1)');
+for(const width of [60,72,80,94,110,128,160,200]){
+  const em=Math.min(30,Math.max(20,width*.24));
+  for(const word of words){
+    const lines=Math.ceil([...word].length/Math.floor(width/em));
+    assert(lines*1.12*em<=width,word+' at '+width);
+  }
+}
+console.log('Square tile text geometry:',words.length,'entries at 8 inner widths');
+
+assert(run(`(()=>{
+ const old=tiles;
+ try{
+  const d=hskCards.find(d=>quizMeaning(d)==='lượng từ chung cho người và vật');
+  const t={d,key:1,image:true};
+  tiles=[t];
+  const full=boardClue(t);
+  if(compactBoardClue(t,full)!=='đếm người, vật'||visibleTileLabel(t)!==full)return false;
+  if(compactBoardClue(t,'nghĩa khác')!=='nghĩa khác')return false;
+  tiles.push({key:2,image:true,d:{h:'A',m:'đếm người, vật'}});
+  return compactBoardClue(t,full)===full &&
+   [...compactBoardMeanings].every(([meaning,cue])=>cue.length<=18&&cue.length<meaning.length);
+ }finally{tiles=old}
+})()`),'shorten only known senses and preserve distinct accessible clues');

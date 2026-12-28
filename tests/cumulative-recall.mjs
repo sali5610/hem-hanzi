@@ -9,6 +9,12 @@ function runCumulativeTests(cumulative,assert){
  const session={id:'challenge-1-2-3-all',context:{type:'challenge',ids:[1,2,3]},groupedCurriculum:true,boards:{},completed:[],activities:[{key:'radicals',pool:cards},{key:'assembly',pool:cards},{key:'characters',pool:cards},{key:'words',pool:cards}],finished:false};
  const boards=[{index:0,page:0,cards},{index:1,page:0,cards},{index:2,page:1,cards},{index:2,page:0,cards},{index:3,page:0,cards}];
  const args={session,boards,studied:()=>true,now:100,attemptId:'attempt-1',rng:()=>.42};
+ const split=cards.map((card,i)=>({index:2,page:i*2,cards:[card]}));
+ const pick=(faceDue,studied=args.studied)=>cumulative.begin({...args,boards:split,faceDue,studied}).position.page;
+ assert.equal(pick(c=>c.h==='好'),2);
+ assert.equal(pick(()=>true),0);
+ assert.equal(pick(c=>c.h==='好',c=>c.h!=='好'),0);
+ assert.deepEqual(split.map(b=>b.page),[0,2]);
  const before=JSON.stringify([session,boards]);
  let turn=cumulative.begin(args);assert.ok(turn);assert.deepEqual(turn.position,{index:2,page:0});assert.equal(turn.items.length,2);
  assert.equal(cumulative.finalize(turn,session,boards),null);assert.ok(!('options' in cumulative.view(turn).question));
