@@ -228,7 +228,7 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
   for(const saved of [s,old]){
    playSession=saved;
    tiles=[...schoolArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
-   if(tiles.map(t=>t.d.h).join('/')!=='学生/老师/同学/学校/下课/学习/读书/写'||tiles.some(t=>!boardArt(t).includes('.webp?v=school-20261228')||boardArt(t).includes('scene-caption')))throw Error('School artwork');
+   if(tiles.map(t=>t.d.h).join('/')!=='学生/老师/同学/学校/上课/下课/学习/读书/写'||tiles.some(t=>!boardArt(t).includes('.webp?v=school-20261228')||boardArt(t).includes('scene-caption')))throw Error('School artwork');
    tiles=[...medicalArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
    if(tiles.length!==9||!tiles.some(t=>t.d.h==='医'&&t.d.lesson===11)||tiles.some(t=>!boardArt(t).includes('.webp?v=medical-20261228')||boardArt(t).includes('scene-caption')))throw Error('Medical artwork');
    tiles=[...timeArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));

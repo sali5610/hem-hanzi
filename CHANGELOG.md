@@ -1,3 +1,6 @@
+### 28/12/2026 · Tile hình và 上课
+Giữ trọn tranh trong khung dọc bằng contain, căn giữa. Thay tranh 上课 đã duyệt, hoàn tất 9 tranh trường học. Base f9f54a8. PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, shared-learning-art. Chưa kiểm trình duyệt/iPhone, không deploy.
+
 ### 28/12/2026 · 8 tranh trường học
 Thay 学生, 老师, 同学, 学校, 下课, 学习, 读书, 写. Giữ nguyên 上课 chờ duyệt. Cập nhật cache và giữ tranh khi cùng bàn. Base 43ba711. Xem ở 48px, PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results. Chưa kiểm iPhone thật, không deploy.
 

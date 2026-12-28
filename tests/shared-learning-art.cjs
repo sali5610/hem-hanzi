@@ -124,3 +124,7 @@ restoredNumeralReview.advance(480);
 assert.match(restoredNumeralReview.run("$('#detailbody').innerHTML"),/numeral-brush-5\.webp/);
 assert.equal(restoredNumeralReview.run('playSession.pendingGrade'),'五');
 console.log('Old 五 review checkpoint resumes and opens the current numeral, without losing grading.');
+
+// Portrait memory tiles must preserve edge details of square illustrations.
+assert.match(require('node:fs').readFileSync(join(__dirname,'../public/rewards.css'),'utf8'),
+  /\.image-board \.tile \.tile-art\s*\{[^}]*object-fit:\s*contain\b/);
