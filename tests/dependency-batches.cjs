@@ -216,7 +216,7 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
   if(!tiles.some(t=>boardArt(t).includes('professional-badge.webp'))||!tiles.every(t=>boardArt(t).includes('<img')))throw Error('Missing illustration');
   for(const [a,b,close] of [['professional-badge','part-533b',true],['first-symptom','part-75c5',true],['l7-70b9','part-949f',false],['surname-hu','l7-5206',false],
    ['modern-am','modern-pm',true],['part-4eca','part-6628',true],['part-8bfb','part-4e60',true],
-   ['part-7c73','part-996d',true],['part-679c','modern-approved-scene-apple',true],
+   ['part-7c73','part-996d',false],['part-679c','modern-approved-scene-apple',true],
    ['part-9762','part-6761',true],['part-6821','l8-5b66-6821',true]]){
    tiles=[a,b].map((name,key)=>({d:hskCards.find(c=>cardImage(c)==='hsk/'+name),key,image:true}));
    for(const tile of tiles){
@@ -229,6 +229,8 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
    playSession=saved;
    tiles=[...schoolArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
    if(tiles.map(t=>t.d.h).join('/')!=='学生/老师/同学/学校/上课/下课/学习/读书/写'||tiles.some(t=>!boardArt(t).includes('.webp?v=school-20261228')||boardArt(t).includes('scene-caption')))throw Error('School artwork');
+   tiles=[...foodArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
+   if(tiles.map(t=>t.d.h).join('/')!=='米/饭/米饭/饺/饺子/包子/面/面条儿/饭'||tiles.some(t=>!boardArt(t).includes('.webp?v=food-20261228')||boardArt(t).includes('scene-caption')))throw Error('Food artwork');
    tiles=[...medicalArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
    if(tiles.length!==9||!tiles.some(t=>t.d.h==='医'&&t.d.lesson===11)||tiles.some(t=>!boardArt(t).includes('.webp?v=medical-20261228')||boardArt(t).includes('scene-caption')))throw Error('Medical artwork');
    tiles=[...timeArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));

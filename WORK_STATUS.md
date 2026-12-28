@@ -1,3 +1,6 @@
+### 28/12/2026 · 9 tranh đồ ăn
+Thay 米, 饭 (bữa ăn), 米饭, 饺, 饺子, 包子, 面, 面条儿, 饭 (thành phần). Giữ 条. Cập nhật cache và hiển thị tranh khi chung bàn mới/cũ. Xem 48px, PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
 ### 28/12/2026 · Gợi ý bàn cũ
 102 nghĩa rút gọn trên ô thay tranh dễ nhầm. Giữ nhãn đầy đủ cho trình đọc màn hình và khi trùng gợi ý. PASS shared-learning-art, card-gallery, lesson-image-contexts, vocabulary-tint, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa kiểm trực quan iPhone. Không deploy.
 

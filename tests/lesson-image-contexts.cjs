@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+const foodPaths=new Set('part-7c73 l8-996d l6-7c73-996d part-997a l5-997a-5b50 l6-5305-5b50 part-9762 l5-9762-6761-513f part-996d'.split(' ').map(name=>'hsk/'+name));
 const {run}=require('./game-harness.cjs').makeApp([],'#learn',null,{legacyStorage:true});
 
 // Every lesson context must survive gallery selection and stale saved image fields.
@@ -71,6 +72,7 @@ for(const pair of ['牛奶 奶','吃 好吃','吃 面条儿','好吃 面条儿',
     assert.equal(run('recognitionBoards('+data+',12,true,'+balanced+').length'),split?2:1,pair+' '+a.asset+' '+b.asset);
    assert.equal(run('recognitionBoards('+data+',12,false).length'),1,pair);
    if(split&&["现在 时间","现在 点"].includes(pair)){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=time-20261228'))}finally{tiles=old}})()"),pair);continue;}
+   if([a,b].every(r=>foodPaths.has(r.asset))){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=food-20261228'))}finally{tiles=old}})()"),pair);continue;}
    assert.equal(run('(()=>{const old=tiles;try{tiles='+data+'.map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes("radical-clue"))}finally{tiles=old}})()'),split,pair);
   }
  }
@@ -289,6 +291,10 @@ const checkScene=run(`(()=>{
     for(const balanced of [true,false])
      if(recognitionBoards(order,12,true,balanced).length!==(split?2:1))return false;
     tiles=order.map((d,key)=>({d:{...d,image:'stale-image'},key,image:true}));
+    if(foodArtwork.has("hsk/"+x)&&foodArtwork.has("hsk/"+y)){
+     if(!tiles.every(t=>boardArt(t).includes('.webp?v=food-20261228')))return false;
+     continue;
+    }
     const school=['u5b66-751f', 'u8001-5e08', 'u540c-5b66', 'l8-5b66-6821', 'l7-4e0a-8bfe', 'l7-4e0b-8bfe', 'l9-5b66-4e60', 'l9-8bfb-4e66', 'l14-5199'];
     if(school.includes(x)&&school.includes(y)){
      if(!tiles.every(t=>boardArt(t).includes('.webp?v=school-20261228')))return false;
