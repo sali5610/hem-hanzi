@@ -1,3 +1,6 @@
+### 28/12/2026 · Batch 9 thời gian
+Thay 上, 午, 下, 早 (hai ngữ cảnh), 早上, 时, 间, 现. Đã thay 80 tranh, còn 11 tranh ưu tiên cần rà. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
 ### 28/12/2026 · 38 câu tự gõ
 Chấp nhận biến thể theo từng câu đọc và nghe, giải thích nhầm vai trò, thiếu/thừa, lặp, đảo chữ. Giữ nguyên chấm điền từ và SRS. PASS transfer (274 câu, 15 bài), asset-versions (34). Chưa thử iPhone.
 
