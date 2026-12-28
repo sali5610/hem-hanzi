@@ -4704,7 +4704,72 @@ readingExamples[2].push(["đối chiếu 6", "妈妈 给 哥哥 一 本 书 。 
 readingGoals.set("妈妈给哥哥一本书。哥哥给妹妹书。书在妹妹的桌子上。","owner")
 readingContrastsByText.set("妈妈给哥哥一本书。哥哥给妹妹书。书在妹妹的桌子上。",["妹妹"])
 function readingTarget(d){return readingGoals.get(d.h)||null}
+// Reviewed short answers are scoped to a single prompt. Never use fuzzy matching to award credit.
+const readingShortAnswers=new Map([
+ ["老师，谢谢！不客气！", {"accept": ["教師", "教师", "老師"], "wrong": ["谢谢", "不客气"], "note": "Cần người được cảm ơn, không phải lời đáp."}],
+ ["很高兴认识你，我也很高兴。", {"accept": ["很高兴", "高興", "很高興"], "wrong": ["认识", "你"], "note": "Tìm cảm xúc sau 很."}],
+ ["这是谁的姐姐？她是我的姐姐。", {"accept": ["姊姊", "姐", "我的姐姐", "我姐姐"], "wrong": ["我", "谁"], "note": "Cần từ chỉ quan hệ gia đình."}],
+ ["你有几个孩子？有两个女儿。", {"accept": ["女兒", "两个女儿", "兩個女兒"], "wrong": ["孩子", "两", "两个"], "note": "Cần từ cho biết quan hệ và giới tính."}],
+ ["你会做饺子吗？我不会。", {"accept": ["餃子"], "wrong": ["做", "会", "不会"], "note": "Cần tên món sau 做."}],
+ ["姐姐的新电脑真好看！", {"accept": ["電腦", "新电脑", "新電腦"], "wrong": ["姐姐", "好看"], "note": "Cần đồ vật, không phải người sở hữu hay lời khen."}],
+ ["你想买什么？我想买牛奶。", {"accept": ["奶", "买牛奶", "我想买牛奶"], "wrong": ["买", "什么"], "note": "Cần thứ được mua."}],
+ ["晚上我想去看电影。", {"accept": ["電影", "看电影", "看電影"], "wrong": ["晚上", "看"], "note": "Cần thứ được xem."}],
+ ["你在哪儿？我在书店。", {"accept": ["書店", "在书店", "在書店", "我在书店"], "wrong": ["哪儿", "我", "在"], "note": "Tìm địa điểm sau 在 trong lời đáp."}],
+ ["桌子上有几本书？有三本书。", {"accept": ["三本", "三本书", "三本書"], "wrong": ["桌子", "书", "本"], "note": "Cần số quyển sách."}],
+ ["那件衣服很贵，你买吗？", {"accept": ["衣裳", "那件衣服"], "wrong": ["贵", "买"], "note": "Cần tên món đồ được mô tả."}],
+ ["我今天想买两斤水果。", {"accept": ["两斤水果", "兩斤水果"], "wrong": ["两", "两斤", "斤"], "note": "Cần loại thực phẩm, không phải số cân."}],
+ ["你正在做什么？我正在看电视。", {"accept": ["電視", "看电视", "看電視", "正在看电视"], "wrong": ["正在", "做"], "note": "Tìm từ đứng sau 看."}],
+ ["昨天弟弟没开车去学校。", {"accept": ["弟"], "wrong": ["昨天", "学校", "开车"], "note": "Tìm người đứng trước 没."}],
+ ["妈妈生病了，今天想去医院看病。", {"accept": ["醫院", "去医院", "去醫院"], "wrong": ["妈妈", "生病", "看病"], "note": "Cần nơi đến, không phải người hay mục đích."}],
+ ["天有点儿热，我想喝一点儿水。", {"accept": ["一点儿水", "一点水", "喝水"], "wrong": ["热", "喝", "一点儿"], "note": "Cần tên đồ uống."}],
+ ["你想喝什么？请给我一杯茶。", {"accept": ["一杯茶", "喝茶"], "wrong": ["杯", "一杯", "喝"], "note": "Cần đồ uống sau lượng từ."}],
+ ["我可以问您一个问题吗？", {"accept": ["問"], "wrong": ["问题", "可以", "您"], "note": "Cần động từ chính, không phải danh từ hay từ chỉ khả năng."}],
+ ["不要看电视，妹妹正在读书。", {"accept": ["妹"], "wrong": ["电视", "读书"], "note": "Tìm người đứng trước 正在."}],
+ ["他们不都是中文老师。", {"accept": [], "wrong": ["不", "不都", "不是"], "note": "Chỉ gõ một chữ ngay sau 不."}],
+ ["你觉得北京好玩儿吗？很好玩儿！", {"accept": ["北京市"], "wrong": ["好玩儿", "好玩"], "note": "Cần tên thành phố được nhận xét."}],
+ ["明年我和姐姐想去西安。", {"accept": ["西安市", "去西安"], "wrong": ["明年", "姐姐"], "note": "Cần điểm đến sau 去."}],
+ ["老师，你好！你好！谢谢！老师，再见！再见！", {"accept": ["老師", "教师", "教師"], "wrong": ["你好", "再见", "谢谢"], "note": "Tìm người được gọi ở cả hai lượt."}],
+ ["她是哪国人？她是我的老师，也是中国人。", {"accept": ["中國", "中国人", "中國人"], "wrong": ["老师", "她"], "note": "Cần tên nước hoặc quốc tịch."}],
+ ["你认识谁？我认识你的姐姐。她很忙吗？", {"accept": ["你姐姐", "你的姐姐", "姐", "姊姊"], "wrong": ["我", "你"], "note": "Tìm người mà 她 nhắc lại."}],
+ ["你有几个孩子？我有两个女儿。你呢？我没有孩子。", {"accept": ["二", "兩", "两个", "兩個", "两个女儿", "兩個女兒"], "wrong": ["没有", "零", "〇"], "note": "Cần số con của người trả lời đầu tiên."}],
+ ["这个手机真好看！你想买吗？我不想买，我有手机。", {"accept": ["手機", "这个手机", "這個手機"], "wrong": ["好看", "买"], "note": "Cần vật được khen."}],
+ ["你几点下班？下午五点下班。我想去看电影。", {"accept": ["電影", "看电影", "看電影"], "wrong": ["五点", "下班"], "note": "Cần nội dung muốn xem sau giờ làm."}],
+ ["今天你在哪儿？我没看见你。我在医院工作。", {"accept": ["醫院", "在医院", "在醫院", "在医院工作"], "wrong": ["工作", "今天", "我"], "note": "Cần nơi làm việc sau 在."}],
+ ["我的书呢？桌子上有一本书。那是你的书吗？", {"accept": ["桌", "桌子上", "在桌子上"], "wrong": ["书", "一本"], "note": "Cần vật đỡ quyển sách."}],
+ ["这件衣服多少钱？这件很贵，不想买这件。", {"accept": ["这件衣服", "這件衣服", "衣裳"], "wrong": ["贵", "多少钱"], "note": "Cần món đồ bị từ chối."}],
+ ["你想买苹果吗？苹果很便宜，我想买三斤苹果。", {"accept": ["三斤", "三斤苹果", "三斤蘋果"], "wrong": ["苹果", "斤", "便宜"], "note": "Cần số cân đã chọn."}],
+ ["你弟弟是大学生吗？他不是，他在医院工作。", {"accept": ["醫院", "在医院", "在醫院", "在医院工作", "他在医院工作"], "wrong": ["大学生", "弟弟", "工作"], "note": "Tìm nơi đứng sau 在."}],
+ ["你今天冷吗？我有点儿冷，想喝一点儿热水。", {"accept": ["热水", "熱水", "一点儿热水", "一点热水", "喝热水"], "wrong": ["冷", "热", "喝"], "note": "Cần đồ uống, có thể kèm nhiệt độ."}],
+ ["你妈妈生病了吗？她昨天生病了，今天没去公司。", {"accept": ["去公司"], "wrong": ["妈妈", "昨天", "生病"], "note": "Cần địa điểm sau 没去."}],
+ ["他们都会写汉字吗？不都会。我妹妹也会说中文。", {"accept": ["妹", "我的妹妹", "我妹妹"], "wrong": ["他们", "中文", "汉字"], "note": "Cần người được nhắc ở câu cuối."}],
+ ["你今年去北京吗？我今年不去，明年我和妈妈想去北京。", {"accept": ["媽媽", "妈", "母亲", "母親", "我妈妈"], "wrong": ["北京", "明年", "我"], "note": "Cần người đi cùng, không phải nơi đến hay thời gian."}],
+ ["西安好玩儿吗？我觉得很好玩儿。你明年也想去吗？", {"accept": ["西安市"], "wrong": ["明年", "好玩儿", "好玩"], "note": "Cần tên thành phố ở câu hỏi đầu."}]
+])
+function readingAccepted(d){
+ return [...d.accepted,...(readingShortAnswers.get(d.h)?.accept||[])]
+}
+function shortAnswerFeedback(d,raw){
+ const rule=readingShortAnswers.get(d.h)
+ if(!rule)return ''
+ const v=drillNorm(raw),a=d.a[0]
+ if(!v||readingAccepted(d).includes(v))return ''
+ if(rule.wrong.includes(v)){
+  if(d.h==='你弟弟是大学生吗？他不是，他在医院工作。'){
+   if(v==='大学生')return '大学生 chỉ sinh viên. Câu hỏi cần nơi làm việc.'
+   if(v==='弟弟')return '弟弟 là người được hỏi đến. Cần nơi em trai làm việc.'
+   if(v==='工作')return '工作 là hành động. Tìm địa điểm sau 在.'
+  }
+  return rule.note
+ }
+ if(/^[0-9]+$/.test(v)&&['两','三'].includes(a))return 'Câu này yêu cầu viết số bằng chữ Hán.'
+ if(v===a+a||v.split('').some((c,i)=>i&&c===v[i-1]&&v.slice(0,i)+v.slice(i+1)===a))return 'Có thể gõ lặp chữ. Kiểm tra lại từ vừa nhập.'
+ if(v.length<a.length&&a.includes(v))return 'Chưa đủ chữ trong từ cần tìm.'
+ if(v.length>1&&v!==a&&[...a].reverse().join('')===v)return 'Kiểm tra thứ tự các chữ.'
+ if(v.length>a.length&&v.includes(a)&&d.h.includes(v))return 'Cụm trả lời có thêm chữ. Chỉ lấy phần câu hỏi yêu cầu.'
+ return ''
+}
 function readingError(d,selected){
+ if(d.typed&&readingShortAnswers.get(d.h)?.wrong.includes(drillNorm(selected)))return readingTarget(d)||'context'
  const rule=readingConfusions[d.id.replace(/^reading\//,'')]
  const value=String(selected).normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')
  if(rule&&rule.slice(1).includes(value))return rule[0]
@@ -4978,7 +5043,7 @@ function drillKey(kind,d){return 'practice/'+kind+'/'+d.h}
 function drillSpec(kind,d){
  if(d.target)return null
  const words=d.t.filter(t=>t[1]).map(t=>t[0])
- if(kind==='listen')return {prompt:d.q,answer:d.a[0],choices:d.typed?null:d.a,accepted:d.accepted}
+ if(kind==='listen')return {prompt:d.q,answer:d.a[0],choices:d.typed?null:d.a,accepted:d.typed?readingAccepted(d):null}
  if(kind==='order'){
   if(words.length<3||words.length>10||new Set(words).size<2)return null
   return {prompt:'Xếp theo đúng lời đọc · '+d.m,answer:words.join(''),words}
@@ -5157,7 +5222,10 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
    history=transferHistory(key)
    const verdict=mode==='Đã xem lời giải'?'neutral':correct?'right':'wrong'
    result.innerHTML='<strong class="answer-verdict '+verdict+'">'+(verdict==='neutral'?'Đã xem lời giải':correct?'✓ Đúng':'✕ Sai')+'</strong><small>'+transferZh(verdict==='neutral'?'Không tính điểm':correct?mode:'Đã chọn: '+selected+' · Đáp án đúng: '+(d.typed?d.accepted[0]:d.a[0]))+'</small>'
-   analyse();if(readingLabels[fault])detail.innerHTML='<b>Ôn lại · '+readingLabels[fault]+'</b>'+detail.innerHTML
+   analyse()
+   const reason=fault&&d.typed?shortAnswerFeedback(d,selected):''
+   if(reason)detail.innerHTML='<p>'+transferZh(reason)+'</p>'+detail.innerHTML
+   else if(readingLabels[fault])detail.innerHTML='<b>Ôn lại · '+readingLabels[fault]+'</b>'+detail.innerHTML
    panel.querySelector('.transfer-skip').hidden=true
    const next=button(index+1===batch.length&&!(plans?.length>1)?'Kết quả':'Tiếp tục',()=>{
     if(state!==current)return
@@ -5188,7 +5256,7 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
    const normalize=v=>v.normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')
    const check=button('Kiểm tra',()=>{
     const value=normalize(input.value)
-    if(value)submit(d.accepted.includes(value)?0:1,input.value)
+    if(value)submit(readingAccepted(d).includes(value)?0:1,input.value)
    },options)
    check.disabled=true
    input.oninput=()=>{check.disabled=current.done||!normalize(input.value)}
@@ -5281,7 +5349,8 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
     if(!drillSave(key,kind,d,ok,help))stored=false
     gameTone(ok?'right':'wrong')
     feedback.innerHTML='<strong class="answer-verdict '+(ok?'right':'wrong')+'">'+(ok?(help?'✓ Đúng có gợi ý':'✓ Đúng'):'✕ Sai')+'</strong>'
-    area('analysis').innerHTML='<p>'+transferZh(ok?'Đáp án · '+spec.answer:'Đã trả lời · '+value+' · Đáp án · '+spec.answer)+'</p>'+readingAnalysis(d)
+    const reason=!ok&&listening&&d.typed?shortAnswerFeedback(d,value):''
+    area('analysis').innerHTML='<p>'+transferZh(ok?'Đáp án · '+spec.answer:'Đã trả lời · '+value+' · Đáp án · '+spec.answer)+'</p>'+(reason?'<p>'+transferZh(reason)+'</p>':'')+readingAnalysis(d)
     const next=button(pos+1===list.length?'Kết quả':'Tiếp tục',()=>{if(state===token){pos++;show()}},feedback)
     next.className='primary';focusForKeyboard(next)
    }

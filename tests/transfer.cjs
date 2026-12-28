@@ -597,3 +597,30 @@ profileTest.run(`(()=>{
  }
  if(JSON.stringify(book)!==bookBefore)throw Error('SRS mutation')
 })()`)
+profileTest.run(`(()=>{
+ const all=[...transferBank(),...readingPool(1,15),...readingPool(2,15)]
+ const short=all.filter(d=>readingShortAnswers.has(d.h))
+ if(short.length!==38||all.length!==274)throw Error('short answer coverage')
+ for(const d of all){
+  if(!readingTarget(d))throw Error('missing target '+d.h)
+  if(d.typed&&!readingShortAnswers.has(d.h)&&!readingContrastsByText.has(d.h)&&!readingConfusions[d.id.slice(8)])throw Error('missing typed rule '+d.h)
+ }
+ for(const d of short){
+  const rule=readingShortAnswers.get(d.h),spec=drillSpec('listen',d)
+  for(const a of [d.a[0],...rule.accept]){
+   if(!readingAccepted(d).includes(a)||shortAnswerFeedback(d,a)||!drillCorrect(spec,' '+a+'。'))throw Error('alias '+d.h+a)
+  }
+  for(const v of rule.wrong){
+   if(drillCorrect(spec,v)||!shortAnswerFeedback(d,v)||readingError(d,v)!==readingTarget(d))throw Error('contrast '+d.h+v)
+  }
+  if(readingError(d,'無關內容')!=='context'||shortAnswerFeedback(d,'無關內容'))throw Error('unknown')
+ }
+ const hospital=short.find(d=>d.h.startsWith('你弟弟是大学生'))
+ for(const [v,match] of [['医','Chưa đủ'],['医院院','lặp'],['院医','thứ tự'],['医院工作','thêm chữ'],['工作','hành động'],['大学生','sinh viên'],['弟弟','người']]){
+  if(!shortAnswerFeedback(hospital,v).includes(match))throw Error(v)
+ }
+ if(readingError(hospital,'医院院')!=='context'||readingAccepted(hospital).includes('不在医院'))throw Error('false positive')
+ const hot=short.find(d=>d.h.includes('热水'))
+ if(!readingAccepted(hot).includes('热水')||drillCorrect(drillSpec('fill',hot),'热水'))throw Error('scope')
+})()`)
+console.log('38 short answers: aliases, distractors, typing, unknown inputs and 274 targets PASS')

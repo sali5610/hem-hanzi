@@ -1,3 +1,6 @@
+### 28/12/2026 · 38 câu tự gõ
+Chấp nhận biến thể theo từng câu đọc và nghe, giải thích nhầm vai trò, thiếu/thừa, lặp, đảo chữ. Giữ nguyên chấm điền từ và SRS. PASS transfer (274 câu, 15 bài), asset-versions (34). Chưa thử iPhone.
+
 ### 28/12/2026 · Batch 8 trường học
 Thay 小学, 中学, 大学, 校, 读, 习, 生 (người học), 院. Đã thay 71 tranh, còn 20 tranh ưu tiên cần rà. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
 
