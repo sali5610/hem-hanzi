@@ -1,3 +1,6 @@
+### 29/12/2026 · Tự nối lại đồng bộ khi ôn
+Lỗi mạng tạm thời khi đọc hoặc ghi sẽ được thử lại sau 3 giây, tăng dần đến 30 giây khi app đang mở. Giữ quy trình kiểm tra tài khoản và biên nhận. Kiểm thử giả lập trong cloud-save.cjs, chưa nghiệm thu trên iPhone thật.
+
 ### 29/12/2026 · Tổng kết và nhóm đọc
 Bốn chỉ số chia 2×2 trên điện thoại. Thu nhỏ dấu, căn đều các nút kể cả Ra phố thử chữ và chỉnh khoảng đệm mục ưu tiên.
 

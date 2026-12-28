@@ -59,7 +59,23 @@ function status(message){
   badge.textContent=held?'Chưa đồng bộ · Đã giữ bản trên máy ('+syncWriteBlocked+')':message;
   document.querySelector('#sync-now').hidden=!(held||offlineMode);
 }
+let recoveryTimer=null,recoveryDelay=3000;
+function retryTransport(){
+  if(recoveryTimer!==null||!appReady||!onlineOwner||onlineOwner!==scope||localPreview||v2Gameplay||
+     legacyFailure||signingOut||resetting||document.hidden||networkOffline()||
+     (syncWriteBlocked&&!/^WRITE-(TIMEOUT|NETWORK)$/.test(syncWriteBlocked)))return;
+  const owner=scope,epoch=activeEpoch;
+  recoveryTimer=setTimeout(()=>{
+    recoveryTimer=null;
+    if(scope!==owner||activeEpoch!==epoch||!activeLegacyScope()||generationChanged()||
+       document.hidden||networkOffline()||running||signingOut||resetting||legacyFailure)return;
+    if(recallCommitInFlight){retryTransport();return;}
+    recoveryDelay=Math.min(30000,recoveryDelay*2);
+    return sync().catch(syncError);
+  },recoveryDelay);
+}
 function syncError(error){
+  if(offlineTransport(error)||(error?.syncOperation==='write'&&transientSyncTransport(error)))retryTransport();
   if(standaloneHosting&&(error?.message==='read:401'||error?.message==='write:401'||error?.message==='read:403'||error?.message==='read:426'))revokeOfflineAdmission();
   if(appReady&&offlineAdmissionCurrent()&&(networkOffline()||offlineTransport(error))&&!legacyFailure){offlineMode=true;offlineStatus();return;}
   if(legacyFailure){showLegacyFailure();return;}
@@ -746,6 +762,7 @@ async function sync(start=false){
   if(resetting)return;
   if(!syncLegacyViewCurrent(start))return;
   if(running){queued=true;return}
+  clearTimeout(recoveryTimer);recoveryTimer=null;
   running=true;
   try{
     // A GET may complete after another tab changes the account or reset.
@@ -999,7 +1016,7 @@ async function sync(start=false){
       }
       if(legacyFailure)return;
       if(!sameSave(latest,local))queued=true;
-      syncWriteBlocked='';
+      recoveryDelay=3000;syncWriteBlocked='';
       rememberOfflineAdmission();
       status(hasIncoming && !start ? 'Đã gửi tiến độ · Dữ liệu mới sẽ cập nhật khi thoát bàn chơi' : standaloneHosting?'Đã đồng bộ với tài khoản Google':'Đã đồng bộ với tài khoản ChatGPT');
       return {owner,synced:true};
@@ -1698,6 +1715,7 @@ let bootStage='INIT';
   if(legacyFailure)showLegacyFailure();else {
     if(offlineMode)offlineStatus();else if(syncWriteBlocked)status('Đã lưu trên máy · Chờ đồng bộ');
     document.getElementById('app-loading').hidden = true;
+    if(offlineMode||syncWriteBlocked)retryTransport();
     if(bootSyncPending){bootSyncPending=false;schedule();}
   }
 })().catch(error => {
