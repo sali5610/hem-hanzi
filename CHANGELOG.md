@@ -1,3 +1,6 @@
+### 28/12/2026 · Ô lật vuông
+Bàn chữ–hình dùng ô 1:1 cả khi úp và mở, giữ trọn tranh và số cột hiện có. PASS shared-learning-art, standalone-offline-shell, asset-versions, round-results, dependency-batches. Đã rà CSS các breakpoint, chưa kiểm trực quan trên trình duyệt hay iPhone. Không deploy.
+
 ### 28/12/2026 · Tile hình và 上课
 Giữ trọn tranh trong khung dọc bằng contain, căn giữa. Thay tranh 上课 đã duyệt, hoàn tất 9 tranh trường học. Base f9f54a8. PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, shared-learning-art. Chưa kiểm trình duyệt/iPhone, không deploy.
 

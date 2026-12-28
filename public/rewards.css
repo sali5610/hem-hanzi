@@ -48,6 +48,8 @@
  .last-match .quick-pinyin,.last-match .quick-card-open p{font-size:16px;line-height:1.25;margin:0}
  .last-match .quick-points,.last-match .quick-open-label,.last-match .quick-actions{display:none}
 }
+/* Keep the same square footprint before reveal and after the image loads. */
+#board.image-board > .tile{box-sizing:border-box;width:100%;height:auto;min-height:0;aspect-ratio:1 / 1;align-self:start}
 /* Keep content inside the tile's inset border at every board size. */
 .image-board .tile:has(.tile-art){box-sizing:border-box;padding:0;overflow:hidden}
 .image-board .tile:has(.tile-art) .tile-face{position:relative;display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;min-width:0;min-height:0;overflow:hidden}

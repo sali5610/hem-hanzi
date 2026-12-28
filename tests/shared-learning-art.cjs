@@ -128,3 +128,10 @@ console.log('Old 五 review checkpoint resumes and opens the current numeral, wi
 // Portrait memory tiles must preserve edge details of square illustrations.
 assert.match(require('node:fs').readFileSync(join(__dirname,'../public/rewards.css'),'utf8'),
   /\.image-board \.tile \.tile-art\s*\{[^}]*object-fit:\s*contain\b/);
+
+// The board, not the revealed picture, determines both faces' geometry.
+const squareRule=require('node:fs').readFileSync(join(__dirname,'../public/rewards.css'),'utf8')
+  .match(/#board\.image-board\s*>\s*\.tile\s*\{([^}]*)\}/)?.[1];
+assert(squareRule);
+for(const property of ['box-sizing:border-box','width:100%','height:auto','min-height:0','aspect-ratio:1 / 1','align-self:start'])
+  assert(squareRule.split(';').includes(property),property);
