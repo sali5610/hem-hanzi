@@ -2059,7 +2059,6 @@ function dueRepairStagesHTML(practiceBatch){
 // Supplemental memory uses exactly the existing reviewed reading bank and
 // single-answer usage questions. No inferred card-level score from whole
 // sentences, no new card IDs and no pretending construction tests pronunciation.
-const srsSupplementalQuestionCache=new Map();
 let srsContextIndex=null,srsSupplementalDraft=null;
 const srsReadingKey=v=>String(v||'').normalize('NFC').toLowerCase().replace(/\s+/g,'');
 const srsExactCardKey=card=>JSON.stringify([cardId(card),card.h,srsReadingKey(card.p),card.m]);
@@ -2092,6 +2091,28 @@ function srsContextQuestions(){
 // Only derive questions from the authored lesson sense. A saved gloss or a
 // same-glyph sibling must never become the answer key for another sense.
 let supplementalCatalogue;
+function srsToneOptions(pinyin,variant=0){
+ const readings=pinyin.normalize('NFC').split('/').map(x=>x.trim());
+ const answer=readings[0],letters=answer.normalize('NFD');
+ const marks=['\u0304','\u0301','\u030c','\u0300'];
+ // Existing tone marks locate the vowel even in joined syllables and ü.
+ const sites=[...letters.matchAll(/[\u0304\u0301\u030c\u0300]/g)];
+ let index=sites[variant%sites.length]?.index,remove=1;
+ if(!sites.length){
+  // Unmarked neutral syllable: a/e first, then ou, otherwise last vowel.
+  const vowel=/[ae]|o(?=u)/i.exec(letters)||/[iou]\u0308?(?!.*[iou])/i.exec(letters);
+  if(!vowel)return [];
+  index=vowel.index+vowel[0].length;
+  remove=0;
+ }
+ const options=[answer];
+ for(let i=0;i<4;i++){
+  const mark=marks[(i+variant)%4];
+  const choice=(letters.slice(0,index)+mark+letters.slice(index+remove)).normalize('NFC');
+  if(!readings.includes(choice))options.push(choice);
+ }
+ return options.slice(0,4);
+}
 function srsLessonQuestion(card,skill,signature){
  if(!supplementalCatalogue){
   const vocab=hskCards.filter(c=>!c.support&&!c.legacyAlias&&!c.wordComponent&&!c.radical&&!c.componentOnly);
@@ -2099,30 +2120,19 @@ function srsLessonQuestion(card,skill,signature){
  }
  const {vocab,exact}=supplementalCatalogue,c=exact.get(signature);
  if(!c)return null;
- const reading=skill==='reading',answer=reading?c.p:c.h;
- let prompt=c.h,why='';
- if(!reading){
-  // Keep the translation to disambiguate e.g. numbers and personal pronouns.
-  const row=cardSentenceRows(c).find(([zh,,vi])=>zh.includes(c.h)&&vi&&!vi.includes(c.h));
-  if(!row)return null;
-  prompt=row[0].replaceAll(c.h,'＿')+' · '+row[2];
-  why=row[0]+' · '+row[1];
- }
- const keys=p=>p.split('/').map(srsReadingKey);
- const used=new Set(vocab.filter(x=>x.h===c.h).flatMap(x=>keys(x.p)).concat(keys(c.p)));
+ const answer=c.h;
+ // Keep the translation to disambiguate e.g. numbers and personal pronouns.
+ const row=cardSentenceRows(c).find(([zh,,vi])=>zh.includes(c.h)&&vi&&!vi.includes(c.h));
+ if(!row)return null;
+ const prompt=row[0].replaceAll(c.h,'＿')+' · '+row[2],why=row[0]+' · '+row[1];
  const options=[answer];
  const seed=[...signature].reduce((n,ch)=>(31*n+ch.codePointAt(0))>>>0,0);
  for(const sameLength of [true,false]){
   for(let i=0;i<vocab.length;i++){
    const x=vocab[(seed+i)%vocab.length];
    if(x.h===c.h||x.m===c.m||sameLength&&x.h.length!==c.h.length)continue;
-   if(reading){
-    if(x.p.includes('/')||used.has(srsReadingKey(x.p)))continue;
-    used.add(srsReadingKey(x.p));options.push(x.p);
-   }else{
-    if(x.category===c.category||x.pos===c.pos||prompt.includes(x.h)||options.includes(x.h)||x.h.includes(c.h)||c.h.includes(x.h))continue;
-    options.push(x.h);
-   }
+   if(x.category===c.category||x.pos===c.pos||prompt.includes(x.h)||options.includes(x.h)||x.h.includes(c.h)||c.h.includes(x.h))continue;
+   options.push(x.h);
    if(options.length===4)return {prompt,answer,options,why,signature,skill};
   }
  }
@@ -2142,12 +2152,8 @@ function srsSupplementalQuestion(card,skill,variant=0){
  if(skill!=='reading')return null;
  const engine=smartDueRuntime()?.engine;
  if(!engine)return null;
- if(!srsSupplementalQuestionCache.has(signature)){
-  const q=engine.makeQuestion({...card,senseId:cardId(card)},{sessionId:'supplemental-probe',questionId:'reading',modality:'glyph-to-reading',rng:()=>0});
-  const answer=q?.options.find(o=>srsReadingKey(o.label)===q.answer[0])?.label;
-  srsSupplementalQuestionCache.set(signature,q&&answer&&engine.validateFrozenQuestion({...card,senseId:cardId(card)},q)?{prompt:q.prompt,answer,options:q.options.map(o=>o.label),signature,skill}:srsLessonQuestion(card,skill,signature));
- }
- return srsSupplementalQuestionCache.get(signature);
+ const options=srsToneOptions(card.p,variant);
+ return options.length===4?{prompt:card.h,answer:options[0],options,signature,skill}:null;
 }
 function srsSupplementalRows(item,card,now=Date.now()){
  if(!item||!card||card.radical||card.kind==='radical'||card.pos==='Bộ thủ'||card.componentOnly)return [];

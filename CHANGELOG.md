@@ -1,3 +1,6 @@
+### 29/12/2026 · Nhận diện âm đọc
+Bốn lựa chọn cùng âm, chỉ đổi thanh. Luân phiên âm tiết có dấu theo lượt ôn. Với nhiều cách đọc, dùng cách đầu và loại các cách đúng còn lại khỏi nhiễu. Đạt node --check và 1.468 ca scripts/test-srs-tones.mjs. Chưa thử iPhone.
+
 ### 29/12/2026 · Tự nối lại đồng bộ khi ôn
 Lỗi mạng tạm thời khi đọc hoặc ghi sẽ được thử lại sau 3 giây, tăng dần đến 30 giây khi app đang mở. Giữ quy trình kiểm tra tài khoản và biên nhận. Kiểm thử giả lập trong cloud-save.cjs, chưa nghiệm thu trên iPhone thật.
 
