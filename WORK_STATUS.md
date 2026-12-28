@@ -1,3 +1,7 @@
+### 28/12/2026 · 9 tranh di chuyển
+Thay 车, 出租车, 开车, 坐 (đi bằng phương tiện và ngồi), 火车, 飞机, 机场, 大兴机场. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+Còn rà 37 tranh thuộc captionScenes sau khi loại 54 tranh đã thay và 条 giữ nguyên. Ngày tháng 14, buổi và giờ 7, trường học 8, 苹 1, y tế 5, khoảng thời gian và hiện tại 2.
+
 ### 28/12/2026 · Hội thoại và lỗi đọc hiểu
 Thêm 4 đoạn khó, tách lượt hỏi đáp A/B, nhận diện 6 nhóm lỗi trên 17 câu có đáp án nhiễu xác định. Ưu tiên câu cùng mục tiêu khi đến hẹn. Không lưu nội dung gõ, không đổi SRS từ. PASS transfer và asset-versions. Chưa thử iPhone.
 

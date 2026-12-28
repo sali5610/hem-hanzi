@@ -233,6 +233,8 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
    if(tiles.map(t=>t.d.h).join('/')!=='米/饭/米饭/饺/饺子/包子/面/面条儿/饭'||tiles.some(t=>!boardArt(t).includes('.webp?v=food-20261228')||boardArt(t).includes('scene-caption')))throw Error('Food artwork');
    tiles=[...marketArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
    if(tiles.map(t=>t.d.h).join('/')!=='苹果/水果/果/多/少/斤/买/卖/钱'||tiles.some(t=>!boardArt(t).includes('.webp?v=market-20261228')||boardArt(t).includes('scene-caption')))throw Error('Market artwork');
+   tiles=[...transportArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
+   if(tiles.map(t=>t.d.h).join('/')!=='车/出租车/开车/坐/坐/火车/飞机/机场/大兴机场'||tiles.some(t=>!boardArt(t).includes('.webp?v=transport-20261228')||boardArt(t).includes('scene-caption')))throw Error('Transport artwork');
    tiles=[...medicalArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
    if(tiles.length!==9||!tiles.some(t=>t.d.h==='医'&&t.d.lesson===11)||tiles.some(t=>!boardArt(t).includes('.webp?v=medical-20261228')||boardArt(t).includes('scene-caption')))throw Error('Medical artwork');
    tiles=[...timeArtwork].map((path,key)=>({d:hskCards.find(c=>cardImage(c)===path),key,image:true}));
