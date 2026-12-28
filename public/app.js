@@ -484,9 +484,10 @@ const timeArtwork=new Set('l7-70b9 l7-5206 part-949f l15-65f6-95f4 l7-73b0-5728 
 const medicalArtwork=new Set('l11-533b l7-533b-9662 l8-533b-751f l8-80e1-533b-751f l8-75c5-4eba l12-770b-75c5 modern-examine l12-751f-75c5 l12-75c5'.split(' ').map(name=>'hsk/'+name));
 const schoolArtwork=new Set('u5b66-751f u8001-5e08 u540c-5b66 l8-5b66-6821 l7-4e0a-8bfe l7-4e0b-8bfe l9-5b66-4e60 l9-8bfb-4e66 l14-5199'.split(' ').map(name=>'hsk/'+name));
 const foodArtwork=new Set('part-7c73 l8-996d l6-7c73-996d part-997a l5-997a-5b50 l6-5305-5b50 part-9762 l5-9762-6761-513f part-996d'.split(' ').map(name=>'hsk/'+name));
+const marketArtwork=new Set('l10-82f9-679c l10-6c34-679c part-679c l8-591a l10-5c11 l10-65a4 l6-4e70 l13-5356 l10-94b1'.split(' ').map(name=>'hsk/'+name));
 function distinctApprovedArt(a,b){
  const left=cardImage(a);
- const group=timeArtwork.has(left)?timeArtwork:schoolArtwork.has(left)?schoolArtwork:foodArtwork.has(left)?foodArtwork:medicalArtwork;
+ const group=timeArtwork.has(left)?timeArtwork:schoolArtwork.has(left)?schoolArtwork:foodArtwork.has(left)?foodArtwork:marketArtwork.has(left)?marketArtwork:medicalArtwork;
  if(!group.has(left))return false;
  const right=cardImage(b);
  return left!==right&&group.has(right);
@@ -503,7 +504,7 @@ function art(card, cls = '', study = false) {
  }
  const example=lessonExampleWord(d);
  const meaning=quiz?quizMeaning(d):example && cardImage(example)===asset ? example.m : d.m;
- return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${timeArtwork.has(asset)?'time-20261228':medicalArtwork.has(asset)?'medical-20261228':schoolArtwork.has(asset)?'school-20261228':foodArtwork.has(asset)?'food-20261228':(asset==='hsk/part-5c0f'||asset==='hsk/modern-feel')?'leaf-opinion-1':asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
+ return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${timeArtwork.has(asset)?'time-20261228':medicalArtwork.has(asset)?'medical-20261228':schoolArtwork.has(asset)?'school-20261228':foodArtwork.has(asset)?'food-20261228':marketArtwork.has(asset)?'market-20261228':(asset==='hsk/part-5c0f'||asset==='hsk/modern-feel')?'leaf-opinion-1':asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
 }
 function artClue(card,quiz=false){
  return `<span class="radical-clue">${escapeText(quiz?quizMeaning(card):currentCardContext(card).m)}</span>`;

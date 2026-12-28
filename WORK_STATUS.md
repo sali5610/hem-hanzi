@@ -1,3 +1,6 @@
+### 28/12/2026 · 9 tranh đi chợ
+Bản màu 3 đã duyệt cho 苹果, 水果, 果, 多 (nhiều), 少, 斤, 买, 卖, 钱. Giữ 多 dạng hỏi. Cập nhật cache, giữ tranh trên bàn mới và cũ. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
 ### 28/12/2026 · 9 tranh đồ ăn
 Thay 米, 饭 (bữa ăn), 米饭, 饺, 饺子, 包子, 面, 面条儿, 饭 (thành phần). Giữ 条. Cập nhật cache và hiển thị tranh khi chung bàn mới/cũ. Xem 48px, PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
 
