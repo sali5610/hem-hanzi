@@ -1,3 +1,6 @@
+### 29/12/2026 · Bàn chữ
+Bỏ dịch chữ lên 0,1em. Bàn nhận mặt chữ mới v2 tối đa 12 cặp, giữ v1 6 cặp. Ráp chữ tối đa 12 mảnh kể cả nhiễu đã học, tối đa 12 câu mỗi lượt cân bằng mới. Đạt kiểm tra cú pháp, 160 ca chia bàn và 3 ca chọn nhiễu. Chưa xác minh iPhone.
+
 ### 29/12/2026 · Ra phố thử chữ
 Gộp nghe, xếp câu, điền từ và ráp lời đáp vào lượt học và nhóm ôn. Tính mỗi câu một lần, lưu kỹ năng cùng kết quả đầu. Giữ lượt đọc ngắn và dữ liệu cũ. PASS tests/transfer.cjs, 34 hash. Chưa chạy trình duyệt hoặc iPhone, chưa deploy.
 

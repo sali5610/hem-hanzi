@@ -2122,7 +2122,7 @@ function assemblyDistractors(task){
  for(const h of candidates.sort((a,b)=>scores.get(b)-scores.get(a))){
   if(excluded.has(family(h)))continue;
   result.push(h);excluded.add(family(h));
-  if(result.length===2)break;
+  if(result.length+task.parts.length>=12)break;
  }
  return result;
 }
