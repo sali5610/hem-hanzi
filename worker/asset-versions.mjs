@@ -24,7 +24,7 @@ export const ASSET_VERSIONS={
  "learning.js": "830ffce7bb98",
  "mandarin-recordings.js": "631f76833a8e",
  "memory-srs.js": "0124299c5847",
- "navigation.css": "ec0e5a0f1380",
+ "navigation.css": "67ee63985739",
  "navigation.js": "972204dcc281",
  "radical-notes.js": "1ec43400310a",
  "rewards.css": "0fdae798b31d",

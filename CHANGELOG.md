@@ -1,3 +1,6 @@
+### 29/12/2026 · Snackbar toàn app
+Báo mất mạng, nối lại, lỗi lưu và đồng bộ, hết phiên, xung đột và cập nhật PWA. Dùng nút đồng bộ và đăng nhập hiện có. Ưu tiên thao tác cứu lượt ôn. Không ép tải lại. Đạt system-notice.cjs, asset-versions.cjs và standalone-offline-shell.cjs. Chưa kiểm tra giao diện trên trình duyệt hoặc iPhone.
+
 ### 29/12/2026 · Nhận diện âm đọc
 Bốn lựa chọn cùng âm, chỉ đổi thanh. Luân phiên âm tiết có dấu theo lượt ôn. Với nhiều cách đọc, dùng cách đầu và loại các cách đúng còn lại khỏi nhiễu. Đạt node --check và 1.468 ca scripts/test-srs-tones.mjs. Chưa thử iPhone.
 

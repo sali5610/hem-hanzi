@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102d29"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=hanzi-tile"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=full-bleed"><title>Hẻm Hanzi</title><link rel="stylesheet" href="style.css?v=3d941406a53d"><link rel="stylesheet" href="game.css?v=c6ac89f4f626"><link rel="stylesheet" href="study-cards.css?v=3308bdb5b0cd"><link rel="stylesheet" href="assembly.css?v=ef671a882620"><link rel="stylesheet" href="collection.css?v=621893adc454"><link rel="stylesheet" href="hsk.css?v=23971582eca3"><link rel="stylesheet" href="navigation.css?v=ec0e5a0f1380"><link rel="stylesheet" href="rewards.css?v=0fdae798b31d"><link rel="stylesheet" href="town-theme.css?v=81343ec9db17"><link rel="stylesheet" href="feedback.css?v=13e7c2cb061a"><link rel="stylesheet" href="context-practice.css?v=b0e165d67ef2"><link rel="stylesheet" href="buttons.css?v=99c9f9d4bfa5"><style>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102d29"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=hanzi-tile"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=full-bleed"><title>Hẻm Hanzi</title><link rel="stylesheet" href="style.css?v=3d941406a53d"><link rel="stylesheet" href="game.css?v=c6ac89f4f626"><link rel="stylesheet" href="study-cards.css?v=3308bdb5b0cd"><link rel="stylesheet" href="assembly.css?v=ef671a882620"><link rel="stylesheet" href="collection.css?v=621893adc454"><link rel="stylesheet" href="hsk.css?v=23971582eca3"><link rel="stylesheet" href="navigation.css?v=67ee63985739"><link rel="stylesheet" href="rewards.css?v=0fdae798b31d"><link rel="stylesheet" href="town-theme.css?v=81343ec9db17"><link rel="stylesheet" href="feedback.css?v=13e7c2cb061a"><link rel="stylesheet" href="context-practice.css?v=b0e165d67ef2"><link rel="stylesheet" href="buttons.css?v=99c9f9d4bfa5"><style>
 #app-loading {
   position: fixed;
   inset: 0;
@@ -18,6 +18,13 @@ body:has(#app-loading:not([hidden])) :is(#mainnav, #open-settings) { visibility:
 @media (prefers-reduced-motion: reduce) {
   #app-loading img { display: none; }
 }
+#system-notice {
+  display:flex;align-items:center;gap:8px;max-width:560px;margin:auto;
+  bottom:calc(90px + env(safe-area-inset-bottom));padding:10px 12px;
+}
+#system-notice span {flex:1;min-width:0;overflow-wrap:anywhere}
+#system-notice button {flex:none}
+#appnotice:has(button) ~ #system-notice, body:has(#system-notice:not([hidden])) #appnotice:not(:has(button)) {display:none}
 </style><body>
 <section id="app-loading" aria-label="Mở Hẻm Hanzi">
   <img src="assets/hanzi-loading.gif" width="420" height="328" alt="" fetchpriority="high">
@@ -120,10 +127,113 @@ window.addEventListener('error',event=>{
   const file=event.filename.split('?')[0].split('/').pop();
   if(file==='cloud-save.js'||file==='save-merge.js')showAppLoadingError('BOOT-ENTRY-'+file.replace('.js',''));
 },true);
-</script><script>
+</script><div id="system-notice" hidden>
+  <span role="status" aria-live="polite"></span>
+  <button type="button" class="primary" hidden></button>
+  <button type="button" class="primary" aria-label="Đóng thông báo">×</button>
+</div>
+<script>
+(()=>{
+  const bar=document.querySelector('#system-notice');
+  const [label,action,close]=bar.children;
+  const sync=document.querySelector('#sync-now');
+  const badge=document.querySelector('#save-status');
+  const pending=new Map();
+  let current, timer;
+  function render(){
+    const next=['storage','offline','sync','recovered','update'].map(key=>pending.get(key)).find(Boolean);
+    if(current===next)return;
+    clearTimeout(timer);
+    current=next;
+    bar.hidden=!next;
+    label.textContent=next?.text||'';
+    action.hidden=!next?.run;
+    action.textContent=next?.title||'';
+    action.onclick=next?.run||null;
+    if(next?.temporary)timer=setTimeout(()=>remove(next.key),5000);
+  }
+  function remove(key){pending.delete(key);render();}
+  function show(key,text,title,run,temporary=false){
+    if(pending.get(key)?.text===text)return;
+    pending.set(key,{key,text,title,run,temporary});
+    render();
+  }
+  close.onclick=()=>{if(current)remove(current.key);};
+  let disconnected=false,failed=false,lastFailure='';
+  function offline(){
+    disconnected=true;
+    pending.delete('recovered');
+    pending.delete('sync');
+    lastFailure='';
+    show('offline','Đang ngoại tuyến. Đồng bộ sẽ tiếp tục khi có mạng.',null,null,true);
+  }
+  addEventListener('offline',offline);
+  addEventListener('online',()=>{
+    if(!disconnected)return;
+    disconnected=false;
+    pending.delete('offline');
+    show('recovered','Đã có mạng trở lại.',null,null,true);
+  });
+  if(!navigator.onLine)offline();
+  function updateHelp(){
+    show('update','Học xong, đóng hết các tab và cửa sổ Hẻm Hanzi rồi mở lại khi có mạng.');
+  }
+  function update(required){
+    show('update',required?'Cần cập nhật để đồng bộ.':'Có phiên bản mới.','Cách cập nhật',updateHelp);
+  }
+  function failure(message,title,run){
+    failed=true;
+    pending.delete('recovered');
+    if(lastFailure===message){render();return;}
+    lastFailure=message;
+    show('sync',message,title,run);
+  }
+  const retry=()=>sync.click();
+  new MutationObserver(()=>{
+    const message=badge.textContent;
+    if(/^Đã đồng bộ|^Đã gửi tiến độ/.test(message)){
+      pending.delete('sync');
+      pending.delete('offline');
+      if(failed||disconnected)show('recovered','Đã đồng bộ tiến độ.',null,null,true);
+      failed=disconnected=false;
+      lastFailure='';
+      render();
+    }else if(/^Cần cập nhật/.test(message)){
+      remove('sync');
+      update(true);
+    }else if(/^Bộ nhớ|^Thay đổi mới|^Lượt chơi bị|^Tiến độ đang được|^Tiến độ đã thay đổi|^Không lưu được|^Bản lưu cũ|^Trình duyệt chưa|^Đóng các tab|^Chưa xác nhận/.test(message)){
+      show('storage',message);
+    }else if(/^Đã lưu trên thiết bị/.test(message)){
+      remove('storage');
+    }else if(!navigator.onLine){
+      if(!disconnected)offline();
+    }else if(/^Ngoại tuyến/.test(message)){
+      failure('Chưa kết nối được máy chủ. Đã lưu trên máy.','Thử lại',retry);
+    }else if(/hết hạn|\(401\)/.test(message)){
+      failure('Phiên đăng nhập hết hạn.','Đăng nhập',()=>document.querySelector('#signin-save').click());
+    }else if(/xung đột|SYNC-RECALL-CONFLICT/.test(message)){
+      failure('Bản lưu bị xung đột. Chưa ghi đè tiến độ.','Chi tiết',()=>document.querySelector('#open-settings').click());
+    }else if(!sync.hidden&&!/^Đang|^Đã lưu/.test(message)){
+      failure(message,'Thử lại',retry);
+    }
+  }).observe(badge,{childList:true});
+  window.watchShellUpdate=registration=>{
+    function watch(){
+      const worker=registration.installing;
+      if(registration.waiting&&registration.active)update(false);
+      worker?.addEventListener('statechange',()=>{
+        if(worker.state==='installed'&&registration.active)update(false);
+      });
+    }
+    watch();
+    registration.addEventListener('updatefound',watch);
+  };
+})();
+</script>
+<script>
 const PWA_SHELL_ENABLED=false;
 if(PWA_SHELL_ENABLED && 'serviceWorker' in navigator){
-  navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'}).catch(error=>console.warn('Offline shell unavailable',error));
+  navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'}).then(window.watchShellUpdate).catch(error=>console.warn('Offline shell unavailable',error));
 }
 </script><script id="hh-asset-versions">window.HH_ASSET_VERSIONS={"compound-notes.js":"47ec4d6f2ffa","learning.js":"830ffce7bb98","curriculum.js":"431af51e0084","study-cards.js":"8c05d794f34e","hsk-data.js":"3a932fa7d777","mandarin-recordings.js":"631f76833a8e","context-data.js":"802a0dea1bc5","app.js":"86561c1b198b","hsk.js":"6df60c4c7bb6","radical-notes.js":"1ec43400310a","character-structure-data.js":"27108e678ea5","character-structures.js":"9bf99dd4de35","fsrs-vendor.js":"0a27443c51c1","memory-srs.js":"0124299c5847","rewards.js":"37af19123a42","navigation.js":"972204dcc281","han-viet.js":"62efe37769d3","card-gallery.js":"5e0a08ca17c3","context-practice.js":"a37c540c4926","feedback.js":"9d0008cd29be"};</script>
 <script src="save-merge.js?v=f50bed7dcd50" onerror="showAppLoadingError('BOOT-LOAD-save-merge')"></script><script src="cloud-save.js?v=81d9f92dac6d" onerror="showAppLoadingError('BOOT-LOAD-cloud-save')"></script></body></html>
