@@ -159,9 +159,11 @@ function showLegacyFailure(){
   const overlay=document.getElementById?.('app-loading'),label=document.getElementById?.('app-loading-status'),retry=document.getElementById?.('app-loading-retry');
   if(!overlay||!label||!retry)return;
   overlay.hidden=false;label.textContent=message;retry.hidden=false;retry.disabled=false;
+  retry.textContent=legacyFailure?.retryWrites?'Thử lưu lại':'Thử lại';
   retry.onclick=retryLegacyFailure;
   // The existing overlay is outside the native dialog top layer.
   for(const dialog of document.querySelectorAll?.('dialog[open]')||[])try{dialog.close()}catch{}
+  retry.focus?.();
 }
 function writeLegacyRaw(key,value){
   if(value===null)store.removeItem(key);else store.setItem(key,value);
@@ -1369,6 +1371,25 @@ function setupAccountLogout(){
     }
   };
 }
+let confirmingProgress=false;
+async function confirmProgress(message,label){
+  if(confirmingProgress)return false;
+  const dialog=document.getElementById?.('progress-confirm');
+  if(!dialog?.showModal)return confirm(message);
+  const owner=scope,epoch=activeEpoch;
+  confirmingProgress=true;
+  try{
+    dialog.querySelector('p').textContent=message;
+    dialog.querySelector('[value="accept"]').textContent=label;
+    dialog.returnValue='';
+    await new Promise(resolve=>{
+      dialog.addEventListener('close',resolve,{once:true});
+      dialog.showModal();
+    });
+    return dialog.returnValue==='accept'&&scope===owner&&activeEpoch===epoch&&
+      activeLegacyScope()&&!generationChanged()&&!legacyFailure&&!resetting&&!signingOut&&!recallCommitInFlight;
+  }finally{confirmingProgress=false;}
+}
 function setupProgressTransfer(){
   const dialog=document.querySelector('#settings-dialog'),group=document.querySelector('#progress-transfer');
   const download=document.querySelector('#export-progress'),upload=document.querySelector('#import-progress'),file=document.querySelector('#progress-file'),message=document.querySelector('#progress-transfer-status'),close=document.querySelector('#settings-close');
@@ -1448,7 +1469,7 @@ function setupProgressTransfer(){
     try{
       if(selected.size>TRANSFER_LIMIT)throw Error('invalid-transfer');
       const data=parsePortableProgress(await selected.text());
-      if(!confirm('Nhập tiến trình từ file này vào tài khoản đang đăng nhập? Chỉ tài khoản chưa có tiến trình mới được nhập.'))return;
+      if(!await confirmProgress('Nhập tiến trình từ file này vào tài khoản đang đăng nhập? Chỉ tài khoản chưa có tiến trình mới được nhập.','Nhập tiến trình')||!ready())return;
       say('Đang nhập tiến trình…');
       const result=await importPortableProgress(data);
       if(!result.local){say('Đã lưu file vào tài khoản. Mở lại ứng dụng để đồng bộ bản trên thiết bị.');return;}
@@ -1615,7 +1636,7 @@ let bootStage='INIT';
     for(const type of ['click','keydown','input','change','submit']){
       document.addEventListener(type,event=>{
         const state=v2Gameplay.state();
-        if((state.pending||state.error)&&!event.target.closest?.('#sync-now')){
+        if((state.pending||state.error)&&!event.target.closest?.('#sync-now, #system-notice button')){
           event.preventDefault();event.stopImmediatePropagation();
         }
       },true);
@@ -1676,15 +1697,15 @@ let bootStage='INIT';
   reset.onclick=async()=>{
     if(standaloneHosting)return;
     if(v2Gameplay){
-      if(resetting||!canRefresh()||!confirm(scope==='guest'?'Xoá toàn bộ tiến trình học của khách trên thiết bị này?':'Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?'))return;
+      if(resetting||!canRefresh()||!await confirmProgress(scope==='guest'?'Xoá toàn bộ tiến trình học của khách trên thiết bị này?':'Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?','Xoá tiến trình'))return;
       resetting=true;reset.disabled=true;clearTimeout(timer);
       try{await v2Gameplay.resetAccount({confirmed:true,safeToRefresh:true});location.replace(location.pathname+'#learn');location.reload();}
       catch{status('Chưa xác nhận được việc xoá tiến trình · Mở lại để kiểm tra');document.querySelector('#sync-now').hidden=false;}
       return;
     }
-    if(recallCommitInFlight||resetting || !confirm(scope==='guest'
+    if(recallCommitInFlight||resetting || !await confirmProgress(scope==='guest'
       ? 'Xoá toàn bộ tiến trình học của khách trên thiết bị này?'
-      : 'Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?'))return;
+      : 'Xoá toàn bộ tiến trình học của tài khoản này trên máy và bản đồng bộ?','Xoá tiến trình'))return;
     resetting=true;
     reset.disabled=true;
     clearTimeout(timer);
@@ -1701,9 +1722,14 @@ let bootStage='INIT';
     if((v2Gameplay||standaloneHosting)&&event.key==='hanzi-active-player'&&event.newValue!==scope){v2Gameplay?.close();location.reload();return}
     if(event.key===scoped('reset-epoch') && generationChanged())location.reload()
   });
-  document.querySelector('#sync-now').onclick=()=>{
-    if(v2Gameplay){if(['gameplay-action-failed','reset-recovery-required','generation-changed','stale-view'].includes(v2Gameplay.state().error?.code)){location.reload();return}v2Gameplay.retry().then(()=>sync()).catch(syncError);return}
-    status('Đang đồng bộ…');sync().catch(syncError)
+  let manualSync=false;
+  document.querySelector('#sync-now').onclick=async()=>{
+    if(manualSync||legacyFailure)return;
+    manualSync=true;
+    try{
+    if(v2Gameplay){if(['gameplay-action-failed','reset-recovery-required','generation-changed','stale-view'].includes(v2Gameplay.state().error?.code)){location.reload();return}await v2Gameplay.retry().then(()=>sync()).catch(syncError);return}
+    status('Đang đồng bộ…');await sync().catch(syncError)
+    }finally{manualSync=false;}
   };
   addEventListener('hashchange',()=>{if(canRefresh())schedule()});
   // A timed-out or offline write is held locally; retry it when the network may be back.

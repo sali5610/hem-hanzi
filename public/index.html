@@ -18,6 +18,10 @@ body:has(#app-loading:not([hidden])) :is(#mainnav, #open-settings) { visibility:
 @media (prefers-reduced-motion: reduce) {
   #app-loading img { display: none; }
 }
+#open-settings[data-connection]::after {
+  content:attr(data-connection);position:absolute;right:0;bottom:0;
+  font-size:14px;line-height:1.2;background:#f8e4ba;color:#684731;border-radius:50%;width:1.2em;
+}
 #system-notice {
   display:flex;align-items:center;gap:8px;max-width:560px;margin:auto;
   bottom:calc(90px + env(safe-area-inset-bottom));padding:10px 12px;
@@ -40,6 +44,15 @@ body:has(#app-loading:not([hidden])) :is(#mainnav, #open-settings) { visibility:
 <section id="book" class="archive-page" aria-label="Bộ sưu tập thẻ" hidden><div class="archive-shell"><div class="archive-topbar"><button id="closebook">← Bàn chơi</button><span>HANZI MATCH · BỘ SƯU TẬP</span><span id="archive-total"></span></div><div class="archive-heading"><div><h1>Bộ sưu tập thẻ</h1><p>Mở một thẻ để xem cấu tạo, nghe phát âm và ôn lại.</p></div><div class="archive-seal" aria-hidden="true">字</div></div><div id="collection-today"></div><div class="archive-cabinet"><div id="collectionfilters"></div><div class="archive-drawer-label"><h2>Ngăn thẻ <span id="collectioncount" role="status" aria-live="polite"></span></h2><div class="archive-drawer-actions"><div class="archive-icon-control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 12h8M4 18h5m9-10v12m-3-3 3 3 3-3"/></svg><select id="cardsort" aria-label="Sắp xếp thẻ" title="Sắp xếp thẻ"><option value="newest">Mới → cũ</option><option value="default">Cũ → mới</option><option value="pinyin">Pinyin A → Z</option><option value="pinyin-desc">Pinyin Z → A</option></select></div><button type="button" id="clearfilters" class="archive-icon-control" aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-6 7v3m-6-3L3 4m6 7v7l3 2m4-3 5 5m0-5-5 5"/></svg></button></div></div><div id="booklist"></div><button type="button" id="collection-more" aria-controls="booklist" hidden>Xem thêm</button><div id="collectionrules"></div></div></div></section>
 <dialog id="complete" aria-labelledby="complete-title"><span class="eyebrow">HOÀN THÀNH MÀN</span><h2 id="complete-title"></h2><div class="result-medal" aria-hidden="true">成</div><div id="due-result" hidden></div><div class="result-stats" id="resultstats"></div><h3 id="roundcards-title">Thẻ đã luyện</h3><div id="roundcards"></div><button id="nextstage" class="primary">Màn tiếp theo →</button><button id="replaycomplete">Chơi lại màn này</button><button id="closecomplete">Về bàn chơi</button></dialog>
 <nav id="mainnav" aria-label="Điều hướng chính"><a href="#learn" data-nav="learn">Học</a><a href="#review" data-nav="review">Ôn tập</a><a href="#collection" data-nav="collection">Bộ sưu tập</a></nav><button id="open-settings" type="button" aria-label="Cài đặt" aria-haspopup="dialog" aria-controls="settings-dialog" title="Cài đặt"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.55V21a2 2 0 0 1-4 0v-.08A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.63 15 1.7 1.7 0 0 0 3.08 14H3a2 2 0 0 1 0-4h.08A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.63 1.7 1.7 0 0 0 10 3.08V3a2 2 0 0 1 4 0v.08A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.37 9 1.7 1.7 0 0 0 20.92 10H21a2 2 0 0 1 0 4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg></button>
+<dialog id="progress-confirm" aria-labelledby="progress-question">
+  <form method="dialog">
+    <p class="popup-scroll" id="progress-question"></p>
+    <footer class="popup-actions">
+      <button type="submit" value="cancel" autofocus>Huỷ</button>
+      <button type="submit" value="accept" class="primary"></button>
+    </footer>
+  </form>
+</dialog>
 <dialog id="settings-dialog" aria-labelledby="settings-title">
   <div class="settings-body">
   <h2 id="settings-title" tabindex="-1" autofocus>Cài đặt</h2>
@@ -116,6 +129,8 @@ function showAppLoadingError(code='BOOT-ENTRY') {
   retry.hidden = false;
   retry.disabled = false;
   retry.onclick = () => {
+    if(retry.disabled)return;
+    retry.disabled=true;
     // Bypass cached scripts for this retry; never clear account storage.
     const url=new URL(location.href);
     url.searchParams.set('hhRetry',Date.now().toString(36));
@@ -138,7 +153,52 @@ window.addEventListener('error',event=>{
   const [label,action,close]=bar.children;
   const sync=document.querySelector('#sync-now');
   const badge=document.querySelector('#save-status');
+  const settings=document.querySelector('#open-settings');
+  const loading=document.querySelector('#app-loading');
+  if(loading)setTimeout(()=>{
+    const label=document.querySelector('#app-loading-status');
+    if(!loading.hidden&&label?.textContent==='Đang mở Hẻm Hanzi…'){
+      label.textContent='Mở ứng dụng lâu hơn thường lệ. Đang tải dữ liệu, vui lòng giữ trang mở.';
+    }
+  },8000);
+  function indicator(symbol='',status=''){
+    if(!settings)return;
+    if(symbol)settings.setAttribute('data-connection',symbol);
+    else settings.removeAttribute('data-connection');
+    const title=status?'Cài đặt · '+status:'Cài đặt';
+    settings.setAttribute('aria-label',title);
+    settings.title=title;
+  }
   const pending=new Map();
+  // Ignore a second pointer tap landing on a new question or verdict.
+  // Keyboard input and legitimate taps on distinct tiles stay independent.
+  let lastTap;
+  document.addEventListener?.('click',event=>{
+    const target=event.target.closest?.('button');
+    if(!event.detail||!target||!target.closest('.recall-screen,#transfer-reader,#board,.popup-actions'))return;
+    const old=lastTap;
+    if(old&&event.timeStamp>=old.at&&event.timeStamp-old.at<280&&Math.hypot(event.clientX-old.x,event.clientY-old.y)<14&&
+       (old.target===target||!old.target.isConnected)){
+      event.preventDefault();event.stopImmediatePropagation();return;
+    }
+    lastTap={target,at:event.timeStamp,x:event.clientX,y:event.clientY};
+    setTimeout(()=>{if(lastTap?.at===event.timeStamp)lastTap=null;},300);
+  },true);
+  document.addEventListener?.('error',event=>{
+    const img=event.target;
+    if(!img?.matches?.('img.word-art')||!img.isConnected)return;
+    if(navigator.onLine&&!img.dataset.retried){
+      img.dataset.retried='1';
+      setTimeout(()=>{if(img.isConnected&&!img.naturalWidth)img.src=img.src;},900);
+      return;
+    }
+    // Keep the cue inside the face so a hidden tile stays hidden.
+    const face=img.closest('.tile-face');
+    if(face){
+      const clue=img.closest('button')?.getAttribute('aria-label');
+      if(clue&&!/^Ô úp/.test(clue))face.textContent=clue;
+    }
+  },true);
   let current, timer;
   function render(){
     const next=['storage','offline','sync','recovered','update'].map(key=>pending.get(key)).find(Boolean);
@@ -161,6 +221,7 @@ window.addEventListener('error',event=>{
   close.onclick=()=>{if(current)remove(current.key);};
   let disconnected=false,failed=false,lastFailure='';
   function offline(){
+    indicator('↯','Đang ngoại tuyến');
     disconnected=true;
     pending.delete('recovered');
     pending.delete('sync');
@@ -168,13 +229,22 @@ window.addEventListener('error',event=>{
     show('offline','Đang ngoại tuyến. Đồng bộ sẽ tiếp tục khi có mạng.',null,null,true);
   }
   addEventListener('offline',offline);
-  addEventListener('online',()=>{
+  function connected(){
     if(!disconnected)return;
     disconnected=false;
+    if(/^Chơi thử/.test(badge.textContent))indicator();
+    else indicator('…','Đã có mạng · Chưa xác nhận đồng bộ');
     pending.delete('offline');
     show('recovered','Đã có mạng trở lại.',null,null,true);
-  });
+  }
+  addEventListener('online',connected);
   if(!navigator.onLine)offline();
+  function refreshNetwork(){
+    if(!navigator.onLine&&!disconnected)offline();
+    else if(navigator.onLine&&disconnected)connected();
+  }
+  addEventListener('pageshow',refreshNetwork);
+  document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)refreshNetwork();});
   function updateHelp(){
     show('update','Học xong, đóng hết các tab và cửa sổ Hẻm Hanzi rồi mở lại khi có mạng.');
   }
@@ -184,14 +254,26 @@ window.addEventListener('error',event=>{
   function failure(message,title,run){
     failed=true;
     pending.delete('recovered');
-    if(lastFailure===message){render();return;}
+    if(lastFailure===message&&pending.has('sync')){render();return;}
     lastFailure=message;
     show('sync',message,title,run);
   }
-  const retry=()=>sync.click();
+  let retryBusy=false;
+  const retry=()=>{
+    if(retryBusy||sync.hidden)return;
+    retryBusy=true;
+    try{sync.click();}finally{setTimeout(()=>{retryBusy=false;},800);}
+  };
   new MutationObserver(()=>{
     const message=badge.textContent;
-    if(/^Đã đồng bộ|^Đã gửi tiến độ/.test(message)){
+    if(navigator.onLine){
+      if(/^Đã đồng bộ|^Chơi thử|^Đã lưu trên thiết bị/.test(message))indicator();
+      else if(/^Đang đồng bộ/.test(message))indicator('↻',message);
+      else if(/^Đã lưu trên máy|^Đã gửi tiến độ/.test(message))indicator('…',message);
+      else if(!sync.hidden||/^Không lưu được|^Thay đổi mới|^Bộ nhớ/.test(message))indicator('!',message);
+    }
+    if(/^Đã đồng bộ/.test(message)&&navigator.onLine){
+      pending.delete('storage');
       pending.delete('sync');
       pending.delete('offline');
       if(failed||disconnected)show('recovered','Đã đồng bộ tiến độ.',null,null,true);
@@ -202,8 +284,9 @@ window.addEventListener('error',event=>{
       remove('sync');
       update(true);
     }else if(/^Bộ nhớ|^Thay đổi mới|^Lượt chơi bị|^Tiến độ đang được|^Tiến độ đã thay đổi|^Không lưu được|^Bản lưu cũ|^Trình duyệt chưa|^Đóng các tab|^Chưa xác nhận/.test(message)){
-      show('storage',message);
-    }else if(/^Đã lưu trên thiết bị/.test(message)){
+      show('storage',message,sync.hidden?null:'Thử lại',sync.hidden?null:retry);
+    }else if(/^Đã lưu trên thiết bị|^Đã lưu trên máy|^Đã gửi tiến độ/.test(message)){
+      if(sync.hidden){lastFailure='';remove('sync');}
       remove('storage');
     }else if(!navigator.onLine){
       if(!disconnected)offline();
@@ -235,5 +318,5 @@ const PWA_SHELL_ENABLED=false;
 if(PWA_SHELL_ENABLED && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'}).then(window.watchShellUpdate).catch(error=>console.warn('Offline shell unavailable',error));
 }
-</script><script id="hh-asset-versions">window.HH_ASSET_VERSIONS={"compound-notes.js":"47ec4d6f2ffa","learning.js":"830ffce7bb98","curriculum.js":"431af51e0084","study-cards.js":"8c05d794f34e","hsk-data.js":"3a932fa7d777","mandarin-recordings.js":"631f76833a8e","context-data.js":"802a0dea1bc5","app.js":"86561c1b198b","hsk.js":"6df60c4c7bb6","radical-notes.js":"1ec43400310a","character-structure-data.js":"27108e678ea5","character-structures.js":"9bf99dd4de35","fsrs-vendor.js":"0a27443c51c1","memory-srs.js":"0124299c5847","rewards.js":"37af19123a42","navigation.js":"972204dcc281","han-viet.js":"62efe37769d3","card-gallery.js":"5e0a08ca17c3","context-practice.js":"a37c540c4926","feedback.js":"9d0008cd29be"};</script>
-<script src="save-merge.js?v=f50bed7dcd50" onerror="showAppLoadingError('BOOT-LOAD-save-merge')"></script><script src="cloud-save.js?v=81d9f92dac6d" onerror="showAppLoadingError('BOOT-LOAD-cloud-save')"></script></body></html>
+</script><script id="hh-asset-versions">window.HH_ASSET_VERSIONS={"compound-notes.js":"47ec4d6f2ffa","learning.js":"830ffce7bb98","curriculum.js":"431af51e0084","study-cards.js":"8c05d794f34e","hsk-data.js":"3a932fa7d777","mandarin-recordings.js":"631f76833a8e","context-data.js":"802a0dea1bc5","app.js":"86561c1b198b","hsk.js":"6df60c4c7bb6","radical-notes.js":"1ec43400310a","character-structure-data.js":"27108e678ea5","character-structures.js":"9bf99dd4de35","fsrs-vendor.js":"0a27443c51c1","memory-srs.js":"0124299c5847","rewards.js":"37af19123a42","navigation.js":"3268e81e0766","han-viet.js":"62efe37769d3","card-gallery.js":"5e0a08ca17c3","context-practice.js":"a37c540c4926","feedback.js":"9d0008cd29be"};</script>
+<script src="save-merge.js?v=f50bed7dcd50" onerror="showAppLoadingError('BOOT-LOAD-save-merge')"></script><script src="cloud-save.js?v=628c59c523dd" onerror="showAppLoadingError('BOOT-LOAD-cloud-save')"></script></body></html>

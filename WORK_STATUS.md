@@ -1,3 +1,7 @@
+### 29/12/2026 · Đợt A · Lưu tiến trình và phục hồi
+Giữ trạng thái mạng ở Cài đặt sau khi snackbar ẩn. Phân biệt nối mạng, chờ đồng bộ và máy chủ xác nhận. Chặn bấm lặp, thử tải lại tranh trên bàn, xác nhận nhập và xoá theo phiên. Phần đọc báo lỗi ghi và cho thử lưu lại mà không chấm lại. Giữ kiểm tra tài khoản, checkpoint và lịch SRS.
+Đạt recovery-a, system-notice, cloud-save, standalone-offline-shell, asset-versions và transfer trên Node. Chưa nghiệm thu trình duyệt, iPhone, máy chủ thật hoặc mọi trường hợp đóng cưỡng bức. Chưa deploy.
+
 ### 29/12/2026 · Snackbar toàn app
 Báo mất mạng, nối lại, lỗi lưu và đồng bộ, hết phiên, xung đột và cập nhật PWA. Dùng nút đồng bộ và đăng nhập hiện có. Ưu tiên thao tác cứu lượt ôn. Không ép tải lại. Đạt system-notice.cjs, asset-versions.cjs và standalone-offline-shell.cjs. Chưa kiểm tra giao diện trên trình duyệt hoặc iPhone.
 

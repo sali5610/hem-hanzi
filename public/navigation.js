@@ -177,7 +177,7 @@ const NAV_KEY='hanzi-match-navigation-v1';
 let navigationData={version:1,coverage:{},sessions:{},lastSession:null,unlocked:1},playSession=null,hydrating=false,currentView='',cardHistory=false,cardClosing=false;
 try{const saved=JSON.parse(gameStorage.getItem(NAV_KEY)||'null');if(saved?.version===1)navigationData=saved;else {for(let i=1;i<=3;i++)if(i===1||lessonState.done[i-1]&&[0,1,2].every(k=>lessonState.done[i-1][k]))navigationData.unlocked=i;}}catch{}
 navigationData.coverage||={};navigationData.sessions||={};navigationData.unlocked=Math.max(1,Math.min(hskLessons.length,navigationData.unlocked||1));
-function navPersist(serialized){try{gameStorage.setItem(NAV_KEY,serialized??JSON.stringify(navigationData));$('#appnotice').textContent=''}catch(error){if(gameStorage.atomicActions)throw error;$('#appnotice').textContent='Chưa lưu được tiến độ trên thiết bị. Đừng đóng trang lúc đang chơi.'}}
+function navPersist(serialized){try{gameStorage.setItem(NAV_KEY,serialized??JSON.stringify(navigationData));$('#appnotice').textContent='';return true}catch(error){if(gameStorage.atomicActions)throw error;$('#appnotice').textContent='Chưa lưu được tiến độ trên thiết bị. Đừng đóng trang lúc đang chơi.';return false}}
 // Build the component and assembly boards from the same target characters.
 function characterPath(cards){
  const tasks=[],pieces=[],visited=new Set();
@@ -2239,7 +2239,7 @@ function savedSupplementalTurn(){
 // Do not acknowledge a result until the exact navigation bytes are durable.
 function persistSupplementalTurn(next,mutate=()=>{}){
  if(gameStorage.fenced)return false;
- const action=()=>{mutate();navigationData.supplementalTurn=next;navPersist();return true;};
+ const action=()=>{mutate();navigationData.supplementalTurn=next;return navPersist()!==false;};
  const accepted=gameStorage.atomicActions?gameStorage.runAction(action,()=>{}):action();
  if(!accepted||gameStorage.fenced)return false;
  const raw=gameStorage.getItem(NAV_KEY);
@@ -2288,7 +2288,7 @@ function renderSupplementalReview(){
  const advance=()=>{const results=verdict?[...draft.results.slice(0,draft.index),verdict]:draft.results;if(write({...draft,index:draft.index+1,results}))renderSupplementalReview();};
  if(verdict){
   const result=verdict==='obsolete'?'Câu này không còn phù hợp với lượt ôn.':!q?'Kết quả câu này đã được lưu.':(verdict==='correct'?'✓ Đúng':'Chưa nhớ')+' · '+q.answer;
-  frame(prompt+'<p role="status">'+escapeText(result)+'</p>'+(q?.why&&verdict!=='obsolete'?'<p>'+escapeText(q.why)+'</p>':'')+'<button id="recall-close" class="primary">'+(draft.index+1===draft.targets.length?'Kết quả':'Tiếp tục')+'</button>');
+  frame(prompt+'<p role="status">'+escapeText(verdict==='skipped'?'Đã chọn Không nhớ. '+(q?.answer?'Đáp án: '+q.answer:''):result)+'</p>'+(q?.why&&verdict!=='obsolete'?'<p>'+escapeText(q.why)+'</p>':'')+'<button id="recall-close" class="primary">'+(draft.index+1===draft.targets.length?'Kết quả':'Tiếp tục')+'</button>');
   bind('recall-close',advance);return true;
  }
  const stillDue=()=>{
@@ -2308,7 +2308,7 @@ function renderSupplementalReview(){
   if(!current()||draft.results.length!==draft.index||supplementalStoredVerdict(draft,draft.index)||!stillDue()||value!==null&&!q.options.includes(value)){if(current())renderSupplementalReview();return;}
   const next={...draft,results:[...draft.results,value===null?'skipped':value===q.answer?'correct':'incorrect']};
   if(write(next,()=>{if(!srsSupplementalRecord(target,value))throw Error('supplemental-grade-rejected');})){
-   gameTone(value===q.answer?'right':'wrong');renderSupplementalReview();
+   if(value!==null)gameTone(value===q.answer?'right':'wrong');renderSupplementalReview();
   }
  };
  for(const button of page.querySelectorAll('[data-recall-option]'))button.onclick=()=>answer(q.options[Number(button.dataset.recallOption)]);
@@ -4369,7 +4369,7 @@ function transferHistory(key){
  return Object.fromEntries(Object.entries(saved).filter(([h,v])=>v&&typeof v==='object'&&Number.isFinite(v.at)&&Array.isArray(v.hints)))
 }
 function transferWrite(history){
- try{navigationData.reading=history;navPersist();return true}catch{return false}
+ try{navigationData.reading=history;return navPersist()!==false}catch{return false}
 }
 // One-time move of this device's local-only history (reading-v1) into the synced record; newer entries win.
 function migrateReadingHistory(){
@@ -5028,7 +5028,7 @@ function transferResultHTML(answers,total,saved){
   (fresh.length?'<h3>Câu mới chưa gặp</h3>'+groups(fresh):'')+
   (other.length?'<h3>Các câu còn lại</h3>'+groups(other):'')+
   (answers.length?'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.mode==='Đã xem lời giải'?'· Không tính điểm':a.correct?'✓ · Đúng':'× · Sai')+' · '+a.mode+'</p>').join(''):'')+
-  '<small>'+(saved?'Lịch sử đọc được lưu cùng tiến trình học.':'Có kết quả chưa lưu được trên máy.')+'</small>';
+  '<small data-reading-save>'+(saved?'Lịch sử đọc được lưu cùng tiến trình học.':'Có kết quả chưa lưu được trên máy.')+'</small>';
 }
 // Freeze the eligible lesson once. A skipped question stays unread for next time,
 // but neither skips nor mistakes can reinsert a question into the current session.
@@ -5135,7 +5135,35 @@ function openTransfer(lesson,short,items=null,plans=null){
  panel.setAttribute?.('aria-labelledby','transfer-reader-title')
  document.body.append(panel)
  let batch=[],index=0,state,answers=[],saved=true,history=transferHistory(key),boundedEasy=false
- const exit=()=>panel.close()
+ // Retry only persistence of the current snapshot. Never grade an answer twice.
+ function retryReading(){
+  if(!key||key!==transferKey()||gameStorage.fenced)return false
+  return transferWrite(transferHistory(key))
+ }
+ const exit=()=>{
+  if(!saved&&!gameStorage.fenced&&key&&key===transferKey()){
+   saved=retryReading()
+   if(!saved){saveWarning();return}
+  }
+  panel.close()
+ }
+ panel.oncancel=e=>{if(!saved){e.preventDefault();exit()}}
+ function saveWarning(){
+  const feedback=panel.querySelector('.feedback')
+  feedback.textContent='Chưa lưu được kết quả. Giữ màn hình này và thử lưu lại.'
+  if(panel.querySelector('[data-retry-reading]'))return
+  const retry=button('Thử lưu lại',()=>{
+   if(!retryReading())return
+   saved=true
+   retry.remove()
+   if(state===null)button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
+   feedback.textContent='Đã lưu trên máy.'
+   const note=panel.querySelector('[data-reading-save]')
+   if(note)note.textContent='Lịch sử đọc được lưu cùng tiến trình học.'
+  },panel.querySelector('.popup-actions'))
+  retry.setAttribute('data-retry-reading','')
+  retry.className='primary transfer-skip'
+ }
  const route=()=>exit()
  window.addEventListener('hashchange',route)
  panel.onclose=()=>{
@@ -5154,7 +5182,10 @@ function openTransfer(lesson,short,items=null,plans=null){
  }
  function button(label,fn,root=panel.querySelector('.popup-scroll')){
   const b=document.createElement('button')
-  b.type='button';b.textContent=label;b.onclick=fn
+  b.type='button';b.textContent=label;b.onclick=event=>{
+   if(b.isConnected===false)return
+   fn(event)
+  }
   if(/\p{Script=Han}/u.test(label)){if(/^[\p{Script=Han}\p{P}\p{S}\s\d]+$/u.test(label))b.lang='zh-CN';else b.innerHTML=transferZh(label)}
   root.append(b);return b
  }
@@ -5211,7 +5242,7 @@ function openTransfer(lesson,short,items=null,plans=null){
   }
  }
  function start(items,limitEasy=false){
-  batch=items;index=0;answers=[];saved=true;boundedEasy=limitEasy
+  batch=items;index=0;answers=[];boundedEasy=limitEasy
   if(!items.length)return menu()
   gameTone('opening')
   read()
@@ -5334,6 +5365,10 @@ function openTransfer(lesson,short,items=null,plans=null){
   const total=plans?answers.length+skipped:batch.length
   gameTone(scoreCue(answers.filter(a=>a.correct&&a.mode==='Tự đọc').length,total))
   frame('Kết quả đọc',transferResultHTML(answers,total,saved))
+  if(!saved&&key&&key===transferKey()){
+   saveWarning()
+   return
+  }
   if(!short&&!items&&!level)button('Chọn kiểu đọc',menu,panel.querySelector('.popup-actions'))
   button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
  }
