@@ -27,7 +27,7 @@ export const ASSET_VERSIONS={
  "navigation.css": "ec0e5a0f1380",
  "navigation.js": "ea5cab4d949e",
  "radical-notes.js": "1ec43400310a",
- "rewards.css": "8a2aac348373",
+ "rewards.css": "d9579e24997e",
  "rewards.js": "37af19123a42",
  "save-merge.js": "f50bed7dcd50",
  "study-cards.css": "3308bdb5b0cd",

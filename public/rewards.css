@@ -156,3 +156,14 @@
 .memory-status-reinforce{color:#77521e;background:#f8e8c7;border-color:#d9bb85}
 .memory-status-relearn{color:#913e30;background:#f6e0da;border-color:#d6a69a}
 .memory-status-secure{color:#365e49;background:#e3eddf;border-color:#b9cbbb}
+
+/* Size revealed text against the usable face, including selected borders. */
+#board.image-board .tile-face{container-type:inline-size}
+#board.image-board .long-text .tile-hanzi{
+  max-width:100%;line-height:1.12;letter-spacing:0;text-wrap:balance;
+  font-size:clamp(20px,24cqi,30px);
+}
+#board.image-board .radical-clue{
+  display:block;max-width:100%;overflow-wrap:anywhere;text-wrap:balance;
+  font:600 13px/1.2 system-ui,sans-serif;font-size:clamp(12px,15cqi,18px);
+}

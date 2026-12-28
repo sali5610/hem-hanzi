@@ -135,3 +135,17 @@ const squareRule=require('node:fs').readFileSync(join(__dirname,'../public/rewar
 assert(squareRule);
 for(const property of ['box-sizing:border-box','width:100%','height:auto','min-height:0','aspect-ratio:1 / 1','align-self:start'])
   assert(squareRule.split(';').includes(property),property);
+
+const tileCSS=require('node:fs').readFileSync(join(__dirname,'../public/rewards.css'),'utf8');
+assert.match(tileCSS,/#board\.image-board \.tile-face\{container-type:inline-size\}/);
+assert.match(tileCSS,/\.long-text \.tile-hanzi\{[^}]*clamp\(20px,24cqi,30px\)/);
+assert.match(tileCSS,/\.image-board \.radical-clue\{[^}]*overflow-wrap:anywhere[^}]*15cqi/);
+const words=run('hskCards.map(d=>d.h).filter(h=>h.length>1)');
+for(const width of [60,72,80,94,110,128,160,200]){
+  const em=Math.min(30,Math.max(20,width*.24));
+  for(const word of words){
+    const lines=Math.ceil([...word].length/Math.floor(width/em));
+    assert(lines*1.12*em<=width,word+' at '+width);
+  }
+}
+console.log('Square tile text geometry:',words.length,'entries at 8 inner widths');
