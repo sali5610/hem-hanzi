@@ -1,3 +1,6 @@
+### 28/12/2026 · 8 tranh trường học
+Thay 学生, 老师, 同学, 学校, 下课, 学习, 读书, 写. Giữ nguyên 上课 chờ duyệt. Cập nhật cache và giữ tranh khi cùng bàn. Base 43ba711. Xem ở 48px, PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results. Chưa kiểm iPhone thật, không deploy.
+
 ### 28/12/2026 · 医 trong bài 11
 Thay tranh ngành y bằng sách xanh và ống nghe đã duyệt. Giữ tranh thành phần chữa bệnh. Base da1327d. Xem 48px, PASS dependency-batches, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results. Chưa thử iPhone thật, không deploy.
 

@@ -289,6 +289,11 @@ const checkScene=run(`(()=>{
     for(const balanced of [true,false])
      if(recognitionBoards(order,12,true,balanced).length!==(split?2:1))return false;
     tiles=order.map((d,key)=>({d:{...d,image:'stale-image'},key,image:true}));
+    const school=['u5b66-751f', 'u8001-5e08', 'u540c-5b66', 'l8-5b66-6821', 'l7-4e0b-8bfe', 'l9-5b66-4e60', 'l9-8bfb-4e66', 'l14-5199'];
+    if(school.includes(x)&&school.includes(y)){
+     if(!tiles.every(t=>boardArt(t).includes('.webp?v=school-20261228')))return false;
+     continue;
+    }
     const updated=['l11-533b','l7-533b-9662','l8-533b-751f','l8-80e1-533b-751f','l8-75c5-4eba','l12-770b-75c5','modern-examine','l12-751f-75c5','l12-75c5'];
     if(updated.includes(x)&&updated.includes(y)){
      if(!tiles.every(t=>boardArt(t).includes('.webp?v=medical-20261228')))return false;
