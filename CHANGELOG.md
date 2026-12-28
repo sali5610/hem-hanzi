@@ -1,3 +1,6 @@
+### 29/12/2026 · Đợt B · Ôn, điều hướng và thao tác
+Ẩn mục ôn rỗng, tách số thẻ và lỗi kỹ năng, ưu tiên một hành động chính. Hiện tiến trình bàn đang dở, số thẻ còn thiếu khi đang gom, hướng xử lý một bộ thủ và lối về Dạo hẻm. Giữ lịch SRS, mốc 6 và cách mở nhóm nhỏ. Tiếp tục theo hoạt động, giải thích nhóm khoá, hiển thị tiến độ đọc ba mức và gợi ý. Chặn nút bàn cũ, gợi ý và chơi lại khi đang chấm.
+
 ### 29/12/2026 · Đợt A · Lưu tiến trình và phục hồi
 Giữ trạng thái mạng ở Cài đặt sau khi snackbar ẩn. Phân biệt nối mạng, chờ đồng bộ và máy chủ xác nhận. Chặn bấm lặp, thử tải lại tranh trên bàn, xác nhận nhập và xoá theo phiên. Phần đọc báo lỗi ghi và cho thử lưu lại mà không chấm lại. Giữ kiểm tra tài khoản, checkpoint và lịch SRS.
 
