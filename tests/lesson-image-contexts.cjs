@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const foodPaths=new Set('part-7c73 l8-996d l6-7c73-996d part-997a l5-997a-5b50 l6-5305-5b50 part-9762 l5-9762-6761-513f part-996d'.split(' ').map(name=>'hsk/'+name));
 const marketPaths=new Set('l10-82f9-679c l10-6c34-679c part-679c l8-591a l10-5c11 l10-65a4 l6-4e70 l13-5356 l10-94b1'.split(' ').map(name=>'hsk/'+name));
 const transportPaths=new Set('l11-8f66 l6-51fa-79df-8f66 l11-5f00-8f66 l6-5750 l13-5750 l14-706b-8f66 l15-98de-673a l15-673a-573a l15-5927-5174-673a-573a'.split(' ').map(name=>'hsk/'+name));
+const calendarPaths=new Set('approved-yesterday approved-today approved-tomorrow l5-661f-671f modern-approved-month part-671f'.split(' ').map(name=>'hsk/'+name));
 const {run}=require('./game-harness.cjs').makeApp([],'#learn',null,{legacyStorage:true});
 
 // Every lesson context must survive gallery selection and stale saved image fields.
@@ -77,6 +78,7 @@ for(const pair of ['牛奶 奶','吃 好吃','吃 面条儿','好吃 面条儿',
    if([a,b].every(r=>foodPaths.has(r.asset))){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=food-20261228'))}finally{tiles=old}})()"),pair);continue;}
    if([a,b].every(r=>marketPaths.has(r.asset))){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=market-20261228'))}finally{tiles=old}})()"),pair);continue;}
    if([a,b].every(r=>transportPaths.has(r.asset))){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=transport-20261228'))}finally{tiles=old}})()"),pair);continue;}
+   if([a,b].every(r=>calendarPaths.has(r.asset))){assert(run("(()=>{const old=tiles;try{tiles="+data+".map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes('.webp?v=calendar-20261228'))}finally{tiles=old}})()"),pair);continue;}
    assert.equal(run('(()=>{const old=tiles;try{tiles='+data+'.map((d,key)=>({d,key,image:true}));return tiles.every(t=>boardArt(t).includes("radical-clue"))}finally{tiles=old}})()'),split,pair);
   }
  }
@@ -306,6 +308,10 @@ const checkScene=run(`(()=>{
     }
     if(transportArtwork.has("hsk/"+x)&&transportArtwork.has("hsk/"+y)){
      if(!tiles.every(t=>boardArt(t).includes('.webp?v=transport-20261228')))return false;
+     continue;
+    }
+    if(calendarArtwork.has("hsk/"+x)&&calendarArtwork.has("hsk/"+y)){
+     if(!tiles.every(t=>boardArt(t).includes('.webp?v=calendar-20261228')))return false;
      continue;
     }
     const school=['u5b66-751f', 'u8001-5e08', 'u540c-5b66', 'l8-5b66-6821', 'l7-4e0a-8bfe', 'l7-4e0b-8bfe', 'l9-5b66-4e60', 'l9-8bfb-4e66', 'l14-5199'];

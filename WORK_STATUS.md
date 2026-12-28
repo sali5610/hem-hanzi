@@ -1,3 +1,6 @@
+### 28/12/2026 · 6 tranh lịch
+Thay 昨天, 今天, 明天, 星期, 月, 期. Chờ duyệt 去年, 今, 明年 không ghi số năm. Còn 31 tranh cần rà hoặc duyệt. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
+
 ### 28/12/2026 · Ôn câu thay thế
 127/267 câu có mục tiêu luyện, 83 câu hỗ trợ nhãn ôn khi chọn sai hoặc gõ trúng phương án nhiễu. Hoãn câu gốc 3 ngày khi tự đúng câu thay thế, 1 ngày nếu cần hỗ trợ hoặc sai. Giữ kết quả gốc. PASS transfer, asset-versions. Chưa thử iPhone.
 
