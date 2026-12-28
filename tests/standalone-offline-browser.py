@@ -109,13 +109,29 @@ def check(engine):
             page.goto(origin+'/#lesson/1',wait_until='domcontentloaded')
             page.wait_for_function('typeof appReady!=="undefined" && appReady',timeout=60000)
             page.wait_for_function('async()=>(await navigator.serviceWorker.getRegistration())?.active?.state==="activated"',timeout=120000)
-            # Reopen as a fresh document, like relaunching the PWA. Chromium may
-            # route a navigation straight after activation to the network.
-            for attempt in range(15):
-                page.reload(wait_until='domcontentloaded')
-                if page.evaluate('!!navigator.serviceWorker.controller'):break
-                page.wait_for_timeout(1000)
-            page.wait_for_function('navigator.serviceWorker.controller && typeof appReady!=="undefined" && appReady',timeout=60000)
+            # Establish a verified, settled online baseline before measuring
+            # normal PWA reopen. Do not abort a fixture POST by reloading an
+            # uncontrolled document while its boot/receipt exchange is active.
+            def settle_online():
+                page.wait_for_function('typeof appReady!=="undefined" && appReady',timeout=60000)
+                page.evaluate('async()=>{await sync()}')
+                page.wait_for_function('!running && !queued && !syncWriteBlocked && !legacyFailure && offlineAdmissionCurrent()',timeout=60000)
+            settle_online()
+            # Chromium may route a navigation straight after activation to the
+            # network. Wait for each uncontrolled document to settle before retry.
+            try:
+                for attempt in range(15):
+                    page.reload(wait_until='domcontentloaded')
+                    if page.evaluate('!!navigator.serviceWorker.controller'):break
+                    settle_online()
+                    page.wait_for_timeout(1000)
+                page.wait_for_function('navigator.serviceWorker.controller && typeof appReady!=="undefined" && appReady',timeout=60000)
+            except Exception as error:
+                diagnostic=page.evaluate("""()=>({controller:!!navigator.serviceWorker.controller,
+                  appReady:typeof appReady!=='undefined'&&appReady,bootStage:typeof bootStage!=='undefined'?bootStage:null,
+                  running:typeof running!=='undefined'&&running,writeBlocked:typeof syncWriteBlocked!=='undefined'?syncWriteBlocked:null,
+                  loading:document.querySelector('#app-loading-status')?.textContent})""")
+                raise AssertionError((engine.name,'native reopen failed',diagnostic,errors,len(server.posts),server.rejected)) from error
             page.wait_for_function("document.querySelector('#offline-media-status').textContent==='Đã sẵn sàng học ngoại tuyến'",timeout=180000)
             assert page.evaluate('offlineAdmissionCurrent() && !offlineMode && scope===onlineOwner')
             assert page.evaluate("""async()=> !(await caches.match('/')) && !(await caches.match('/api/progress')) && !(await caches.match('/auth/google/session'))""")

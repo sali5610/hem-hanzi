@@ -363,17 +363,20 @@ def check_tile_text_alignment(browser, width, height, touch):
                 '<button lang="zh-CN" class="tile '+state+(h.length>1?' long-text':'')+'"><span class="tile-face"><span class="tile-hanzi">'+h+'</span></span></button>').join('');
             }""",[board,state])
             for tile in page.locator('#board .tile').all():
-                assert tile.evaluate("""e=>{
+                metrics=tile.evaluate("""e=>{
                   const f=e.querySelector('.tile-face'),g=f.firstElementChild;
                   const a=e.getBoundingClientRect(),b=f.getBoundingClientRect(),c=g.getBoundingClientRect();
                   const s=getComputedStyle(g),m=new DOMMatrixReadOnly(s.transform);
-                  return Math.abs((b.x+b.width/2)-(a.x+a.width/2))<1
-                    && Math.abs((b.y+b.height/2)-(a.y+a.height/2))<1
-                    && Math.abs((c.x+c.width/2)-(b.x+b.width/2))<1
-                    && Math.abs((c.y+c.height/2)-(b.y+b.height/2)-m.m42)<1
-                    && Math.abs(m.m42+parseFloat(s.fontSize)*.1)<.1
-                    && c.top>=a.top-1 && c.bottom<=a.bottom+1;
-                }"""),(browser.browser_type.name,width,board,state,tile.inner_text())
+                  const dx=(b.x+b.width/2)-(a.x+a.width/2),dy=(b.y+b.height/2)-(a.y+a.height/2);
+                  const gx=(c.x+c.width/2)-(b.x+b.width/2),gy=(c.y+c.height/2)-(b.y+b.height/2)-m.m42;
+                  const optical=m.m42+parseFloat(s.fontSize)*.1;
+                  const inside=c.top>=a.top-1 && c.bottom<=a.bottom+1;
+                  const square=e.parentElement.classList.contains('image-board')?Math.abs(a.width-a.height)<1:true;
+                  return {dx,dy,gx,gy,optical,inside,square,face:[b.width,b.height],tile:[a.width,a.height],
+                    ok:Math.abs(dx)<1 && Math.abs(dy)<1 && Math.abs(gx)<1 && Math.abs(gy)<1
+                    && Math.abs(optical)<.1 && inside && square && b.width>0 && b.height>0};
+                }""")
+                assert metrics['ok'],(browser.browser_type.name,width,board,state,tile.inner_text(),metrics)
     page.close()
     print(f'{browser.browser_type.name} {width}x{height} tile text alignment PASS',flush=True)
 

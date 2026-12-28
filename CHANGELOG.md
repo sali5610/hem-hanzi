@@ -1,3 +1,6 @@
+### 28/12/2026 · Sửa căn giữa ô vuông trên WebKit khi nghiệm thu
+Mặt quân của bàn hình vuông dùng bốn cạnh thay cho chiều cao phần trăm trong nút aspect-ratio. Giữ inset 5px khi hiện chữ/úp, inset 0 khi hiện tranh; giữ bố cục, hit area và gameplay. Tăng hash cache. Thêm chẩn đoán tâm và kích thước trong browser test; fixture offline đợi đồng bộ online ổn định trước khi reload thường, vẫn kiểm offline media, reload, CAS reconnect và login gate.
+
 ### 28/12/2026 · Căn giữa nét chữ trên quân
 Căn tâm thị giác Hán tự trên component quân chung bằng bù 0,1em theo cỡ chữ; dùng cùng markup khi lật/gợi ý, giữ kích thước, tranh, màu, hit area, cách chấm và checkpoint. Base 430522ce. Chromium fixture 320/390/430/820/1440 px PASS; lật/gợi ý thật của renderer 390/820/1440 PASS; 8 chữ báo lỗi lệch tâm nét khoảng -1,5 đến +0,25 CSS px sau sửa (trước +2 đến +3,75). PASS vocabulary-tint, syntax và 34 hash. Chưa thử Safari/WebKit và iPhone thật; không chạy full QA hoặc deploy.
 
