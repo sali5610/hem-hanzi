@@ -544,9 +544,11 @@ app.run('for(const w of soundFixtureGroup.words)for(const c of w.cards)book[card
 app.run('var Audio=function(){};var savedRecordingPlayer=playCardRecordings;var soundPlaybackDone;playCardRecordings=(keys,button,done)=>{soundPlaybackDone=done;};var soundStatusNode={textContent:""};document.querySelector("#usagepage").querySelector=s=>s===".usage-feedback"?feedbackNode:s==="[data-usage-audio-status]"?soundStatusNode:{focus(){}};');
 // Direct renderer calls bypass navigation's show/hide handling.
 app.run('document.querySelector("#usagepage").hidden=false;renderUsagePage("#review/usage/"+soundFixtureGroup.id)');
+app.run("var usageCues=[];var oldUsageTone=gameTone;gameTone=kind=>usageCues.push(kind)");
 clickUsage({},'data-usage-start');
 assert(menu().includes('Nghe và chọn âm đúng'));
 assert(menu().includes('data-usage-listen'));
+assert(menu().includes('class="usage-strip"'));
 assert(!menu().includes('Khác thanh ·'));
 const firstOption=menu().match(/data-usage-answer="([^"]+)"/)[1];
 app.run('feedbackNode.innerHTML=""');
@@ -557,6 +559,7 @@ assert.equal(app.run('feedbackNode.innerHTML'),'');
 app.run('soundPlaybackDone()');
 clickUsage({usageAnswer:firstOption});
 assert(/Đúng rồi!|Nghe và đối chiếu lại/.test(app.run('feedbackNode.innerHTML')));
+assert.match(app.run("usageCues.join(',')"),/^opening,tap,(right|wrong)$/);app.run("gameTone=oldUsageTone");
 assert(app.run('Object.keys(navigationData.usageMisses[soundFixtureGroup.id]).length')===1);
 clickUsage({},'data-usage-next');
 app.run('feedbackNode.innerHTML="";soundPlaybackDone()');

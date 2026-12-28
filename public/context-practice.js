@@ -286,6 +286,10 @@ const renderUsagePage = (function () {
     for(const control of surface.querySelectorAll('.usage-content .usage-actions, .usage-content > [data-usage-start]'))footer.append(control);
    }
    if (focus) {
+    if(!inDialog){
+     const height=document.querySelector('#mainnav')?.getBoundingClientRect?.().height;
+     if(height)surface.style?.setProperty?.('--usage-nav',Math.ceil(height)+'px');
+    }
     if (inDialog) surface.scrollTop = 0;
     else window.scrollTo(0, 0);
     focusForKeyboard(surface.querySelector('h1, h2'));
@@ -325,7 +329,8 @@ const renderUsagePage = (function () {
    active = group;
    if(group.kind==='sound'){
     const count=comparisonQuestions(group).length;
-    render(heading(group.title)
+    const preview=group.soundMode==='same'?'<div class="usage-pair" lang="zh-CN">'+group.words.slice(0,4).map(w=>'<b>'+esc(w.h)+'</b>').join('')+'</div>':'';
+    render(heading(group.title)+preview
      +(group.soundMode==='prosody'?'<p>Nghe cả từ, chú ý âm tiết được hỏi. Chọn thanh hoặc âm nhẹ.</p>':group.soundMode==='sandhi'?'<p>Nghe cả từ và chọn thanh của âm đầu khi nói liền. Pinyin gốc không đổi.</p>':'<p>Cùng âm phải dựa vào nghĩa hoặc từ ghép; khác thanh nghe trước khi chọn.</p>')
      +'<button type="button" class="primary" data-usage-start'+(count?'':' disabled')+'>Luyện so âm</button>'
      +(count?'':'<p>Nhóm này chưa có câu luyện phù hợp. Vẫn có thể xem bảng so sánh.</p>')
@@ -337,13 +342,25 @@ const renderUsagePage = (function () {
     + (shape ? '<button type="button" class="primary" data-usage-start>Luyện nhận mặt chữ</button><details><summary>Xem bảng so sánh</summary>'+comparison(group)+'</details>' : comparison(group)+'<button type="button" class="primary" data-usage-start>Luyện tình huống</button>'));
   }
 
+  let outcomes=[];
+  function progressStrip(){
+   return '<div class="usage-strip" aria-hidden="true">'+queue.map((_,i)=>
+    '<i class="'+(i<outcomes.length?(outcomes[i]?'hit':'miss'):i===index?'current':'')+'"></i>').join('')+'</div>';
+  }
+  function markAnswer(ok){
+   outcomes.push(ok);
+   gameTone(ok?'right':'wrong');
+   const strip=surface.querySelector('.usage-strip');
+   if(strip)strip.outerHTML=progressStrip();
+  }
+
   function showQuestion() {
    answered = false;
    const question = queue[index];
    if(active.kind==='sound'){
     heard=!(question.key||question.speech);
     const options=shuffle([...question.options]).map(option=>`<button type="button" data-usage-answer="${esc(option.value)}"${heard?'':' disabled'}><b${active.soundMode==='same'?' lang="zh-CN"':''}>${esc(option.label)}</b></button>`).join('');
-    render(`<p>Câu ${index+1} / ${queue.length}</p>`+heading(question.prompt||(active.soundMode==='sandhi'?'Nghe và chọn thanh của âm đầu':active.soundMode==='tone'?'Nghe và chọn âm đúng':'Chọn chữ theo ngữ cảnh'))
+    render(progressStrip()+`<p>Câu ${index+1} / ${queue.length}</p>`+heading(question.prompt||(active.soundMode==='sandhi'?'Nghe và chọn thanh của âm đầu':active.soundMode==='tone'?'Nghe và chọn âm đúng':'Chọn chữ theo ngữ cảnh'))
      +(question.clue?`<p><strong>${esc(question.clue)}</strong></p>`:'')
      +(question.masked?`<p lang="zh-CN" class="shape-prompt">${esc(question.masked)}</p>`:'')
      +(question.masked?.split('＿').length>2?'<p>Điền cùng một chữ vào các ô trống.</p>':'')
@@ -357,7 +374,7 @@ const renderUsagePage = (function () {
    const options = shuffle([...origin.words]).map(word =>
     `<button type="button" data-usage-answer="${esc(word.h)}"><b lang="zh-CN">${esc(word.h)}</b>${active.kind === 'shape' ? '' : `<span>${esc(word.p)}</span>`}</button>`
    ).join('');
-   render(`<p>Câu ${index + 1} / ${queue.length}${shape ? '' : ' · '+esc(active.title)}</p>${heading(shape ? 'Chọn đúng mặt chữ' : question.scene)}
+   render(progressStrip()+`<p>Câu ${index + 1} / ${queue.length}${shape ? '' : ' · '+esc(active.title)}</p>${heading(shape ? 'Chọn đúng mặt chữ' : question.scene)}
     ${shape ? `<p class="shape-prompt"><strong>${esc(target.meaning)}</strong> · ${esc(target.p)}</p>` : '<p>Có thể có nhiều cách nói phù hợp. Chọn một đáp án.</p>'}
     <div class="usage-options${shape ? ' shape-options' : ''}">${options}</div><div class="usage-feedback" aria-live="polite"></div>`);
   }
@@ -367,6 +384,7 @@ const renderUsagePage = (function () {
    if (!button) return;
    if (button.hasAttribute('data-usage-close')) {endListening();dialog.close();}
    else if (button.dataset.usageFilter) {
+    gameTone('select');
     menuFilter = button.dataset.usageFilter;
     showMenu(false);
     focusForKeyboard(surface.querySelector('[data-usage-filter][aria-pressed="true"]'));
@@ -375,6 +393,7 @@ const renderUsagePage = (function () {
     const returning=active?.id===button.dataset.usageGroup;
     const selected=mergedShape?.id===button.dataset.usageGroup?mergedShape:allGroups.find(group => group.id === button.dataset.usageGroup);
     if(!selected)return;
+    gameTone('drawer');
     showGroup(selected);
     if(returning){if(inDialog)surface.scrollTop=comparisonScroll;else window.scrollTo(0,comparisonScroll);}
    }
@@ -384,6 +403,7 @@ const renderUsagePage = (function () {
     const questions=comparisonQuestions(active);
     if(!questions.length){showGroup(active);return;}
     queue = shuffle([...questions]).sort((a,b)=>Number(missed(b))-Number(missed(a)));
+    outcomes=[];
     index = correct = 0;
     gameTone('opening');
     showQuestion();
@@ -406,7 +426,7 @@ const renderUsagePage = (function () {
     const done=()=>{
      if(!current())return;
      if(surface.hidden||(inDialog&&!surface.open)||document.hidden||mixerLevels.speech===0){interrupted('interrupted');return;}
-     finish();heard=true;status.textContent='Chọn đáp án hoặc nghe lại.';enableAnswers(true);
+     finish();heard=true;button.textContent='Nghe lại';gameTone('tap');status.textContent='Chọn đáp án hoặc nghe lại.';enableAnswers(true);
     };
     if(question.key&&typeof Audio!=='undefined')playCardRecordings([question.key],button,done,interrupted);
     else if(question.speech&&!question.key)speak(question.speech,button,done,interrupted);
@@ -419,13 +439,13 @@ const renderUsagePage = (function () {
     const ok=question.answer===button.dataset.usageAnswer;
     ( (navigationData.usageMisses||={})[active.id]||={} )[question.id]=!ok;navPersist();
     if(ok)correct++;
-    gameTone(ok?'right':'wrong');
+    markAnswer(ok);
     surface.querySelectorAll('[data-usage-answer]').forEach(option=>{
      option.disabled=true;
      option.classList.toggle('usage-valid',option.dataset.usageAnswer===question.answer);
      option.classList.toggle('usage-invalid',option===button&&!ok);
     });
-    surface.querySelector('.usage-feedback').innerHTML=`<h3>${ok?'Đúng rồi!':'Nghe và đối chiếu lại'}</h3><p>${esc(question.why)}</p><details><summary>Xem bảng so sánh</summary>${comparison(active)}</details><button type="button" class="primary" data-usage-next>${index+1===queue.length?'Xem kết quả':'Câu tiếp theo'}</button>`;
+    surface.querySelector('.usage-feedback').innerHTML=`<h3>${ok?'Đúng rồi!':'Nghe và đối chiếu lại'}</h3>${question.masked?'<p class="usage-explanation">'+esc(question.why).replace(' — ','<br>').replaceAll(' · ','<br>')+'</p>':'<p>'+esc(question.why)+'</p>'}<details><summary>Xem bảng so sánh</summary>${comparison(active)}</details><button type="button" class="primary" data-usage-next>${index+1===queue.length?'Xem kết quả':'Câu tiếp theo'}</button>`;
    } else if (button.dataset.usageAnswer && !answered && queue) {
     const question = queue[index];
     const origin=sourceGroup(question);
@@ -436,7 +456,7 @@ const renderUsagePage = (function () {
     (misses[origin.id]||={})[question.scene]=!ok;
     navPersist();
     if (ok) correct++;
-    gameTone(ok?'right':'wrong');
+    markAnswer(ok);
     surface.querySelectorAll('[data-usage-answer]').forEach(option => {
      option.disabled = true;
      option.classList.toggle('usage-valid', question.answers.includes(option.dataset.usageAnswer));
@@ -449,10 +469,13 @@ const renderUsagePage = (function () {
    } else if (button.hasAttribute('data-usage-next') && answered) {
     index++;
     if(index===queue.length)gameTone(scoreCue(correct,queue.length));
-    if (index < queue.length) showQuestion();
-    else render(heading('Đã luyện xong!') + `<p>${correct} / ${queue.length} câu đúng ở lần chọn đầu.</p>
+    if (index < queue.length) {gameTone('paper');showQuestion();}
+    else render(heading('Đã luyện xong!') + progressStrip() + `<p>${correct} / ${queue.length} câu đúng ở lần chọn đầu.</p>
      <div class="usage-actions"><button type="button" class="primary" data-usage-start>Luyện lại</button>
      <button type="button" data-usage-group="${active.id}">Xem bảng so sánh</button>${backToGroups()}</div>`);
+   }
+   if(answered && button.dataset.usageAnswer){
+    surface.querySelector('.usage-feedback')?.scrollIntoView?.({block:'nearest'});
    }
    if(inDialog){const next=surface.querySelector('.usage-feedback [data-usage-next]');if(next)surface.querySelector('.popup-actions').append(next);}
   });

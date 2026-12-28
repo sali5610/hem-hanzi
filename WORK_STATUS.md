@@ -1,3 +1,6 @@
+### 28/12/2026 · Bắt mạch dùng từ
+Thêm tiến độ từng câu, dấu đúng/sai, xem trước chữ đồng âm, tách giải thích và bổ sung hiệu ứng chuyển bước, nghe xong. Nút chính sát thanh điều hướng trên điện thoại. Không đổi cách chấm. Regression context-practice và hash 34 tài nguyên đạt. Đo bố cục mẫu Chromium 320/390/430 px, còn kiểm tra âm thanh và thao tác trên iPhone thật.
+
 ### 28/12/2026 · 9 tranh đi chợ
 Bản màu 3 đã duyệt cho 苹果, 水果, 果, 多 (nhiều), 少, 斤, 买, 卖, 钱. Giữ 多 dạng hỏi. Cập nhật cache, giữ tranh trên bàn mới và cũ. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
 
