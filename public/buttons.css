@@ -291,7 +291,9 @@ body {
 :root body #hint #hintsleft { color: inherit; background: #c6a77b33; }
 :root body :is(#detail #review-grade, .usage-actions) > button { margin: 0; min-width: 0; }
 :root body #detail #review-grade > button { width: 100%; }
-:root body #complete > :is(#nextstage,#replaycomplete,#closecomplete) { width: 100%; }
+:root body #complete > :is(#nextstage,#transfer-finish,#replaycomplete,#closecomplete):not([hidden]) {
+  display:block; box-sizing:border-box; width:100%; max-width:none; margin:16px 0 0;
+}
 @media (prefers-reduced-motion: reduce) {
   :root body :is(
   button.primary, button.due-review-action, #open-settings, #show-results, #app-loading-retry, #leaveplay, #playactivities, #exitpractice,
@@ -339,3 +341,20 @@ body .sentence-example .sentence-actions button.sentence-toggle[aria-pressed="tr
 :root body .usage-content > button[data-transfer] {
   display: block; width: 100%; margin: 16px 0 0;
 }
+
+/* Four results share two rows on phones. Keep shorter summaries intact. */
+#complete #resultstats:has(> :nth-child(4):last-child) {
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0;
+}
+@media (min-width:540px) {
+  #complete #resultstats:has(> :nth-child(4):last-child) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
+@media (max-width:539px) {
+  #complete .result-medal { width:52px; height:58px; font-size:32px; margin:16px auto 20px; }
+  #complete #complete-title { margin:6px 0; }
+  #complete #resultstats b { font-size:22px; line-height:1.2; }
+}
+:root body .usage-content .due-group-plan > [data-reading-group] { margin:0; }
+:root body .usage-content .due-priority-help > summary { padding:12px 16px; }

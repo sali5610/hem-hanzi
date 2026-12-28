@@ -2,7 +2,7 @@
 export const ASSET_VERSIONS={
  "app.js": "86561c1b198b",
  "assembly.css": "ef671a882620",
- "buttons.css": "62f425ec79f7",
+ "buttons.css": "99c9f9d4bfa5",
  "card-gallery.js": "5e0a08ca17c3",
  "character-structure-data.js": "27108e678ea5",
  "character-structures.js": "9bf99dd4de35",

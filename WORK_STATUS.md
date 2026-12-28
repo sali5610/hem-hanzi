@@ -1,3 +1,8 @@
+### 29/12/2026 · Tổng kết và nhóm đọc
+Bốn chỉ số chia 2×2 trên điện thoại. Thu nhỏ dấu, căn đều các nút kể cả Ra phố thử chữ và chỉnh khoảng đệm mục ưu tiên.
+
+Kiểm tra tĩnh node tests/completion-layout.cjs đạt. Chưa kiểm tra trình duyệt.
+
 ### 29/12/2026 · Bàn chữ
 Bỏ dịch chữ lên 0,1em. Bàn nhận mặt chữ mới v2 tối đa 12 cặp, giữ v1 6 cặp. Ráp chữ tối đa 12 mảnh kể cả nhiễu đã học, tối đa 12 câu mỗi lượt cân bằng mới. Đạt kiểm tra cú pháp, 160 ca chia bàn và 3 ca chọn nhiễu. Chưa xác minh iPhone.
 
