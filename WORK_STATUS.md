@@ -1,3 +1,6 @@
+### 28/12/2026 · Yêu cầu release tổng hợp
+Người dùng đã yêu cầu “Chốt deploy”. Candidate lấy từ development 43f9e2959837cafbe897e58b0bd80eebf2461237; main f0ae53734b0203e73acabc06194fbb4ee259a552 có cây nội dung trùng release 02b00be. Giữ nguyên 8/8 full QA đúng SHA, rollback Worker ef7e321f-dce8-427f-a344-bcb7aa1ad767, chốt chống supersession và smoke live. Chưa có kết quả QA/publish; không coi các lần PASS cục bộ là full QA hay nghiệm thu iPhone thật. Không thay hosting/domain/D1/tiến trình người dùng hoặc mở cờ mới.
+
 ### 28/12/2026 · Căn giữa nét chữ trên quân
 Căn tâm thị giác Hán tự trên component quân chung bằng bù 0,1em theo cỡ chữ; dùng cùng markup khi lật/gợi ý, giữ kích thước, tranh, màu, hit area, cách chấm và checkpoint. Base 430522ce. Chromium fixture 320/390/430/820/1440 px PASS; lật/gợi ý thật của renderer 390/820/1440 PASS; 8 chữ báo lỗi lệch tâm nét khoảng -1,5 đến +0,25 CSS px sau sửa (trước +2 đến +3,75). PASS vocabulary-tint, syntax và 34 hash. Chưa thử Safari/WebKit và iPhone thật; không chạy full QA hoặc deploy.
 
