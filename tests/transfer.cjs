@@ -624,3 +624,31 @@ profileTest.run(`(()=>{
  if(!readingAccepted(hot).includes('热水')||drillCorrect(drillSpec('fill',hot),'热水'))throw Error('scope')
 })()`)
 console.log('38 short answers: aliases, distractors, typing, unknown inputs and 274 targets PASS')
+profileTest.run(`(()=>{
+ const rows=pools.flat().filter(d=>drillSpec('reply',d))
+ if(rows.length!==21||replyFrames.size!==21)throw Error('reply coverage')
+ for(const d of rows){
+  const spec=drillSpec('reply',d),r=spec.reply
+  for(const path of r.paths){
+   if(path.some(x=>!r.chips.includes(x))||new Set(path).size!==path.length||checkReply(r,path)||!drillCorrect(spec,r.before+path.join('')+r.after))throw Error(d.h)
+  }
+  if(!checkReply(r,[r.foil])||!checkReply(r,r.paths[0].slice().reverse())||!checkReply(r,[]))throw Error('bad sequence '+d.h)
+ }
+ const sample=rows.find(d=>d.h==='你想买什么？我想买牛奶。')
+ function elem(){return {children:[],slots:{},before(){},append(x){this.children.push(x)},remove(){},setAttribute(){},focus(){},showModal(){},querySelector(k){return this.slots[k]??=elem()},set innerHTML(s){this.html=s;this.children=[];this.slots={}}}}
+ document.createElement=elem
+ let dialog
+ document.body.append=n=>dialog=n
+ readingPool=(level)=>level===1?[sample]:[]
+ openTransfer(0,false,null,null,true)
+ const region=k=>dialog.querySelector('.'+k)
+ region('popup-scroll').children[3].onclick()
+ const choose=w=>region('options').children.find(b=>b.textContent===w).onclick()
+ const check=region('feedback').children[0]
+ choose('什么');check.onclick()
+ if(!region('tips').html.includes('Thử lại')||!check.disabled)throw Error('retry')
+ choose('想买');choose('牛奶');check.onclick()
+ const v=transferHistory(transferKey())[drillKey('reply',sample)]
+ if(!region('feedback').html.includes('Đã sửa đúng')||v.correct||v.fault!=='object'||v.attempts!==1)throw Error('first attempt')
+})()`)
+console.log('21 replies: two valid paths, wrong chips, order, retry and first attempt PASS')

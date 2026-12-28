@@ -1,3 +1,6 @@
+### 28/12/2026 · Ráp cụm phản hồi hội thoại
+21 đoạn, hai cách ráp mỗi đoạn, giữ vế cố định ở câu dài. Cho sửa một lần, lưu kết quả đầu và loại lỗi trong lịch sử luyện thêm. Không tác động SRS. PASS transfer và 34 hash. Chưa kiểm tra iPhone.
+
 ### 28/12/2026 · Batch 9 thời gian
 Thay 上, 午, 下, 早 (hai ngữ cảnh), 早上, 时, 间, 现. Đã thay 80 tranh, còn 11 tranh ưu tiên cần rà. Xem 48px. PASS shared-learning-art, card-gallery, lesson-image-contexts, standalone-offline-shell, asset-versions, round-results, dependency-batches. Chưa thử iPhone thật, không deploy.
 

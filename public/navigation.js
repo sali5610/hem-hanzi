@@ -5040,6 +5040,44 @@ function drillEntry(n){
  return '<button type="button" class="transfer-mode" data-drill="'+n+'">Luyện thêm</button>'
 }
 function drillKey(kind,d){return 'practice/'+kind+'/'+d.h}
+// Fixed context stays visible. Only reviewed sequences of whole chips earn credit.
+const replyFrames=new Map([
+ ["你是老师？我是学生。", ["", "", ["我", "是", "学生"], ["是", "学生"], "老师", "role", "Chọn vai trò của người trả lời."]],
+ ["这是谁的姐姐？她是我的姐姐。", ["", "", ["她", "是", "我的", "姐姐"], ["是", "我的", "姐姐"], "谁的", "owner", "Đổi từ hỏi sở hữu thành của tôi."]],
+ ["你有几个孩子？有两个女儿。", ["", "", ["有", "两个", "女儿"], ["我", "有", "两个", "女儿"], "几个", "quantity", "Thay từ hỏi bằng số lượng cụ thể."]],
+ ["你会做饺子吗？我不会。", ["", "", ["我", "不", "会"], ["不", "会"], "吗", "negation", "Đặt từ phủ định trước động từ chỉ khả năng."]],
+ ["你想买什么？我想买牛奶。", ["", "", ["我", "想买", "牛奶"], ["想买", "牛奶"], "什么", "object", "Đặt món muốn mua sau 想买."]],
+ ["我们几点见？下午三点见吧！", ["", "", ["下午", "三点", "见吧"], ["我们", "下午", "三点", "见吧"], "几点", "time", "Nêu buổi rồi đến giờ, sau đó mới đề nghị gặp."]],
+ ["你在哪儿？我在书店。", ["", "", ["我", "在", "书店"], ["在", "书店"], "哪儿", "place", "Đặt địa điểm sau 在."]],
+ ["桌子上有几本书？有三本书。", ["", "", ["有", "三本", "书"], ["桌子上", "有", "三本", "书"], "几本", "quantity", "Số lượng đi với 本 trước danh từ."]],
+ ["那本书在哪儿？在椅子上。", ["", "", ["在", "椅子", "上"], ["那本书", "在", "椅子", "上"], "哪儿", "place", "Đặt vật làm mốc giữa 在 và từ chỉ phương vị."]],
+ ["你正在做什么？我正在看电视。", ["", "", ["我", "正在", "看电视"], ["正在", "看电视"], "做什么", "action", "Đặt 正在 trước hành động."]],
+ ["你想喝什么？请给我一杯茶。", ["", "", ["请", "给我", "一杯", "茶"], ["给我", "一杯", "茶"], "什么", "object", "Sau lời yêu cầu là số lượng và đồ uống."]],
+ ["你觉得北京好玩儿吗？很好玩儿！", ["", "", ["很", "好玩儿"], ["北京", "很", "好玩儿"], "吗", "state", "Trả lời bằng mức độ và nhận xét về địa điểm."]],
+ ["你想喝什么？我不喝茶，请给我两杯水。", ["我不喝茶，", "", ["请", "给我", "两杯", "水"], ["给我", "两杯", "水"], "茶", "object", "Chọn đồ uống khác với món vừa từ chối."]],
+ ["你是医生吗？我不是医生，我姐姐是医生。", ["我不是医生，", "", ["我姐姐", "是", "医生"], ["我的姐姐", "是", "医生"], "不是", "negation", "Vế sau khẳng định nghề của chị."]],
+ ["你有三本书吗？有两本书，没有三本书。", ["", "，没有三本书", ["有", "两本", "书"], ["我", "有", "两本", "书"], "三本", "quantity", "Vế đầu nói số sách thực có."]],
+ ["她是哪国人？她是我的老师，也是中国人。", ["她是我的老师，", "", ["也", "是", "中国人"], ["她", "也", "是", "中国人"], "哪国人", "relation", "Thêm quốc tịch sau 也是."]],
+ ["你会做面条儿吗？我不会，也不会做饺子。", ["我不会，", "", ["也", "不会", "做饺子"], ["我", "也", "不会", "做饺子"], "会", "negation", "Vế sau thêm một món cũng không biết làm."]],
+ ["你在家看电视吗？我没看电视，我在家读书。", ["我没看电视，", "", ["我", "在家", "读书"], ["在家", "读书"], "看电视", "action", "Nơi chốn đứng trước hoạt động thực sự đang làm."]],
+ ["这件衣服多少钱？这件很贵，不想买这件。", ["这件很贵，", "", ["不", "想买", "这件"], ["我", "不", "想买", "这件"], "很贵", "negation", "Phủ định ý muốn mua, rồi nêu món đồ."]],
+ ["你弟弟是大学生吗？他不是，他在医院工作。", ["他不是，", "", ["他", "在医院", "工作"], ["在医院", "工作"], "大学生", "place", "Đặt nơi làm việc trước hành động."]],
+ ["您要喝茶吗？我不喝茶，请给我一杯水。", ["我不喝茶，", "", ["请", "给我", "一杯", "水"], ["给我", "一杯", "水"], "茶", "object", "Chọn đồ uống sau lời từ chối trà."]]
+])
+function replyParts(d){
+ const row=replyFrames.get(d.h)
+ if(!row)return null
+ const [before,after,main,variant,foil,goal,tip]=row
+ const paths=[main,variant]
+ const chips=[...new Set([...main,...variant,foil])]
+ return {before,after,paths,chips,foil,goal,tip}
+}
+function checkReply(r,parts){
+ if(r.paths.some(path=>path.length===parts.length&&path.every((w,i)=>w===parts[i])))return null
+ if(parts.includes(r.foil))return {fault:r.goal,note:r.tip}
+ if(r.paths.some(path=>parts.every((w,i)=>path[i]===w)))return {fault:'incomplete',note:'Còn thiếu một phần của lời đáp.'}
+ return {fault:'order',note:'Kiểm tra thứ tự các cụm. '+r.tip}
+}
 function drillSpec(kind,d){
  if(d.target)return null
  const words=d.t.filter(t=>t[1]).map(t=>t[0])
@@ -5057,7 +5095,10 @@ function drillSpec(kind,d){
  if(kind==='reply'){
   const pair=d.h.match(/^([^。！？]+？)([^。！？]+[。！])$/u)
   if(!pair||pair[2].length>13)return null
-  return {text:pair[1],prompt:'Trả lời theo mẫu tiếng Việt · '+d.m,answer:pair[2],words:d.t.slice(d.t.findIndex(t=>t[0]==='？')+1).filter(t=>t[1]).map(t=>t[0])}
+  const reply=replyParts(d)
+  if(!reply)return null
+  return {text:pair[1],prompt:'Ráp lời đáp · '+d.m,answer:pair[2],reply,
+   accepted:reply.paths.map(path=>reply.before+path.join('')+reply.after)}
  }
  return null
 }
@@ -5065,10 +5106,10 @@ function drillNorm(v){return String(v).normalize('NFKC').replace(/[。！？，�
 function drillCorrect(spec,value){
  return (spec.accepted||[spec.answer]).some(a=>drillNorm(a)===drillNorm(value))
 }
-function drillSave(key,kind,d,correct,help){
+function drillSave(key,kind,d,correct,help,fault=null){
  if(!key||key!==transferKey()||gameStorage.fenced)return false
  const history=transferHistory(key),id=drillKey(kind,d)
- history[id]={at:Date.now(),correct,hints:help?['Gợi ý']:[],attempts:(history[id]?.attempts||0)+1}
+ history[id]={at:Date.now(),correct,...(fault?{fault}:{}),hints:help?['Gợi ý']:[],attempts:(history[id]?.attempts||0)+1}
  return transferWrite(history)
 }
 function openTransfer(lesson,short,items=null,plans=null,drills=false){
@@ -5312,13 +5353,13 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
    if(pos===list.length){
     state=null
     gameTone(scoreCue(solo,list.length))
-    frame(readingDrills[kind],'<p>Tự làm đúng '+solo+'/'+list.length+' · Đúng có gợi ý '+helped+' · Sai '+wrong+'</p><small>Bỏ qua '+(list.length-solo-wrong-helped)+(stored?'':' · Có kết quả chưa lưu được')+'</small>')
+    frame(readingDrills[kind],(kind==='reply'?'<small>Tính theo lần trả lời đầu tiên</small>':'')+'<p>Tự làm đúng '+solo+'/'+list.length+' · Đúng có gợi ý '+helped+' · Sai '+wrong+'</p><small>Bỏ qua '+(list.length-solo-wrong-helped)+(stored?'':' · Có kết quả chưa lưu được')+'</small>')
     button('Luyện thêm',practiceMenu)
     button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
     return
    }
    const d=list[pos],spec=drillSpec(kind,d),token=state={},listening=kind==='listen'
-   let done=false,help=false,heard=false
+   let done=false,help=false,heard=false,firstFault=null
    const live=()=>state===token&&!done&&key===transferKey()&&!gameStorage.fenced
    frame(readingDrills[kind]+' · '+(pos+1)+' / '+list.length,
     (listening?'':'<section class="transfer-text" lang="zh-CN">'+escapeText(spec.text||'')+'</section>')+'<div class="tools"></div><div class="tips" role="status"></div><h3>'+transferZh(spec.prompt)+'</h3><div class="options"></div><div class="analysis"></div>')
@@ -5326,6 +5367,7 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
    function hint(){
     if(!live())return
     help=true
+    if(spec.reply){tips.innerHTML=transferZh(spec.reply.tip);return}
     tips.innerHTML=transferZh(listening?d.h:kind==='fill'?d.lex[spec.answer][0]:kind==='order'?d.h:spec.words.map(w=>d.lex[w][0]).join(' '))
    }
    if(listening||kind==='order'){
@@ -5337,7 +5379,7 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
     },tools)
    }
    button(listening||kind==='order'?'Xem chữ':'Gợi ý',hint,tools)
-   const skip=button('Bỏ qua',()=>{if(live()){pos++;show()}},panel.querySelector('.popup-actions'))
+   const skip=button('Bỏ qua',()=>{if(live()){if(firstFault)wrong++;pos++;show()}},panel.querySelector('.popup-actions'))
    skip.className='transfer-skip'
    function answer(value){
     if(!live()||!drillNorm(value))return
@@ -5345,22 +5387,49 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
     done=true;stopSpeech();skip.hidden=true
     for(const el of [...options.children,...tools.children])el.disabled=true
     const ok=drillCorrect(spec,value)
-    if(!ok)wrong++;else if(help)helped++;else solo++
-    if(!drillSave(key,kind,d,ok,help))stored=false
+    if(!ok||firstFault)wrong++;else if(help)helped++;else solo++
+    if(!firstFault&&!drillSave(key,kind,d,ok,help))stored=false
     gameTone(ok?'right':'wrong')
-    feedback.innerHTML='<strong class="answer-verdict '+(ok?'right':'wrong')+'">'+(ok?(help?'✓ Đúng có gợi ý':'✓ Đúng'):'✕ Sai')+'</strong>'
+    feedback.innerHTML='<strong class="answer-verdict '+(ok?'right':'wrong')+'">'+(ok?(firstFault?'✓ Đã sửa đúng':help?'✓ Đúng có gợi ý':'✓ Đúng'):'✕ Sai')+'</strong>'
     const reason=!ok&&listening&&d.typed?shortAnswerFeedback(d,value):''
-    area('analysis').innerHTML='<p>'+transferZh(ok?'Đáp án · '+spec.answer:'Đã trả lời · '+value+' · Đáp án · '+spec.answer)+'</p>'+(reason?'<p>'+transferZh(reason)+'</p>':'')+readingAnalysis(d)
+    area('analysis').innerHTML='<p>'+transferZh(ok?'Đáp án · '+(spec.reply?value:spec.answer):'Đã trả lời · '+value+' · Đáp án · '+spec.answer)+'</p>'+(reason?'<p>'+transferZh(reason)+'</p>':'')+readingAnalysis(d)
     const next=button(pos+1===list.length?'Kết quả':'Tiếp tục',()=>{if(state===token){pos++;show()}},feedback)
     next.className='primary';focusForKeyboard(next)
    }
    function shuffled(values){
     const out=values.slice()
     for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
-    if(out.every((x,i)=>x===values[i])&&kind==='order')out.push(out.shift())
+    if((kind==='order'||kind==='reply')&&out.every((x,i)=>x===values[i]))out.push(out.shift())
     return out
    }
-   if(kind==='order'){
+   if(spec.reply){
+    const r=spec.reply,chosen=[],display=document.createElement('div')
+    display.className='transfer-text';display.lang='zh-CN';display.setAttribute('aria-live','polite')
+    options.before(display)
+    const refresh=()=>{
+     display.textContent=r.before+(chosen.map(c=>c.word).join('')||'＿＿')+r.after
+     check.disabled=undo.disabled=!chosen.length
+    }
+    for(const word of shuffled(r.chips)){
+     const b=button(word,()=>{if(live()&&!b.disabled){chosen.push({word,b});b.disabled=true;refresh()}},options)
+    }
+    const undo=button('Hoàn tác',()=>{if(live()&&chosen.length){chosen.pop().b.disabled=false;refresh()}},options)
+    const check=button('Kiểm tra',()=>{
+     if(!live()||!chosen.length)return
+     const parts=chosen.map(c=>c.word),error=checkReply(r,parts)
+     if(error&&!firstFault){
+      firstFault=error.fault
+      if(!drillSave(key,kind,d,false,help,firstFault))stored=false
+      gameTone('wrong')
+      tips.innerHTML='<strong>Thử lại</strong> · '+transferZh(error.note)
+      for(const c of chosen)c.b.disabled=false
+      chosen.length=0;refresh();return
+     }
+     tips.textContent=''
+     answer(r.before+parts.join('')+r.after)
+    },feedback)
+    check.className='primary';refresh()
+   }else if(kind==='order'){
     const selected=[],display=area('transfer-text')
     const refresh=()=>{display.textContent=selected.map(x=>x.word).join('')||'…';check.disabled=selected.length!==spec.words.length;undo.disabled=!selected.length}
     for(const word of shuffled(spec.words)){
@@ -5373,7 +5442,7 @@ function openTransfer(lesson,short,items=null,plans=null,drills=false){
     for(const v of shuffled(spec.choices))button(v,()=>answer(v),options)
    }else{
     const input=document.createElement('input')
-    input.autocomplete='off';input.placeholder=kind==='reply'?'Gõ lời đáp bằng chữ Hán':spec.accepted?.some(x=>/^\d+$/.test(x))?'Nhập số':'Gõ chữ Hán'
+    input.autocomplete='off';input.placeholder=spec.accepted?.some(x=>/^\d+$/.test(x))?'Nhập số':'Gõ chữ Hán'
     input.setAttribute('aria-label',spec.prompt);options.append(input)
     const check=button('Kiểm tra',()=>answer(input.value),feedback);check.className='primary'
     check.disabled=true;input.oninput=()=>check.disabled=done||!drillNorm(input.value)
