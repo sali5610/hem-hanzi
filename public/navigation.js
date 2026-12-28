@@ -4813,7 +4813,7 @@ function renderTransferDrawer(page){
  page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(state.suggested!==readingLevel&&state.progress[state.suggested]?.total?'Gợi ý luyện mức '+readingLevels[state.suggested]+' · ':'')+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã đọc hết'):'')+(state.stats?' · Tự làm đúng '+state.stats.solo+' · Có gợi ý '+state.stats.assisted+' · Sai '+state.stats.wrong+' · Xem giải '+state.stats.revealed:'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
   +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):state.pool.length?'<p>Đã luyện xong. Câu vừa làm sẽ nghỉ ít nhất một ngày.</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
-  +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
+  +(state.progress.some(p=>p.total)?drillEntry(0):'')+(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
  page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{readingLevel=Number(b.dataset.difficulty);renderTransferDrawer(page)})
  const open=i=>{if(!gameStorage.fenced&&shown[i])openTransfer(0,false,shown[i].items)}
  page.querySelector('#startreading').onclick=()=>open(0)
@@ -4902,7 +4902,7 @@ function transferActivityState(n){
 }
 function transferActivity(n){
  const {open,complete,status,note,marker,progress}=transferActivityState(n)
- return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small><small data-reading-progress '+(progress.length?'':'hidden')+'>'+transferLevelProgressText(progress)+'</small></span></button></div>'
+ return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small><small data-reading-progress '+(progress.length?'':'hidden')+'>'+transferLevelProgressText(progress)+'</small></span></button>'+(open?drillEntry(n):'')+'</div>'
 }
 function refreshTransferActivity(n){
  // Keep the original button, keyboard focus, open lesson disclosures and scroll.
@@ -4921,6 +4921,8 @@ function refreshTransferActivity(n){
  if(levels){levels.hidden=!progress.length;levels.textContent=transferLevelProgressText(progress)}
 }
 document.addEventListener('click',event=>{
+ const drill=event.target.closest?.('[data-drill]')
+ if(drill&&!gameStorage.fenced)return openTransfer(Number(drill.dataset.drill),false,null,null,true)
  const b=event.target.closest?.('[data-transfer]')
  if(!b||b.disabled||gameStorage.fenced)return
  const lesson=Number(b.dataset.transfer)
@@ -4968,10 +4970,47 @@ function openLessonReading(lesson){
  })).filter(plan=>plan.rows.length)
  if(plans.length)openTransfer(lesson,false,plans[0].rows,plans)
 }
-function openTransfer(lesson,short,items=null,plans=null){
+const readingDrills={listen:'Nghe hiểu',order:'Sắp xếp câu',fill:'Điền từ',reply:'Phản hồi hội thoại'}
+function drillEntry(n){
+ return '<button type="button" class="transfer-mode" data-drill="'+n+'">Luyện thêm</button>'
+}
+function drillKey(kind,d){return 'practice/'+kind+'/'+d.h}
+function drillSpec(kind,d){
+ if(d.target)return null
+ const words=d.t.filter(t=>t[1]).map(t=>t[0])
+ if(kind==='listen')return {prompt:d.q,answer:d.a[0],choices:d.typed?null:d.a,accepted:d.accepted}
+ if(kind==='order'){
+  if(words.length<3||words.length>10||new Set(words).size<2)return null
+  return {prompt:'Xếp theo đúng lời đọc · '+d.m,answer:words.join(''),words}
+ }
+ if(kind==='fill'){
+  const w=words.find(w=>w===d.a[0]&&words.filter(x=>x===w).length===1)||
+   words.find(w=>w.length>1&&words.filter(x=>x===w).length===1)
+  if(!w||words.length<2)return null
+  return {prompt:d.m,text:d.t.map(t=>t[0]===w?'＿＿':t[0]).join(''),answer:w}
+ }
+ if(kind==='reply'){
+  const pair=d.h.match(/^([^。！？]+？)([^。！？]+[。！])$/u)
+  if(!pair||pair[2].length>13)return null
+  return {text:pair[1],prompt:'Trả lời theo mẫu tiếng Việt · '+d.m,answer:pair[2],words:d.t.slice(d.t.findIndex(t=>t[0]==='？')+1).filter(t=>t[1]).map(t=>t[0])}
+ }
+ return null
+}
+function drillNorm(v){return String(v).normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')}
+function drillCorrect(spec,value){
+ return (spec.accepted||[spec.answer]).some(a=>drillNorm(a)===drillNorm(value))
+}
+function drillSave(key,kind,d,correct,help){
+ if(!key||key!==transferKey()||gameStorage.fenced)return false
+ const history=transferHistory(key),id=drillKey(kind,d)
+ history[id]={at:Date.now(),correct,hints:help?['Gợi ý']:[],attempts:(history[id]?.attempts||0)+1}
+ return transferWrite(history)
+}
+function openTransfer(lesson,short,items=null,plans=null,drills=false){
  let level=plans?.[0]?.level??(lesson?0:readingLevel)
  let skipped=0
  const key=transferKey(),origin=location.hash||'#learn'
+ if(drills&&!key)return
  let pool=readingPool(level,lesson||Infinity).sort((a,b)=>Number(b.lesson===lesson)-Number(a.lesson===lesson))
  const panel=document.createElement('dialog')
  panel.id='transfer-reader'
@@ -5175,7 +5214,106 @@ function openTransfer(lesson,short,items=null,plans=null){
   if(!short&&!items&&!level)button('Chọn kiểu đọc',menu,panel.querySelector('.popup-actions'))
   button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
  }
- if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'),true);else menu()
+ function practiceMenu(){
+  stopSpeech()
+  state=null
+  const bank=transferBank(),rows=readingLevels.flatMap((_,i)=>{
+   const all=readingPool(i,lesson||Infinity,bank)
+   return lesson?transferLessonPool(lesson,i,all):all
+  })
+  const savedRows=transferHistory(key)
+  frame('Luyện thêm','<p>'+(lesson?'Bài '+lesson:'Từ đã học')+' · Tối đa 6 câu mỗi lượt</p>')
+  for(const [kind,label] of Object.entries(readingDrills)){
+   const record=d=>savedRows[drillKey(kind,d)]
+   const rank=d=>!record(d)?1:Date.now()-record(d).at<864e5?3:!record(d).correct||record(d).hints.length?0:2
+   const list=rows.filter(d=>drillSpec(kind,d)).sort((a,b)=>rank(a)-rank(b)||(record(a)?.at||0)-(record(b)?.at||0))
+   const count=list.filter(d=>record(d)?.correct&&!record(d).hints.length).length
+   const b=button(label+(list.length?' · Tự làm đúng '+count+'/'+list.length:' · Chưa đủ câu'),()=>{
+    if(!list.length||key!==transferKey())return
+    gameTone('opening')
+    practice(kind,list.slice(0,6))
+   })
+   b.disabled=!list.length;b.className='transfer-mode'
+  }
+ }
+ function practice(kind,list){
+  let pos=0,solo=0,wrong=0,helped=0,stored=true
+  function show(){
+   stopSpeech()
+   if(key!==transferKey()||gameStorage.fenced)return exit()
+   if(pos===list.length){
+    state=null
+    gameTone(scoreCue(solo,list.length))
+    frame(readingDrills[kind],'<p>Tự làm đúng '+solo+'/'+list.length+' · Đúng có gợi ý '+helped+' · Sai '+wrong+'</p><small>Bỏ qua '+(list.length-solo-wrong-helped)+(stored?'':' · Có kết quả chưa lưu được')+'</small>')
+    button('Luyện thêm',practiceMenu)
+    button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
+    return
+   }
+   const d=list[pos],spec=drillSpec(kind,d),token=state={},listening=kind==='listen'
+   let done=false,help=false,heard=false
+   const live=()=>state===token&&!done&&key===transferKey()&&!gameStorage.fenced
+   frame(readingDrills[kind]+' · '+(pos+1)+' / '+list.length,
+    (listening?'':'<section class="transfer-text" lang="zh-CN">'+escapeText(spec.text||'')+'</section>')+'<div class="tools"></div><div class="tips" role="status"></div><h3>'+transferZh(spec.prompt)+'</h3><div class="options"></div><div class="analysis"></div>')
+   const area=x=>panel.querySelector('.'+x),tools=area('tools'),options=area('options'),tips=area('tips'),feedback=area('feedback')
+   function hint(){
+    if(!live())return
+    help=true
+    tips.innerHTML=transferZh(listening?d.h:kind==='fill'?d.lex[spec.answer][0]:kind==='order'?d.h:spec.words.map(w=>d.lex[w][0]).join(' '))
+   }
+   if(listening||kind==='order'){
+    const audio=button('Nghe',()=>{
+     if(!live())return
+     speak(d.h,audio,()=>{if(live()){heard=true;if(!help)tips.textContent=''}},reason=>{
+      if(live()&&!help)tips.textContent=reason==='muted'?'Giọng đọc đang tắt. Bật âm hoặc xem chữ.':'Thử nghe lại hoặc xem chữ.'
+     })
+    },tools)
+   }
+   button(listening||kind==='order'?'Xem chữ':'Gợi ý',hint,tools)
+   const skip=button('Bỏ qua',()=>{if(live()){pos++;show()}},panel.querySelector('.popup-actions'))
+   skip.className='transfer-skip'
+   function answer(value){
+    if(!live()||!drillNorm(value))return
+    if((listening||kind==='order')&&!heard&&!help){tips.textContent='Nghe hết câu hoặc chọn Xem chữ.';return}
+    done=true;stopSpeech();skip.hidden=true
+    for(const el of [...options.children,...tools.children])el.disabled=true
+    const ok=drillCorrect(spec,value)
+    if(!ok)wrong++;else if(help)helped++;else solo++
+    if(!drillSave(key,kind,d,ok,help))stored=false
+    gameTone(ok?'right':'wrong')
+    feedback.innerHTML='<strong class="answer-verdict '+(ok?'right':'wrong')+'">'+(ok?(help?'✓ Đúng có gợi ý':'✓ Đúng'):'✕ Sai')+'</strong>'
+    area('analysis').innerHTML='<p>'+transferZh(ok?'Đáp án · '+spec.answer:'Đã trả lời · '+value+' · Đáp án · '+spec.answer)+'</p>'+readingAnalysis(d)
+    const next=button(pos+1===list.length?'Kết quả':'Tiếp tục',()=>{if(state===token){pos++;show()}},feedback)
+    next.className='primary';focusForKeyboard(next)
+   }
+   function shuffled(values){
+    const out=values.slice()
+    for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+    if(out.every((x,i)=>x===values[i])&&kind==='order')out.push(out.shift())
+    return out
+   }
+   if(kind==='order'){
+    const selected=[],display=area('transfer-text')
+    const refresh=()=>{display.textContent=selected.map(x=>x.word).join('')||'…';check.disabled=selected.length!==spec.words.length;undo.disabled=!selected.length}
+    for(const word of shuffled(spec.words)){
+     const b=button(word,()=>{if(live()&&!b.disabled){selected.push({word,b});b.disabled=true;refresh()}},options)
+    }
+    const undo=button('Hoàn tác',()=>{if(live()&&selected.length){selected.pop().b.disabled=false;refresh()}},options)
+    const check=button('Kiểm tra',()=>answer(selected.map(x=>x.word).join('')),feedback);check.className='primary'
+    refresh()
+   }else if(spec.choices){
+    for(const v of shuffled(spec.choices))button(v,()=>answer(v),options)
+   }else{
+    const input=document.createElement('input')
+    input.autocomplete='off';input.placeholder=kind==='reply'?'Gõ lời đáp bằng chữ Hán':spec.accepted?.some(x=>/^\d+$/.test(x))?'Nhập số':'Gõ chữ Hán'
+    input.setAttribute('aria-label',spec.prompt);options.append(input)
+    const check=button('Kiểm tra',()=>answer(input.value),feedback);check.className='primary'
+    check.disabled=true;input.oninput=()=>check.disabled=done||!drillNorm(input.value)
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();check.click()}}
+   }
+  }
+  show()
+ }
+ if(drills)practiceMenu();else if(level&&!items&&pool.length)start(transferGroups(pool,history)[0].items);else if(items)start(items);else if(short)start(transferPlan(pool,history,'Đọc câu mới'),true);else menu()
  panel.showModal()
 }
 function renderTransferFinish(finishedLesson,lesson){

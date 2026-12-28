@@ -578,3 +578,22 @@ profileTest.run(`for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,see
  history[pools[0][1].h].hints=['Nghe']
  if(readingRecommendation(pools,history)!==0)throw Error('support')
 `)
+profileTest.run(`(()=>{
+ const bank=readingLevels.flatMap((_,i)=>readingPool(i,Infinity))
+ const key=transferKey(),bookBefore=JSON.stringify(book)
+ for(const kind of Object.keys(readingDrills)){
+  const rows=bank.filter(d=>drillSpec(kind,d))
+  if(!rows.length)throw Error(kind)
+  for(const d of rows){
+   const spec=drillSpec(kind,d)
+   if(!drillCorrect(spec,spec.answer)||drillCorrect(spec,'錯錯')||d.target)throw Error(kind+d.h)
+   if(kind==='fill'&&spec.text.replace('＿＿',spec.answer)!==d.h)throw Error('mask')
+   if(kind==='order'&&!drillCorrect(spec,spec.words.join('')))throw Error('order')
+  }
+  const d=rows[0],before=JSON.stringify(transferHistory(key)[d.h])
+  if(drillSave('stale',kind,d,true,false)||!drillSave(key,kind,d,true,true))throw Error('save guard')
+  const h=transferHistory(key)
+  if(!h[drillKey(kind,d)].hints.length||JSON.stringify(h[d.h])!==before)throw Error('reading isolation')
+ }
+ if(JSON.stringify(book)!==bookBefore)throw Error('SRS mutation')
+})()`)
