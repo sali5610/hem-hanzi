@@ -4110,11 +4110,8 @@ function attachLearningAdvice(root,kind,card=null){
    const comparisons=kind==='mistakes'?api.comparisonRecommendations({groups,profiles,usageMisses:navigationData.usageMisses,
     questionsFor:g=>g.kind==='sound'?soundQuestions(g,hskCards):g.questions,
     relatedGroupsFor:c=>knowledgeComparisonGroups([c],groups)}).groups:[];
+   if(card)transferEvidence(card,profiles[0])
    api.renderLearningAdvice(body,{kind,profiles,comparisons,targets,now,active:!!turn});
-   if(card){
-    const evidence=transferEvidence(card)
-    if(evidence){const line=document.createElement('p');line.textContent=evidence;body.append(line)}
-   }
   }catch{
    if(ticket===version&&panel.isConnected)body.textContent='Chưa tải được gợi ý. Đóng rồi mở lại để thử.';
   }
@@ -4610,25 +4607,108 @@ const readingConfusions={
  '1/đọc':['actor','哥哥'],'1/bài 5':['actor','妹妹'],'1/bài 11':['actor','妹妹']
 }
 const readingLabels={place:'Địa điểm',inference:'Suy luận',time:'Mốc thời gian',plan:'Kế hoạch cuối cùng',negation:'Phủ định',quantity:'Số lượng',owner:'Người sở hữu hoặc nhận',actor:'Người thực hiện'}
-// These are comprehension targets, not diagnoses of the learner or a word.
-function readingTarget(d){
- const reviewed=readingConfusions[d.id.replace(/^reading\//,'')]?.[0]
- if(reviewed)return reviewed
- const q=d.q||''
- if(/mấy giờ|lúc nào|khi nào|thứ mấy|ngày nào|buổi nào|khung giờ|dời bao lâu|thứ hai trong ngày/i.test(q))return 'time'
- if(/ở đâu|đi đâu|điểm đến|nơi nào|vật nào|khác nơi|rẽ hướng|thành phố nào/i.test(q))return 'place'
- if(/số lượng|mấy (quyển|cái|con|ly|em|người|cuốn)|bao nhiêu (tuổi|học sinh)|chênh nhau|nhiều hơn/i.test(q))return 'quantity'
- if(/chắc chắn|chưa biết|nhận định nào|được nói rõ/i.test(q))return 'inference'
- if(/ai nhận|của ai|thuộc về ai/i.test(q))return 'owner'
- if(/ai không|món nào không|từ chối|phủ nhận/i.test(q))return 'negation'
- if(/^Ai |^Chỉ ai |^Ngoài .+ai /i.test(q))return 'actor'
- return null
-}
+const readingGoals=new Map([
+ ...["我会做饺子。", "她们都会写汉字。", "我们都会说中文。", "我会做饺子，不会做面条儿。", "你会做饺子吗？我不会。", "我会做饺子，也会做面条儿。妹妹不会做饺子，会做面条儿。", "弟弟会做包子。爸爸不会做包子，会做饺子。姐姐也会做包子。", "你会做面条儿吗？我不会，也不会做饺子。"].map(h=>[h,"ability"]),
+ ...["同学，再见！", "同学，对不起！", "妈妈也喜欢做饭。", "我们去哪儿买东西？", "妈妈坐出租车去。", "晚上去看电影吧！", "我晚上在家读书。", "哥哥下午在家看电视。", "弟弟正在读书。", "爸爸去医院看病。", "你可以问一下。", "我可以问您两个问题吗？", "您多喝一点儿茶。", "你们多吃一点儿。", "我想喝牛奶。", "明天我们坐出租车去超市。", "我可以问您一个问题吗？", "你在家看电视吗？我没看电视，我在家读书。", "你昨天几点起床？我六点起床，八点开车去上班。"].map(h=>[h,"action"]),
+ ...["妹妹生病了。", "爸爸生病了。", "我很忙，我的姐姐不忙。", "我妹妹十岁，我女儿八岁。", "弟弟正在读书，哥哥正在看电视。", "弟弟是老师，妈妈是医生。", "同学有两个孩子，姐姐有三个孩子。", "妹妹会做饺子，妈妈会做面条儿。", "妈妈今天想去超市买牛奶，爸爸想买包子。", "爸爸上午八点上班，姐姐下午五点下班。", "姐姐今天在医院工作，妹妹在学校工作。", "哥哥在超市买两斤苹果，妹妹买三斤。", "妹妹在家看电视，妈妈正在买书。", "妈妈今天觉得有点儿冷，爸爸想喝一点儿水。", "爸爸想喝两杯茶，姐姐想喝一杯水。", "姐姐和妹妹都会说中文，妹妹也会写汉字。", "姐姐明年想去北京，哥哥想去西安。", "不要看电视，妹妹正在读书。", "我是学生。你也是学生。她是我们的老师。", "同学有两个女儿，没有哥哥。姐姐有一个哥哥，也有三个女儿。", "妹妹喜欢饺子，不会做饺子。妈妈会做饺子，今天很忙。", "妈妈今天想去超市买牛奶，爸爸也想去。爸爸今天很忙，明天坐出租车去超市。", "姐姐在医院工作，妹妹在学校工作。今天下午我想去看在医院工作的人。", "姐姐和哥哥上午去书店买书。姐姐买的两本书在桌子上，哥哥买的那本在椅子上。", "妹妹昨天开车去医院，今天在家看电视。妈妈今天也去医院，坐出租车去。", "妈妈昨天生病了，今天在家。爸爸觉得有点儿冷，下午想去医院看病。", "请给爸爸一杯茶，给姐姐两杯水。爸爸今天觉得有点儿冷，想喝热茶。", "姐姐和妹妹都会说中文。姐姐会读书，不会写汉字。妹妹正在给老师写汉字。", "姐姐和哥哥都爱北京。姐姐明年想去西安，哥哥觉得北京很好玩儿，明年还想去北京。", "我哥哥今年十岁，我妹妹今年六岁。你妹妹几岁？", "今天妈妈很忙。你会做饭吗？我哥哥会。", "他们都会写汉字吗？不都会。我妹妹也会说中文。"].map(h=>[h,"actor"]),
+ ...["我认识你。你认识她。她不认识我。", "妈妈在医院工作。爸爸不在医院工作。哥哥也在医院工作。"].map(h=>[h,"inference"]),
+ ...["你男朋友是哪国人？", "姐姐忙吗？", "这是谁的姐姐？", "你有女儿吗？", "她有几个孩子？", "我有一个哥哥，你呢？", "哥哥会做饺子吗？", "你明天有事吗？", "那本书是谁的？", "这个电脑多少钱？", "水果多少钱一斤？", "妹妹能穿这件吗？", "你什么时候能到医院？", "姐姐忙不忙？", "你是不是大学生？", "你今天要做什么？", "弟弟明天要去哪儿？", "他昨天怎么没来公司？", "女士，您喝什么？", "请不要看电视。", "他们不都是老师。", "你在哪儿看病？", "他们不都是中文老师。"].map(h=>[h,"intent"]),
+ ...["她没有哥哥。", "我不会做面条儿。", "我不想吃包子。", "今天我不上班。", "妈妈没看见它。", "爸爸不在学校工作。", "我明天不能到。", "椅子上没有书。", "我明天不想开车。", "弟弟还没起床。", "那里不可以吃饭。", "我昨天没看电视。", "他们都不是医生。", "爸爸不忙。", "我不是老师，我是学生。", "爸爸买了包子，没买米饭。", "我认识你，不认识学生。", "我的姐姐很忙，我的老师不忙。", "昨天弟弟没开车去学校。", "你想喝什么？我不喝茶，请给我两杯水。", "你是医生吗？我不是医生，我姐姐是医生。", "苹果很贵，哥哥没买苹果。妹妹在学校外边的超市买三斤便宜的苹果。", "我不是老师，我是学生。你也是学生？", "这件衣服多少钱？这件很贵，不想买这件。", "您要喝茶吗？我不喝茶，请给我一杯水。"].map(h=>[h,"negation"]),
+ ...["请给我两杯茶。", "我上午在家看电视。", "我想买包子。", "我想买饺子。", "我的新电脑真好看！", "我想去超市买包子。", "饺子非常好吃。", "桌子上有两本书。", "请给我一杯水。", "我买了一个手机。", "我在学校吃药。", "姐姐的新电脑真好看！", "你想买什么？我想买牛奶。", "晚上我想去看电影。", "那件衣服很贵，你买吗？", "我今天想买两斤水果。", "你正在做什么？我正在看电视。", "天有点儿热，我想喝一点儿水。", "你想喝什么？请给我一杯茶。", "你明天去哪儿？去超市买东西。你呢？我想买两个包子。", "这个手机真好看！你想买吗？我不想买，我有手机。", "你几点下班？下午五点下班。我想去看电影。", "你今天冷吗？我有点儿冷，想喝一点儿热水。", "老师说不要看电视，我和妹妹都在家读书。我们明天写汉字。"].map(h=>[h,"object"]),
+ ...["我男朋友", "我给妹妹一个苹果。", "弟弟给爸爸两本书。", "姐姐的书在桌子上，哥哥的书在椅子上。", "爸爸给姐姐一本书。姐姐给妹妹一个苹果。"].map(h=>[h,"owner"]),
+ ...["他坐出租车去医院。", "书店前", "他坐出租车去学校。", "我今年想去西安。", "我今天要去饭店。", "他坐出租车去饭店。", "我哥哥也在医院工作。", "我是泰国人。", "她是中国人。", "我们在书店前见吧。", "我在家吃午饭。", "你能去医院吗？", "我们下午在书店外边见吧。", "那儿的水果真便宜！", "妈妈明年想去西安。", "我们在学校外边见吧！", "我想去西安，还想去北京。", "我是中国人，她是泰国人。", "桌子上有两本书，椅子上没有书。", "妈妈坐出租车去学校，爸爸开车去书店。", "上午在学校前见，下午在超市外边见。", "你在哪儿？我在书店。", "我在学校看见你的老师。", "那本书在哪儿？在椅子上。", "妈妈生病了，今天想去医院看病。", "你觉得北京好玩儿吗？很好玩儿！", "明年我和姐姐想去西安。", "妈妈在学校工作。爸爸在书店工作。哥哥也在书店工作。", "我的姐姐是中国人，我的老师是泰国人。你认识我的姐姐吗？", "她是哪国人？她是我的老师，也是中国人。", "你上午能到吗？我不能到。下午在学校见吧！", "今天你在哪儿？我没看见你。我在医院工作。", "我的书呢？桌子上有一本书。那是你的书吗？", "你弟弟是大学生吗？他不是，他在医院工作。", "你妈妈生病了吗？她昨天生病了，今天没去公司。", "西安好玩儿吗？我觉得很好玩儿。你明年也想去吗？"].map(h=>[h,"place"]),
+ ...["我昨天去了超市。今天我不去超市，明天我想去书店。", "我们在书店前见吧！我不能去书店。我们在学校外边见吧！", "姐姐想去学校。哥哥不想去学校，想去医院。姐姐和哥哥去了医院。", "妹妹昨天去了学校，今天在超市工作，明天想去医院。"].map(h=>[h,"plan"]),
+ ...["我们去那边吃米饭。", "我爱吃面条儿，也爱吃饺子。", "我也喜欢猫。", "哥哥喜欢吃包子，妹妹喜欢吃面包。", "哥哥爱吃包子，也爱吃面包。妹妹不爱吃包子，爱吃面包。"].map(h=>[h,"preference"]),
+ ...["我要三斤苹果。", "我昨天买了三本书。", "我女儿今年八岁。", "我有十个学生。", "两个妹妹", "我妹妹十岁。", "请给我两个面包。", "请给我三杯茶，四杯水。", "桌子上有几本书？有三本书。", "我有两个妹妹。她有一个哥哥，没有妹妹。", "桌子上有两本书。椅子上有三本书。我有一本书。", "你有三本书吗？有两本书，没有三本书。", "哥哥要两杯茶。妹妹要三杯茶。妈妈要一杯水。", "哥哥买了四本书。弟弟买了两本书。妈妈没买书。", "你有几个孩子？我有两个女儿。你呢？我没有孩子。", "你想买苹果吗？苹果很便宜，我想买三斤苹果。", "我可以问一下吗？可以。请给我两杯热茶。"].map(h=>[h,"quantity"]),
+ ...["我有两个哥哥。", "你买的书", "我妈妈也在医院工作。", "我有两个妹妹。", "你不认识我。", "我认识你们。", "我和姐姐读书。", "我认识你，你不认识我。", "我有两个妹妹，没有哥哥。", "这是谁的姐姐？她是我的姐姐。", "我的老师很忙，你认识她吗？", "你有几个孩子？有两个女儿。", "她是我的老师。她也是你的姐姐。我不是你的老师。", "我认识你，你也认识我。我不认识学生，学生认识我。", "你认识谁？我认识你的姐姐。她很忙吗？", "你今年去北京吗？我今年不去，明年我和妈妈想去北京。"].map(h=>[h,"relation"]),
+ ...["我是老师。", "她是老师。", "你不是学生。", "医生下午四点下班。", "你是老师？我是学生。", "我是泰国人。她是我的姐姐。她是中文老师。"].map(h=>[h,"role"]),
+ ...["不客气！", "谢谢你们！", "谢谢同学！", "大家，再见！", "同学，你好！", "很高兴认识大家！", "同学，再见！老师，谢谢！", "老师，谢谢！不客气！", "同学，你好！老师，再见！再见！", "同学，谢谢！不客气！老师，再见！同学，再见！", "你好！同学，谢谢！不客气！大家，再见！", "老师，你好！你好！谢谢！老师，再见！再见！", "对不起，你认识我？我不认识你。很高兴认识你！"].map(h=>[h,"social"]),
+ ...["牛奶很便宜。", "同学也很高兴。", "我们不忙。", "这个杯子很便宜。", "这些衣服很贵。", "那件衣服不贵。", "妹妹觉得有点儿冷。", "天热了。", "中国很好玩儿。", "很高兴认识你，我也很高兴。"].map(h=>[h,"state"]),
+ ...["我下午三点上课。", "我下午六点下班。", "我下午四点上课。", "我明天要去超市。", "我晚上六点下班。", "今天六月十号。", "今天星期三。", "我们上午十点见吧！", "她下午五点下课。", "我上午九点上课。", "九点半", "你上午九点能到吗？", "我今天去学校，明天去超市。", "我上午九点上课，下午五点下课。", "我妹妹今年八岁，你呢？", "我们几点见？下午三点见吧！", "我上午九点上课。哥哥上午十点上课。妹妹下午三点上课。", "我们上午十点见吧！我上午不能到。下午三点见吧！", "你今天去学校吗？我今天不去学校，明天去学校。", "姐姐今天不上班。妹妹明天不上班。弟弟今天也不上班。", "爸爸下午五点下班，姐姐六点半下班。我想六点坐出租车去看电影。", "今天我下午上课。你晚上有事吗？六点半见吧！"].map(h=>[h,"time"]),
+])
+Object.assign(readingLabels,{"role": "Vai trò và nghề nghiệp", "object": "Đồ vật và món cần chọn", "social": "Lời giao tiếp", "relation": "Quan hệ và đại từ", "ability": "Khả năng", "state": "Đặc điểm và trạng thái", "action": "Hành động", "intent": "Ý của người nói", "preference": "Sở thích và lựa chọn"})
+const readingContrastsByText=new Map([
+ ["我是中国人，她是泰国人。", ["中国"]],
+ ["我妹妹十岁，我女儿八岁。", ["妹妹"]],
+ ["桌子上有两本书，椅子上没有书。", ["椅子"]],
+ ["弟弟是老师，妈妈是医生。", ["弟弟"]],
+ ["爸爸买了包子，没买米饭。", ["包子"]],
+ ["弟弟给爸爸两本书。", ["弟弟"]],
+ ["同学有两个孩子，姐姐有三个孩子。", ["姐姐"]],
+ ["哥哥在超市买两斤苹果，妹妹买三斤。", ["妹妹"]],
+ ["姐姐和妹妹都会说中文，妹妹也会写汉字。", ["妹妹"]],
+ ["姐姐明年想去北京，哥哥想去西安。", ["姐姐"]],
+ ["同学，你好！老师，再见！再见！", ["老师"]],
+ ["你是老师？我是学生。", ["老师"]],
+ ["我的老师很忙，你认识她吗？", ["我"]],
+ ["我妹妹今年八岁，你呢？", ["八"]],
+ ["明天我们坐出租车去超市。", ["超市"]],
+ ["我们几点见？下午三点见吧！", ["上午"]],
+ ["我在学校看见你的老师。", ["老师"]],
+ ["那本书在哪儿？在椅子上。", ["书"]],
+ ["我是学生。你也是学生。她是我们的老师。", ["我", "你"]],
+ ["我是泰国人。她是我的姐姐。她是中文老师。", ["泰国"]],
+ ["我上午九点上课。哥哥上午十点上课。妹妹下午三点上课。", ["我", "妹妹"]],
+ ["我会做饺子，也会做面条儿。妹妹不会做饺子，会做面条儿。", ["饺子"]],
+ ["哥哥买了四本书。弟弟买了两本书。妈妈没买书。", ["四", "4"]],
+ ["弟弟会做包子。爸爸不会做包子，会做饺子。姐姐也会做包子。", ["弟弟", "姐姐"]],
+ ["我的姐姐是中国人，我的老师是泰国人。你认识我的姐姐吗？", ["泰国"]],
+ ["同学有两个女儿，没有哥哥。姐姐有一个哥哥，也有三个女儿。", ["姐姐"]],
+ ["妹妹喜欢饺子，不会做饺子。妈妈会做饺子，今天很忙。", ["妹妹"]],
+ ["姐姐和哥哥上午去书店买书。姐姐买的两本书在桌子上，哥哥买的那本在椅子上。", ["姐姐"]],
+ ["苹果很贵，哥哥没买苹果。妹妹在学校外边的超市买三斤便宜的苹果。", ["妹妹"]],
+ ["妹妹昨天开车去医院，今天在家看电视。妈妈今天也去医院，坐出租车去。", ["妹妹"]],
+ ["姐姐和妹妹都会说中文。姐姐会读书，不会写汉字。妹妹正在给老师写汉字。", ["姐姐"]],
+ ["姐姐和哥哥都爱北京。姐姐明年想去西安，哥哥觉得北京很好玩儿，明年还想去北京。", ["哥哥"]],
+ ["你好！同学，谢谢！不客气！大家，再见！", ["大家"]],
+ ["我不是老师，我是学生。你也是学生？", ["学生"]],
+ ["对不起，你认识我？我不认识你。很高兴认识你！", ["认识", "高兴"]],
+ ["我哥哥今年十岁，我妹妹今年六岁。你妹妹几岁？", ["哥哥"]],
+ ["你会做面条儿吗？我不会，也不会做饺子。", ["面条儿", "面条"]],
+ ["今天妈妈很忙。你会做饭吗？我哥哥会。", ["妈妈"]],
+ ["你明天去哪儿？去超市买东西。你呢？我想买两个包子。", ["东西"]],
+ ["今天我下午上课。你晚上有事吗？六点半见吧！", ["下午"]],
+ ["你上午能到吗？我不能到。下午在学校见吧！", ["上午"]],
+ ["你在家看电视吗？我没看电视，我在家读书。", ["电视", "看电视"]],
+ ["你昨天几点起床？我六点起床，八点开车去上班。", ["开车", "上班"]],
+ ["我可以问一下吗？可以。请给我两杯热茶。", ["一", "1"]],
+ ["您要喝茶吗？我不喝茶，请给我一杯水。", ["茶"]],
+ ["老师说不要看电视，我和妹妹都在家读书。我们明天写汉字。", ["电视"]],
+])
+readingFrames[1]["đối chiếu 0"]="sappo appo"
+readingExamples[1].push(["đối chiếu 0", "姐姐 很 喜欢 喝 茶 ， 不 喜欢 喝 水 。", "Chị thích uống gì? Gõ chữ Hán.", "茶", "Chị rất thích uống trà, không thích uống nước.", "喜欢 đứng trước đồ uống được thích."])
+readingGoals.set("姐姐很喜欢喝茶，不喜欢喝水。","preference")
+readingContrastsByText.set("姐姐很喜欢喝茶，不喜欢喝水。",["水"])
+readingFrames[1]["đối chiếu 1"]="Ssapo po"
+readingExamples[1].push(["đối chiếu 1", "我 哥哥 不 是 学生 ， 是 老师 。", "Anh trai làm nghề gì? Gõ chữ Hán.", "老师", "Anh tôi không phải học sinh, anh là giáo viên.", "不是 loại trừ 学生."])
+readingGoals.set("我哥哥不是学生，是老师。","role")
+readingContrastsByText.set("我哥哥不是学生，是老师。",["学生"])
+readingFrames[1]["đối chiếu 2"]="sssap sap"
+readingExamples[1].push(["đối chiếu 2", "妈妈 和 爸爸 很 忙 ， 我 很 高兴 。", "Người kể cảm thấy thế nào? Gõ chữ Hán.", "高兴", "Ba mẹ rất bận, tôi rất vui.", "Tìm trạng thái sau 我."])
+readingGoals.set("妈妈和爸爸很忙，我很高兴。","state")
+readingContrastsByText.set("妈妈和爸爸很忙，我很高兴。",["忙"])
+readingFrames[1]["đối chiếu 3"]="sssaapo"
+readingExamples[1].push(["đối chiếu 3", "姐姐 和 哥哥 都 不 喝 茶 。", "Từ nào đứng trước 不 để nói cả hai đều không uống trà? Gõ chữ Hán.", "都", "Chị và anh đều không uống trà.", "都不 phủ định việc uống trà của cả hai."])
+readingGoals.set("姐姐和哥哥都不喝茶。","intent")
+readingContrastsByText.set("姐姐和哥哥都不喝茶。",["和"])
+readingFrames[2]["đối chiếu 4"]="spdo spo sapdo"
+readingExamples[2].push(["đối chiếu 4", "妈妈 是 中文 老师 。 爸爸 是 医生 。 姐姐 也 是 中文 老师 。", "Gõ nghề của người duy nhất không dạy tiếng Trung. Gõ chữ Hán.", "医生", "Mẹ là giáo viên tiếng Trung. Ba là bác sĩ. Chị cũng là giáo viên tiếng Trung.", "也 nối hai người cùng nghề."])
+readingGoals.set("妈妈是中文老师。爸爸是医生。姐姐也是中文老师。","role")
+readingContrastsByText.set("妈妈是中文老师。爸爸是医生。姐姐也是中文老师。",["老师"])
+readingFrames[2]["đối chiếu 5"]="sppo sapo sppo"
+readingExamples[2].push(["đối chiếu 5", "哥哥 喜欢 喝 水 。 妹妹 不 喝 水 ， 她 喜欢 喝 茶 。", "Em gái thích uống gì? Gõ chữ Hán.", "茶", "Anh thích uống nước. Em gái không uống nước, em thích uống trà.", "她 chỉ 妹妹."])
+readingGoals.set("哥哥喜欢喝水。妹妹不喝水，她喜欢喝茶。","preference")
+readingContrastsByText.set("哥哥喜欢喝水。妹妹不喝水，她喜欢喝茶。",["水"])
+readingFrames[2]["đối chiếu 6"]="spiddo spio spddoo"
+readingExamples[2].push(["đối chiếu 6", "妈妈 给 哥哥 一 本 书 。 哥哥 给 妹妹 书 。 书 在 妹妹 的 桌子 上 。", "Ai nhận sách từ mẹ? Gõ chữ Hán.", "哥哥", "Mẹ đưa anh một quyển sách. Anh đưa sách cho em gái. Sách ở trên bàn của em gái.", "Tìm người nhận ngay sau 给 ở câu đầu."])
+readingGoals.set("妈妈给哥哥一本书。哥哥给妹妹书。书在妹妹的桌子上。","owner")
+readingContrastsByText.set("妈妈给哥哥一本书。哥哥给妹妹书。书在妹妹的桌子上。",["妹妹"])
+function readingTarget(d){return readingGoals.get(d.h)||null}
 function readingError(d,selected){
  const rule=readingConfusions[d.id.replace(/^reading\//,'')]
  const value=String(selected).normalize('NFKC').replace(/[。！？，、,.!?\s]/gu,'')
  if(rule&&rule.slice(1).includes(value))return rule[0]
- if(!d.typed&&d.a.slice(1).includes(selected))return readingTarget(d)||'context'
+ if(readingContrastsByText.get(d.h)?.includes(value)||(!d.typed&&d.a.slice(1).includes(selected)))return readingTarget(d)||'context'
  return 'context'
 }
 function readingDialogue(d){
@@ -4678,11 +4758,21 @@ function readingReviewGroups(pool,history,now=Date.now()){
   const target=readingLabels[v.fault]?v.fault:readingTarget(d)
   const available=pending.filter(x=>!boost.has(x.h))
   const alternate=(target&&available.find(x=>readingTarget(x)===target&&readingShape(x)!==readingShape(d)))||
-   available.find(x=>readingFocus(x)===readingFocus(d))
+   available.find(x=>readingFocus(x)===readingFocus(d))||available.find(x=>target&&readingTarget(x)===target)
   if(alternate){boost.add(alternate.h);deferred.add(d.h);sources.set(alternate.h,d.h)}
  }
  const rows=ready.filter(d=>!deferred.has(d.h)).map(d=>sources.has(d.h)?{...d,reviewSource:sources.get(d.h)}:d)
  return transferGroups(rows,history,now,boost)
+}
+function readingRecommendation(pools,history){
+ let level=0
+ for(let i=0;i<pools.length;i++){
+  if(!pools[i].length)continue
+  const recent=pools[i].map(d=>history[d.h]).filter(v=>v&&!v.seenOnly).sort((a,b)=>b.at-a.at).slice(0,5)
+  level=i
+  if(recent.length<3||recent.filter(v=>readingOutcome(v)==='solo').length/recent.length<.8)break
+ }
+ return level
 }
 function transferShopState(allLevels=false){
  try{
@@ -4690,7 +4780,7 @@ function transferShopState(allLevels=false){
   const pools=allLevels?readingLevels.map((_,i)=>readingPool(i,Infinity,bank)):null
   const pool=pools?pools[readingLevel]:readingPool(readingLevel,Infinity,bank)
   const {total,read}=transferReadProgress(pool,history)
-  return {pool,history,stats:readingSummary(pool,history),groups:readingReviewGroups(pool,history),unread:total-read,progress:pools?pools.map(p=>transferReadProgress(p,history)):[]}
+  return {pool,history,suggested:pools?readingRecommendation(pools,history):0,stats:readingSummary(pool,history),groups:readingReviewGroups(pool,history),unread:total-read,progress:pools?pools.map(p=>transferReadProgress(p,history)):[]}
  }catch(error){console.warn('Reading groups unavailable',error);return {pool:[],history:{},groups:[],unread:0,progress:[]}}
 }
 function transferDrawerCaption(state=transferShopState()){
@@ -4720,7 +4810,7 @@ function transferPriorityHelpMarkup(){
 }
 function renderTransferDrawer(page){
  const state=transferShopState(true),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
- page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã đọc hết'):'')+(state.stats?' · Tự làm đúng '+state.stats.solo+' · Có gợi ý '+state.stats.assisted+' · Sai '+state.stats.wrong+' · Xem giải '+state.stats.revealed:'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(state.suggested!==readingLevel&&state.progress[state.suggested]?.total?'Gợi ý luyện mức '+readingLevels[state.suggested]+' · ':'')+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã đọc hết'):'')+(state.stats?' · Tự làm đúng '+state.stats.solo+' · Có gợi ý '+state.stats.assisted+' · Sai '+state.stats.wrong+' · Xem giải '+state.stats.revealed:'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
   +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):state.pool.length?'<p>Đã luyện xong. Câu vừa làm sẽ nghỉ ít nhất một ngày.</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
   +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
@@ -4752,7 +4842,7 @@ function transferExposure(key,d){
  history[d.h]={at:Date.now(),hints:[],seenOnly:true}
  return transferWrite(history)
 }
-function transferSave(key,d,hints,correct,initial=false,fault=null){
+function transferSave(key,d,hints,correct,initial=false,fault=null,lookups=[]){
  if(!key||key!==transferKey())return false
  const history=transferHistory(key),old=history[d.h]
  const source=history[d.reviewSource]
@@ -4764,16 +4854,26 @@ function transferSave(key,d,hints,correct,initial=false,fault=null){
  const first=(!old||(old.seenOnly&&initial))&&d.fresh,assisted=hints.length>0,graded=!hints.includes('Phân tích')
  // 'lesson' = only the lesson was studied; otherwise the measured source that showed this pattern before the answer.
  const exposure=navigationData.patternSeen?.[d.id]?.via||'lesson'
- history[d.h]={at:Date.now(),correct,hints,exposure,fault:!correct&&graded?fault:null,streak:correct&&!assisted?Math.min(4,(old?.streak||0)+Number(!old?.streak||Date.now()-old.at>=864e5)):0,first:old?.first||(first?{correct,hints,exposure}:null),
+ history[d.h]={at:Date.now(),correct,hints,exposure,lookups:[...lookups].filter(id=>d.keys.some(k=>k.key===id)),fault:!correct&&graded?fault:null,streak:correct&&!assisted?Math.min(4,(old?.streak||0)+Number(!old?.streak||Date.now()-old.at>=864e5)):0,first:old?.first||(first?{correct,hints,exposure}:null),
  attempts:(old?.attempts||0)+1,independent:(old?.independent||0)+Number(!assisted),
  assisted:(old?.assisted||0)+Number(assisted&&graded),solved:(old?.solved||0)+Number(correct&&!assisted)}
  return transferWrite(history)
 }
-function transferEvidence(card){
+function transferEvidence(card,profile){
  const history=transferHistory(transferKey())
  const bank=transferBank()
  const related=readingLevels.flatMap((_,i)=>readingPool(i,Infinity,bank)).filter(d=>d.keys.some(k=>k.key===cardId(card)))
  const stats=readingSummary(related,history)
+ const context=profile?.rows.find(row=>row.skill==='context')
+ if(context&&context.applicable&&!context.historyAmbiguous&&!context.historyConflict){
+  const lookedUp=related.filter(d=>history[d.h]?.lookups?.includes(cardId(card))).length
+  const count=related.length-stats.pending
+  if(count){
+   context.readingPractice={...stats,lookedUp}
+   context.readingNote='Câu chứa từ này · Tự làm đúng '+stats.solo+'/'+count+(lookedUp?' · Tra từ '+lookedUp+' câu':'')
+   if(context.status==='Chưa đủ dữ liệu')context.status='Đã gặp trong câu'
+  }
+ }
  const detail=stats.solo+stats.assisted+stats.wrong+stats.revealed?' · Câu chứa từ này: tự đúng '+stats.solo+', cần luyện '+(stats.assisted+stats.wrong+stats.revealed):''
  const observations=bank.filter(d=>d.keys.some(k=>k.key===cardId(card))).map(d=>history[d.h]?.first).filter(v=>v&&Array.isArray(v.hints)&&!v.hints.includes('Phân tích'))
  if(!observations.length)return detail?'Ra phố thử chữ'+detail:''
@@ -4961,7 +5061,7 @@ function openTransfer(lesson,short,items=null,plans=null){
  }
  function read(){
   const d=batch[index]
-  const current=state={hints:new Set(),done:false}
+  const current=state={hints:new Set(),lookups:new Set(),done:false}
   const used=label=>{if(!current.done)current.hints.add(label)}
   const prior=!!history[d.h]
   if(!transferExposure(key,d))saved=false
@@ -4983,6 +5083,7 @@ function openTransfer(lesson,short,items=null,plans=null){
    const show=(w,rest)=>{field.replaceChildren();const zh=document.createElement('span');zh.lang='zh-CN';zh.textContent=w;field.append(zh,rest?' · '+rest:' ')}
    for(const token of words){const [w]=token;button(w,()=>{
     used('Pinyin');used('Nghĩa')
+     if(!current.done){const matches=d.keys.filter(k=>k.w===w);if(matches.length===1)current.lookups.add(matches[0].key)}
     const [pinyin,,meaning]=readingGloss(d,token)
     show(w,pinyin+' · '+meaning)
    },tips)}
@@ -5013,7 +5114,7 @@ function openTransfer(lesson,short,items=null,plans=null){
    gameTone(correct?'right':'wrong')
    answers.push({h:d.h,mode,correct,newText:d.fresh&&!prior})
    const fault=!correct&&mode!=='Đã xem lời giải'?readingError(d,selected):null
-   if(!transferSave(key,d,hints,correct,!prior,fault))saved=false
+   if(!transferSave(key,d,hints,correct,!prior,fault,current.lookups))saved=false
    history=transferHistory(key)
    const verdict=mode==='Đã xem lời giải'?'neutral':correct?'right':'wrong'
    result.innerHTML='<strong class="answer-verdict '+verdict+'">'+(verdict==='neutral'?'Đã xem lời giải':correct?'✓ Đúng':'✕ Sai')+'</strong><small>'+transferZh(verdict==='neutral'?'Không tính điểm':correct?mode:'Đã chọn: '+selected+' · Đáp án đúng: '+(d.typed?d.accepted[0]:d.a[0]))+'</small>'

@@ -205,10 +205,10 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
  for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}`)
  for(const level of [1,2]){
   const rows=x('readingPool('+level+',Infinity)')
-  assert.equal(rows.length,level===1?63:70,rows.map(r=>r.id).join(','))
+  assert.equal(rows.length,level===1?67:73,rows.map(r=>r.id).join(','))
   assert.equal(new Set(rows.map(r=>r.h)).size,rows.length)
   assert(rows.every(r=>r.t.map(t=>t[0]).join('')===r.h&&r.keys.every(k=>r.lex[k.w].length===3)))
-  assert.equal(rows.filter(r=>r.typed).length,level===1?48:53)
+  assert.equal(rows.filter(r=>r.typed).length,level===1?52:56)
   assert(rows.every(r=>r.typed?r.accepted.includes(r.a[0]):new Set(r.a).size===3))
   assert.equal(new Set(rows.map(r=>r.id)).size,rows.length)
   assert(x('transferGroups(readingPool('+level+',Infinity),{}).every(g=>new Set(g.items.map(readingConstruction)).size===g.items.length)'))
@@ -261,12 +261,12 @@ assert(other.run(`const k=transferKey(),item=transferBank().find(d=>d.lesson===1
     (!d.t.some((t,i)=>t[4]&&d.t[i-1]?.[2])||html.includes('pattern-clause-divider'))}
   })
  })()`)
- assert.equal(audit.length,267)
+ assert.equal(audit.length,274)
  assert.deepEqual(Array.from(audit.filter(r=>!r.valid),r=>r.h),[])
  assert(x("readingPool(2,9).filter(r=>r.lesson===9&&r.id.endsWith('/bài 9')).every(r=>r.lex['在'][1]==='động từ'&&(readingAnalysis(r).match(/pattern-clause-divider/g)||[]).length===3)"))
  assert(x("readingPool(2,14).some(r=>r.lex['给']?.[1]==='giới từ')"))
  const pools=[0,1,2].map(l=>x('readingPool('+l+',Infinity)'))
- assert.deepEqual(pools.map(rows=>rows.length),[102,63,70])
+ assert.deepEqual(pools.map(rows=>rows.length),[102,67,73])
  assert.equal(new Set(pools.flat().map(r=>r.h)).size,pools.flat().length)
  for(let unit=1;unit<=15;unit++){
   const tiers=pools.map(rows=>rows.filter(r=>r.lesson===unit))
@@ -555,5 +555,26 @@ assert(reviewFixture.run(`(()=>{
  const saved=transferHistory(key)
  if(saved[a.h].correct||saved[a.h].at!==now-day||saved[a.h].retryAfter<now+3*day)return false
  if(readingReviewGroups([a],saved,now+day).length||readingReviewGroups([a],saved,saved[a.h].retryAfter).length!==1)return false
- return readingError({...a,id:'test',typed:false,q:'Hẹn gặp lúc mấy giờ?',a:['9','8']},'8')==='time'
+ return readingError({...a,h:'我下午三点上课。',id:'test',typed:false,q:'Hẹn gặp lúc mấy giờ?',a:['9','8']},'8')==='time'
 })()`))
+const profileTest=makeApp(undefined,undefined,null,{legacyStorage:true})
+profileTest.run(`for(const c of hskCards)if(!c.support)book[cardId(c)]={...c,seen:1}
+ for(const l of hskLessons)navigationData.coverage[l.id]={characters:['fixture']}
+ const pools=[transferBank(),readingPool(1,15),readingPool(2,15)]
+ for(const pool of pools)for(const d of pool){
+  const goal=readingTarget(d)
+  if(!readingLabels[goal]||!pool.some(x=>x.h!==d.h&&readingTarget(x)===goal))throw Error(d.h)
+  for(const w of readingContrastsByText.get(d.h)||[])if(d.accepted?.includes(w)||readingError(d,w)!==goal)throw Error(w)
+ }
+ const row={skill:'context',applicable:true,status:'Chưa đủ dữ liệu'}
+ const d=pools[1].find(d=>d.h==='我今天去学校，明天去超市。')
+ const id=d.keys.find(k=>k.w==='学校').key
+ const before=JSON.stringify(book)
+ transferSave(transferKey(),d,['Nghĩa'],true,true,null,[id])
+ transferEvidence(hskCards.find(c=>cardId(c)===id),{rows:[row]})
+ if(row.readingPractice?.lookedUp!==1||row.readingPractice.solo||JSON.stringify(book)!==before)throw Error('context profile')
+ const history=Object.fromEntries(pools[0].slice(0,5).map((d,i)=>[d.h,{correct:i!==0,hints:[],at:i}]))
+ if(readingRecommendation(pools,history)!==1)throw Error('advance')
+ history[pools[0][1].h].hints=['Nghe']
+ if(readingRecommendation(pools,history)!==0)throw Error('support')
+`)
