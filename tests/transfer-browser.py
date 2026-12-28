@@ -113,7 +113,7 @@ with sync_playwright() as pw:
             assert len(stored) == 3, (where, stored)
 
             # 1b. Priority groups: the first group opens directly, has no mode menu, and the list re-ranks after close.
-            first = page.locator('#reviewdrawerpage [data-reading-group="0"] small').first.inner_text()
+            first = page.evaluate("transferShopState().groups[0].items.map(d=>d.h)")
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#reviewdrawerpage [data-reading-group]')].every(b=>b.getBoundingClientRect().right<=innerWidth+1)"), (where, 'groups overflow')
             page.locator('#reviewdrawerpage #startreading').click()
             wrong = None
@@ -136,7 +136,28 @@ with sync_playwright() as pw:
             page.wait_for_selector('#reviewdrawerpage [data-reading-group="0"]')
             assert page.locator('#reviewdrawerpage [data-reading-group]').count() >= 1, where
             top = page.locator('#reviewdrawerpage [data-reading-group="0"]').inner_text()
-            assert top != first and wrong in top and 'Từng đọc sai' in top and '100% ưu tiên' in top, (where, top)
+            # The approved spaced-review rule rests today's wrong prompt for one
+            # day. Preserve its mistake, then review the original or a genuinely
+            # related unseen prompt on the next day; do not immediately re-drill it.
+            review = page.evaluate("""wrong=>{
+              const s=transferShopState(), history=s.history, original=s.pool.find(d=>d.h===wrong);
+              const saved=history[wrong], items=s.groups.flatMap(g=>g.items.map(d=>d.h));
+              const tomorrow=readingReviewGroups(s.pool,history,saved.at+864e5+1);
+              const group=tomorrow.find(g=>g.items.some(d=>d.h===wrong||d.reviewSource===wrong));
+              const candidate=group?.items.find(d=>d.h===wrong||d.reviewSource===wrong);
+              const alternate=candidate?.reviewSource===wrong;
+              const target=readingLabels[saved.fault]?saved.fault:readingTarget(original);
+              const related=alternate&&(readingFocus(candidate)===readingFocus(original)||
+                target&&readingTarget(candidate)===target);
+              return {outcome:readingOutcome(saved),items,priority:s.groups[0].priority,
+                next:!!candidate,validNext:!!candidate&&(alternate?
+                  !!related&&readingOutcome(history[candidate.h])==='pending':
+                  candidate.h===wrong&&group.error&&transferPriority(original,history,saved.at+864e5+1)===100)};
+            }""", wrong)
+            assert review['outcome']=='wrong' and wrong not in review['items'], (where, review)
+            assert not set(first).intersection(review['items']), (where, 'same-day prompt repeated', review)
+            assert review['next'] and review['validNext'], (where, 'next-day replacement/original', review)
+            assert f"{review['priority']}% ưu tiên" in top and 'Từng đọc sai' not in top, (where, top, review)
 
             # 2. Lesson resources entrance; Escape closes and leaves no dialog.
             page.evaluate("go('#lesson/6',true);renderLessonPage(6)")
