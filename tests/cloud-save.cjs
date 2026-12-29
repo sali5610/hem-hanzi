@@ -1005,9 +1005,13 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   live.ctx.navigator={onLine:true};live.ctx.location.hash='#play/review';
   const retries=[];
   live.ctx.setTimeout=(fn,ms)=>{if(ms<=6000)retries.push({fn,ms});return 1};
-  live.ctx.fetch=async()=>{throw new TypeError('network')};
+  let liveReads=0;
+  live.ctx.fetch=async()=>{liveReads++;throw new TypeError('network')};
   await live.run('sync().catch(syncError)');
+  assert.equal(liveReads,1,'verified live read retries outside the receipt lock');
   assert.equal(live.run('offlineMode'),true);
+  assert.match(live.ui['#save-status'].textContent,/máy chủ/);
+  assert.doesNotMatch(live.ui['#save-status'].textContent,/Ngoại tuyến/);
   assert.equal(retries[0].ms,3000);
   await retries.shift().fn();
   assert.equal(retries[0].ms,6000);
@@ -1018,6 +1022,65 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   assert.equal(live.run('recoveryDelay'),3000);
   live.run("syncError(Object.assign(Error('read:403'),{syncOperation:'read'}))");
   assert.equal(retries.length,0);
+  // A verified live account should not hold the receipt lock across the
+  // long second GET/POST. A committed-but-lost response must be recovered
+  // using its original receipt, including a local edit during backoff.
+  {
+  const lost=setup({standaloneShell:true,local:10,remote:10});
+  await lost.run('sync(true)');lost.ctx.navigator={onLine:true};
+  lost.ctx.location.hash='#play/review';lost.run('captureLegacyView()');
+  let cloud={owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}};
+  let posts=0,reads=0,unavailable=true;
+  const timers=new Map();let seq=0;
+  lost.ctx.setTimeout=(fn,ms)=>{timers.set(++seq,{fn,ms});return seq;};
+  lost.ctx.clearTimeout=id=>timers.delete(id);
+  lost.ctx.fetch=async(_,o)=>{
+   if(o.method==='POST'){
+    posts++;const body=JSON.parse(o.body);
+    assert.equal(body.revision,cloud.revision);
+    cloud={owner:'player',revision:cloud.revision+1,data:body.data,receipts:{[body.device]:body.mutation}};
+    if(unavailable)throw new TypeError('lost response');
+    return {ok:true,status:200};
+   }
+   reads++;return {ok:true,status:200,json:async()=>cloud};
+  };
+  lost.run(`gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":12}'))`);
+  await lost.run('sync().catch(syncError)');
+  assert.equal(reads,1,'no long confirmation GET inside live failed upload');
+  assert.equal(posts,1);assert.equal(lost.xp(),12);
+  assert.ok(await lost.run("readMetadata('pending',null)"));
+  assert.equal(lost.run('transportPending'),true);
+  assert.equal(lost.ctx.navigator.onLine,true);
+  const retry=[...timers.values()].find(t=>t.ms===3000);
+  assert.ok(retry,'retry scheduled after ambiguous write');
+  lost.run(`gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":15}'))`);
+  assert.equal(lost.xp(),15);
+  assert.equal([...timers.values()].filter(t=>t.ms===550).length,0,'no per-tap retry storm');
+  assert.match(lost.ui['#save-status'].textContent,/máy chủ/);
+  assert.doesNotMatch(lost.ui['#save-status'].textContent,/Ngoại tuyến/);
+  assert.equal(lost.ui['#sync-now'].hidden,false);
+  lost.run('running=true');timers.clear();await retry.fn();lost.run('running=false');
+  assert.equal(posts,1);
+  const deferred=[...timers.values()].find(t=>t.ms===3000);
+  assert.ok(deferred,'busy retry is rescheduled instead of dropped');
+  unavailable=false;timers.clear();await deferred.fn();
+  // Reconcile receipt and any later queued local action, without repeating
+  // the exact write which the server accepted before the response vanished.
+  await lost.run('sync()');
+  assert.equal(cloud.data[key].xp,15);assert.equal(lost.xp(),15);
+  assert.equal(posts,2,'one initial mutation, one later local edit');
+  assert.equal(await lost.run("readMetadata('pending',null)"),null);
+  assert.equal(lost.run('transportPending'),false);
+  assert.equal(lost.reloads(),0);
+  // HTTP gateway failure on a live POST is also backoff-worthy, unlike
+  // a server gate or explicit authorization rejection.
+  lost.run("syncError(Object.assign(Error('write:503'),{syncOperation:'write'}))");
+  assert.equal(lost.run('transportPending'),true);
+  lost.run("syncError(Object.assign(Error('write:503'),{syncOperation:'write',progressReason:'progress-gated'}))");
+  assert.equal(lost.run('transportPending'),false);
+  assert.equal(lost.run('recoveryTimer'),null);
+  assert.match(lost.ui['#save-status'].textContent,/tạm khóa/);
+  }
   // A warm connection that fails its short read can also open locally.
   const warm=setup({standaloneShell:true,local:10,remote:10});
   await warm.run('sync(true)');warm.ctx.navigator={onLine:true};

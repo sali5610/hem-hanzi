@@ -13,7 +13,7 @@ let upgradeBlocked=false;
 let scope=store.getItem('hanzi-active-player') || 'guest';
 let onlineOwner=null, timer, running=false, queued=false, appReady=false, bootSyncPending=false;
 let syncWriteBlocked='';
-let offlineMode=false;
+let offlineMode=false,transportPending=false;
 const offlineAdmissionKey='hanzi-offline-admission-v1';
 const networkOffline=()=>typeof navigator!=='undefined'&&navigator.onLine===false;
 // This is permission to open an already verified LOCAL copy on this device,
@@ -36,7 +36,7 @@ function offlineTransport(error){
   return !error?.lockWait&&(error?.syncOperation==='read'&&transientSyncTransport(error)||error?.syncOperation==='read'&&/^(read):(502|503|504)$/.test(error.message||'')&&!error.progressReason&&!error.preview);
 }
 function offlineStatus(){
-  status('Ngoại tuyến · Đã lưu trên máy');
+  status(networkOffline()?'Ngoại tuyến · Đã lưu trên máy':'Chưa kết nối được máy chủ · Đã lưu trên máy');
   document.querySelector('#sync-now').hidden=false;
 }
 
@@ -54,30 +54,39 @@ if (legacyMusic !== null) {
 }
 const badge = document.querySelector('#save-status');
 function status(message){
-  if(offlineMode&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị)/.test(message))message='Ngoại tuyến · Đã lưu trên máy';
   const held=!!syncWriteBlocked&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị|Đang đồng bộ)/.test(message);
-  badge.textContent=held?'Chưa đồng bộ · Đã giữ bản trên máy ('+syncWriteBlocked+')':message;
-  document.querySelector('#sync-now').hidden=!(held||offlineMode);
+  if(!held&&(offlineMode||transportPending)&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị)/.test(message))
+    message=networkOffline()?'Ngoại tuyến · Đã lưu trên máy':'Chưa kết nối được máy chủ · Đã lưu trên máy';
+  const next=held?'Chưa đồng bộ · Đã giữ bản trên máy ('+syncWriteBlocked+')':message;
+  document.querySelector('#sync-now').hidden=!(held||offlineMode||transportPending);
+  if(badge.textContent!==next)badge.textContent=next;
 }
 let recoveryTimer=null,recoveryDelay=3000;
 function retryTransport(){
   if(recoveryTimer!==null||!appReady||!onlineOwner||onlineOwner!==scope||localPreview||v2Gameplay||
-     legacyFailure||signingOut||resetting||document.hidden||networkOffline()||
+     legacyFailure||upgradeBlocked||signingOut||resetting||document.hidden||networkOffline()||
      (syncWriteBlocked&&!/^WRITE-(TIMEOUT|NETWORK)$/.test(syncWriteBlocked)))return;
   const owner=scope,epoch=activeEpoch;
   recoveryTimer=setTimeout(()=>{
     recoveryTimer=null;
     if(scope!==owner||activeEpoch!==epoch||!activeLegacyScope()||generationChanged()||
-       document.hidden||networkOffline()||running||signingOut||resetting||legacyFailure)return;
-    if(recallCommitInFlight){retryTransport();return;}
+       document.hidden||networkOffline()||signingOut||resetting||legacyFailure||upgradeBlocked)return;
+    if(running||recallCommitInFlight){retryTransport();return;}
     recoveryDelay=Math.min(30000,recoveryDelay*2);
     return sync().catch(syncError);
   },recoveryDelay);
 }
 function syncError(error){
-  if(offlineTransport(error)||(error?.syncOperation==='write'&&transientSyncTransport(error)))retryTransport();
+  const retryable=!error?.lockWait&&(offlineTransport(error)||error?.syncOperation==='write'&&
+    (transientSyncTransport(error)||/^write:(502|503|504)$/.test(error.message||'')&&!error.progressReason&&!error.preview));
+  // A durable local save is not an Internet diagnosis. Hold background
+  // upload attempts during a transport failure and keep the exact receipt.
+  clearTimeout(timer);
+  if(retryable){transportPending=true;retryTransport();}
+  else{transportPending=false;clearTimeout(recoveryTimer);recoveryTimer=null;}
   if(standaloneHosting&&(error?.message==='read:401'||error?.message==='write:401'||error?.message==='read:403'||error?.message==='read:426'))revokeOfflineAdmission();
   if(appReady&&offlineAdmissionCurrent()&&(networkOffline()||offlineTransport(error))&&!legacyFailure){offlineMode=true;offlineStatus();return;}
+  if(!retryable)offlineMode=false;
   if(legacyFailure){showLegacyFailure();return;}
   const message=error?.message;
   status(error?.lockWait?'Phiên khác đang đồng bộ · Đã giữ tiến độ trên máy · Thử lại':message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
@@ -114,13 +123,14 @@ function canRefresh(){
 }
 
 function schedule(){
-  if(localPreview||signingOut||legacyFailure||syncWriteBlocked||offlineMode||networkOffline())return;
+  if(localPreview||signingOut||legacyFailure||upgradeBlocked||syncWriteBlocked||offlineMode||transportPending||networkOffline())return;
   if(!appReady){bootSyncPending=true;return;}
+  if(running){queued=true;return;}
   clearTimeout(timer);
   timer=setTimeout(()=>sync().catch(syncError),550);
 }
 function flushAccountPreferences(){
-  if(!appReady||!onlineOwner||localPreview||offlineMode||networkOffline()||resetting||signingOut||legacyFailure||syncWriteBlocked)return;
+  if(!appReady||!onlineOwner||localPreview||offlineMode||transportPending||networkOffline()||resetting||signingOut||legacyFailure||syncWriteBlocked)return;
   clearTimeout(timer);sync().catch(syncError);
 }
 let resetting=false,signingOut=false;
@@ -399,20 +409,20 @@ async function installIncomingWithRecovery(data,baseline,owner,epoch,start,expli
   await clearMetadata(incomingInstallKey);
   return incomingIdentityCurrent(owner,epoch);
 }
-async function readCloud(shortBoot=false){
+async function readCloud(shortBoot=false,backgroundRetry=false){
   // Keep the deadline active through body download. A stalled PWA request
   // must not share its URL with the second attempt, even on a warm resume.
-  for(let attempt=0;attempt<(shortBoot?1:2);attempt++){
+  for(let attempt=0;attempt<(shortBoot||backgroundRetry?1:2);attempt++){
     if(attempt)await waitSyncRetry();
-    const path=attempt?'/api/progress?retry='+Date.now().toString(36):'/api/progress';
+    const path=attempt||backgroundRetry&&transportPending?'/api/progress?retry='+Date.now().toString(36):'/api/progress';
     try{
       return await cloudRequest({},shortBoot?5000:attempt?35000:15000,path,async response=>{
-        if(!shortBoot&&!attempt&&transientSyncResponse(response))throw Error('retry-gateway');
+        if(!shortBoot&&!backgroundRetry&&!attempt&&transientSyncResponse(response))throw Error('retry-gateway');
         return readCloudResponse(response);
       });
     }catch(error){
-      if(!shortBoot&&!attempt&&(error.message==='retry-gateway'||transientSyncTransport(error)))continue;
-      if(shortBoot||attempt){error.syncOperation='read';throw taggedSyncTransport(error,'read');}
+      if(!shortBoot&&!backgroundRetry&&!attempt&&(error.message==='retry-gateway'||transientSyncTransport(error)))continue;
+      if(shortBoot||backgroundRetry||attempt){error.syncOperation='read';throw taggedSyncTransport(error,'read');}
       throw error;
     }
   }
@@ -776,7 +786,10 @@ async function sync(start=false){
     if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
     if(!start&&(!activeLegacyScope()||generationChanged())){location.reload();return}
     if(!syncLegacyViewCurrent(start))return;
-    let cloud=await readCloud(start&&offlineAdmissionCurrent());
+    const admittedLive=!start&&offlineAdmissionCurrent();
+    // Live verified accounts retry in the background rather than holding the
+    // receipt lock through a second long GET while a learner is answering.
+    let cloud=await readCloud(start&&offlineAdmissionCurrent(),admittedLive);
     if(legacyFailure)return;
     if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
     if(!syncLegacyViewCurrent(start))return;
@@ -926,6 +939,11 @@ async function sync(start=false){
         }
         if(legacyFailure)return;
         if(!activeLegacyScope()||generationChanged()){location.reload();return}
+        if((transportError||transientSyncResponse(r))&&admittedLive){
+          // Keep the pending mutation. Next sync reads the receipt before
+          // replaying exactly the same mutation/data; never repeat blindly.
+          throw transportError||syncResponseError('write',r);
+        }
         if((transportError||transientSyncResponse(r))&&!retriedUnavailableWrite&&attempt<3){
           // A lost HTTP response or timeout may follow a committed write.
           // Confirm the receipt/owner/epoch before any repeat; if unchanged,
@@ -1018,7 +1036,7 @@ async function sync(start=false){
       }
       if(legacyFailure)return;
       if(!sameSave(latest,local))queued=true;
-      recoveryDelay=3000;syncWriteBlocked='';
+      recoveryDelay=3000;syncWriteBlocked='';transportPending=false;
       rememberOfflineAdmission();
       status(hasIncoming && !start ? 'Đã gửi tiến độ · Dữ liệu mới sẽ cập nhật khi thoát bàn chơi' : standaloneHosting?'Đã đồng bộ với tài khoản Google':'Đã đồng bộ với tài khoản ChatGPT');
       return {owner,synced:true};
@@ -1238,7 +1256,7 @@ function transferCurrent(){
 }
 async function importPortableProgress(data){
   validateTransferData(data);
-  if(offlineMode||networkOffline()||syncWriteBlocked||!transferCurrent()||scope==='guest'||onlineOwner!==scope)throw Error('transfer-signin');
+  if(offlineMode||transportPending||networkOffline()||syncWriteBlocked||!transferCurrent()||scope==='guest'||onlineOwner!==scope)throw Error('transfer-signin');
   const owner=scope,initialEpoch=activeEpoch;
   const current=()=>scope===owner&&onlineOwner===owner&&activeEpoch===initialEpoch&&activeLegacyScope()&&!generationChanged()&&!legacyFailure&&!upgradeBlocked&&legacyViewCurrent()&&!location.hash.startsWith('#play/');
   resetting=true;clearTimeout(timer);
@@ -1458,7 +1476,7 @@ function setupProgressTransfer(){
   };
   upload.onclick=()=>{
     if(busy||!ready())return;
-    if(scope==='guest'||onlineOwner!==scope||offlineMode||networkOffline()){say('Đăng nhập và kết nối mạng trước khi nhập file.');return;}
+    if(scope==='guest'||onlineOwner!==scope||offlineMode||transportPending||networkOffline()){say('Đăng nhập và kết nối mạng trước khi nhập file.');return;}
     file.click();
   };
   dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault()});
@@ -1733,15 +1751,21 @@ let bootStage='INIT';
   };
   addEventListener('hashchange',()=>{if(canRefresh())schedule()});
   // A timed-out or offline write is held locally; retry it when the network may be back.
-  const resumeSync=()=>{if(networkOffline())return;if(offlineMode&&appReady&&!running&&!legacyFailure&&!signingOut){sync().catch(syncError);return;}if(/^WRITE-(?:TIMEOUT|NETWORK)$/.test(syncWriteBlocked)&&appReady&&!running&&!legacyFailure&&!signingOut)sync().catch(syncError);else schedule();};
+  const resumeSync=()=>{if(networkOffline()||upgradeBlocked)return;
+    if(offlineMode||transportPending||/^WRITE-(?:TIMEOUT|NETWORK)$/.test(syncWriteBlocked)){
+      if(!running&&!recallCommitInFlight&&recoveryTimer===null)retryTransport();
+      return;
+    }
+    schedule();
+  };
   addEventListener('online',resumeSync);
-  addEventListener('offline',()=>{if(offlineAdmissionCurrent()){offlineMode=true;clearTimeout(timer);offlineStatus();}});
+  addEventListener('offline',()=>{if(offlineAdmissionCurrent()){offlineMode=true;clearTimeout(timer);clearTimeout(recoveryTimer);recoveryTimer=null;offlineStatus();}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeSync()});
   setInterval(()=>{if(!document.hidden)resumeSync()},60000);
   if(legacyFailure)showLegacyFailure();else {
     if(offlineMode)offlineStatus();else if(syncWriteBlocked)status('Đã lưu trên máy · Chờ đồng bộ');
     document.getElementById('app-loading').hidden = true;
-    if(offlineMode||syncWriteBlocked)retryTransport();
+    if(offlineMode||transportPending||syncWriteBlocked)retryTransport();
     if(bootSyncPending){bootSyncPending=false;schedule();}
   }
 })().catch(error => {

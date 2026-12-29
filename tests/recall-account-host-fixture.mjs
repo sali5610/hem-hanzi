@@ -49,7 +49,7 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   let scope=store.getItem('hanzi-active-player')||'guest',onlineOwner=scope,activeEpoch=store.getItem('hanzi-user:'+scope+':reset-epoch')||'';
   const scoped=k=>'hanzi-user:'+scope+':'+k;
   let localPreview=false,v2Gameplay=null,legacyFailure=null,legacyObserved=null,upgradeBlocked=false,resetting=false,signingOut=false,appReady=true,running=false,recallCommitInFlight=false,queued=false,timer,syncWriteBlocked='',standaloneHosting=true,recoveryTimer=null,recoveryDelay=3000;
-  ${slice('let offlineMode=false;','const safeWriteReason=')}
+  ${slice('let offlineMode=','const safeWriteReason=')}
   const SMART_REVIEW_ACCOUNT_ENABLED=true;
   const status=()=>{},schedule=()=>{},canRefresh=()=>true,showLegacyFailure=()=>{},retryLegacyFailure=()=>{},transientSyncResponse=()=>false;
   const generationChanged=()=>activeEpoch!==(store.getItem(scoped('reset-epoch'))||'');

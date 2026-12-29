@@ -1,3 +1,7 @@
+### 30/12/2026 · Snackbar và đồng bộ trong phiên học
+- Sửa geometry snackbar dùng chung: bỏ width 100%/margin CTA thừa kế, nút đóng 44px, text co giãn và nút hành động ngắt hàng dưới 520px; giữ màu, button contract và pointer-events không modal. Đóng cảnh báo không tự mở lại với cùng lỗi liên tiếp; trạng thái ở Cài đặt vẫn còn.
+- Phân biệt mạng thiết bị tắt với lỗi đọc/ghi API khi Wi-Fi còn. Lượt chạy trên tài khoản đã xác minh thử một GET có deadline, đưa retry sang nền 3–30 giây, không giữ lock qua lần thử dài thứ hai; lỗi POST không rõ kết quả giữ pending mutation và đối chiếu receipt trước khi gửi lại. Không dồn request theo từng thao tác, timer bận tự hẹn lại; giữ guard tài khoản, reset, xung đột, journal, SRS và lưu local.
+
 ### 29/12/2026 · Cập nhật browser test đọc/nghe
 Sau khi spacing đạt toàn bộ ma trận browser, sửa fixture Phase 6 để thực hiện bước nghe hoặc Xem chữ trước khi trả lời, xác nhận receipt câu và bài nghe riêng. Chỉ test; chưa xác minh browser lại.
 
