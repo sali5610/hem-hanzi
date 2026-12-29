@@ -80,8 +80,5 @@
 }
 #board .assembly-result :is(.stack,.vertical) > .assembly-solved-slot :is(.component-listen,.component-history) { grid-column:1/-1; }
 #board .assembly-result .structure-note { margin:4px 0; line-height:1.4; }
-#playpage #prompt .assembly-prompt { display:block; }
-#playpage #prompt .assembly-prompt small { display:block; }
-#playpage #prompt .assembly-prompt span { margin-inline-start:8px; }
 #board .assembly-result .origin-tip { color:var(--ink); margin:5px 0; line-height:1.4; }
 #playpage #board .assembly-result #nextassembly { margin-top:8px; }

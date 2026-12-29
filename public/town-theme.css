@@ -411,9 +411,16 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #playpage .arena:not(:has(#round-actions:not([hidden]))) > .play-options { margin:var(--arena-gap) 0 12px; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) #instruction { margin:0;min-height:0;line-height:1.5; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) > #prompt { padding:0;margin:0 0 var(--arena-gap); }
-#playpage #prompt .assembly-prompt { padding:0;gap:4px; }
-#playpage #prompt .assembly-prompt :is(small,strong,span) { margin:0;line-height:1.35; }
-#playpage #prompt .assembly-prompt small { margin-bottom:4px; }
+/* The round label owns a row; the meaning and reading share the next
+   row when they fit, and wrap with a compact 4px row gap when they do not. */
+#playpage #prompt .assembly-prompt {
+ display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;
+ padding:0;gap:4px 8px;
+}
+#playpage #prompt .assembly-prompt :is(small,strong,span) {
+ margin:0;line-height:1.35;min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+#playpage #prompt .assembly-prompt small { flex:0 0 100%;margin-bottom:4px; }
 
 /* Sentence patterns share the lesson materials gutter and button system. */
 #lessonpage .sentence-pattern-group + .sentence-pattern-group { margin-top:24px; }

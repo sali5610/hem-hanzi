@@ -1,3 +1,6 @@
+### 29/12/2026 · Khép lỗi UI/audio sau QA
+Giữ đề ráp chữ ngắn gọn: khoảng sau nhãn lượt 8px; nghĩa/pinyin cùng hàng cách 8px, tự wrap với gap dọc 4px khi hẹp. Giữ spacing HUD và kết quả. Fixture audio theo catalogue mới, thêm hồi quy file ghi âm riêng theo nghĩa. Kiểm thử cục bộ audio/compact-assembly/asset-versions đạt; browser và audit audio CI cần xác minh, chưa deploy.
+
 ### 29/12/2026 · Chất lượng giáo trình mở rộng
 Kiểm tra kho chữ, nội dung theo nghĩa, câu và media trước khi sinh dữ liệu. Thẻ mở rộng dùng mẹo riêng và giải thích từ ghép theo nghĩa. Đạt test:curriculum, course-quality --decode, asset-versions, compound-notes, character-structures, character-tips, han-viet, game-audio, shared-learning-art, lesson-panels và transfer. Chỉ dùng mẫu giả lập và tài nguyên HSK 1, chưa có gói HSK 2 thật, chưa full QA hay thử iPhone. Không deploy.
 

@@ -428,8 +428,10 @@ def check_active_arena_spacing(browser, width, height, touch):
     def gap(a,b):
         x,y=page.locator(a).bounding_box(),page.locator(b).bounding_box()
         return y['y']-x['y']-x['height']
-    def near(actual,expected):
-        assert abs(actual-expected)<1.5,(actual,expected,width)
+    def near(actual,expected,label):
+        assert abs(actual-expected)<1.5,(label,actual,expected,width)
+    def check_gap(a,b,expected):
+        near(gap(a,b),expected,f'{a} → {b}')
     for review in (False,True):
         page.locator('body').evaluate('(e,v)=>e.classList.toggle("review-theme",v)',review)
         for choices,match,prompt in [(False,False,'assembly'),(False,True,''),(True,True,''),(False,False,'word')]:
@@ -438,20 +440,29 @@ def check_active_arena_spacing(browser, width, height, touch):
             markup = '<div class="assembly-prompt"><small>RÁP CHỮ 1 / 5</small><strong>cảm ơn</strong><span>xiè</span></div>' if prompt=='assembly' else '<div><small>GHÉP 2 CHỮ</small><strong>xin chào</strong></div>' if prompt=='word' else ''
             page.locator('#prompt').evaluate('(e,v)=>e.innerHTML=v',markup)
             assert not page.locator('#difficulty').is_visible()
-            near(gap('.arena-heading','.hud'),16)
-            near(gap('.hud','.progress-track'),8)
+            check_gap('.arena-heading','.hud',16)
+            check_gap('.hud','.progress-track',8)
             last = '.progress-track'
             for visible, selector in [(choices,'#gamechoices'),(match,'#matchtype')]:
                 if visible:
-                    near(gap(last,selector),16)
+                    check_gap(last,selector,16)
                     last=selector
-            near(gap(last,'.play-options'),16)
-            near(gap('.play-options','#prompt' if prompt else '.table-surface'),12)
+            check_gap(last,'.play-options',16)
+            check_gap('.play-options','#prompt' if prompt else '.table-surface',12)
             if prompt:
-                near(gap('#prompt','.table-surface'),16)
+                check_gap('#prompt','.table-surface',16)
             if prompt=='assembly':
-                near(gap('.assembly-prompt small','.assembly-prompt strong'),8)
-                near(gap('.assembly-prompt strong','.assembly-prompt span'),4)
+                check_gap('.assembly-prompt small','.assembly-prompt strong',8)
+                meaning = page.locator('.assembly-prompt strong').bounding_box()
+                reading = page.locator('.assembly-prompt span').bounding_box()
+                near(reading['x']-meaning['x']-meaning['width'],8,'meaning → reading, horizontal')
+                near(reading['y']+reading['height']/2-meaning['y']-meaning['height']/2,0,'meaning/reading centre')
+                assert page.locator('.assembly-prompt').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+                if width<=390:
+                    page.locator('.assembly-prompt strong').evaluate('(e)=>e.textContent="Một nghĩa dài cần tự xuống dòng để không tràn khỏi khung đề bài"')
+                    check_gap('.assembly-prompt small','.assembly-prompt strong',8)
+                    check_gap('.assembly-prompt strong','.assembly-prompt span',4)
+                    assert page.locator('.assembly-prompt').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
             assert page.locator('.hud').evaluate('e=>e.getBoundingClientRect().right-e.firstElementChild.getBoundingClientRect().right>=11')
         page.locator('#difficulty').evaluate('(e)=>e.textContent="TỔNG ÔN"')
         assert page.locator('#difficulty').is_visible()
