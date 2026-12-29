@@ -221,7 +221,7 @@ const renderUsagePage = (function () {
  }
  function comparisonTerm(word,showPinyin=true){
   const tint=comparisonTint(comparisonCards(word));
-  return `<span class="usage-term${tint}" lang="zh-CN">${esc(word.h)}${showPinyin?' · '+esc(word.p):''}</span>`;
+  return `<span class="usage-term${tint}"><span lang="zh-CN">${esc(word.h)}</span>${showPinyin?' · '+esc(word.p):''}</span>`;
  }
  function comparisonSenseLabels(rows){
   const distinct=[...new Map(rows.map(c=>[c.category,c])).values()];

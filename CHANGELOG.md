@@ -1,3 +1,6 @@
+### 29/12/2026 · Font danh sách Bắt mạch
+Dùng font hệ thống cho tiêu đề tiếng Việt và pinyin, chỉ đặt lang zh-CN trên chữ Hán. Kiểm tra component Chromium ở 320/402/768px cho bài học, trang ôn và popup đạt. Chưa kiểm tra Safari iPhone.
+
 ### 29/12/2026 · Ra phố thử chữ trong bài học
 Bỏ khung nhóm và tiêu đề trùng, giữ nút có tiến độ. Kiểm tra cú pháp và renderer cô lập đạt ở trạng thái khóa, mở, hoàn tất. Chưa chạy toàn bộ transfer.cjs hay kiểm tra iPhone.
 

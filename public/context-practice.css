@@ -287,3 +287,10 @@
 .usage-comparison .sound-sense b { display:inline; margin:0; font-weight:500; }
 .usage-comparison .sound-sense .usage-sense { margin:6px 0 0; padding:2px 6px; background:rgba(255,255,255,.45); font-size:12px; font-weight:600; line-height:1.35; }
 .usage-comparison .sound-sense.vocab-number .usage-sense { background:rgba(0,0,0,.16); }
+
+/* Keep Vietnamese accents and pinyin in one Latin face on iOS. */
+.usage-menu > :is(button,a) > :is(b,.usage-terms) {
+  font-family: system-ui, var(--reading-face, sans-serif);
+}
+.usage-menu > :is(button,a) > b { font-weight: 650; }
+.usage-menu .usage-term { font-weight: 400; }
