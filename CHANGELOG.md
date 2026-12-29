@@ -1,3 +1,6 @@
+### 29/12/2026 · Chuẩn hóa đầu vào giáo trình
+Thêm compiler JSON ngoại tuyến, quy trình mở cấp và test:curriculum vào prebuild. Regression cục bộ đạt trên HSK 1 và fixture HSK 2/3. Chưa có sách HSK 2, gói thật, adapter runtime hay full QA. Giữ nguyên app và tiến trình.
+
 ### 29/12/2026 · Font danh sách Bắt mạch
 Dùng font hệ thống cho tiêu đề tiếng Việt và pinyin, chỉ đặt lang zh-CN trên chữ Hán. Kiểm tra component Chromium ở 320/402/768px cho bài học, trang ôn và popup đạt. Chưa kiểm tra Safari iPhone.
 
