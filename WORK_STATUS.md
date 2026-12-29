@@ -1,3 +1,6 @@
+### 29/12/2026 · Full QA 8/8 và yêu cầu publish
+Candidate d1ae4a827a8021bf8d53de5cb08429c6d90bd6cb đạt đủ 8 job trên run 52525719680 (build, extended-regression, gameplay-matrix, button-browser, migration-rehearsal, standalone-qa, storage-scale, pwa-shell). PR #50 merge vào main 8586867d97fd57db7e855028cff2811af9a24d10; tree main trùng chính xác candidate (0314190b11bfac8684647b955d4599f7084f5cd6). Ghim workflow publish đúng candidate và rollback 56417cfd-a6dd-4ace-b0a2-c6b492aedc6b, giữ toàn bộ guard/binding/target đã duyệt. Chỉ đổi pin workflow và WORK_STATUS sau QA, không đổi runtime hay dữ liệu; chờ xác minh publish và live smoke. Chưa nghiệm thu tài khoản thật trên iPhone vật lý.
+
 ### 29/12/2026 · Yêu cầu chốt deploy (batch HSK1)
 Người dùng yêu cầu deploy production. Candidate từ development 2072f2b186e472c0dcc31f22bd2f88702b781df7, main 51b3fd1e307989dfd8597b8c1b241d27e7aa234c trùng tree release 37c0221; compare 74 file, 32 commit development; thay đổi UI/hệ thống ôn, local-first, âm/đọc/recall và compiler/runtime giáo trình giả lập (chưa nhập gói HSK2 thật). Full QA 8 job đúng SHA, không dùng scoped PASS làm gate. Chỉ thay WORK_STATUS để mở full QA. Ghim rollback Worker 56417cfd-a6dd-4ace-b0a2-c6b492aedc6b; giữ Worker/domain/D1/OAuth/flags và tiến trình. Chưa merge, chưa publish, chưa có nghiệm thu iPhone thật.
 
