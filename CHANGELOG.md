@@ -1,3 +1,6 @@
+### 29/12/2026 · Thu gọn bàn ráp và kết quả
+Hai trạng thái dùng chung chiều cao tối thiểu 432px, 12 mảnh chia 4 cột. Mở chiết tự để xem thêm. Đã kiểm tra cú pháp và hash file sửa, giữ hash fsrs-vendor.js theo manifest. Chưa đo trên trình duyệt.
+
 ### 29/12/2026 · Đợt D · QA sau A–C
 Bản chơi thử ngoại tuyến báo chỉ lưu trên máy. Khôi phục đơn vị kỹ năng, giải thích giới hạn của nhận diện và rút gọn tiêu đề thẻ đã luyện. Kiểm tra nhãn zh-Latn, giới hạn bàn chữ 12 và bàn cũ 6, giữ kiểm tra trùng chữ.
 
