@@ -4,6 +4,7 @@ assert.match(html,/#system-notice, #appnotice:not\(:has\(button\)\) \{pointer-ev
 assert.match(html,/#system-notice button \{[^}]*pointer-events:auto[^}]*width:auto[^}]*margin:0/);
 assert.match(html,/#system-notice \{display:grid;grid-template-columns:minmax\(0,1fr\) 44px\}/);
 assert.match(html,/#system-notice button:last-child \{[^}]*width:var\(--button-height,44px\)/);
+assert.match(html,/#appnotice:has\(button\) button \{[^}]*pointer-events:auto[^}]*width:auto[^}]*margin:0/);
 const source=html.split('id="system-notice"')[1].split('<script>')[1].split('</script>')[0];
 const events={},label={},action={},close={},bar={children:[label,action,close],hidden:true};
 let observe,retries=0;
@@ -13,12 +14,13 @@ vm.runInNewContext(source,{window,navigator,document:{querySelector:key=>nodes[k
  addEventListener:(key,fn)=>events[key]=fn,MutationObserver:class{observe(){ } constructor(fn){observe=fn}},
  clearTimeout(){},setTimeout(){}});
 function report(text){badge.textContent=text;observe();}
-const reg={waiting:{},addEventListener(){}};
+let updateListeners=0;const reg={waiting:{},addEventListener(){updateListeners++}};
 window.watchShellUpdate(reg);
 assert(bar.hidden);
 reg.active={};
 window.watchShellUpdate(reg);
 assert.match(label.textContent,/phiên bản mới/);
+assert.equal(updateListeners,1,'same registration watched only once');
 action.onclick();
 assert.match(label.textContent,/đóng hết/);
 navigator.onLine=false;events.offline();
@@ -47,4 +49,6 @@ assert.doesNotMatch(label.textContent,/Đồng bộ sẽ tiếp tục/);
 navigator.onLine=true;events.online();
 navigator.onLine=false;events.offline();
 assert.match(label.textContent,/Bản chơi thử/);
+report('Đã đồng bộ với tài khoản Google');
+assert.match(label.textContent,/Đã đồng bộ/,'confirmed backend sync takes precedence over stale navigator state');
 console.log('System notices PASS');

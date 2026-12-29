@@ -162,6 +162,22 @@ def check(engine):
                 assert geometry['close']==44,geometry
                 assert all(c['left']>=geometry['left'] and c['right']<=geometry['right']
                            and c['height']>=44 and c['hit']=='auto' for c in geometry['controls']),geometry
+            # The legacy checkpoint notice is a separate component; exercise
+            # its actual caller and geometry, not just system-notice.
+            page.evaluate('recallCheckpointNotice()')
+            for width in (320,390,820):
+                page.set_viewport_size({'width':width,'height':844})
+                legacy=page.locator('#appnotice').evaluate('''e=>{
+                    const r=e.getBoundingClientRect(),t=e.querySelector('span').getBoundingClientRect(),
+                    b=e.querySelector('button'),a=b.getBoundingClientRect();
+                    return {left:r.left,right:r.right,height:r.height,text:t.width,
+                        actionLeft:a.left,actionRight:a.right,actionHeight:a.height,
+                        hit:getComputedStyle(b).pointerEvents};
+                }''')
+                assert legacy['left']>=0 and legacy['right']<=width,legacy
+                assert legacy['text']>=130 and legacy['height']<180,legacy
+                assert legacy['actionLeft']>=legacy['left'] and legacy['actionRight']<=legacy['right'] and legacy['actionHeight']>=44 and legacy['hit']=='auto',legacy
+            page.evaluate("document.querySelector('#appnotice').textContent=''")
             page.set_viewport_size({'width':390,'height':844})
             page.locator('#startlesson').click()
             page.wait_for_function("currentView==='play' && !!playSession")

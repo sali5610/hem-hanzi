@@ -145,7 +145,8 @@ async function warmLearningMedia(download){
   }
  }
  report();
- await Promise.all(Array.from({length:6},run));report();
+ // Leave network slots for foreground learning and the account API.
+ await Promise.all(Array.from({length:2},run));report();
 }
 self.addEventListener('message',event=>{
  if(!STANDALONE_OFFLINE_NAVIGATION||event.data?.type!=='hh-warm-learning-media'||!event.source)return;

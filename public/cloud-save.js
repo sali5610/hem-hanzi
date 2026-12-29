@@ -15,7 +15,24 @@ let onlineOwner=null, timer, running=false, queued=false, appReady=false, bootSy
 let syncWriteBlocked='';
 let offlineMode=false,transportPending=false;
 const offlineAdmissionKey='hanzi-offline-admission-v1';
-const networkOffline=()=>typeof navigator!=='undefined'&&navigator.onLine===false;
+// Browser connectivity is a hint, not proof that the account API is unreachable.
+// A direct successful sync can disprove a stale iOS offline signal until the
+// next actual offline event or transport failure.
+let serverReachableWhileOffline=false;
+const browserOffline=()=>typeof navigator!=='undefined'&&navigator.onLine===false;
+const networkOffline=()=>browserOffline()&&!serverReachableWhileOffline;
+function reportSyncDiagnostic(error,explicitCode){
+  const node=document.querySelector('#sync-diagnostic');
+  if(!node)return;
+  const src=document.querySelector('script[src^="cloud-save.js?"]')?.getAttribute?.('src')||'';
+  const build=/[?&]v=([a-f0-9]{12})(?:&|$)/.exec(src)?.[1]||'unknown';
+  const code=explicitCode||(error?bootFailureCode(error,'SYNC'):'');
+  // No user/device identifiers, payloads, raw error text or telemetry.
+  if(code)node.dataset&&(node.dataset.lastFailure=code+' · '+(browserOffline()?'browser-offline':'browser-online'));
+  const last=node.dataset?.lastFailure;
+  node.textContent='Bản '+build+(last?' · Lỗi gần nhất: '+last:'');
+  node.hidden=false;
+}
 // This is permission to open an already verified LOCAL copy on this device,
 // not an authentication token, and is never sent to the server.
 function offlineAdmissionCurrent(){
@@ -77,6 +94,8 @@ function retryTransport(){
   },recoveryDelay);
 }
 function syncError(error){
+  if(transientSyncTransport(error)||offlineTransport(error)||/^(read|write):(502|503|504)$/.test(error?.message||''))serverReachableWhileOffline=false;
+  reportSyncDiagnostic(error);
   const retryable=!error?.lockWait&&(offlineTransport(error)||error?.syncOperation==='write'&&
     (transientSyncTransport(error)||/^write:(502|503|504)$/.test(error.message||'')&&!error.progressReason&&!error.preview));
   // A durable local save is not an Internet diagnosis. Hold background
@@ -748,9 +767,9 @@ function accountRecallHost(id){
  };
 }
 
-async function sync(start=false){
+async function sync(start=false,probeOffline=false){
   if(localPreview||legacyFailure||recallCommitInFlight)return;
-  if(!start&&!v2Gameplay&&networkOffline()){
+  if(!start&&!v2Gameplay&&networkOffline()&&!probeOffline){
     if(offlineAdmissionCurrent()){offlineMode=true;offlineStatus();}
     return;
   }
@@ -1037,6 +1056,8 @@ async function sync(start=false){
       if(legacyFailure)return;
       if(!sameSave(latest,local))queued=true;
       recoveryDelay=3000;syncWriteBlocked='';transportPending=false;
+      serverReachableWhileOffline=browserOffline();
+      reportSyncDiagnostic();
       rememberOfflineAdmission();
       status(hasIncoming && !start ? 'Đã gửi tiến độ · Dữ liệu mới sẽ cập nhật khi thoát bàn chơi' : standaloneHosting?'Đã đồng bộ với tài khoản Google':'Đã đồng bộ với tài khoản ChatGPT');
       return {owner,synced:true};
@@ -1507,7 +1528,14 @@ function setupOfflineShell(){
   if(!label||!standaloneHosting||localPreview||!offlineAdmissionCurrent()||typeof navigator==='undefined'||!navigator.serviceWorker)return;
   label.hidden=false;
   label.textContent='Đang chuẩn bị nội dung ngoại tuyến…';
-  let activeWorker=null,complete=false,warming=false;
+  let activeWorker=null,complete=false,warming=false,shellRegistration=null,lastUpdateCheck=0;
+  const checkForUpdate=()=>{
+    if(networkOffline()||!shellRegistration?.update||Date.now()-lastUpdateCheck<300000)return;
+    lastUpdateCheck=Date.now();
+    // Foreground resumes on iOS may retain the existing registration. Ask
+    // for a recheck, but never activate a worker over a live old-build client.
+    Promise.resolve(shellRegistration.update()).then(()=>window.watchShellUpdate?.(shellRegistration)).catch(()=>{});
+  };
   const warm=()=>{
     if(warming||complete||!activeWorker)return;
     warming=true;activeWorker.postMessage({type:'hh-warm-learning-media',download:!networkOffline()});
@@ -1521,14 +1549,17 @@ function setupOfflineShell(){
   const attach=async()=>{
     try{
       const registration=await navigator.serviceWorker.getRegistration();
-      if(registration?.active){activeWorker=registration.active;warm();}
+      if(registration?.active){shellRegistration=registration;activeWorker=registration.active;window.watchShellUpdate?.(registration);warm();}
       if(networkOffline()){if(!activeWorker)label.textContent='Chưa tải nội dung ngoại tuyến';return;}
-      await navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'});
+      const registered=await navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'});
+      shellRegistration=registered;lastUpdateCheck=Date.now();
+      window.watchShellUpdate?.(registered);
       activeWorker=(await navigator.serviceWorker.ready).active;warm();
     }catch{label.textContent='Chưa chuẩn bị xong nội dung ngoại tuyến · Thử lại khi có mạng';}
   };
   addEventListener('online',()=>{warming=false;attach();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!networkOffline()){warming=false;warm();}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!networkOffline()){warming=false;warm();checkForUpdate();}});
+  addEventListener('pageshow',checkForUpdate);
   attach();
 }
 // Report only stable, non-personal diagnostic codes. A failed script must
@@ -1563,7 +1594,9 @@ async function openVerifiedOffline(){
     if(Object.keys(data).length)validateTransferData(data);
     // If the cache has lost a saved partition, never start an empty account.
     if(Object.keys(base).some(k=>!Object.hasOwn(data,k)))return false;
-    onlineOwner=owner;offlineMode=true;offlineStatus();return true;
+    onlineOwner=owner;offlineMode=true;offlineStatus();
+    if(browserOffline())reportSyncDiagnostic(null,'BROWSER-OFFLINE');
+    return true;
   }catch{return false;}
 }
 // First login and explicit server denial still require the verified online
@@ -1709,6 +1742,7 @@ let bootStage='INIT';
   activeEpoch=store.getItem(scoped('reset-epoch')) || '';
   setupProgressTransfer();
   setupAccountLogout();
+  reportSyncDiagnostic();
   setupOfflineShell();
   const reset=document.querySelector('#reset-progress');
   if(v2Gameplay&&scope!=='guest'){reset.hidden=true;reset.disabled=true;} // Authenticated reset remains gated; guest reset is local only.
@@ -1746,7 +1780,7 @@ let bootStage='INIT';
     manualSync=true;
     try{
     if(v2Gameplay){if(['gameplay-action-failed','reset-recovery-required','generation-changed','stale-view'].includes(v2Gameplay.state().error?.code)){location.reload();return}await v2Gameplay.retry().then(()=>sync()).catch(syncError);return}
-    status('Đang đồng bộ…');await sync().catch(syncError)
+    status('Đang đồng bộ…');await sync(false,true).catch(syncError)
     }finally{manualSync=false;}
   };
   addEventListener('hashchange',()=>{if(canRefresh())schedule()});
@@ -1758,10 +1792,16 @@ let bootStage='INIT';
     }
     schedule();
   };
-  addEventListener('online',resumeSync);
-  addEventListener('offline',()=>{if(offlineAdmissionCurrent()){offlineMode=true;clearTimeout(timer);clearTimeout(recoveryTimer);recoveryTimer=null;offlineStatus();}});
+  addEventListener('online',()=>{serverReachableWhileOffline=false;resumeSync();});
+  addEventListener('offline',()=>{serverReachableWhileOffline=false;if(offlineAdmissionCurrent()){offlineMode=true;clearTimeout(timer);clearTimeout(recoveryTimer);recoveryTimer=null;reportSyncDiagnostic(null,'BROWSER-OFFLINE');offlineStatus();}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeSync()});
-  setInterval(()=>{if(!document.hidden)resumeSync()},60000);
+  // iOS can retain an incorrect offline indication until Wi-Fi is toggled.
+  // A single bounded probe/minute while visible can recover without that step.
+  // Authenticating/guest/uncertain transactions keep their existing fences.
+  setInterval(()=>{if(document.hidden)return;
+    if(networkOffline()&&offlineAdmissionCurrent()&&!running&&!recallCommitInFlight&&(!syncWriteBlocked||/^WRITE-(TIMEOUT|NETWORK)$/.test(syncWriteBlocked))&&!legacyFailure&&!resetting&&!signingOut&&!upgradeBlocked){sync(false,true).catch(syncError);return;}
+    resumeSync();
+  },60000);
   if(legacyFailure)showLegacyFailure();else {
     if(offlineMode)offlineStatus();else if(syncWriteBlocked)status('Đã lưu trên máy · Chờ đồng bộ');
     document.getElementById('app-loading').hidden = true;

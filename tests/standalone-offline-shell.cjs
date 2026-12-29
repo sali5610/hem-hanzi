@@ -22,7 +22,7 @@ const {webcrypto}=require('node:crypto');
     entries.set(normalize(v),r.clone());
    },delete:async v=>entries.delete(normalize(v)),keys:async()=>[...entries.keys()].map(url=>({url}))};
   }};
-  let connection=true,auth='signed-in',failedFile='';
+  let connection=true,auth='signed-in',failedFile='',mediaInFlight=0,peakMediaInFlight=0;
   const ctx=vm.createContext({self:{location:{origin},addEventListener:(name,fn)=>events[name]=fn},caches,crypto:webcrypto,URL,Response,Headers,AbortController,setTimeout,clearTimeout,fetch:async(req,options)=>{
    const pathname=new URL(normalize(req)).pathname;requests.push(pathname);
    if(!connection)throw new TypeError('offline');
@@ -32,6 +32,7 @@ const {webcrypto}=require('node:crypto');
     return new Response('Login',{status:200});
    }
    if(pathname==='/hh-offline-shell.html'){assert.equal(options.headers['X-HH-Offline-Shell'],'1');return new Response(html);}
+   if(/^\/assets\/(hsk|mandarin|living-world)\//.test(pathname)){mediaInFlight++;peakMediaInFlight=Math.max(peakMediaInFlight,mediaInFlight);await new Promise(resolve=>setTimeout(resolve,5));mediaInFlight--;}
    if(pathname===failedFile)return new Response('broken',{status:502});
    const file=pathname.slice(1);
    if(!Object.hasOwn(files,file))return new Response('',{status:404});
@@ -62,7 +63,7 @@ const {webcrypto}=require('node:crypto');
   const warm=async download=>{
    const reports=[];let job;events.message({data:{type:'hh-warm-learning-media',download},source:{postMessage:m=>reports.push({...m})},waitUntil:p=>job=p});await job;return reports.at(-1);
   };
-  let report=await warm(true);assert.equal(report.failed,1);assert.equal(report.done+report.failed,report.total);
+  let report=await warm(true);assert.equal(peakMediaInFlight,2,'offline media download leaves network slots for API/learning');assert.equal(report.failed,1);assert.equal(report.done+report.failed,report.total);
   const before=requests.filter(x=>x==='/assets/hsk/one.webp').length;
   failedFile='';report=await warm(true);assert.equal(report.failed,0);assert.equal(report.done,report.total);
   assert.equal(requests.filter(x=>x==='/assets/hsk/one.webp').length,before,'resume only fetches missing assets');

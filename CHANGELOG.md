@@ -1,3 +1,8 @@
+### 30/12/2026 · PWA báo offline nhầm, update và snackbar checkpoint
+- Trình duyệt báo offline không còn chặn tuyệt đối nút Đồng bộ ngay; tài khoản có local admission và identity hợp lệ thử API mỗi phút khi app foreground, vẫn giữ receipt/CAS/owner/epoch fences. Chỉ lần sync xác nhận thành công mới cho phép tiếp tục autosave khi navigator.onLine báo sai; lỗi transport/online-offline transition thu hồi ngoại lệ. Không ghi đè tiến trình hoặc bật guest sync.
+- Gắn update watcher vào đúng service worker standalone, kiểm tra update khi foreground tối đa mỗi 5 phút; không ép skipWaiting/claim/reload. Giảm tải media nền từ 6 xuống 2 request đồng thời. Settings hiển thị hash build + mã lỗi gần nhất (không lưu/gửi thông tin cá nhân).
+- Sửa cả snackbar checkpoint #appnotice dùng button contract, text co giãn/nút tự xuống hàng; giữ hành động cũ và không chặn gameplay bên ngoài nút. Giữ #system-notice.
+
 ### 30/12/2026 · Snackbar và đồng bộ trong phiên học
 - Sửa geometry snackbar dùng chung: bỏ width 100%/margin CTA thừa kế, nút đóng 44px, text co giãn và nút hành động ngắt hàng dưới 520px; giữ màu, button contract và pointer-events không modal. Đóng cảnh báo không tự mở lại với cùng lỗi liên tiếp; trạng thái ở Cài đặt vẫn còn.
 - Phân biệt mạng thiết bị tắt với lỗi đọc/ghi API khi Wi-Fi còn. Lượt chạy trên tài khoản đã xác minh thử một GET có deadline, đưa retry sang nền 3–30 giây, không giữ lock qua lần thử dài thứ hai; lỗi POST không rõ kết quả giữ pending mutation và đối chiếu receipt trước khi gửi lại. Không dồn request theo từng thao tác, timer bận tự hẹn lại; giữ guard tài khoản, reset, xung đột, journal, SRS và lưu local.
