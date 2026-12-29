@@ -1,3 +1,6 @@
+### 29/12/2026 · Phase 6 UI QA đạt
+Run 52500020618 attempt 1 cancelled do setup Playwright mất gần 11 phút trong timeout 12 phút; không chấm lỗi code. Retry đúng job trên SHA 6eff305ec29706f4c47ff889a5b6e1736a103860, job 162500355810 SUCCESS. Vocabulary tint, pattern-highlights, button-browser (6 tổ hợp), authenticated bootstrap và Phase 6 transfer-browser đều PASS; Phase 6 xác minh 12 tổ hợp Chromium/WebKit × 320/375/390/430/820/1440px, ba lối vào đọc, guard nghe/Xem chữ và observation. Progress-transfer-browser skipped theo UI scope; các job ngoài scope không chạy. Audio-focused đạt ở SHA 9eae03d với 697/697 file ghi âm; không coi là full QA đúng SHA mới. Không đổi source/assets/dữ liệu, chưa nghiệm thu thiết bị thật, không merge/deploy.
+
 ### 29/12/2026 · Xác minh Phase 6 (scope UI)
 Theo yêu cầu tiếp tục, chạy một lượt UI QA trên tree của 647dd42 để kiểm hồi quy fixture nghe hiểu và ba lối vào đọc. Chỉ thay WORK_STATUS; không đổi source, dữ liệu, asset, workflow hoặc hosting; không full QA/deploy. Kết quả chờ CI đúng SHA.
 
