@@ -144,6 +144,25 @@ def check(engine):
             # Keep it visible and exercise a genuine click instead of dismissing it.
             page.wait_for_function("!document.querySelector('#system-notice').hidden")
             assert page.locator('#system-notice').evaluate("e=>getComputedStyle(e).pointerEvents==='none'")
+            for width in (320,390,820):
+                page.set_viewport_size({'width':width,'height':844})
+                geometry=page.locator('#system-notice').evaluate("""e=>{
+                    const [label,action,close]=e.children;
+                    const bar=e.getBoundingClientRect(),text=label.getBoundingClientRect();
+                    const controls=[action,close].filter(el=>!el.hidden).map(el=>{
+                        const r=el.getBoundingClientRect();
+                        return {left:r.left,right:r.right,width:r.width,height:r.height,
+                            hit:getComputedStyle(el).pointerEvents};
+                    });
+                    return {left:bar.left,right:bar.right,height:bar.height,text:text.width,controls,
+                        close:close.getBoundingClientRect().width};
+                }""")
+                assert geometry['left']>=0 and geometry['right']<=width,geometry
+                assert geometry['text']>=130 and geometry['height']<180,geometry
+                assert geometry['close']==44,geometry
+                assert all(c['left']>=geometry['left'] and c['right']<=geometry['right']
+                           and c['height']>=44 and c['hit']=='auto' for c in geometry['controls']),geometry
+            page.set_viewport_size({'width':390,'height':844})
             page.locator('#startlesson').click()
             page.wait_for_function("currentView==='play' && !!playSession")
             page.evaluate('()=>pick(tiles.findIndex(t=>!t.done))')
