@@ -1,3 +1,6 @@
+### 30/12/2026 · Full QA 8/8 SUCCESS — yêu cầu publish PWA
+Candidate dd7ef309f9f0ab4c0903b27e1cd32aad7b31428a đạt đủ 8 job (build, extended-regression, gameplay-matrix, button-browser, migration-rehearsal, standalone-qa, storage-scale, pwa-shell), exact run 52612623883. PR #52 merge main 101537caaf7c03ac1136e68272c02b00f376501a, tree 5dc0ca06352ccf6ab999a3a68d3bcab08634a0b2 trùng candidate. Ghim publication vào SHA đã QA và rollback Worker 711ac79a-113e-44da-9504-642143f58bb6 (release trước, phải xác minh lại active 100% trước publish). Giữ toàn bộ gate, hosting/domain/D1/OAuth/flags; không migration/sửa dữ liệu. Chờ publish/smoke; chưa kiểm trên iPhone vật lý/tài khoản thật.
+
 ### 30/12/2026 · Chốt deploy — PWA reconnect + snackbar checkpoint
 Dung xác nhận release. HEAD 894b5fd2125ac2db23f1534b63ca7a03f275a270, main 76fed18bbb9ab4356565f601f6e1c408f68519e2; diff 12 files gồm source/asset hashes, regression cho reconnect/update/notice, changelog/hồ sơ và pin workflow cũ. Chạy full QA đủ 8 job đúng candidate SHA, không giảm test, không bỏ native/PWA hoặc provider gate. Rollback dự kiến Worker 711ac79a-113e-44da-9504-642143f58bb6 (release trước; xác nhận lại trước publish). Không đổi hosting, data/DB, Google auth, flags hoặc migration. Chưa merge/publish, chưa xác minh iPhone vật lý/tài khoản thật.
 

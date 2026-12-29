@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish authorized consolidated candidate eaf0ec5'
+    if: github.event.head_commit.message == 'Publish authorized consolidated candidate dd7ef30'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require eight successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: eaf0ec591ac9e0097378496b4dacd643eaca25c9
+          CANDIDATE: dd7ef309f9f0ab4c0903b27e1cd32aad7b31428a
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish authorized consolidated candidate eaf0ec5'
+    if: github.event.head_commit.message == 'Publish authorized consolidated candidate dd7ef30'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: eaf0ec591ac9e0097378496b4dacd643eaca25c9
+          ref: dd7ef309f9f0ab4c0903b27e1cd32aad7b31428a
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -138,7 +138,7 @@ jobs:
           assert deployments, "No active deployment found"
           versions=deployments[0]["versions"]
           assert len(versions)==1 and versions[0]["percentage"]==100, "Unexpected traffic split"
-          assert versions[0]["version_id"]=="34b63ec7-c702-48e4-b4a0-8b1ab0bb44b8", "Live version changed; recheck rollback target before release"
+          assert versions[0]["version_id"]=="711ac79a-113e-44da-9504-642143f58bb6", "Live version changed; recheck rollback target before release"
           print("PASS: retained known rollback target",versions[0]["version_id"])
           PY
 
