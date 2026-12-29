@@ -1,3 +1,6 @@
+### 29/12/2026 · Đợt C · Thẻ, tổng kết và trợ giúp
+Thẻ hiển thị bốn ví dụ đầu, mở thêm để xem và nghe các ví dụ khác. Mốc ôn sớm nhất tính cả âm đọc và ngữ cảnh. Giải thích trạng thái và thu gọn chi tiết kỹ năng. Tổng kết tách câu tự đọc đúng khỏi câu cần xem lại. Thêm trợ giúp về gom thẻ, gợi ý và lưu tiến trình. Giữ vị trí bàn phím khi chọn, bổ sung nhãn ngôn ngữ, chế độ giảm chuyển động và tương phản hệ thống. Kiểm tra đúng mục từ trước khi tạo lựa chọn thanh điệu. Không đổi cách tính điểm hoặc lịch SRS.
+
 ### 29/12/2026 · Đợt B · Ôn, điều hướng và thao tác
 Ẩn mục ôn rỗng, tách số thẻ và lỗi kỹ năng, ưu tiên một hành động chính. Hiện tiến trình bàn đang dở, số thẻ còn thiếu khi đang gom, hướng xử lý một bộ thủ và lối về Dạo hẻm. Giữ lịch SRS, mốc 6 và cách mở nhóm nhỏ. Tiếp tục theo hoạt động, giải thích nhóm khoá, hiển thị tiến độ đọc ba mức và gợi ý. Chặn nút bàn cũ, gợi ý và chơi lại khi đang chấm.
 

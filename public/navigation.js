@@ -1737,10 +1737,11 @@ function recallSummary(decision,plan){
  return '<p role="status">'+(observed.length?decision.pass.length+'/'+observed.length+' thẻ vượt qua kiểm tra':'Chưa có thẻ được kiểm tra')+'</p>'+
   (observed.length?'<div class="memory-skill"><div class="memory-skill-heading"><b>Trả lời đúng</b><span>'+(answered?correct+'/'+answered:'Chưa trả lời')+'</span></div>'+
    (answered?'<progress max="'+answered+'" value="'+correct+'" aria-label="Trả lời đúng '+correct+' trên '+answered+' câu đã trả lời"></progress>':'')+
+   (hintedCorrect||notRemembered||skipped?'<details><summary>Chi tiết lượt kiểm tra</summary>':'')+
    (hintedCorrect?'<small>'+hintedCorrect+' câu đúng có gợi ý</small>':'')+
    (notRemembered?'<small>'+notRemembered+' câu đúng nhưng tự báo chưa nhớ</small>':'')+
-   (skipped?'<small>'+skipped+' câu bỏ qua</small>':'')+'</div>':'')+
-  (failed?'<p>'+failed+' thẻ chưa nhớ được gom để luyện chung.</p>':observed.length?'<p>Không có thẻ cần gom vào game luyện lỗi trong lượt này.</p>':'')+
+   (skipped?'<small>'+skipped+' câu bỏ qua</small>':'')+(hintedCorrect||notRemembered||skipped?'</details>':'')+'</div>':'')+
+  (failed?'<p>'+failed+' thẻ chưa nhớ được gom để luyện chung.</p>':'')+
   (pendingRepair?'<p>'+pendingRepair+' thẻ cần ráp lại trong Luyện thẻ quên, không tính là quên câu vừa trả lời.</p>':'')+
   (unsupported?'<p>'+unsupported+' thẻ chưa có câu kiểm tra; không tính là quên.</p>':'')+
   (decision.defer.length?'<p>'+decision.defer.length+' thẻ đã đổi lịch hoặc được ôn ở phiên khác · không tính điểm</p>':'');
@@ -1851,6 +1852,17 @@ function bindRecallFinish(button,kind,draft,commit,close){
  };
  button.onclick=finishClick;
 }
+function paintRecallScreen(page,markup){
+ const previous=document.activeElement;
+ const inside=previous&&page.contains?.(previous);
+ const option=inside?previous.dataset?.recallOption:null;
+ page.innerHTML=markup;
+ if(!inside||!appKeyboardFocus)return;
+ const options=Array.from(page.querySelectorAll('[data-recall-option]'));
+ const target=(option!=null&&options.find(el=>el.dataset.recallOption===option))||
+  options[0]||page.querySelector('button.primary:not([disabled])')||page.querySelector('button:not([disabled])');
+ if(target){focusForKeyboard(target);target.scrollIntoView?.({block:'nearest'})}
+}
 function renderSmartDuePreview(){
  const runtime=smartDueRuntime(),draft=activeRecallDraft(),review=activeRecallReview();
  if(!runtime||!draft||!review)return false;
@@ -1858,7 +1870,7 @@ function renderSmartDuePreview(){
  const cumulative=reviewDrawerKey()==='recall-challenge';
  const page=$('#reviewdrawerpage'),view=review.view(draft.turn),q=view.question;
  const bind=(id,fn)=>{const el=page.querySelector('#'+id);if(el)el.onclick=fn;};
- const frame=body=>{page.innerHTML=herbBackLink(cumulative?'#learn':'#review',cumulative?'Phố HSK1':'Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>'+(cumulative?'Tổng ôn · Kiểm tra trí nhớ':'Kiểm tra trí nhớ')+'</h1>'+(runtime.accountCommit?'':'<p class="recall-preview-note">'+(!cumulative&&runtime.localCommit?'Bản kiểm thử local · kết quả chỉ lưu trên máy':'Bản kiểm thử · chưa ghi điểm ôn')+'</p>')+body+'</section>';};
+ const frame=body=>{paintRecallScreen(page,herbBackLink(cumulative?'#learn':'#review',cumulative?'Phố HSK1':'Tiệm thuốc bắc')+'<section class="usage-content recall-screen"><h1>'+(cumulative?'Tổng ôn · Kiểm tra trí nhớ':'Kiểm tra trí nhớ')+'</h1>'+(runtime.accountCommit?'':'<p class="recall-preview-note">'+(!cumulative&&runtime.localCommit?'Bản kiểm thử local · kết quả chỉ lưu trên máy':'Bản kiểm thử · chưa ghi điểm ôn')+'</p>')+body+'</section>');};
  if(!q){
   if(cumulative){
    const decision=review.finalize(draft.turn,draft.session,cumulativeRecallBoards(draft.session));
@@ -2115,12 +2127,15 @@ function srsToneOptions(pinyin,variant=0){
  }
  return options.slice(0,4);
 }
-function srsLessonQuestion(card,skill,signature){
+function supplementalBank(){
  if(!supplementalCatalogue){
   const vocab=hskCards.filter(c=>!c.support&&!c.legacyAlias&&!c.wordComponent&&!c.radical&&!c.componentOnly);
   supplementalCatalogue={vocab,exact:new Map(hskCards.filter(c=>!c.legacyAlias).map(c=>[srsExactCardKey(c),c]))};
  }
- const {vocab,exact}=supplementalCatalogue,c=exact.get(signature);
+ return supplementalCatalogue;
+}
+function srsLessonQuestion(card,skill,signature){
+ const {vocab,exact}=supplementalBank(),c=exact.get(signature);
  if(!c)return null;
  const answer=c.h;
  // Keep the translation to disambiguate e.g. numbers and personal pronouns.
@@ -2154,6 +2169,8 @@ function srsSupplementalQuestion(card,skill,variant=0){
  if(skill!=='reading')return null;
  const engine=smartDueRuntime()?.engine;
  if(!engine)return null;
+ // A tone set alone cannot establish that a saved lesson sense is still valid.
+ if(!card.support&&!card.wordComponent&&!supplementalBank().exact.has(signature))return null;
  const options=srsToneOptions(card.p,variant);
  return options.length===4?{prompt:card.h,answer:options[0],options,signature,skill}:null;
 }
@@ -2268,7 +2285,7 @@ function renderSupplementalReview(){
  const draft=srsSupplementalDraft=savedSupplementalTurn();
  if(!draft)return false;
  const page=$('#reviewdrawerpage'),entry=draft.targets[draft.index],target=supplementalTarget(draft,draft.index);
- const frame=body=>{page.innerHTML=herbBackLink()+'<section class="usage-content recall-screen"><h1>Kiểm tra âm & ngữ cảnh</h1>'+body+'</section>';};
+ const frame=body=>{paintRecallScreen(page,herbBackLink()+'<section class="usage-content recall-screen"><h1>Kiểm tra âm & ngữ cảnh</h1>'+body+'</section>');};
  const current=()=>onRecallView('due')&&srsSupplementalDraft===draft&&savedSupplementalTurn()===draft&&!gameStorage.fenced;
  const fail=()=>{frame('<p role="alert">Chưa xác nhận được kết quả đã lưu.</p><button class="primary" id="recall-close">Mở lại để kiểm tra</button>');bind('recall-close',()=>location.reload());};
  const write=(next,mutate=()=>{})=>{
@@ -2305,7 +2322,7 @@ function renderSupplementalReview(){
   frame(prompt+'<p role="status">Câu này đã đổi lịch hoặc nội dung. Không tính điểm.</p><button id="recall-close" class="primary">Tiếp tục</button>');
   bind('recall-close',()=>{if(write({...draft,index:draft.index+1,results:[...draft.results,'obsolete']}))renderSupplementalReview();});return true;
  }
- frame(prompt+'<div class="recall-options'+(reading?'':' recall-hanzi')+'">'+q.options.map((option,i)=>'<button type="button" data-recall-option="'+i+'"'+(reading?'':' lang="zh-CN"')+'>'+escapeText(option)+'</button>').join('')+'</div><button id="recall-skip">Không nhớ</button><button type="button" class="due-review-action" id="recall-close">Dừng lượt</button>');
+ frame(prompt+'<div class="recall-options'+(reading?'':' recall-hanzi')+'">'+q.options.map((option,i)=>'<button type="button" data-recall-option="'+i+'"'+(reading?' lang="zh-Latn"':' lang="zh-CN"')+'>'+escapeText(option)+'</button>').join('')+'</div><button id="recall-skip">Không nhớ</button><button type="button" class="due-review-action" id="recall-close">Dừng lượt</button>');
  const answer=value=>{
   if(!current()||draft.results.length!==draft.index||supplementalStoredVerdict(draft,draft.index)||!stillDue()||value!==null&&!q.options.includes(value)){if(current())renderSupplementalReview();return;}
   const next={...draft,results:[...draft.results,value===null?'skipped':value===q.answer?'correct':'incorrect']};
@@ -2317,6 +2334,29 @@ function renderSupplementalReview(){
  bind('recall-skip',()=>answer(null));bind('recall-close',close);return true;
 }
 
+function learningHelp(title,body){
+ return '<details class="lesson-vocabulary due-priority-help"><summary>'+title+'</summary><div class="due-help-body">'+body+'</div></details>';
+}
+function dueLearningHelp(){
+ return learningHelp('Vì sao thẻ này đến hẹn?',
+  '<p>Mỗi kỹ năng có lịch riêng. Đã nhớ mặt chữ, bạn vẫn có thể cần ôn âm đọc hoặc cách dùng. Mở thẻ trong Bộ sưu tập rồi chọn Trạng thái trí nhớ để xem lịch.</p>'+
+  '<p>Mỗi thẻ quên chỉ được tính một lần dù sai nhiều kỹ năng. Khi còn câu mới, app gom đủ '+RECALL_GAME_MIN+' thẻ để mở bàn. Khi hết câu mới, nhóm nhỏ hơn cũng có thể luyện.</p>'+
+  '<p>Nếu chỉ còn một bộ thủ, hãy quay lại vào ngày khác khi kỹ năng đó đến hạn.</p>');
+}
+// Each introduction opens once in the current app session. The same
+// disclosure remains available without writing to the learner's record.
+const seenLearningHelp=new Set();
+function introduceHelp(root,key,eligible){
+ if(!eligible||seenLearningHelp.has(key))return;
+ const help=root.querySelector?.('details.due-priority-help');
+ if(!help)return;
+ seenLearningHelp.add(key);
+ help.open=true;
+}
+function readingHelp(){
+ return learningHelp('Gợi ý ảnh hưởng kết quả thế nào?',
+  '<p>Tự đọc được ghi riêng với câu có gợi ý. Xem lời giải không tính điểm. Câu bỏ qua chưa được tính là đã đọc.</p>');
+}
 function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,supplemental=[],deferred=0,reviewedCount=0,singleRadical=null}){
  const knownErrors=queuedRecallCards(errors).length;
  const ready=practiceBatch.length;
@@ -2334,7 +2374,7 @@ function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,s
   (deferred?caption(deferred+' thẻ còn kỹ năng đến hạn. Hẹn ôn vào ngày sau.'):'')+'</header>';
  const section=(kind,title,meta,body)=>'<section class="due-task due-task-'+kind+'"><div class="due-task-heading"><h2>'+title+'</h2>'+meta+'</div>'+body+'</section>';
  const countTag=n=>'<span class="due-task-count">'+n+' thẻ</span>';
- const wrap=body=>'<section class="usage-content due-review-overview">'+header+body+'</section>';
+ const wrap=body=>'<section class="usage-content due-review-overview">'+header+body+dueLearningHelp()+'</section>';
  if(turn){
   const progress=dueSessionProgress(turn);
   return wrap(section('active','Lượt ôn đang dở',countTag(count),
@@ -2412,6 +2452,7 @@ function renderReview(drawerKey=''){
    '<section class="usage-content"><h1>'+title+'</h1><p>'+caption+'</p><button class="primary" id="'+id+'" '+(enabled?'':'disabled')+'>'+label+'</button>'+(isDue&&!SRS_ACTIVE?dueGroupsMarkup(turn,due,duePlans):'')+'</section>');
   attachLearningAdvice(page.querySelector('.usage-content'),drawerKey);
   if(isDue&&queueEnabled&&!turn){
+   introduceHelp(page,'due',!!count&&!work.reviewedCount&&!errors.length);
    const home=page.querySelector('#due-home');
    if(home)home.onclick=()=>go('#learn');
    const supplementButton=page.querySelector('#start-supplemental');
@@ -3826,7 +3867,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
   const metrics=[[answers.filter(x=>x==='remembered').length,playSession.context.adaptiveSrs?'Lượt đạt':'Đã nhớ'],[answers.filter(x=>x==='forgotten').length,'Cần luyện'],[dueReviewCards().length,'Thẻ đến hẹn']];
   const history=[1,7].map(days=>({days,...assemblyRetention(days)})).filter(row=>row.total);
   const html='<div class="review-metrics">'+metrics.map(([value,label])=>'<div><strong>'+value+'</strong><small>'+label+'</small></div>').join('')+'</div>'+
-   (forgotten.length?'<details><summary>Thẻ cần luyện ('+forgotten.length+')</summary>'+forgotten.map(id=>escapeText(cardFor(id)?.h||id)).join(', ')+'</details>':'')+
+   (forgotten.length?'<details><summary>Thẻ cần luyện ('+forgotten.length+')</summary>'+forgotten.map(id=>'<span lang="zh-CN">'+escapeText(cardFor(id)?.h||id)+'</span>').join(', ')+'</details>':'')+
    (history.length?'<details><summary>Lịch sử tự ráp</summary>'+history.map(row=>'<p>Sau '+row.days+' ngày · '+row.correct+'/'+row.total+' đúng</p>').join('')+'</details>':'');
   summary.innerHTML=html;
   $('#due-result').innerHTML=html;
@@ -3950,10 +3991,21 @@ openCollection=function(filter='all'){bookFilter=filter;enterCollection()};close
 const displayStudyDetail=showDetail;
 let displayCard=function(d,pair=null){
  displayStudyDetail(d,pair);
+ const root=$('#detailbody');
+ const glyphs=(pair||[d]).map(x=>x.h).join(' · ');
+ $('#detail').setAttribute?.('aria-label','Chi tiết thẻ · '+glyphs);
+ root.querySelector?.('#listen')?.setAttribute?.('aria-label','Nghe phát âm · '+glyphs);
+ for(const p of root.querySelectorAll?.('.study-pinyin')||[])p.lang='zh-Latn';
+
  // Put memory last in the scrolling reader, not in its header or fixed actions.
  if(SRS_ACTIVE&&currentView!=='play'&&!pair&&!d.componentOnly){
   const memory=srsMemoryPanel(d);
-  if(memory)$('#detailbody').insertAdjacentHTML('beforeend',memory);
+  if(memory){
+   root.insertAdjacentHTML('beforeend',memory);
+   // Keep the collectible tier, but show the schedule only in the memory section.
+   const repeated=root.querySelector?.('.study-collectible .study-tier small');
+   if(repeated)repeated.hidden=true;
+  }
  }
  if(currentView==='collection'&&!pair&&!d.componentOnly){
   const item=book[cardId(d)];
@@ -4907,11 +4959,17 @@ function renderTransferDrawer(page){
  const state=transferShopState(true),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
  page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(state.suggested!==readingLevel&&state.progress[state.suggested]?.total?'Gợi ý luyện mức '+readingLevels[state.suggested]+' · ':'')+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã làm hết'):'')+(state.stats?' · Tự làm đúng '+state.stats.solo+' · Có gợi ý '+state.stats.assisted+' · Sai '+state.stats.wrong+' · Xem giải '+state.stats.revealed:'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
   +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):state.pool.length?'<p>Đã luyện xong. Câu vừa làm sẽ nghỉ ít nhất một ngày.</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
-  +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+transferPriorityHelpMarkup()+'</section>'
+  +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+readingHelp()+transferPriorityHelpMarkup()+'</section>'
   +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
- page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{readingLevel=Number(b.dataset.difficulty);renderTransferDrawer(page)})
+ introduceHelp(page,'reading',!!shown.length&&!Object.keys(state.history||{}).length)
+ page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{
+  readingLevel=Number(b.dataset.difficulty)
+  renderTransferDrawer(page)
+  focusForKeyboard(page.querySelector('[data-difficulty][aria-pressed="true"]'))
+ })
  const open=i=>{if(!gameStorage.fenced&&shown[i])openTransfer(0,false,shown[i].items)}
- page.querySelector('#startreading').onclick=()=>open(0)
+ const startReading=page.querySelector('#startreading')
+ if(startReading)startReading.onclick=()=>open(0)
  page.querySelectorAll('[data-reading-group]').forEach(b=>b.onclick=()=>open(Number(b.dataset.readingGroup)))
 }
 // Wrap Han runs so :lang(zh) gives them the same hanzi face as the rest of the app.
@@ -5040,6 +5098,10 @@ function lessonReadingRun(pool,history){
 function transferResultHTML(answers,total,saved){
  const fresh=answers.filter(a=>a.newText),other=answers.filter(a=>!a.newText);
  const skipped=Math.max(0,total-answers.length);
+ const revisit=answers.filter(a=>!a.correct||a.mode!=='Tự đọc');
+ const independent=answers.filter(a=>a.correct&&a.mode==='Tự đọc');
+ const rowsHTML=items=>items.map(a=>'<p><span lang="zh-CN">'+escapeText(a.h)+'</span> '+
+  (a.mode==='Đã xem lời giải'?'· Không tính điểm':a.correct?'✓ · Đúng':'× · Sai')+' · '+escapeText(a.mode)+'</p>').join('');
  const groups=(items)=>['Tự đọc','Có gợi ý','Đã xem lời giải'].map(mode=>{
   const rows=items.filter(a=>a.mode===mode);
   if(!rows.length)return '';
@@ -5048,10 +5110,13 @@ function transferResultHTML(answers,total,saved){
    (scored?'<progress max="'+rows.length+'" value="'+right+'" aria-label="'+mode+': '+right+' trên '+rows.length+' câu đúng"></progress>':'')+'</div>';
  }).join('');
  return '<p role="status">Đã trả lời '+answers.length+'/'+total+' câu'+(skipped?' · Bỏ qua '+skipped:'')+'</p>'+
-  (fresh.length?'<h3>Câu mới chưa gặp</h3>'+groups(fresh):'')+
-  (other.length?'<h3>Các câu còn lại</h3>'+groups(other):'')+
-  (answers.length?'<hr>'+answers.map(a=>'<p><span lang="zh-CN">'+a.h+'</span> '+(a.mode==='Đã xem lời giải'?'· Không tính điểm':a.correct?'✓ · Đúng':'× · Sai')+' · '+a.mode+'</p>').join(''):'')+
-  '<small data-reading-save>'+(saved?'Lịch sử đọc được lưu cùng tiến trình học.':'Có kết quả chưa lưu được trên máy.')+'</small>';
+  (answers.length?'<p>Tự đọc đúng <b>'+independent.length+'</b> câu</p>':'')+
+  (revisit.length?learningHelp('Nên xem lại ('+revisit.length+')',rowsHTML(revisit)):'')+
+  (independent.length?learningHelp('Câu tự đọc đúng ('+independent.length+')',rowsHTML(independent)):'')+
+  (answers.length?learningHelp('Kết quả theo cách đọc',
+    (fresh.length?'<h3>Câu mới chưa gặp</h3>'+groups(fresh):'')+
+    (other.length?'<h3>Các câu còn lại</h3>'+groups(other):'')):'')+
+  (saved?'<small>Lịch sử đọc được lưu cùng tiến trình học.</small>':'<p role="alert" data-reading-save>Có kết quả chưa lưu được trên máy.</p>');
 }
 // Freeze the eligible lesson once. A skipped question stays unread for next time,
 // but neither skips nor mistakes can reinsert a question into the current session.
@@ -5173,7 +5238,7 @@ function openTransfer(lesson,short,items=null,plans=null){
  panel.oncancel=e=>{if(!saved){e.preventDefault();exit()}}
  function saveWarning(){
   const feedback=panel.querySelector('.feedback')
-  feedback.textContent='Chưa lưu được kết quả. Giữ màn hình này và thử lưu lại.'
+  feedback.textContent=panel.querySelector('[data-reading-save]')?'Giữ màn hình này và thử lưu lại.':'Chưa lưu được kết quả. Giữ màn hình này và thử lưu lại.'
   if(panel.querySelector('[data-retry-reading]'))return
   const retry=button('Thử lưu lại',()=>{
    if(!retryReading())return
@@ -5182,7 +5247,7 @@ function openTransfer(lesson,short,items=null,plans=null){
    if(state===null)button('Xong',exit,panel.querySelector('.popup-actions')).className='primary'
    feedback.textContent='Đã lưu trên máy.'
    const note=panel.querySelector('[data-reading-save]')
-   if(note)note.textContent='Lịch sử đọc được lưu cùng tiến trình học.'
+   if(note)note.remove?.()
   },panel.querySelector('.popup-actions'))
   retry.setAttribute('data-retry-reading','')
   retry.className='primary transfer-skip'
@@ -5254,7 +5319,7 @@ function openTransfer(lesson,short,items=null,plans=null){
   })
  }
  function menu(){
-  frame('Ra phố thử chữ',levelTabs()+(pool.length?'<p>Chọn kiểu đọc · Tối đa 3 câu mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>'))
+  frame('Ra phố thử chữ',levelTabs()+readingHelp()+(pool.length?'<p>Chọn kiểu đọc · Tối đa 3 câu mỗi lượt</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu ở đây. Hãy học thêm từ rồi quay lại nhé.</p>'))
   chooseLevel()
   for(const mode of ['Đọc câu mới','Đọc ngoài đời','Đoán chữ lạ']){
    const options=transferPlan(pool,history,mode)

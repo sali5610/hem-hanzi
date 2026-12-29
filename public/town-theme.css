@@ -586,3 +586,37 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
  #transfer-reader .reading-tabs [data-difficulty]{min-width:4.6em;white-space:normal}
 }
 #usage-dialog .popup-actions>.usage-actions{margin:0;padding:0;flex:1}
+
+
+/* Use the existing paper disclosures and focus token across learning views. */
+:is(#complete,#transfer-reader,#detailbody,#settings-dialog,.recall-screen,.due-review-overview) summary {
+ cursor:pointer; min-height:44px; box-sizing:border-box; line-height:1.5;
+ overflow-wrap:anywhere;
+}
+#round-list,#transfer-reader .due-priority-help {text-align:left;min-width:0;margin-block:10px}
+#round-list>summary,.memory-breakdown>summary {padding-block:10px}
+#round-list #roundcards{padding:4px 6px 12px}
+#transfer-reader .due-help-body {gap:8px;overflow-wrap:anywhere}
+#transfer-reader .due-help-body p,.memory-content .memory-breakdown p {margin-block:4px}
+#transfer-reader [data-reading-save]{color:var(--ink);font-weight:700}
+#detailbody .memory-breakdown {min-width:0}
+#detailbody .memory-breakdown .memory-skill-heading {flex-wrap:wrap;gap:4px 12px}
+#detailbody .study-examples .more-sentence-examples{margin-top:8px}
+#detailbody .study-examples .more-sentence-examples>summary{padding-block:10px}
+:root body :is(button,a[href],summary,input,select,textarea,[tabindex="0"]):focus-visible {
+ outline:3px solid var(--button-focus,#854529); outline-offset:2px;
+ scroll-margin-block:16px;
+}
+@media(max-width:400px){
+ #complete .review-metrics small, #complete .result-stats span {overflow-wrap:anywhere}
+ #detailbody .summary-copy,#transfer-reader .memory-skill-heading>* {min-width:0;overflow-wrap:anywhere}
+ #transfer-reader .memory-skill-heading {flex-wrap:wrap;gap:4px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ html,body,body *{scroll-behavior:auto!important}
+ body *, body *::before, body *::after {animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important}
+}
+@media(forced-colors:active){
+ :root body :focus-visible{outline:3px solid Highlight}
+ button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-4px}
+}
