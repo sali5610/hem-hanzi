@@ -1907,3 +1907,21 @@ QA 52129524951 8/8 trên 02b00be. PR #48 main f0ae537 trùng nội dung. Publish
 - recall-preview/cumulative-recall/recall-checkpoint: thêm mock document/appKeyboardFocus/focusForKeyboard (paintRecallScreen mới dùng document.activeElement).
 - recall-account-host-fixture: thêm local recoveryTimer/recoveryDelay (retryTransport mới trong cloud-save).
 - recall-planner-acceptance: hạ ngưỡng eligible [1:0,4:1,7:0,10:1,13:1]. XEM LẠI: f5af81a đổi challenge sang characterBoardVersion:2 (bàn 12 ô) nên số bàn cumulative recall meaning→glyph đủ điều kiện ở bài 1-3 và 7-9 về 0. Engine recall không đổi, bất biến begin đúng khi eligible>0 vẫn giữ; nhưng độ phủ recall tổng ôn các bài sớm giảm, phiên kia cân nhắc.
+
+### 29/12/2026 · QA 52463750923 trên d383f4b: 4/8 — GIỮ LẠI, KHÔNG DEPLOY (người dùng chọn trả về ChatGPT)
+Loạt ~17 commit UI (0ed59ed..47e5429 + 146abf5) chưa từng chạy full QA (commit thường bỏ qua CI). Lần QA này fail 4 job. Claude đã sửa drift markup/fixture chắc chắn (app không đổi) cho prebuild + build job (recall-error-batches). CÁC CHECK SAU CẦN CHATGPT TỰ KIỂM CHỨNG VÀ SỬA GIAO DIỆN/HÀNH VI (không chỉ sửa test):
+
+button-browser (cả chromium + webkit):
+- check_settings (button-browser.py:138): `not music.is_checked() && not sound.is_checked()` fail — Nhạc nền + Âm trò chơi giờ BẬT mặc định lúc chạy (index.html có `checked` từ 3192357; trước 37c0221 JS đồng bộ về tắt). Xác nhận đây có phải chủ đích không; nếu có, cập nhật test; nếu không, đây là regression bật âm mặc định.
+- check_fast_flip (:309): 'hinted glyph optical centre' — m42 + fontSize*.1 không còn ~0 sau khi center tile text (f5af81a).
+- check_tile_text_alignment (:379): metrics.ok fail, optical ~3.1-3.6 vượt ngưỡng; face/tile đổi do center tile text.
+- check_active_arena_spacing (:427): gap('.hud','.progress-track') = 4.0 nhưng test chờ 8 (loạt "thu gọn"). Xác nhận spacing mới đúng thiết kế rồi cập nhật ngưỡng.
+- recall_matrix "Recall interaction and account recovery": TimeoutError 4500ms trên viewport cảm ứng (390x844, 820x1180). NGHI REGRESSION THẬT của luồng Kiểm tra trí nhớ — cần kiểm trước.
+
+extended-regression:
+- lesson-entry.cjs:18: regex `/Tiếp tục lượt đang dở/` không khớp — nhãn/luồng "tiếp tục lượt đang dở" đổi.
+
+pwa-shell (standalone-offline-browser.py:143):
+- Khi offline, `#startlesson`.click() rồi chờ `currentView==='play'` fail — luồng bắt đầu bài khi offline đổi (liên quan lesson-entry). NGHI REGRESSION THẬT luồng bài offline — cần kiểm trước.
+
+Claude KHÔNG cập nhật workflow publish, KHÔNG deploy. Worker live vẫn 56417cfd (release 37c0221), rollback ef7e321f. Các bản sửa drift của Claude nằm trong d383f4b + commit này; phần giao diện/hành vi để ChatGPT xử lý.
