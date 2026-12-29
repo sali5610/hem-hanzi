@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict')
+const source=require('node:fs').readFileSync('public/navigation.js','utf8')
+const summary=Function('readingLevels',source.slice(source.indexOf('function readingProgressSummary('),source.indexOf('function renderTransferDrawer('))+';return readingProgressSummary')(['Dễ','Trung bình','Khó'])
+const state={progress:[{total:57},{total:35}],suggested:1,unread:42,stats:{solo:12,assisted:1,wrong:2,revealed:0}}
+const html=summary(state,0).replace(/<[^>]*>/g,' ')
+for(const label of ['Mức Dễ','42 câu chưa làm','12  tự làm đúng','1  đúng nhờ gợi ý','2  sai','Mức Trung bình'])assert(html.includes(label),html)
+assert(!html.includes('lời giải'))
+assert.equal(summary(state,2),'')
+const done=summary({...state,unread:0},1)
+assert(done.includes('Đã làm hết 35 câu')&&!done.includes('Gợi ý tiếp theo'))

@@ -1,3 +1,6 @@
+### 29/12/2026 · Tiến độ Ra phố thử chữ
+Tách mức đang chọn, kết quả từng câu và gợi ý mức tiếp theo. Ẩn số 0. Đạt node --check và tests/reading-progress.cjs. Chưa kiểm tra giao diện trên iPhone.
+
 ### 29/12/2026 · Bắt mạch trong bài học
 Liệt kê nhóm liên quan ngay trong bài, mở trực tiếp popup từng nhóm. tests/lesson-usage.cjs đạt 12 bài và popup bài 9. context-practice.cjs:81 lỗi cũ trên HEAD 50a53b9 (đòi bảng thu gọn). Chưa kiểm tra iPhone, chưa deploy.
 

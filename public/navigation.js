@@ -4957,9 +4957,20 @@ function transferPriorityHelpMarkup(){
    <p class="due-help-note">Xem lời giải 85%. Các câu khác tối đa 99%: điểm nền 30 · +30 chưa đọc hoặc +15 lần trước cần gợi ý · tối đa +39 khi câu có từ đến hạn ôn hoặc từ hay nhầm · −20 nếu vừa đọc trong 24 giờ.</p></div>
  </div></details>`
 }
+function readingProgressSummary(state,level){
+ const progress=state.progress[level]
+ if(!progress?.total)return ''
+ const {solo,assisted,wrong,revealed}=state.stats
+ const results=[[solo,'tự làm đúng'],[assisted,'đúng nhờ gợi ý'],[wrong,'sai'],[revealed,'đã xem lời giải']]
+ const detail=results.filter(([n])=>n>0).map(([n,label])=>'<b>'+n+'</b> '+label).join(' · ')
+ const suggestion=state.suggested!==level&&state.progress[state.suggested]?.total
+ return '<div class="reading-summary"><strong>Mức '+readingLevels[level]+' · '+(state.unread?'Còn '+state.unread+' câu chưa làm':'Đã làm hết '+progress.total+' câu')+'</strong>'
+  +(detail?'<div>'+detail+'</div>':'')
+  +(suggestion?'<div>Gợi ý tiếp theo → Mức '+readingLevels[state.suggested]+'</div>':'')+'</div>'
+}
 function renderTransferDrawer(page){
  const state=transferShopState(true),shown=state.groups.slice(0,TRANSFER_GROUPS_SHOWN),rest=state.groups.length-shown.length
- page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+'<div class="reading-summary">'+(state.suggested!==readingLevel&&state.progress[state.suggested]?.total?'Gợi ý luyện mức '+readingLevels[state.suggested]+' · ':'')+(shown.length?(state.unread?'Còn '+state.unread+' câu chưa đọc':'Đã làm hết'):'')+(state.stats?' · Tự làm đúng '+state.stats.solo+' · Có gợi ý '+state.stats.assisted+' · Sai '+state.stats.wrong+' · Xem giải '+state.stats.revealed:'')+'</div><button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
+ page.innerHTML=herbBackLink()+'<section class="usage-content"><h1>Ra phố thử chữ</h1>'+readingTabs(readingLevel,state.progress)+readingProgressSummary(state,readingLevel)+'<button class="primary" id="startreading" '+(shown.length?'':'disabled')+'>Bắt đầu nhóm ưu tiên</button>'
   +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):state.pool.length?'<p>Đã luyện xong. Câu vừa làm sẽ nghỉ ít nhất một ngày.</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+readingHelp()+transferPriorityHelpMarkup()+'</section>'
   +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
