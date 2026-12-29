@@ -227,6 +227,10 @@ const renderUsagePage = (function () {
   const distinct=[...new Map(rows.map(c=>[c.category,c])).values()];
   return distinct.map(c=>`<small class="usage-sense${vocabularyTint(c)}" aria-label="${esc(c.pos)} · ${esc(wordCategories[c.category]||'')}">${esc(c.pos)}${distinct.length>1?' · '+esc(c.m):''}</small>`).join('');
  }
+ function groupContent(group) {
+  return `<b>${esc(group.title)}</b><span class="usage-terms">${label(group)}</span>`;
+ }
+
  function label(group) {
   if(knowledgeComparisonRelation(group)==='pronunciation-practice')return group.words.length+' từ luyện nghe';
   if (group.kind === 'sound') return [...new Map(group.words.map(word=>[word.h+' · '+word.p,word])).values()].map(word=>comparisonTerm(word)).join(' / ');
@@ -326,7 +330,7 @@ const renderUsagePage = (function () {
     filters.map(([id, label]) => `<button type="button" data-usage-filter="${id}" aria-pressed="${id === menuFilter}">${label}</button>`).join('') + '</div>' : '';
    const sections = available.filter(category => menuFilter === 'all' || category.kind === menuFilter).map(({title, items}) => {
     return `<section class="usage-category"><${inDialog ? 'h3' : 'h2'}>${title}</${inDialog ? 'h3' : 'h2'}><div class="usage-menu">${items.map(group => {
-     const content = `<b>${esc(group.title)}</b><span class="usage-terms">${label(group)}</span>`;
+     const content = groupContent(group);
      return inDialog
       ? `<button type="button" data-usage-group="${group.id}">${content}</button>`
       : `<a href="${path}/${group.id}${lesson ? '?lesson=' + lesson : ''}">${content}</a>`;
@@ -535,8 +539,13 @@ const renderUsagePage = (function () {
  const oldLesson = renderLessonPage;
  renderLessonPage = function (lesson) {
   oldLesson.apply(this, arguments);
-  if (eligible(lesson).length) document.querySelector('#lesson-resources').insertAdjacentHTML('beforeend',
-   `<details class="lesson-vocabulary usage-lesson-entry"><summary>${name}</summary><div class="usage-lesson-body"><p>So sánh cách dùng, mặt chữ và âm đọc</p><a class="usage-entry-link" href="${path}?lesson=${lesson}">Mở Bắt mạch</a></div></details>`);
+  const groups = eligible(lesson);
+  if (!groups.length) return;
+  const cases = groups.map(group =>
+   `<button type="button" data-open-usage="${esc(group.id)}">${groupContent(group)}</button>`
+  ).join('');
+  document.querySelector('#lesson-resources').insertAdjacentHTML('beforeend',
+   `<details class="lesson-vocabulary usage-lesson-entry"><summary>${name}</summary><div class="usage-lesson-body usage-menu">${cases}</div></details>`);
  };
  const oldNotes = renderLesson;
  renderLesson = function (card, pair) {

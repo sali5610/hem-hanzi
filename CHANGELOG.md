@@ -1,3 +1,6 @@
+### 29/12/2026 · Bắt mạch trong bài học
+Liệt kê nhóm liên quan ngay trong bài, mở trực tiếp popup từng nhóm. tests/lesson-usage.cjs đạt 12 bài và popup bài 9. context-practice.cjs:81 lỗi cũ trên HEAD 50a53b9 (đòi bảng thu gọn). Chưa kiểm tra iPhone, chưa deploy.
+
 ### 29/12/2026 · Thẻ so âm và kết quả ôn
 Đặt pinyin cạnh chữ, gom nghĩa theo từ loại và màu, tăng tương phản. Hiện sẵn bảng so sánh, thẻ đã luyện và cần luyện, quy tắc gợi ý, kết quả đọc, chiết tự ngắn và mẹo. Kiểm tra cú pháp và hai test visible-review, compact-assembly đạt. Chưa thử Safari. Giữ hash fsrs-vendor.js từ manifest.
 
