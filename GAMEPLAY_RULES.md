@@ -108,3 +108,6 @@ Kiểm tra trí nhớ và Luyện thẻ quên. Gom lỗi ráp chưa khắc phụ
 
 ### 27/12/2026 · Kiểm tra âm đọc độc lập
 Lượt kiểm tra mặt chữ, chọn pinyin và dùng từ trong ngữ cảnh giữ kết quả riêng. Một kỹ năng bổ sung đã trả lời sẽ nghỉ trong ngày; cùng thẻ chỉ chiếm một suất trong giới hạn ngày. Nút luyện ghi rõ dạng câu hỏi. Kiểm thử cục bộ gồm làm mặt chữ, tải lại, mở câu pinyin cùng thẻ và kiểm đếm một suất.
+
+## Tổng ôn · Bàn đủ điều kiện Kiểm tra trí nhớ (29/12/2026)
+Chỉ khi chưa có phiên/chốt kiểm tra Tổng ôn và không có bàn nhận diện chữ–chữ nào mà toàn bộ thẻ đã học có câu hỏi nghĩa→chữ đã xác minh, cho tách đúng một bàn trong batch hiện tại thành hai bàn, mỗi bàn tối thiểu 2 mục. Ưu tiên nhiều thẻ đủ điều kiện nhất, giữ tối đa 12 và cả hai kiểu nhận mặt, giữ toàn bộ tiền đề và thẻ. Lưu phiên bản cùng định danh bàn gốc và phần chọn trong context để khôi phục đúng thứ tự. Chỉ thay một lượt chữ–chữ nếu toàn bộ thẻ trên bàn mới đã vượt kiểm tra; không miễn bàn hình/ráp/từ, không thay phiên hoặc checkpoint đã có.

@@ -370,7 +370,7 @@ const packedAudit=run(`(()=>{
    const flat=groups[k].flat();
    if(flat.length!==pool.length||new Set(flat).size!==pool.length||pool.some(c=>!flat.includes(c)))throw Error('coverage '+lesson);
    for(const b of groups[k]){
-    if(k==='characters'&&session.characterBoardVersion){if(b.length<2||b.length>6||new Set(b.map(c=>c.h)).size!==b.length)throw Error('character board '+lesson);}
+    if(k==='characters'&&session.characterBoardVersion){if(b.length<2||b.length>(session.characterBoardVersion===1?6:12)||new Set(b.map(c=>c.h)).size!==b.length)throw Error('character board '+lesson);}
     else if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('picture board '+lesson+' '+k);
     pages++;
    }
@@ -414,7 +414,7 @@ const mixedAudit=run(`(()=>{
    const flat=g[key].flat(),seen=new Set(flat);
    if(flat.length!==cards.length||seen.size!==cards.length||cards.some(c=>!seen.has(c)))throw Error('coverage '+ctx.ids);
    for(const b of g[key]){
-    if(key==='characters'&&s.characterBoardVersion){if(b.length<2||b.length>6||new Set(b.map(c=>c.h)).size!==b.length)throw Error('character board '+ctx.ids);}
+    if(key==='characters'&&s.characterBoardVersion){if(b.length<2||b.length>(s.characterBoardVersion===1?6:12)||new Set(b.map(c=>c.h)).size!==b.length)throw Error('character board '+ctx.ids);}
     else if(b.length<2||b.length>12||b.some((a,i)=>b.slice(i+1).some(c=>visualConflict(a,c))))throw Error('board '+ctx.type+' '+ctx.ids);
     boards++;
    }

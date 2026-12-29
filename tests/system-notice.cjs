@@ -1,5 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const html=require('node:fs').readFileSync('public/index.html','utf8');
+assert.match(html,/#system-notice, #appnotice:not\(:has\(button\)\) \{pointer-events:none\}/);
+assert.match(html,/#system-notice button \{[^}]*pointer-events:auto/);
 const source=html.split('id="system-notice"')[1].split('<script>')[1].split('</script>')[0];
 const events={},label={},action={},close={},bar={children:[label,action,close],hidden:true};
 let observe,retries=0;

@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102d29"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=hanzi-tile"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=full-bleed"><title>Hẻm Hanzi</title><link rel="stylesheet" href="style.css?v=3d941406a53d"><link rel="stylesheet" href="game.css?v=c6ac89f4f626"><link rel="stylesheet" href="study-cards.css?v=3308bdb5b0cd"><link rel="stylesheet" href="assembly.css?v=e89846ac1948"><link rel="stylesheet" href="collection.css?v=621893adc454"><link rel="stylesheet" href="hsk.css?v=23971582eca3"><link rel="stylesheet" href="navigation.css?v=67ee63985739"><link rel="stylesheet" href="rewards.css?v=0fdae798b31d"><link rel="stylesheet" href="town-theme.css?v=6ba7c7d57c1b"><link rel="stylesheet" href="feedback.css?v=13e7c2cb061a"><link rel="stylesheet" href="context-practice.css?v=066161bf08c6"><link rel="stylesheet" href="buttons.css?v=99c9f9d4bfa5"><style>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102d29"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=hanzi-tile"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=full-bleed"><title>Hẻm Hanzi</title><link rel="stylesheet" href="style.css?v=3d941406a53d"><link rel="stylesheet" href="game.css?v=c6ac89f4f626"><link rel="stylesheet" href="study-cards.css?v=3308bdb5b0cd"><link rel="stylesheet" href="assembly.css?v=e89846ac1948"><link rel="stylesheet" href="collection.css?v=621893adc454"><link rel="stylesheet" href="hsk.css?v=23971582eca3"><link rel="stylesheet" href="navigation.css?v=67ee63985739"><link rel="stylesheet" href="rewards.css?v=0fdae798b31d"><link rel="stylesheet" href="town-theme.css?v=ef13331114a3"><link rel="stylesheet" href="feedback.css?v=13e7c2cb061a"><link rel="stylesheet" href="context-practice.css?v=066161bf08c6"><link rel="stylesheet" href="buttons.css?v=99c9f9d4bfa5"><style>
 #app-loading {
   position: fixed;
   inset: 0;
@@ -26,8 +26,11 @@ body:has(#app-loading:not([hidden])) :is(#mainnav, #open-settings) { visibility:
   display:flex;align-items:center;gap:8px;max-width:560px;margin:auto;
   bottom:calc(90px + env(safe-area-inset-bottom));padding:10px 12px;
 }
+/* A persistent sync/offline message must never turn into a modal overlay.
+   Only its real controls capture pointer input; the text and background don't. */
+#system-notice, #appnotice:not(:has(button)) {pointer-events:none}
 #system-notice span {flex:1;min-width:0;overflow-wrap:anywhere}
-#system-notice button {flex:none}
+#system-notice button {flex:none;pointer-events:auto}
 #appnotice:has(button) ~ #system-notice, body:has(#system-notice:not([hidden])) #appnotice:not(:has(button)) {display:none}
 </style><body>
 <section id="app-loading" aria-label="Mở Hẻm Hanzi">
@@ -322,5 +325,5 @@ const PWA_SHELL_ENABLED=false;
 if(PWA_SHELL_ENABLED && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'}).then(window.watchShellUpdate).catch(error=>console.warn('Offline shell unavailable',error));
 }
-</script><script id="hh-asset-versions">window.HH_ASSET_VERSIONS={"compound-notes.js":"47ec4d6f2ffa","learning.js":"830ffce7bb98","curriculum.js":"431af51e0084","study-cards.js":"c5159fee1613","hsk-data.js":"3093d565b6c1","mandarin-recordings.js":"631f76833a8e","context-data.js":"802a0dea1bc5","app.js":"4f68fb53f300","hsk.js":"9f8f4bf551a5","radical-notes.js":"1ec43400310a","character-structure-data.js":"27108e678ea5","character-structures.js":"63606dd3d9b6","fsrs-vendor.js":"0a27443c51c1","memory-srs.js":"0124299c5847","rewards.js":"6a88773dc7db","navigation.js":"c0a5bd78622f","han-viet.js":"62efe37769d3","card-gallery.js":"5e0a08ca17c3","context-practice.js":"c6acbf808917","feedback.js":"9d0008cd29be"};</script>
+</script><script id="hh-asset-versions">window.HH_ASSET_VERSIONS={"compound-notes.js":"47ec4d6f2ffa","learning.js":"830ffce7bb98","curriculum.js":"431af51e0084","study-cards.js":"c5159fee1613","hsk-data.js":"3093d565b6c1","mandarin-recordings.js":"631f76833a8e","context-data.js":"802a0dea1bc5","app.js":"4f68fb53f300","hsk.js":"9f8f4bf551a5","radical-notes.js":"1ec43400310a","character-structure-data.js":"27108e678ea5","character-structures.js":"63606dd3d9b6","fsrs-vendor.js":"0a27443c51c1","memory-srs.js":"0124299c5847","rewards.js":"6a88773dc7db","navigation.js":"89c4f962457a","han-viet.js":"62efe37769d3","card-gallery.js":"5e0a08ca17c3","context-practice.js":"c6acbf808917","feedback.js":"9d0008cd29be"};</script>
 <script src="save-merge.js?v=f50bed7dcd50" onerror="showAppLoadingError('BOOT-LOAD-save-merge')"></script><script src="cloud-save.js?v=628c59c523dd" onerror="showAppLoadingError('BOOT-LOAD-cloud-save')"></script></body></html>

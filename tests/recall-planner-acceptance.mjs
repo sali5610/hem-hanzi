@@ -3,6 +3,7 @@ import {createRequire} from 'node:module';
 import {recallEngine} from '../public/active-recall.js';
 import {createSmartReview} from '../public/smart-review.js';
 import {createCumulativeRecall} from '../public/cumulative-recall.js';
+import {validateTransferData} from '../worker/portable-progress-validation.mjs';
 const {makeApp}=createRequire(import.meta.url)('./game-harness.cjs');
 
 // Real catalogue + makeSession + dependency planner, not synthetic boards.
@@ -23,14 +24,36 @@ function runPlannerAcceptance(app,engine,review,cumulative,assert){
   return turn;
  }
  const navData={version:1,coverage:{},sessions:{},unlocked:16,lastSession:null,streetStamps:{}};
- // Twelve-card challenge boards (characterBoardVersion:2) mix more lessons and
- // grammar glyphs, so fewer whole boards qualify for meaning→glyph recall than
- // the older six-card packing. The begin()/eligible invariant below still holds
- // exactly; these floors track the coverage each challenge group retains.
- const minimumEligible=new Map([[1,0],[4,1],[7,0],[10,1],[13,1]]);
+ // Legacy dense boards must retain their original layout. For a new
+ // challenge without any fully assessable board, partition only one board
+ // within its existing batch, preserving both matching formats and all cards.
+ const minimumEligible=new Map([[1,1],[4,1],[7,1],[10,1],[13,1]]);
  const beforeBook=run('JSON.stringify(book)');
  for(const start of [1,4,7,10,13]){
-  const {session,boards,positions}=JSON.parse(run(`(()=>{const session=makeSession({type:'challenge',ids:[${start},${start+1},${start+2}],origin:'#learn'});return JSON.stringify({session,boards:cumulativeRecallBoards(session),positions:packedPositions(session)})})()`));
+  const initial=JSON.parse(run(`(()=>{const session=makeSession({type:'challenge',ids:[${start},${start+1},${start+2}],origin:'#learn'});return JSON.stringify({session,boards:cumulativeRecallBoards(session),positions:packedPositions(session)})})()`));
+  const canScreen=c=>initial.session.context.ids.includes(c.lesson)&&!c.radical&&!c.componentOnly&&[...c.h].length===1&&engine.available(c).includes('meaning-to-glyph');
+  const signature=c=>JSON.stringify([c.senseId||c.h,c.lesson,c.p,c.m]);
+  const eligibleIds=initial.boards.flatMap(b=>b.cards.filter(canScreen).map(signature));
+  const {session,boards,positions,restored,unchanged,oldBoards,locations}=JSON.parse(run(`(()=>{
+   const old=${JSON.stringify(initial.session)},session=JSON.parse(JSON.stringify(old));
+   const eligible=c=>${JSON.stringify(eligibleIds)}.includes(JSON.stringify([cardId(c),c.lesson,c.p,c.m]));
+   prepareCumulativeRecallBoard(session,eligible);
+   const groups=groupsForSession(session);
+   const locations=[...groups.locations].every(([n,pos])=>n.deps.every(d=>groups.locations.get(d).batch<=pos.batch));
+   const before=cumulativeRecallBoards(old),after=cumulativeRecallBoards(session);
+   const restored=cumulativeRecallBoards(makeSession(session.context));
+   const answered={...old,boards:{'0:0':{complete:true}}};
+   const unchanged=!prepareCumulativeRecallBoard(answered,eligible);
+   return JSON.stringify({session,boards:after,positions:packedPositions(session),restored,unchanged,oldBoards:before,locations});
+  })()`));
+  assert.deepEqual(oldBoards,initial.boards,'previous saved plan stays fixed');
+  assert.deepEqual(restored,boards,'stored split reconstructs exactly');
+  assert.ok(unchanged&&locations,'started games and dependencies protected');
+  assert.deepEqual(boards.flatMap(b=>b.cards.map(signature)).sort(),initial.boards.flatMap(b=>b.cards.map(signature)).sort());
+  for(const b of boards)assert.ok(b.cards.length>=2&&b.cards.length<=12&&new Set(b.cards.map(c=>c.h)).size===b.cards.length);
+  const split=session.context.cumulativeSplit;
+  assert.equal(!!split,!initial.boards.some(b=>b.cards.length&&b.cards.every(canScreen)));
+  assert.equal(boards.length,initial.boards.length+(split?1:0));
   const before=JSON.stringify([session,navData]);
   assert.ok(boards.length>0);
   const eligible=boards.filter(b=>b.cards.length&&b.cards.every(c=>session.context.ids.includes(c.lesson)&&!c.radical&&!c.componentOnly&&[...c.h].length===1&&engine.available(c).includes('meaning-to-glyph')));
@@ -64,6 +87,7 @@ function runPlannerAcceptance(app,engine,review,cumulative,assert){
    for(const wrong of [false,true]){
     const result=cumulative.stage({turn:finish(choose('attempt-'+start+'-'+board.page+'-'+wrong),cumulative,wrong),session,boards,navData,now:140,selectStart});
     assert.ok(result);assert.equal(result.replaced,!wrong);assert.equal(result.session.finished,false);
+    assert.doesNotThrow(()=>validateTransferData({'hanzi-match-navigation-v1':result.navigation}));
     assert.deepEqual(result.session.completed,[]);assert.deepEqual(result.navigation.streetStamps,{});
     assert.equal(Object.keys(result.session.boards).length,wrong?0:1);
     const pos=turn.position,key=pos.index+':'+pos.page;

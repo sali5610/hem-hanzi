@@ -15,7 +15,7 @@ const session = makeApp();
 session.run('startLesson(1); hints=2; savePlayState()');
 const token = session.run('roundToken');
 const restored = makeApp(session.storage, '#lesson/1');
-assert.match(restored.run("$('#lessonpage').innerHTML"), /Tiếp tục lượt đang dở/);
+assert.match(restored.run("$('#lessonpage').innerHTML"), /id="startlesson"[^>]*>Tiếp tục · Nhận mặt bộ thủ/);
 restored.run("$('#startlesson').click()");
 assert.equal(restored.run('roundToken'), token);
 assert.equal(restored.run('hints'), 2);

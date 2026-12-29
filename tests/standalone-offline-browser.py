@@ -140,6 +140,10 @@ def check(engine):
             server.disconnected=True
             page.evaluate('async()=>{try{await sync()}catch(e){syncError(e)}}')
             assert page.evaluate('offlineMode')
+            # The persistent transport warning may overlap the start CTA.
+            # Keep it visible and exercise a genuine click instead of dismissing it.
+            page.wait_for_function("!document.querySelector('#system-notice').hidden")
+            assert page.locator('#system-notice').evaluate("e=>getComputedStyle(e).pointerEvents==='none'")
             page.locator('#startlesson').click()
             page.wait_for_function("currentView==='play' && !!playSession")
             page.evaluate('()=>pick(tiles.findIndex(t=>!t.done))')

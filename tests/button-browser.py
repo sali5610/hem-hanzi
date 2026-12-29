@@ -96,7 +96,11 @@ def check_settings(browser, width, height, touch):
     import re
     page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
     html = (root / 'index.html').read_text()
-    markup = re.search(r'<button id="open-settings"[\s\S]*?</dialog>', html).group()
+    gear_markup = re.search(r'<button id="open-settings"[\s\S]*?</button>', html).group()
+    settings_markup = re.search(r'<dialog id="settings-dialog"[\s\S]*?</dialog>', html).group()
+    markup = gear_markup + settings_markup
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
     app = (root / 'app.js').read_text()
     start = app.index("$('#sound').checked=progress.sound!==false;$('#sound').onchange=")
     end = app.index(";$('#continue').onclick", start)
@@ -135,7 +139,7 @@ def check_settings(browser, width, height, touch):
     for review in (False, True):
         page.locator('body').evaluate('(e,review)=>e.classList.toggle("review-theme",review)',review)
         gear.click()
-        assert dialog.is_visible() and not music.is_checked() and not sound.is_checked()
+        assert dialog.is_visible() and not music.is_checked() and not sound.is_checked(), errors
         assert page.evaluate('plays') == (1 if review else 0)
         bounds = dialog.bounding_box()
         assert bounds['x'] >= 0 and bounds['y'] >= 0
@@ -183,6 +187,7 @@ def check_settings(browser, width, height, touch):
         else: close.click()
         assert not dialog.is_visible()
         assert page.locator('#board-probe').is_visible()
+    assert not errors, errors
     page.close()
     print(f'{browser.browser_type.name} {width}x{height} settings interaction PASS', flush=True)
 
@@ -308,8 +313,8 @@ def check_fast_flip(browser, width, height, touch):
     assert tile.locator('.tile-hanzi').text_content() == '亻'
     assert tile.locator('.tile-hanzi').evaluate("""e=>{
       const s=getComputedStyle(e),m=new DOMMatrixReadOnly(s.transform);
-      return Math.abs(m.m42+parseFloat(s.fontSize)*.1)<.1;
-    }"""), (browser.browser_type.name,width,'hinted glyph optical centre')
+      return Math.abs(m.m42)<.1;
+    }"""), (browser.browser_type.name,width,'hinted glyph centred without vertical offset')
     page.evaluate('render()')
     assert tile.get_attribute('lang') == 'vi'
     assert tile.get_attribute('aria-label') == 'Ô úp 1'
@@ -326,8 +331,8 @@ def check_fast_flip(browser, width, height, touch):
     assert tile.locator('.tile-hanzi').text_content() == '亻'
     assert tile.locator('.tile-hanzi').evaluate("""e=>{
       const s=getComputedStyle(e),m=new DOMMatrixReadOnly(s.transform);
-      return Math.abs(m.m42+parseFloat(s.fontSize)*.1)<.1;
-    }"""), (browser.browser_type.name,width,'revealed glyph optical centre')
+      return Math.abs(m.m42)<.1;
+    }"""), (browser.browser_type.name,width,'revealed glyph centred without vertical offset')
     assert page.evaluate('preparations') == 2
     assert hit_areas(), (browser.browser_type.name,width,'revealed hit areas')
     interact()
@@ -348,7 +353,7 @@ def check_fast_flip(browser, width, height, touch):
     print(f'{browser.browser_type.name} {width}x{height} first-tap flip PASS',flush=True)
     page.close()
 
-# Glyph correction must be proportional and leave board/face geometry untouched.
+# The approved glyph layout is geometrically centred with no forced upward offset.
 def check_tile_text_alignment(browser, width, height, touch):
     page=browser.new_page(viewport={'width':width,'height':height},has_touch=touch,reduced_motion='reduce')
     styles=''.join('<style>'+(root / name).read_text()+'</style>' for name in links.styles)
@@ -369,7 +374,7 @@ def check_tile_text_alignment(browser, width, height, touch):
                   const s=getComputedStyle(g),m=new DOMMatrixReadOnly(s.transform);
                   const dx=(b.x+b.width/2)-(a.x+a.width/2),dy=(b.y+b.height/2)-(a.y+a.height/2);
                   const gx=(c.x+c.width/2)-(b.x+b.width/2),gy=(c.y+c.height/2)-(b.y+b.height/2)-m.m42;
-                  const optical=m.m42+parseFloat(s.fontSize)*.1;
+                  const optical=m.m42;
                   const inside=c.top>=a.top-1 && c.bottom<=a.bottom+1;
                   const square=e.parentElement.classList.contains('image-board')?Math.abs(a.width-a.height)<1:true;
                   return {dx,dy,gx,gy,optical,inside,square,face:[b.width,b.height],tile:[a.width,a.height],

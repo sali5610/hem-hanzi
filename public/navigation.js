@@ -1362,6 +1362,27 @@ function readRecallDraft(kind,saved){
 function activeRecallDraft(){const kind=recallKind();return kind==='cumulative'?smartChallengeDraft:kind==='due'?smartDueDraft:null;}
 function activeRecallReview(){const runtime=smartDueRuntime(),kind=recallKind();return kind==='cumulative'?runtime?.cumulative:kind==='due'?runtime?.review:null;}
 function cumulativeRecallBoards(session){return packedPositions(session).filter(p=>session.activities[p.index]?.key==='characters'&&p.page%2===0).map(p=>({...p,cards:activityBoards(session.activities[p.index],session)[p.page/2]||[]}));}
+// A dense 12-card board may mix entries with and without a validated recall
+// question. Only if no full text board can be assessed, split one untouched
+// board inside its existing dependency batch. Freeze the exact split in the
+// context so restored checkpoints and committed sessions rebuild the same plan.
+function prepareCumulativeRecallBoard(session,eligible){
+ if(session.context.type!=='challenge'||!session.groupedCurriculum||session.context.cumulativeSplit||
+    session.finished||Object.keys(session.boards||{}).length||session.completed?.length)return false;
+ const boards=cumulativeRecallBoards(session);
+ if(boards.some(b=>b.cards.length&&b.cards.every(eligible)))return false;
+ let best=null;
+ for(const b of boards){
+  const ids=b.cards.map(cardId);
+  if(ids.length<4||new Set(ids).size!==ids.length)continue;
+  const picked=b.cards.filter(eligible).slice(0,ids.length-2).map(cardId);
+  if(picked.length>=2&&(!best||picked.length>best.picked.length))best={version:1,board:ids,picked};
+ }
+ if(!best)return false;
+ session.context={...session.context,cumulativeSplit:best};
+ curriculumGroups.delete(session);
+ return true;
+}
 function startCumulativeRecallPreview(session){
  const runtime=smartDueRuntime();
  if(!runtime?.cumulative||!session.context.ids.every(lessonComplete))return false;
@@ -2900,7 +2921,17 @@ function startContext(ctx,only='all',skipRecallPreview=false){
  const savedId=ctx.type==='review'&&!ctx.selection?(ctx.drawer==='mistakes'?'review-mistakes':'review-practice'):null;
  const saved=savedId&&getSession(savedId);
  if(saved&&!saved.finished){go(sessionLink(saved));return}
- const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;if(!prior&&!skipRecallPreview&&ctx.type==='challenge'&&only==='all'&&startCumulativeRecallPreview(fresh))return;if(s===fresh){if(prior?.screenReceipt?.kind==='cumulative')s.screenReceipt=prior.screenReceipt;setPackedStart(s);}detachActivePlay();navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
+ const fresh=makeSession(ctx,only);if(!fresh){$('#appnotice').textContent='Chưa có nội dung phù hợp để luyện.';return}const prior=getSession(fresh.id),s=prior&&!prior.finished?prior:fresh;
+ if(!prior&&!skipRecallPreview&&ctx.type==='challenge'&&only==='all'){
+  const runtime=smartDueRuntime();
+  // A pre-existing uncommitted recall checkpoint must be restored with its
+  // original board layout instead of being silently repacked.
+  if(runtime?.engine&&ctx.ids.every(lessonComplete)&&!runtime.checkpoint?.read('cumulative')&&!smartChallengeDraft){
+   prepareCumulativeRecallBoard(fresh,c=>!c.radical&&!c.componentOnly&&[...c.h].length===1&&ctx.ids.includes(c.lesson)&&lessonComplete(c.lesson)&&
+    !!(book[cardId(c)]?.seen>0||book[cardId(c)]?.cleanRounds>0)&&runtime.engine.available(c).includes('meaning-to-glyph'));
+  }
+  if(startCumulativeRecallPreview(fresh))return;
+ }if(s===fresh){if(prior?.screenReceipt?.kind==='cumulative')s.screenReceipt=prior.screenReceipt;setPackedStart(s);}detachActivePlay();navigationData.sessions[s.id]=s;navigationData.lastSession=s.id;navPersist();go(sessionLink(s));}
 // Freeze pools within a session so a successful answer cannot remove the next review card.
 lessonPool=function(kind){return playSession?.activities.find(a=>a.key===kind)?.pool||[]};
 function recognition(key) { return key === 'radicals' || key === 'characters'; }
@@ -3443,6 +3474,18 @@ function packedCurriculumGroups(session){
       if(local.length>=2&&remaining.size-local.length>=2){sets.push(local);local.forEach(n=>remaining.delete(n))}
      }
      return [...sets,[...remaining]];
+    });
+   }
+   // The stored split names the exact original board, not a mutable page
+   // number. Reject malformed/stale splits; never move a saved card to a
+   // different dependency batch or create a singleton.
+   const split=session.context.cumulativeSplit;
+   if(dense&&session.context.type==='challenge'&&split?.version===1&&Array.isArray(split.board)&&Array.isArray(split.picked)){
+    rounds=rounds.flatMap(round=>{
+     const ids=round.map(n=>cardId(n.card)),picked=new Set(split.picked);
+     if(JSON.stringify(ids)!==JSON.stringify(split.board)||new Set(ids).size!==ids.length||
+        picked.size!==split.picked.length||picked.size<2||ids.length-picked.size<2||[...picked].some(id=>!ids.includes(id)))return [round];
+     return [round.filter(n=>picked.has(cardId(n.card))),round.filter(n=>!picked.has(cardId(n.card)))];
     });
    }
    for(const round of rounds){

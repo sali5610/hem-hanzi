@@ -39,7 +39,7 @@ const panel=run(`(()=>{
  return srsMemoryPanel(c,now)
 })()`)
 assert.match(panel,/<details class="study-memory">/)
-assert.match(panel.split('memory-breakdown')[0],/Đến hẹn ôn/)
+assert.match(panel,/<b>Ôn ngay<\/b>[^]*?Chưa đo · <span[^>]*>Âm đọc<\/span>/)
 assert.match(panel,/Đã đo 1\/2/)
 assert(!panel.includes('NaN'))
 console.log('Progressive examples, independent reading, first-use help, keyboard selection and earliest skill PASS')

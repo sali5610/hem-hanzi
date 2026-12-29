@@ -157,3 +157,5 @@ Lượt kiểm tra mặt chữ, chọn pinyin và dùng từ trong ngữ cảnh 
 
 ### 27/12/2026 · Footer popup và kết quả ôn
 Popup đọc, Bắt mạch và Hoạt động cuộn phần nội dung riêng. Bỏ qua tách khỏi đáp án. Footer đọc hiển thị Đúng/Sai, lựa chọn sai và đáp án đúng; đã xem lời giải giữ trạng thái không tính điểm. Tổng kết lượt dùng ba số liệu, danh sách thẻ và lịch sử ráp thu gọn. Regression cục bộ: transfer, round-results, context-practice, button-system.
+
+Snackbar thông báo trạng thái hệ thống là thông báo không modal: phần nền/chữ không chặn thao tác học bên dưới, chỉ nút hành động/đóng nhận tương tác. Giữ trạng thái mạng và đồng bộ ở Cài đặt ngay cả khi đóng snackbar. Quân chữ dùng tâm hình học chung cho mặt đang mở và gợi ý, không ép dịch glyph lên 0,1em.

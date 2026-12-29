@@ -1,6 +1,11 @@
 ### 29/12/2026 · Runtime giáo trình nhiều cấp
 Nối gói vào bản đồ, bài học, thẻ dùng chung, hình/âm và câu theo ba mức. Giữ số bài cũ, chỉ nối cuối. Test curriculum (fixture HSK 2/3), asset-versions, lesson-panels và transfer đạt. Chưa tích hợp ngân hàng active recall mới, registry lưu tiến trình đa cấp, chưa kiểm tra thiết bị, full QA hoặc sách thật. Không phát hành gói thật trước khi kiểm tra ánh xạ lưu/khôi phục và nội dung.
 
+### 29/12/2026 · Sửa bàn giao QA 52463750923
+- Snackbar mất kết nối/đồng bộ không chặn chạm vào nút học hoặc bàn; các nút Thử lại/Đóng vẫn nhận thao tác.
+- Tổng ôn mới có tối thiểu một bàn nhận diện đủ điều kiện ở mỗi nhóm HSK1 trong fixture đã học; chỉ khi không có bàn phù hợp mới tách một bàn theo đúng câu hỏi khả dụng, giữ batch tiền đề, không tách thành bàn lẻ và không thay phiên đã lưu.
+- Giữ tâm hình học quân chữ theo yêu cầu bỏ dịch lên 0,1em; giữ khoảng 8px từ HUD đến thanh tiến độ. Sửa fixture thực tế của Cài đặt âm thanh, Recall keyboard/touch và nhãn Tiếp tục, không đổi mặc định âm thanh hoặc lựa chọn đã lưu.
+
 ### 29/12/2026 · Chuẩn hóa đầu vào giáo trình
 Thêm compiler JSON ngoại tuyến, quy trình mở cấp và test:curriculum vào prebuild. Regression cục bộ đạt trên HSK 1 và fixture HSK 2/3. Chưa có sách HSK 2, gói thật, adapter runtime hay full QA. Giữ nguyên app và tiến trình.
 

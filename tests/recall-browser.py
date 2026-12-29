@@ -21,6 +21,8 @@ from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1] / 'public'
 nav = (root / 'navigation.js').read_text()
+app = (root / 'app.js').read_text()
+focus_policy = app[app.index('// Focus follows intentional keyboard navigation'):app.index('function prefersReducedMotion')]
 cloud = (root / 'cloud-save.js').read_text()
 html = (root / 'index.html').read_text()
 
@@ -79,7 +81,7 @@ let currentView='review',started=0,held=false,releaseLock=null;
 const go=hash=>{location.hash=hash};
 const startContext=()=>{started++;go('#play/fixture')};
 const lock=fn=>navigator.locks.request('recall-fixture-lock',async()=>{if(held){held=false;await new Promise(resolve=>releaseLock=resolve);releaseLock=null}return fn()});
-""" + checkpoint + """
+""" + focus_policy + checkpoint + """
 const storage=createLocalRecallCheckpoint({store:localStorage,scopeKey:k=>'fixture:'+k,identity:()=>({owner:'fixture',epoch:'a'}),available:()=>true,lock});
 const smartReviewRuntime={engine:recallEngine,review,cumulative,protocol,checkpoint:storage};
 """ + reset + back + preview + """
