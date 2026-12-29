@@ -225,7 +225,7 @@ const renderUsagePage = (function () {
  }
  function comparisonSenseLabels(rows){
   const distinct=[...new Map(rows.map(c=>[c.category,c])).values()];
-  return distinct.map(c=>`<small class="usage-sense${vocabularyTint(c)}">${esc(c.pos)} · ${esc(wordCategories[c.category]||'')}${distinct.length>1?' · '+esc(c.m):''}</small>`).join('');
+  return distinct.map(c=>`<small class="usage-sense${vocabularyTint(c)}" aria-label="${esc(c.pos)} · ${esc(wordCategories[c.category]||'')}">${esc(c.pos)}${distinct.length>1?' · '+esc(c.m):''}</small>`).join('');
  }
  function label(group) {
   if(knowledgeComparisonRelation(group)==='pronunciation-practice')return group.words.length+' từ luyện nghe';
@@ -234,6 +234,19 @@ const renderUsagePage = (function () {
   return group.words.map(word => comparisonTerm(word)).join(' / ');
  }
 
+ function soundSenses(cards){
+  const groups=new Map();
+  for(const card of cards){
+   const key=JSON.stringify([card.category,card.pos]);
+   if(!groups.has(key))groups.set(key,{card,lines:new Set()});
+   const example=card.wordComponent&&card.exampleWord?'<b lang="zh-CN">'+esc(card.exampleWord)+'</b> · ':'';
+   groups.get(key).lines.add(example+esc(card.m));
+  }
+  return [...groups].map(([key,{card,lines}])=>{
+   const [category,pos]=JSON.parse(key);
+   return `<div class="sound-sense${vocabularyTint(card)}">${[...lines].map(line=>'<p>'+line+'</p>').join('')}<small class="usage-sense" aria-label="${esc(pos)} · ${esc(wordCategories[category]||'')}">${esc(pos)}</small></div>`;
+  }).join('');
+ }
  function comparison(group) {
   if (group.kind === 'shape') return '<div class="usage-comparison shape-comparison">' + group.words.map(word =>
    `<article><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)} · ${esc(word.meaning)}</span><p>${esc(word.use)}</p></article>`).join('') + '</div>';
@@ -241,9 +254,7 @@ const renderUsagePage = (function () {
   if(group.soundMode==='sandhi')return '<div class="usage-comparison">'+group.words.map(word=>
    `<article class="${comparisonTint(comparisonCards(word)).trim()}"><h3 lang="zh-CN">${esc(word.h)}</h3><p>${esc(word.meaning)}</p><p>Pinyin gốc: ${esc(word.written)}</p><p>Cách đọc liền: ${esc(word.spoken)}</p></article>`).join('')+'</div>';
   if(group.kind==='sound')return '<div class="usage-comparison">'+group.words.map(word=>{
-   const rows=[...new Map(word.cards.map(c=>[(c.exampleWord||'')+'|'+c.m+'|'+c.pos,c])).values()];
-   return `<article class="${comparisonTint(rows).trim()}"><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)}</span>`+
-    rows.map(c=>`<p>${c.wordComponent&&c.exampleWord?'<b lang="zh-CN">'+esc(c.exampleWord)+'</b>':''}${esc(c.m)}</p><small class="usage-sense${vocabularyTint(c)}">${esc(c.pos)} · ${esc(wordCategories[c.category]||'Màu theo thẻ từ')}</small>`).join('')+'</article>';
+   return `<article class="sound-card${comparisonTint(word.cards)}"><div class="sound-heading"><h3 lang="zh-CN">${esc(word.h)}</h3><span>${esc(word.p)}</span></div>${soundSenses(word.cards)}</article>`;
   }).join('')+'</div>';
   return '<div class="usage-comparison">' + group.words.map(word => {
    const rows=comparisonCards(word);
@@ -334,12 +345,12 @@ const renderUsagePage = (function () {
      +(group.soundMode==='prosody'?'<p>Nghe cả từ, chú ý âm tiết được hỏi. Chọn thanh hoặc âm nhẹ.</p>':group.soundMode==='sandhi'?'<p>Nghe cả từ và chọn thanh của âm đầu khi nói liền. Pinyin gốc không đổi.</p>':'<p>Cùng âm phải dựa vào nghĩa hoặc từ ghép; khác thanh nghe trước khi chọn.</p>')
      +'<button type="button" class="primary" data-usage-start'+(count?'':' disabled')+'>Luyện so âm</button>'
      +(count?'':'<p>Nhóm này chưa có câu luyện phù hợp. Vẫn có thể xem bảng so sánh.</p>')
-     +'<details><summary>Xem bảng so sánh</summary>'+comparison(group)+'</details>');
+     +comparison(group));
     return;
    }
    const shape = group.kind === 'shape';
    render(heading(shape ? 'Phân biệt nét chữ' : group.title)
-    + (shape ? '<button type="button" class="primary" data-usage-start>Luyện nhận mặt chữ</button><details><summary>Xem bảng so sánh</summary>'+comparison(group)+'</details>' : comparison(group)+'<button type="button" class="primary" data-usage-start>Luyện tình huống</button>'));
+    + (shape ? '<button type="button" class="primary" data-usage-start>Luyện nhận mặt chữ</button>'+comparison(group) : comparison(group)+'<button type="button" class="primary" data-usage-start>Luyện tình huống</button>'));
   }
 
   let outcomes=[];
@@ -445,7 +456,7 @@ const renderUsagePage = (function () {
      option.classList.toggle('usage-valid',option.dataset.usageAnswer===question.answer);
      option.classList.toggle('usage-invalid',option===button&&!ok);
     });
-    surface.querySelector('.usage-feedback').innerHTML=`<h3>${ok?'Đúng rồi!':'Nghe và đối chiếu lại'}</h3>${question.masked?'<p class="usage-explanation">'+esc(question.why).replace(' — ','<br>').replaceAll(' · ','<br>')+'</p>':'<p>'+esc(question.why)+'</p>'}<details><summary>Xem bảng so sánh</summary>${comparison(active)}</details><button type="button" class="primary" data-usage-next>${index+1===queue.length?'Xem kết quả':'Câu tiếp theo'}</button>`;
+    surface.querySelector('.usage-feedback').innerHTML=`<h3>${ok?'Đúng rồi!':'Nghe và đối chiếu lại'}</h3>${question.masked?'<p class="usage-explanation">'+esc(question.why).replace(' — ','<br>').replaceAll(' · ','<br>')+'</p>':'<p>'+esc(question.why)+'</p>'}<button type="button" class="primary" data-usage-next>${index+1===queue.length?'Xem kết quả':'Câu tiếp theo'}</button>${comparison(active)}`;
    } else if (button.dataset.usageAnswer && !answered && queue) {
     const question = queue[index];
     const origin=sourceGroup(question);
@@ -464,8 +475,7 @@ const renderUsagePage = (function () {
     });
     surface.querySelector('.usage-feedback').innerHTML = `<h3>${active.kind === 'shape' ? (ok ? 'Đúng mặt chữ!' : 'Nhìn lại nét khác nhau') : (ok ? 'Đúng tình huống!' : 'Chưa hợp tình huống này')}</h3>
      <p>${esc(question.why)}</p>${!ok && active.kind === 'shape' ? '<p>' + esc(button.dataset.usageAnswer) + ' · ' + esc(origin.words.find(w => w.h === button.dataset.usageAnswer).use) + '</p>' : ''}<p>${active.kind === 'shape' ? 'Mặt chữ đúng' : 'Cách nói phù hợp'}: <b>${question.answers.map(esc).join(' / ')}</b></p>
-     <details><summary>${active.kind === 'shape' ? 'Xem lại nét khác nhau' : 'So sánh lại các từ'}</summary>${comparison(origin)}</details>
-     <button type="button" class="primary" data-usage-next>${index + 1 === queue.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>`;
+     <button type="button" class="primary" data-usage-next>${index + 1 === queue.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>${comparison(origin)}`;
    } else if (button.hasAttribute('data-usage-next') && answered) {
     index++;
     if(index===queue.length)gameTone(scoreCue(correct,queue.length));

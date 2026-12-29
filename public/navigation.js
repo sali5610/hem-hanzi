@@ -2334,6 +2334,9 @@ function renderSupplementalReview(){
  bind('recall-skip',()=>answer(null));bind('recall-close',close);return true;
 }
 
+function readingResult(title,body){
+ return '<section class="reading-result"><strong>'+title+'</strong>'+body+'</section>';
+}
 function learningHelp(title,body){
  return '<details class="lesson-vocabulary due-priority-help"><summary>'+title+'</summary><div class="due-help-body">'+body+'</div></details>';
 }
@@ -2354,8 +2357,7 @@ function introduceHelp(root,key,eligible){
  help.open=true;
 }
 function readingHelp(){
- return learningHelp('Gợi ý ảnh hưởng kết quả thế nào?',
-  '<p>Tự đọc được ghi riêng với câu có gợi ý. Xem lời giải không tính điểm. Câu bỏ qua chưa được tính là đã đọc.</p>');
+ return '<p class="reading-rules">Tự đọc và đọc có gợi ý được ghi riêng. Xem lời giải không tính điểm. Bỏ qua vẫn tính là chưa đọc.</p>';
 }
 function dueReviewOverviewHTML({dueCount,count,turn,split,errors,practiceBatch,supplemental=[],deferred=0,reviewedCount=0,singleRadical=null}){
  const knownErrors=queuedRecallCards(errors).length;
@@ -3867,7 +3869,7 @@ finish=function(restored=false){if(!playSession)return;locked=true;baseFinish();
   const metrics=[[answers.filter(x=>x==='remembered').length,playSession.context.adaptiveSrs?'Lượt đạt':'Đã nhớ'],[answers.filter(x=>x==='forgotten').length,'Cần luyện'],[dueReviewCards().length,'Thẻ đến hẹn']];
   const history=[1,7].map(days=>({days,...assemblyRetention(days)})).filter(row=>row.total);
   const html='<div class="review-metrics">'+metrics.map(([value,label])=>'<div><strong>'+value+'</strong><small>'+label+'</small></div>').join('')+'</div>'+
-   (forgotten.length?'<details><summary>Thẻ cần luyện ('+forgotten.length+')</summary>'+forgotten.map(id=>'<span lang="zh-CN">'+escapeText(cardFor(id)?.h||id)+'</span>').join(', ')+'</details>':'')+
+   (forgotten.length?'<div class="review-misses"><strong>Thẻ cần luyện ('+forgotten.length+')</strong> '+forgotten.map(id=>'<span lang="zh-CN">'+escapeText(cardFor(id)?.h||id)+'</span>').join(', ')+'</div>':'')+
    (history.length?'<details><summary>Lịch sử tự ráp</summary>'+history.map(row=>'<p>Sau '+row.days+' ngày · '+row.correct+'/'+row.total+' đúng</p>').join('')+'</details>':'');
   summary.innerHTML=html;
   $('#due-result').innerHTML=html;
@@ -4961,7 +4963,7 @@ function renderTransferDrawer(page){
   +'<section class="activity-plan due-group-plan"><h2>Nhóm đọc'+(shown.length?' ('+state.groups.length+')':'')+'</h2>'+(shown.length?shown.map(transferGroupMarkup).join(''):state.pool.length?'<p>Đã luyện xong. Câu vừa làm sẽ nghỉ ít nhất một ngày.</p>':'<p>Chưa đủ thẻ đã học để ghép thành câu. Hãy học thêm từ rồi quay lại nhé.</p>')
   +(rest>0?'<p>Còn '+rest+' nhóm khác. Đọc xong một nhóm, danh sách sẽ xếp lại.</p>':'')+readingHelp()+transferPriorityHelpMarkup()+'</section>'
   +(state.pool.length&&!readingLevel?transferEntry(0):'')+'</section>'
- introduceHelp(page,'reading',!!shown.length&&!Object.keys(state.history||{}).length)
+
  page.querySelectorAll("[data-difficulty]").forEach(b=>b.onclick=()=>{
   readingLevel=Number(b.dataset.difficulty)
   renderTransferDrawer(page)
@@ -5111,9 +5113,9 @@ function transferResultHTML(answers,total,saved){
  }).join('');
  return '<p role="status">Đã trả lời '+answers.length+'/'+total+' câu'+(skipped?' · Bỏ qua '+skipped:'')+'</p>'+
   (answers.length?'<p>Tự đọc đúng <b>'+independent.length+'</b> câu</p>':'')+
-  (revisit.length?learningHelp('Nên xem lại ('+revisit.length+')',rowsHTML(revisit)):'')+
-  (independent.length?learningHelp('Câu tự đọc đúng ('+independent.length+')',rowsHTML(independent)):'')+
-  (answers.length?learningHelp('Kết quả theo cách đọc',
+  (revisit.length?readingResult('Nên xem lại ('+revisit.length+')',rowsHTML(revisit)):'')+
+  (independent.length?readingResult('Câu tự đọc đúng ('+independent.length+')',rowsHTML(independent)):'')+
+  (answers.length?readingResult('Kết quả theo cách đọc',
     (fresh.length?'<h3>Câu mới chưa gặp</h3>'+groups(fresh):'')+
     (other.length?'<h3>Các câu còn lại</h3>'+groups(other):'')):'')+
   (saved?'<small>Lịch sử đọc được lưu cùng tiến trình học.</small>':'<p role="alert" data-reading-save>Có kết quả chưa lưu được trên máy.</p>');

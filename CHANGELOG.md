@@ -1,3 +1,6 @@
+### 29/12/2026 · Thẻ so âm và kết quả ôn
+Đặt pinyin cạnh chữ, gom nghĩa theo từ loại và màu, tăng tương phản. Hiện sẵn bảng so sánh, thẻ đã luyện và cần luyện, quy tắc gợi ý, kết quả đọc, chiết tự ngắn và mẹo. Kiểm tra cú pháp và hai test visible-review, compact-assembly đạt. Chưa thử Safari. Giữ hash fsrs-vendor.js từ manifest.
+
 ### 29/12/2026 · Thu gọn bàn ráp và kết quả
 Hai trạng thái dùng chung chiều cao tối thiểu 432px, 12 mảnh chia 4 cột. Mở chiết tự để xem thêm. Đã kiểm tra cú pháp và hash file sửa, giữ hash fsrs-vendor.js theo manifest. Chưa đo trên trình duyệt.
 

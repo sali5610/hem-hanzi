@@ -356,7 +356,7 @@ function renderRoundRewards(){
  const retry=SRS_ACTIVE?[]:Object.values(book).filter(card=>card.needsReview&&card.wrongRound===roundToken);
  retry.forEach(card=>reviewed.add(cardId(card)));
  const list=$('#round-list');
- if(list){list.open=false;list.hidden=!roundHits.length}
+ if(list){list.hidden=!roundHits.length}
  $('#roundcards-title').textContent=component?'Mục đã luyện':'Thẻ đã luyện';
  const count=SRS_ACTIVE?Math.max(0,tries-matched):retry.length;
  $('#resultstats').innerHTML=`<div><b>${reviewed.size}</b><span>${component?'mục':'thẻ'} đã luyện</span></div><div><b>${fresh}</b><span>thẻ mới</span></div><div><b>${up}</b><span>thẻ lên cấp</span></div><div><b>${count}</b><span>${SRS_ACTIVE?'lần thử sai':'thẻ cần ôn lại'}</span></div>`;

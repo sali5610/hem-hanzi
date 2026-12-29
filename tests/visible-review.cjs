@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const read=file=>require('node:fs').readFileSync('public/'+file,'utf8');
+const nav=read('navigation.js');
+assert.match(read('index.html'),/<section id="round-list"/);
+assert.doesNotMatch(read('rewards.js'),/list.open=false/);
+assert.match(read('rewards.js'),/list.hidden=!roundHits.length/);
+assert.match(nav,/forgotten.length\?'<div class="review-misses"/);
+assert.doesNotMatch(read('context-practice.js'),/<summary>Xem bảng so sánh/);
+const help=Function(nav.match(/function readingHelp\(\)\{[^}]+\}/)[0]+';return readingHelp()')();
+assert.doesNotMatch(help,/<details/);
+assert.match(help,/không tính điểm/);
+const luminance=hex=>hex.match(/../g).map(v=>parseInt(v,16)/255).reduce((sum,c,i)=>sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4),0);
+for(const [light,dark] of [['ffffff','306447'],['fff8e8','302b34'],['fae8ad','302b34'],['fbe6e6','302b34']])
+ assert.ok((luminance(light)+.05)/(luminance(dark)+.05)>=4.5);
+const source=read('context-practice.js');
+const render=Function('esc','vocabularyTint','wordCategories',source.slice(source.indexOf(' function soundSenses('),source.indexOf(' function comparison(group)'))+';return soundSenses')(String,c=>c.pos?' vocab-tint vocab-'+c.category:'',{noun:'Hồng nhạt'});
+const noun={pos:'Danh từ',category:'noun',m:'việc'};
+const html=render([noun,noun,{...noun,wordComponent:true,exampleWord:'没事'}]);
+assert.equal(html.match(/<small/g).length,1);
+assert.equal(html.match(/<p>/g).length,2);
+assert.ok(html.includes('没事'));
+assert.match(render([{pos:'Số từ',category:'number',m:'mười'}]),/vocab-number/);

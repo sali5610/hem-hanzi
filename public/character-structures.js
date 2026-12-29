@@ -2994,7 +2994,7 @@ function assemblyResultHTML(task,card){
  const resultLayout=grouped?'horizontal':task.layout;
  const resultParts=grouped?parts.join(''):assemblySlotLayout(task,parts);
  const note=conciseOriginHTML(task.h,review,card,task.parts);
- return '<section class="assembly-result" aria-label="Cấu tạo chữ đã ráp đúng"><header aria-live="polite"><span>Ráp đúng</span><strong lang="zh-CN">'+structureText(task.h)+'</strong>'+(type?'<span class="liushu-badge '+liushuKinds[type]+'">'+structureText(type)+'</span>':'<small>Lục thư · [Chưa xác minh]</small>')+'</header><div class="assembly-target solved '+resultLayout+'">'+resultParts+'</div><details class="assembly-explanation"><summary>Chiết tự và mẹo nhớ</summary>'+note+'</details><button type="button" id="nextassembly" class="primary">Mở thẻ</button></section>';
+ return '<section class="assembly-result" aria-label="Cấu tạo chữ đã ráp đúng"><header aria-live="polite"><span>Ráp đúng</span><strong lang="zh-CN">'+structureText(task.h)+'</strong>'+(type?'<span class="liushu-badge '+liushuKinds[type]+'">'+structureText(type)+'</span>':'<small>Lục thư · [Chưa xác minh]</small>')+'</header><div class="assembly-target solved '+resultLayout+'">'+resultParts+'</div>'+note+'<button type="button" id="nextassembly" class="primary">Mở thẻ</button></section>';
 }
 
 // Kangxi forms, readings and stroke groups from the project radical index.
