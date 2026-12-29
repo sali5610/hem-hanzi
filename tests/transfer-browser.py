@@ -80,6 +80,8 @@ with sync_playwright() as pw:
             # Every card is learned, so no sentence has exactly one unknown word: inference is explained, not offered.
             assert page.locator('#transfer-reader .transfer-mode').count() == 2, where
             assert 'Chưa có câu chỉ chứa một từ chưa học' in page.locator('#transfer-reader').inner_text(), where
+            plan = page.evaluate("""()=>transferPlan(readingPool(0,Infinity),transferHistory(transferKey()),'Đọc ngoài đời').map((d,i)=>({h:d.h,kind:readingExercise(d,0,i,{}),answer:drillSpec('listen',d)?.answer}))""")
+            assert [x['kind'] for x in plan] == [None,'listen',None], (where,plan)
             page.locator('#transfer-reader .transfer-mode', has_text='Đọc ngoài đời').click()
             for i in range(3):
                 check_fit(page, f'{where} item {i}')
@@ -95,9 +97,23 @@ with sync_playwright() as pw:
                     assert face['weight'] == '400' and face['count'] >= 2 and not face['bad'], (where, face)
                     d.get_by_role('button', name='Nghe', exact=True).click()
                     assert 'tắt' in d.locator('.tips').inner_text(), where
-                d.locator('.options button').first.click()
+                if plan[i]['kind']=='listen':
+                    # The muted fixture must not bypass the listening guard.
+                    assert 'Nghe hiểu' in d.locator('header b').inner_text(), (where,i)
+                    answer = d.locator('.options button', has_text=plan[i]['answer'])
+                    answer.click()
+                    assert 'Nghe hết câu hoặc chọn Xem chữ' in d.locator('.tips').inner_text(), (where,i)
+                    assert not d.locator('.feedback').inner_text().strip(), (where,i)
+                    d.get_by_role('button', name='Nghe', exact=True).click()
+                    assert 'Giọng đọc đang tắt' in d.locator('.tips').inner_text(), (where,i)
+                    d.get_by_role('button', name='Xem chữ', exact=True).click()
+                    answer.click()
+                    assert d.locator('.feedback').inner_text().startswith('✓ Đúng có gợi ý'), (where,i)
+                else:
+                    d.locator('.options button').first.click()
+                assert not errors, (where,i,errors)
                 fb = d.locator('.feedback').inner_text()
-                assert fb.startswith(('✓ Đúng','✕ Sai','Đã xem lời giải')), (where, fb)
+                assert fb.startswith(('✓ Đúng','✕ Sai','Đã xem lời giải')), (where,i,fb)
                 assert d.locator('.analysis .sentence-hanzi').count() >= 1, where
                 assert d.locator('.options button:not([disabled])').count() == 0, where
                 check_fit(page, f'{where} feedback {i}')
@@ -109,8 +125,12 @@ with sync_playwright() as pw:
             assert page.evaluate('location.hash') == hash0, where
             # Reading history is synced in navigationData.reading, not a device-only key.
             assert page.evaluate("Object.keys(localStorage).filter(k=>k.includes('reading-v1')).length") == 0, where
-            stored = page.evaluate("Object.keys(navigationData.reading||{})")
-            assert len(stored) == 3, (where, stored)
+            stored = page.evaluate("navigationData.reading||{}")
+            expected = {item['h'] for item in plan}
+            drill_key = 'practice/listen/'+plan[1]['h']
+            assert set(stored) == expected | {drill_key}, (where, stored)
+            assert all(not stored[h].get('seenOnly') for h in expected), (where,stored)
+            assert stored[drill_key]['correct'] and stored[drill_key]['hints']==['Gợi ý'] and stored[drill_key]['attempts']==1, (where,stored[drill_key])
 
             # 1b. Priority groups: the first group opens directly, has no mode menu, and the list re-ranks after close.
             # Pin the format for this reading-specific priority and typography fixture.

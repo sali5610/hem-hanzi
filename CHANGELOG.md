@@ -1,3 +1,6 @@
+### 29/12/2026 · Cập nhật browser test đọc/nghe
+Sau khi spacing đạt toàn bộ ma trận browser, sửa fixture Phase 6 để thực hiện bước nghe hoặc Xem chữ trước khi trả lời, xác nhận receipt câu và bài nghe riêng. Chỉ test; chưa xác minh browser lại.
+
 ### 29/12/2026 · Khép lỗi UI/audio sau QA
 Giữ đề ráp chữ ngắn gọn: khoảng sau nhãn lượt 8px; nghĩa/pinyin cùng hàng cách 8px, tự wrap với gap dọc 4px khi hẹp. Giữ spacing HUD và kết quả. Fixture audio theo catalogue mới, thêm hồi quy file ghi âm riêng theo nghĩa. Kiểm thử cục bộ audio/compact-assembly/asset-versions đạt; browser và audit audio CI cần xác minh, chưa deploy.
 
