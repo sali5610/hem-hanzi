@@ -1,3 +1,22 @@
+### 29/12/2026 · Đợt D · QA sau A–C
+Bản chơi thử ngoại tuyến báo chỉ lưu trên máy. Khôi phục đơn vị kỹ năng, giải thích giới hạn của nhận diện và rút gọn tiêu đề thẻ đã luyện. Kiểm tra nhãn zh-Latn, giới hạn bàn chữ 12 và bàn cũ 6, giữ kiểm tra trùng chữ.
+Nền c30ca52. 24/27 bộ Node đạt lượt đầu, 3 bộ còn lại đạt khi chạy lại cùng các phần liên quan. Không thay đổi lịch ôn. Không deploy.
+
+| Heuristic NN/g | Bằng chứng và phần còn lại |
+|---|---|
+| 1. Trạng thái | system-notice, recovery-a. Đã sửa thông báo chơi thử. Cần xem vị trí trên iPhone. |
+| 2. Ngôn ngữ | collection-dashboard, ux-b. Phân biệt thẻ, kỹ năng, bàn. Cần người học đánh giá mức dễ hiểu. |
+| 3. Kiểm soát | recall-resume, round-results. Quay lại, cuộn, tải lại qua nửa đêm. Chưa thử đóng cưỡng bức PWA. |
+| 4. Nhất quán | button-system, lesson-panels. Chưa xem bố cục ở 320–1440px. |
+| 5. Ngăn lỗi | recovery-a, assembly-review. Bấm lặp, phiên thay đổi, thử lại. Chưa thử cảm ứng thật. |
+| 6. Nhận biết | ux-b, ux-c. Mốc mở bàn, gợi ý, lịch theo kỹ năng. |
+| 7. Hiệu suất | dependency-batches, transfer. Nhóm nhỏ, hai định dạng nhận mặt, chuyển mức. Chưa đo tốc độ trên máy yếu. |
+| 8. Tối giản | study-examples, ux-c. Thu gọn ví dụ, kết quả, chi tiết. Chưa nghiệm thu zoom và bàn phím ảo. |
+| 9. Phục hồi | cloud-save, standalone-offline-shell, recall-resume. Mạng và ghi lỗi giả lập, chưa kiểm tra đồng bộ máy chủ thật. |
+| 10. Trợ giúp | ux-c. Trợ giúp khi vào lần đầu trong phiên, giữ lựa chọn bàn phím. Chưa kiểm tra VoiceOver. |
+
+Chưa đạt điều kiện kết luận QA toàn diện. Chromium thiếu binary, WebKit không có màn hình ảo khả dụng.
+
 ### 29/12/2026 · Đợt C · Thẻ, tổng kết và trợ giúp
 Thẻ hiển thị bốn ví dụ đầu, mở thêm để xem và nghe các ví dụ khác. Mốc ôn sớm nhất tính cả âm đọc và ngữ cảnh. Giải thích trạng thái và thu gọn chi tiết kỹ năng. Tổng kết tách câu tự đọc đúng khỏi câu cần xem lại. Thêm trợ giúp về gom thẻ, gợi ý và lưu tiến trình. Giữ vị trí bàn phím khi chọn, bổ sung nhãn ngôn ngữ, chế độ giảm chuyển động và tương phản hệ thống. Kiểm tra đúng mục từ trước khi tạo lựa chọn thanh điệu. Không đổi cách tính điểm hoặc lịch SRS.
 Đạt 15 bộ Node gồm ux-c, ux-b, recovery-a, memory-status-batch (347 mục), test-srs-tones (1.468 ca), transfer, round-results, due-daily-coordination, recall-resume, context-practice, button-system, last-card, lesson-panels, asset-versions và system-notice. Hướng dẫn tự mở tối đa một lần mỗi loại trong phiên trang. Chưa nghiệm thu trình duyệt, VoiceOver, độ tương phản và zoom trên thiết bị. Chưa deploy.

@@ -331,9 +331,9 @@ function srsMemoryPanel(card,now=Date.now()){
    (row.available===false?'':'<small>'+srsWaitLabel(row.due,now)+(row.historyConflict?' · Lịch sử cũ có mốc khác nhau':measured?' · Độ bền '+(row.stability<1?Math.max(1,Math.round(row.stability*24))+' giờ':Math.round(row.stability*10)/10+' ngày')+' · '+srsEvidenceLabel(row):' · Chờ đánh giá')+'</small>')+'</div>';
  };
  return '<details class="study-memory"><summary>Trạng thái trí nhớ '+srsMemoryStatusTag(memory.status)+'</summary><div class="memory-content"><p>'+memoryDescriptions[memory.status]+'</p>'+next+
-  '<details class="memory-breakdown"><summary>Chi tiết từng kỹ năng · Đã đo '+memory.assessed+'/'+memory.rows.length+'</summary>'+status.rows.map(rowHtml).join('')+
+  '<details class="memory-breakdown"><summary>Chi tiết từng kỹ năng · Đã đo '+memory.assessed+'/'+memory.rows.length+' kỹ năng</summary>'+status.rows.map(rowHtml).join('')+
   (memory.supplemental.length?'<p><b>Âm đọc và ngữ cảnh</b></p>'+memory.supplemental.map(rowHtml).join(''):'')+
-  '<p class="memory-note">Mỗi kỹ năng có lịch ôn riêng. Mục tiêu ghi nhớ '+Math.round(SRS_TARGET*100)+'%. Cấp thẻ không quyết định lịch ôn.</p></details></div></details>';
+  '<p class="memory-note">Mỗi kỹ năng có lịch ôn riêng. Mục tiêu ghi nhớ '+Math.round(SRS_TARGET*100)+'%. Cấp thẻ không quyết định lịch ôn. Nhận diện đúng không đồng nghĩa với tự nói hoặc viết được.</p></details></div></details>';
 }
 function reviewLabel(d){
  if(SRS_ACTIVE){
@@ -357,7 +357,7 @@ function renderRoundRewards(){
  retry.forEach(card=>reviewed.add(cardId(card)));
  const list=$('#round-list');
  if(list){list.open=false;list.hidden=!roundHits.length}
- $('#roundcards-title').textContent=component?'Xem mục đã luyện':'Xem thẻ đã luyện';
+ $('#roundcards-title').textContent=component?'Mục đã luyện':'Thẻ đã luyện';
  const count=SRS_ACTIVE?Math.max(0,tries-matched):retry.length;
  $('#resultstats').innerHTML=`<div><b>${reviewed.size}</b><span>${component?'mục':'thẻ'} đã luyện</span></div><div><b>${fresh}</b><span>thẻ mới</span></div><div><b>${up}</b><span>thẻ lên cấp</span></div><div><b>${count}</b><span>${SRS_ACTIVE?'lần thử sai':'thẻ cần ôn lại'}</span></div>`;
 }

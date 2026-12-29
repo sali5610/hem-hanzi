@@ -1,3 +1,6 @@
+### 29/12/2026 · Đợt D · QA sau A–C
+Bản chơi thử ngoại tuyến báo chỉ lưu trên máy. Khôi phục đơn vị kỹ năng, giải thích giới hạn của nhận diện và rút gọn tiêu đề thẻ đã luyện. Kiểm tra nhãn zh-Latn, giới hạn bàn chữ 12 và bàn cũ 6, giữ kiểm tra trùng chữ.
+
 ### 29/12/2026 · Đợt C · Thẻ, tổng kết và trợ giúp
 Thẻ hiển thị bốn ví dụ đầu, mở thêm để xem và nghe các ví dụ khác. Mốc ôn sớm nhất tính cả âm đọc và ngữ cảnh. Giải thích trạng thái và thu gọn chi tiết kỹ năng. Tổng kết tách câu tự đọc đúng khỏi câu cần xem lại. Thêm trợ giúp về gom thẻ, gợi ý và lưu tiến trình. Giữ vị trí bàn phím khi chọn, bổ sung nhãn ngôn ngữ, chế độ giảm chuyển động và tương phản hệ thống. Kiểm tra đúng mục từ trước khi tạo lựa chọn thanh điệu. Không đổi cách tính điểm hoặc lịch SRS.
 
