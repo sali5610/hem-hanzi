@@ -5069,7 +5069,7 @@ function transferActivityState(n){
 }
 function transferActivity(n){
  const {open,complete,status,note,marker,progress}=transferActivityState(n)
- return '<div class="activity-group"><h3>Ra phố thử chữ</h3><button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small><small data-reading-progress '+(progress.length?'':'hidden')+'>'+transferLevelProgressText(progress)+'</small></span></button>'+'</div>'
+ return '<button type="button" class="activity-row" data-complete="'+complete+'" data-transfer="'+n+'" '+(open?'':'disabled')+'><span class="activity-marker '+(complete?'done':'')+'">'+marker+'</span><span class="activity-copy"><span class="activity-heading"><b>Ra phố thử chữ</b><span class="activity-meta">'+status+'</span></span><small>'+note+'</small><small data-reading-progress '+(progress.length?'':'hidden')+'>'+transferLevelProgressText(progress)+'</small></span></button>'
 }
 function refreshTransferActivity(n){
  // Keep the original button, keyboard focus, open lesson disclosures and scroll.

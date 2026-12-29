@@ -43,6 +43,8 @@ assert(run("$('#lessonpage').innerHTML.includes('data-transfer=\"6\"')"))
 {
  const row=()=>{const html=run("$('#lessonpage').innerHTML"),acts=html.slice(html.indexOf('lesson-activities'),html.indexOf('id="lesson-resources"'))
   assert(!html.slice(html.indexOf('id="lesson-resources"')).includes('data-transfer'),'resources keep no duplicate entrance')
+  assert.equal(acts.split('Ra phố thử chữ').length-1,1,'single reading title')
+  assert(!/class="activity-group">\s*<h3>Ra phố thử chữ/.test(acts))
   assert(acts.lastIndexOf('data-activity=')<acts.indexOf('data-transfer="6"'),'reading row comes after every game')
   return acts.slice(acts.lastIndexOf('<button',acts.indexOf('data-transfer="6"')),acts.indexOf('</button>',acts.indexOf('data-transfer="6"')))}
  run("var keepActivityComplete=activityComplete;activityComplete=(n,k)=>k!=='words';renderLessonPage(6)")

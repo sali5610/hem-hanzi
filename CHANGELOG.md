@@ -1,3 +1,6 @@
+### 29/12/2026 · Ra phố thử chữ trong bài học
+Bỏ khung nhóm và tiêu đề trùng, giữ nút có tiến độ. Kiểm tra cú pháp và renderer cô lập đạt ở trạng thái khóa, mở, hoàn tất. Chưa chạy toàn bộ transfer.cjs hay kiểm tra iPhone.
+
 ### 29/12/2026 · Lịch ôn trong thẻ
 Gom kỹ năng theo thời gian hiển thị, bỏ mục lồng và mô tả lặp. Giữ tag, lịch FSRS, phần trăm có bằng chứng. Syntax và kiểm thử renderer cô lập đạt cho lịch chung, lịch riêng, xung đột. Chưa chạy toàn bộ collection-dashboard hoặc thử iPhone.
 
