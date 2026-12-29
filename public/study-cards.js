@@ -67,7 +67,7 @@ sentencesHTML=function(rows,{expandable=false}={}){
 };
 renderLesson=function(d,pair){const rad=radicalLessons[d.h],family=familyLessonFor(d),word=wordLessons[d.h];if(rad)return `<div class="lesson-notes visual-lesson compact-lesson">${studyExamples(rad.chars,'Chữ chứa bộ này',true)}${sentencesHTML(rad.sentences)}${sourcesHTML([d.h,...rad.chars.map(x=>x[0])])}</div>`;
 if(family){const chars=pair?pair.map(x=>x.h):[d.h];return `<div class="lesson-notes visual-lesson compact-lesson">${pair?`<p class="shared-family">${family.shared}</p>`:'<h3>Cấu tạo chữ</h3>'}${(pair||[d]).map(card=>characterStructureHTML(card.h,card)).join('')}${studyExamples(family.examples.filter(r=>chars.some(h=>r[0].includes(h))),'Từ / cụm từ')}${sentencesHTML(chars.flatMap(h=>characterSentences[h]))}${sourcesHTML(family.sources)}</div>`}
-if(word)return `<div class="lesson-notes visual-lesson compact-lesson"><h3>Thành phần của từ</h3>${wordComponentBoxes(d.h)}${compoundNotesHTML(d.h)}${wordCharacterStructuresHTML(d.h,{...d,traditional:word.traditional})}${sentencesHTML(word.sentences)}</div>`;
+if(word)return `<div class="lesson-notes visual-lesson compact-lesson"><h3>Thành phần của từ</h3>${wordComponentBoxes(d.h)}${compoundNotesHTML(d.h,d)}${wordCharacterStructuresHTML(d.h,{...d,traditional:word.traditional})}${sentencesHTML(word.sentences)}</div>`;
 return `<div class="note">${d.n}</div>`};
 
 function bindExampleAudio(root) {

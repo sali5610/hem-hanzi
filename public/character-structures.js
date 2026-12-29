@@ -2909,6 +2909,7 @@ function conciseOriginHTML(h,review,card,parts){
  if(h==='兴'&&['大兴','大兴机场'].includes(context))tip='Ba nét trên như pháo giấy chào mừng. Ở tên Đại Hưng, giữ giọng cao ngang khi đọc xīng.';
  if(h==='点'&&['一点','一点儿'].includes(context))tip='Chỉ lấy một trong bốn giọt dưới ô vuông. Một giọt là một chút.';
  if(card?.h===h && Object.hasOwn(senseMemoryTips,card.senseId))tip=senseMemoryTips[card.senseId];
+ if(card?.courseKey && card.h===h && card.mnemonic)tip=card.mnemonic;
  const highlight=t=>structureText(t).replace(/\p{Script=Han}+/gu,x=>'<strong lang="zh-CN">'+x+'</strong>');
  const preview=(line?'<p class="structure-note">'+highlight(line)+'</p>':'')+
   (tip?'<p class="origin-tip"><strong>Mẹo nhớ</strong> · '+highlight(tip)+'</p>':'');

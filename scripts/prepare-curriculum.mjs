@@ -12,6 +12,10 @@ const source=readFileSync(file,'utf8')
 import {courseReview,embed} from './course-review.mjs'
 const data=compile(packs)
 const {rows,descriptors}=courseReview(data.cards)
+import {audit} from './course-quality.mjs'
+const report=audit(data,{deep:process.argv.includes('--decode')})
+for(const warning of report.warnings)console.warn('Review:',warning)
+if(report.errors.length)throw Error(report.errors.join('\n'))
 const outputs=[[file,renderCatalogue(source,data)]]
 for(const [path,name,items] of [
  ['active-recall.js','COURSE_RECALL',rows],

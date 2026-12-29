@@ -9,7 +9,7 @@ assert.equal(base.cards.length,653)
 assert.equal(keys.size,641)
 const q={prompt:'Chọn âm',answer:'mā mi',options:['mā mi','mà mi','má mi','mǎ mi']}
 const card={senseId:'fixture-ma',h:'妈咪',traditional:'媽咪',p:'mā mi',m:'mẹ',kind:'word',
-  category:'people',pos:'Danh từ',example:'妈咪！',translation:'Mẹ ơi!',mnemonic:'Gọi mẹ',
+  category:'people',pos:'Danh từ',compoundExplanation:'妈 chỉ mẹ, 咪 ghi âm trong cách gọi thân mật.',example:'妈咪！',translation:'Mẹ ơi!',mnemonic:'Gọi mẹ',
   audio:'fixture.mp3',image:'fixture.webp',review:{
     recognition:{prompt:'妈咪',answer:'mẹ',options:['mẹ','ba','chị','anh']},pinyin:q,
     context:{prompt:'Gọi mẹ',answer:'妈咪',options:['妈咪','爸','哥','姐']}}}
@@ -186,3 +186,8 @@ assert.equal(reloaded(`srsUniqueEntries([16,17].map(n=>{
 })).length`),1)
 assert.throws(()=>courseReview([{...added,review:{...added.review,context:{...added.review.context,answer:'爸'}}}]),/context/)
 console.log('Fresh runtime: shared FSRS history and single due entry across courses OK')
+
+const noteHTML=execute("compoundNotesHTML('妈咪',curriculumRuntime.card('fixture-ma'))")
+assert(noteHTML.includes(card.compoundExplanation)&&noteHTML.includes(card.mnemonic))
+assert(execute("compoundNotesHTML('妈咪',{courseKey:'hsk2/1',compoundExplanation:'<test>',mnemonic:'demo'})").includes('&lt;test&gt;'))
+assert(execute("conciseOriginHTML('好',characterReview('好'),{h:'好',courseKey:'hsk2/1',mnemonic:'fixture-special-tip'},[])").includes('fixture-special-tip'))

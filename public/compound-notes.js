@@ -776,8 +776,11 @@ const compoundStudyNotes = {
   "Một 一 giọt nước nhỏ như một trong bốn chấm dưới 点. Nhìn giọt ấy để nhớ lượng rất ít."
  ]
 };
-function compoundNotesHTML(word) {
- const notes = compoundStudyNotes[word];
+function compoundNotesHTML(word,card) {
+ // Imported meanings can share the same spelling with an older compound.
+ const notes = card?.courseKey && card.compoundExplanation
+  ? [card.compoundExplanation,card.mnemonic].map(escapeText)
+  : compoundStudyNotes[word];
  if (!notes) return '';
  return '<section class="compound-notes"><h3>Vì sao ghép như vậy?</h3><p>'+notes[0]+'</p><h3>Mẹo nhớ</h3><p>'+notes[1]+'</p></section>';
 }

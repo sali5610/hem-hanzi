@@ -1,3 +1,6 @@
+### 29/12/2026 · Chất lượng giáo trình mở rộng
+Kiểm tra kho chữ, nội dung theo nghĩa, câu và media trước khi sinh dữ liệu. Thẻ mở rộng dùng mẹo riêng và giải thích từ ghép theo nghĩa. Đạt test:curriculum, course-quality --decode, asset-versions, compound-notes, character-structures, character-tips, han-viet, game-audio, shared-learning-art, lesson-panels và transfer. Chỉ dùng mẫu giả lập và tài nguyên HSK 1, chưa có gói HSK 2 thật, chưa full QA hay thử iPhone. Không deploy.
+
 ### 29/12/2026 · Ôn và khôi phục xuyên cấp
 Biên dịch ngân hàng Active Recall và định danh Storage V2 cùng gói. Giữ lịch theo nghĩa, dùng câu đọc/ngữ cảnh của gói, không thêm bản sao cho mục tiêu học lại. Test curriculum với HSK 2/3 giả lập, asset-versions, active-recall, smart-review, recall-catalogue, recall-evidence, recall-checkpoint, storage-model-v2, storage-migration-v2 (local), storage-fsrs-v2 và srs-recall-screening đạt. Chưa có gói thật, chưa kiểm tra iPhone, sync đa thiết bị hay full QA. Không deploy/migrate dữ liệu thật.
 

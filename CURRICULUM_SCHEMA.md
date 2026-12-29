@@ -18,3 +18,9 @@ npm run prepare:curriculum nhúng JSON đã kiểm tra vào public/hsk-data.js. 
 - recognition và pinyin cần ít nhất bốn lựa chọn phân biệt để đủ ba đáp án nhiễu. recognition.answer là m, các nghĩa không chứa chữ Hán. Đề nhận diện chuẩn dùng h hoặc m theo chiều kiểm tra. pinyin.answer là p, prompt hiển thị chữ cần đọc.
 - context.answer là h, prompt là tình huống đủ phân biệt nghĩa. Mặc định lấy chữ nhiễu từ các phương án sai của context. Có thể khai báo recognition.glyphs riêng. Cần ít nhất ba chữ nhiễu khác nhau ngoài chữ đúng và phồn thể.
 - Khi duyệt kiểm tra các âm hợp lệ khác, từ đồng nghĩa, nội dung đáp án và ngữ cảnh. Bộ kiểm tra cấu trúc không tự đánh giá được các điểm này.
+
+## Chất lượng thẻ mở rộng
+- Mỗi thẻ mới cần ít nhất hai câu khác nhau trong practice của bài giới thiệu, có khóa nghĩa trong keys. Chỉ ghi example trên thẻ chưa đủ để nối kho ví dụ. Ghi pinyin và nghĩa Việt cho từng câu.
+- Từ ghép cần compoundExplanation giải thích vai trò từng chữ và thứ tự hoặc cách dùng cố định theo CONTENT_RULES.md. mnemonic ghi mẹo riêng của nghĩa này. Hai trường là văn bản thuần. Giao diện dùng lại khung giải thích và mẹo hiện có.
+- Bổ sung Hán Việt, cấu tạo và lục thư vào kho dùng chung nếu thiếu. Với chữ ngoài HSK 1, bổ sung shortOrigins, nguồn và lời giải thích trong characterReview, vai trò âm/nghĩa theo loại chữ. Không suy diễn từ mảnh IDS.
+- roles dùng tối đa sáu vị trí theo patternSyntaxRoles, giá trị nguyên không âm. Có thể đặt expression=true cho lời giao tiếp cố định không có khung cú pháp. Dùng nhãn structure ổn định và riêng cho từng mẫu trong bài.
