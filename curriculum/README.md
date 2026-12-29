@@ -1,0 +1,1 @@
+Đặt hsk2.json, hsk3.json… theo CURRICULUM_SCHEMA.md tại đây. Chỉ chứa gói đã soạn, không đưa PDF, dữ liệu người học hoặc fixture vào thư mục. npm run test:curriculum đọc tất cả gói theo thứ tự số. Chưa có gói nghĩa là chỉ kiểm tra HSK 1 và fixture.

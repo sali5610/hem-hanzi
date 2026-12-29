@@ -41,7 +41,7 @@ Lật tile: phản hồi mặt thẻ ngay trong thao tác, tái sử dụng node
 
 Hàng nhóm hoạt động: tên nhóm và trạng thái/số mục nằm cùng hàng, sát nhau với gap 10px; danh sách chữ Hán ở dòng dưới dùng toàn bộ chiều ngang. Nhóm đã học dùng nền xanh nhạt và chữ xanh đậm; nhóm chưa học giữ nền giấy, nhóm khoá giữ disabled. Áp dụng trang bài học, menu hoạt động và hàng legacy; không đổi điều kiện hoàn thành/mở khóa.
 
-Bàn đang chơi: 4px giữa nhãn bài và title, 16px từ header đến HUD, padding HUD 8px dọc/12px ngang, 8px từ HUD đến thanh tiến độ, 16px trước tab/hướng dẫn, 12px sau hướng dẫn, 16px sau đề bài. Cụm đề ráp chữ dùng gap 4px (8px sau nhãn lượt), không padding lồng; ẩn difficulty khi rỗng. Giữ spacing riêng màn hoàn thành và không đổi nội dung hoặc gameplay.
+Bàn đang chơi: 4px giữa nhãn bài và title, 16px từ header đến HUD, padding HUD 8px dọc/12px ngang, 8px từ HUD đến thanh tiến độ, 16px trước tab/hướng dẫn, 12px sau hướng dẫn, 16px sau đề bài. Cụm đề ráp chữ: nhãn lượt đứng riêng, cách hàng nghĩa và pinyin 8px; nghĩa/pinyin cùng hàng nếu đủ chỗ, cách ngang 8px, tự xuống dòng với gap dọc 4px khi hẹp; không padding lồng; ẩn difficulty khi rỗng. Giữ spacing riêng màn hoàn thành và không đổi nội dung hoặc gameplay.
 
 Mỗi tile chỉ nhận tương tác trong vùng nút của mình; mặt chữ, tranh và trang trí không bắt pointer độc lập hoặc tràn sang tile khác. Hover chỉ trên chuột; test chạm thật trên mobile.
 
@@ -157,3 +157,5 @@ Lượt kiểm tra mặt chữ, chọn pinyin và dùng từ trong ngữ cảnh 
 
 ### 27/12/2026 · Footer popup và kết quả ôn
 Popup đọc, Bắt mạch và Hoạt động cuộn phần nội dung riêng. Bỏ qua tách khỏi đáp án. Footer đọc hiển thị Đúng/Sai, lựa chọn sai và đáp án đúng; đã xem lời giải giữ trạng thái không tính điểm. Tổng kết lượt dùng ba số liệu, danh sách thẻ và lịch sử ráp thu gọn. Regression cục bộ: transfer, round-results, context-practice, button-system.
+
+Snackbar thông báo trạng thái hệ thống là thông báo không modal: phần nền/chữ không chặn thao tác học bên dưới, chỉ nút hành động/đóng nhận tương tác. Giữ trạng thái mạng và đồng bộ ở Cài đặt ngay cả khi đóng snackbar. Quân chữ dùng tâm hình học chung cho mặt đang mở và gợi ý, không ép dịch glyph lên 0,1em.

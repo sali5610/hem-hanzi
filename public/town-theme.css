@@ -401,19 +401,26 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #playpage .arena:not(:has(#round-actions:not([hidden]))) #lesson { display:block;margin:0 0 4px;line-height:1.4; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) #title { margin:0; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) > .hud {
- margin:0;padding:8px 12px;min-width:0;
+ margin:0 0 var(--arena-compact-gap);padding:8px 12px;min-width:0;
 }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) > .hud > div {
  padding:0;gap:8px;flex-wrap:wrap;justify-content:flex-end;
 }
-#playpage .arena:not(:has(#round-actions:not([hidden]))) > .progress-track { margin:var(--arena-compact-gap) 0 0; }
+#playpage .arena:not(:has(#round-actions:not([hidden]))) > .progress-track { margin:0; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) > .match-type { margin:var(--arena-gap) 0 0; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) > .play-options { margin:var(--arena-gap) 0 12px; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) #instruction { margin:0;min-height:0;line-height:1.5; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) > #prompt { padding:0;margin:0 0 var(--arena-gap); }
-#playpage #prompt .assembly-prompt { padding:0;gap:4px; }
-#playpage #prompt .assembly-prompt :is(small,strong,span) { margin:0;line-height:1.35; }
-#playpage #prompt .assembly-prompt small { margin-bottom:4px; }
+/* The round label owns a row; the meaning and reading share the next
+   row when they fit, and wrap with a compact 4px row gap when they do not. */
+#playpage #prompt .assembly-prompt {
+ display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;
+ padding:0;gap:4px 8px;
+}
+#playpage #prompt .assembly-prompt :is(small,strong,span) {
+ margin:0;line-height:1.35;min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+#playpage #prompt .assembly-prompt small { flex:0 0 100%;margin-bottom:4px; }
 
 /* Sentence patterns share the lesson materials gutter and button system. */
 #lessonpage .sentence-pattern-group + .sentence-pattern-group { margin-top:24px; }
@@ -570,5 +577,68 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 #transfer-reader .popup-actions{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;column-gap:16px}
 #transfer-reader .popup-actions [data-exit]{grid-column:1;grid-row:1;min-width:44px}
 #transfer-reader .popup-actions .feedback:not(:empty){grid-column:2;grid-row:1}
-#transfer-reader .popup-actions .transfer-skip{justify-self:end}
+#playbar #sessionlabel:not([hidden]){min-width:0;text-align:center;overflow-wrap:break-word}
+@media(max-width:380px){
+ #playbar:has(#sessionlabel:not([hidden])){flex-wrap:wrap;row-gap:4px}
+ #playbar #sessionlabel:not([hidden]){flex:1 1 58px}
+}
+#transfer-reader .popup-actions .transfer-skip{grid-column:2;justify-self:end}
+#transfer-reader .popup-actions button,#transfer-reader .options button,
+.recall-screen button,#hint,#restart{min-height:44px;touch-action:manipulation}
+#transfer-reader .popup-scroll{scroll-padding-block-end:16px}
+#transfer-reader .options input{scroll-margin-block:16px}
+#transfer-reader .popup-actions .feedback{overflow-wrap:anywhere}
+@media(max-width:380px){
+ #transfer-reader .reading-tabs{flex-wrap:wrap}
+ #transfer-reader .reading-tabs [data-difficulty]{min-width:4.6em;white-space:normal}
+}
 #usage-dialog .popup-actions>.usage-actions{margin:0;padding:0;flex:1}
+
+
+/* Use the existing paper disclosures and focus token across learning views. */
+:is(#complete,#transfer-reader,#detailbody,#settings-dialog,.recall-screen,.due-review-overview) summary {
+ cursor:pointer; min-height:44px; box-sizing:border-box; line-height:1.5;
+ overflow-wrap:anywhere;
+}
+#round-list,#transfer-reader .due-priority-help {text-align:left;min-width:0;margin-block:10px}
+#round-list>summary,.memory-breakdown>summary {padding-block:10px}
+#round-list #roundcards{padding:4px 6px 12px}
+#transfer-reader .due-help-body {gap:8px;overflow-wrap:anywhere}
+#transfer-reader .due-help-body p,.memory-content .memory-breakdown p {margin-block:4px}
+#transfer-reader [data-reading-save]{color:var(--ink);font-weight:700}
+#detailbody .memory-breakdown {min-width:0}
+#detailbody .memory-breakdown .memory-skill-heading {flex-wrap:wrap;gap:4px 12px}
+#detailbody .study-examples .more-sentence-examples{margin-top:8px}
+#detailbody .study-examples .more-sentence-examples>summary{padding-block:10px}
+:root body :is(button,a[href],summary,input,select,textarea,[tabindex="0"]):focus-visible {
+ outline:3px solid var(--button-focus,#854529); outline-offset:2px;
+ scroll-margin-block:16px;
+}
+@media(max-width:400px){
+ #complete .review-metrics small, #complete .result-stats span {overflow-wrap:anywhere}
+ #detailbody .summary-copy,#transfer-reader .memory-skill-heading>* {min-width:0;overflow-wrap:anywhere}
+ #transfer-reader .memory-skill-heading {flex-wrap:wrap;gap:4px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ html,body,body *{scroll-behavior:auto!important}
+ body *, body *::before, body *::after {animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important}
+}
+@media(forced-colors:active){
+ :root body :focus-visible{outline:3px solid Highlight}
+ button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-4px}
+}
+
+/* Keep explanatory text on the same paper as the surrounding lesson. */
+:root body .lesson-vocabulary {
+  background:var(--sheet,#fff8e8);
+  color:var(--ink,#302b34);
+  border-color:var(--rim,#a08769);
+}
+:root body .lesson-vocabulary :is(summary,p,.due-help-body),
+:root body :is(.reading-rules,.reading-result,.reading-result p,.review-misses),
+#complete #round-list { color:var(--ink,#302b34); }
+:root body p.reading-rules { margin:10px 0; font-size:14px; line-height:1.45; }
+.reading-result { margin-block:12px; text-align:left; }
+.review-misses { margin-block:8px; overflow-wrap:anywhere; }
+.review-misses span { font-size:21px; }
+#complete #round-list #roundcards { padding:6px 0; }

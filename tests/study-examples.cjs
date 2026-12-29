@@ -33,7 +33,7 @@ const eightHeader = run('studyHeader('+JSON.stringify(eight)+',null)');
 assert.match(eightHeader, /class="summary-glyphs" lang="zh-CN"><span>八<\/span><span>丷<\/span>/);
 assert.doesNotMatch(run('renderLesson('+JSON.stringify(eight)+',null)'), /Biến thể:/);
 assert.doesNotMatch(run("studyHeader(lessonRadicalCards.get('子'),null)"), /summary-glyphs/);
-assert.match(run('renderLesson('+JSON.stringify(eight)+',null)'), /<b lang="zh-CN">六<\/b><span>liù<\/span><span class="example-meaning">sáu<\/span>/);
+assert.match(run('renderLesson('+JSON.stringify(eight)+',null)'), /<b lang="zh-CN">六<\/b><span lang="zh-Latn">liù<\/span><span class="example-meaning">sáu<\/span>/);
 
 // Shared rendering removes exact duplicates while retaining different readings and meanings.
 const rows = [

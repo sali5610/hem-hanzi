@@ -41,7 +41,13 @@ function uniqueStudyExamples(rows, charactersOnly=false){
   return true;
  });
 }
-function studyExamples(rows,title,charactersOnly=false){rows=uniqueStudyExamples(rows,charactersOnly);if(!rows.length)return "";return `<section class="study-examples"><h3>${title}</h3><div class="example-chips">${rows.map(([h,p,m,t,n])=>`<details class="example-chip"><summary><b lang="zh-CN">${h}</b><span>${p}</span>${m?`<span class="example-meaning">${m}</span>`:''}</summary><div>${n?`<p>${n}</p>`:''}${compactTraditional(h,t)}<button data-example="${h}" data-reading="${p}">Nghe ${h}</button></div></details>`).join('')}</div></section>`}
+function studyExamples(rows,title,charactersOnly=false){
+ rows=uniqueStudyExamples(rows,charactersOnly);
+ if(!rows.length)return '';
+ const chips=rows=>'<div class="example-chips">'+rows.map(([h,p,m,t,n])=>`<details class="example-chip"><summary><b lang="zh-CN">${h}</b><span lang="zh-Latn">${p}</span>${m?`<span class="example-meaning">${m}</span>`:''}</summary><div>${n?`<p>${n}</p>`:''}${compactTraditional(h,t)}<button data-example="${h}" data-reading="${p}">Nghe ${h}</button></div></details>`).join('')+'</div>';
+ const rest=rows.length>4?'<details class="more-sentence-examples"><summary>Xem thêm '+(rows.length-4)+' ví dụ</summary>'+chips(rows.slice(4))+'</details>':'';
+ return '<section class="study-examples"><h3>'+title+'</h3>'+chips(rows.slice(0,4))+rest+'</section>';
+}
 function structureDiagram(h,pair){const d=canonical(h),parts=visualParts[h],family=familyLessonFor(d);return `<article class="structure-card compact-structure">${pair?`<h3>Cấu tạo ${h}</h3>`:''}<div class="structure-branches">${parts.map(([c,p,m])=>{const info=family.components.find(x=>x.h===c),role=componentRole(h,c);return `<div class="structure-part ${role.kind}"><span class="part-role">${role.label}</span><div class="part-identity"><b lang="zh-CN">${c}</b><span class="part-pinyin">${p}</span></div><p>${m}</p>${componentSoundHTML(h,c,role,p)}</div>`}).join('')}</div>${['吃','喝'].includes(h)?`<p class="structure-note">${hanziOrigins[h][2]}</p>`:''}</article>`}
 // Keep distinct traditional forms, without repeating an identical sentence.
 function sentenceExampleEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -61,7 +67,7 @@ sentencesHTML=function(rows,{expandable=false}={}){
 };
 renderLesson=function(d,pair){const rad=radicalLessons[d.h],family=familyLessonFor(d),word=wordLessons[d.h];if(rad)return `<div class="lesson-notes visual-lesson compact-lesson">${studyExamples(rad.chars,'Chữ chứa bộ này',true)}${sentencesHTML(rad.sentences)}${sourcesHTML([d.h,...rad.chars.map(x=>x[0])])}</div>`;
 if(family){const chars=pair?pair.map(x=>x.h):[d.h];return `<div class="lesson-notes visual-lesson compact-lesson">${pair?`<p class="shared-family">${family.shared}</p>`:'<h3>Cấu tạo chữ</h3>'}${(pair||[d]).map(card=>characterStructureHTML(card.h,card)).join('')}${studyExamples(family.examples.filter(r=>chars.some(h=>r[0].includes(h))),'Từ / cụm từ')}${sentencesHTML(chars.flatMap(h=>characterSentences[h]))}${sourcesHTML(family.sources)}</div>`}
-if(word)return `<div class="lesson-notes visual-lesson compact-lesson"><h3>Thành phần của từ</h3>${wordComponentBoxes(d.h)}${compoundNotesHTML(d.h)}${wordCharacterStructuresHTML(d.h,{...d,traditional:word.traditional})}${sentencesHTML(word.sentences)}</div>`;
+if(word)return `<div class="lesson-notes visual-lesson compact-lesson"><h3>Thành phần của từ</h3>${wordComponentBoxes(d.h)}${compoundNotesHTML(d.h,d)}${wordCharacterStructuresHTML(d.h,{...d,traditional:word.traditional})}${sentencesHTML(word.sentences)}</div>`;
 return `<div class="note">${d.n}</div>`};
 
 function bindExampleAudio(root) {

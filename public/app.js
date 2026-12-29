@@ -111,6 +111,7 @@ function wordPartImage(d){
 }
 // Keep the original scene keys for saved plans whose page indices depend on them.
 function cardImage(card) {
+ if(card.courseKey&&card.image)return card.image;
  const d=currentCardContext(card);
  if(d.wordComponent&&d.h==='胡'&&d.exampleWord==='胡医生')return 'hsk/surname-hu';
  if(d.wordComponent&&d.h==='现'&&d.exampleWord==='现在')return 'hsk/right-now';
@@ -497,6 +498,7 @@ function distinctApprovedArt(a,b){
 function art(card, cls = '', study = false) {
  const d=currentCardContext(card);
  if(d.componentOnly)return '<span class="tile-hanzi" lang="zh-CN">'+escapeText(d.h)+'</span>';
+ if(d.courseKey&&d.image)return '<img class="word-art '+cls+'" src="'+escapeText(d.image)+'" alt="" decoding="async">';
  const asset=cardImage(d);
  const quiz=cls==='tile-art'||cls==='prompt-art';
  if(!asset)return artClue(d,quiz);
@@ -1123,7 +1125,14 @@ const standaloneSpeech = {
  '相': {xiàng:'像'}, '得': {dé:'德'}, '还': {hái:'孩'}, '兴': {xīng:'星', xìng:'幸'}, '识': {shí:'时'}, '一': {yī:'衣'},
 };
 // Recordings use numbered pinyin for a single syllable and the complete word for phrases.
+const courseAudio=new Map();
+for(const c of hskCards)if(c.courseKey&&c.audio){
+ const k='course/'+cardId(c);
+ courseAudio.set(k,c.audio);
+ recordedMandarin.add(k);
+}
 function recordingKey(card) {
+ if(card.courseKey&&card.audio)return 'course/'+cardId(card);
  const {h} = card;
  const radical = card.radical || card.kind === 'radical' || card.pos === 'Bộ thủ';
  const p = (radical && lessonRadicalCards.get(h)?.p) || card.p;
@@ -1142,6 +1151,7 @@ function recordingKey(card) {
 const preparedRecordings = new Map();
 const RECORDING_LOAD_LIMIT=2500, MEDIA_START_LIMIT=3500, MEDIA_TOTAL_LIMIT=20000;
 function recordingURL(key) {
+ if(courseAudio.has(key))return courseAudio.get(key);
  return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-aishell-5';
 }
 function recordingBuffer(key) {
@@ -1375,7 +1385,9 @@ function total(){return mode===4?assemblyWords.length:mode===3?activeWords.lengt
 function init(){$('.last-match').hidden=true;$('#round-actions').hidden=true;$('#board').hidden=false;$('#prompt').hidden=false;$('#continue-round').hidden=true;$('#show-results').classList.add('primary');dismissQuickPopup();renderHskPanel();variant=mode===0?'memory':'open';round++;pendingFinish=0;pendingMatchPreview=null;roundToken=Date.now()+'-'+round;selected=[];matched=0;tries=0;locked=false;wordIndex=0;hints=lessonState.mode==='challenge'?1:3;roundHits=[];roundHinted=new Set();lastMatch=null;$('#detail').close();hideRoundResults();$('#sound').checked=progress.sound!==false;$('#autodetail').checked=progress.autoDetail===true;$('#matchtype').hidden=mode>1;document.querySelectorAll('[data-match]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.match==='image')===(mode===1))));$('#lesson').textContent=practice?'LUYỆN TẬP · VÒNG '+(stage+1)+' / 03':stage>=0?'MÀN '+String(stage+1).padStart(2,'0')+' / 03':'LUYỆN TỰ DO';$('#title').textContent=stage>=0?stages[stage].name:modes[mode][1];$('#difficulty').textContent=variant==='memory'?'TRÚC XANH':'';$('#instruction').textContent=['Lật hai thẻ để tìm chữ giống nhau.','Ghép chữ với tranh, nghĩa hoặc chỗ trống trong câu.','Ghép hai chữ khác nhau có cùng bộ thủ.','Chọn các chữ theo thứ tự để tạo từ.','Chọn mảnh chữ, rồi chạm vào vị trí của mảnh trong chữ.'][mode];$('#status').textContent='Chọn ô đầu tiên.';$('#prompt').innerHTML='';$('#quickcard').innerHTML='<div class="empty-quick"><span>字</span><p>Ghép một cặp để xem<br>nghĩa và phát âm tại đây.</p></div>';renderModeControls();renderPractice();renderPath();if(mode===4){initAssembly();return}activeWords=lessonChunk('words');if(mode===3){if(activeWords.length)newWord();else emptyPractice();return}const pool=lessonChunk(progress.faceCategory==='vocabulary'?'characters':'radicals');if(mode<2)tiles=shuffle(pool.flatMap((d,i)=>[{d,key:i,text:d.h},{d,key:i,text:mode===1?d.m:d.h,image:mode===1}]));else tiles=shuffle(lessonChunk('pairs').map(d=>({d,key:cardRadical(d),text:d.h})));if(!tiles.length){emptyPractice();return}if(mode===1&&pool.some(d=>d.componentOnly))$('#instruction').textContent='Ghép bộ thủ với tranh hoặc nghĩa; ghép các hình thành phần giống nhau.';render()}
 function updateHUD(){
  const count=total();
- $('#count').textContent=`${matched} / ${count}`;$('#hintsleft').textContent=hints;$('#hint').disabled=hints<=0||matched===count;
+ $('#count').textContent=`${matched} / ${count}`;$('#hintsleft').textContent=hints;$('#hint').disabled=locked||hints<=0||matched===count;
+ $('#hint').title=hints<=0?'Đã hết gợi ý':matched===count?'Đã xong bàn':locked?'Chờ kết quả':'Gợi ý';
+ $('#restart').disabled=!!locked;
  $('#progressfill').style.width=(count?100*matched/count:0)+'%';
  const meter=$('#board-progress');
  if(meter){const attrs={'aria-valuemax':String(count||1),'aria-valuenow':String(matched),'aria-valuetext':count?matched+' / '+count+' mục':'Chưa có mục luyện'};
@@ -1670,7 +1682,10 @@ function render(){
   }).join('');
   const buttons=[...board.querySelectorAll('[data-i]')];
   paintedBoard={tiles,mode,variant,nodes:buttons,faces,states,labels};
-  buttons.forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  buttons.forEach(b=>b.onclick=()=>{
+   if(b.isConnected===false||paintedBoard?.nodes!==buttons||locked||b.disabled)return;
+   pick(+b.dataset.i);
+  });
   return;
  }
  tiles.forEach((t,i)=>{
@@ -1722,7 +1737,7 @@ function matchingTiles(first,second){
  const radical=cardRadical(first.d);
  return !!radical && first.d.h!==second.d.h && radical===cardRadical(second.d);
 }
-function pick(i){if(locked||matched>=total()||!Number.isInteger(i)||!tiles[i]||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();if(mode===3)$('#answer').textContent=selected.map(n=>tiles[n].text).join('');return}selected.push(i);const completesSelection=selected.length>=(mode===3?wordTiles(activeWords[wordIndex]).length:2);if(!completesSelection)gameTone(mode===3?'select':variant==='memory'?'paper':'tap');render();document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===3&&typeof srsCaptureWordFailure==='function')srsCaptureWordFailure(activeWords[wordIndex]);if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent=mode===3?wordCorrection(activeWords[wordIndex],ids.map(n=>tiles[n].text)):'Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
+function pick(i){if(locked||matched>=total()||!Number.isInteger(i)||!tiles[i]||tiles[i].done)return;if(selected.includes(i)){selected=selected.filter(n=>n!==i);render();if(mode===3)$('#answer').textContent=selected.map(n=>tiles[n].text).join('');return}selected.push(i);const completesSelection=selected.length>=(mode===3?wordTiles(activeWords[wordIndex]).length:2);if(!completesSelection)gameTone(mode===3?'select':variant==='memory'?'paper':'tap');render();document.querySelector(`[data-i="${i}"]`)?.classList.add('just-flipped');if(mode===3){$('#answer').textContent=selected.map(n=>tiles[n].text).join('');if(selected.length<wordTiles(activeWords[wordIndex]).length)return}else if(selected.length<2)return;tries++;locked=true;updateHUD();const ids=[...selected],epoch=round;const ok=mode===3?ids.map(n=>tiles[n].text).join('')===activeWords[wordIndex].h:matchingTiles(tiles[ids[0]],tiles[ids[1]]);if(!ok){if(mode===3&&typeof srsCaptureWordFailure==='function')srsCaptureWordFailure(activeWords[wordIndex]);if(mode===1 && typeof rememberReviewMiss==='function')ids.forEach(i=>rememberReviewMiss(tiles[i].d));soundEffect(false);if (!isHiddenMemoryBoard()) [...new Map(ids.map(n=>[tiles[n].d.h,tiles[n].d])).values()].forEach(d=>record(d,false));ids.forEach(n=>document.querySelector(`[data-i="${n}"]`).classList.add('wrong'));$('#status').textContent=mode===3?wordCorrection(activeWords[wordIndex],ids.map(n=>tiles[n].text)):'Chưa khớp. Chọn lại các ô.';updateHUD();queueTransition('wrong',()=>{if(epoch!==round)return;selected=[];locked=false;render();if(mode===3)$('#answer').textContent=''},650);return}
 const d=mode===3?activeWords[wordIndex]:tiles[ids[0]].d,pair=mode===2?ids.map(n=>tiles[n].d):null;const assisted=roundHinted.has(d.h)||ids.some(n=>roundHinted.has(tiles[n].d.h));matched++;const learned=pair||[d];learned.forEach(item=>{record(item,true,assisted || isHiddenMemoryBoard());if(!roundHits.some(x=>cardId(x)===cardId(item)))roundHits.push(item)});lastMatch={d,pair};pendingMatchPreview=lastMatch;updateQuick(d,pair);animateMatch(ids);$('#status').textContent='Ghép đúng · '+matchRewardLabel(learned);updateHUD();queueTransition('match',()=>{if(epoch!==round)return;ids.forEach(n=>tiles[n].done=true);selected=[];locked=false;if(mode===3){wordIndex++;if(wordIndex<activeWords.length)newWord();else render()}else render();showMatchedDetail(d,pair);if(matched===total()){if($('#detail').open)pendingFinish=round;else finish()}else if(!$('#detail').open)focusGameContinuation()},prefersReducedMotion()?0:matchMotionMs);soundEffect(true);if(mixerLevels.speech>0)speakCards(pair||[d]);}
 // Distinguish an ordering mistake from selecting a different piece, without
 // revealing the correct answer or changing the existing scoring/hint contract.
@@ -1876,7 +1891,7 @@ function showQuickPopup() {
 }
 function updateQuick(d,pair,notify=true){$('.last-match').hidden=false;d=currentCardContext(d);if(pair)pair=pair.map(currentCardContext);if(notify)showQuickPopup();$('#quickcard').innerHTML=`<div class="quick-content" style="background:${d.bg}"><button id="quickdetail" class="quick-card-open" aria-label="Xem cấu tạo ${(pair||[d]).map(x=>x.h).join(' · ')}"><span class="quick-points">${matchRewardLabel(pair||[d])}</span><div class="quick-art ${pair?'pair':''}">${(pair||[d]).map(x=>art(x)).join('')}</div><strong class="quick-hanzi" lang="zh-CN">${(pair||[d]).map(x=>x.h+(radicalVariants(x).length?' <span class="quick-variants">'+radicalVariants(x).join(' ')+'</span>':'')).join(' · ')}</strong><span class="quick-pinyin">${(pair||[d]).map(x=>x.p).join(' · ')}</span><p>${(pair||[d]).map(x=>x.m).join(' · ')}</p><span class="quick-open-label">Xem cấu tạo →</span></button><div class="quick-actions"><button id="quicklisten">Nghe</button></div></div>`;$('#quicklisten').hidden=!!d.componentOnly;$('#quicklisten').onclick=e=>speakCards(pair||[d],e.currentTarget);$('#quickdetail').onclick=()=>{if(typeof currentView!=='undefined'&&currentView==='play'){if(queuedTransition?.kind==='match')settleTransition();if($('#detail').open)return;if(mode===4&&assemblyRevealed&&cardId(assemblyCard(assemblyWords[assemblyIndex]))===cardId(d)){continueAssembly();return}if(pendingMatchPreview&&cardId(pendingMatchPreview.d)===cardId(d)){showMatchedDetail(d,pair,true);return}}showDetail(d,pair)}}
 function showDetail(d,pair=null){if(d.componentOnly){$('#detail').style.setProperty('--detail-tint',d.bg||'#efe6d2');$('#detailbody').innerHTML='<div class="study-top"><span class="study-level">THÀNH PHẦN CHỮ</span></div><div class="study-summary"><div class="summary-copy"><div class="summary-name"><b class="study-hanzi" lang="zh-CN">'+escapeText(d.h)+'</b></div><h2>Nhận diện hình dạng</h2><p>Thành phần này được luyện để ráp chữ, không phải một thẻ từ mới.</p><p>Gặp trong: '+escapeText(assemblyShapeExamples(d.h).join(' · '))+'</p></div></div>';$('#detail').showModal();$('#detailbody').scrollTop=0;$('#detail').scrollTop=0;return}d=canonical(cardId(d))||d;$('#detail').style.setProperty('--detail-tint',d.bg||'#efe6d2');$('#detailbody').innerHTML=studyHeader(d,pair)+renderLesson(d,pair);$('#listen').onclick=e=>speakCards(pair||[d],e.currentTarget);bindExampleAudio($('#detail'));bindComponentSounds();$('#detail').showModal();$('#detailbody').scrollTop=0;$('#detail').scrollTop=0}
-function finish(){if(practice)practiceDone[stage]=true;else if(stage>=0)progress.completed[stage]=true;persist();renderPath();$('#complete-title').textContent=stage>=0?stages[stage].name:'Lượt ôn tập';$('#roundcards').innerHTML=roundHits.map(d=>`<button data-roundcard="${d.h}">${d.h}<small>${d.p}</small></button>`).join('');document.querySelectorAll('[data-roundcard]').forEach(b=>b.onclick=()=>showDetail(roundHits.find(d=>d.h===b.dataset.roundcard)||canonical(b.dataset.roundcard)));$('#nextstage').textContent=stage>=0&&stage<stages.length-1?'Vòng tiếp theo →':practice?'Kết thúc luyện tập':'Ôn thẻ cần luyện';$('#board').hidden=true;$('#prompt').hidden=true;$('#round-actions').hidden=false;$('#status').textContent='Đã hoàn thành lượt.'}
+function finish(){if(practice)practiceDone[stage]=true;else if(stage>=0)progress.completed[stage]=true;persist();renderPath();$('#complete-title').textContent=stage>=0?stages[stage].name:'Lượt ôn tập';$('#roundcards').innerHTML=roundHits.map(d=>`<button data-roundcard="${d.h}"><span lang="zh-CN">${d.h}</span><small lang="zh-Latn">${d.p}</small></button>`).join('');document.querySelectorAll('[data-roundcard]').forEach(b=>b.onclick=()=>showDetail(roundHits.find(d=>d.h===b.dataset.roundcard)||canonical(b.dataset.roundcard)));$('#nextstage').textContent=stage>=0&&stage<stages.length-1?'Vòng tiếp theo →':practice?'Kết thúc luyện tập':'Ôn thẻ cần luyện';$('#board').hidden=true;$('#prompt').hidden=true;$('#round-actions').hidden=false;$('#status').textContent='Đã hoàn thành lượt.'}
 let gardenCatalogCount=null,gardenPileView=null;
 function updateGarden(){
  const cards=groupedCollectionCards(acquired()),n=cards.length;
@@ -2069,7 +2084,9 @@ function showRoundResults(){
  playCompletionCue();
  $('#playpage').hidden=true;
  window.scrollTo(0,0);
- focusForKeyboard($('#nextstage'));
+ const heading=$('#complete-title');
+ heading.setAttribute?.('tabindex','-1');
+ focusForKeyboard(heading);
 }
 function hideRoundResults(){
  const panel=$('#complete');
@@ -2122,7 +2139,7 @@ function assemblyDistractors(task){
  for(const h of candidates.sort((a,b)=>scores.get(b)-scores.get(a))){
   if(excluded.has(family(h)))continue;
   result.push(h);excluded.add(family(h));
-  if(result.length===2)break;
+  if(result.length+task.parts.length>=12)break;
  }
  return result;
 }
@@ -2260,5 +2277,5 @@ function continueAssembly(){
  }else{assemblyIndex++;locked=false;newAssembly();}
 }
 
-function hintAssembly(){if(locked||hints<=0||!assemblyWords.length)return;hints--;const task=assemblyWords[assemblyIndex],d=assemblyCard(task);roundHinted.add(d.h);record(d,false,true);rememberAssemblyAttempt(d,'assisted');const i=assemblySlots.findIndex((id,j)=>id===null||assemblyPieces.find(p=>p.id===id).h!==task.parts[j]);if(i>=0){const p=assemblyPieces.find(p=>p.h===task.parts[i]&&!assemblySlots.some((id,j)=>j!==i&&id===p.id&&assemblyPieces.find(x=>x.id===id).h===task.parts[j]));assemblySlots=assemblySlots.map(id=>id===p.id?null:id);assemblySlots[i]=p.id}chosenPiece=null;renderAssembly();$('#status').textContent='Đã đặt một thành phần đúng · chữ này cần ôn lại.';if(typeof savePlayState==='function')savePlayState()}
+function hintAssembly(){if(locked||matched>=total()||hints<=0||!assemblyWords.length)return;hints--;const task=assemblyWords[assemblyIndex],d=assemblyCard(task);roundHinted.add(d.h);record(d,false,true);rememberAssemblyAttempt(d,'assisted');const i=assemblySlots.findIndex((id,j)=>id===null||assemblyPieces.find(p=>p.id===id).h!==task.parts[j]);if(i>=0){const p=assemblyPieces.find(p=>p.h===task.parts[i]&&!assemblySlots.some((id,j)=>j!==i&&id===p.id&&assemblyPieces.find(x=>x.id===id).h===task.parts[j]));assemblySlots=assemblySlots.map(id=>id===p.id?null:id);assemblySlots[i]=p.id}chosenPiece=null;renderAssembly();$('#status').textContent='Đã đặt một thành phần đúng · chữ này cần ôn lại.';if(typeof savePlayState==='function')savePlayState()}
 

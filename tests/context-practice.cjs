@@ -78,7 +78,7 @@ for (const id of ['shape-king-life', 'shape-earth-scholar-life']) {
  app.run(`var feedbackNode={innerHTML:''}; document.querySelector('#usagepage').querySelector=selector=>selector==='.usage-feedback'?feedbackNode:{focus(){}};`);
  for (const group of shapes) {
   app.run('renderUsagePage('+JSON.stringify('#review/usage/'+group.id)+')');
-  assert(menu().includes('<details><summary>Xem bảng so sánh</summary>'),group.id);
+  assert(menu().includes('<div class="usage-comparison shape-comparison">'),group.id);
   clickUsage({},'data-usage-start');
   const seen=new Set();
   for(let i=0;i<group.questions.length;i++){
@@ -99,7 +99,7 @@ for (const id of ['shape-king-life', 'shape-earth-scholar-life']) {
    const feedback=app.run('feedbackNode.innerHTML');
    assert(feedback.includes(i===0?'Nhìn lại nét khác nhau':'Đúng mặt chữ!'),group.id);
    assert(feedback.includes(target.h),group.id);
-   assert(feedback.includes('Xem lại nét khác nhau'),group.id);
+   assert(feedback.includes('<div class="usage-comparison shape-comparison">'),group.id);
    clickUsage({},'data-usage-next');
   }
   assert.equal(seen.size,group.words.length,group.id);
@@ -530,7 +530,7 @@ console.log('Phonetic practice: '+sg.length+' catalog groups, exact/near/tone no
  for(const group of [same,tone,...sg.filter(g=>['sandhi','prosody'].includes(g.soundMode))]){
   app.run('renderUsagePage('+JSON.stringify('#review/usage/'+group.id)+')');
   assert(menu().includes('data-usage-start>Luyện so âm'),group.id);
-  assert(menu().includes('Xem bảng so sánh'),group.id);
+  assert(menu().includes('<div class="usage-comparison">'),group.id);
   assert(!/Chỉ luyện từ đã học|Chưa đủ thẻ đã học/.test(menu()),group.id);
   clickUsage({},'data-usage-start');
   assert(menu().includes('data-usage-answer='),group.id);
@@ -742,7 +742,7 @@ const contrastGroups=sg.filter(g=>['same','tone'].includes(g.soundMode));
 const ruleGroups=sg.filter(g=>['sandhi','prosody'].includes(g.soundMode));
 const sectionFor=(html,title)=>html.match(new RegExp('<section class="usage-entry"><h3>'+title+'</h3>(.*?)</section>','s'))?.[1]||'';
 const idsFor=section=>section.match(/data-open-usage="([^"]+)"/)?.[1].split(' ')||[];
-const termsFor=section=>[...section.matchAll(/<span class="usage-term[^"]*" lang="zh-CN">([^<]+)<\/span>/g)].map(m=>m[1]);
+const termsFor=section=>[...section.matchAll(/<span class="usage-term[^"]*"><span lang="zh-CN">([^<]+)<\/span>([^<]*)<\/span>/g)].map(m=>m[1]+m[2]);
 let comparedCards=0,ruleCards=0;
 for(const card of app.run('[...hskCards,...lessonRadicalCards.values()]')){
  const source=JSON.stringify(card),html=app.run('renderLesson('+source+')');

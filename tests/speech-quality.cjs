@@ -8,7 +8,7 @@ class Audio {
  pause(){this.paused=true;}
  load(){}
 }
-const c={Audio,document:{hidden:false,addEventListener(){}},window:{speechSynthesis:{getVoices:()=>[],speak:u=>tts.push(u),cancel(){}}},
+const c={Audio,hskCards:[],recordedMandarin:new Set(['ni3']),document:{hidden:false,addEventListener(){}},window:{speechSynthesis:{getVoices:()=>[],speak:u=>tts.push(u),cancel(){}}},
  SpeechSynthesisUtterance:class{constructor(text){this.text=text}},progress:{sound:true},gameStorage:{setItem(){}},clearTimeout:id=>timers.delete(id),setTimeout:(fn,delay)=>{timers.set(++timer,{fn,delay});return timer;},$:()=>({textContent:''})};
 vm.createContext(c);
 vm.runInContext(app.slice(app.indexOf('const gameSounds'),app.indexOf('function renderPath()')),c);

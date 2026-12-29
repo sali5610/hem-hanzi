@@ -96,7 +96,11 @@ def check_settings(browser, width, height, touch):
     import re
     page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
     html = (root / 'index.html').read_text()
-    markup = re.search(r'<button id="open-settings"[\s\S]*?</dialog>', html).group()
+    gear_markup = re.search(r'<button id="open-settings"[\s\S]*?</button>', html).group()
+    settings_markup = re.search(r'<dialog id="settings-dialog"[\s\S]*?</dialog>', html).group()
+    markup = gear_markup + settings_markup
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
     app = (root / 'app.js').read_text()
     start = app.index("$('#sound').checked=progress.sound!==false;$('#sound').onchange=")
     end = app.index(";$('#continue').onclick", start)
@@ -135,7 +139,7 @@ def check_settings(browser, width, height, touch):
     for review in (False, True):
         page.locator('body').evaluate('(e,review)=>e.classList.toggle("review-theme",review)',review)
         gear.click()
-        assert dialog.is_visible() and not music.is_checked() and not sound.is_checked()
+        assert dialog.is_visible() and not music.is_checked() and not sound.is_checked(), errors
         assert page.evaluate('plays') == (1 if review else 0)
         bounds = dialog.bounding_box()
         assert bounds['x'] >= 0 and bounds['y'] >= 0
@@ -183,6 +187,7 @@ def check_settings(browser, width, height, touch):
         else: close.click()
         assert not dialog.is_visible()
         assert page.locator('#board-probe').is_visible()
+    assert not errors, errors
     page.close()
     print(f'{browser.browser_type.name} {width}x{height} settings interaction PASS', flush=True)
 
@@ -308,8 +313,8 @@ def check_fast_flip(browser, width, height, touch):
     assert tile.locator('.tile-hanzi').text_content() == '亻'
     assert tile.locator('.tile-hanzi').evaluate("""e=>{
       const s=getComputedStyle(e),m=new DOMMatrixReadOnly(s.transform);
-      return Math.abs(m.m42+parseFloat(s.fontSize)*.1)<.1;
-    }"""), (browser.browser_type.name,width,'hinted glyph optical centre')
+      return Math.abs(m.m42)<.1;
+    }"""), (browser.browser_type.name,width,'hinted glyph centred without vertical offset')
     page.evaluate('render()')
     assert tile.get_attribute('lang') == 'vi'
     assert tile.get_attribute('aria-label') == 'Ô úp 1'
@@ -326,8 +331,8 @@ def check_fast_flip(browser, width, height, touch):
     assert tile.locator('.tile-hanzi').text_content() == '亻'
     assert tile.locator('.tile-hanzi').evaluate("""e=>{
       const s=getComputedStyle(e),m=new DOMMatrixReadOnly(s.transform);
-      return Math.abs(m.m42+parseFloat(s.fontSize)*.1)<.1;
-    }"""), (browser.browser_type.name,width,'revealed glyph optical centre')
+      return Math.abs(m.m42)<.1;
+    }"""), (browser.browser_type.name,width,'revealed glyph centred without vertical offset')
     assert page.evaluate('preparations') == 2
     assert hit_areas(), (browser.browser_type.name,width,'revealed hit areas')
     interact()
@@ -348,7 +353,7 @@ def check_fast_flip(browser, width, height, touch):
     print(f'{browser.browser_type.name} {width}x{height} first-tap flip PASS',flush=True)
     page.close()
 
-# Glyph correction must be proportional and leave board/face geometry untouched.
+# The approved glyph layout is geometrically centred with no forced upward offset.
 def check_tile_text_alignment(browser, width, height, touch):
     page=browser.new_page(viewport={'width':width,'height':height},has_touch=touch,reduced_motion='reduce')
     styles=''.join('<style>'+(root / name).read_text()+'</style>' for name in links.styles)
@@ -369,7 +374,7 @@ def check_tile_text_alignment(browser, width, height, touch):
                   const s=getComputedStyle(g),m=new DOMMatrixReadOnly(s.transform);
                   const dx=(b.x+b.width/2)-(a.x+a.width/2),dy=(b.y+b.height/2)-(a.y+a.height/2);
                   const gx=(c.x+c.width/2)-(b.x+b.width/2),gy=(c.y+c.height/2)-(b.y+b.height/2)-m.m42;
-                  const optical=m.m42+parseFloat(s.fontSize)*.1;
+                  const optical=m.m42;
                   const inside=c.top>=a.top-1 && c.bottom<=a.bottom+1;
                   const square=e.parentElement.classList.contains('image-board')?Math.abs(a.width-a.height)<1:true;
                   return {dx,dy,gx,gy,optical,inside,square,face:[b.width,b.height],tile:[a.width,a.height],
@@ -423,8 +428,10 @@ def check_active_arena_spacing(browser, width, height, touch):
     def gap(a,b):
         x,y=page.locator(a).bounding_box(),page.locator(b).bounding_box()
         return y['y']-x['y']-x['height']
-    def near(actual,expected):
-        assert abs(actual-expected)<1.5,(actual,expected,width)
+    def near(actual,expected,label):
+        assert abs(actual-expected)<1.5,(label,actual,expected,width)
+    def check_gap(a,b,expected):
+        near(gap(a,b),expected,f'{a} → {b}')
     for review in (False,True):
         page.locator('body').evaluate('(e,v)=>e.classList.toggle("review-theme",v)',review)
         for choices,match,prompt in [(False,False,'assembly'),(False,True,''),(True,True,''),(False,False,'word')]:
@@ -433,20 +440,32 @@ def check_active_arena_spacing(browser, width, height, touch):
             markup = '<div class="assembly-prompt"><small>RÁP CHỮ 1 / 5</small><strong>cảm ơn</strong><span>xiè</span></div>' if prompt=='assembly' else '<div><small>GHÉP 2 CHỮ</small><strong>xin chào</strong></div>' if prompt=='word' else ''
             page.locator('#prompt').evaluate('(e,v)=>e.innerHTML=v',markup)
             assert not page.locator('#difficulty').is_visible()
-            near(gap('.arena-heading','.hud'),16)
-            near(gap('.hud','.progress-track'),8)
+            check_gap('.arena-heading','.hud',16)
+            check_gap('.hud','.progress-track',8)
             last = '.progress-track'
             for visible, selector in [(choices,'#gamechoices'),(match,'#matchtype')]:
                 if visible:
-                    near(gap(last,selector),16)
+                    check_gap(last,selector,16)
                     last=selector
-            near(gap(last,'.play-options'),16)
-            near(gap('.play-options','#prompt' if prompt else '.table-surface'),12)
+            check_gap(last,'.play-options',16)
+            check_gap('.play-options','#prompt' if prompt else '.table-surface',12)
             if prompt:
-                near(gap('#prompt','.table-surface'),16)
+                check_gap('#prompt','.table-surface',16)
             if prompt=='assembly':
-                near(gap('.assembly-prompt small','.assembly-prompt strong'),8)
-                near(gap('.assembly-prompt strong','.assembly-prompt span'),4)
+                label = page.locator('.assembly-prompt small').bounding_box()
+                meaning = page.locator('.assembly-prompt strong').bounding_box()
+                reading = page.locator('.assembly-prompt span').bounding_box()
+                # The 8px rhythm is to the flex line, not to the top of its
+                # shorter centred item (reading and meaning use different sizes).
+                near(min(meaning['y'],reading['y'])-label['y']-label['height'],8,'round label → meaning/reading row')
+                near(reading['x']-meaning['x']-meaning['width'],8,'meaning → reading, horizontal')
+                near(reading['y']+reading['height']/2-meaning['y']-meaning['height']/2,0,'meaning/reading centre')
+                assert page.locator('.assembly-prompt').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+                if width<=390:
+                    page.locator('.assembly-prompt strong').evaluate('(e)=>e.textContent="Một nghĩa dài cần tự xuống dòng khi màn hình hẹp, có nhiều chữ để kiểm tra không bị mất nội dung hay tràn khỏi khung đề bài"')
+                    check_gap('.assembly-prompt small','.assembly-prompt strong',8)
+                    check_gap('.assembly-prompt strong','.assembly-prompt span',4)
+                    assert page.locator('.assembly-prompt').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
             assert page.locator('.hud').evaluate('e=>e.getBoundingClientRect().right-e.firstElementChild.getBoundingClientRect().right>=11')
         page.locator('#difficulty').evaluate('(e)=>e.textContent="TỔNG ÔN"')
         assert page.locator('#difficulty').is_visible()

@@ -999,6 +999,25 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
    if(scenario==='account-journal')await a.run("accountRecallMetadata('player','put',{version:1})");
    assert.equal(await a.run('openVerifiedOffline()'),false,scenario);
   }
+  // Wi-Fi stays associated throughout a failed review sync and recovery.
+  const live=setup({standaloneShell:true,local:10,remote:10});
+  await live.run('sync(true)');
+  live.ctx.navigator={onLine:true};live.ctx.location.hash='#play/review';
+  const retries=[];
+  live.ctx.setTimeout=(fn,ms)=>{if(ms<=6000)retries.push({fn,ms});return 1};
+  live.ctx.fetch=async()=>{throw new TypeError('network')};
+  await live.run('sync().catch(syncError)');
+  assert.equal(live.run('offlineMode'),true);
+  assert.equal(retries[0].ms,3000);
+  await retries.shift().fn();
+  assert.equal(retries[0].ms,6000);
+  live.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}})});
+  await retries.shift().fn();
+  assert.equal(live.run('offlineMode'),false);
+  assert.equal(live.reloads(),0);
+  assert.equal(live.run('recoveryDelay'),3000);
+  live.run("syncError(Object.assign(Error('read:403'),{syncOperation:'read'}))");
+  assert.equal(retries.length,0);
   // A warm connection that fails its short read can also open locally.
   const warm=setup({standaloneShell:true,local:10,remote:10});
   await warm.run('sync(true)');warm.ctx.navigator={onLine:true};

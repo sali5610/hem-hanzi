@@ -67,9 +67,7 @@ body:has(#complete[open]):not(:has(#detail[open])){overflow:auto}
 /* Keep decorative tile faces inside their own hit area, even in narrow grids. */
 #board .tile { overflow:hidden; }
 #board .tile-face { min-width:0;pointer-events:none; }
-/* Kai and fallback Chinese faces have a low optical centre in their line box.
-   Keep the face geometry unchanged and centre the visible glyphs proportionally. */
-#board .tile-hanzi { text-align:center;transform:translateY(-.1em); }
+#board .tile-hanzi { text-align:center; }
 #board .tile-back { max-width:100%;min-width:0; }
 .quick-hanzi .quick-variants{font-size:.7em;opacity:.75;margin-left:.15em}
 

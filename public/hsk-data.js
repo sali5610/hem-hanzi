@@ -355,8 +355,9 @@ hskCards.push({
  pos:'Danh từ chỉ người', category:'people', bg:'#f4b6c3',
  image:'boyfriend', example:'他是我的男朋友。'
 });
+var curriculumRuntime;
 function practisedIn(card, ids) {
- return ids.includes(card.lesson) || card.alsoPractisedIn?.some(n => ids.includes(n));
+ return ids.includes(card.lesson) || card.alsoPractisedIn?.some(n => ids.includes(n)) || curriculumRuntime?.includes(card,ids);
 }
 hskLessons.push(
 {"id":13,"title":"请给我一杯茶","pinyin":"Qǐng gěi wǒ yì bēi chá","name":"Gọi món, mời và xin phép","pages":"95–102","pdfPages":"109–116","radicals":["言","口","木"],"assembly":["请","给","杯"],"pairs":[["请","话"]],"sentence":["请给我一杯茶。","Qǐng gěi wǒ yì bēi chá.","Cho tôi một tách trà nhé.","請給我一杯茶。"]},
@@ -13734,3 +13735,55 @@ const cardExtraSentenceRows = [
   ]
  }
 ];
+
+// Append-only course order keeps existing numeric session IDs stable.
+function mountCurriculum(data) {
+ const byId=new Map(), slots=new Map(), extra=new Map();
+ for(const c of hskCards){
+  const k=cardId(c);
+  if(!byId.has(k)||byId.get(k).support&&!c.support)byId.set(k,c);
+ }
+ for(const l of hskLessons)slots.set('hsk1/'+l.id,l.id);
+ const lessons=data.lessons.map((l,i)=>{
+  if(slots.has(l.id))throw Error('Duplicate lesson '+l.id);
+  const id=hskLessons.length+i+1;
+  slots.set(l.id,id);
+  const first=l.practice.easy[0];
+  return {...l,id,courseKey:l.id,course:l.id.split('/')[0],
+   radicals:l.radicals??[],assembly:l.assembly??[],pairs:l.pairs??[],
+   sentence:[first.text,first.pinyin,first.translation,first.traditional||first.text]};
+ });
+ for(const c of data.cards){
+  if(byId.has(c.senseId)||!slots.has(c.lesson))throw Error('Invalid card '+c.senseId);
+  const card={...c,hsk:true,courseKey:c.lesson,lesson:slots.get(c.lesson),alsoPractisedIn:[]};
+  extra.set(c.senseId,card);
+  byId.set(c.senseId,card);
+ }
+ const memberships=new Map();
+ for(const l of lessons)for(const k of l.targets){
+  const c=byId.get(k);
+  if(!c||c.lesson>l.id)throw Error('Invalid target '+k);
+  if(!memberships.has(c))memberships.set(c,new Set());
+  memberships.get(c).add(l.id);
+ }
+ hskLessons.push(...lessons);
+ hskCards.push(...extra.values());
+ return {
+  slot:key=>slots.get(key),
+  card:key=>byId.get(key),
+  key:n=>hskLessons[n-1]?.courseKey||(hskLessons[n-1]?'hsk1/'+n:undefined),
+  includes:(card,ids)=>membershipMatch(card,ids),
+  review:(key,skill)=>extra.get(key)?.review[skill],
+  practice:(n,level)=>hskLessons[n-1]?.practice?.[level]??[]
+ };
+ function membershipMatch(card,ids){
+  const set=memberships.get(card);
+  return !!set && ids.some(id=>set.has(id));
+ }
+}
+function curriculumMember(card,ids){
+ return ids.includes(card.lesson)||curriculumRuntime.includes(card,ids);
+}
+// BEGIN compiled curriculum
+curriculumRuntime=mountCurriculum({"version":1,"lessons":[],"cards":[]});
+// END compiled curriculum

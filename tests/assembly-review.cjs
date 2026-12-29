@@ -92,9 +92,10 @@ console.log('Solved assembly frames show roles/meanings, survive reload and adva
  run("startContext({type:'review',ids:[1],reviewIds:['好'],origin:'#review'},'assembly')");
  assert.equal(run("assemblyPieces.length"),2);
  run("for(const h of ['目','木','子','女','人']){const c=lessonRadicalCards.get(h);book[cardId(c)]={...c,seen:1}};newAssembly()");
- assert.equal(run("assemblyPieces.length"),4);
+ // Two required pieces and three distinct learned distractors now all fit.
+ assert.equal(run("assemblyPieces.length"),5);
  assert(run("assemblyPieces.every(p=>['女','子','目','木','人'].includes(p.h))"));
- assert.equal(run("new Set(assemblyPieces.map(p=>p.h)).size"),4);
+ assert.equal(run("new Set(assemblyPieces.map(p=>p.h)).size"),5);
  assert.match(run("assemblyCorrection({parts:['木','木','日'],slotLabels:['上','中','下']},['木','日','日'])"),/用|dùng thừa/);
  run("assemblySlots=assemblyWords[0].parts.map(h=>assemblyPieces.find(p=>p.h===h).id).reverse();checkAssembly()");
  assert.match(run("$('#status').textContent"),/Đủ mảnh rồi/);

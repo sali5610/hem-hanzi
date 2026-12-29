@@ -68,7 +68,9 @@ const audit=r(`hskCards.filter(c=>!c.support&&!c.legacyAlias).map(c=>{
   if(!q||!row.canTest||!panel.includes(SRS_LABELS[row.skill])||panel.includes('Chưa có câu phù hợp'))return false;
   const t={id,skill:row.skill,variant:0,order:q.options.map((_,i)=>i).reverse(),questionKey:supplementalQuestionKey(q)};
   const restored=supplementalTarget({targets:[t],id:'audit'},0)?.question;
-  return restored?.answer===(row.skill==='reading'?c.p:c.h)&&q.prompt&&
+  const readings=c.p.normalize('NFC').split('/').map(x=>x.trim());
+  if(row.skill==='reading'&&(q.options.length!==4||q.options.filter(x=>readings.includes(x)).length!==1))return false;
+  return restored?.answer===(row.skill==='reading'?readings[0]:c.h)&&q.prompt&&
    (row.skill==='reading'||!q.prompt.includes(c.h))&&q.options.length>=2&&
    new Set(q.options).size===q.options.length&&q.options.includes(q.answer);
  });

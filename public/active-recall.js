@@ -6175,6 +6175,8 @@ function makeRecallEngine(rows){
 }
 // Due-only supplement. Preserve the original engine for saved questions,
 // cumulative screens and historical evidence.
+const COURSE_RECALL=[];
+recallContextBank.push(...COURSE_RECALL);
 const baseRecall=makeRecallEngine([...recallBank,...recallContextBank]);
 const cleanText=s=>s.normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
 const signatureFor=(id,h,p,m)=>JSON.stringify([id,h.normalize('NFC').trim(),cleanText(p).replace(/\s/g,''),cleanText(m)]);
@@ -6196,7 +6198,10 @@ const glosses={
 };
 const clueFor=r=>glosses[r[0]]||r[9]||r[3];
 const byLength=new Map();
+// Keep previous questions reproducible when later packs introduce more options.
+const extensionRows=new Set(COURSE_RECALL);
 for(const row of catalogue){
+ if(extensionRows.has(row))continue;
  const n=[...row[1]].length;
  if(!byLength.has(n))byLength.set(n,[]);
  byLength.get(n).push(row);
@@ -6211,7 +6216,7 @@ function supplement(card,{sessionId,questionId,modality,parts,repairRequired=fal
  const h=row[1],chars=[...h],clue=clueFor(row),isRad=id.startsWith('radical-');
  if(!clue||/\p{Script=Han}/u.test(clue))return null;
  let prompt=clue,correct,extras=[],ordered=false,normalize='text';
- const related=byLength.get(chars.length).filter(r=>r[1]!==h&&r[0].startsWith('radical-')===isRad);
+ const related=(byLength.get(chars.length)||[]).filter(r=>r[1]!==h&&r[0].startsWith('radical-')===isRad);
  if(chars.length===4)related.push(['北京大学','北京大学','','Đại học Bắc Kinh'],['上海车站','上海车站','','Ga Thượng Hải'],['广州医院','广州医院','','Bệnh viện Quảng Châu'],['南京书店','南京书店','','Hiệu sách Nam Kinh']);
  const excluded=new Set(words(clue+' '+row[3]));
  const distinct=r=>!(terms.get(r)||words(clueFor(r)+' '+r[3])).some(w=>excluded.has(w));

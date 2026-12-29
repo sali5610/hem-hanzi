@@ -44,7 +44,7 @@ function lessonPool(kind){
  let pool=[];
  if(kind==='characters')pool=lessonCharacters(ids);
  if(kind==='radicals')pool=uniqueCards(ls.flatMap(l=>l.radicals.map(h=>lessonRadicalCard(h,l))));
- if(kind==='words')pool=wordsWithPrerequisites(hskCards.filter(d=>ids.includes(d.lesson)&&d.kind==='word'&&!d.support));
+ if(kind==='words')pool=wordsWithPrerequisites(hskCards.filter(d=>curriculumMember(d,ids)&&d.kind==='word'&&!d.support));
  if(kind==='assembly')pool=uniqueCards(ls.flatMap(l=>l.assembly.map(h=>({h,...hskAssembly[h]}))));
  if(kind==='pairs'){
   // A character appears in only one pair in a round. Two items per family.
@@ -689,7 +689,7 @@ renderLesson=function(d,pair){
  });
  html+='<div class="radical-examples">'+studyExamples(rows,'Chữ chứa bộ này',true)+'</div>' ;}
  else if(x.h.length===1){html+=characterStructureHTML(x.h,x);const examples=hskCards.filter(c=>c.h.length>1&&c.h.includes(x.h)&&c.lesson<=Math.max(x.lesson||0,lessonState.current));if(examples.length&&!x.wordComponent)html+=studyExamples(examples.map(c=>[c.h,c.p,c.m,c.traditional]),'Từ / cụm từ');}
- else{const parts=knowledgeWordRows(x)||wordParts[x.h]||[...x.h].map(h=>{const c=hskCards.find(entry=>entry.lesson===x.lesson && entry.h===h && entry.kind==='character') || cardFor(h),v=charsInWords[h];return [h,c?.p||v?.[0]||'',c?.m||v?.[1]||'Thành phần chữ',c?.traditional||v?.[2]]});html+=`<h3>Thành phần của từ</h3><div class="structure-card word-component-boxes"><div class="structure-branches">${parts.map(([h,p,m,t])=>`<div class="structure-part word-component"><div class="part-identity"><b>${h}</b><span>${p}</span></div><p>${m}</p>${t&&t!==h?compactTraditional(h,t):''}</div>`).join('')}</div></div>`;html+=compoundNotesHTML(x.h)+wordCharacterStructuresHTML(x.h,x); }
+ else{const parts=knowledgeWordRows(x)||wordParts[x.h]||[...x.h].map(h=>{const c=hskCards.find(entry=>entry.lesson===x.lesson && entry.h===h && entry.kind==='character') || cardFor(h),v=charsInWords[h];return [h,c?.p||v?.[0]||'',c?.m||v?.[1]||'Thành phần chữ',c?.traditional||v?.[2]]});html+=`<h3>Thành phần của từ</h3><div class="structure-card word-component-boxes"><div class="structure-branches">${parts.map(([h,p,m,t])=>`<div class="structure-part word-component"><div class="part-identity"><b>${h}</b><span>${p}</span></div><p>${m}</p>${t&&t!==h?compactTraditional(h,t):''}</div>`).join('')}</div></div>`;html+=compoundNotesHTML(x.h,x)+wordCharacterStructuresHTML(x.h,x); }
  const isRadical=x.radical||x.kind==='radical';
  let examples;
  if(x.h==='心' && (isRadical || x.support)){
@@ -900,6 +900,12 @@ hskSentences.push(
 // lesson.patternGroups entries; legacy rows and card-only practice supplement them.
 function sentenceContentKey(h){
  return h.normalize('NFKC').trim().replace(/[。！？，.!?,\s]+$/g,'');
+}
+for(const lesson of hskLessons)if(lesson.courseKey){
+ for(const rows of Object.values(lesson.practice))for(const t of rows){
+  hskSentences.push([t.text,t.pinyin,t.translation,t.traditional||'',lesson.id]);
+  cardSentenceTargets[lesson.id+'|'+t.text]=t.keys;
+ }
 }
 function buildCardSentenceIndex(){
  const records=new Map(),traditional=new Map();
@@ -1238,7 +1244,7 @@ function knowledgeComponentMap(h){
 }
 function knowledgeLessonComparisonGroups(lesson,groups){
  if(!lesson)return groups;
- const cards=hskCards.filter(c=>c.lesson===lesson);
+ const cards=hskCards.filter(c=>curriculumMember(c,[lesson]));
  const matched=new Set(knowledgeComparisonGroups(cards,groups).map(g=>g.id));
  const radicals=hskLessons.find(l=>l.id===lesson)?.radicals||[];
  return groups.filter(group=>matched.has(group.id)||(group.kind==='shape'&&group.words.some(w=>radicals.includes(w.radical||w.h))));

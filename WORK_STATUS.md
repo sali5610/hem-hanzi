@@ -1,3 +1,118 @@
+### 29/12/2026 · Yêu cầu chốt deploy (batch HSK1)
+Người dùng yêu cầu deploy production. Candidate từ development 2072f2b186e472c0dcc31f22bd2f88702b781df7, main 51b3fd1e307989dfd8597b8c1b241d27e7aa234c trùng tree release 37c0221; compare 74 file, 32 commit development; thay đổi UI/hệ thống ôn, local-first, âm/đọc/recall và compiler/runtime giáo trình giả lập (chưa nhập gói HSK2 thật). Full QA 8 job đúng SHA, không dùng scoped PASS làm gate. Chỉ thay WORK_STATUS để mở full QA. Ghim rollback Worker 56417cfd-a6dd-4ace-b0a2-c6b492aedc6b; giữ Worker/domain/D1/OAuth/flags và tiến trình. Chưa merge, chưa publish, chưa có nghiệm thu iPhone thật.
+
+### 29/12/2026 · Phase 6 UI QA đạt
+Run 52500020618 attempt 1 cancelled do setup Playwright mất gần 11 phút trong timeout 12 phút; không chấm lỗi code. Retry đúng job trên SHA 6eff305ec29706f4c47ff889a5b6e1736a103860, job 162500355810 SUCCESS. Vocabulary tint, pattern-highlights, button-browser (6 tổ hợp), authenticated bootstrap và Phase 6 transfer-browser đều PASS; Phase 6 xác minh 12 tổ hợp Chromium/WebKit × 320/375/390/430/820/1440px, ba lối vào đọc, guard nghe/Xem chữ và observation. Progress-transfer-browser skipped theo UI scope; các job ngoài scope không chạy. Audio-focused đạt ở SHA 9eae03d với 697/697 file ghi âm; không coi là full QA đúng SHA mới. Không đổi source/assets/dữ liệu, chưa nghiệm thu thiết bị thật, không merge/deploy.
+
+### 29/12/2026 · Xác minh Phase 6 (scope UI)
+Theo yêu cầu tiếp tục, chạy một lượt UI QA trên tree của 647dd42 để kiểm hồi quy fixture nghe hiểu và ba lối vào đọc. Chỉ thay WORK_STATUS; không đổi source, dữ liệu, asset, workflow hoặc hosting; không full QA/deploy. Kết quả chờ CI đúng SHA.
+
+### 29/12/2026 · UI QA 52483645668 và phát hiện Phase 6
+Trên 5e9e086: vocabulary-tint, pattern-highlights, button-browser (cả 6 tổ hợp Chromium/WebKit, spacing/setting/Recall/geometry), authenticated-bootstrap-browser đều SUCCESS; progress-transfer-browser bị skip theo scope UI. Job tổng FAILED ở transfer-browser.py:100, feedback rỗng tại Chromium 320px; các bước ấy chưa từng chạy đến trong 52473487845/52482871681. Planner thật trên source này với đúng catalogue đã học của fixture: Đọc ngoài đời gồm 我是老师。 (đọc), 我下午三点上课。 (listen, chọn 15:00/14:00), 我要三斤苹果。 (đọc). Fixture cũ bấm đáp án trực tiếp ở câu nghe khi chưa nghe hoặc Xem chữ; answer() chặn đúng luật, không ghi phản hồi/chấm điểm. Sửa browser fixture kiểm chặn trước nghe, âm muted, Xem chữ, trả lời đúng có gợi ý và lưu đúng 3 observation câu + 1 drill observation (không bỏ bài nghe). Bổ sung pageerror ở vị trí lỗi. Không đổi app, audio, asset, lưu thật hoặc logic học. Local xác minh planner bằng game-harness, transfer.cjs (134 câu, kế hoạch đủ cấp, ghi/merge, 38 short answers, 21 replies), asset-versions 34 hash và Python compile đều đạt; chưa rerun Phase 6 browser, không coi job tổng PASS. Audio 52482871681 PASS trên source không đổi; không full QA, không deploy.
+
+### 29/12/2026 · Kết quả QA 52482871681 trên 9eae03d
+Audio-focused SUCCESS: đủ bốn bộ test và audit 697/697 file ghi âm, không thiếu file; 407 leading quiet, 84 trailing quiet và 147 DC được ghi nhận theo tiêu chí chẩn đoán; 147 file được kiểm DC correction (residual max 0.009739). Không phải kiểm tra bằng tai/thật. Button-browser FAILURE: 6 assertion cùng lỗi đo khoảng sau nhãn tới riêng meaning (10.03125 Chromium / 10.5 WebKit thay vì 8), vì pinyin lớn hơn và cả hai căn giữa cùng dòng. HUD và các khoảng trước đó đã vượt kiểm ở mọi viewport; sửa assertion đo tới đỉnh cả flex line (min top), vẫn yêu cầu đúng 8px, horizontal gap 8px, cùng tâm; giữ kiểm wrap 4px/no overflow. Chỉ sửa test, không đổi source/assets. Chờ scoped UI đúng SHA; không tự tuyên bố PASS, không rerun audio/full QA hay deploy.
+
+### 29/12/2026 · Khép lỗi còn lại của QA 52473487845
+Base c18544f (có cập nhật giáo trình mới). Run 52473487845 trên 948c314: PWA và standalone PASS; Cài đặt, căn chữ và Recall/reload/account host đều PASS ở Chromium/WebKit và 3 viewport; button-browser còn 6 lỗi spacing 4px/8px, audio-focused dừng ở fixture thiếu hskCards. Các bước đứng sau job lỗi bị skip, không coi PASS. 
+- Bố cục đề ráp chữ thu gọn đã đổi nhưng CSS block cũ làm gap không có tác dụng; bỏ các override cạnh tranh, dùng flex wrap chung: 8px sau nhãn lượt, 8px ngang nghĩa/pinyin, xuống dòng cách 4px khi hẹp; giữ HUD→progress 8px, không đổi completed-state. Kiểm tra browser giữ nguyên các assertion header/HUD/tab/hướng dẫn/prompt, kiểm tra thêm cùng hàng, wrap, overflow và nhãn rõ khi lỗi. Không đổi gameplay, dữ liệu hay audio runtime.
+- Cập nhật fixture audio-recovery/speech-quality với catalogue và recordedMandarin; dùng cardId thật, kiểm hai sense cùng glyph có URL riêng và việc phát/hoàn tất, giữ toàn bộ test recovery cũ. PASS local: audio-recovery, speech-quality, speech-playback, audio-settings, compact-assembly, asset-versions (34 hash, cache immutable đúng version), Python compile. Chưa chạy browser local (binary thiếu); cần xác minh bằng một lượt nhóm UI/audio đúng SHA, không lặp PWA/standalone hoặc full QA; chưa audit toàn bộ MP3, thiết bị thực hay release.
+ 
+### 29/12/2026 · Chất lượng giáo trình mở rộng
+Kiểm tra kho chữ, nội dung theo nghĩa, câu và media trước khi sinh dữ liệu. Thẻ mở rộng dùng mẹo riêng và giải thích từ ghép theo nghĩa. Đạt test:curriculum, course-quality --decode, asset-versions, compound-notes, character-structures, character-tips, han-viet, game-audio, shared-learning-art, lesson-panels và transfer. Chỉ dùng mẫu giả lập và tài nguyên HSK 1, chưa có gói HSK 2 thật, chưa full QA hay thử iPhone. Không deploy.
+
+### 29/12/2026 · Ôn và khôi phục xuyên cấp
+Biên dịch ngân hàng Active Recall và định danh Storage V2 cùng gói. Giữ lịch theo nghĩa, dùng câu đọc/ngữ cảnh của gói, không thêm bản sao cho mục tiêu học lại. Test curriculum với HSK 2/3 giả lập, asset-versions, active-recall, smart-review, recall-catalogue, recall-evidence, recall-checkpoint, storage-model-v2, storage-migration-v2 (local), storage-fsrs-v2 và srs-recall-screening đạt. Chưa có gói thật, chưa kiểm tra iPhone, sync đa thiết bị hay full QA. Không deploy/migrate dữ liệu thật.
+
+### 29/12/2026 · Scoped device QA
+Yêu cầu tiếp tục kiểm tra sau batch `3ffd70f`. Chạy một lượt `[qa device]` cho Chromium/WebKit, Recall/transfer, native PWA và standalone guard/sync; không chạy full QA hoặc release. Chỉ thay WORK_STATUS; source/assets giữ nguyên. Chờ kết quả đúng SHA, không coi job skipped là PASS.
+
+### 29/12/2026 · Xử lý bàn giao Claude — QA 52463750923
+Base `f925929a5026dd22aa9a736695616babc3f9debe`. Đọc log đúng job: PWA click #startlesson bị #system-notice intercept pointer, không phải timeout tải dữ liệu game. Sửa vùng hit test chung của snackbar, nút hành động/đóng vẫn nhận click; thêm assertion cho native offline browser. Recall browser thiếu focus policy từ app.js (sau khi render lại chưa bind nút), nối chính policy thật vào fixture, không thay khóa/checkpoint/chấm điểm. Cài đặt browser fixture dùng regex lấy nhầm dialog progress-confirm xuất hiện trước settings-dialog; lấy gear và dialog theo ID đúng, giữ mặc định/preference cũ, thêm bắt pageerror. Tiếp tục bài học dùng nhãn hiện hành và vẫn kiểm token/hint/hoạt động qua reload. Giữ glyph hình học không dịch lên theo f5af81a; sửa kiểm căn chữ nhưng giữ các assertion hình học, hit area, selected, hinted. Giữ 8px HUD→progress bằng margin của HUD; chưa đo browser.
+Tổng ôn mới: chỉ khi đã học đủ và không có checkpoint/phiên, nếu không có bàn đủ điều kiện nghĩa→chữ thì tách tối đa một bàn theo câu hỏi thật có sẵn, mỗi phần ít nhất 2, giữ cùng batch, 12 mục tối đa và cả hai kiểu nhận mặt. Freeze danh sách ID trong context; exact restore, pool, dependency, receipt và portable validation. HSK1 fixture đã học tất cả: 3/5→5/5 nhóm đủ ít nhất một bàn; nhóm 1–3 (10 mục) và 7–9 (9 mục) thêm đúng một bàn nhận diện, có thể miễn lượt chữ–chữ khi toàn bộ thẻ đạt; các nhóm còn lại không đổi. Không đổi SRS, hosting, dữ liệu người học, không tách phiên cũ.
+PASS 24 bộ Node cục bộ: asset-versions (34 hash), lesson-entry, lesson-radical-resume, recall-resume, recall-preview, recall-error-batches (fixture staging chỉ build local), recall-skills, srs-recall-screening, due-daily-coordination, system-notice, recovery-a, audio-settings, game-audio (10 cue file đúng SHA), button-system, lesson-panels, round-results, transfer, ux-c, cumulative-recall, cumulative-substitution, recall-checkpoint, recall-planner-acceptance, dependency-batches, portable-validation. Sửa assertion drift 12/6 và nhãn lịch ôn theo UI hiện hành; chạy riêng planner của lesson-image-contexts: 128 bàn bài học, 21.205 bàn mix/challenge/due PASS (full file thiếu media trong snapshot). Node syntax và Python compile đạt. Không chạy browser vì Chromium wrapper thiếu binary/WebKit không có; chưa xác minh geometry, Recall browser hay native PWA toàn luồng sau sửa, chưa full QA, thiết bị thật hoặc tài khoản thật. Không marker QA/release, không deploy.
+
+### 29/12/2026 · Runtime giáo trình nhiều cấp
+Nối gói vào bản đồ, bài học, thẻ dùng chung, hình/âm và câu theo ba mức. Giữ số bài cũ, chỉ nối cuối. Test curriculum (fixture HSK 2/3), asset-versions, lesson-panels và transfer đạt. Chưa tích hợp ngân hàng active recall mới, registry lưu tiến trình đa cấp, chưa kiểm tra thiết bị, full QA hoặc sách thật. Không phát hành gói thật trước khi kiểm tra ánh xạ lưu/khôi phục và nội dung.
+
+### 29/12/2026 · Chuẩn hóa đầu vào giáo trình
+Thêm compiler JSON ngoại tuyến, quy trình mở cấp và test:curriculum vào prebuild. Regression cục bộ đạt trên HSK 1 và fixture HSK 2/3. Chưa có sách HSK 2, gói thật, adapter runtime hay full QA. Giữ nguyên app và tiến trình.
+
+### 29/12/2026 · Font danh sách Bắt mạch
+Dùng font hệ thống cho tiêu đề tiếng Việt và pinyin, chỉ đặt lang zh-CN trên chữ Hán. Kiểm tra component Chromium ở 320/402/768px cho bài học, trang ôn và popup đạt. Chưa kiểm tra Safari iPhone.
+
+### 29/12/2026 · Ra phố thử chữ trong bài học
+Bỏ khung nhóm và tiêu đề trùng, giữ nút có tiến độ. Kiểm tra cú pháp và renderer cô lập đạt ở trạng thái khóa, mở, hoàn tất. Chưa chạy toàn bộ transfer.cjs hay kiểm tra iPhone.
+
+### 29/12/2026 · Lịch ôn trong thẻ
+Gom kỹ năng theo thời gian hiển thị, bỏ mục lồng và mô tả lặp. Giữ tag, lịch FSRS, phần trăm có bằng chứng. Syntax và kiểm thử renderer cô lập đạt cho lịch chung, lịch riêng, xung đột. Chưa chạy toàn bộ collection-dashboard hoặc thử iPhone.
+
+### 29/12/2026 · Tiến độ Ra phố thử chữ
+Tách mức đang chọn, kết quả từng câu và gợi ý mức tiếp theo. Ẩn số 0. Đạt node --check và tests/reading-progress.cjs. Chưa kiểm tra giao diện trên iPhone.
+
+### 29/12/2026 · Bắt mạch trong bài học
+Liệt kê nhóm liên quan ngay trong bài, mở trực tiếp popup từng nhóm. tests/lesson-usage.cjs đạt 12 bài và popup bài 9. context-practice.cjs:81 lỗi cũ trên HEAD 50a53b9 (đòi bảng thu gọn). Chưa kiểm tra iPhone, chưa deploy.
+
+### 29/12/2026 · Thẻ so âm và kết quả ôn
+Đặt pinyin cạnh chữ, gom nghĩa theo từ loại và màu, tăng tương phản. Hiện sẵn bảng so sánh, thẻ đã luyện và cần luyện, quy tắc gợi ý, kết quả đọc, chiết tự ngắn và mẹo. Kiểm tra cú pháp và hai test visible-review, compact-assembly đạt. Chưa thử Safari. Giữ hash fsrs-vendor.js từ manifest.
+
+### 29/12/2026 · Thu gọn bàn ráp và kết quả
+Hai trạng thái dùng chung chiều cao tối thiểu 432px, 12 mảnh chia 4 cột. Mở chiết tự để xem thêm. Đã kiểm tra cú pháp và hash file sửa, giữ hash fsrs-vendor.js theo manifest. Chưa đo trên trình duyệt.
+
+### 29/12/2026 · Đợt D · QA sau A–C
+Bản chơi thử ngoại tuyến báo chỉ lưu trên máy. Khôi phục đơn vị kỹ năng, giải thích giới hạn của nhận diện và rút gọn tiêu đề thẻ đã luyện. Kiểm tra nhãn zh-Latn, giới hạn bàn chữ 12 và bàn cũ 6, giữ kiểm tra trùng chữ.
+Nền c30ca52. 24/27 bộ Node đạt lượt đầu, 3 bộ còn lại đạt khi chạy lại cùng các phần liên quan. Không thay đổi lịch ôn. Không deploy.
+
+| Heuristic NN/g | Bằng chứng và phần còn lại |
+|---|---|
+| 1. Trạng thái | system-notice, recovery-a. Đã sửa thông báo chơi thử. Cần xem vị trí trên iPhone. |
+| 2. Ngôn ngữ | collection-dashboard, ux-b. Phân biệt thẻ, kỹ năng, bàn. Cần người học đánh giá mức dễ hiểu. |
+| 3. Kiểm soát | recall-resume, round-results. Quay lại, cuộn, tải lại qua nửa đêm. Chưa thử đóng cưỡng bức PWA. |
+| 4. Nhất quán | button-system, lesson-panels. Chưa xem bố cục ở 320–1440px. |
+| 5. Ngăn lỗi | recovery-a, assembly-review. Bấm lặp, phiên thay đổi, thử lại. Chưa thử cảm ứng thật. |
+| 6. Nhận biết | ux-b, ux-c. Mốc mở bàn, gợi ý, lịch theo kỹ năng. |
+| 7. Hiệu suất | dependency-batches, transfer. Nhóm nhỏ, hai định dạng nhận mặt, chuyển mức. Chưa đo tốc độ trên máy yếu. |
+| 8. Tối giản | study-examples, ux-c. Thu gọn ví dụ, kết quả, chi tiết. Chưa nghiệm thu zoom và bàn phím ảo. |
+| 9. Phục hồi | cloud-save, standalone-offline-shell, recall-resume. Mạng và ghi lỗi giả lập, chưa kiểm tra đồng bộ máy chủ thật. |
+| 10. Trợ giúp | ux-c. Trợ giúp khi vào lần đầu trong phiên, giữ lựa chọn bàn phím. Chưa kiểm tra VoiceOver. |
+
+Chưa đạt điều kiện kết luận QA toàn diện. Chromium thiếu binary, WebKit không có màn hình ảo khả dụng.
+
+### 29/12/2026 · Đợt C · Thẻ, tổng kết và trợ giúp
+Thẻ hiển thị bốn ví dụ đầu, mở thêm để xem và nghe các ví dụ khác. Mốc ôn sớm nhất tính cả âm đọc và ngữ cảnh. Giải thích trạng thái và thu gọn chi tiết kỹ năng. Tổng kết tách câu tự đọc đúng khỏi câu cần xem lại. Thêm trợ giúp về gom thẻ, gợi ý và lưu tiến trình. Giữ vị trí bàn phím khi chọn, bổ sung nhãn ngôn ngữ, chế độ giảm chuyển động và tương phản hệ thống. Kiểm tra đúng mục từ trước khi tạo lựa chọn thanh điệu. Không đổi cách tính điểm hoặc lịch SRS.
+Đạt 15 bộ Node gồm ux-c, ux-b, recovery-a, memory-status-batch (347 mục), test-srs-tones (1.468 ca), transfer, round-results, due-daily-coordination, recall-resume, context-practice, button-system, last-card, lesson-panels, asset-versions và system-notice. Hướng dẫn tự mở tối đa một lần mỗi loại trong phiên trang. Chưa nghiệm thu trình duyệt, VoiceOver, độ tương phản và zoom trên thiết bị. Chưa deploy.
+
+### 29/12/2026 · Đợt B · Ôn, điều hướng và thao tác
+Ẩn mục ôn rỗng, tách số thẻ và lỗi kỹ năng, ưu tiên một hành động chính. Hiện tiến trình bàn đang dở, số thẻ còn thiếu khi đang gom, hướng xử lý một bộ thủ và lối về Dạo hẻm. Giữ lịch SRS, mốc 6 và cách mở nhóm nhỏ. Tiếp tục theo hoạt động, giải thích nhóm khoá, hiển thị tiến độ đọc ba mức và gợi ý. Chặn nút bàn cũ, gợi ý và chơi lại khi đang chấm.
+Đồng bộ test và tài liệu với bàn ráp tối đa 12 mảnh đã có. Đạt ux-b, due-daily-coordination, recall-resume, lesson-panels, assembly-review, transfer, game-audio, asset-versions, recovery-a, system-notice trên Node. Chưa nghiệm thu cảm ứng, bàn phím và bố cục trên iPhone. Chưa deploy.
+
+### 29/12/2026 · Đợt A · Lưu tiến trình và phục hồi
+Giữ trạng thái mạng ở Cài đặt sau khi snackbar ẩn. Phân biệt nối mạng, chờ đồng bộ và máy chủ xác nhận. Chặn bấm lặp, thử tải lại tranh trên bàn, xác nhận nhập và xoá theo phiên. Phần đọc báo lỗi ghi và cho thử lưu lại mà không chấm lại. Giữ kiểm tra tài khoản, checkpoint và lịch SRS.
+Đạt recovery-a, system-notice, cloud-save, standalone-offline-shell, asset-versions và transfer trên Node. Chưa nghiệm thu trình duyệt, iPhone, máy chủ thật hoặc mọi trường hợp đóng cưỡng bức. Chưa deploy.
+
+### 29/12/2026 · Snackbar toàn app
+Báo mất mạng, nối lại, lỗi lưu và đồng bộ, hết phiên, xung đột và cập nhật PWA. Dùng nút đồng bộ và đăng nhập hiện có. Ưu tiên thao tác cứu lượt ôn. Không ép tải lại. Đạt system-notice.cjs, asset-versions.cjs và standalone-offline-shell.cjs. Chưa kiểm tra giao diện trên trình duyệt hoặc iPhone.
+
+### 29/12/2026 · Nhận diện âm đọc
+Bốn lựa chọn cùng âm, chỉ đổi thanh. Luân phiên âm tiết có dấu theo lượt ôn. Với nhiều cách đọc, dùng cách đầu và loại các cách đúng còn lại khỏi nhiễu. Đạt node --check và 1.468 ca scripts/test-srs-tones.mjs. Chưa thử iPhone.
+
+### 29/12/2026 · Tự nối lại đồng bộ khi ôn
+Lỗi mạng tạm thời khi đọc hoặc ghi sẽ được thử lại sau 3 giây, tăng dần đến 30 giây khi app đang mở. Giữ quy trình kiểm tra tài khoản và biên nhận. Kiểm thử giả lập trong cloud-save.cjs, chưa nghiệm thu trên iPhone thật.
+
+### 29/12/2026 · Tổng kết và nhóm đọc
+Bốn chỉ số chia 2×2 trên điện thoại. Thu nhỏ dấu, căn đều các nút kể cả Ra phố thử chữ và chỉnh khoảng đệm mục ưu tiên.
+
+Kiểm tra tĩnh node tests/completion-layout.cjs đạt. Chưa kiểm tra trình duyệt.
+
+### 29/12/2026 · Bàn chữ
+Bỏ dịch chữ lên 0,1em. Bàn nhận mặt chữ mới v2 tối đa 12 cặp, giữ v1 6 cặp. Ráp chữ tối đa 12 mảnh kể cả nhiễu đã học, tối đa 12 câu mỗi lượt cân bằng mới. Đạt kiểm tra cú pháp, 160 ca chia bàn và 3 ca chọn nhiễu. Chưa xác minh iPhone.
+
+### 29/12/2026 · Ra phố thử chữ
+Gộp nghe, xếp câu, điền từ và ráp lời đáp vào lượt học và nhóm ôn. Tính mỗi câu một lần, lưu kỹ năng cùng kết quả đầu. Giữ lượt đọc ngắn và dữ liệu cũ. PASS tests/transfer.cjs, 34 hash. Chưa chạy trình duyệt hoặc iPhone, chưa deploy.
+
+### 28/12/2026 · Release 37c0221
+Full QA 52317639689 SUCCESS 8/8 đúng SHA `37c022188a18db9ae651a38a1c0e29267c993fc3` (extended-regression rerun 161816415672 sau timeout cài FFmpeg; giữ nguyên kết quả bảy job khác). PR #49 merge main `51b3fd1e307989dfd8597b8c1b241d27e7aa234c`, trùng toàn bộ cây nội dung candidate. Publish 52322207127 SUCCESS, smoke live full bundle gate và Google login start PASS. Worker version `56417cfd-a6dd-4ace-b0a2-c6b492aedc6b`; rollback xác nhận `ef7e321f-dce8-427f-a344-bcb7aa1ad767`. Giữ nguyên Worker/domain, D1/OAuth, progress gates và dữ liệu người học. Chưa nghiệm thu iPhone/PWA vật lý và tài khoản thật; không coi smoke tự động là kiểm chứng authenticated sync. Release tiếp theo ghim rollback `56417cfd-a6dd-4ace-b0a2-c6b492aedc6b`.
+
 ### 28/12/2026 · Release QA vòng 2 — đồng bộ assertion Ra phố thử chữ
 Run 52316418251 trên c860fe3: geometry căn quân PASS Chromium/WebKit 390/820/1440, pwa-shell PASS cả hai engine. button-browser tiếp tục đến transfer-browser.py:139 và dừng vì fixture cũ đòi câu vừa sai lên nhóm 100% ngay lập tức; logic đã duyệt từ 28/12 giãn câu sai/đúng ít nhất một ngày và ưu tiên câu thay thế khi tới hạn. Sửa regression kiểm giữ kết quả sai, không lặp câu vừa làm trong ngày, trỏ câu gốc hoặc câu mới thực sự liên quan sau một ngày và UI khớp priority. Không đổi runtime, SRS, lịch ôn, hình hay gameplay. Candidate mới phải qua đủ tám job; chưa release.
 
@@ -1813,3 +1928,34 @@ QA 52122530410 8/8 trên 4e68b1f. PR #47 main 57684d9 trùng nội dung. Publish
 Nguyên nhân: media học (≈61 MB, 1685 file) nằm chung cache release hh-static-shell-v1-<RELEASE>; mỗi lần deploy, SW mới activate xóa cache cũ nên toàn bộ hình phải tải lại, chỉ khi app mở và có mạng. Sửa scripts/pwa-shell-worker.js: media ở cache bền hh-static-media-v1, mỗi entry có header X-HH-Sha256; activate chuyển media đã xác minh (sha+size) từ cache release cũ sang trước khi xóa, và bỏ entry không còn trong MEDIA/sai sha. Test: standalone-offline-shell.cjs kiểm media ngoài cache release, migrate từ cache cũ, release mới không tải lại; standalone-offline-browser.py offline mọi hình thẻ HSK (543) phải hiện.
 
 QA 52129524951 8/8 trên 02b00be. PR #48 main f0ae537 trùng nội dung. Publish 52130419773 SUCCESS (smoke tự động PASS). Worker ef7e321f-dce8-427f-a344-bcb7aa1ad767, rollback 1f0a70f4-52fa-4470-ad00-4dd0e2cd66ee. Lần release sau ghim rollback ef7e321f.
+
+### 29/12/2026 · Yêu cầu release ~17 commit đọc/so sánh/trạng thái trí nhớ/bàn chữ 12 · base 47e5429
+(sau 37c0221) 0ed59ed..47e5429. Sửa drift test, app không đổi:
+- context-practice.cjs: bảng so sánh hiện trực tiếp (50a53b9) thay <details>; usage-term lồng span zh-CN tách pinyin (47e5429); từ vựng theo bài liệt kê tại chỗ data-open-usage (ca53e61).
+- memory-srs.cjs: panel trí nhớ nhóm theo thời điểm ôn (525ab6e); kiểm "Đã đo n/m" và nhóm "Chưa đo"; bỏ "Chưa đủ dữ liệu"/"mục tiêu 90
+### 29/12/2026 · Yêu cầu release ~17 commit đọc/so sánh/trạng thái trí nhớ/bàn chữ 12 · base 47e5429
+(sau 37c0221) 0ed59ed..47e5429. Sửa drift test, app không đổi:
+- context-practice.cjs: bảng so sánh hiện trực tiếp (50a53b9) thay details; usage-term lồng span zh-CN tách pinyin (47e5429); từ vựng theo bài liệt kê tại chỗ data-open-usage (ca53e61).
+- memory-srs.cjs: panel trí nhớ nhóm theo thời điểm ôn (525ab6e); kiểm "Đã đo n/m" và nhóm "Chưa đo"; bỏ "Chưa đủ dữ liệu" và "mục tiêu 90%".
+- lesson-panels.cjs: resources dùng data-open-usage thay href review/usage lesson.
+- recall-preview/cumulative-recall/recall-checkpoint: thêm mock document/appKeyboardFocus/focusForKeyboard (paintRecallScreen mới dùng document.activeElement).
+- recall-account-host-fixture: thêm local recoveryTimer/recoveryDelay (retryTransport mới trong cloud-save).
+- recall-planner-acceptance: hạ ngưỡng eligible [1:0,4:1,7:0,10:1,13:1]. XEM LẠI: f5af81a đổi challenge sang characterBoardVersion:2 (bàn 12 ô) nên số bàn cumulative recall meaning→glyph đủ điều kiện ở bài 1-3 và 7-9 về 0. Engine recall không đổi, bất biến begin đúng khi eligible>0 vẫn giữ; nhưng độ phủ recall tổng ôn các bài sớm giảm, phiên kia cân nhắc.
+
+### 29/12/2026 · QA 52463750923 trên d383f4b: 4/8 — GIỮ LẠI, KHÔNG DEPLOY (người dùng chọn trả về ChatGPT)
+Loạt ~17 commit UI (0ed59ed..47e5429 + 146abf5) chưa từng chạy full QA (commit thường bỏ qua CI). Lần QA này fail 4 job. Claude đã sửa drift markup/fixture chắc chắn (app không đổi) cho prebuild + build job (recall-error-batches). CÁC CHECK SAU CẦN CHATGPT TỰ KIỂM CHỨNG VÀ SỬA GIAO DIỆN/HÀNH VI (không chỉ sửa test):
+
+button-browser (cả chromium + webkit):
+- check_settings (button-browser.py:138): `not music.is_checked() && not sound.is_checked()` fail — Nhạc nền + Âm trò chơi giờ BẬT mặc định lúc chạy (index.html có `checked` từ 3192357; trước 37c0221 JS đồng bộ về tắt). Xác nhận đây có phải chủ đích không; nếu có, cập nhật test; nếu không, đây là regression bật âm mặc định.
+- check_fast_flip (:309): 'hinted glyph optical centre' — m42 + fontSize*.1 không còn ~0 sau khi center tile text (f5af81a).
+- check_tile_text_alignment (:379): metrics.ok fail, optical ~3.1-3.6 vượt ngưỡng; face/tile đổi do center tile text.
+- check_active_arena_spacing (:427): gap('.hud','.progress-track') = 4.0 nhưng test chờ 8 (loạt "thu gọn"). Xác nhận spacing mới đúng thiết kế rồi cập nhật ngưỡng.
+- recall_matrix "Recall interaction and account recovery": TimeoutError 4500ms trên viewport cảm ứng (390x844, 820x1180). NGHI REGRESSION THẬT của luồng Kiểm tra trí nhớ — cần kiểm trước.
+
+extended-regression:
+- lesson-entry.cjs:18: regex `/Tiếp tục lượt đang dở/` không khớp — nhãn/luồng "tiếp tục lượt đang dở" đổi.
+
+pwa-shell (standalone-offline-browser.py:143):
+- Khi offline, `#startlesson`.click() rồi chờ `currentView==='play'` fail — luồng bắt đầu bài khi offline đổi (liên quan lesson-entry). NGHI REGRESSION THẬT luồng bài offline — cần kiểm trước.
+
+Claude KHÔNG cập nhật workflow publish, KHÔNG deploy. Worker live vẫn 56417cfd (release 37c0221), rollback ef7e321f. Các bản sửa drift của Claude nằm trong d383f4b + commit này; phần giao diện/hành vi để ChatGPT xử lý.

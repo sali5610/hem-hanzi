@@ -45,3 +45,6 @@ Khi sửa/bổ sung thông thường: commit development, chạy regression cụ
 ## Nhất quán component UI
 Mọi thay đổi UI phải dùng lại component và biến thể đã duyệt cho cùng chức năng. Không tự tạo kiểu khác, dùng style mặc định của trình duyệt hoặc ghi đè cục bộ làm lệch thiết kế. Nếu chưa có biến thể phù hợp, hỏi Dung trước khi thêm kiểu mới.
 Trước khi sửa, đối chiếu DESIGN_SYSTEM.md và nơi đang dùng component tương ứng. Kiểm tra các trạng thái sau khi sửa và báo rõ phần chưa xác minh.
+
+## Mở rộng giáo trình
+Khi thêm cấp hoặc ấn bản, đọc CURRICULUM_EXTENSION.md, CURRICULUM_SCHEMA.md, LEARNING_ENGINE.md và ACCEPTANCE_CRITERIA.md. Chạy npm run test:curriculum trước khi tích hợp.

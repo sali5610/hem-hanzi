@@ -18,7 +18,7 @@ const qa=run(`(()=>{
     const b=g[k][i],num=g.batchNumbers[k][i];
     batches.set(num,(batches.get(num)||0)+b.length);
     if(k==='characters'&&s.characterBoardVersion){
-     if(b.length>6||new Set(b.map(c=>c.h)).size!==b.length)throw Error('Invalid character board');
+     if(b.length>(s.characterBoardVersion===1?6:12)||new Set(b.map(c=>c.h)).size!==b.length)throw Error('Invalid character board');
      if(ctx.type==='lesson'&&b.length<4)throw Error('Short lesson board '+ctx.ids);
      if(new Set(b.map(cardImage)).size!==b.length)throw Error('Duplicate art on character board');
     }else if(recognition(k)&&b.some((c,j)=>b.slice(j+1).some(d=>visualConflict(c,d))))throw Error('Ambiguous recognition board');
@@ -252,7 +252,8 @@ for(const context of [{type:'review',ids:[1],reviewIds:['你','你好'],origin:'
    if(!assets.has(asset))throw Error('Unknown caption asset '+asset);
   }
   for(const cue of shortSceneCues.values())if(!cue||cue.length>18||/\\p{Script=Han}/u.test(cue))throw Error('Invalid caption '+cue);
-  if(characterBoards(Array.from('一二三四五六七八九十百千万两',h=>({h}))).map(b=>b.length).join()!=='5,5,4')throw Error('Unbalanced tail');
+  if(characterBoards(Array.from('一二三四五六七八九十百千万两',h=>({h}))).map(b=>b.length).join()!=='7,7')throw Error('Unbalanced tail');
+  if(characterBoards(Array.from('一二三四五六七八九十百千万两',h=>({h})),undefined,6).map(b=>b.length).join()!=='5,5,4')throw Error('Unbalanced legacy tail');
   if(characterBoards([{h:'班'},{h:'班'}]).length!==2)throw Error('Identical written prompts');
  })()`);
  console.log('Character matching: distinct artwork, paired formats, restored lesson 8, balanced tail.');

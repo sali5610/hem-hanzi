@@ -7,12 +7,25 @@ class Audio{
  pause(){this.paused=true;}
  load(){}
 }
-const ctx={Audio,document:{hidden:false,addEventListener(){}},window:{navigator:{}},progress:{sound:true},gameStorage:{setItem(){}},clearTimeout:id=>timers.delete(id),setTimeout:(fn,delay)=>{timers.set(++seq,{fn,delay});return seq;},$:()=>({textContent:''}),events,sources,recordedMandarin:new Set(['ni3','hao3'])};
-vm.createContext(ctx);vm.runInContext(src.slice(src.indexOf('const gameSounds'),src.indexOf('function renderPath()')),ctx);
+const ctx={Audio,document:{hidden:false,addEventListener(){}},window:{navigator:{}},progress:{sound:true},gameStorage:{setItem(){}},clearTimeout:id=>timers.delete(id),setTimeout:(fn,delay)=>{timers.set(++seq,{fn,delay});return seq;},$:()=>({textContent:''}),events,sources,recordedMandarin:new Set(['ni3','hao3']),hskCards:[{courseKey:'fixture',senseId:'fixture-xue-verb',h:'学',p:'xué',audio:'assets/courses/fixture/xue-verb.mp3'},{courseKey:'fixture',senseId:'fixture-xue-noun',h:'学',p:'xué',audio:'assets/courses/fixture/xue-noun.mp3'}]};
+vm.createContext(ctx);
+// Use the real card identity function and an isolated catalogue of two senses.
+const cardIdSource=fs.readFileSync('public/hsk-data.js','utf8').match(/^function cardId\(card\)\{[^\n]+\}/m)[0];
+vm.runInContext(cardIdSource,ctx);
+vm.runInContext(src.slice(src.indexOf('const gameSounds'),src.indexOf('function renderPath()')),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const fire=delay=>{for(const [id,t] of [...timers])if(t.delay===delay&&timers.has(id)){timers.delete(id);t.fn();}};
 const flush=()=>new Promise(r=>setImmediate(r));
 (async()=>{
+ // Imported senses with the same glyph must resolve to separate recording URLs.
+ for(const [i,id] of ['verb','noun'].entries()){
+  const key=run('recordingKey(hskCards['+i+'])');
+  assert.equal(key,'course/fixture-xue-'+id);
+  assert.equal(run('recordedMandarin.has('+JSON.stringify(key)+')'),true);
+  run('speakCards([hskCards['+i+']])');
+  assert.equal(media.at(-1).src,'assets/courses/fixture/xue-'+id+'.mp3');
+  media.at(-1).onended();assert.equal(run('activeSpeech'),null);
+ }
  run("var oldButton={dataset:{},textContent:'Nghe',isConnected:true};playCardRecordings(['ni3'],oldButton,null,r=>events.push(r));oldButton.isConnected=false;speakCards([{h:'好',p:'hǎo'}])");
  assert.equal(run('activeSpeech.audio.src.includes("hao3")'),true);assert.deepEqual(events,['interrupted']);
  media.at(-1).onended();

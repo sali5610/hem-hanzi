@@ -1,3 +1,77 @@
+### 29/12/2026 · Cập nhật browser test đọc/nghe
+Sau khi spacing đạt toàn bộ ma trận browser, sửa fixture Phase 6 để thực hiện bước nghe hoặc Xem chữ trước khi trả lời, xác nhận receipt câu và bài nghe riêng. Chỉ test; chưa xác minh browser lại.
+
+### 29/12/2026 · Khép lỗi UI/audio sau QA
+Giữ đề ráp chữ ngắn gọn: khoảng sau nhãn lượt 8px; nghĩa/pinyin cùng hàng cách 8px, tự wrap với gap dọc 4px khi hẹp. Giữ spacing HUD và kết quả. Fixture audio theo catalogue mới, thêm hồi quy file ghi âm riêng theo nghĩa. Kiểm thử cục bộ audio/compact-assembly/asset-versions đạt; browser và audit audio CI cần xác minh, chưa deploy.
+
+### 29/12/2026 · Chất lượng giáo trình mở rộng
+Kiểm tra kho chữ, nội dung theo nghĩa, câu và media trước khi sinh dữ liệu. Thẻ mở rộng dùng mẹo riêng và giải thích từ ghép theo nghĩa. Đạt test:curriculum, course-quality --decode, asset-versions, compound-notes, character-structures, character-tips, han-viet, game-audio, shared-learning-art, lesson-panels và transfer. Chỉ dùng mẫu giả lập và tài nguyên HSK 1, chưa có gói HSK 2 thật, chưa full QA hay thử iPhone. Không deploy.
+
+### 29/12/2026 · Ôn và khôi phục xuyên cấp
+Biên dịch ngân hàng Active Recall và định danh Storage V2 cùng gói. Giữ lịch theo nghĩa, dùng câu đọc/ngữ cảnh của gói, không thêm bản sao cho mục tiêu học lại. Test curriculum với HSK 2/3 giả lập, asset-versions, active-recall, smart-review, recall-catalogue, recall-evidence, recall-checkpoint, storage-model-v2, storage-migration-v2 (local), storage-fsrs-v2 và srs-recall-screening đạt. Chưa có gói thật, chưa kiểm tra iPhone, sync đa thiết bị hay full QA. Không deploy/migrate dữ liệu thật.
+
+### 29/12/2026 · Runtime giáo trình nhiều cấp
+Nối gói vào bản đồ, bài học, thẻ dùng chung, hình/âm và câu theo ba mức. Giữ số bài cũ, chỉ nối cuối. Test curriculum (fixture HSK 2/3), asset-versions, lesson-panels và transfer đạt. Chưa tích hợp ngân hàng active recall mới, registry lưu tiến trình đa cấp, chưa kiểm tra thiết bị, full QA hoặc sách thật. Không phát hành gói thật trước khi kiểm tra ánh xạ lưu/khôi phục và nội dung.
+
+### 29/12/2026 · Sửa bàn giao QA 52463750923
+- Snackbar mất kết nối/đồng bộ không chặn chạm vào nút học hoặc bàn; các nút Thử lại/Đóng vẫn nhận thao tác.
+- Tổng ôn mới có tối thiểu một bàn nhận diện đủ điều kiện ở mỗi nhóm HSK1 trong fixture đã học; chỉ khi không có bàn phù hợp mới tách một bàn theo đúng câu hỏi khả dụng, giữ batch tiền đề, không tách thành bàn lẻ và không thay phiên đã lưu.
+- Giữ tâm hình học quân chữ theo yêu cầu bỏ dịch lên 0,1em; giữ khoảng 8px từ HUD đến thanh tiến độ. Sửa fixture thực tế của Cài đặt âm thanh, Recall keyboard/touch và nhãn Tiếp tục, không đổi mặc định âm thanh hoặc lựa chọn đã lưu.
+
+### 29/12/2026 · Chuẩn hóa đầu vào giáo trình
+Thêm compiler JSON ngoại tuyến, quy trình mở cấp và test:curriculum vào prebuild. Regression cục bộ đạt trên HSK 1 và fixture HSK 2/3. Chưa có sách HSK 2, gói thật, adapter runtime hay full QA. Giữ nguyên app và tiến trình.
+
+### 29/12/2026 · Font danh sách Bắt mạch
+Dùng font hệ thống cho tiêu đề tiếng Việt và pinyin, chỉ đặt lang zh-CN trên chữ Hán. Kiểm tra component Chromium ở 320/402/768px cho bài học, trang ôn và popup đạt. Chưa kiểm tra Safari iPhone.
+
+### 29/12/2026 · Ra phố thử chữ trong bài học
+Bỏ khung nhóm và tiêu đề trùng, giữ nút có tiến độ. Kiểm tra cú pháp và renderer cô lập đạt ở trạng thái khóa, mở, hoàn tất. Chưa chạy toàn bộ transfer.cjs hay kiểm tra iPhone.
+
+### 29/12/2026 · Lịch ôn trong thẻ
+Gom kỹ năng theo thời gian hiển thị, bỏ mục lồng và mô tả lặp. Giữ tag, lịch FSRS, phần trăm có bằng chứng. Syntax và kiểm thử renderer cô lập đạt cho lịch chung, lịch riêng, xung đột. Chưa chạy toàn bộ collection-dashboard hoặc thử iPhone.
+
+### 29/12/2026 · Tiến độ Ra phố thử chữ
+Tách mức đang chọn, kết quả từng câu và gợi ý mức tiếp theo. Ẩn số 0. Đạt node --check và tests/reading-progress.cjs. Chưa kiểm tra giao diện trên iPhone.
+
+### 29/12/2026 · Bắt mạch trong bài học
+Liệt kê nhóm liên quan ngay trong bài, mở trực tiếp popup từng nhóm. tests/lesson-usage.cjs đạt 12 bài và popup bài 9. context-practice.cjs:81 lỗi cũ trên HEAD 50a53b9 (đòi bảng thu gọn). Chưa kiểm tra iPhone, chưa deploy.
+
+### 29/12/2026 · Thẻ so âm và kết quả ôn
+Đặt pinyin cạnh chữ, gom nghĩa theo từ loại và màu, tăng tương phản. Hiện sẵn bảng so sánh, thẻ đã luyện và cần luyện, quy tắc gợi ý, kết quả đọc, chiết tự ngắn và mẹo. Kiểm tra cú pháp và hai test visible-review, compact-assembly đạt. Chưa thử Safari. Giữ hash fsrs-vendor.js từ manifest.
+
+### 29/12/2026 · Thu gọn bàn ráp và kết quả
+Hai trạng thái dùng chung chiều cao tối thiểu 432px, 12 mảnh chia 4 cột. Mở chiết tự để xem thêm. Đã kiểm tra cú pháp và hash file sửa, giữ hash fsrs-vendor.js theo manifest. Chưa đo trên trình duyệt.
+
+### 29/12/2026 · Đợt D · QA sau A–C
+Bản chơi thử ngoại tuyến báo chỉ lưu trên máy. Khôi phục đơn vị kỹ năng, giải thích giới hạn của nhận diện và rút gọn tiêu đề thẻ đã luyện. Kiểm tra nhãn zh-Latn, giới hạn bàn chữ 12 và bàn cũ 6, giữ kiểm tra trùng chữ.
+
+### 29/12/2026 · Đợt C · Thẻ, tổng kết và trợ giúp
+Thẻ hiển thị bốn ví dụ đầu, mở thêm để xem và nghe các ví dụ khác. Mốc ôn sớm nhất tính cả âm đọc và ngữ cảnh. Giải thích trạng thái và thu gọn chi tiết kỹ năng. Tổng kết tách câu tự đọc đúng khỏi câu cần xem lại. Thêm trợ giúp về gom thẻ, gợi ý và lưu tiến trình. Giữ vị trí bàn phím khi chọn, bổ sung nhãn ngôn ngữ, chế độ giảm chuyển động và tương phản hệ thống. Kiểm tra đúng mục từ trước khi tạo lựa chọn thanh điệu. Không đổi cách tính điểm hoặc lịch SRS.
+
+### 29/12/2026 · Đợt B · Ôn, điều hướng và thao tác
+Ẩn mục ôn rỗng, tách số thẻ và lỗi kỹ năng, ưu tiên một hành động chính. Hiện tiến trình bàn đang dở, số thẻ còn thiếu khi đang gom, hướng xử lý một bộ thủ và lối về Dạo hẻm. Giữ lịch SRS, mốc 6 và cách mở nhóm nhỏ. Tiếp tục theo hoạt động, giải thích nhóm khoá, hiển thị tiến độ đọc ba mức và gợi ý. Chặn nút bàn cũ, gợi ý và chơi lại khi đang chấm.
+
+### 29/12/2026 · Đợt A · Lưu tiến trình và phục hồi
+Giữ trạng thái mạng ở Cài đặt sau khi snackbar ẩn. Phân biệt nối mạng, chờ đồng bộ và máy chủ xác nhận. Chặn bấm lặp, thử tải lại tranh trên bàn, xác nhận nhập và xoá theo phiên. Phần đọc báo lỗi ghi và cho thử lưu lại mà không chấm lại. Giữ kiểm tra tài khoản, checkpoint và lịch SRS.
+
+### 29/12/2026 · Snackbar toàn app
+Báo mất mạng, nối lại, lỗi lưu và đồng bộ, hết phiên, xung đột và cập nhật PWA. Dùng nút đồng bộ và đăng nhập hiện có. Ưu tiên thao tác cứu lượt ôn. Không ép tải lại. Đạt system-notice.cjs, asset-versions.cjs và standalone-offline-shell.cjs. Chưa kiểm tra giao diện trên trình duyệt hoặc iPhone.
+
+### 29/12/2026 · Nhận diện âm đọc
+Bốn lựa chọn cùng âm, chỉ đổi thanh. Luân phiên âm tiết có dấu theo lượt ôn. Với nhiều cách đọc, dùng cách đầu và loại các cách đúng còn lại khỏi nhiễu. Đạt node --check và 1.468 ca scripts/test-srs-tones.mjs. Chưa thử iPhone.
+
+### 29/12/2026 · Tự nối lại đồng bộ khi ôn
+Lỗi mạng tạm thời khi đọc hoặc ghi sẽ được thử lại sau 3 giây, tăng dần đến 30 giây khi app đang mở. Giữ quy trình kiểm tra tài khoản và biên nhận. Kiểm thử giả lập trong cloud-save.cjs, chưa nghiệm thu trên iPhone thật.
+
+### 29/12/2026 · Tổng kết và nhóm đọc
+Bốn chỉ số chia 2×2 trên điện thoại. Thu nhỏ dấu, căn đều các nút kể cả Ra phố thử chữ và chỉnh khoảng đệm mục ưu tiên.
+
+### 29/12/2026 · Bàn chữ
+Bỏ dịch chữ lên 0,1em. Bàn nhận mặt chữ mới v2 tối đa 12 cặp, giữ v1 6 cặp. Ráp chữ tối đa 12 mảnh kể cả nhiễu đã học, tối đa 12 câu mỗi lượt cân bằng mới. Đạt kiểm tra cú pháp, 160 ca chia bàn và 3 ca chọn nhiễu. Chưa xác minh iPhone.
+
+### 29/12/2026 · Ra phố thử chữ
+Gộp nghe, xếp câu, điền từ và ráp lời đáp vào lượt học và nhóm ôn. Tính mỗi câu một lần, lưu kỹ năng cùng kết quả đầu. Giữ lượt đọc ngắn và dữ liệu cũ. PASS tests/transfer.cjs, 34 hash. Chưa chạy trình duyệt hoặc iPhone, chưa deploy.
+
 ### 28/12/2026 · Sửa căn giữa ô vuông trên WebKit khi nghiệm thu
 Mặt quân của bàn hình vuông dùng bốn cạnh thay cho chiều cao phần trăm trong nút aspect-ratio. Giữ inset 5px khi hiện chữ/úp, inset 0 khi hiện tranh; giữ bố cục, hit area và gameplay. Tăng hash cache. Thêm chẩn đoán tâm và kích thước trong browser test; fixture offline đợi đồng bộ online ổn định trước khi reload thường, vẫn kiểm offline media, reload, CAS reconnect và login gate.
 
