@@ -10,7 +10,7 @@ assert.throws(()=>cloudSaveBeforeBoot('(async()=>{\n})()\n(async()=>{\n})()'),/e
 function setup({local=10,remote=20,base=10,hash='#collection',post,sharedMemory,standaloneShell=false}={}){
  const memory=sharedMemory??new Map([['hanzi-active-player','player'],['hanzi-user:player:'+key,JSON.stringify({xp:local})],['hanzi-user:player:baseline',JSON.stringify({[key]:{xp:base}})]]);
  const ui={};let reloads=0,writes=0;
- const ctx={console,Blob,File,AbortController,crypto:require('node:crypto').webcrypto,location:{hash,reload(){reloads++}},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{documentElement:{dataset:standaloneShell?{hhHosting:'standalone'}:{}},querySelector:s=>s==='dialog[open]'?null:(ui[s]??={})},setTimeout:()=>1,clearTimeout(){},fetch:async(url,opts)=>{
+ const ctx={console,Blob,File,AbortController,crypto:require('node:crypto').webcrypto,location:{hash,reload(){reloads++}},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{documentElement:{dataset:standaloneShell?{hhHosting:'standalone'}:{}},querySelector:s=>s==='dialog[open]'?null:(ui[s]??={dataset:{}})},setTimeout:()=>1,clearTimeout(){},fetch:async(url,opts)=>{
   if(opts.method==='POST'){writes++;if(post)return post(ctx);return {ok:true,status:200}}
   return {ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:remote}},receipts:{}})};
  }};
@@ -1022,6 +1022,40 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   assert.equal(live.run('recoveryDelay'),3000);
   live.run("syncError(Object.assign(Error('read:403'),{syncOperation:'read'}))");
   assert.equal(retries.length,0);
+  assert.match(live.ui['#sync-diagnostic'].textContent,/SYNC-READ-403/);
+  // Standalone production boot uses setupOfflineShell, not the public-guest
+  // registration path. Both existing and newly registered workers are watched.
+  {
+   const a=setup({standaloneShell:true,local:10,remote:10});await a.run('sync(true)');
+   const watched=[],messages=[];const worker={postMessage:m=>messages.push(m)};
+   const reg={active:worker,waiting:{}};
+   a.ctx.window={watchShellUpdate:r=>watched.push(r)};
+   a.ctx.addEventListener=()=>{};a.ctx.document.addEventListener=()=>{};
+   a.ctx.navigator={onLine:true,serviceWorker:{getRegistration:async()=>reg,register:async()=>reg,ready:Promise.resolve(reg),addEventListener(){}}};
+   a.run('setupOfflineShell()');await new Promise(resolve=>setImmediate(resolve));
+   assert.deepEqual(watched,[reg,reg]);assert.equal(messages.length,1,'only one offline warm for existing registration');
+  }
+  // A stale browser-offline signal must not make manual/periodic recovery
+  // impossible. The verified owner still uses the normal receipt protocol.
+  {
+   const stale=setup({standaloneShell:true,local:10,remote:10});
+   await stale.run('sync(true)');stale.ctx.navigator={onLine:false};
+   stale.run('offlineMode=true');let reads=0,posts=0,down=false;
+   let cloud={owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}};
+   stale.ctx.fetch=async(_,o)=>{
+    if(down)throw new TypeError('offline');
+    if(o.method==='POST'){posts++;const body=JSON.parse(o.body);cloud={owner:'player',revision:cloud.revision+1,data:body.data,receipts:{[body.device]:body.mutation}};return {ok:true,status:200};}
+    reads++;return {ok:true,status:200,json:async()=>cloud};
+   };
+   await stale.run('sync()');assert.equal(reads,0,'ordinary autosave respects offline hint');
+   await stale.run('sync(false,true)');assert.equal(reads,1);assert.equal(stale.run('networkOffline()'),false,'verified endpoint disproves stale hint');
+   stale.run(`gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":12}'))`);
+   await stale.run('sync()');assert.equal(posts,1);assert.equal(cloud.data[key].xp,12);
+   down=true;await stale.run('sync().catch(syncError)');assert.equal(stale.run('networkOffline()'),true,'failed direct request revokes reachability override');
+   assert.match(stale.ui['#sync-diagnostic'].textContent,/SYNC-READ-NETWORK · browser-offline/);
+   assert.equal(stale.xp(),12);
+   down=false;await stale.run('sync(false,true)');assert.equal(stale.run('networkOffline()'),false);assert.equal(posts,1,'probe does not duplicate grade');
+  }
   // A verified live account should not hold the receipt lock across the
   // long second GET/POST. A committed-but-lost response must be recovered
   // using its original receipt, including a local edit during backoff.

@@ -1258,8 +1258,9 @@ function onRecallView(kind){return currentView==='review'&&recallKind()===kind;}
 // explicit recovery rather than losing the active screen during a network outage.
 function recallCheckpointNotice(){
  const notice=$('#appnotice');
- notice.textContent='Chưa xác nhận được lượt lưu trên máy. ';
- const retry=document.createElement('button');retry.type='button';retry.textContent='Mở lại để kiểm tra';
+ notice.textContent='';
+ const label=document.createElement('span');label.textContent='Chưa xác nhận được lượt lưu trên máy.';notice.append(label);
+ const retry=document.createElement('button');retry.type='button';retry.className='primary';retry.textContent='Mở lại để kiểm tra';
  retry.onclick=()=>location.reload();notice.append(retry);
 }
 function writeRecallCheckpoint(kind,draft,payload,apply){
@@ -1274,8 +1275,9 @@ function writeRecallCheckpoint(kind,draft,payload,apply){
   // No callback entered, so this checkpoint was not written. Retry the
   // exact answer rather than allowing a second answer or forcing reload.
   const notice=$('#appnotice');
-  notice.textContent='Phiên khác đang lưu tiến độ. ';
-  const retry=document.createElement('button');retry.type='button';retry.textContent='Thử lưu lại';
+  notice.textContent='';
+  const label=document.createElement('span');label.textContent='Phiên khác đang lưu tiến độ.';notice.append(label);
+  const retry=document.createElement('button');retry.type='button';retry.className='primary';retry.textContent='Thử lưu lại';
   retry.onclick=()=>{if(retry.disabled||!recallCheckpointBusy)return;retry.disabled=true;recallCheckpointBusy=false;writeRecallCheckpoint(kind,draft,payload,apply);};
   notice.append(retry);
  };
