@@ -11,4 +11,10 @@ JSON UTF-8, mẫu cấu trúc trong tests/curriculum.mjs. Đây là dữ liệu 
 - Đầu ra gồm version, lessons (cards chuyển thành khóa) và cards mới kèm lesson, bg. Không ghi vào ứng dụng hay kho tiến trình.
 
 ## Runtime
-npm run prepare:curriculum nhúng JSON đã kiểm tra vào public/hsk-data.js. Không chỉnh vùng sinh tự động. curriculumRuntime.slot('hsk2/1') và key(16) đổi giữa khóa giáo trình và số bài nối tiếp. Dữ liệu bài bổ sung có thể cung cấp radicals, assembly, pairs theo định dạng bài HSK 1. Câu có thể thêm traditional, roles theo từng token, question và answers (hai lựa chọn, đáp án đúng trước), explanation. Khi thiếu câu hỏi, app dùng nghĩa câu và một nghĩa khác trong bài làm phương án nhiễu. Cần rà thủ công để tránh hai đáp án đều đúng. review được tra theo khóa và kỹ năng, chưa tự đưa vào active recall.
+npm run prepare:curriculum nhúng JSON đã kiểm tra vào public/hsk-data.js. Không chỉnh vùng sinh tự động. curriculumRuntime.slot('hsk2/1') và key(16) đổi giữa khóa giáo trình và số bài nối tiếp. Dữ liệu bài bổ sung có thể cung cấp radicals, assembly, pairs theo định dạng bài HSK 1. Câu có thể thêm traditional, roles theo từng token, question và answers (hai lựa chọn, đáp án đúng trước), explanation. Khi thiếu câu hỏi, app dùng nghĩa câu và một nghĩa khác trong bài làm phương án nhiễu. Cần rà thủ công để tránh hai đáp án đều đúng. review được biên dịch vào Active Recall và bài ôn bổ sung.
+
+## Kiểm tra khả năng chấm điểm
+- Thẻ kiểm tra ghép chữ dùng 1–4 Hán tự theo giới hạn bằng chứng hiện hành. Không dùng khóa đã cấp, bí danh bộ hoặc tiền tố radical-, component-, hh:.
+- recognition và pinyin cần ít nhất bốn lựa chọn phân biệt để đủ ba đáp án nhiễu. recognition.answer là m, các nghĩa không chứa chữ Hán. Đề nhận diện chuẩn dùng h hoặc m theo chiều kiểm tra. pinyin.answer là p, prompt hiển thị chữ cần đọc.
+- context.answer là h, prompt là tình huống đủ phân biệt nghĩa. Mặc định lấy chữ nhiễu từ các phương án sai của context. Có thể khai báo recognition.glyphs riêng. Cần ít nhất ba chữ nhiễu khác nhau ngoài chữ đúng và phồn thể.
+- Khi duyệt kiểm tra các âm hợp lệ khác, từ đồng nghĩa, nội dung đáp án và ngữ cảnh. Bộ kiểm tra cấu trúc không tự đánh giá được các điểm này.

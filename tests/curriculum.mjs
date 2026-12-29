@@ -7,12 +7,12 @@ const keys=new Set(base.cards.map(c=>c.senseId||c.h))
 assert.deepEqual(base.lessons.map(l=>l.id),Array.from({length:15},(_,i)=>i+1))
 assert.equal(base.cards.length,653)
 assert.equal(keys.size,641)
-const q={prompt:'Chọn âm',answer:'mā mi',options:['mā mi','mà mi']}
+const q={prompt:'Chọn âm',answer:'mā mi',options:['mā mi','mà mi','má mi','mǎ mi']}
 const card={senseId:'fixture-ma',h:'妈咪',traditional:'媽咪',p:'mā mi',m:'mẹ',kind:'word',
   category:'people',pos:'Danh từ',example:'妈咪！',translation:'Mẹ ơi!',mnemonic:'Gọi mẹ',
   audio:'fixture.mp3',image:'fixture.webp',review:{
-    recognition:{prompt:'妈咪',answer:'mẹ',options:['mẹ','ba']},pinyin:q,
-    context:{prompt:'Gọi mẹ',answer:'妈咪',options:['妈咪','爸']}}}
+    recognition:{prompt:'妈咪',answer:'mẹ',options:['mẹ','ba','chị','anh']},pinyin:q,
+    context:{prompt:'Gọi mẹ',answer:'妈咪',options:['妈咪','爸','哥','姐']}}}
 const task=(text,tokens,structure)=>({text,tokens,structure,keys:['fixture-ma'],pinyin:'mā mi',translation:'Mẹ!'})
 const lesson={number:1,name:'Mẫu',title:'妈咪',pinyin:'mā mi',pages:'1',pdfPages:'1',cards:[card],
   targets:['fixture-ma','你好'],practice:{
@@ -130,3 +130,59 @@ for(const level of [0,1,2]){
  assert(!execute('readingPool('+level+',15).some(d=>d.courseShape)'))
 }
 console.log('Reading eligibility and cross-course isolation OK')
+
+import {courseReview,embed} from '../scripts/course-review.mjs'
+import {legacyIdentityRegistry} from '../public/storage-legacy-registry.mjs'
+import {legacyToRecords,recordsToLegacy} from '../public/storage-model-v2.mjs'
+const {rows,descriptors}=courseReview(compiled.cards)
+assert.equal(rows.length,1)
+assert.throws(()=>courseReview([{...added,senseId:'你好'}]),/reserved/)
+assert.throws(()=>courseReview([{...added,senseId:'radical-木'}]),/reserved/)
+const moduleSource=embed(read('active-recall'),'COURSE_RECALL',rows)
+const {recallEngine:engine}=await import('data:text/javascript;base64,'+Buffer.from(moduleSource).toString('base64'))
+const registry=legacyIdentityRegistry(descriptors)
+const legacy=legacyIdentityRegistry([])
+for(const [id,key] of legacy.aliases)assert.equal(registry.resolve(id),legacy.resolve(id),key)
+assert.equal(registry.resolve(added.senseId,added),'hh:word:fixture-ma')
+const sameGlyph={...added,senseId:'fixture-other'}
+const second=legacyIdentityRegistry([...descriptors,[sameGlyph.senseId,sameGlyph.h,sameGlyph.kind]])
+assert.notEqual(second.resolve(sameGlyph.senseId),second.resolve(added.senseId))
+for(const modality of ['meaning-to-glyph','glyph-to-meaning','glyph-to-reading']){
+ const opts={sessionId:'s',questionId:'q',modality,rng:()=>0.25}
+ const question=engine.makeDueQuestion(added,opts)
+ assert(question,modality)
+ assert(engine.validateFrozenQuestion(added,JSON.parse(JSON.stringify(question))))
+ assert(!engine.validateFrozenQuestion(sameGlyph,question))
+ assert(!engine.validateFrozenQuestion(added,{...question,answer:['bad']}))
+}
+execute('smartReviewRuntime={engine:{}}')
+for(const skill of ['reading','context']){
+ const question=execute("srsSupplementalQuestion(curriculumRuntime.card('fixture-ma'),'"+skill+"')")
+ const expected=card.review[skill==='reading'?'pinyin':skill]
+ assert.equal(question.answer,expected.answer)
+ assert.equal(question.prompt,expected.prompt)
+ assert(!execute("srsSupplementalQuestion({...curriculumRuntime.card('fixture-ma'),m:'changed'},'"+skill+"')"))
+}
+const history=execute("JSON.stringify(srsObserve(null,[1700000000000,'first',3,'reading-choice'],true))")
+const save={'hanzi-garden-v1':{'你好':{h:'你好',kind:'word',memorySrs:{face:JSON.parse(history)}},
+ [added.senseId]:{h:added.h,kind:added.kind,memorySrs:{reading:JSON.parse(history)}}},
+ 'hanzi-match-hsk-v1':{current:17,selected:[1,16,17]},
+ 'hanzi-match-navigation-v1':{sessions:{'lesson-17':{context:{lesson:17,ids:[17]},index:1,page:2}},coverage:{16:{words:[added.senseId]}}}}
+const bundle=legacyToRecords(save,registry)
+assert(bundle.records.some(x=>x.kind==='review-event'&&x.cardId===registry.resolve(added.senseId)))
+const restored=recordsToLegacy(JSON.parse(JSON.stringify(bundle))).save
+assert.deepEqual(restored,save)
+const prediction=h=>execute('JSON.stringify(srsPrediction('+JSON.stringify(h)+',1700000005000))')
+assert.equal(prediction(restored['hanzi-garden-v1'][added.senseId].memorySrs.reading),prediction(JSON.parse(history)))
+console.log('Course recall, supplemental skills, FSRS and storage V2 round-trip OK')
+const reloaded=harness.makeApp(undefined,'#learn',null,{catalogueSource:source}).run
+const restoredBook=restored['hanzi-garden-v1']
+reloaded('Object.assign(book,'+JSON.stringify(restoredBook)+')')
+const afterReload=reloaded(`JSON.stringify(srsPrediction(book['fixture-ma'].memorySrs.reading,1700000005000))`)
+assert.equal(afterReload,prediction(JSON.parse(history)))
+assert.equal(reloaded(`srsUniqueEntries([16,17].map(n=>{
+ const card=poolFor('words',lessonContext(n)).find(c=>cardId(c)==='fixture-ma')
+ return {card,id:cardId(card),item:book[cardId(card)]}
+})).length`),1)
+assert.throws(()=>courseReview([{...added,review:{...added.review,context:{...added.review.context,answer:'爸'}}}]),/context/)
+console.log('Fresh runtime: shared FSRS history and single due entry across courses OK')

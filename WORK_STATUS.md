@@ -1,3 +1,6 @@
+### 29/12/2026 · Ôn và khôi phục xuyên cấp
+Biên dịch ngân hàng Active Recall và định danh Storage V2 cùng gói. Giữ lịch theo nghĩa, dùng câu đọc/ngữ cảnh của gói, không thêm bản sao cho mục tiêu học lại. Test curriculum với HSK 2/3 giả lập, asset-versions, active-recall, smart-review, recall-catalogue, recall-evidence, recall-checkpoint, storage-model-v2, storage-migration-v2 (local), storage-fsrs-v2 và srs-recall-screening đạt. Chưa có gói thật, chưa kiểm tra iPhone, sync đa thiết bị hay full QA. Không deploy/migrate dữ liệu thật.
+
 ### 29/12/2026 · Scoped device QA
 Yêu cầu tiếp tục kiểm tra sau batch `3ffd70f`. Chạy một lượt `[qa device]` cho Chromium/WebKit, Recall/transfer, native PWA và standalone guard/sync; không chạy full QA hoặc release. Chỉ thay WORK_STATUS; source/assets giữ nguyên. Chờ kết quả đúng SHA, không coi job skipped là PASS.
 

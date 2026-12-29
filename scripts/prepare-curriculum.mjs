@@ -9,8 +9,19 @@ const packs=files.map(f=>{
 })
 const file=new URL('../public/hsk-data.js',import.meta.url)
 const source=readFileSync(file,'utf8')
-const next=renderCatalogue(source,compile(packs))
-if(next!==source){
- if(process.argv.includes('--check'))throw Error('Run npm run prepare:curriculum and commit the stamped catalogue')
- writeFileSync(file,next)
+import {courseReview,embed} from './course-review.mjs'
+const data=compile(packs)
+const {rows,descriptors}=courseReview(data.cards)
+const outputs=[[file,renderCatalogue(source,data)]]
+for(const [path,name,items] of [
+ ['active-recall.js','COURSE_RECALL',rows],
+ ['storage-legacy-registry.mjs','COURSE_DESCRIPTORS',descriptors]
+]){
+ const target=new URL('../public/'+path,import.meta.url)
+ outputs.push([target,embed(readFileSync(target,'utf8'),name,items)])
+}
+for(const [target,next] of outputs){
+ if(next===readFileSync(target,'utf8'))continue
+ if(process.argv.includes('--check'))throw Error('Stale '+target.pathname+' — run npm run prepare:curriculum')
+ writeFileSync(target,next)
 }

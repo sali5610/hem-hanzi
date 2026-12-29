@@ -1,3 +1,6 @@
+### 29/12/2026 · Ôn và khôi phục xuyên cấp
+Biên dịch ngân hàng Active Recall và định danh Storage V2 cùng gói. Giữ lịch theo nghĩa, dùng câu đọc/ngữ cảnh của gói, không thêm bản sao cho mục tiêu học lại. Test curriculum với HSK 2/3 giả lập, asset-versions, active-recall, smart-review, recall-catalogue, recall-evidence, recall-checkpoint, storage-model-v2, storage-migration-v2 (local), storage-fsrs-v2 và srs-recall-screening đạt. Chưa có gói thật, chưa kiểm tra iPhone, sync đa thiết bị hay full QA. Không deploy/migrate dữ liệu thật.
+
 ### 29/12/2026 · Runtime giáo trình nhiều cấp
 Nối gói vào bản đồ, bài học, thẻ dùng chung, hình/âm và câu theo ba mức. Giữ số bài cũ, chỉ nối cuối. Test curriculum (fixture HSK 2/3), asset-versions, lesson-panels và transfer đạt. Chưa tích hợp ngân hàng active recall mới, registry lưu tiến trình đa cấp, chưa kiểm tra thiết bị, full QA hoặc sách thật. Không phát hành gói thật trước khi kiểm tra ánh xạ lưu/khôi phục và nội dung.
 

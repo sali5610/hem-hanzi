@@ -2180,6 +2180,13 @@ const srsSentenceQuestions=new Map();
 function srsSupplementalQuestion(card,skill,variant=0){
  if(!card||card.radical||card.kind==='radical'||card.pos==='Bộ thủ'||card.componentOnly||!card.p)return null;
  const signature=srsExactCardKey(card);
+ const authored=supplementalBank().exact.get(signature);
+ if(authored?.courseKey && (skill==='reading'||skill==='context')){
+  if(!smartDueRuntime()?.engine||card.support||card.wordComponent)return null;
+  const q=authored.review[skill==='reading'?'pinyin':'context'];
+  return {signature,skill,prompt:q.prompt,answer:q.answer,options:[...q.options],
+   why:skill==='context'?authored.example+' · '+authored.translation:authored.p};
+ }
  if(skill==='context'){
   if(card.support||card.wordComponent)return null;
   const questions=srsContextQuestions().get(signature)||[];
