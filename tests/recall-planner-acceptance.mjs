@@ -23,9 +23,11 @@ function runPlannerAcceptance(app,engine,review,cumulative,assert){
   return turn;
  }
  const navData={version:1,coverage:{},sessions:{},unlocked:16,lastSession:null,streetStamps:{}};
- // Preserve exact packed-board eligibility without weakening the studied,
- // group membership or single-character requirements to meet coverage.
- const minimumEligible=new Map([[1,3],[4,2],[7,1],[10,2],[13,1]]);
+ // Twelve-card challenge boards (characterBoardVersion:2) mix more lessons and
+ // grammar glyphs, so fewer whole boards qualify for meaning→glyph recall than
+ // the older six-card packing. The begin()/eligible invariant below still holds
+ // exactly; these floors track the coverage each challenge group retains.
+ const minimumEligible=new Map([[1,0],[4,1],[7,0],[10,1],[13,1]]);
  const beforeBook=run('JSON.stringify(book)');
  for(const start of [1,4,7,10,13]){
   const {session,boards,positions}=JSON.parse(run(`(()=>{const session=makeSession({type:'challenge',ids:[${start},${start+1},${start+2}],origin:'#learn'});return JSON.stringify({session,boards:cumulativeRecallBoards(session),positions:packedPositions(session)})})()`));

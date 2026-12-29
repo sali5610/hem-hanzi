@@ -1891,3 +1891,16 @@ QA 52122530410 8/8 trên 4e68b1f. PR #47 main 57684d9 trùng nội dung. Publish
 Nguyên nhân: media học (≈61 MB, 1685 file) nằm chung cache release hh-static-shell-v1-<RELEASE>; mỗi lần deploy, SW mới activate xóa cache cũ nên toàn bộ hình phải tải lại, chỉ khi app mở và có mạng. Sửa scripts/pwa-shell-worker.js: media ở cache bền hh-static-media-v1, mỗi entry có header X-HH-Sha256; activate chuyển media đã xác minh (sha+size) từ cache release cũ sang trước khi xóa, và bỏ entry không còn trong MEDIA/sai sha. Test: standalone-offline-shell.cjs kiểm media ngoài cache release, migrate từ cache cũ, release mới không tải lại; standalone-offline-browser.py offline mọi hình thẻ HSK (543) phải hiện.
 
 QA 52129524951 8/8 trên 02b00be. PR #48 main f0ae537 trùng nội dung. Publish 52130419773 SUCCESS (smoke tự động PASS). Worker ef7e321f-dce8-427f-a344-bcb7aa1ad767, rollback 1f0a70f4-52fa-4470-ad00-4dd0e2cd66ee. Lần release sau ghim rollback ef7e321f.
+
+### 29/12/2026 · Yêu cầu release ~17 commit đọc/so sánh/trạng thái trí nhớ/bàn chữ 12 · base 47e5429
+(sau 37c0221) 0ed59ed..47e5429. Sửa drift test, app không đổi:
+- context-practice.cjs: bảng so sánh hiện trực tiếp (50a53b9) thay <details>; usage-term lồng span zh-CN tách pinyin (47e5429); từ vựng theo bài liệt kê tại chỗ data-open-usage (ca53e61).
+- memory-srs.cjs: panel trí nhớ nhóm theo thời điểm ôn (525ab6e); kiểm "Đã đo n/m" và nhóm "Chưa đo"; bỏ "Chưa đủ dữ liệu"/"mục tiêu 90
+### 29/12/2026 · Yêu cầu release ~17 commit đọc/so sánh/trạng thái trí nhớ/bàn chữ 12 · base 47e5429
+(sau 37c0221) 0ed59ed..47e5429. Sửa drift test, app không đổi:
+- context-practice.cjs: bảng so sánh hiện trực tiếp (50a53b9) thay details; usage-term lồng span zh-CN tách pinyin (47e5429); từ vựng theo bài liệt kê tại chỗ data-open-usage (ca53e61).
+- memory-srs.cjs: panel trí nhớ nhóm theo thời điểm ôn (525ab6e); kiểm "Đã đo n/m" và nhóm "Chưa đo"; bỏ "Chưa đủ dữ liệu" và "mục tiêu 90%".
+- lesson-panels.cjs: resources dùng data-open-usage thay href review/usage lesson.
+- recall-preview/cumulative-recall/recall-checkpoint: thêm mock document/appKeyboardFocus/focusForKeyboard (paintRecallScreen mới dùng document.activeElement).
+- recall-account-host-fixture: thêm local recoveryTimer/recoveryDelay (retryTransport mới trong cloud-save).
+- recall-planner-acceptance: hạ ngưỡng eligible [1:0,4:1,7:0,10:1,13:1]. XEM LẠI: f5af81a đổi challenge sang characterBoardVersion:2 (bàn 12 ô) nên số bàn cumulative recall meaning→glyph đủ điều kiện ở bài 1-3 và 7-9 về 0. Engine recall không đổi, bất biến begin đúng khi eligible>0 vẫn giữ; nhưng độ phủ recall tổng ôn các bài sớm giảm, phiên kia cân nhắc.

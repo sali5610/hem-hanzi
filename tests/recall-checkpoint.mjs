@@ -103,6 +103,7 @@ for(const mode of ['applied','slow','failed','stale','retry','uncertain']){
   gameStorage:{},SRS_ACTIVE:false,recallCheckpointBusy:false,onRecallView:()=>mode!=='stale',NAV_KEY:'nav',book:{},navigationData:{},
   applyLegacyDueGrade:null,roundToken:'fixture',$:()=>page,herbBackLink:()=>'',
   location:{hash:'#review/due',reload:()=>reloads++},history:{replaceState:(_,__,route)=>assert.equal(route,'#review/due')},
+  document:{activeElement:null,createElement:()=>({style:{},setAttribute(){},append(){},addEventListener(){}})},appKeyboardFocus:false,focusForKeyboard:()=>{},
   setTimeout:(fn,ms)=>{timers.set(ms,fn);return ms},clearTimeout:id=>timers.delete(id)};
  new Function(...Object.keys(env),source.slice(source.indexOf('function recallNeedsGame('))+'\nrenderSmartDuePreview();')(...Object.values(env));
  assert.match(page.innerHTML,/Đúng 2\/2/);

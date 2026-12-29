@@ -368,8 +368,8 @@ console.log('Adaptive dates and ranks: activation test path, legacy preservation
  assert.match(html,/Ghép từ/);
  assert.doesNotMatch(html,/Ráp cấu tạo chữ/);
  assert.equal((html.match(/<progress /g)||[]).length,1);
- assert.equal((html.match(/Chưa đủ dữ liệu/g)||[]).length,2);
- assert.match(html,/mục tiêu 90%/);
+ assert.match(html,/Đã đo 1\/3 kỹ năng/);
+ assert.match(html,/Chưa đo · <span aria-label="Ghi nhớ nghĩa">Nghĩa<\/span> · <span aria-label="Ghép từ">Ghép từ<\/span>/);
  assert.equal(g("srsMemoryPanel(cardFor('好'))"),'');
  assert.equal(g("JSON.stringify(book)"),before);
  // The same reader serves collection, lesson and recall reveal. Its memory

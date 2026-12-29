@@ -20,7 +20,7 @@ assert.equal(run(`hskLessons.every(l=>{
  const expected=usageGroups.some(group=>group.words.some(word=>hskCards.some(card=>card.h===word.h&&card.lesson===l.id)));
  return html.includes('Nội dung bài')&&!html.includes('data-component-practice')&&!html.includes('Nhận mặt thành phần chữ')
   && resources.includes('class="lesson-vocabulary usage-lesson-entry"')===expected
-  && (!expected||resources.includes('href="#review/usage?lesson='+l.id+'"'));
+  && (!expected||resources.includes('data-open-usage='));
 })`),true);
 assert.ok(read('context-practice.js').includes('data-open-usage'));
 console.log('Lesson panels: component quiz removed across all lessons; context practice shares vocabulary disclosure and keeps per-lesson navigation.');
