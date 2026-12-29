@@ -9,3 +9,6 @@ JSON UTF-8, mẫu cấu trúc trong tests/curriculum.mjs. Đây là dữ liệu 
 - review gồm recognition, pinyin, context. Mỗi mục có prompt, answer, options (chuỗi, ít nhất hai đáp án phân biệt). Pinyin dùng dấu thanh, giữ nguyên âm tiết kể cả ü.
 - practice gồm easy, medium, hard. Mỗi mức là mảng câu có text, pinyin, translation, structure (mẫu ngữ pháp chuẩn hóa), tokens (chuỗi khóa theo thứ tự đọc, cho phép lặp), keys (các mục tiêu được luyện trong câu). Mọi mục tiêu xuất hiện ít nhất một lần. Dấu câu nằm trong text.
 - Đầu ra gồm version, lessons (cards chuyển thành khóa) và cards mới kèm lesson, bg. Không ghi vào ứng dụng hay kho tiến trình.
+
+## Runtime
+npm run prepare:curriculum nhúng JSON đã kiểm tra vào public/hsk-data.js. Không chỉnh vùng sinh tự động. curriculumRuntime.slot('hsk2/1') và key(16) đổi giữa khóa giáo trình và số bài nối tiếp. Dữ liệu bài bổ sung có thể cung cấp radicals, assembly, pairs theo định dạng bài HSK 1. Câu có thể thêm traditional, roles theo từng token, question và answers (hai lựa chọn, đáp án đúng trước), explanation. Khi thiếu câu hỏi, app dùng nghĩa câu và một nghĩa khác trong bài làm phương án nhiễu. Cần rà thủ công để tránh hai đáp án đều đúng. review được tra theo khóa và kỹ năng, chưa tự đưa vào active recall.

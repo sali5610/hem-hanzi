@@ -67,3 +67,66 @@ const packs=files.map(f=>{
 })
 const output=compile(packs,base)
 console.log(files.length,'extension packs,',output.lessons.length,'lessons,',output.cards.length,'new cards')
+
+import {renderCatalogue} from '../scripts/curriculum.mjs'
+const read=name=>readFileSync(new URL('../public/'+name+'.js',import.meta.url),'utf8')
+const nav=read('navigation'), app=read('app')
+function section(text,start,end){
+ const i=text.indexOf(start),j=text.indexOf(end,i+1)
+ assert(i>=0 && j>i,start)
+ return text.slice(i,j)
+}
+const compiled=run([pack,next])
+const source=renderCatalogue(read('hsk-data'),compiled)
+assert.equal(renderCatalogue(source,compiled),source)
+const runtime=new Function(source+'\n'+[
+ 'const recordedMandarin=new Set(),wordsWithPrerequisites=x=>x;',
+ section(nav,'function poolFor(','function lessonContext('),
+ section(nav,'function curriculumReadings(','function transferBank('),
+ section(app,'const courseAudio=','function recordingBuffer('),
+ 'return {hskLessons,hskCards,curriculumRuntime,practisedIn,poolFor,curriculumReadings,recordingURL,recordingKey}'
+].join('\n'))()
+const r=runtime.curriculumRuntime
+assert.deepEqual(runtime.hskLessons.slice(0,15),base.lessons)
+assert.deepEqual(runtime.hskCards.slice(0,653),base.cards)
+assert.equal(r.slot('hsk1/1'),1)
+assert.equal(r.slot('hsk2/1'),16)
+assert.equal(r.key(17),'hsk3/1')
+assert.equal(r.slot('hsk4/1'),undefined)
+const added=r.card('fixture-ma')
+assert.equal(runtime.recordingURL(runtime.recordingKey(added)),card.audio)
+assert.equal(r.review('fixture-ma','pinyin').answer,card.p)
+assert(!runtime.practisedIn(added,[1]))
+for(const id of [16,17]){
+ const pool=runtime.poolFor('words',{type:'lesson',ids:[id]})
+ assert.deepEqual(pool,[r.card('你好'),added])
+ assert(runtime.practisedIn(r.card('你好'),[id]))
+ for(let level=0;level<3;level++){
+  const rows=runtime.curriculumReadings(level).filter(x=>x.lesson===id)
+  assert.equal(rows.length,1)
+  const row=rows[0]
+  assert.equal(row.t.map(t=>t[0]).join(''),row.h)
+  assert.equal(new Set(row.a).size,2)
+  assert(row.keys.every(k=>k.at<=id))
+ }
+}
+assert.equal(runtime.hskCards.length,654)
+console.log('Runtime catalogue, word pools, audio lookup and three reading levels OK')
+
+import harness from './game-harness.cjs'
+const {run:execute}=harness.makeApp(undefined,'#learn',null,{catalogueSource:source})
+execute('renderLearn()')
+assert(execute(`$('#learnpage').innerHTML.includes('href="#lesson/16"')`))
+for(const id of [16,17]){
+ execute('renderLessonPage('+id+')')
+ assert(execute(`$('#lessonpage').innerHTML.includes('Mẫu')`))
+ assert(execute(`poolFor('words',lessonContext(${id})).some(c=>cardId(c)==='fixture-ma')`))
+}
+assert(execute("cardSentenceIndex.get('fixture-ma').length>=3"))
+console.log('Game harness: street, both extension lessons, word pool and sentence index OK')
+execute("for(const k of ['fixture-ma','你好','我','很','想','吗'])book[k]={seen:1};lessonState.done[16]={words:true};lessonState.done[17]={words:true}")
+for(const level of [0,1,2]){
+ assert(execute('transferLessonPool(16,'+level+').some(d=>d.lesson===16&&d.courseShape)'))
+ assert(!execute('readingPool('+level+',15).some(d=>d.courseShape)'))
+}
+console.log('Reading eligibility and cross-course isolation OK')

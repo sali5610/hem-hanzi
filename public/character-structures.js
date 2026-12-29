@@ -3626,7 +3626,7 @@ function componentMapFor(h){
 }
 for(const lesson of hskLessons){
  const examples=new Map();
- for(const card of hskCards.filter(c=>c.lesson===lesson.id && !c.radical)){
+ for(const card of hskCards.filter(c=>curriculumMember(c,[lesson.id]) && !c.radical)){
   for(const h of card.h){
    const entry=characterStructures[h];
    if(!entry)continue;

@@ -44,7 +44,7 @@ function lessonPool(kind){
  let pool=[];
  if(kind==='characters')pool=lessonCharacters(ids);
  if(kind==='radicals')pool=uniqueCards(ls.flatMap(l=>l.radicals.map(h=>lessonRadicalCard(h,l))));
- if(kind==='words')pool=wordsWithPrerequisites(hskCards.filter(d=>ids.includes(d.lesson)&&d.kind==='word'&&!d.support));
+ if(kind==='words')pool=wordsWithPrerequisites(hskCards.filter(d=>curriculumMember(d,ids)&&d.kind==='word'&&!d.support));
  if(kind==='assembly')pool=uniqueCards(ls.flatMap(l=>l.assembly.map(h=>({h,...hskAssembly[h]}))));
  if(kind==='pairs'){
   // A character appears in only one pair in a round. Two items per family.
@@ -901,6 +901,12 @@ hskSentences.push(
 function sentenceContentKey(h){
  return h.normalize('NFKC').trim().replace(/[。！？，.!?,\s]+$/g,'');
 }
+for(const lesson of hskLessons)if(lesson.courseKey){
+ for(const rows of Object.values(lesson.practice))for(const t of rows){
+  hskSentences.push([t.text,t.pinyin,t.translation,t.traditional||'',lesson.id]);
+  cardSentenceTargets[lesson.id+'|'+t.text]=t.keys;
+ }
+}
 function buildCardSentenceIndex(){
  const records=new Map(),traditional=new Map();
  for(const [h,p,m,t] of hskSentences)if(t)traditional.set(sentenceContentKey(h),t);
@@ -1238,7 +1244,7 @@ function knowledgeComponentMap(h){
 }
 function knowledgeLessonComparisonGroups(lesson,groups){
  if(!lesson)return groups;
- const cards=hskCards.filter(c=>c.lesson===lesson);
+ const cards=hskCards.filter(c=>curriculumMember(c,[lesson]));
  const matched=new Set(knowledgeComparisonGroups(cards,groups).map(g=>g.id));
  const radicals=hskLessons.find(l=>l.id===lesson)?.radicals||[];
  return groups.filter(group=>matched.has(group.id)||(group.kind==='shape'&&group.words.some(w=>radicals.includes(w.radical||w.h))));

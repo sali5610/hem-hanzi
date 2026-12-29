@@ -111,6 +111,7 @@ function wordPartImage(d){
 }
 // Keep the original scene keys for saved plans whose page indices depend on them.
 function cardImage(card) {
+ if(card.courseKey&&card.image)return card.image;
  const d=currentCardContext(card);
  if(d.wordComponent&&d.h==='胡'&&d.exampleWord==='胡医生')return 'hsk/surname-hu';
  if(d.wordComponent&&d.h==='现'&&d.exampleWord==='现在')return 'hsk/right-now';
@@ -497,6 +498,7 @@ function distinctApprovedArt(a,b){
 function art(card, cls = '', study = false) {
  const d=currentCardContext(card);
  if(d.componentOnly)return '<span class="tile-hanzi" lang="zh-CN">'+escapeText(d.h)+'</span>';
+ if(d.courseKey&&d.image)return '<img class="word-art '+cls+'" src="'+escapeText(d.image)+'" alt="" decoding="async">';
  const asset=cardImage(d);
  const quiz=cls==='tile-art'||cls==='prompt-art';
  if(!asset)return artClue(d,quiz);
@@ -1123,7 +1125,14 @@ const standaloneSpeech = {
  '相': {xiàng:'像'}, '得': {dé:'德'}, '还': {hái:'孩'}, '兴': {xīng:'星', xìng:'幸'}, '识': {shí:'时'}, '一': {yī:'衣'},
 };
 // Recordings use numbered pinyin for a single syllable and the complete word for phrases.
+const courseAudio=new Map();
+for(const c of hskCards)if(c.courseKey&&c.audio){
+ const k='course/'+cardId(c);
+ courseAudio.set(k,c.audio);
+ recordedMandarin.add(k);
+}
 function recordingKey(card) {
+ if(card.courseKey&&card.audio)return 'course/'+cardId(card);
  const {h} = card;
  const radical = card.radical || card.kind === 'radical' || card.pos === 'Bộ thủ';
  const p = (radical && lessonRadicalCards.get(h)?.p) || card.p;
@@ -1142,6 +1151,7 @@ function recordingKey(card) {
 const preparedRecordings = new Map();
 const RECORDING_LOAD_LIMIT=2500, MEDIA_START_LIMIT=3500, MEDIA_TOTAL_LIMIT=20000;
 function recordingURL(key) {
+ if(courseAudio.has(key))return courseAudio.get(key);
  return 'assets/mandarin/' + encodeURIComponent(key) + '.mp3?v=voice-aishell-5';
 }
 function recordingBuffer(key) {

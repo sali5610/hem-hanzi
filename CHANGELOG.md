@@ -1,3 +1,6 @@
+### 29/12/2026 · Runtime giáo trình nhiều cấp
+Nối gói vào bản đồ, bài học, thẻ dùng chung, hình/âm và câu theo ba mức. Giữ số bài cũ, chỉ nối cuối. Test curriculum (fixture HSK 2/3), asset-versions, lesson-panels và transfer đạt. Chưa tích hợp ngân hàng active recall mới, registry lưu tiến trình đa cấp, chưa kiểm tra thiết bị, full QA hoặc sách thật. Không phát hành gói thật trước khi kiểm tra ánh xạ lưu/khôi phục và nội dung.
+
 ### 29/12/2026 · Chuẩn hóa đầu vào giáo trình
 Thêm compiler JSON ngoại tuyến, quy trình mở cấp và test:curriculum vào prebuild. Regression cục bộ đạt trên HSK 1 và fixture HSK 2/3. Chưa có sách HSK 2, gói thật, adapter runtime hay full QA. Giữ nguyên app và tiến trình.
 

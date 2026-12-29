@@ -4,10 +4,17 @@ import {resolve, relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const root = fileURLToPath(new URL('../public/', import.meta.url))
+export function renderCatalogue(source,data) {
+  const start=source.indexOf('// BEGIN compiled curriculum')
+  if(start<0) throw Error('Missing curriculum marker')
+  const end=source.indexOf('// END compiled curriculum',start)
+  if(end<0) throw Error('Missing curriculum end')
+  return source.slice(0,start)+'// BEGIN compiled curriculum\ncurriculumRuntime=mountCurriculum('+JSON.stringify(data)+');\n// END compiled curriculum'+source.slice(end+'// END compiled curriculum'.length)
+}
 export function baseline() {
   // Only the repository's trusted script is executable. Imports are JSON.
   const data = readFileSync(resolve(root,'hsk-data.js'),'utf8')
-  return new Function(data+'\nreturn {lessons:hskLessons,cards:hskCards}')()
+  return new Function(renderCatalogue(data,{version:1,lessons:[],cards:[]})+'\nreturn {lessons:hskLessons,cards:hskCards}')()
 }
 const key = c => c.senseId || c.h
 const norm = s => s.normalize('NFC').trim().replace(/\s+/gu,' ')
@@ -22,6 +29,7 @@ function unique(list,label) {
 }
 function asset(path,type) {
   const target=resolve(root,path)
+  assert(/^[\p{L}\p{N}_./-]+$/u.test(path) && !path.startsWith('/') && !path.includes('..'),path)
   assert(!relative(root,target).startsWith('..') && type.test(path),path)
   const info=statSync(target)
   assert(info.isFile() && info.size>0,path)
@@ -47,6 +55,7 @@ export function compile(packs,base=baseline(),checkAsset=asset) {
       for (const c of l.cards) {
         fields(c,'senseId h p m traditional pos category example translation mnemonic audio image',id)
         const k=c.senseId
+        assert(!['__proto__','constructor','prototype'].includes(k),k)
         assert(!ids.has(k) && !signatures.has(signature(c)),id+' duplicate '+k)
         assert(colors.has(c.category),k+' category')
         assert(c.kind===([...c.h].length===1?'character':'word'),k+' kind')
@@ -82,6 +91,12 @@ export function compile(packs,base=baseline(),checkAsset=asset) {
         for (const t of tasks) {
           fields(t,'text pinyin translation structure',id+' '+level)
           unique(t.keys,id+' keys')
+          if(t.answers || t.question) {
+            fields(t,'question',id)
+            unique(t.answers,id+' answers')
+            assert(t.answers.length===2 && t.answers.every(a=>typeof a==='string' && a.trim()),id+' answers')
+          }
+          if(t.roles)assert(Array.isArray(t.roles)&&t.roles.length===t.tokens.length&&t.roles.every(r=>Array.isArray(r)&&r.every(Number.isInteger)),id+' roles')
           let sentence=''
           for (const k of t.tokens) {
             assert(ids.has(k),id+' unknown token '+k)
@@ -100,6 +115,8 @@ export function compile(packs,base=baseline(),checkAsset=asset) {
         assert(longest>previous,id+' length '+level)
         previous=longest
       }
+      const tasks=Object.values(l.practice).flat()
+      assert(tasks.every(t=>t.answers||tasks.some(x=>x.translation!==t.translation)),id+' missing distractor')
       assert.equal(covered.size,l.targets.length,id+' coverage')
       lessons.push({...l,id,cards:l.cards.map(key)})
     }
