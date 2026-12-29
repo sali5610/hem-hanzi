@@ -1,3 +1,6 @@
+### 29/12/2026 · Lịch ôn trong thẻ
+Gom kỹ năng theo thời gian hiển thị, bỏ mục lồng và mô tả lặp. Giữ tag, lịch FSRS, phần trăm có bằng chứng. Syntax và kiểm thử renderer cô lập đạt cho lịch chung, lịch riêng, xung đột. Chưa chạy toàn bộ collection-dashboard hoặc thử iPhone.
+
 ### 29/12/2026 · Tiến độ Ra phố thử chữ
 Tách mức đang chọn, kết quả từng câu và gợi ý mức tiếp theo. Ẩn số 0. Đạt node --check và tests/reading-progress.cjs. Chưa kiểm tra giao diện trên iPhone.
 

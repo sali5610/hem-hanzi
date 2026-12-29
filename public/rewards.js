@@ -319,21 +319,28 @@ function srsMemoryPanel(card,now=Date.now()){
  if(!item||!(item.seen>0||item.cleanRounds>0))return '';
  // Detail views may supply a compact or stale copy. Use the exact same
  // lesson record that will be graded when this appointment opens.
- const memory=srsMemoryStatus(item,reviewCardFor(cardId(card))||card,now),status=memory.core;
+ const memory=srsMemoryStatus(item,reviewCardFor(cardId(card))||card,now);
  const isMeasured=row=>Number.isFinite(row.retrievability)&&!row.historyConflict;
- const earliest=memory.rows.filter(row=>row.due===memory.due).map(row=>SRS_LABELS[row.skill]);
- const next=earliest.length?'<p><b>'+earliest.join(' · ')+'</b> · '+srsWaitLabel(memory.due,now)+'</p>':'';
- const rowHtml=row=>{
-  const measured=isMeasured(row),value=measured?Math.max(0,Math.min(100,Math.round(row.retrievability*100))):null,label=SRS_LABELS[row.skill];
-  const caption=row.historyConflict?'Lịch sử chưa thống nhất':row.available===false?'Chưa có câu phù hợp':measured?value+'%':'Chưa đủ dữ liệu';
-  return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+label+'</b><span>'+caption+'</span></div>'+
-   (measured?'<progress max="100" value="'+value+'" aria-label="'+label+': khả năng nhớ ước tính '+value+'%"></progress>':'')+
-   (row.available===false?'':'<small>'+srsWaitLabel(row.due,now)+(row.historyConflict?' · Lịch sử cũ có mốc khác nhau':measured?' · Độ bền '+(row.stability<1?Math.max(1,Math.round(row.stability*24))+' giờ':Math.round(row.stability*10)/10+' ngày')+' · '+srsEvidenceLabel(row):' · Chờ đánh giá')+'</small>')+'</div>';
- };
- return '<details class="study-memory"><summary>Trạng thái trí nhớ '+srsMemoryStatusTag(memory.status)+'</summary><div class="memory-content"><p>'+memoryDescriptions[memory.status]+'</p>'+next+
-  '<details class="memory-breakdown"><summary>Chi tiết từng kỹ năng · Đã đo '+memory.assessed+'/'+memory.rows.length+' kỹ năng</summary>'+status.rows.map(rowHtml).join('')+
-  (memory.supplemental.length?'<p><b>Âm đọc và ngữ cảnh</b></p>'+memory.supplemental.map(rowHtml).join(''):'')+
-  '<p class="memory-note">Mỗi kỹ năng có lịch ôn riêng. Mục tiêu ghi nhớ '+Math.round(SRS_TARGET*100)+'%. Cấp thẻ không quyết định lịch ôn. Nhận diện đúng không đồng nghĩa với tự nói hoặc viết được.</p></details></div></details>';
+ const labels={face:'Mặt chữ',meaning:'Nghĩa',reading:'Âm đọc',context:'Ngữ cảnh',assembly:'Ráp chữ',composition:'Ghép từ'};
+ const groups=new Map();
+ for(const row of [...memory.rows].sort((a,b)=>a.due-b.due)){
+  const wait=Number.isFinite(row.due)?srsWaitLabel(row.due,now):'';
+  const when=row.available===false?'Chưa có câu phù hợp':!wait?'Chưa có lịch ôn':wait==='Đến hẹn ôn'?'Ôn ngay':'Ôn '+wait.toLowerCase();
+  if(!groups.has(when))groups.set(when,[]);
+  groups.get(when).push(row);
+ }
+ const label=row=>'<span aria-label="'+SRS_LABELS[row.skill]+'">'+(labels[row.skill]||SRS_LABELS[row.skill])+'</span>';
+ const blocks=[...groups].map(([when,rows])=>{
+  const pending=rows.filter(r=>!isMeasured(r)&&!r.historyConflict);
+  const results=rows.filter(r=>isMeasured(r)||r.historyConflict).map(row=>{
+   const value=Math.max(0,Math.min(100,Math.round(row.retrievability*100)));
+   return '<div class="memory-skill"><div class="memory-skill-heading"><b>'+label(row)+'</b><span>'+(row.historyConflict?'Lịch sử chưa thống nhất':value+'%')+'</span></div>'+
+    (isMeasured(row)?'<progress max="100" value="'+value+'" aria-label="'+SRS_LABELS[row.skill]+': khả năng nhớ ước tính '+value+'%"></progress>':'')+'</div>';
+  }).join('');
+  return '<div><b>'+when+'</b>'+results+(pending.length?'<div>'+(memory.assessed&&pending[0].available!==false?'Chưa đo · ':'')+pending.map(label).join(' · ')+'</div>':'')+'</div>';
+ }).join('');
+ return '<details class="study-memory"><summary>Trạng thái trí nhớ '+srsMemoryStatusTag(memory.status)+'</summary><div class="memory-content">'+
+  (memory.assessed?'<p>Khả năng nhớ ước tính · Đã đo '+memory.assessed+'/'+memory.rows.length+' kỹ năng</p>':'')+blocks+'</div></details>';
 }
 function reviewLabel(d){
  if(SRS_ACTIVE){
