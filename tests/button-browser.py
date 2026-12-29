@@ -452,14 +452,17 @@ def check_active_arena_spacing(browser, width, height, touch):
             if prompt:
                 check_gap('#prompt','.table-surface',16)
             if prompt=='assembly':
-                check_gap('.assembly-prompt small','.assembly-prompt strong',8)
+                label = page.locator('.assembly-prompt small').bounding_box()
                 meaning = page.locator('.assembly-prompt strong').bounding_box()
                 reading = page.locator('.assembly-prompt span').bounding_box()
+                # The 8px rhythm is to the flex line, not to the top of its
+                # shorter centred item (reading and meaning use different sizes).
+                near(min(meaning['y'],reading['y'])-label['y']-label['height'],8,'round label → meaning/reading row')
                 near(reading['x']-meaning['x']-meaning['width'],8,'meaning → reading, horizontal')
                 near(reading['y']+reading['height']/2-meaning['y']-meaning['height']/2,0,'meaning/reading centre')
                 assert page.locator('.assembly-prompt').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
                 if width<=390:
-                    page.locator('.assembly-prompt strong').evaluate('(e)=>e.textContent="Một nghĩa dài cần tự xuống dòng để không tràn khỏi khung đề bài"')
+                    page.locator('.assembly-prompt strong').evaluate('(e)=>e.textContent="Một nghĩa dài cần tự xuống dòng khi màn hình hẹp, có nhiều chữ để kiểm tra không bị mất nội dung hay tràn khỏi khung đề bài"')
                     check_gap('.assembly-prompt small','.assembly-prompt strong',8)
                     check_gap('.assembly-prompt strong','.assembly-prompt span',4)
                     assert page.locator('.assembly-prompt').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
