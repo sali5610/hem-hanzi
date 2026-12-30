@@ -1,3 +1,6 @@
+### 30/12/2026 · Full QA 8/8 SUCCESS — ghi delta
+Candidate `f4445c26c77340412d56326041a4205a8c82c106` [run 52753150360](https://github.com/sali5610/hem-hanzi/actions/runs/52753150360) 8/8 success. PR #56 main `251d7ff334bdb4af2c3ddec9b52666215995de5c` exact tree `bb4946b881c94500169badf7fa28d7c714669645`. Chờ publish với rollback `33bd6680-e1a2-426f-85fc-752af1342618` được kiểm tra trước deploy. Không thay cấu hình và dữ liệu thật; chưa xác nhận CPU/iPhone thật.
+
 ### 30/12/2026 · Release candidate — đồng bộ delta
 Dung yêu cầu Deploy. Base `888cf329f183390e73ddaacdbf0b08f154739e39`, main `8b208f4c31bbc648a0f53b7672cd2ea1315d0cbb`; đối chiếu cây source trực tiếp, 11 file khác biệt gồm ghi delta, regression, ghi chú và workflow pin cũ. Full QA 8 job trên đúng candidate, giữ mọi gate. Phiên bản rollback dự kiến `33bd6680-e1a2-426f-85fc-752af1342618`, bắt buộc xác minh active 100% trước publish. Không thay hosting/domain/D1/OAuth/tiến trình thật. Chưa merge hoặc publish.
 
