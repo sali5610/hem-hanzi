@@ -1,3 +1,7 @@
+### 30/12/2026 · Production publish SUCCESS — ghi delta
+- Candidate `f4445c26c77340412d56326041a4205a8c82c106`, [full QA 52753150360](https://github.com/sali5610/hem-hanzi/actions/runs/52753150360) 8/8 success, main PR #56 `251d7ff334bdb4af2c3ddec9b52666215995de5c` exact tree. Build cloud-save `2e77b6d91b44`.
+- [Publish 52786401476](https://github.com/sali5610/hem-hanzi/actions/runs/52786401476) QA + publish success; Worker `4e95572d-e075-4dd1-a551-ecf9b4dc92fd`, rollback `33bd6680-e1a2-426f-85fc-752af1342618` xác minh trước publish. Live manifest `f5ba4084fa64a7666701d47294f239df00ea53c293db99f725f3dce59b7a321a` khớp build, Google start/smoke và D1/OAuth/gates PASS. Không đổi hosting/domain/DB schema/tiến trình thật. Chưa kiểm chứng tài khoản/iPhone thật hoặc CPU Worker thực tế.
+
 ### 30/12/2026 · Full QA 8/8 SUCCESS — ghi delta
 Candidate `f4445c26c77340412d56326041a4205a8c82c106` [run 52753150360](https://github.com/sali5610/hem-hanzi/actions/runs/52753150360) 8/8 success. PR #56 main `251d7ff334bdb4af2c3ddec9b52666215995de5c` exact tree `bb4946b881c94500169badf7fa28d7c714669645`. Chờ publish với rollback `33bd6680-e1a2-426f-85fc-752af1342618` được kiểm tra trước deploy. Không thay cấu hình và dữ liệu thật; chưa xác nhận CPU/iPhone thật.
 
