@@ -1,3 +1,6 @@
+### 30/12/2026 · Yêu cầu release — SYNC-READ-503 và snackbar cập nhật
+Dung yêu cầu Deploy sau batch sửa trên 2f02e001e519daa1f2e8af678f17ba92f08c5a99. Main hiện 101537caaf7c03ac1136e68272c02b00f376501a; đối chiếu 19 file (gồm source, tests, hồ sơ, diagnostic read-only và pin workflow release cũ). Chạy full QA đúng candidate theo 8 job, không bỏ test/gate. Rollback dự kiến Worker cda18d4a-a7ef-4fc3-b032-c06ee42d63c1; bắt buộc xác minh active 100% trước publish. Giữ nguyên hosting/domain/D1/OAuth/flags/tiến trình thật, không migration. Chưa merge/publish hoặc nghiệm thu iPhone thật.
+
 ### 30/12/2026 · SYNC-READ-503 và update PWA — development
 Base 70c2a09b2bfb0fd79e752933fd45bd17b0777211. Diagnostic read-only run [52649065789](https://github.com/sali5610/hem-hanzi/actions/runs/52649065789) SUCCESS: 136 exceededResources / 859 tổng invocation (723 success), aggregate 12h của Worker hem-hanzi. Bằng chứng quá tải tài nguyên Worker, không khẳng định từng request GET 503 do CPU hay memory; không truy vấn DB/dữ liệu thật. 
 - Release manifest network-only + marker shell full hash, probe startup/foreground/online/5 phút (throttle 30s); snackbar cập nhật dedup, tách sync, ưu tiên trên sync failure; hướng dẫn cập nhật an toàn sau lượt, không tự reload hoặc đổi SW activation. Bản trước cơ chế này không thể tự nhận snackbar mới retroactively.
