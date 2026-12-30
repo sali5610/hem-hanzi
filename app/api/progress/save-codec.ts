@@ -33,10 +33,10 @@ async function readBounded(stream: ReadableStream<Uint8Array>, limit: number): P
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
   return bytes;
 }
-export async function readSaveRequest(request: Request): Promise<unknown> {
+export async function readSaveRequest(request: Request, limit = SAVE_DECODED_LIMIT + 4096): Promise<unknown> {
   if (!request.body) throw new Error("Missing request body");
   // Allow the existing request envelope in addition to the uncompressed save.
-  return JSON.parse(decoder.decode(await readBounded(request.body, SAVE_DECODED_LIMIT + 4096)));
+  return JSON.parse(decoder.decode(await readBounded(request.body, limit)));
 }
 function encodeBase64(bytes: Uint8Array): string {
   const native = (bytes as Uint8Array & {toBase64?: () => string}).toBase64;

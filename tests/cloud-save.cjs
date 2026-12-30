@@ -1233,6 +1233,85 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
     assert.equal(cloud.data[key].xp,12);assert.equal(t.xp(),12);
     assert.ok(!await t.run("readMetadata('pending',null)"));
   }
+  // New packed path: no complete legacy upload, bounded fragments and
+  // safe retry across a provider rejection before the final atomic write.
+  {
+   const t=setup({standaloneShell:true,local:10,remote:10});
+   Object.assign(t.ctx,{DecompressionStream,TextDecoder,TextEncoder,atob,DOMException});
+   await t.run('sync(true)');
+   const cardKey='hanzi-garden-v1';
+   const remote={owner:'player',revision:5,data:{[cardKey]:{a:{h:'a',p:'a',m:'a'},b:{h:'b',p:'b',m:'b'}},[key]:{xp:10}},receipts:{}};
+   const changed=structuredClone(remote.data);changed[cardKey].a.seen=1;
+   let fail=true,posts=[],commits=0;
+   const proof=value=>({value,mac:'a'.repeat(64)});
+   const response=(status,data,headers={})=>({ok:status===200,status,headers:new Headers(headers),json:async()=>data});
+   t.ctx.fetch=async(_,opts)=>{
+     const stage=opts.headers['X-HH-Progress-Prepared'],body=JSON.parse(opts.body);posts.push(stage);
+     if(stage==='begin')return response(200,{proof:proof({base:true})});
+     if(stage==='fragment'){
+       if(fail&&body.kind===cardKey&&Object.keys(body.data).length>1)return response(413,{});
+       if(fail&&body.kind===cardKey&&Object.hasOwn(body.data,'b'))return response(503,{});
+       return response(200,{proof:proof({kind:body.kind,data:body.data})});
+     }
+     if(stage==='commit'){commits++;assert.equal(body.parts.find(p=>p.kind===cardKey).proofs.length,fail?2:1);return response(200,{})}
+     throw Error('Unexpected legacy full upload');
+   };
+   t.ctx.remote=remote;t.ctx.changed=changed;
+   t.run('preparedClouds.set(remote,{packed:true})');
+   const send=()=>t.run("sendProgressWrite(progressWriteRequest(remote,{owner:'player',epoch:'',revision:5,mutation:'m',device,data:changed}))");
+   const failure=await send();assert.equal(failure.status,503);assert.equal(failure.writePath,'FRAGMENT');assert.equal(commits,0);
+   fail=false;const before=posts.length;assert.equal((await send()).status,200);assert.equal(commits,1);
+   const count=posts.slice(before).filter(x=>x==='fragment').length;assert.equal(count,1,'successful unchanged proof reused');
+   const before2=posts.length;assert.equal((await send()).status,200);assert.equal(posts.slice(before2).filter(x=>x==='fragment').length,0);
+  }
+  // Deep split negotiation: a singleton provider/size failure is retried
+  // with smaller signed chunks, not a legacy full snapshot.
+  {
+   const t=setup({standaloneShell:true,local:10,remote:10});
+   Object.assign(t.ctx,{DecompressionStream,TextDecoder,TextEncoder,atob,DOMException});
+   await t.run('sync(true)');
+   const cardKey='hanzi-garden-v1';
+   const remote={owner:'player',revision:5,data:{[cardKey]:{a:{h:'a',p:'a',m:'a'}}},receipts:{}};
+   const changed=structuredClone(remote.data);changed[cardKey].a.note='字'.repeat(150000);
+   let reject=true,commits=0,basePlans=0;
+   const result=value=>({ok:true,status:200,headers:new Headers(),json:async()=>({proof:{value,mac:'a'.repeat(64)}})});
+   t.ctx.fetch=async(_,opts)=>{
+     const stage=opts.headers['X-HH-Progress-Prepared'],body=JSON.parse(opts.body);
+     if(stage==='begin')return result({split:1});
+     if(stage==='commit'){commits++;assert(basePlans>=2);return {ok:true,status:200,headers:new Headers()}}
+     assert.equal(stage,'fragment');assert.match(body.kind,/^split-/);
+     if(body.kind==='split-base'){basePlans++;return result({kind:body.kind})}
+     if(reject){reject=false;return {ok:false,status:413,headers:new Headers()}}
+     return result({kind:body.kind});
+   };
+   t.ctx.remote=remote;t.ctx.changed=changed;t.run('preparedClouds.set(remote,{packed:true})');
+   const response=await t.run("sendProgressWrite(progressWriteRequest(remote,{owner:'player',epoch:'',revision:5,mutation:'m',device,data:changed}))");
+   assert.equal(response.status,200);assert.equal(commits,1);assert.equal(basePlans,2);
+  }
+  // A 1102 from a small raw delta selects the prepared path only after
+  // the ordinary receipt recovery has confirmed that no commit occurred.
+  {
+   const t=setup({standaloneShell:true,local:10,remote:10});
+   Object.assign(t.ctx,{DecompressionStream,TextDecoder,TextEncoder,atob,DOMException});
+   await t.run('sync(true)');t.ctx.navigator={onLine:true};t.ctx.location.hash='#play/review';t.run('captureLegacyView()');
+   let cloud={owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}},posts=[],mutation;
+   t.ctx.fetch=async(_,opts)=>{
+     if(opts.method!=='POST')return {ok:true,status:200,headers:new Headers({'X-HH-Progress-Delta':'1','X-HH-Progress-Prepared':'1'}),json:async()=>structuredClone(cloud)};
+     const stage=opts.headers['X-HH-Progress-Prepared'],body=JSON.parse(opts.body);posts.push(stage);
+     if(stage==='1'){mutation=body.mutation;return {ok:false,status:503,headers:new Headers({'cf-ray':'fake','Content-Type':'text/html'}),body:new Response('Error code: 1102').body}}
+     const result=value=>({ok:true,status:200,headers:new Headers(),json:async()=>({proof:{value,mac:'b'.repeat(64)}})});
+     if(stage==='begin'){assert.equal(body.mutation,mutation);return result({base:true})}
+     if(stage==='fragment')return result({kind:body.kind,data:body.data});
+     if(stage==='commit'){assert.equal(body.mutation,mutation);cloud={...cloud,revision:2,data:{[key]:{xp:12}},receipts:{[body.device]:mutation}};return {ok:true,status:200,headers:new Headers()}}
+     throw Error('Unexpected legacy full upload');
+   };
+   t.run(`gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":12}'))`);
+   await t.run('sync().catch(syncError)');
+   assert.deepEqual(posts,['1']);assert.equal(cloud.revision,1);
+   await t.run('sync(false,true)');
+   assert.deepEqual(posts,['1','begin','fragment','commit']);assert.equal(cloud.revision,2);
+   assert.equal(await t.run("readMetadata('pending',null)"),null);
+  }
   // A verified live account should not hold the receipt lock across the
   // long second GET/POST. A committed-but-lost response must be recovered
   // using its original receipt, including a local edit during backoff.

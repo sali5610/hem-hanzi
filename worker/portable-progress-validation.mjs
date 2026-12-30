@@ -4,8 +4,8 @@ const TRANSFER_LIMIT=12_000_000;
 const transferObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const transferInt=v=>Number.isSafeInteger(v)&&v>=0;
 function transferAssert(ok,reason='SCHEMA'){if(!ok)throw Error('invalid-transfer:'+reason)}
-export function validateTransferData(data){
-  transferAssert(transferObject(data)&&Object.keys(data).length>0&&Object.keys(data).every(k=>saveKeys.includes(k)&&transferObject(data[k])),'PARTITIONS');
+export function validateTransferData(data,subtree=null){
+  if(!subtree)transferAssert(transferObject(data)&&Object.keys(data).length>0&&Object.keys(data).every(k=>saveKeys.includes(k)&&transferObject(data[k])),'PARTITIONS');
   // Saved cards and snapshots are rendered by the legacy HTML renderer.
   // Reject markup, attribute delimiters, dangerous keys and executable URLs
   // rather than importing arbitrary untrusted HTML or prototype properties.
@@ -112,7 +112,7 @@ export function validateTransferData(data){
     }else if(typeof value==='number')transferAssert(Number.isFinite(value),'VALUE');
     else if(Array.isArray(value)){
       for(let index=0;index<value.length;index++){
-        path.push(index);walk(value[index],depth+1);path.pop();
+        path.push(index+(subtree&&depth===subtree.path.length?(subtree.offset||0):0));walk(value[index],depth+1);path.pop();
       }
     }else if(transferObject(value)){
       for(const key of Object.keys(value)){
@@ -123,6 +123,9 @@ export function validateTransferData(data){
       }
     }else transferAssert(value===null||typeof value==='boolean','VALUE');
   }
+  // Internal prepared-fragment validation preserves the original absolute
+  // path/depth; the separately signed unit shell still uses full validation.
+  if(subtree){path.push(...subtree.path);walk(data,path.length);return data;}
   walk(data);
   const [cards,progress,lesson,nav]=saveKeys.map(k=>data[k]);
   if(cards)for(const card of Object.values(cards)){
