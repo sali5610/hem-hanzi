@@ -1,7 +1,7 @@
 import { validatePortableArchive, validateTransferData, emptyTransferTarget } from "./portable-progress-validation.mjs";
 import { sessionTokenHash } from "./standalone-session-store.mjs";
 import { verifiedStandaloneSession, portableOwner } from "./standalone-google-auth.mjs";
-import { encodeSavePayload, decodeSavePayloadWithJson, readSaveRequest, isSaveObject, SaveCapacityError } from "../app/api/progress/save-codec";
+import { encodeSavePayload, decodeSavePayloadWithJson, readSaveRequest, isSaveObject, SaveCapacityError, SAVE_STORED_LIMIT } from "../app/api/progress/save-codec";
 const saveKeys=["hanzi-garden-v1","hanzi-garden-progress-v2","hanzi-match-hsk-v1","hanzi-match-navigation-v1"];
 const reply=(status,body={})=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store","X-HH-Hosting":"standalone","X-Content-Type-Options":"nosniff"}});
 const progressError=(status,reason)=>{const response=reply(status);response.headers.set('X-HH-Progress-Error',reason);return response;};
@@ -37,30 +37,94 @@ async function importPortable(req,env){
   const result=await db.prepare("INSERT INTO player_saves (owner,revision,payload,mutation) SELECT ?,1,?,? WHERE EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?) ON CONFLICT(owner) DO NOTHING").bind(session.owner,payload,receipts,tokenHash,session.subject,session.clientId,Math.floor(Date.now()/1000)).run();
   return reply(result.meta.changes===1?201:409);
 }
-export async function standaloneProgressContext(req,env){
+// Opt-in protocol: an opaque, account-bound HMAC certifies the exact stored
+// bytes, revision and receipt map. It is not a login token. Never use only a
+// revision as proof of equality (operator restore or corruption could reuse it).
+const protocolHeader="X-HH-Progress-Protocol",tagHeader="X-HH-Progress-Tag";
+const validTag=value=>/^[a-f0-9]{64}$/.test(value||"");
+const tagEncoder=new TextEncoder();
+async function progressTag(env,owner,revision,receipts,payload){
+  const canonical=Object.keys(receipts).sort().map(key=>[key,receipts[key]]);
+  const key=await crypto.subtle.importKey("raw",tagEncoder.encode(env.HH_SESSION_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const bytes=tagEncoder.encode("hh-progress-tag-v1\n"+JSON.stringify([owner,revision,canonical])+"\n"+payload);
+  return Array.from(new Uint8Array(await crypto.subtle.sign("HMAC",key,bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+}
+// JSON validity and top-level key checks can run in SQLite rather than
+// allocating a second parsed JS object on every ordinary GET. No D1 writes,
+// schema change or trust in client-provided validation. Gzip/invalid rows
+// still use the bounded codec below, including exact decoded byte validation.
+const rawReadSql=`SELECT owner,revision,payload,mutation,length(CAST(payload AS BLOB)) AS payloadBytes,
+ CASE WHEN json_valid(payload) THEN CASE WHEN json_type(payload)='object' AND (
+ ${saveKeys.map(key=>`json_type(payload,'$."${key}"') IS NOT NULL`).join(' OR ')}) THEN 1 ELSE 0 END ELSE 0 END AS rawValid
+ FROM player_saves WHERE owner=?`;
+async function standaloneProgressRow(req,env,rawRead=false){
+  let session,baseline,portable=false;
   if(env.HH_PORTABLE_PROGRESS==="1"){
     if(!portableProgressEnabled(env))return {error:503,reason:'progress-gated'};
-    const session=await portableSession(req,env);
+    session=await portableSession(req,env);portable=true;
     if(!session)return {error:401};
-    const db=env.HH_AUTH_DB;
-    const row=await db.prepare("SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
-    if(!row)return {session,db,row:{revision:0},data:{},dataJson:"{}",receipts:{},portable:true};
-    if(!Number.isSafeInteger(row.revision)||row.revision<1)return {error:503,reason:'save-unverified'};
-    const {data,json:dataJson}=await decodeSavePayloadWithJson(row.payload),receipts=JSON.parse(row.mutation);
-    if(!saveKeys.some(k=>Object.hasOwn(data,k))||!isSaveObject(receipts)||Object.values(receipts).some(v=>typeof v!=="string"))return {error:503,reason:'save-unverified'};
-    return {session,db,row,data,dataJson,receipts,portable:true};
+  }else{
+    baseline=Number(env.HH_IMPORTED_REVISION);
+    if(env.HH_PROGRESS_STAGING!=="1" || !env.HH_AUTH_DB || !/^[1-9]\d*$/.test(String(env.HH_IMPORTED_REVISION||"")) || !Number.isSafeInteger(baseline))return {error:503,reason:'progress-gated'};
+    session=await verifiedStandaloneSession(req,env);
+    if(!session)return {error:401};
+    if(!session.owner)return {error:403};
   }
-  const baseline=Number(env.HH_IMPORTED_REVISION);
-  if(env.HH_PROGRESS_STAGING!=="1" || !env.HH_AUTH_DB || !/^[1-9]\d*$/.test(String(env.HH_IMPORTED_REVISION||"")) || !Number.isSafeInteger(baseline))return {error:503,reason:'progress-gated'};
-  const session=await verifiedStandaloneSession(req,env);
-  if(!session)return {error:401};
-  if(!session.owner)return {error:403};
   const db=env.HH_AUTH_DB;
-  const row=await db.prepare("SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
-  if(!row || !Number.isSafeInteger(row.revision) || row.revision<baseline)return {error:503,reason:'save-unverified'};
-  const {data,json:dataJson}=await decodeSavePayloadWithJson(row.payload),receipts=JSON.parse(row.mutation);
-  if(!saveKeys.some(k=>Object.hasOwn(data,k)) || !isSaveObject(receipts) || Object.values(receipts).some(v=>typeof v!=="string"))return {error:503,reason:'save-unverified'};
-  return {session,db,row,data,dataJson,receipts};
+  const row=await db.prepare(rawRead?rawReadSql:"SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
+  if(!row&&portable)return {session,db,row:{revision:0,payload:"{}"},receipts:{},portable};
+  if(!row||!Number.isSafeInteger(row.revision)||row.revision<(portable?1:baseline))return {error:503,reason:'save-unverified'};
+  const receipts=JSON.parse(row.mutation);
+  if(!isSaveObject(receipts)||Object.values(receipts).some(v=>typeof v!=="string"))return {error:503,reason:'save-unverified'};
+  return {session,db,row,receipts,portable};
+}
+export async function standaloneProgressContext(req,env){
+  const context=await standaloneProgressRow(req,env);
+  if(context.error)return context;
+  const {row}=context;
+  if(row.revision===0)return {...context,data:{},dataJson:"{}"};
+  const {data,json:dataJson}=await decodeSavePayloadWithJson(row.payload);
+  if(!saveKeys.some(k=>Object.hasOwn(data,k)))return {error:503,reason:'save-unverified'};
+  return {...context,data,dataJson};
+}
+async function readProgress(req,env){
+  const context=await standaloneProgressRow(req,env,true);
+  if(context.error)return context.error===503?unavailable(context.reason||'save-unverified'):reply(context.error);
+  const {session,row,receipts}=context;
+  const protocol=req.headers.get(protocolHeader)==="1";
+  let tag;
+  if(protocol&&typeof row.payload==="string"&&row.payload.length<=SAVE_STORED_LIMIT){
+    tag=await progressTag(env,session.owner,row.revision,receipts,row.payload);
+    const known=req.headers.get(tagHeader);
+    if(validTag(known)&&known===tag){
+      // Only an exact previously issued tag can take this path. Authenticate
+      // the current session and check receipts/revision before every response.
+      const out=reply(200,{unchanged:true,owner:session.owner,revision:row.revision,receipts});
+      out.headers.set(tagHeader,tag);return out;
+    }
+  }
+  let dataJson="{}";
+  if(row.revision!==0){
+    if(row.rawValid===1&&row.payloadBytes<=SAVE_STORED_LIMIT)dataJson=row.payload;
+    else {
+      const decoded=await decodeSavePayloadWithJson(row.payload);
+      if(!saveKeys.some(k=>Object.hasOwn(decoded.data,k)))return unavailable('save-unverified');
+      dataJson=decoded.json;
+    }
+  }
+  const body='{"owner":'+JSON.stringify(session.owner)+',"revision":'+row.revision+',"data":'+dataJson+',"receipts":'+JSON.stringify(receipts)+'}';
+  const out=new Response(body,{status:200,headers:{"Content-Type":"application/json","Cache-Control":"private, no-store","X-HH-Hosting":"standalone","X-Content-Type-Options":"nosniff"}});
+  if(tag)out.headers.set(tagHeader,tag);
+  return out;
+}
+async function writeAck(req,env,result,owner,revision,receipts,payload,importing){
+  const out=reply(result.meta.changes===1?200:409);
+  // Old clients retain the exact response contract. A tag is issued only
+  // after the existing session-fenced CAS acknowledges this full payload.
+  if(out.ok&&!importing&&req.headers.get(protocolHeader)==="1"){
+    try{out.headers.set(tagHeader,await progressTag(env,owner,revision,receipts,payload));}catch{}
+  }
+  return out;
 }
 export async function standaloneProgress(req,env) {
   const path=new URL(req.url).pathname;
@@ -78,16 +142,10 @@ export async function standaloneProgress(req,env) {
       out.headers.set("X-HH-Preview","local-only");
       return out;
     }
+    if(req.method==="GET")return await readProgress(req,env);
     const context=await standaloneProgressContext(req,env);
     if(context.error)return context.error===503?unavailable(context.reason||'save-unverified'):reply(context.error);
-    const {session,db,row,data,dataJson,receipts,portable}=context;
-    if(req.method==="GET"){
-      // The codec already validated dataJson as a bounded JSON object and
-      // the context verified its partitions, revision, owner and receipts.
-      // Reuse that exact JSON text instead of re-serializing the whole save.
-      const body='{"owner":'+JSON.stringify(session.owner)+',"revision":'+row.revision+',"data":'+dataJson+',"receipts":'+JSON.stringify(receipts)+'}';
-      return new Response(body,{status:200,headers:{"Content-Type":"application/json","Cache-Control":"private, no-store","X-HH-Hosting":"standalone","X-Content-Type-Options":"nosniff"}});
-    }
+    const {session,db,row,data,receipts,portable}=context;
     // Separate operator gate: enabling restored reads does not permit writes.
     if(!portable&&env.HH_PROGRESS_WRITE_STAGING!=="1")return unavailable('progress-gated');
     let input;
@@ -108,13 +166,13 @@ export async function standaloneProgress(req,env) {
     const nextReceipts={...receipts,[input.device]:input.mutation,...(importing?{reset:crypto.randomUUID()}:{})};
     if(portable&&row.revision===0){
       const result=await db.prepare("INSERT INTO player_saves (owner,revision,payload,mutation) SELECT ?,1,?,? WHERE EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?) ON CONFLICT(owner) DO NOTHING").bind(session.owner,payload,JSON.stringify(nextReceipts),tokenHash,session.subject,session.clientId,Math.floor(Date.now()/1000)).run();
-      return reply(result.meta.changes===1?200:409);
+      return await writeAck(req,env,result,session.owner,row.revision+1,nextReceipts,payload,importing);
     }
     if(importing){
       const result=await db.prepare("UPDATE player_saves SET revision=revision+1,payload=?,mutation=? WHERE owner=? AND revision=? AND COALESCE(json_extract(mutation,'$.reset'),'')=? AND EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?)").bind(payload,JSON.stringify(nextReceipts),session.owner,input.revision,input.epoch,tokenHash,session.subject,session.clientId,Math.floor(Date.now()/1000)).run();
-      return reply(result.meta.changes===1?200:409);
+      return await writeAck(req,env,result,session.owner,row.revision+1,nextReceipts,payload,importing);
     }
     const result=await db.prepare("UPDATE player_saves SET revision=revision+1,payload=?,mutation=json_set(mutation,?,?) WHERE owner=? AND revision=? AND COALESCE(json_extract(mutation,'$.reset'),'')=? AND EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?)").bind(payload,"$."+input.device,input.mutation,session.owner,input.revision,input.epoch,tokenHash,session.subject,session.clientId,Math.floor(Date.now()/1000)).run();
-    return reply(result.meta.changes===1?200:409);
+    return await writeAck(req,env,result,session.owner,row.revision+1,nextReceipts,payload,importing);
   } catch{return reply(500)}
 }
