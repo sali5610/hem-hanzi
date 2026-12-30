@@ -33,7 +33,7 @@ def worker_outcomes():
     account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
     token = os.environ["CLOUDFLARE_API_TOKEN"]
     end = datetime.now(timezone.utc)
-    start = max(end - timedelta(hours=12), datetime.fromisoformat("2026-12-30T02:57:55+00:00"))
+    start = max(end - timedelta(hours=12), datetime.fromisoformat("2026-12-30T16:00:24+00:00"))
     query = """query HHOutcomes($accountTag: string, $datetimeStart: string, $datetimeEnd: string, $scriptName: string) {
       viewer { accounts(filter: {accountTag: $accountTag}) {
         workersInvocationsAdaptive(limit: 100, filter: {
@@ -84,7 +84,7 @@ def progress_outcomes():
     account=os.environ["CLOUDFLARE_ACCOUNT_ID"]
     token=os.environ["CLOUDFLARE_API_TOKEN"]
     end=datetime.now(timezone.utc)
-    start=max(end-timedelta(hours=12),datetime.fromisoformat("2026-12-30T02:57:55+00:00"))
+    start=max(end-timedelta(hours=12),datetime.fromisoformat("2026-12-30T16:00:24+00:00"))
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,*args,**kwargs): return None
     opener=urllib.request.build_opener(NoRedirect())
