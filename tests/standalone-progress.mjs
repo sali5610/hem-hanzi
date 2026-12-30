@@ -214,6 +214,56 @@ const other=await (await call("GET",null,{env:portable,headers:{cookie:otherCook
 assert.notEqual(other.owner,imported.owner);
 const foreignTag=await call("GET",null,{env:portable,headers:{cookie:otherCookie,...known}});assert.equal(foreignTag.status,200);assert.notEqual(foreignTag.headers.get("X-HH-Progress-Tag"),tag);assert.equal((await foreignTag.json()).owner,other.owner);assert.deepEqual(other.data,{...settings,...validData});assert.ok(other.receipts.reset);
 assert.equal((await call("POST",update,{env:portable,headers:{cookie:otherCookie}})).status,400);
+// Isolated portable account with a long history. Actual D1 JSON mutations,
+// no storage fixture or production changes outside this disposable database.
+{
+ const h={cookie:otherCookie,...packedProtocol,"X-HH-Progress-Delta":"1"};
+ const navKey="hanzi-match-navigation-v1",bookKey="hanzi-garden-v1";
+ const session=id=>({id,context:{},activities:[{key:"words",pool:[]}],boards:{},completed:[],index:0,page:0});
+ const history=Object.fromEntries(Array.from({length:700},(_,i)=>['s'+i,{...session('s'+i),note:'字'.repeat(400)}]));
+ const initialData={...other.data,[navKey]:{version:1,coverage:{},unlocked:1,sessions:history,old:true}};
+ const original=JSON.stringify(initialData);
+ assert(Buffer.byteLength(original)>900000);
+ await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(original,other.owner).run();
+ const get=async()=>await call('GET',null,{env:portable,headers:h});
+ assert.equal((await get()).headers.get("X-HH-Progress-Delta"),'1');
+ const delta={[bookKey]:{'书.本':{h:'书',p:'shū',m:'sách',seen:1}},[navKey]:{version:1,coverage:{a:1},sessions:{s1:{...session('s1'),note:null},s700:session('s700')},unlocked:2}};
+ const request={owner:other.owner,revision:other.revision,epoch:other.receipts.reset,mutation:'delta-id',device:body.device,delta};
+ const expected={...initialData,[bookKey]:{...initialData[bookKey],...delta[bookKey]},[navKey]:{...delta[navKey],sessions:{...history,...delta[navKey].sessions}}};
+ const source=readFileSync("public/cloud-save.js","utf8");
+ const makeDelta=Function("saveKeys","transferObject",source.slice(source.indexOf("function preservesOrder("),source.indexOf("function progressWriteRequest("))+";return progressDelta")(
+   [bookKey,"hanzi-garden-progress-v2","hanzi-match-hsk-v1",navKey],v=>v!==null&&typeof v==="object"&&!Array.isArray(v));
+ request.delta=makeDelta(initialData,expected);
+ assert.deepEqual(request.delta,delta);
+ assert.equal(makeDelta(expected,initialData),null);
+ assert.equal(makeDelta({[bookKey]:{a:{},b:{}}},{[bookKey]:{b:{},a:{}}}),null);
+ console.log("Synthetic history bytes / delta request bytes",Buffer.byteLength(original),Buffer.byteLength(JSON.stringify(request)));
+ assert(Buffer.byteLength(JSON.stringify(request))<1500);
+ const send=(input,headers=h)=>call('POST',input,{env:portable,headers});
+ assert.equal((await send(request,{...h,cookie:''})).status,401);
+ assert.equal((await send({...request,owner:owner})).status,400);
+ assert.equal((await send({...request,epoch:'wrong'})).status,409);
+ assert.equal((await send({...request,delta:{[bookKey]:{bad:{h:'<img>',p:'p',m:'m'}}}})).status,400);
+ assert.equal((await send({...request,delta:{[navKey]:{...delta[navKey],sessions:{bad:{id:'bad'}}}}})).status,400);
+ const pair=await Promise.all([send(request),send(request)]);
+ assert.deepEqual(pair.map(x=>x.status).sort(),[200,409]);
+ const verified=await (await get()).json();
+ assert.equal(verified.revision,other.revision+1);assert.equal(verified.receipts[body.device],'delta-id');
+ assert.ok(JSON.stringify(verified.data)===JSON.stringify(expected),'exact journal order and unchanged history');
+ const big={...request,revision:verified.revision,delta:{[bookKey]:{big:{h:'大',p:'dà',m:'a'.repeat(1100000)}}}};
+ assert.equal((await send(big)).status,200);
+ const packed=await get();
+ assert.equal(packed.headers.get("X-HH-Progress-Delta"),'1');
+ assert.equal(packed.headers.get("X-HH-Progress-Packed"),'1');
+ const patch={...request,revision:verified.revision+1,mutation:'packed-update',delta:{[bookKey]:{'书.本':{...delta[bookKey]['书.本'],seen:2}}}};
+ assert.equal((await send(patch)).status,200);
+ assert.equal((await send(patch)).status,409);
+ const after=await (await call('GET',null,{env:portable,headers:{cookie:otherCookie}})).json();
+ assert.equal(after.revision,verified.revision+2);
+ assert.equal(after.data[bookKey].big.m.length,1100000);
+ assert.equal(after.data[bookKey]['书.本'].seen,2);
+ assert.equal(Object.keys(after.data[navKey].sessions).length,701);
+}
 await db.prepare("DELETE FROM hh_auth_sessions WHERE token_hash=?").bind(await sessionTokenHash(sid)).run();
 assert.equal((await call("GET",null,{env:portable})).status,401);
 assert.equal((await requestImport()).status,401);

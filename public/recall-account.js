@@ -22,7 +22,7 @@ export function createAccountRecallCommit({keys,readCloud,readPreflight=readClou
   try{validate(record.data);}catch{return {status:'conflict',reason:'invalid-data'};}
   if(!current(id))return {status:'conflict',reason:'identity-changed'};
   let response,transport;
-  try{response=await post(record,retry);}catch(error){transport=error?.name;}
+  try{response=await post(record,retry,cloud);}catch(error){transport=error?.name;}
   if(!current(id))return {status:'uncertain'};
   // Always re-read; a lost response can be a committed write, and a 409
   // can be our previous exact mutation completing first.

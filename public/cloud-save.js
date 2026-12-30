@@ -130,13 +130,15 @@ function syncError(error){
 async function cloudRequest(options={},timeout=15000,path='/api/progress',consume=null){
   const controller=new AbortController();
   const deadline=setTimeout(()=>controller.abort(),timeout);
-  try{const response=await fetch(path,{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===426)upgradeBlocked=true;return consume?await consume(response):response}
+  try{const response=await fetch(path,{...options,credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===426)upgradeBlocked=true;
+    if(options.method==='POST'&&transientSyncResponse(response))response.providerCode=await readProviderCode(response);
+    return consume?await consume(response):response}
   finally{clearTimeout(deadline)}
 }
 function transientSyncTransport(error){return error?.name==='AbortError'||error?.name==='TypeError'}
 function taggedSyncTransport(error,operation){if(transientSyncTransport(error))error.syncOperation=operation;return error;}
 function transientSyncResponse(response){return [502,503,504].includes(response.status)&&!response.headers.get('X-HH-Preview')&&!response.headers.get('X-HH-Progress-Error')}
-function syncResponseError(operation,response){const error=Error(operation+':'+response.status);error.progressReason=response.headers.get('X-HH-Progress-Error');error.preview=response.headers.get('X-HH-Preview');error.syncOperation=operation;return error}
+function syncResponseError(operation,response){const error=Error(operation+':'+response.status);error.progressReason=response.headers.get('X-HH-Progress-Error');error.preview=response.headers.get('X-HH-Preview');error.syncOperation=operation;error.providerCode=response.providerCode;return error}
 async function readProviderCode(response){
   if(!response.headers.get('cf-ray')||!/(?:text\/html|text\/plain)/i.test(response.headers.get('Content-Type')||'')||!response.body?.getReader)return '';
   const reader=response.body.getReader();let text='',size=0;
@@ -500,6 +502,56 @@ function rememberRemoteWrite(cloud,merged,mutation,response){
   for(const k of saveKeys)if(Object.hasOwn(merged,k))data[k]=merged[k];
   rememberRemoteCloud({owner:cloud.owner,revision:cloud.revision+1,data,receipts:{...cloud.receipts,[device]:mutation}},tag);
 }
+// Capability belongs to this authenticated GET only. No persistent flag or
+// speculative writes to an older server. Metadata and receipts stay full.
+const deltaClouds=new WeakSet();
+// The journal compares serialized snapshots. Overlay is safe only when
+// replacing and appending entries produces the exact requested key order.
+function preservesOrder(before,after){
+  return JSON.stringify(Object.keys({...before,...after}))===JSON.stringify(Object.keys(after));
+}
+function changedEntries(before,after){
+  if(!transferObject(after)||!transferObject(before)||!preservesOrder(before,after))return null;
+  return Object.fromEntries(Object.entries(after).filter(([k,v])=>!Object.hasOwn(before,k)||JSON.stringify(v)!==JSON.stringify(before[k])));
+}
+function progressDelta(before,after){
+  if(!transferObject(before)||!transferObject(after)||!preservesOrder(before,after)||
+     Object.keys(after).some(k=>!saveKeys.includes(k)))return null;
+  const delta={};
+  for(const k of Object.keys(after)){
+    const old=before[k],next=after[k];
+    if(k===saveKeys[0]){
+      const changed=changedEntries(old??{},next);
+      if(!changed)return null;
+      if(!old||Object.keys(changed).length)delta[k]=changed;
+    }else if(k===saveKeys[3]){
+      if(!transferObject(next))return null;
+      const changed=changedEntries(old?.sessions??{},next.sessions);
+      if(!changed)return null;
+      const {sessions,...meta}=next,{sessions:prior,...oldMeta}=old||{};
+      if(!old||Object.keys(changed).length||JSON.stringify(meta)!==JSON.stringify(oldMeta))delta[k]={...next,sessions:changed};
+    }else if(JSON.stringify(old)!==JSON.stringify(next))delta[k]=next;
+  }
+  return Object.keys(delta).length?delta:null;
+}
+function progressWriteRequest(cloud,envelope){
+  const headers={'Content-Type':'application/json',...(standaloneHosting?{[progressProtocolHeader]:progressProtocol()}:{})};
+  const full=()=>({method:'POST',headers,body:JSON.stringify(envelope)});
+  if(!cloud||!deltaClouds.has(cloud)||cloud.revision<1||cloud.owner!==envelope.owner||cloud.revision!==envelope.revision||
+     (cloud.receipts?.reset||'')!==envelope.epoch)return full();
+  const {data,...identity}=envelope,delta=progressDelta(cloud.data,data);
+  if(!delta)return full();
+  return {method:'POST',headers:{...headers,'X-HH-Progress-Delta':'1'},body:JSON.stringify({...identity,delta}),full};
+}
+async function sendProgressWrite(request,timeout=15000){
+  const {full,...options}=request;
+  let response=await cloudRequest(options,timeout);
+  // 422 is an explicit no-write response. Ambiguous outcomes always go
+  // through durable receipt recovery, never a second unguarded POST.
+  if(full&&response.status===422&&response.headers.get('X-HH-Progress-Error')==='full-required')
+    response=await cloudRequest(full(),timeout);
+  return response;
+}
 function remoteReadOptions(cached){
   if(!standaloneHosting)return {};
   const version=progressProtocol();
@@ -556,7 +608,9 @@ async function readCloudResponse(r,cached=null){
        typeof cloud.owner!=='string'||!cloud.owner||!Number.isSafeInteger(cloud.revision)||cloud.revision<1||
        !transferObject(cloud.receipts)||Object.values(cloud.receipts).some(v=>typeof v!=='string'))throw new SyntaxError('Invalid packed response');
     const data=await decodePackedProgress(cloud);
-    return {owner:cloud.owner,revision:cloud.revision,receipts:cloud.receipts,data};
+    const decoded={owner:cloud.owner,revision:cloud.revision,receipts:cloud.receipts,data};
+    if(r.headers.get('X-HH-Progress-Delta')==='1')deltaClouds.add(decoded);
+    return decoded;
   }
   if(cloud?.unchanged===true){
     if(!cached||cached!==currentRemoteCache()||r.headers.get(progressTagHeader)!==cached.tag||cloud.owner!==cached.owner||cloud.revision!==cached.revision||!transferObject(cloud.receipts)||(cloud.receipts.reset||'')!==cached.epoch){verifiedRemoteCache=null;throw new SyntaxError('Unverified progress tag');}
@@ -568,6 +622,7 @@ async function readCloudResponse(r,cached=null){
   // A rollback to an old server may expose an internal encoded envelope.
   // Never install an array, null, or malformed response as learner progress.
   if(!cloud||!cloud.data||typeof cloud.data!=='object'||Array.isArray(cloud.data))throw new SyntaxError('Invalid cloud save object');
+  if(standaloneHosting&&r.headers.get('X-HH-Progress-Delta')==='1')deltaClouds.add(cloud);
   return cloud;
 }
 function migrateLegacyGuest(){
@@ -734,7 +789,7 @@ async function accountRecallAdapter(id){
  const {createAccountRecallCommit}=await import('./recall-account.js?v=recall-conflict-1');
  return createAccountRecallCommit({
   keys:saveKeys,readCloud,readPreflight:readRecallPreflight,
-  post:(record,retry)=>cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:id.owner,epoch:id.epoch,device,revision:record.revision,mutation:record.mutation,data:record.data})},retry?35000:15000),
+  post:(record,retry,cloud)=>sendProgressWrite(progressWriteRequest(cloud,{owner:id.owner,epoch:id.epoch,device,revision:record.revision,mutation:record.mutation,data:record.data}),retry?35000:15000),
   readRecord:async()=>await accountRecallMetadata(id.owner,'get')??null,
   writeRecord:record=>accountRecallMetadata(id.owner,'put',record),
   clearRecord:()=>accountRecallMetadata(id.owner,'delete'),
@@ -1051,9 +1106,9 @@ async function sync(start=false,probeOffline=false){
         if(legacyFailure)return;
         if(generationChanged()||!activeLegacyScope()){location.reload();return;}
         if(!syncLegacyViewCurrent(start))return;
-        const request={method:'POST',headers:{'Content-Type':'application/json',...(standaloneHosting?{[progressProtocolHeader]:progressProtocol()}:{})},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})};
+        const request=progressWriteRequest(cloud,{owner,device,epoch,revision:cloud.revision,mutation:id,data:merged});
         let r,transportError;
-        try{r=await cloudRequest(request)}catch(error){
+        try{r=await sendProgressWrite(request)}catch(error){
           if(!transientSyncTransport(error))throw error;
           transportError=taggedSyncTransport(error,'write');
         }
@@ -1080,7 +1135,7 @@ async function sync(start=false,probeOffline=false){
           // At startup a verified-unsent write is kept locally and retried in the background;
           // a second long upload would hold the loading screen for up to 50 s on a slow PWA network.
           if(!(start&&standaloneHosting&&transportError)){
-           try{r=await cloudRequest(request,35000);transportError=null;}catch(error){
+           try{r=await sendProgressWrite(request,35000);transportError=null;}catch(error){
             if(!transientSyncTransport(error))throw error;
             transportError=taggedSyncTransport(error,'write');
            }

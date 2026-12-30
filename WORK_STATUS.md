@@ -1,3 +1,9 @@
+### 30/12/2026 · Giảm tải ghi tiến trình khi học và ôn
+- Bản 11c6f277e1a0 báo SYNC-WRITE-503. Bước đọc đã tối ưu nhưng ghi vẫn gửi và kiểm tra lại cả lịch sử. Mã 503 riêng lẻ chưa xác định được nguyên nhân tại Cloudflare. Bổ sung nhận diện CF1102/1105 ở phản hồi ghi.
+- Khi máy chủ hỗ trợ, app gửi thẻ và phiên thay đổi kèm dữ liệu điều hướng cần thiết. D1 cập nhật JSON theo phiên đăng nhập, tài khoản, revision và reset. Bản nén ghép trên Worker, vẫn giới hạn kích thước. Giữ đường ghi đầy đủ cho lần đầu, xóa, đổi thứ tự khóa và máy chủ cũ. Sau lỗi không rõ kết quả phải đối chiếu biên nhận trước khi gửi lại.
+- Development từ 324601b30c269212b23df1829b84cf8040033464, hash cloud-save 2e77b6d91b44. Local PASS 9 bộ standalone-progress, cloud-save, recall-account, save-codec, portable-validation, recovery-a, standalone-offline-shell, system-notice, asset-versions. D1 giả lập 700 phiên 931866 byte, yêu cầu 646 byte, đọc lại khớp JSON. Đã thử ghi đồng thời, 503 trước/sau commit, 422, sai tài khoản/epoch, dữ liệu sai, chuyển sang gzip và cập nhật tiếp.
+- Chưa deploy, không thay schema hay dữ liệu thật. Cần QA trình duyệt và đo CPU Worker khi ghi bản nén hoặc ghi đầy đủ. Chưa xác nhận trên iPhone và tài khoản thật.
+
 ### 30/12/2026 · Production publish SUCCESS — CTA cập nhật PWA và CF1102
 - Candidate `35de59657860eab872f2b9e78b003de34945cab3` (cloud-save build `11c6f277e1a0`), [52739008780](https://github.com/sali5610/hem-hanzi/actions/runs/52739008780) full QA 8/8 SUCCESS; PR #55 main `8b208f4c31bbc648a0f53b7672cd2ea1315d0cbb` exact tree. Chromium/WebKit native CTA activation, progress retention, packed GET + offline/reconnect PASS.
 - [Publish 52740268456](https://github.com/sali5610/hem-hanzi/actions/runs/52740268456) qa + publish SUCCESS lúc 18:27 ICT. Worker version `33bd6680-e1a2-426f-85fc-752af1342618`; retained rollback `a026aadc-d7a6-43c0-88be-dee1be5b094b` verified active before release.
