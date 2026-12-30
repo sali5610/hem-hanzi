@@ -1,3 +1,8 @@
+### 30/12/2026 · Production publish SUCCESS — đồng bộ GET/ACK nhẹ hơn
+- Candidate `afee4ca2cba79bd764ee9b5b903e0f77a280d8e2` (cloud-save build `e12c533da283`), QA [52724012046](https://github.com/sali5610/hem-hanzi/actions/runs/52724012046) 8/8 SUCCESS; main PR #54 `1b43da9f3feedc070168a232dca604a03c576991` exact tree.
+- Gated publish [52725419787](https://github.com/sali5610/hem-hanzi/actions/runs/52725419787) qa + publish SUCCESS (16:55 ICT). Worker version `a026aadc-d7a6-43c0-88be-dee1be5b094b`; retained rollback `e62ab199-4efd-41f4-aaf0-4bf6d3f335ce`.
+- Live full bundle gate + Google login start PASS, live release manifest exact build PASS: `5d3660d47a1a21edefa517651adbdd53bbe52842db0cd7ec23c2015150fe814a`. Worker, D1, OAuth and closed progress gates verified. No hosting/domain/database schema or real progress changes. Synthetic large-history and Miniflare regression verified; physical iPhone authenticated sync still needs real-world confirmation, no claim that all intermittent 503 eliminated.
+
 ### 30/12/2026 · Full QA 8/8 SUCCESS — yêu cầu publish tối ưu GET/ACK
 Candidate `afee4ca2cba79bd764ee9b5b903e0f77a280d8e2`; Verify release candidate run [52724012046](https://github.com/sali5610/hem-hanzi/actions/runs/52724012046): build, standalone-qa, migration-rehearsal, extended-regression, gameplay-matrix, button-browser, pwa-shell, storage-scale đều SUCCESS. PR #54 merge main `1b43da9f3feedc070168a232dca604a03c576991`, tree `c93712be217bb9c1c27765d741c759a3f74f141a` khớp chính xác candidate. Rollback dự kiến `e62ab199-4efd-41f4-aaf0-4bf6d3f335ce`. Không thay đổi hosting/domain/database schema hoặc dữ liệu học thật. Chờ kết quả gated production publish và live smoke; chưa xác minh lỗi 503 trên iPhone thật.
 
