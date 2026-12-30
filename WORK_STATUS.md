@@ -1,3 +1,6 @@
+### 30/12/2026 · Full QA 8/8 SUCCESS — yêu cầu publish tối ưu GET/ACK
+Candidate `afee4ca2cba79bd764ee9b5b903e0f77a280d8e2`; Verify release candidate run [52724012046](https://github.com/sali5610/hem-hanzi/actions/runs/52724012046): build, standalone-qa, migration-rehearsal, extended-regression, gameplay-matrix, button-browser, pwa-shell, storage-scale đều SUCCESS. PR #54 merge main `1b43da9f3feedc070168a232dca604a03c576991`, tree `c93712be217bb9c1c27765d741c759a3f74f141a` khớp chính xác candidate. Rollback dự kiến `e62ab199-4efd-41f4-aaf0-4bf6d3f335ce`. Không thay đổi hosting/domain/database schema hoặc dữ liệu học thật. Chờ kết quả gated production publish và live smoke; chưa xác minh lỗi 503 trên iPhone thật.
+
 ### 30/12/2026 · Yêu cầu release — tối ưu GET/ACK sau SYNC-READ-503 tái hiện
 Dung yêu cầu Deploy sau batch 25199a5bbaa75d0c2da2aba268994894b7450668; main 5dc0fcb86dd4559074623708757647ff098052a3, đối chiếu 10 file (source/tests/asset hashes, diagnostic read-only, hồ sơ và pin workflow cũ). Chạy full QA 8 job đúng candidate, giữ test/gate. Rollback dự kiến Worker e62ab199-4efd-41f4-aaf0-4bf6d3f335ce; phải xác minh active 100% trước publish. Không đổi hosting/domain/D1/OAuth/flags, không migration hay sửa tiến trình. Chưa merge/publish và chưa nghiệm thu iPhone thật.
 
