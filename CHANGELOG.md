@@ -1,3 +1,6 @@
+### 30/12/2026 · Gợi ý trước khi giải
+- Bổ sung nghĩa tiếng Việt cho 35 ngữ cảnh HSK, bỏ âm lặp trong gợi ý dự phòng. Giữ nguyên giải thích sau khi giải và dữ liệu học.
+
 ### 30/12/2026 · Giảm tải GET tiến trình sau khi 503 tái hiện
 - GET JSON thường chuyển kiểm tra JSON/partition/byte limit sang D1 read-only; gzip/invalid vẫn codec an toàn. Opt-in tag HMAC exact bytes, owner, revision, receipts và phản hồi compact khi bản server không đổi; cập nhật cache memory sau ACK CAS và vẫn reauth mỗi request, giữ fallback server cũ. Không thay schema/tiến trình hoặc guard.
 - Diagnostic chỉ hiện mã CF1102/CF1105 nếu server trả rõ, không ghi nội dung lỗi hoặc ID. Regression local PASS, chưa deploy/kiểm nghiệm iPhone thật.

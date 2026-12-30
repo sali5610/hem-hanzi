@@ -1,3 +1,7 @@
+### 30/12/2026 · Gợi ý trước khi giải
+- Bổ sung nghĩa tiếng Việt cho 35 ngữ cảnh HSK, bỏ âm lặp trong gợi ý dự phòng. Giữ nguyên giải thích sau khi giải và dữ liệu học.
+- Kiểm tra 653 thẻ và 214 bộ, dựng đề 里, 边, 杯 từ bản sao có nghĩa cũ trong harness tắt FSRS. Chưa chạy PWA hay bộ QA đầy đủ.
+
 ### 30/12/2026 · Production publish SUCCESS — đồng bộ GET/ACK nhẹ hơn
 - Candidate `afee4ca2cba79bd764ee9b5b903e0f77a280d8e2` (cloud-save build `e12c533da283`), QA [52724012046](https://github.com/sali5610/hem-hanzi/actions/runs/52724012046) 8/8 SUCCESS; main PR #54 `1b43da9f3feedc070168a232dca604a03c576991` exact tree.
 - Gated publish [52725419787](https://github.com/sali5610/hem-hanzi/actions/runs/52725419787) qa + publish SUCCESS (16:55 ICT). Worker version `a026aadc-d7a6-43c0-88be-dee1be5b094b`; retained rollback `e62ab199-4efd-41f4-aaf0-4bf6d3f335ce`.

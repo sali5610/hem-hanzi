@@ -139,6 +139,41 @@ function originalScene(card) {
 }
 // Quiz clues are not the study-card explanations: no answer glyphs before a match.
 const quizMeaningOverrides = new Map([
+ ["bên trong; thường đọc nhẹ li sau danh từ (家里), đọc lǐ trong 里边","bên trong"],
+ ["mép, cạnh (danh từ biān); hậu tố chỉ phía, nơi chốn đọc nhẹ bian (前边、外边)","mép, cạnh, phía"],
+ ["cốc, ly; trong 一杯 dùng làm lượng từ đếm đồ uống theo cốc","cốc, ly"],
+ ["khí; trong 客气 gợi thái độ, cách cư xử","khí, hơi"],
+ ["siêu, vượt mức thường; rút từ 超级 trong 超市","siêu, vượt mức thường"],
+ ["đông khi đứng riêng; trong 东西 học nguyên từ chỉ đồ vật, không gán nghĩa đồ vật cho 东","phía đông khi đứng riêng"],
+ ["tây khi đứng riêng; đọc nhẹ xi trong 东西 chỉ đồ vật, không dịch riêng","phía tây khi đứng riêng"],
+ ["thấy; đứng sau 看 để chỉ kết quả đã nhìn thấy","thấy, nhìn thấy"],
+ ["người thuộc một nghề hoặc nhóm; trong 医生 chỉ người làm nghề chữa bệnh","người làm nghề chữa bệnh trong từ “bác sĩ”"],
+ ["trắng, sáng; trong 白天 gợi phần thời gian có ánh sáng ban ngày","trắng, sáng"],
+ ["phía, bên; đọc theo từ chủ 这边 (zhèbiān)","phía, bên"],
+ ["đọc pián trong từ cố định 便宜 (rẻ), khác biàn trong 方便","thành phần của từ “rẻ, vừa túi tiền”"],
+ ["thương mại, việc buôn bán; trong 商店 chỉ hoạt động kinh doanh","thương mại, buôn bán"],
+ ["mốc hoặc khoảng thời gian trong 时候 (shíhou); nghĩa riêng chờ đợi đọc hòu","thời điểm"],
+ ["nghĩa riêng: đường, lẽ; trong 知道 là thành phần của động từ cố định chỉ biết thông tin","thành phần của từ “biết”"],
+ ["lớn; trong 大学 chỉ bậc học, không phải diện tích trường","lớn, chỉ bậc đại học"],
+ ["chỉ nơi chốn, đọc lǐ trong 那里; không nhất thiết ở bên trong vật","chỉ nơi chốn trong “ở đó”"],
+ ["chỉ nơi chốn, đọc lǐ trong 这里; không nhất thiết ở bên trong vật","chỉ nơi chốn trong “ở đây”"],
+ ["nghĩa riêng: đạt được (dé); trong 觉得 đọc nhẹ de, không dịch riêng là đạt được","thành phần của từ “cảm thấy”"],
+ ["nghĩa riêng: dùng, bằng; trong 可以 là thành phần của động từ năng nguyện cố định","thành phần của từ “có thể, được phép”"],
+ ["gói, bọc; trong 面包 gợi vật có dạng khối, học nguyên từ bánh mì","gói, bọc"],
+ ["trước, trước tiên; trong 先生 là thành phần danh xưng cố định, không dịch từng chữ","trước, trước tiên"],
+ ["nghĩa riêng: sinh ra, người; trong 先生 là thành phần danh xưng lịch sự, không chỉ riêng ông/ngài","thành phần của danh xưng “ông, ngài”"],
+ ["giữa; trong 中午 chỉ khoảng giữa ngày","ở giữa"],
+ ["trợ từ tạo cụm danh từ lược bỏ danh từ đã hiểu; cả 有的 mới chỉ một phần trong nhóm","trợ từ trong cụm “có người, có cái”"],
+ ["thấy; đứng sau 听 làm bổ ngữ kết quả, chỉ đã nghe thấy","chỉ kết quả nghe thấy"],
+ ["sáng khi đứng riêng; chỉ kỳ kế tiếp trong 明年","kế tiếp, như trong “năm sau”"],
+ ["nhỏ; trong 小学 chỉ bậc học đầu tiên, không phải kích thước trường","nhỏ, chỉ bậc tiểu học"],
+ ["đi khi đứng riêng; trong 去年 chỉ năm đã qua","đã qua, như trong “năm ngoái”"],
+ ["tốt; đứng trước 玩 để đánh giá trải nghiệm chơi","tốt, thú vị"],
+ ["phía tây khi đứng riêng; trong 西安 là yếu tố tên riêng Tây An","phía tây, trong tên Tây An"],
+ ["bình an khi đứng riêng; trong 西安 là yếu tố tên riêng Tây An","bình an, trong tên Tây An"],
+ ["nhỏ khi đứng riêng; 小时 là đơn vị giờ cố định, không phải khoảng thời gian ngắn tùy ý","nhỏ, trong từ chỉ giờ đồng hồ"],
+ ["to, lớn khi đứng riêng; trong 大兴机场 là thành phần địa danh 大兴","lớn, trong tên Đại Hưng"],
+ ["hưng thịnh, phát triển khi đọc xīng; trong 大兴 là thành phần tên riêng, khác xìng trong 高兴","hưng thịnh, trong tên Đại Hưng"],
  [
   "người học trong 学生; sinh ra",
   "người học; sinh ra"
@@ -475,10 +510,9 @@ function quizMeaning(card) {
  if(known)return known;
  // Fail closed for new or old cached explanations that include Chinese glyphs.
  const host=lessonExampleWord(d);
- const reading=String(d?.p||'').replace(/\p{Script=Han}+/gu,'').trim();
  if(host?.m && !/\p{Script=Han}/u.test(host.m))
-  return (reading?'Âm '+reading+' trong từ':'Thành phần của từ')+' “'+host.m+'”';
- return reading?'Âm '+reading:'Nghĩa theo ngữ cảnh';
+  return 'Thành phần của từ “'+host.m+'”';
+ return 'Nghĩa theo ngữ cảnh';
 }
 
 const timeArtwork=new Set('l7-70b9 l7-5206 part-949f l15-65f6-95f4 l7-73b0-5728 l7-5206-949f modern-approved-morning modern-sundial modern-approved-afternoon modern-am part-5348 modern-pm part-65e9 l7-65e9-4e0a l15-65e9 part-65f6 part-95f4-interval right-now'.split(' ').map(name=>'hsk/'+name));
