@@ -1,7 +1,7 @@
 import { validatePortableArchive, validateTransferData, emptyTransferTarget } from "./portable-progress-validation.mjs";
 import { sessionTokenHash } from "./standalone-session-store.mjs";
 import { verifiedStandaloneSession, portableOwner } from "./standalone-google-auth.mjs";
-import { encodeSavePayload, decodeSavePayloadWithJson, readSaveRequest, isSaveObject, SaveCapacityError, SAVE_STORED_LIMIT } from "../app/api/progress/save-codec";
+import { encodeSavePayload, decodeSavePayloadWithJson, readSaveRequest, isSaveObject, SaveCapacityError, SAVE_STORED_LIMIT, SAVE_DECODED_LIMIT } from "../app/api/progress/save-codec";
 const saveKeys=["hanzi-garden-v1","hanzi-garden-progress-v2","hanzi-match-hsk-v1","hanzi-match-navigation-v1"];
 const reply=(status,body={})=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store","X-HH-Hosting":"standalone","X-Content-Type-Options":"nosniff"}});
 const progressError=(status,reason)=>{const response=reply(status);response.headers.set('X-HH-Progress-Error',reason);return response;};
@@ -41,6 +41,7 @@ async function importPortable(req,env){
 // bytes, revision and receipt map. It is not a login token. Never use only a
 // revision as proof of equality (operator restore or corruption could reuse it).
 const protocolHeader="X-HH-Progress-Protocol",tagHeader="X-HH-Progress-Tag";
+const packedHeader="X-HH-Progress-Packed";
 const validTag=value=>/^[a-f0-9]{64}$/.test(value||"");
 const tagEncoder=new TextEncoder();
 async function progressTag(env,owner,revision,receipts,payload){
@@ -57,6 +58,14 @@ const rawReadSql=`SELECT owner,revision,payload,mutation,length(CAST(payload AS 
  CASE WHEN json_valid(payload) THEN CASE WHEN json_type(payload)='object' AND (
  ${saveKeys.map(key=>`json_type(payload,'$."${key}"') IS NOT NULL`).join(' OR ')}) THEN 1 ELSE 0 END ELSE 0 END AS rawValid
  FROM player_saves WHERE owner=?`;
+// Protocol 2 returns the existing storage envelope directly, without signing,
+// inflating, or parsing the full payload in the CPU-limited Worker. D1 checks
+// shape/size; a capable client validates the decompressed bytes before merge.
+const packedReadSql=rawReadSql.replace(" FROM player_saves",`, CASE WHEN json_valid(payload) THEN CASE WHEN
+ json_type(payload)='array' AND json_array_length(payload)=3 AND
+ json_extract(payload,'$[0]')='hanzi-gzip-json-v1' AND json_type(payload,'$[1]')='integer' AND
+ json_extract(payload,'$[1]') BETWEEN 1 AND ${SAVE_DECODED_LIMIT} AND json_type(payload,'$[2]')='text'
+ THEN 1 ELSE 0 END ELSE 0 END AS packedValid FROM player_saves`);
 async function standaloneProgressRow(req,env,rawRead=false){
   let session,baseline,portable=false;
   if(env.HH_PORTABLE_PROGRESS==="1"){
@@ -71,7 +80,7 @@ async function standaloneProgressRow(req,env,rawRead=false){
     if(!session.owner)return {error:403};
   }
   const db=env.HH_AUTH_DB;
-  const row=await db.prepare(rawRead?rawReadSql:"SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
+  const row=await db.prepare(rawRead===2?packedReadSql:rawRead?rawReadSql:"SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
   if(!row&&portable)return {session,db,row:{revision:0,payload:"{}"},receipts:{},portable};
   if(!row||!Number.isSafeInteger(row.revision)||row.revision<(portable?1:baseline))return {error:503,reason:'save-unverified'};
   const receipts=JSON.parse(row.mutation);
@@ -88,9 +97,20 @@ export async function standaloneProgressContext(req,env){
   return {...context,data,dataJson};
 }
 async function readProgress(req,env){
-  const context=await standaloneProgressRow(req,env,true);
+  const packed=req.headers.get(protocolHeader)==="2";
+  const context=await standaloneProgressRow(req,env,packed?2:true);
   if(context.error)return context.error===503?unavailable(context.reason||'save-unverified'):reply(context.error);
   const {session,row,receipts}=context;
+  if(packed){
+    // No HMAC of multi-megabyte rows, decompression, JSON.parse of progress,
+    // or re-encoding in this branch. Never claim an unverified compact ACK.
+    const empty=row.revision===0;
+    const raw=empty||row.rawValid===1;
+    if(!empty&&(!Number.isSafeInteger(row.payloadBytes)||row.payloadBytes>SAVE_STORED_LIMIT||(!raw&&row.packedValid!==1)))return unavailable("save-unverified");
+    const field=raw?"data":"packed";
+    const body='{"owner":'+JSON.stringify(session.owner)+',"revision":'+row.revision+',"'+field+'":'+(empty?"{}":row.payload)+',"receipts":'+JSON.stringify(receipts)+'}';
+    return new Response(body,{status:200,headers:{"Content-Type":"application/json","Cache-Control":"private, no-store","X-HH-Hosting":"standalone","X-Content-Type-Options":"nosniff",...(raw?{}:{[packedHeader]:"1"})}});
+  }
   const protocol=req.headers.get(protocolHeader)==="1";
   let tag;
   if(protocol&&typeof row.payload==="string"&&row.payload.length<=SAVE_STORED_LIMIT){

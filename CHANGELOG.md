@@ -1,3 +1,8 @@
+### 30/12/2026 · Cập nhật PWA một chạm và đường đọc tiến trình CF1102
+- Snackbar phiên bản mới luôn có CTA “Cập nhật ngay” dùng button contract hiện có: tải/kiểm SW chờ, kích hoạt theo thao tác người dùng rồi tự reload khi controller mới sẵn sàng. Chặn lượt học/transaction chưa ổn định và cửa sổ khác; giữ local, pending mutation, lịch học và cache media đã xác minh. CTA vẫn có khi thử lại; lỗi cần update khi boot có action tương ứng.
+- Ảnh iPhone bản e12c533da283 xác nhận SYNC-READ-503-CF1102, browser-online. Protocol GET 2 gửi envelope gzip hiện có trực tiếp từ D1 (D1 kiểm shape/size), không HMAC/giải nén/parse toàn bộ payload trong Worker. Browser có hỗ trợ mới tự decode có giới hạn byte/UTF-8/JSON/partition; format hỏng fail closed, không ghi đè tiến trình. GET thường cũng bỏ HMAC; POST CAS/validation và protocol 1 cũ giữ nguyên. Recall preflight dùng cùng đường đọc. Hiện “Máy chủ quá tải” khi CF1102 và tăng backoff, không báo sai mất Wi-Fi.
+- Không đổi hosting/domain/DB/schema/flags/tiến trình. Local regression PASS; native browser test bổ sung nhưng môi trường thiếu Chromium binary. Chưa deploy hoặc xác minh CPU/memory thực tế trên Cloudflare/iPhone.
+
 ### 30/12/2026 · Gợi ý trước khi giải
 - Bổ sung nghĩa tiếng Việt cho 35 ngữ cảnh HSK, bỏ âm lặp trong gợi ý dự phòng. Giữ nguyên giải thích sau khi giải và dữ liệu học.
 

@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from urllib.parse import urlsplit
-import base64, copy, functools, json, os, re, shutil, socket, subprocess
+import base64, copy, functools, gzip, json, os, re, shutil, socket, subprocess
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
@@ -39,6 +39,10 @@ class Handler(SimpleHTTPRequestHandler):
         if path=='/api/progress':
             if not self.server.signed_in:
                 self.send_body(401,b'{}','application/json',**{'X-HH-Hosting':'standalone'});return
+            if getattr(self.server,'packed',False) and self.headers.get('X-HH-Progress-Protocol')=='2':
+                body=copy.deepcopy(self.server.account);raw=json.dumps(body.pop('data'),ensure_ascii=False).encode()
+                body['packed']=['hanzi-gzip-json-v1',len(raw),base64.b64encode(gzip.compress(raw)).decode()]
+                self.send_body(200,json.dumps(body).encode(),'application/json',**{'X-HH-Hosting':'standalone','X-HH-Progress-Packed':'1'});return
             self.send_body(200,json.dumps(self.server.account).encode(),'application/json',**{'X-HH-Hosting':'standalone'});return
         if path in ('/','/index.html'):
             if not self.server.signed_in:
@@ -136,6 +140,27 @@ def check(engine):
             assert page.evaluate('offlineAdmissionCurrent() && !offlineMode && scope===onlineOwner')
             assert page.evaluate("""async()=> !(await caches.match('/')) && !(await caches.match('/api/progress')) && !(await caches.match('/auth/google/session'))""")
             assert page.evaluate('async p=>!!(await caches.match(p))',media)
+            # Build a genuinely new release while the existing worker controls
+            # this document; the actual snackbar CTA must update and reload,
+            # preserving admission/progress and the verified media cache.
+            old_release=page.locator('meta[name="hh-shell-release"]').get_attribute('content')
+            account_before=copy.deepcopy(server.account)
+            with (folder/'login.css').open('a') as style:style.write('\n/* release test */\n')
+            subprocess.run(['node',str(root/'scripts/prepare-pwa-shell.mjs'),str(folder),'--standalone-offline-navigation'],check=True)
+            new_release=json.loads((folder/'hh-release.json').read_text())['release']
+            assert new_release!=old_release
+            server.packed=True
+            page.evaluate('async()=>{await (await navigator.serviceWorker.getRegistration()).update()}')
+            page.wait_for_function('async()=>(await navigator.serviceWorker.getRegistration())?.waiting?.state==="installed"',timeout=120000)
+            page.wait_for_function("!document.querySelector('#system-notice').hidden && document.querySelector('#system-notice button').textContent==='Cập nhật ngay'",timeout=60000)
+            # Recheck the guard before clicking; no in-flight write or game.
+            page.wait_for_function('shellUpdateSafe()',timeout=30000)
+            page.locator('#system-notice button').first.click()
+            page.wait_for_function("""r=>document.querySelector('meta[name="hh-shell-release"]')?.content===r""",arg=new_release,timeout=120000)
+            page.wait_for_function('typeof appReady!=="undefined" && appReady && offlineAdmissionCurrent() && !running',timeout=60000)
+            assert server.account==account_before,'update must not change saved progress'
+            assert page.evaluate('async p=>!!(await caches.match(p))',media)
+            # Continue using the actual negotiated gzip read path.
             # Sever the real origin. Both the worker and document lose the API.
             server.disconnected=True
             page.evaluate('async()=>{try{await sync()}catch(e){syncError(e)}}')

@@ -14,7 +14,7 @@ let scope=store.getItem('hanzi-active-player') || 'guest';
 let onlineOwner=null, timer, running=false, queued=false, appReady=false, bootSyncPending=false;
 let firstQueuedAt=null;
 let syncWriteBlocked='';
-let offlineMode=false,transportPending=false;
+let offlineMode=false,transportPending=false,providerResourceLimited=false,shellUpdateInProgress=false;
 const offlineAdmissionKey='hanzi-offline-admission-v1';
 // Browser connectivity is a hint, not proof that the account API is unreachable.
 // A direct successful sync can disprove a stale iOS offline signal until the
@@ -53,8 +53,9 @@ function rememberOfflineAdmission(){
 function offlineTransport(error){
   return !error?.lockWait&&(error?.syncOperation==='read'&&transientSyncTransport(error)||error?.syncOperation==='read'&&/^(read):(502|503|504)$/.test(error.message||'')&&!error.progressReason&&!error.preview);
 }
+function transportStatusMessage(){return networkOffline()?'Ngoại tuyến · Đã lưu trên máy':providerResourceLimited?'Máy chủ quá tải · Đã lưu trên máy':'Chưa kết nối được máy chủ · Đã lưu trên máy';}
 function offlineStatus(){
-  status(networkOffline()?'Ngoại tuyến · Đã lưu trên máy':'Chưa kết nối được máy chủ · Đã lưu trên máy');
+  status(transportStatusMessage());
   document.querySelector('#sync-now').hidden=false;
 }
 
@@ -74,14 +75,14 @@ const badge = document.querySelector('#save-status');
 function status(message){
   const held=!!syncWriteBlocked&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị|Đang đồng bộ)/.test(message);
   if(!held&&(offlineMode||transportPending)&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị)/.test(message))
-    message=networkOffline()?'Ngoại tuyến · Đã lưu trên máy':'Chưa kết nối được máy chủ · Đã lưu trên máy';
+    message=transportStatusMessage();
   const next=held?'Chưa đồng bộ · Đã giữ bản trên máy ('+syncWriteBlocked+')':message;
   document.querySelector('#sync-now').hidden=!(held||offlineMode||transportPending);
   if(badge.textContent!==next)badge.textContent=next;
 }
 let recoveryTimer=null,recoveryDelay=3000;
 function retryTransport(){
-  if(recoveryTimer!==null||!appReady||!onlineOwner||onlineOwner!==scope||localPreview||v2Gameplay||
+  if(shellUpdateInProgress||recoveryTimer!==null||!appReady||!onlineOwner||onlineOwner!==scope||localPreview||v2Gameplay||
      legacyFailure||upgradeBlocked||signingOut||resetting||document.hidden||networkOffline()||
      (syncWriteBlocked&&!/^WRITE-(TIMEOUT|NETWORK)$/.test(syncWriteBlocked)))return;
   const owner=scope,epoch=activeEpoch;
@@ -97,6 +98,8 @@ function retryTransport(){
 function syncError(error){
   if(transientSyncTransport(error)||offlineTransport(error)||/^(read|write):(502|503|504)$/.test(error?.message||''))serverReachableWhileOffline=false;
   reportSyncDiagnostic(error);
+  providerResourceLimited=error?.providerCode==='CF1102';
+  if(providerResourceLimited)recoveryDelay=Math.max(recoveryDelay,15000);
   const retryable=!error?.lockWait&&(offlineTransport(error)||error?.syncOperation==='write'&&
     (transientSyncTransport(error)||/^write:(502|503|504)$/.test(error.message||'')&&!error.progressReason&&!error.preview));
   // A durable local save is not an Internet diagnosis. Hold background
@@ -114,6 +117,7 @@ function syncError(error){
     error?.name==='SyntaxError' ? 'Không đọc được dữ liệu đồng bộ · Cần kiểm tra bản lưu' :
     error?.progressReason==='progress-gated' ? 'Dịch vụ đồng bộ đang tạm khóa · Bản trên máy vẫn được giữ' :
     error?.progressReason==='save-unverified' ? 'Chưa xác minh được bản lưu trên server · Không ghi đè dữ liệu' :
+    providerResourceLimited ? 'Máy chủ quá tải · Đã lưu trên máy' :
     /^(read|write):(502|503|504)$/.test(message||'') ? 'Dịch vụ đồng bộ tạm thời không phản hồi ('+message.split(':')[1]+') · Bản trên máy vẫn được giữ' :
     message==='write:400' ? 'Server từ chối bản lưu · Đã giữ bản trên máy ('+(syncWriteBlocked||'WRITE-400')+')' :
     message==='write:413' ? 'Dữ liệu quá lớn để đồng bộ · Bản trên máy vẫn được giữ' :
@@ -157,7 +161,7 @@ function canRefresh(){
 }
 
 function schedule(){
-  if(localPreview||signingOut||legacyFailure||upgradeBlocked||syncWriteBlocked||offlineMode||transportPending||networkOffline())return;
+  if(shellUpdateInProgress||localPreview||signingOut||legacyFailure||upgradeBlocked||syncWriteBlocked||offlineMode||transportPending||networkOffline())return;
   if(!appReady){bootSyncPending=true;return;}
   if(running){queued=true;return;}
   clearTimeout(timer);
@@ -454,6 +458,29 @@ async function installIncomingWithRecovery(data,baseline,owner,epoch,start,expli
 // across an account change, or treat it as an auth/admission token.
 let verifiedRemoteCache=null;
 const progressProtocolHeader='X-HH-Progress-Protocol',progressTagHeader='X-HH-Progress-Tag';
+const packedReadSupported=()=>typeof DecompressionStream==='function'&&typeof TextDecoder==='function'&&typeof atob==='function';
+const progressProtocol=()=>packedReadSupported()?'2':'1';
+// Existing D1 gzip envelope, negotiated only by capable clients. Fail closed
+// on bad base64, length, gzip checksum, UTF-8, JSON or missing save partitions.
+async function decodePackedProgress(cloud){
+  const packed=cloud.packed;
+  if(!packedReadSupported()||!Array.isArray(packed)||packed.length!==3||packed[0]!=='hanzi-gzip-json-v1'||
+     !Number.isSafeInteger(packed[1])||packed[1]<1||packed[1]>12000000||typeof packed[2]!=='string'||
+     packed[2].length>1900000||packed[2].length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(packed[2]))throw new SyntaxError('Invalid packed save');
+  let reader;
+  try{
+    const binary=atob(packed[2]),compressed=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)compressed[i]=binary.charCodeAt(i);
+    reader=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+    const bytes=new Uint8Array(packed[1]);let offset=0;
+    for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.byteLength>bytes.length)throw Error('length');bytes.set(value,offset);offset+=value.byteLength;}
+    if(offset!==bytes.length)throw Error('length');
+    const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    if(!transferObject(data)||!saveKeys.some(k=>Object.hasOwn(data,k)))throw Error('partitions');
+    return data;
+  }catch{throw new SyntaxError('Invalid packed save');}
+  finally{if(reader){try{reader.cancel().catch(()=>{});}catch{}reader.releaseLock();}}
+}
 const validProgressTag=tag=>/^[a-f0-9]{64}$/.test(tag||'');
 function currentRemoteCache(){
   const cached=verifiedRemoteCache;
@@ -475,7 +502,8 @@ function rememberRemoteWrite(cloud,merged,mutation,response){
 }
 function remoteReadOptions(cached){
   if(!standaloneHosting)return {};
-  return {headers:{[progressProtocolHeader]:'1',...(cached?{[progressTagHeader]:cached.tag}:{})}};
+  const version=progressProtocol();
+  return {headers:{[progressProtocolHeader]:version,...(version==='1'&&cached?{[progressTagHeader]:cached.tag}:{})}};
 }
 async function readCloud(shortBoot=false,backgroundRetry=false){
   // Keep the deadline active through body download. A stalled PWA request
@@ -501,7 +529,7 @@ async function readCloud(shortBoot=false,backgroundRetry=false){
 // Before a recall mutation exists, a slow preflight is not a recovery
 // transaction. Try once, briefly; the guarded local path can keep the grade.
 async function readRecallPreflight(){
-  return cloudRequest({},5000,'/api/progress?recallPreflight='+Date.now().toString(36),async response=>{
+  return cloudRequest(packedReadSupported()?remoteReadOptions(null):{},5000,'/api/progress?recallPreflight='+Date.now().toString(36),async response=>{
     if(transientSyncResponse(response))throw Error('retry-gateway');
     return readCloudResponse(response);
   });
@@ -523,6 +551,13 @@ async function readCloudResponse(r,cached=null){
     throw error;
   }
   const cloud=await r.json();
+  if(cloud&&Object.hasOwn(cloud,'packed')){
+    if(!standaloneHosting||r.headers.get('X-HH-Progress-Packed')!=='1'||Object.hasOwn(cloud,'data')||Object.hasOwn(cloud,'unchanged')||
+       typeof cloud.owner!=='string'||!cloud.owner||!Number.isSafeInteger(cloud.revision)||cloud.revision<1||
+       !transferObject(cloud.receipts)||Object.values(cloud.receipts).some(v=>typeof v!=='string'))throw new SyntaxError('Invalid packed response');
+    const data=await decodePackedProgress(cloud);
+    return {owner:cloud.owner,revision:cloud.revision,receipts:cloud.receipts,data};
+  }
   if(cloud?.unchanged===true){
     if(!cached||cached!==currentRemoteCache()||r.headers.get(progressTagHeader)!==cached.tag||cloud.owner!==cached.owner||cloud.revision!==cached.revision||!transferObject(cloud.receipts)||(cloud.receipts.reset||'')!==cached.epoch){verifiedRemoteCache=null;throw new SyntaxError('Unverified progress tag');}
     const exact=JSON.parse(cached.json);
@@ -832,7 +867,7 @@ function accountRecallHost(id){
 }
 
 async function sync(start=false,probeOffline=false){
-  if(localPreview||legacyFailure||recallCommitInFlight)return;
+  if(shellUpdateInProgress||localPreview||legacyFailure||recallCommitInFlight)return;
   if(!start&&!v2Gameplay&&networkOffline()&&!probeOffline){
     if(offlineAdmissionCurrent()){offlineMode=true;offlineStatus();}
     return;
@@ -874,6 +909,7 @@ async function sync(start=false,probeOffline=false){
     // Live verified accounts retry in the background rather than holding the
     // receipt lock through a second long GET while a learner is answering.
     let cloud=await readCloud(start&&offlineAdmissionCurrent(),admittedLive);
+    providerResourceLimited=false;
     if(legacyFailure)return;
     if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
     if(!syncLegacyViewCurrent(start))return;
@@ -1015,7 +1051,7 @@ async function sync(start=false,probeOffline=false){
         if(legacyFailure)return;
         if(generationChanged()||!activeLegacyScope()){location.reload();return;}
         if(!syncLegacyViewCurrent(start))return;
-        const request={method:'POST',headers:{'Content-Type':'application/json',...(standaloneHosting?{[progressProtocolHeader]:'1'}:{})},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})};
+        const request={method:'POST',headers:{'Content-Type':'application/json',...(standaloneHosting?{[progressProtocolHeader]:progressProtocol()}:{})},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})};
         let r,transportError;
         try{r=await cloudRequest(request)}catch(error){
           if(!transientSyncTransport(error))throw error;
@@ -1588,6 +1624,113 @@ function setupProgressTransfer(){
   };
 }
 
+// Explicit update transaction. Never clear either the durable save or its
+// pending mutation, and never depend on a successful cloud upload to reload.
+function waitShellState(worker,states,timeout=60000){
+  return new Promise((resolve,reject)=>{
+    let timer;
+    const done=()=>{clearTimeout(timer);worker.removeEventListener('statechange',check);};
+    const check=()=>{if(states.includes(worker.state)){done();resolve(worker.state);}else if(worker.state==='redundant'){done();reject(Error('update-failed'));}};
+    timer=setTimeout(()=>{done();reject(Error('update-timeout'));},timeout);
+    worker.addEventListener('statechange',check);check();
+  });
+}
+function waitShellController(service,worker,timeout=30000){
+  if(!service.controller||service.controller===worker)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const finish=()=>{clearTimeout(timer);service.removeEventListener('controllerchange',check);};
+    const check=()=>{if(service.controller===worker){finish();resolve();}};
+    const timer=setTimeout(()=>{finish();reject(Error('update-timeout'));},timeout);
+    service.addEventListener('controllerchange',check);check();
+  });
+}
+function boundedShellUpdate(registration){
+  let deadline;
+  return Promise.race([registration.update(),new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('update-timeout')),60000);})]).finally(()=>clearTimeout(deadline));
+}
+function shellMessage(worker,data,timeout=10000){
+  return new Promise((resolve,reject)=>{
+    const channel=new MessageChannel();
+    const finish=()=>{clearTimeout(timer);channel.port1.close();};
+    const timer=setTimeout(()=>{finish();reject(Error('update-timeout'));},timeout);
+    channel.port1.onmessage=e=>{finish();resolve(e.data);};
+    try{worker.postMessage(data,[channel.port2]);}catch(error){finish();reject(error);}
+  });
+}
+function shellUpdateEligible(){
+  return (appReady?canRefresh():upgradeBlocked)&&!recallCommitInFlight&&!resetting&&!signingOut&&!legacyFailure&&!legacyDraft&&!v2Gameplay&&
+    activeLegacyScope()&&!generationChanged()&&legacyViewCurrent();
+}
+function shellUpdateSafe(){return shellUpdateEligible()&&!running;}
+async function applyShellUpdate(release=''){
+  if(shellUpdateInProgress)return {message:'Đang cập nhật…'};
+  if(!shellUpdateEligible())return {message:'Hoàn tất lượt học đang chạy rồi bấm cập nhật.'};
+  if(networkOffline())return {message:'Cần có mạng để cập nhật.'};
+  const overlay=document.getElementById('app-loading'),label=document.getElementById('app-loading-status'),retry=document.getElementById('app-loading-retry');
+  shellUpdateInProgress=true;
+  clearTimeout(timer);timer=null;clearTimeout(recoveryTimer);recoveryTimer=null;
+  if(overlay&&label){overlay.hidden=false;label.textContent='Đang cập nhật Hẻm Hanzi…';if(retry)retry.hidden=true;}
+  let reloading=false,activating=null,holdOverlay=false;
+  const service=navigator.serviceWorker;
+  try{
+    // Let an already-started receipt transaction settle; block new syncs.
+    const deadline=Date.now()+40000;
+    while(running&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,200));
+    if(!shellUpdateSafe())throw Error('update-busy');
+    const registration=service&&await service.getRegistration();
+    if(registration){
+      const oldActive=registration.active;
+      if(!registration.waiting&&!registration.installing)await boundedShellUpdate(registration);
+      let worker=registration.waiting||registration.installing;
+      if(worker&&worker.state!=='installed'&&worker.state!=='activated')await waitShellState(worker,['installed','activated']);
+      worker=registration.waiting||worker;
+      if(worker&&worker.state==='installed'){
+        if(!shellUpdateSafe())throw Error('update-busy');
+        const result=await shellMessage(worker,{type:'hh-activate-shell',release});
+        if(result?.result!=='accepted')throw Error(result?.result||'update-failed');
+        activating=worker;
+        // Once accepted, do not expose a stale document during activation.
+        // The current worker may have to verify/migrate a large media cache.
+        await waitShellState(worker,['activated'],180000);
+        await waitShellController(service,worker);
+      }else if(worker?.state==='activated'){
+        if(release){const info=await shellMessage(worker,{type:'hh-shell-info'});if(info?.release!==release)throw Error('stale');}
+        await waitShellController(service,worker);
+      }else{
+        // The update can have activated naturally on an uncontrolled page.
+        // Reload only if the active release is known to be the expected one.
+        const active=registration.active;
+        if(!active||active===oldActive&&!release)throw Error('update-not-ready');
+        if(release){const info=await shellMessage(active,{type:'hh-shell-info'});if(info?.release!==release)throw Error('stale');}
+      }
+    }else if(service?.controller){throw Error('update-not-ready');}
+    reloading=true;location.reload();return {reloading:true};
+  }catch(error){
+    if(activating&&activating.state!=='redundant'){
+      // skipWaiting has already been accepted. A slow activation must not
+      // let the old app resume with a mismatched new controller. Keep the
+      // existing overlay and finish automatically when the worker is ready.
+      holdOverlay=true;
+      const finish=()=>{
+        if(reloading||activating.state!=='activated'||service.controller&&service.controller!==activating)return;
+        reloading=true;activating.removeEventListener('statechange',finish);service.removeEventListener('controllerchange',finish);location.reload();
+      };
+      activating.addEventListener('statechange',finish);service.addEventListener('controllerchange',finish);
+      if(label)label.textContent='Đang hoàn tất cập nhật Hẻm Hanzi…';
+      if(retry){retry.hidden=false;retry.disabled=false;retry.textContent='Thử lại';retry.onclick=finish;}
+      finish();return {pending:true};
+    }
+    return {message:error?.message==='other-windows'?'Đang có Hẻm Hanzi mở ở cửa sổ khác. Đóng cửa sổ đó rồi thử lại.':
+      error?.message==='update-busy'?'Hoàn tất lượt học đang chạy rồi cập nhật.':'Chưa cập nhật được. Bản lưu trên máy vẫn được giữ.'};
+  }finally{
+    if(!reloading&&!holdOverlay){
+      shellUpdateInProgress=false;
+      if(legacyFailure)showLegacyFailure();else if(overlay&&appReady)overlay.hidden=true;
+      if(offlineMode||transportPending)retryTransport();else schedule();
+    }
+  }
+}
+
 // Prepare versioned static assets independently of gameplay and cloud sync.
 // The service worker never receives any account identifier or progress.
 function setupOfflineShell(){
@@ -1600,7 +1743,7 @@ function setupOfflineShell(){
     if(networkOffline()||!shellRegistration?.update||Date.now()-lastUpdateCheck<300000)return;
     lastUpdateCheck=Date.now();
     // Foreground resumes on iOS may retain the existing registration. Ask
-    // for a recheck, but never activate a worker over a live old-build client.
+    // for a recheck; activation still requires the explicit update action.
     Promise.resolve(shellRegistration.update()).then(()=>window.watchShellUpdate?.(shellRegistration)).catch(()=>{});
   };
   const warm=()=>{
@@ -1820,7 +1963,7 @@ let bootStage='INIT';
   document.querySelector('#signin-save').hidden=localPreview||!!onlineOwner;
   if(!v2Gameplay){
     for(const type of ['click','keydown','input','change','submit','dragstart','drop'])document.addEventListener(type,event=>{
-      if(legacyFailure&&!event.target.closest?.('#app-loading-retry')){event.preventDefault();event.stopImmediatePropagation();}
+      if(shellUpdateInProgress||legacyFailure&&!event.target.closest?.('#app-loading-retry')){event.preventDefault();event.stopImmediatePropagation();}
     },true);
     addEventListener('beforeunload',event=>{if(legacyFailure){event.preventDefault();event.returnValue='';}});
   }
