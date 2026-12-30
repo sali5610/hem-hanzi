@@ -68,15 +68,34 @@ assert.equal((await standaloneEntry(new Request(origin+"/index.html"),env)).stat
 const read=await call();assert.equal(read.headers.get("X-HH-Hosting"),"standalone");assert.deepEqual(await read.json(),{owner,revision:7,data,receipts});
 // The read route preserves the exact, already validated JSON text instead
 // of serializing a complete save again, including large compressed records.
+const protocol={"X-HH-Progress-Protocol":"1"};
+const taggedRead=await call("GET",null,{headers:protocol});
+const tag=taggedRead.headers.get("X-HH-Progress-Tag");
+assert.match(tag,/^[a-f0-9]{64}$/);assert.deepEqual(await taggedRead.json(),{owner,revision:7,data,receipts});
+const known={...protocol,"X-HH-Progress-Tag":tag};
+const unchanged=await call("GET",null,{headers:known});assert.equal(unchanged.headers.get("X-HH-Progress-Tag"),tag);
+assert.deepEqual(await unchanged.json(),{unchanged:true,owner,revision:7,receipts});
+assert.equal((await call("GET",null,{headers:{...known,cookie:""}})).status,401);
+assert.equal((await call("GET",null,{headers:known,env:{...env,HH_IMPORTED_REVISION:"8"}})).status,503);
+assert.deepEqual(await (await call("GET",null,{headers:{"X-HH-Progress-Tag":tag}})).json(),{owner,revision:7,data,receipts},"old protocol stays full");
 const pretty=JSON.stringify(data,null,2);
 await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(pretty,owner).run();
+const modifiedSameRevision=await call("GET",null,{headers:known});
+assert.notEqual(modifiedSameRevision.headers.get("X-HH-Progress-Tag"),tag);
+assert.deepEqual(await modifiedSameRevision.json(),{owner,revision:7,data,receipts},"same revision different bytes is not unchanged");
 const rawRead=await call();const rawBody=await rawRead.text();
 assert.ok(rawBody.includes('"data":'+pretty));assert.deepEqual(JSON.parse(rawBody),{owner,revision:7,data,receipts});
 const large={...data,future:{unicode:'中文 Tiếng Việt '.repeat(160000)}};
 const largeJson=JSON.stringify(large);
 const compressed=JSON.stringify(["hanzi-gzip-json-v1",Buffer.byteLength(largeJson),gzipSync(largeJson).toString("base64")]);
 await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(compressed,owner).run();
-const largeRead=await call();assert.equal(largeRead.status,200);assert.deepEqual((await largeRead.json()).data,large);
+const largeRead=await call("GET",null,{headers:protocol});assert.equal(largeRead.status,200);assert.deepEqual((await largeRead.json()).data,large);
+const largeTag=largeRead.headers.get("X-HH-Progress-Tag");assert.match(largeTag,/^[a-f0-9]{64}$/);
+const cachedLarge=await call("GET",null,{headers:{...protocol,"X-HH-Progress-Tag":largeTag}});
+const small=await cachedLarge.text();assert.ok(small.length<500);assert.deepEqual(JSON.parse(small),{unchanged:true,owner,revision:7,receipts});
+// A changed gzip envelope or broken raw row cannot reuse a verified tag.
+await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(JSON.stringify(["hanzi-gzip-json-v1",10,"bad"]),owner).run();
+assert.equal((await call("GET",null,{headers:{...protocol,"X-HH-Progress-Tag":largeTag}})).status,500);
 await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind("broken-json",owner).run();
 assert.equal((await call()).status,500);
 await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(JSON.stringify(data),owner).run();
@@ -86,7 +105,10 @@ const writable={...env,HH_PROGRESS_WRITE_STAGING:"1"};
 for(const [v,code] of [[{...body,owner:"other"},400],[{...body,revision:6},409],[{...body,epoch:"other"},409],[{...body,data:{}},400],[{...body,data:{"hanzi-garden-v1":{}}},400]])assert.equal((await call("POST",v,{env:writable})).status,code);
 assert.equal((await call("POST",body,{env:writable,headers:{origin:"https://evil.invalid"}})).status,403);
 assert.equal((await call("DELETE",null,{env:writable})).status,405);
-assert.equal((await call("POST",body,{env:writable})).status,200);
+const ack=await call("POST",body,{env:writable,headers:protocol});assert.equal(ack.status,200);
+const ackTag=ack.headers.get("X-HH-Progress-Tag");assert.match(ackTag,/^[a-f0-9]{64}$/);
+const ackRead=await call("GET",null,{headers:{...protocol,"X-HH-Progress-Tag":ackTag}});assert.equal(ackRead.status,200);
+assert.deepEqual(await ackRead.json(),{unchanged:true,owner,revision:8,receipts:{reset:"old-epoch",[body.device]:"m1"}});
 const saved=await (await call()).json();
 assert.equal(saved.revision,8);assert.equal(saved.data["hanzi-garden-v1"].好.tier,4);assert.deepEqual(saved.data.future,data.future);assert.equal(saved.receipts.reset,"old-epoch");assert.equal(saved.receipts[body.device],"m1");
 assert.equal((await call("POST",body,{env:writable})).status,409);
@@ -166,7 +188,8 @@ assert.equal((await call("POST",importBody,{env:portable,headers:{cookie:otherCo
 assert.equal((await call("POST",{...importBody,revision:2},{env:portable,headers:{cookie:otherCookie}})).status,409);
 assert.equal((await requestImport(archive,{cookie:otherCookie})).status,409);
 const other=await (await call("GET",null,{env:portable,headers:{cookie:otherCookie}})).json();
-assert.notEqual(other.owner,imported.owner);assert.deepEqual(other.data,{...settings,...validData});assert.ok(other.receipts.reset);
+assert.notEqual(other.owner,imported.owner);
+const foreignTag=await call("GET",null,{env:portable,headers:{cookie:otherCookie,...known}});assert.equal(foreignTag.status,200);assert.notEqual(foreignTag.headers.get("X-HH-Progress-Tag"),tag);assert.equal((await foreignTag.json()).owner,other.owner);assert.deepEqual(other.data,{...settings,...validData});assert.ok(other.receipts.reset);
 assert.equal((await call("POST",update,{env:portable,headers:{cookie:otherCookie}})).status,400);
 await db.prepare("DELETE FROM hh_auth_sessions WHERE token_hash=?").bind(await sessionTokenHash(sid)).run();
 assert.equal((await call("GET",null,{env:portable})).status,401);

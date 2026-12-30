@@ -41,6 +41,51 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   assert.equal(t.memory.has('hanzi-legacy-imported'),false);
   assert.equal((await t.run('sync()')).synced,true);
  }
+ // Server-verified conditional reads use an immutable acknowledged snapshot,
+ // not the local merge baseline. A successful CAS advances the exact cache;
+ // other-device progress, account changes and malformed receipts cannot reuse it.
+ {
+  const t=setup({standaloneShell:true,local:10,remote:10});
+  const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64);
+  let remote={owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}},tag=a;
+  const calls=[];
+  const header=()=>({get:name=>name==='X-HH-Progress-Tag'?tag:null});
+  t.ctx.fetch=async(_,opts)=>{
+   calls.push({method:opts.method||'GET',known:opts.headers?.['X-HH-Progress-Tag'],protocol:opts.headers?.['X-HH-Progress-Protocol']});
+   if(opts.method==='POST'){
+    const body=JSON.parse(opts.body);assert.equal(body.revision,remote.revision);
+    remote={owner:body.owner,revision:remote.revision+1,data:body.data,receipts:{...remote.receipts,[body.device]:body.mutation}};tag=b;
+    return {ok:true,status:200,headers:header()};
+   }
+   const value=opts.headers?.['X-HH-Progress-Tag']===tag?{unchanged:true,owner:remote.owner,revision:remote.revision,receipts:remote.receipts}:remote;
+   return {ok:true,status:200,headers:header(),json:async()=>JSON.parse(JSON.stringify(value))};
+  };
+  assert.equal((await t.run('sync(true)')).synced,true);
+  assert.deepEqual(calls[0],{method:'GET',known:undefined,protocol:'1'});
+  t.memory.set('hanzi-user:player:'+key,JSON.stringify({xp:12}));
+  assert.equal((await t.run('sync()')).synced,true);
+  assert.deepEqual(calls.slice(1).map(x=>[x.method,x.known,x.protocol]),[['GET',a,'1'],['POST',undefined,'1']]);
+  assert.equal(remote.data[key].xp,12);
+  assert.equal((await t.run('sync()')).synced,true);assert.equal(calls.at(-1).known,b);
+  remote={...remote,revision:3,data:{[key]:{xp:20}}};tag=c;
+  await t.run('sync()');assert.equal(calls.at(-1).known,b);assert.equal(t.xp(),20);
+  // An exact tag sent with wrong receipt metadata is not a successful sync.
+  t.ctx.fetch=async(_,opts)=>{assert.equal(opts.headers['X-HH-Progress-Tag'],c);return {ok:true,status:200,headers:header(),json:async()=>({unchanged:true,owner:'player',revision:3,receipts:{forged:'bad'}})}};
+  await assert.rejects(t.run('readCloud(false,true)'),e=>e.name==='SyntaxError');assert.equal(t.xp(),20);
+  // Missing proof from the server (or an older rollback) never authorizes a compact response.
+  t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({unchanged:true,owner:'player',revision:3,receipts:{}})});
+  await assert.rejects(t.run('readCloud(false,true)'),e=>e.name==='SyntaxError');
+ }
+ // Provider error labels are bounded and whitelisted; no error HTML,
+ // headers or request IDs are kept as learner diagnostics.
+ {
+  const t=setup({standaloneShell:true});t.ctx.TextDecoder=TextDecoder;
+  const response=new Response('<html><h1>Error code: 1105</h1></html>',{status:503,headers:{'Content-Type':'text/html','cf-ray':'synthetic'}});
+  t.ctx.fetch=async()=>({status:response.status,ok:response.ok,headers:response.headers,body:response.body});
+  let error;try{await t.run('readCloud(false,true)')}catch(e){error=e;}
+  assert.equal(error.providerCode,'CF1105');t.ctx.error=error;
+  assert.equal(t.run("bootFailureCode(error,'SYNC')"),'SYNC-READ-503-CF1105');
+ }
  // Actual legacy sync must not discard V2-shaped observations accidentally
  // recorded by older legacy actions when two devices change the same skill.
  {

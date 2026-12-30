@@ -1,3 +1,7 @@
+### 30/12/2026 · Giảm tải GET tiến trình sau khi 503 tái hiện
+- GET JSON thường chuyển kiểm tra JSON/partition/byte limit sang D1 read-only; gzip/invalid vẫn codec an toàn. Opt-in tag HMAC exact bytes, owner, revision, receipts và phản hồi compact khi bản server không đổi; cập nhật cache memory sau ACK CAS và vẫn reauth mỗi request, giữ fallback server cũ. Không thay schema/tiến trình hoặc guard.
+- Diagnostic chỉ hiện mã CF1102/CF1105 nếu server trả rõ, không ghi nội dung lỗi hoặc ID. Regression local PASS, chưa deploy/kiểm nghiệm iPhone thật.
+
 ### 30/12/2026 · Báo phiên bản mới độc lập và giảm tải đọc tiến trình
 - PWA kiểm tra release manifest network-only khi mở, trở lại foreground, online và định kỳ; so sánh full release hash của offline shell (bao gồm media) hoặc fingerprint asset đã tải. Hiển thị snackbar có hướng dẫn cập nhật, ưu tiên trên lỗi sync, không ép reload/activate giữa lượt. Bản cũ chưa chứa cơ chế này cần cập nhật một lần.
 - GET tiến trình tái sử dụng chuỗi JSON đã giải mã và xác thực thay vì tuần tự hóa dữ liệu lần nữa. Gom đồng bộ snapshot trong lượt học (3,5 giây yên, tối đa 10 giây khi thao tác liên tục); vẫn lưu local mỗi thao tác và giữ owner/epoch/revision/CAS/receipt, không đổi dữ liệu hoặc cấu hình.

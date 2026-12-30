@@ -133,6 +133,20 @@ function transientSyncTransport(error){return error?.name==='AbortError'||error?
 function taggedSyncTransport(error,operation){if(transientSyncTransport(error))error.syncOperation=operation;return error;}
 function transientSyncResponse(response){return [502,503,504].includes(response.status)&&!response.headers.get('X-HH-Preview')&&!response.headers.get('X-HH-Progress-Error')}
 function syncResponseError(operation,response){const error=Error(operation+':'+response.status);error.progressReason=response.headers.get('X-HH-Progress-Error');error.preview=response.headers.get('X-HH-Preview');error.syncOperation=operation;return error}
+async function readProviderCode(response){
+  if(!response.headers.get('cf-ray')||!/(?:text\/html|text\/plain)/i.test(response.headers.get('Content-Type')||'')||!response.body?.getReader)return '';
+  const reader=response.body.getReader();let text='',size=0;
+  try{
+    const decoder=new TextDecoder();
+    while(size<8192){
+      const {done,value}=await reader.read();if(done)break;
+      size+=value.byteLength;text+=decoder.decode(value.subarray(0,Math.max(0,8192-(size-value.byteLength))),{stream:true});
+      const match=/(?:error(?:\s+code)?[\s:<>\/a-z="'-]{0,40})(1102|1105)\b/i.exec(text);
+      if(match)return 'CF'+match[1];
+    }
+    return '';
+  }catch{return '';}finally{reader.cancel().catch(()=>{});reader.releaseLock();}
+}
 function waitSyncRetry(){return new Promise(resolve=>setTimeout(resolve,750))}
 function canRefresh(){
   // A screening remains a live game even while its detail dialog is closed.
@@ -435,6 +449,34 @@ async function installIncomingWithRecovery(data,baseline,owner,epoch,start,expli
   await clearMetadata(incomingInstallKey);
   return incomingIdentityCurrent(owner,epoch);
 }
+// Keep only an exact acknowledged remote snapshot in memory. Never derive
+// this from the merge baseline (that tracks local contributions), persist it
+// across an account change, or treat it as an auth/admission token.
+let verifiedRemoteCache=null;
+const progressProtocolHeader='X-HH-Progress-Protocol',progressTagHeader='X-HH-Progress-Tag';
+const validProgressTag=tag=>/^[a-f0-9]{64}$/.test(tag||'');
+function currentRemoteCache(){
+  const cached=verifiedRemoteCache;
+  return cached&&standaloneHosting&&scope===cached.owner&&activeEpoch===cached.epoch&&offlineAdmissionCurrent()&&!signingOut&&!resetting&&!legacyFailure?cached:null;
+}
+function rememberRemoteCloud(cloud,tag){
+  if(!standaloneHosting||!validProgressTag(tag)||typeof cloud?.owner!=='string'||!Number.isSafeInteger(cloud.revision)||cloud.revision<0||!transferObject(cloud.data)||!transferObject(cloud.receipts)||Object.values(cloud.receipts).some(v=>typeof v!=='string')){verifiedRemoteCache=null;return;}
+  try{verifiedRemoteCache={tag,owner:cloud.owner,epoch:cloud.receipts.reset||'',revision:cloud.revision,json:JSON.stringify(cloud)};}catch{verifiedRemoteCache=null;}
+}
+function rememberRemoteWrite(cloud,merged,mutation,response){
+  if(!standaloneHosting)return;
+  const tag=response.headers?.get(progressTagHeader);
+  if(!validProgressTag(tag)){verifiedRemoteCache=null;return;}
+  // The server overlays only known partitions; unknown fields must stay
+  // exactly as they were in the read at this CAS revision.
+  const data={...cloud.data};
+  for(const k of saveKeys)if(Object.hasOwn(merged,k))data[k]=merged[k];
+  rememberRemoteCloud({owner:cloud.owner,revision:cloud.revision+1,data,receipts:{...cloud.receipts,[device]:mutation}},tag);
+}
+function remoteReadOptions(cached){
+  if(!standaloneHosting)return {};
+  return {headers:{[progressProtocolHeader]:'1',...(cached?{[progressTagHeader]:cached.tag}:{})}};
+}
 async function readCloud(shortBoot=false,backgroundRetry=false){
   // Keep the deadline active through body download. A stalled PWA request
   // must not share its URL with the second attempt, even on a warm resume.
@@ -442,9 +484,12 @@ async function readCloud(shortBoot=false,backgroundRetry=false){
     if(attempt)await waitSyncRetry();
     const path=attempt||backgroundRetry&&transportPending?'/api/progress?retry='+Date.now().toString(36):'/api/progress';
     try{
-      return await cloudRequest({},shortBoot?5000:attempt?35000:15000,path,async response=>{
+      const cached=backgroundRetry?currentRemoteCache():null;
+      return await cloudRequest(remoteReadOptions(cached),shortBoot?5000:attempt?35000:15000,path,async response=>{
         if(!shortBoot&&!backgroundRetry&&!attempt&&transientSyncResponse(response))throw Error('retry-gateway');
-        return readCloudResponse(response);
+        const cloud=await readCloudResponse(response,cached);
+        if(standaloneHosting&&cloud&&!cloud.preview&&!(cached&&verifiedRemoteCache===cached&&response.headers.get(progressTagHeader)===cached.tag))rememberRemoteCloud(cloud,response.headers.get(progressTagHeader));
+        return cloud;
       });
     }catch(error){
       if(!shortBoot&&!backgroundRetry&&!attempt&&(error.message==='retry-gateway'||transientSyncTransport(error)))continue;
@@ -461,7 +506,7 @@ async function readRecallPreflight(){
     return readCloudResponse(response);
   });
 }
-async function readCloudResponse(r){
+async function readCloudResponse(r,cached=null){
   if(standaloneHosting||r.headers.get('X-HH-Hosting')==='standalone'){
     standaloneHosting=true;
     document.querySelector('#signin-save').href='/auth/google/start';
@@ -471,8 +516,20 @@ async function readCloudResponse(r){
   if(standaloneHosting&&r.status===503&&r.headers.get('X-HH-Preview')==='local-only')return {preview:true};
   if(r.status===401&&!standaloneHosting)return null;
   if(r.status===426){upgradeBlocked=true;throw Error('read:426');}
-  if(!r.ok)throw syncResponseError('read',r);
+  if(!r.ok){
+    if(r.status===401||r.status===403||r.status===426)verifiedRemoteCache=null;
+    const error=syncResponseError('read',r);
+    if(transientSyncResponse(r))error.providerCode=await readProviderCode(r);
+    throw error;
+  }
   const cloud=await r.json();
+  if(cloud?.unchanged===true){
+    if(!cached||cached!==currentRemoteCache()||r.headers.get(progressTagHeader)!==cached.tag||cloud.owner!==cached.owner||cloud.revision!==cached.revision||!transferObject(cloud.receipts)||(cloud.receipts.reset||'')!==cached.epoch){verifiedRemoteCache=null;throw new SyntaxError('Unverified progress tag');}
+    const exact=JSON.parse(cached.json);
+    const keys=Object.keys(exact.receipts);
+    if(keys.length!==Object.keys(cloud.receipts).length||keys.some(k=>!Object.hasOwn(cloud.receipts,k)||exact.receipts[k]!==cloud.receipts[k])){verifiedRemoteCache=null;throw new SyntaxError('Unverified progress receipts');}
+    return exact;
+  }
   // A rollback to an old server may expose an internal encoded envelope.
   // Never install an array, null, or malformed response as learner progress.
   if(!cloud||!cloud.data||typeof cloud.data!=='object'||Array.isArray(cloud.data))throw new SyntaxError('Invalid cloud save object');
@@ -958,7 +1015,7 @@ async function sync(start=false,probeOffline=false){
         if(legacyFailure)return;
         if(generationChanged()||!activeLegacyScope()){location.reload();return;}
         if(!syncLegacyViewCurrent(start))return;
-        const request={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})};
+        const request={method:'POST',headers:{'Content-Type':'application/json',...(standaloneHosting?{[progressProtocolHeader]:'1'}:{})},body:JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation:id,data:merged})};
         let r,transportError;
         try{r=await cloudRequest(request)}catch(error){
           if(!transientSyncTransport(error))throw error;
@@ -1032,6 +1089,8 @@ async function sync(start=false,probeOffline=false){
           throw error;
         }
         if(!r.ok)throw syncResponseError('write',r);
+        if(!accountRecord&&!recallRecovery)rememberRemoteWrite(cloud,merged,id,r);
+        else verifiedRemoteCache=null;
       }
       // The server has acknowledged this local snapshot. Persist its
       // baseline before deleting the receipt: a later failed local install
@@ -1618,7 +1677,7 @@ function setupLiveReleaseMonitor(){
 function bootFailureCode(error,stage){
   if(stage==='SYNC'){
     const match=/^(read|write):(\d{3})$/.exec(error?.message||'');
-    if(match){const reason=safeWriteReason(error?.progressReason);return 'SYNC-'+match[1].toUpperCase()+'-'+match[2]+(reason?'-'+reason:'');}
+    if(match){const reason=safeWriteReason(error?.progressReason)||(/^(?:CF1102|CF1105)$/.test(error?.providerCode||'')?error.providerCode:'');return 'SYNC-'+match[1].toUpperCase()+'-'+match[2]+(reason?'-'+reason:'');}
     if(error?.message==='recall-merge-conflict')return 'SYNC-RECALL-CONFLICT';
     if(error?.message==='sync-revision-inconsistent')return 'SYNC-REVISION-CONFLICT';
     if(error?.message==='identity')return 'SYNC-IDENTITY';
