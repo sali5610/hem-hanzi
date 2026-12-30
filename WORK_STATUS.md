@@ -1,3 +1,6 @@
+### 30/12/2026 · Full QA 8/8 SUCCESS — CTA cập nhật và packed read
+Candidate `35de59657860eab872f2b9e78b003de34945cab3`, [run 52739008780](https://github.com/sali5610/hem-hanzi/actions/runs/52739008780) đủ 8/8 SUCCESS. PWA job native Chromium + WebKit PASS (bao gồm bấm CTA cập nhật release, activation/reload, giữ account progress, negotiated packed GET, offline/reconnect). PR #55 merge main `8b208f4c31bbc648a0f53b7672cd2ea1315d0cbb`, exact tree `b31b0d4f3714d428b1307a0f45e9e376e95950c4` khớp candidate. Rollback dự kiến `a026aadc-d7a6-43c0-88be-dee1be5b094b`. Chờ gated publish và live smoke. Chưa nghiệm thu iPhone thật, không thay hosting/domain/D1/OAuth/gates/tiến trình thật.
+
 ### 30/12/2026 · Yêu cầu release — CTA cập nhật PWA và đường đọc CF1102 mới
 Dung yêu cầu Deploy sau `c4a7237870c930c0bc151d3d776e687895744cea`; main `1b43da9f3feedc070168a232dca604a03c576991`; đối chiếu 16 file gồm fix CTA/GET packed, gợi ý Việt 35 ngữ cảnh, asset hashes, regressions và hồ sơ/workflow pin cũ. Full QA 8 job đúng candidate, giữ toàn bộ test/gate, bổ sung native browser update bằng CTA, gzip và giữ tiến trình. Rollback dự kiến Worker a026aadc-d7a6-43c0-88be-dee1be5b094b (phải xác minh đang active 100%). Không đổi hosting/domain/D1/OAuth/flags/tiến trình thật, không migration. Chưa merge/publish hay nghiệm thu iPhone thật.
 
