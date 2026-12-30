@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish authorized consolidated candidate dd7ef30'
+    if: github.event.head_commit.message == 'Publish authorized consolidated candidate a45ac47'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require eight successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: dd7ef309f9f0ab4c0903b27e1cd32aad7b31428a
+          CANDIDATE: a45ac479550986b9e96d0089ed0205b525779332
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -43,7 +43,7 @@ jobs:
           PY
   publish:
     needs: qa
-    if: github.event.head_commit.message == 'Publish authorized consolidated candidate dd7ef30'
+    if: github.event.head_commit.message == 'Publish authorized consolidated candidate a45ac47'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dd7ef309f9f0ab4c0903b27e1cd32aad7b31428a
+          ref: a45ac479550986b9e96d0089ed0205b525779332
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -138,7 +138,7 @@ jobs:
           assert deployments, "No active deployment found"
           versions=deployments[0]["versions"]
           assert len(versions)==1 and versions[0]["percentage"]==100, "Unexpected traffic split"
-          assert versions[0]["version_id"]=="711ac79a-113e-44da-9504-642143f58bb6", "Live version changed; recheck rollback target before release"
+          assert versions[0]["version_id"]=="cda18d4a-a7ef-4fc3-b032-c06ee42d63c1", "Live version changed; recheck rollback target before release"
           print("PASS: retained known rollback target",versions[0]["version_id"])
           PY
 
@@ -195,6 +195,23 @@ jobs:
 
       - name: Smoke-test gate and Google start
         run: python3 scripts/cloudflare-live-smoke.py
+
+      - name: Verify live release manifest matches the published build
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          config=pathlib.Path('dist/server/wrangler.json')
+          assets=config.parent/json.loads(config.read_text())['assets']['directory']
+          expected=json.loads((assets/'hh-release.json').read_text())
+          assert re.fullmatch(r'[a-f0-9]{64}',expected['release'])
+          req=urllib.request.Request('https://hem-hanzi.hothithuydung97.workers.dev/hh-release.json?probe='+expected['release'][:12],headers={'Cache-Control':'no-cache','User-Agent':'HemHanzi-CI/1.0 (GitHub Actions deployment smoke test)'})
+          with urllib.request.build_opener(NoRedirect()).open(req,timeout=20) as res:
+              assert res.status==200 and 'no-store' in res.headers.get('Cache-Control',''), 'Release manifest must be network-only'
+              assert json.load(res)==expected, 'Live manifest does not match published build'
+          print('PASS: live release manifest',expected['release'])
+          PY
 
 # Authorized consolidated release; exact seven-job QA and supersession gate retained.
 
