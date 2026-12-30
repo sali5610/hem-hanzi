@@ -51,4 +51,17 @@ navigator.onLine=false;events.offline();
 assert.match(label.textContent,/Bản chơi thử/);
 report('Đã đồng bộ với tài khoản Google');
 assert.match(label.textContent,/Đã đồng bộ/,'confirmed backend sync takes precedence over stale navigator state');
+// A confirmed server release has priority over an ordinary sync fault, but
+// closing it returns to the sync error instead of hiding recovery.
+navigator.onLine=true;events.online();
+close.onclick();
+report('Chưa kết nối được máy chủ · Đã lưu trên máy');
+window.noteLiveRelease('a'.repeat(64));
+assert.match(label.textContent,/phiên bản mới/);
+assert.equal(action.textContent,'Cách cập nhật');
+action.onclick();assert.match(label.textContent,/đóng hết/);
+close.onclick();assert.doesNotMatch(label.textContent,/đóng hết|phiên bản mới/);
+window.noteLiveRelease('a'.repeat(64));assert.doesNotMatch(label.textContent,/phiên bản mới/);
+window.noteLiveRelease('b'.repeat(64));assert.match(label.textContent,/phiên bản mới/);
+window.clearLiveRelease();assert.doesNotMatch(label.textContent,/phiên bản mới/);
 console.log('System notices PASS');

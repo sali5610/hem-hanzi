@@ -50,3 +50,4 @@ yarn-error.log*
 
 /public/pwa-shell-sw.js
 /public/hh-offline-shell.html
+/public/hh-release.json

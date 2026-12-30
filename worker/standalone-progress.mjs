@@ -1,7 +1,7 @@
 import { validatePortableArchive, validateTransferData, emptyTransferTarget } from "./portable-progress-validation.mjs";
 import { sessionTokenHash } from "./standalone-session-store.mjs";
 import { verifiedStandaloneSession, portableOwner } from "./standalone-google-auth.mjs";
-import { encodeSavePayload, decodeSavePayload, readSaveRequest, isSaveObject, SaveCapacityError } from "../app/api/progress/save-codec";
+import { encodeSavePayload, decodeSavePayloadWithJson, readSaveRequest, isSaveObject, SaveCapacityError } from "../app/api/progress/save-codec";
 const saveKeys=["hanzi-garden-v1","hanzi-garden-progress-v2","hanzi-match-hsk-v1","hanzi-match-navigation-v1"];
 const reply=(status,body={})=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store","X-HH-Hosting":"standalone","X-Content-Type-Options":"nosniff"}});
 const progressError=(status,reason)=>{const response=reply(status);response.headers.set('X-HH-Progress-Error',reason);return response;};
@@ -44,11 +44,11 @@ export async function standaloneProgressContext(req,env){
     if(!session)return {error:401};
     const db=env.HH_AUTH_DB;
     const row=await db.prepare("SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
-    if(!row)return {session,db,row:{revision:0},data:{},receipts:{},portable:true};
+    if(!row)return {session,db,row:{revision:0},data:{},dataJson:"{}",receipts:{},portable:true};
     if(!Number.isSafeInteger(row.revision)||row.revision<1)return {error:503,reason:'save-unverified'};
-    const data=await decodeSavePayload(row.payload),receipts=JSON.parse(row.mutation);
+    const {data,json:dataJson}=await decodeSavePayloadWithJson(row.payload),receipts=JSON.parse(row.mutation);
     if(!saveKeys.some(k=>Object.hasOwn(data,k))||!isSaveObject(receipts)||Object.values(receipts).some(v=>typeof v!=="string"))return {error:503,reason:'save-unverified'};
-    return {session,db,row,data,receipts,portable:true};
+    return {session,db,row,data,dataJson,receipts,portable:true};
   }
   const baseline=Number(env.HH_IMPORTED_REVISION);
   if(env.HH_PROGRESS_STAGING!=="1" || !env.HH_AUTH_DB || !/^[1-9]\d*$/.test(String(env.HH_IMPORTED_REVISION||"")) || !Number.isSafeInteger(baseline))return {error:503,reason:'progress-gated'};
@@ -58,9 +58,9 @@ export async function standaloneProgressContext(req,env){
   const db=env.HH_AUTH_DB;
   const row=await db.prepare("SELECT owner,revision,payload,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
   if(!row || !Number.isSafeInteger(row.revision) || row.revision<baseline)return {error:503,reason:'save-unverified'};
-  const data=await decodeSavePayload(row.payload),receipts=JSON.parse(row.mutation);
+  const {data,json:dataJson}=await decodeSavePayloadWithJson(row.payload),receipts=JSON.parse(row.mutation);
   if(!saveKeys.some(k=>Object.hasOwn(data,k)) || !isSaveObject(receipts) || Object.values(receipts).some(v=>typeof v!=="string"))return {error:503,reason:'save-unverified'};
-  return {session,db,row,data,receipts};
+  return {session,db,row,data,dataJson,receipts};
 }
 export async function standaloneProgress(req,env) {
   const path=new URL(req.url).pathname;
@@ -80,8 +80,14 @@ export async function standaloneProgress(req,env) {
     }
     const context=await standaloneProgressContext(req,env);
     if(context.error)return context.error===503?unavailable(context.reason||'save-unverified'):reply(context.error);
-    const {session,db,row,data,receipts,portable}=context;
-    if(req.method==="GET")return reply(200,{owner:session.owner,revision:row.revision,data,receipts});
+    const {session,db,row,data,dataJson,receipts,portable}=context;
+    if(req.method==="GET"){
+      // The codec already validated dataJson as a bounded JSON object and
+      // the context verified its partitions, revision, owner and receipts.
+      // Reuse that exact JSON text instead of re-serializing the whole save.
+      const body='{"owner":'+JSON.stringify(session.owner)+',"revision":'+row.revision+',"data":'+dataJson+',"receipts":'+JSON.stringify(receipts)+'}';
+      return new Response(body,{status:200,headers:{"Content-Type":"application/json","Cache-Control":"private, no-store","X-HH-Hosting":"standalone","X-Content-Type-Options":"nosniff"}});
+    }
     // Separate operator gate: enabling restored reads does not permit writes.
     if(!portable&&env.HH_PROGRESS_WRITE_STAGING!=="1")return unavailable('progress-gated');
     let input;

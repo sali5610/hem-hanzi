@@ -22,5 +22,6 @@ const root=path.join(__dirname,'..');
   assert.equal(await get('?v='+ASSET_VERSIONS['app.js']),'public, max-age=31536000, immutable');
   assert.equal(await get('?v=old-tag'),'public, max-age=0, must-revalidate','a stale URL keeps revalidating');
   assert.equal(await get(''),'public, max-age=0, must-revalidate');
+  assert.equal((await serveStandaloneAsset(new Request('https://hh.test/hh-release.json?probe=abc'),env)).headers.get('Cache-Control'),'private, no-store');
   console.log('Asset versions PASS '+Object.keys(ASSET_VERSIONS).length+' hashed files, immutable only for current hash');
 })().catch(error=>{console.error(error);process.exit(1);});

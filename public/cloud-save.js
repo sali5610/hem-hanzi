@@ -12,6 +12,7 @@ let localPreview=false;
 let upgradeBlocked=false;
 let scope=store.getItem('hanzi-active-player') || 'guest';
 let onlineOwner=null, timer, running=false, queued=false, appReady=false, bootSyncPending=false;
+let firstQueuedAt=null;
 let syncWriteBlocked='';
 let offlineMode=false,transportPending=false;
 const offlineAdmissionKey='hanzi-offline-admission-v1';
@@ -146,7 +147,13 @@ function schedule(){
   if(!appReady){bootSyncPending=true;return;}
   if(running){queued=true;return;}
   clearTimeout(timer);
-  timer=setTimeout(()=>sync().catch(syncError),550);
+  // The live game already saves durably on each action. Coalesce full
+  // snapshots during play, but cap the delay even if taps never stop.
+  const playing=standaloneHosting&&onlineOwner===scope&&!canRefresh();
+  const now=Date.now();
+  if(firstQueuedAt===null)firstQueuedAt=now;
+  const delay=playing?Math.max(0,Math.min(3500,10000-(now-firstQueuedAt))):550;
+  timer=setTimeout(()=>{firstQueuedAt=null;sync().catch(syncError);},delay);
 }
 function flushAccountPreferences(){
   if(!appReady||!onlineOwner||localPreview||offlineMode||transportPending||networkOffline()||resetting||signingOut||legacyFailure||syncWriteBlocked)return;
@@ -794,6 +801,7 @@ async function sync(start=false,probeOffline=false){
   if(!syncLegacyViewCurrent(start))return;
   if(running){queued=true;return}
   clearTimeout(recoveryTimer);recoveryTimer=null;
+  clearTimeout(timer);timer=null;firstQueuedAt=null;
   running=true;
   try{
     // A GET may complete after another tab changes the account or reset.
@@ -1562,6 +1570,49 @@ function setupOfflineShell(){
   addEventListener('pageshow',checkForUpdate);
   attach();
 }
+// Read a small public manifest from the network, never from the pinned SW
+// shell. No auth cookie, save data, cache clearing, or forced activation.
+function releaseMismatch(manifest){
+  if(!/^[a-f0-9]{64}$/.test(manifest?.release||''))return null;
+  const release=document.querySelector('meta[name="hh-shell-release"]')?.getAttribute?.('content');
+  if(/^[a-f0-9]{64}$/.test(release||''))return release!==manifest.release;
+  // An uncontrolled or older online shell has no full release stamp.
+  // Compare all known content-hashed scripts and styles when available.
+  const loaded={...window.HH_ASSET_VERSIONS};
+  for(const e of document.querySelectorAll?.('script[src],link[rel="stylesheet"][href]')||[]){
+    const src=e.getAttribute('src')||e.getAttribute('href')||'';
+    const m=/^([a-zA-Z0-9_-]+\.(?:js|css))\?v=([a-f0-9]{12})$/.exec(src);
+    if(m)loaded[m[1]]=m[2];
+  }
+  const assets=manifest.assets;
+  if(!assets||typeof assets!=='object'||Array.isArray(assets))return null;
+  const known=Object.entries(loaded).filter(([file,hash])=>/^[a-f0-9]{12}$/.test(hash)&&/^[a-f0-9]{12}$/.test(assets[file]||''));
+  if(!known.length)return null;
+  if(known.some(([file,hash])=>assets[file]!==hash))return true;
+  return null; // same visible hashes do not prove the entire shell/media release
+}
+function setupLiveReleaseMonitor(){
+  if(!standaloneHosting||localPreview||!offlineAdmissionCurrent())return;
+  let checking=false,lastCheck=-Infinity;
+  const check=async()=>{
+    if(checking||document.hidden||networkOffline()||Date.now()-lastCheck<30000)return;
+    checking=true;lastCheck=Date.now();
+    const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),5000);
+    try{
+      const response=await fetch('/hh-release.json?probe='+Date.now().toString(36),{credentials:'omit',cache:'no-store',signal:controller.signal});
+      if(!response.ok)return;
+      const manifest=await response.json();
+      const mismatch=releaseMismatch(manifest);
+      if(mismatch===true)window.noteLiveRelease?.(manifest.release);
+      else if(mismatch===false)window.clearLiveRelease?.();
+    }catch{}finally{clearTimeout(deadline);checking=false;}
+  };
+  addEventListener('pageshow',check);
+  addEventListener('online',check);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+  setInterval(check,300000);
+  return check();
+}
 // Report only stable, non-personal diagnostic codes. A failed script must
 // not be followed by scripts that depend on its partially initialized state.
 function bootFailureCode(error,stage){
@@ -1744,6 +1795,7 @@ let bootStage='INIT';
   setupAccountLogout();
   reportSyncDiagnostic();
   setupOfflineShell();
+  setupLiveReleaseMonitor();
   const reset=document.querySelector('#reset-progress');
   if(v2Gameplay&&scope!=='guest'){reset.hidden=true;reset.disabled=true;} // Authenticated reset remains gated; guest reset is local only.
   reset.onclick=async()=>{
