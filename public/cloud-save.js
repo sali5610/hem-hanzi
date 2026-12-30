@@ -59,7 +59,7 @@ function offlineStatus(){
   document.querySelector('#sync-now').hidden=false;
 }
 
-const safeWriteReason=reason=>/^(?:REQUEST-JSON|REQUEST-ENVELOPE|SAVE-PARTITIONS|PORTABLE-[A-Z]+)$/.test(reason||'')?reason:'';
+const safeWriteReason=reason=>/^(?:REQUEST-JSON|REQUEST-ENVELOPE|SAVE-PARTITIONS|PREPARE-FRAGMENT|PREPARE-COMMIT|PORTABLE-[A-Z]+)$/.test(reason||'')?reason:'';
 const device=store.getItem('hanzi-device') || crypto.randomUUID();
 store.setItem('hanzi-device',device);
 const scoped = key => localPreview ? 'hanzi-cloudflare-preview-v1:'+key : 'hanzi-user:'+scope+':'+key;
@@ -138,7 +138,7 @@ async function cloudRequest(options={},timeout=15000,path='/api/progress',consum
 function transientSyncTransport(error){return error?.name==='AbortError'||error?.name==='TypeError'}
 function taggedSyncTransport(error,operation){if(transientSyncTransport(error))error.syncOperation=operation;return error;}
 function transientSyncResponse(response){return [502,503,504].includes(response.status)&&!response.headers.get('X-HH-Preview')&&!response.headers.get('X-HH-Progress-Error')}
-function syncResponseError(operation,response){const error=Error(operation+':'+response.status);error.progressReason=response.headers.get('X-HH-Progress-Error');error.preview=response.headers.get('X-HH-Preview');error.syncOperation=operation;error.providerCode=response.providerCode;return error}
+function syncResponseError(operation,response){const error=Error(operation+':'+response.status);error.progressReason=response.headers.get('X-HH-Progress-Error');error.preview=response.headers.get('X-HH-Preview');error.syncOperation=operation;error.providerCode=response.providerCode;error.writePath=response.writePath;return error}
 async function readProviderCode(response){
   if(!response.headers.get('cf-ray')||!/(?:text\/html|text\/plain)/i.test(response.headers.get('Content-Type')||'')||!response.body?.getReader)return '';
   const reader=response.body.getReader();let text='',size=0;
@@ -504,7 +504,95 @@ function rememberRemoteWrite(cloud,merged,mutation,response){
 }
 // Capability belongs to this authenticated GET only. No persistent flag or
 // speculative writes to an older server. Metadata and receipts stay full.
-const deltaClouds=new WeakSet();
+const deltaClouds=new WeakSet(),preparedClouds=new WeakMap();
+// Proofs are server-signed, account/epoch-scoped, and valid across revisions.
+// Keep a small in-memory cache only; never persist learner data in another store.
+const preparedHeader='X-HH-Progress-Prepared',preparedProofs=new Map();
+let preparedScope='',preparedCacheBytes=0,preferPreparedOwner='';
+function rememberProof(key,proof){
+  const size=new Blob([key,JSON.stringify(proof)]).size;
+  if(size>6000000)return;
+  if(preparedProofs.has(key)){preparedCacheBytes-=preparedProofs.get(key).size;preparedProofs.delete(key);}
+  while(preparedProofs.size>=256||preparedCacheBytes+size>6000000){
+    const [old,entry]=preparedProofs.entries().next().value;preparedProofs.delete(old);preparedCacheBytes-=entry.size;
+  }
+  preparedProofs.set(key,{proof,size});preparedCacheBytes+=size;
+}
+function preparedMapParts(kind,map){
+  const groups=[];let entries=[],bytes=2;
+  for(const entry of Object.entries(map)){
+    const size=new Blob([JSON.stringify(entry)]).size+1;
+    if(entries.length&&bytes+size>75000){groups.push({kind,data:Object.fromEntries(entries)});entries=[];bytes=2;}
+    entries.push(entry);bytes+=size;
+  }
+  if(entries.length)groups.push({kind,data:Object.fromEntries(entries)});
+  return groups;
+}
+function preparedParts(data){
+  return Object.entries(data).map(([kind,value])=>{
+    const fragments=kind===saveKeys[0]?preparedMapParts(kind,value):
+      kind===saveKeys[3]?[{kind,data:{...value,sessions:{}}},...preparedMapParts('sessions',value.sessions)]:[{kind,data:value}];
+    return {kind,fragments};
+  });
+}
+async function sendPreparedProgress(envelope,timeout){
+  const {data,...identity}=envelope,{owner,epoch}=identity,scopeKey=JSON.stringify([owner,epoch]);
+  const deadline=Date.now()+Math.max(30000,timeout);
+  const current=()=>scope===owner&&activeEpoch===epoch&&activeLegacyScope()&&!generationChanged()&&!legacyFailure&&!upgradeBlocked&&!signingOut;
+  if(preparedScope!==scopeKey){preparedProofs.clear();preparedCacheBytes=0;preparedScope=scopeKey;}
+  async function stage(name,body){
+    if(!current())throw Error('identity');
+    const remaining=deadline-Date.now();
+    if(remaining<=0)throw new DOMException('Preparation deadline','AbortError');
+    return cloudRequest({method:'POST',headers:{'Content-Type':'application/json',[preparedHeader]:name},body:JSON.stringify(body)},Math.min(timeout,remaining),'/api/progress',async response=>{
+      response.writePath=name.toUpperCase();
+      if(!response.ok||name==='commit')return {response};
+      const out=await response.json();
+      if(!transferObject(out?.proof?.value)||!/^[a-f0-9]{64}$/.test(out?.proof?.mac||''))throw new SyntaxError('Invalid prepared proof');
+      return {response,proof:out.proof};
+    });
+  }
+  const base=await stage('begin',identity);
+  if(!base.response.ok)return base.response;
+  const parts=preparedParts(data),tasks=parts.flatMap(p=>p.fragments.map((part,index)=>({p,part,index})));
+  for(const p of parts)p.proofs=new Array(p.fragments.length);
+  let unavailable=null,next=0,stopped=false;
+  async function prepare(part){
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([part.kind,part.data])));
+    const key=Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join(''),cached=preparedProofs.get(key);
+    if(cached&&preparedScope===scopeKey)return [cached.proof];
+    const checked=await stage('fragment',{owner,epoch,...part});
+    if(checked.response.ok){
+      if(preparedScope===scopeKey)rememberProof(key,checked.proof);
+      return [checked.proof];
+    }
+    // Resource-limit/size failures can occur on uneven map groups. Split
+    // only independent entries, never truncate a session or game state.
+    const entries=Object.entries(part.data);
+    if((checked.response.providerCode==='CF1102'||checked.response.status===413)&&(part.kind===saveKeys[0]||part.kind==='sessions')&&entries.length>1){
+      const mid=Math.ceil(entries.length/2),a=await prepare({kind:part.kind,data:Object.fromEntries(entries.slice(0,mid))});
+      if(!a)return null;
+      const b=await prepare({kind:part.kind,data:Object.fromEntries(entries.slice(mid))});
+      return b?[...a,...b]:null;
+    }
+    unavailable=checked.response;return null;
+  }
+  async function work(){
+    try{while(!stopped&&!unavailable&&next<tasks.length){
+      const {p,part,index}=tasks[next++],proofs=await prepare(part);
+      if(!proofs)return;
+      p.proofs[index]=proofs;
+    }}catch(error){stopped=true;throw error;}
+  }
+  // Two workers bound peak concurrency and keep a fresh history upload
+  // practical on iOS. A failed preparation can never trigger a commit.
+  const results=await Promise.allSettled([work(),work()]);
+  for(const result of results)if(result.status==='rejected')throw result.reason;
+  if(unavailable)return unavailable;
+  if(!current())throw Error('identity');
+  const commit=await stage('commit',{...identity,base:base.proof,parts:parts.map(({kind,proofs})=>({kind,proofs:proofs.flat()}))});
+  return commit.response;
+}
 // The journal compares serialized snapshots. Overlay is safe only when
 // replacing and appending entries produces the exact requested key order.
 function preservesOrder(before,after){
@@ -537,19 +625,28 @@ function progressDelta(before,after){
 function progressWriteRequest(cloud,envelope){
   const headers={'Content-Type':'application/json',...(standaloneHosting?{[progressProtocolHeader]:progressProtocol()}:{})};
   const full=()=>({method:'POST',headers,body:JSON.stringify(envelope)});
+  const capable=preparedClouds.has(cloud);
+  const prepared=capable?envelope:null;
+  if(capable&&(preparedClouds.get(cloud).packed||preferPreparedOwner===envelope.owner||envelope.portableImport||cloud.revision===0||new Blob([JSON.stringify(cloud.data)]).size>250000))
+    return {prepared,owner:envelope.owner};
   if(!cloud||!deltaClouds.has(cloud)||cloud.revision<1||cloud.owner!==envelope.owner||cloud.revision!==envelope.revision||
-     (cloud.receipts?.reset||'')!==envelope.epoch)return full();
+     (cloud.receipts?.reset||'')!==envelope.epoch)return capable?{prepared,owner:envelope.owner}:full();
   const {data,...identity}=envelope,delta=progressDelta(cloud.data,data);
-  if(!delta)return full();
-  return {method:'POST',headers:{...headers,'X-HH-Progress-Delta':'1'},body:JSON.stringify({...identity,delta}),full};
+  if(!delta)return capable?{prepared,owner:envelope.owner}:full();
+  const body=JSON.stringify({...identity,delta});
+  const count=Object.keys(delta[saveKeys[0]]||{}).length+Object.keys(delta[saveKeys[3]]?.sessions||{}).length;
+  if(capable&&(count>32||new Blob([body]).size>96000))return {prepared,owner:envelope.owner};
+  return {method:'POST',headers:{...headers,'X-HH-Progress-Delta':'1',...(capable?{[preparedHeader]:'1'}:{})},body,full,prepared,owner:envelope.owner};
 }
 async function sendProgressWrite(request,timeout=15000){
-  const {full,...options}=request;
+  const {full,prepared,owner,...options}=request;
+  if(prepared&&(!options.method||preferPreparedOwner===owner))return sendPreparedProgress(prepared,timeout);
   let response=await cloudRequest(options,timeout);
-  // 422 is an explicit no-write response. Ambiguous outcomes always go
-  // through durable receipt recovery, never a second unguarded POST.
-  if(full&&response.status===422&&response.headers.get('X-HH-Progress-Error')==='full-required')
-    response=await cloudRequest(full(),timeout);
+  // A resource-limit response may have followed a committed CAS. Do not
+  // immediately retry. The caller checks the durable receipt before retrying.
+  if(prepared&&response.providerCode==='CF1102')preferPreparedOwner=owner;
+  if(full&&response.status===422&&['full-required','prepared-required'].includes(response.headers.get('X-HH-Progress-Error')))
+    response=prepared?await sendPreparedProgress(prepared,timeout):await cloudRequest(full(),timeout);
   return response;
 }
 function remoteReadOptions(cached){
@@ -610,6 +707,7 @@ async function readCloudResponse(r,cached=null){
     const data=await decodePackedProgress(cloud);
     const decoded={owner:cloud.owner,revision:cloud.revision,receipts:cloud.receipts,data};
     if(r.headers.get('X-HH-Progress-Delta')==='1')deltaClouds.add(decoded);
+    if(r.headers.get(preparedHeader)==='1'&&typeof TextEncoder==='function'&&crypto.subtle)preparedClouds.set(decoded,{packed:true});
     return decoded;
   }
   if(cloud?.unchanged===true){
@@ -623,6 +721,7 @@ async function readCloudResponse(r,cached=null){
   // Never install an array, null, or malformed response as learner progress.
   if(!cloud||!cloud.data||typeof cloud.data!=='object'||Array.isArray(cloud.data))throw new SyntaxError('Invalid cloud save object');
   if(standaloneHosting&&r.headers.get('X-HH-Progress-Delta')==='1')deltaClouds.add(cloud);
+  if(standaloneHosting&&r.headers.get(preparedHeader)==='1'&&typeof TextEncoder==='function'&&crypto.subtle)preparedClouds.set(cloud,{packed:false});
   return cloud;
 }
 function migrateLegacyGuest(){
@@ -1160,6 +1259,9 @@ async function sync(start=false,probeOffline=false){
         }
         if(transportError)throw transportError;
         if(r.status===409){cloud=await readCloud();if(cloud?.owner!==owner)throw Error('identity');continue}
+        if(standaloneHosting&&r.status===413&&r.writePath){
+          syncWriteBlocked='WRITE-413-'+r.writePath;clearTimeout(timer);queued=false;
+        }
         if(standaloneHosting&&r.status===400){
           const error=syncResponseError('write',r);
           syncWriteBlocked='WRITE-400'+(safeWriteReason(error.progressReason)?'-'+safeWriteReason(error.progressReason):'');
@@ -1460,16 +1562,17 @@ async function importPortableProgress(data){
     const settingsKey='hanzi-garden-progress-v2',saved=before[settingsKey]||{},remote=cloud.data[settingsKey]||{};
     const prefs={...remote.audioPreferences,...saved.audioPreferences};
     if(Object.keys(prefs).length)imported[settingsKey]={...imported[settingsKey],audioPreferences:{...imported[settingsKey]?.audioPreferences,...prefs}};
-    const body=JSON.stringify({owner,device,epoch,revision:cloud.revision,mutation,data:imported,...(standaloneHosting?{portableImport:true}:{})});
+    const envelope={owner,device,epoch,revision:cloud.revision,mutation,data:imported,...(standaloneHosting?{portableImport:true}:{})};
+    const body=JSON.stringify(envelope);
     if(!current()||!sameSave(snapshot(),before))throw Error('transfer-conflict');
     let response;
-    try{response=await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body});}
+    try{response=preparedClouds.has(cloud)?await sendProgressWrite(progressWriteRequest(cloud,envelope)):await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body});}
     catch{response=null;}
     if(!response||transientSyncResponse(response)){
       // Network loss or a gateway error can follow a committed import.
       // Verify this exact mutation; never resubmit the archive blindly.
       const check=await readCloud().catch(()=>null);
-      if(check?.owner!==owner||(check.receipts?.reset||'')!==epoch||check.receipts?.[device]!==mutation)throw Error('transfer-uncertain');
+      if(check?.owner!==owner||check.receipts?.[device]!==mutation||(preparedClouds.has(cloud)?(!sameSave(check.data,imported)||!check.receipts?.reset||check.receipts.reset===epoch):(check.receipts?.reset||'')!==epoch))throw Error('transfer-uncertain');
       response={ok:true};
     }
     if(response.status===409)throw Error('transfer-conflict');
@@ -1875,7 +1978,7 @@ function setupLiveReleaseMonitor(){
 function bootFailureCode(error,stage){
   if(stage==='SYNC'){
     const match=/^(read|write):(\d{3})$/.exec(error?.message||'');
-    if(match){const reason=safeWriteReason(error?.progressReason)||(/^(?:CF1102|CF1105)$/.test(error?.providerCode||'')?error.providerCode:'');return 'SYNC-'+match[1].toUpperCase()+'-'+match[2]+(reason?'-'+reason:'');}
+    if(match){const reason=safeWriteReason(error?.progressReason)||(/^(?:CF1102|CF1105)$/.test(error?.providerCode||'')?error.providerCode:'');return 'SYNC-'+match[1].toUpperCase()+'-'+match[2]+(reason?'-'+reason:'')+(/^(BEGIN|FRAGMENT|COMMIT)$/.test(error?.writePath||'')?'-'+error.writePath:'');}
     if(error?.message==='recall-merge-conflict')return 'SYNC-RECALL-CONFLICT';
     if(error?.message==='sync-revision-inconsistent')return 'SYNC-REVISION-CONFLICT';
     if(error?.message==='identity')return 'SYNC-IDENTITY';

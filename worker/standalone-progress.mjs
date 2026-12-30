@@ -1,3 +1,4 @@
+import { preparedHeader, fragmentLimit, certify, storedHash, prepareFragment, packedPartitionMask, preparedEmpty, PreparedCapacity, assemblePrepared } from "./prepared-progress.mjs";
 import { validatePortableArchive, validateTransferData, emptyTransferTarget } from "./portable-progress-validation.mjs";
 import { sessionTokenHash } from "./standalone-session-store.mjs";
 import { verifiedStandaloneSession, portableOwner } from "./standalone-google-auth.mjs";
@@ -66,11 +67,11 @@ const packedReadSql=rawReadSql.replace(" FROM player_saves",`, CASE WHEN json_va
  json_extract(payload,'$[0]')='hanzi-gzip-json-v1' AND json_type(payload,'$[1]')='integer' AND
  json_extract(payload,'$[1]') BETWEEN 1 AND ${SAVE_DECODED_LIMIT} AND json_type(payload,'$[2]')='text'
  THEN 1 ELSE 0 END ELSE 0 END AS packedValid FROM player_saves`);
-async function standaloneProgressRow(req,env,rawRead=false){
+async function standaloneProgressRow(req,env,rawRead=false,knownSession=null){
   let session,baseline,portable=false;
   if(env.HH_PORTABLE_PROGRESS==="1"){
     if(!portableProgressEnabled(env))return {error:503,reason:'progress-gated'};
-    session=await portableSession(req,env);portable=true;
+    session=knownSession||await portableSession(req,env);portable=true;
     if(!session)return {error:401};
   }else{
     baseline=Number(env.HH_IMPORTED_REVISION);
@@ -157,7 +158,7 @@ async function writeDelta(req,env){
   const session=await portableSession(req,env);
   if(!session)return reply(401);
   let input;
-  try{input=await readSaveRequest(req);}catch(e){return e instanceof SaveCapacityError?reply(413):progressError(400,"REQUEST-JSON");}
+  try{input=await readSaveRequest(req,req.headers.get(preparedHeader)==="1"?96000:undefined);}catch(e){return e instanceof SaveCapacityError?(req.headers.get(preparedHeader)==="1"?progressError(422,"prepared-required"):reply(413)):progressError(400,"REQUEST-JSON");}
   if(!isSaveObject(input)||input.owner!==session.owner||!Number.isSafeInteger(input.revision)||input.revision<1||
      typeof input.epoch!=="string"||typeof input.mutation!=="string"||!input.mutation||input.mutation.length>64||
      typeof input.device!=="string"||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(input.device)||
@@ -179,6 +180,7 @@ async function writeDelta(req,env){
   // Compressed rows cannot be patched by SQLite. Reuse the same validated
   // entities and CAS without uploading or walking the entire history again.
   async function mergeStored(){
+    if(req.headers.get(preparedHeader)==="1")return progressError(422,"prepared-required");
     const context=await standaloneProgressContext(req,env);
     if(context.error)return reply(context.error);
     const {data,row,receipts}=context;
@@ -236,6 +238,66 @@ async function writeDelta(req,env){
   if(!row||row.revision!==input.revision||(JSON.parse(row.mutation).reset||"")!==input.epoch)return reply(409);
   return mergeStored();
 }
+// Prepared requests never mutate a row until the final, authenticated CAS.
+// Fragments are stateless and replayable; the base ticket binds exact bytes.
+async function writePrepared(req,env,stage){
+  if(!portableProgressEnabled(env))return unavailable("progress-gated");
+  const session=await portableSession(req,env);
+  if(!session)return reply(401);
+  let input;
+  try{input=await readSaveRequest(req,stage==="fragment"?fragmentLimit+4096:stage==="begin"?8192:2500000);}
+  catch(e){return e instanceof SaveCapacityError?reply(413):progressError(400,"REQUEST-JSON");}
+  if(!isSaveObject(input)||input.owner!==session.owner||typeof input.epoch!=="string"||input.epoch.length>256)return progressError(400,"REQUEST-ENVELOPE");
+  if(stage==="fragment"){
+    if(!isSaveObject(input.data)||typeof input.kind!=="string")return progressError(400,"REQUEST-ENVELOPE");
+    try{return reply(200,{proof:await prepareFragment(env,input.owner,input.epoch,input.kind,input.data)});}
+    catch{return progressError(400,"PREPARE-FRAGMENT");}
+  }
+  if(!Number.isSafeInteger(input.revision)||input.revision<0||typeof input.mutation!=="string"||!input.mutation||input.mutation.length>64||
+     typeof input.device!=="string"||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(input.device)||
+     (input.portableImport!==undefined&&input.portableImport!==true))return progressError(400,"REQUEST-ENVELOPE");
+  const context=await standaloneProgressRow(req,env,2,session);
+  if(context.error)return context.error===503?unavailable(context.reason||"save-unverified"):reply(context.error);
+  const {db,row,receipts}=context;
+  const importing=input.portableImport===true;
+  if(row.revision!==input.revision||(receipts.reset||"")!==input.epoch)return reply(409);
+  if(row.revision>0&&row.rawValid!==1&&row.packedValid!==1)return unavailable("save-unverified");
+  if(importing&&!preparedEmpty(row.payload,row.rawValid!==1&&row.revision>0))return reply(409);
+  const hash=await storedHash(row.payload);
+  if(stage==="begin"){
+    let mask=0;
+    if(row.revision>0){
+      if(row.rawValid===1){
+        const fields=await db.prepare("SELECT key FROM json_each((SELECT payload FROM player_saves WHERE owner=? AND revision=?))").bind(session.owner,row.revision).all();
+        if(!fields.results.length||fields.results.some(f=>!saveKeys.includes(f.key)))return unavailable("save-unverified");
+        for(const f of fields.results)mask|=1<<saveKeys.indexOf(f.key);
+      }else{
+        try{mask=packedPartitionMask(row.payload);}catch{return unavailable("save-unverified");}
+      }
+    }
+    const base={revision:input.revision,hash,mask,importing};
+    return reply(200,{proof:await certify(env,input.owner,input.epoch,"base",base)});
+  }
+  const base=input.base;
+  if(!isSaveObject(base?.value)||base.value.revision!==input.revision||base.value.hash!==hash||base.value.importing!==importing)return reply(409);
+  let payload;
+  try{payload=await assemblePrepared(env,input.owner,input.epoch,base,input.parts);}
+  catch(e){return e instanceof PreparedCapacity?reply(413):progressError(400,"PREPARE-COMMIT");}
+  const tokenHash=await sessionTokenHash(session.sid),now=Math.floor(Date.now()/1000);
+  const nextReceipts={...receipts,[input.device]:input.mutation,...(importing?{reset:crypto.randomUUID()}:{})};
+  const fence="EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?)";
+  let result;
+  if(row.revision===0){
+    result=await db.prepare("INSERT INTO player_saves (owner,revision,payload,mutation) SELECT ?,1,?,? WHERE "+fence+" ON CONFLICT(owner) DO NOTHING")
+      .bind(session.owner,payload,JSON.stringify(nextReceipts),tokenHash,session.subject,session.clientId,now).run();
+  }else{
+    // Include exact stored bytes and receipt map in the fence as well as the
+    // revision: even an operator restore that reuses a revision cannot race.
+    result=await db.prepare("UPDATE player_saves SET revision=revision+1,payload=?,mutation=? WHERE owner=? AND revision=? AND payload=? AND mutation=? AND "+fence)
+      .bind(payload,JSON.stringify(nextReceipts),session.owner,input.revision,row.payload,row.mutation,tokenHash,session.subject,session.clientId,now).run();
+  }
+  return reply(result.meta.changes===1?200:409);
+}
 export async function standaloneProgress(req,env) {
   const path=new URL(req.url).pathname;
   if(path!=="/api/progress"&&path!=="/api/progress/import")return null;
@@ -254,9 +316,11 @@ export async function standaloneProgress(req,env) {
     }
     if(req.method==="GET"){
       const out=await readProgress(req,env);
-      if(out.ok&&portableProgressEnabled(env)&&req.headers.get(protocolHeader)==="2")out.headers.set(deltaHeader,"1");
+      if(out.ok&&portableProgressEnabled(env)&&req.headers.get(protocolHeader)==="2"){out.headers.set(deltaHeader,"1");out.headers.set(preparedHeader,"1");}
       return out;
     }
+    const stage=req.headers.get(preparedHeader);
+    if(["begin","fragment","commit"].includes(stage))return await writePrepared(req,env,stage);
     if(req.headers.get(deltaHeader)==="1")return await writeDelta(req,env);
     const context=await standaloneProgressContext(req,env);
     if(context.error)return context.error===503?unavailable(context.reason||'save-unverified'):reply(context.error);

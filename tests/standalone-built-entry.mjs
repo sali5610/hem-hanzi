@@ -5,6 +5,7 @@ import {readFile,stat} from "node:fs/promises";
 import {readFileSync} from "node:fs";
 import {resolve,dirname,relative,sep} from "node:path";
 import {createHmac} from "node:crypto";
+import {gzipSync,gunzipSync} from "node:zlib";
 import {Miniflare} from "miniflare";
 import {issueSession} from "../worker/standalone-session-store.mjs";
 const configPath=resolve("dist/server/wrangler.json"),c=JSON.parse(await readFile(configPath,"utf8"));
@@ -53,7 +54,42 @@ try{
  }
  assert.equal(served.filter(p=>p==="/index.html").length,3);
  const save=await get("/api/progress");
- assert.equal(save.status,200);assert.deepEqual((await save.json()).data,archive.data);
+ assert.equal(save.status,200);const saved=await save.json();assert.deepEqual(saved.data,archive.data);
+ // Real built Worker, not Node stand-in: legacy gzip → signed fragments →
+ // exact single-member gzip CAS. Deterministic, synthetic 2 MB history.
+ const nav='hanzi-match-navigation-v1',cards='hanzi-garden-v1';
+ const history=Object.fromEntries(Array.from({length:91},(_,i)=>{
+   const id='s'+i;return [id,{id,context:{},activities:[{key:'words',pool:[]}],boards:{},completed:[],index:0,page:0,note:'字'.repeat(i===90?75000:6500)}];
+ }));
+ const large={...archive.data,[nav]:{version:1,coverage:{},unlocked:1,sessions:history}};
+ const raw=Buffer.from(JSON.stringify(large));
+ assert.ok(raw.length>1900000);
+ await db.prepare('UPDATE player_saves SET payload=? WHERE owner=?').bind(JSON.stringify(['hanzi-gzip-json-v1',raw.length,gzipSync(raw).toString('base64')]),saved.owner).run();
+ const pack=()=>mf.dispatchFetch(origin+'/api/progress',{headers:{cookie,'X-HH-Progress-Protocol':'2'}});
+ const capability=await pack();assert.equal(capability.headers.get('X-HH-Progress-Prepared'),'1');
+ const before=JSON.parse(gunzipSync(Buffer.from((await capability.json()).packed[2],'base64')));
+ assert.deepEqual(before,large);
+ large[cards]['好'].seen++;
+ const identity={owner:saved.owner,epoch:saved.receipts.reset,revision:saved.revision,device:'00000000-0000-4000-8000-000000000001',mutation:'synthetic-prepared'};
+ const stage=(name,body)=>mf.dispatchFetch(origin+'/api/progress',{method:'POST',headers:{cookie,origin,'content-type':'application/json','X-HH-Progress-Prepared':name},body:JSON.stringify(body)});
+ const sign=async(kind,data)=>{
+   const r=await stage('fragment',{owner:identity.owner,epoch:identity.epoch,kind,data});
+   assert.equal(r.status,200);return (await r.json()).proof;
+ };
+ const started=await stage('begin',identity);assert.equal(started.status,200);
+ const base=(await started.json()).proof;
+ const proofs=[await sign(nav,{...large[nav],sessions:{}})];
+ for(let i=0;i<91;i+=3)proofs.push(await sign('sessions',Object.fromEntries(Object.entries(history).slice(i,i+3))));
+ const parts=[{kind:cards,proofs:[await sign(cards,large[cards])]},{kind:nav,proofs}];
+ const request={...identity,base,parts};
+ const committed=await stage('commit',request);assert.equal(committed.status,200);
+ assert.equal((await stage('commit',request)).status,409);
+ const roundtrip=await (await pack()).json();
+ assert.equal(roundtrip.revision,saved.revision+1);assert.equal(roundtrip.receipts[identity.device],identity.mutation);
+ const decompressed=gunzipSync(Buffer.from(roundtrip.packed[2],'base64'));
+ assert.equal(decompressed.toString('utf8'),JSON.stringify(large));
+ assert.equal((await get('/api/progress')).status,200);
+ console.log('PASS: built Worker prepared large gzip, exact roundtrip and replay CAS');
  for(const path of ["/cloud-save.js","/save-merge.js","/fsrs-vendor.js","/style.css","/assets/hanzi-loading.gif","/assets/mandarin/l%C3%BC3.mp3"]){
    const response=await get(path);assert.equal(response.status,200,"missing "+path);assert.ok((await response.arrayBuffer()).byteLength>0);
  }

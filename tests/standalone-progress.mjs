@@ -15,7 +15,7 @@ const env={HH_AUTH_DB:db,HH_GOOGLE_STAGING:"1",HH_AUTH_ORIGIN:origin,HH_GOOGLE_C
 const url=s=>"data:text/javascript;base64,"+Buffer.from(s).toString("base64");
 const codec=url(ts.transpileModule(readFileSync("app/api/progress/save-codec.ts","utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText);
 const auth=new URL("../worker/standalone-google-auth.mjs",import.meta.url).href,store=new URL("../worker/standalone-session-store.mjs",import.meta.url).href;
-const progressUrl=url(readFileSync("worker/standalone-progress.mjs","utf8").replace('"./standalone-google-auth.mjs"',JSON.stringify(auth)).replace('"./standalone-session-store.mjs"',JSON.stringify(store)).replace('"../app/api/progress/save-codec"',JSON.stringify(codec)).replace('"./portable-progress-validation.mjs"',JSON.stringify(new URL("../worker/portable-progress-validation.mjs",import.meta.url).href)));
+const progressUrl=url(readFileSync("worker/standalone-progress.mjs","utf8").replace('"./standalone-google-auth.mjs"',JSON.stringify(auth)).replace('"./standalone-session-store.mjs"',JSON.stringify(store)).replace('"../app/api/progress/save-codec"',JSON.stringify(codec)).replace('"./portable-progress-validation.mjs"',JSON.stringify(new URL("../worker/portable-progress-validation.mjs",import.meta.url).href)).replace('"./prepared-progress.mjs"',JSON.stringify(new URL("../worker/prepared-progress.mjs",import.meta.url).href)));
 const {standaloneProgress}=await import(progressUrl);
 const {standaloneEntry}=await import(url(readFileSync("worker/standalone-entry.mjs","utf8").replace('"./standalone-progress.mjs"',JSON.stringify(progressUrl)).replace('"./standalone-google-auth.mjs"',JSON.stringify(auth))));
 const exp=Math.floor(Date.now()/1000)+3600,enc=new TextEncoder();
@@ -263,6 +263,90 @@ assert.equal((await call("POST",update,{env:portable,headers:{cookie:otherCookie
  assert.equal(after.data[bookKey].big.m.length,1100000);
  assert.equal(after.data[bookKey]['书.本'].seen,2);
  assert.equal(Object.keys(after.data[navKey].sessions).length,701);
+ // New clients must never fall back to full-history inflate/validation.
+ const preparedHeader='X-HH-Progress-Prepared';
+ assert.equal((await get()).headers.get(preparedHeader),'1');
+ const newerDelta={...patch,revision:after.revision,mutation:'newer-delta'};
+ const declined=await send(newerDelta,{...h,[preparedHeader]:'1'});
+ assert.equal(declined.status,422);assert.equal(declined.headers.get('X-HH-Progress-Error'),'prepared-required');
+ const stage=(name,input,headers={})=>call('POST',input,{env:portable,headers:{cookie:otherCookie,[preparedHeader]:name,...headers}});
+ const id={owner:other.owner,revision:after.revision,epoch:after.receipts.reset,device:body.device,mutation:'prepared-write'};
+ const data=structuredClone(after.data);
+ // Delete an entry and reorder top-level/nav keys; the old delta cannot
+ // express this. Include a realistically large indivisible session.
+ delete data[bookKey].big;
+ delete data[navKey].sessions.s0;
+ data[navKey].sessions.long={...session('long'),note:'字'.repeat(75000)};
+ data[navKey]={sessions:data[navKey].sessions,...Object.fromEntries(Object.entries(data[navKey]).filter(([k])=>k!=='sessions'))};
+ const ordered=Object.fromEntries(Object.entries(data).reverse());
+ const base=(await (await stage('begin',id)).json()).proof;
+ assert.equal(base.value.revision,after.revision);
+ const parts=[];
+ const fragment=async(kind,data)=>{
+   const response=await stage('fragment',{owner:id.owner,epoch:id.epoch,kind,data});
+   assert.equal(response.status,200);
+   return (await response.json()).proof;
+ };
+ for(const [kind,value] of Object.entries(ordered)){
+   const proofs=[];
+   if(kind===bookKey||kind===navKey){
+     if(kind===navKey)proofs.push(await fragment(kind,{...value,sessions:{}}));
+     const entries=Object.entries(kind===bookKey?value:value.sessions);
+     for(let i=0;i<entries.length;i+=40){
+       const part=Object.fromEntries(entries.slice(i,i+40));
+       proofs.push(await fragment(kind===navKey?'sessions':kind,part));
+     }
+   }else proofs.push(await fragment(kind,value));
+   parts.push({kind,proofs});
+ }
+ const requestPrepared={...id,base,parts};
+ const pristine=await (await get()).json();assert.equal(pristine.revision,id.revision);
+ const forged=structuredClone(requestPrepared);forged.parts[0].proofs[0].value.segments[0].deflate='AA==';
+ assert.equal((await stage('commit',forged)).status,400);
+ const duplicated=structuredClone(requestPrepared);
+ const navPart=duplicated.parts.find(p=>p.kind===navKey);
+ navPart.proofs.push(navPart.proofs[1]);
+ assert.equal((await stage('commit',duplicated)).status,400);
+ const omitted={...requestPrepared,parts:parts.filter(p=>p.kind!==navKey)};
+ assert.equal((await stage('commit',omitted)).status,400);
+ assert.equal((await stage('commit',requestPrepared,{cookie:''})).status,401);
+ assert.equal((await stage('fragment',{owner:id.owner,epoch:id.epoch,kind:bookKey,data:{bad:{h:'<img>',m:'m',p:'p'}}})).status,400);
+ const winners=await Promise.all([stage('commit',requestPrepared),stage('commit',requestPrepared)]);
+ assert.deepEqual(winners.map(r=>r.status).sort(),[200,409]);
+ const saved=await (await get()).json();
+ assert.equal(saved.revision,id.revision+1);assert.equal(saved.receipts[body.device],id.mutation);
+ assert.ok(JSON.stringify((await (await call('GET',null,{env:portable,headers:{cookie:otherCookie}})).json()).data)===JSON.stringify(ordered),'legacy client reads exact prepared gzip JSON');
+ assert.equal((await stage('commit',requestPrepared)).status,409);
+ // Signed fragments may be reused across revisions, never across epochs.
+ const id2={...id,revision:id.revision+1,mutation:'prepared-reuse'};
+ const base2=(await (await stage('begin',id2)).json()).proof;
+ assert.equal(base2.value.mask,base.value.mask);
+ assert.equal((await stage('commit',{...id2,base:base2,parts})).status,200);
+ assert.equal((await stage('begin',{...id2,revision:id2.revision+1,portableImport:true})).status,409);
+ console.log('Prepared snapshot: legacy packed base, bounded fragments, exact order, delete/reorder, signed proof tamper, duplicate/missing partitions, CAS/replay, revocation, backwards-compatible gzip PASS');
+
+}
+// Fresh and existing empty accounts both use the prepared import path.
+for(const initialRevision of [0,1]){
+ const sub='prepared-fresh-'+initialRevision,token=String(initialRevision+2).repeat(43);
+ await issueSession(db,token,sub,clientId,exp);
+ const authCookie=await signed(sub,token),headers={cookie:authCookie};
+ const fresh=await (await call('GET',null,{env:portable,headers})).json();
+ assert.equal(fresh.revision,0);
+ if(initialRevision)assert.equal((await call('POST',{owner:fresh.owner,epoch:'',revision:0,device:body.device,mutation:'settings-only',data:settings},{env:portable,headers})).status,200);
+ const id={owner:fresh.owner,epoch:'',revision:initialRevision,device:body.device,mutation:'prepared-import',portableImport:true};
+ const stage=(name,input)=>call('POST',input,{env:portable,headers:{...headers,'X-HH-Progress-Prepared':name}});
+ const begin=await stage('begin',id);assert.equal(begin.status,200);const base=(await begin.json()).proof;
+ const data={...settings,...validData},parts=[];
+ for(const [kind,value] of Object.entries(data)){
+   const response=await stage('fragment',{owner:id.owner,epoch:id.epoch,kind,data:value});
+   assert.equal(response.status,200);parts.push({kind,proofs:[(await response.json()).proof]});
+ }
+ assert.equal((await stage('commit',{...id,base,parts})).status,200);
+ const after=await (await call('GET',null,{env:portable,headers})).json();
+ assert.equal(after.revision,initialRevision+1);assert.equal(after.receipts[id.device],id.mutation);assert.ok(after.receipts.reset);
+ assert.deepEqual(after.data,data);
+ assert.equal((await stage('begin',{...id,revision:after.revision,epoch:after.receipts.reset})).status,409);
 }
 await db.prepare("DELETE FROM hh_auth_sessions WHERE token_hash=?").bind(await sessionTokenHash(sid)).run();
 assert.equal((await call("GET",null,{env:portable})).status,401);
