@@ -15,8 +15,9 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Read only the designated Worker settings
+      - name: Read designated Worker settings and aggregate invocation outcomes
         env:
+          HH_READ_WORKER_OUTCOMES: '1'
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: python3 scripts/cloudflare-connection-check.py
