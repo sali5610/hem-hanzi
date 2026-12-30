@@ -146,6 +146,96 @@ async function writeAck(req,env,result,owner,revision,receipts,payload,importing
   }
   return out;
 }
+// A delta carries complete changed cards and sessions, plus complete navigation
+// metadata when navigation changes. They are independent validation units in
+// validateTransferData. Never accept arbitrary SQL paths or nested field edits.
+const deltaHeader="X-HH-Progress-Delta";
+const fullRequired=()=>progressError(422,"full-required");
+const safeMapKey=k=>k.length>0&&k.length<=256&&!/["\\\u0000-\u001f]/.test(k);
+async function writeDelta(req,env){
+  if(!portableProgressEnabled(env))return unavailable("progress-gated");
+  const session=await portableSession(req,env);
+  if(!session)return reply(401);
+  let input;
+  try{input=await readSaveRequest(req);}catch(e){return e instanceof SaveCapacityError?reply(413):progressError(400,"REQUEST-JSON");}
+  if(!isSaveObject(input)||input.owner!==session.owner||!Number.isSafeInteger(input.revision)||input.revision<1||
+     typeof input.epoch!=="string"||typeof input.mutation!=="string"||!input.mutation||input.mutation.length>64||
+     typeof input.device!=="string"||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(input.device)||
+     input.portableImport!==undefined||input.data!==undefined||!isSaveObject(input.delta))return progressError(400,"REQUEST-ENVELOPE");
+  const delta=input.delta;
+  try{validateTransferData(delta);}catch{return progressError(400,"SAVE-PARTITIONS");}
+  const [cards,,,nav]=saveKeys,paths=[],args=[];
+  const path=k=>'$."'+k+'"';
+  // Keep unchanged history in D1. All paths are generated from fixed fields
+  // and quoted keys. Updates replace whole values, including explicit nulls.
+  function overlay(base,entries){
+    const fields=Object.keys(entries);
+    if(!fields.length)return base;
+    for(const k of fields)args.push(path(k),JSON.stringify(entries[k]));
+    return 'json_set('+base+fields.map(()=>',?,json(?)').join('')+')';
+  }
+  const cardMap=delta[cards]||{},sessions=delta[nav]?.sessions||{};
+  const keys=[...Object.keys(cardMap),...Object.keys(sessions)];
+  // Compressed rows cannot be patched by SQLite. Reuse the same validated
+  // entities and CAS without uploading or walking the entire history again.
+  async function mergeStored(){
+    const context=await standaloneProgressContext(req,env);
+    if(context.error)return reply(context.error);
+    const {data,row,receipts}=context;
+    if(context.session.owner!==input.owner||row.revision!==input.revision||(receipts.reset||"")!==input.epoch)return reply(409);
+    if(Object.keys(data).some(k=>!saveKeys.includes(k)||!isSaveObject(data[k]))||
+       (data[nav]&&!isSaveObject(data[nav].sessions)))return fullRequired();
+    const merged={...data,...delta};
+    if(delta[cards])merged[cards]={...data[cards],...cardMap};
+    if(delta[nav])merged[nav]={...delta[nav],sessions:{...data[nav]?.sessions,...sessions}};
+    let payload;
+    try{payload=await encodeSavePayload(merged);}catch(error){if(error instanceof SaveCapacityError)return reply(413);throw error;}
+    const result=await db.prepare(`UPDATE player_saves SET payload=?,revision=revision+1,mutation=json_set(mutation,?,?)
+      WHERE owner=? AND revision=? AND COALESCE(json_extract(mutation,'$.reset'),'')=?
+      AND EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?)`)
+      .bind(payload,"$."+input.device,input.mutation,input.owner,input.revision,input.epoch,tokenHash,session.subject,session.clientId,Math.floor(Date.now()/1000)).run();
+    return reply(result.meta.changes===1?200:409);
+  }
+  const db=env.HH_AUTH_DB,tokenHash=await sessionTokenHash(session.sid);
+  if(keys.length>32||keys.some(k=>!safeMapKey(k)))return mergeStored();
+  for(const k of saveKeys){
+    if(!Object.hasOwn(delta,k))continue;
+    const fixed=path(k);
+    if(k===cards){
+      paths.push("'"+fixed+"',json("+overlay("coalesce(json_extract(payload,'"+fixed+"'),'{}')",cardMap)+")");
+    }else if(k===nav){
+      const metadata={...delta[k],sessions:{}};
+      args.push(JSON.stringify(metadata));
+      const saved=overlay("coalesce(json_extract(payload,'"+fixed+".sessions'),'{}')",sessions);
+      paths.push("'"+fixed+"',json_set(json(?),'$.sessions',json("+saved+"))");
+    }else{
+      paths.push("'"+fixed+"',json(?)");args.push(JSON.stringify(delta[k]));
+    }
+  }
+  const now=Math.floor(Date.now()/1000);
+  // One conditional statement. Validate the old container, revision, reset
+  // epoch and live session. Never commit an oversized JSON row. A no-op is
+  // distinguished below so a CAS conflict cannot trigger a blind retry.
+  const sql=`WITH candidate AS MATERIALIZED (
+    SELECT json_set(payload,${paths.join(',')}) AS next FROM player_saves
+    WHERE owner=? AND revision=? AND json_valid(payload) AND json_type(payload)='object'
+      AND json_valid(mutation) AND json_type(mutation)='object'
+      AND NOT EXISTS(SELECT 1 FROM json_each(mutation) WHERE type!='text')
+      AND EXISTS(SELECT 1 FROM json_each(payload))
+      AND (json_type(payload,'$."hanzi-garden-v1"') IS NULL OR json_type(payload,'$."hanzi-garden-v1"')='object')
+      AND (json_type(payload,'$."hanzi-match-navigation-v1"') IS NULL OR json_type(payload,'$."hanzi-match-navigation-v1".sessions')='object')
+      AND NOT EXISTS(SELECT 1 FROM json_each(payload) WHERE key NOT IN (${saveKeys.map(k=>"'"+k+"'").join(',')}))
+  ) UPDATE player_saves SET payload=(SELECT next FROM candidate),revision=revision+1,
+    mutation=json_set(mutation,?,?) WHERE owner=? AND revision=?
+    AND length(CAST((SELECT next FROM candidate) AS BLOB))<=${SAVE_STORED_LIMIT}
+    AND COALESCE(json_extract(mutation,'$.reset'),'')=?
+    AND EXISTS(SELECT 1 FROM hh_auth_sessions WHERE token_hash=? AND subject=? AND client_id=? AND expires_at>?)`;
+  const result=await db.prepare(sql).bind(...args,session.owner,input.revision,"$."+input.device,input.mutation,session.owner,input.revision,input.epoch,tokenHash,session.subject,session.clientId,now).run();
+  if(result.meta.changes===1)return reply(200);
+  const row=await db.prepare("SELECT revision,mutation FROM player_saves WHERE owner=?").bind(session.owner).first();
+  if(!row||row.revision!==input.revision||(JSON.parse(row.mutation).reset||"")!==input.epoch)return reply(409);
+  return mergeStored();
+}
 export async function standaloneProgress(req,env) {
   const path=new URL(req.url).pathname;
   if(path!=="/api/progress"&&path!=="/api/progress/import")return null;
@@ -162,7 +252,12 @@ export async function standaloneProgress(req,env) {
       out.headers.set("X-HH-Preview","local-only");
       return out;
     }
-    if(req.method==="GET")return await readProgress(req,env);
+    if(req.method==="GET"){
+      const out=await readProgress(req,env);
+      if(out.ok&&portableProgressEnabled(env)&&req.headers.get(protocolHeader)==="2")out.headers.set(deltaHeader,"1");
+      return out;
+    }
+    if(req.headers.get(deltaHeader)==="1")return await writeDelta(req,env);
     const context=await standaloneProgressContext(req,env);
     if(context.error)return context.error===503?unavailable(context.reason||'save-unverified'):reply(context.error);
     const {session,db,row,data,receipts,portable}=context;

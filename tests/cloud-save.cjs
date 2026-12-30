@@ -1201,6 +1201,38 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
    assert.equal(stale.xp(),12);
    down=false;await stale.run('sync(false,true)');assert.equal(stale.run('networkOffline()'),false);assert.equal(posts,1,'probe does not duplicate grade');
   }
+  // A gateway 503 may occur on either side of a committed delta.
+  for(const outcome of ['before','after','fallback']){
+    const t=setup({standaloneShell:true,local:10,remote:10});
+    Object.assign(t.ctx,{DecompressionStream,TextDecoder,atob});
+    await t.run('sync(true)');t.ctx.navigator={onLine:true};
+    t.ctx.location.hash='#play/review';t.run('captureLegacyView()');
+    let cloud={owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}};
+    const posts=[];
+    t.ctx.fetch=async(_,o)=>{
+      if(o.method!=='POST')return {ok:true,status:200,headers:new Headers({'X-HH-Progress-Delta':'1'}),json:async()=>structuredClone(cloud)};
+      const body=JSON.parse(o.body);posts.push(body);
+      assert.equal(body.revision,1);
+      assert.equal(!!body.delta, o.headers['X-HH-Progress-Delta']==='1');
+      if(posts.length===1&&outcome==='fallback')return {ok:false,status:422,headers:new Headers({'X-HH-Progress-Error':'full-required'})};
+      if(outcome!=='before'||posts.length>1)cloud={...cloud,revision:2,data:body.delta||body.data,receipts:{[body.device]:body.mutation}};
+      if(posts.length===1)return {ok:false,status:503,headers:new Headers({'cf-ray':'fake','Content-Type':'text/html'}),body:new Response('Error code: 1102').body};
+      return {ok:true,status:200};
+    };
+    t.run(`gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":12}'))`);
+    await t.run('sync().catch(syncError)');
+    assert.equal(posts[0].delta[key].xp,12);
+    if(outcome!=='fallback'){
+      assert.equal(posts.length,1);
+      assert.match(t.ui['#sync-diagnostic'].textContent,/SYNC-WRITE-503-CF1102/);
+      await t.run('sync(false,true)');
+    }
+    assert.equal(posts.length,outcome==='after'?1:2);
+    if(posts.length===2)assert.equal(posts[1].mutation,posts[0].mutation);
+    if(outcome==='fallback')assert.ok(posts[1].data);
+    assert.equal(cloud.data[key].xp,12);assert.equal(t.xp(),12);
+    assert.ok(!await t.run("readMetadata('pending',null)"));
+  }
   // A verified live account should not hold the receipt lock across the
   // long second GET/POST. A committed-but-lost response must be recovered
   // using its original receipt, including a local edit during backoff.

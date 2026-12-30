@@ -51,7 +51,9 @@ function decodeBase64(value: string): Uint8Array {
   const native = (Uint8Array as typeof Uint8Array & {fromBase64?: (s: string) => Uint8Array}).fromBase64;
   if (typeof native === "function") return native.call(Uint8Array, value);
   const binary = atob(value);
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
 }
 export async function encodeSavePayload(data: Record<string, unknown>): Promise<string> {
   if (!isSaveObject(data)) throw new Error("Invalid save object");
