@@ -14,6 +14,7 @@ vm.runInNewContext(source,{window,navigator,document:{querySelector:key=>nodes[k
  addEventListener:(key,fn)=>events[key]=fn,MutationObserver:class{observe(){ } constructor(fn){observe=fn}},
  clearTimeout(){},setTimeout(){}});
 function report(text){badge.textContent=text;observe();}
+(async()=>{
 let updateListeners=0;const reg={waiting:{},addEventListener(){updateListeners++}};
 window.watchShellUpdate(reg);
 assert(bar.hidden);
@@ -21,24 +22,40 @@ reg.active={};
 window.watchShellUpdate(reg);
 assert.match(label.textContent,/phiên bản mới/);
 assert.equal(updateListeners,1,'same registration watched only once');
-action.onclick();
-assert.match(label.textContent,/đóng hết/);
+assert.equal(action.textContent,'Cập nhật ngay');
+let requested=[];
+let completeUpdate;
+const context={window,navigator,document:{querySelector:key=>nodes[key]},
+ addEventListener:(key,fn)=>events[key]=fn,MutationObserver:class{observe(){} constructor(fn){observe=fn}},
+ clearTimeout(){},setTimeout(){},applyShellUpdate:release=>{requested.push(release);return new Promise(resolve=>completeUpdate=resolve);}};
+vm.runInNewContext(source,context);
+window.watchShellUpdate(reg);
+const update=action.onclick();
+assert.equal(action.disabled,true);
+assert.deepEqual(requested,['']);
+action.onclick();assert.equal(requested.length,1,'duplicate activation blocked');
+completeUpdate({message:'Chưa cập nhật được. Thử lại.'});await update;
+assert.match(label.textContent,/Chưa cập nhật được/);
+assert.equal(action.textContent,'Cập nhật ngay');assert.equal(action.disabled,false);
 navigator.onLine=false;events.offline();
 assert(action.hidden);
 assert.match(label.textContent,/ngoại tuyến/);
 navigator.onLine=true;events.online();
-assert.match(label.textContent,/có mạng trở lại/);
+assert.match(label.textContent,/Chưa cập nhật được/);
 report('Ngoại tuyến · Đã lưu trên máy');
-action.onclick();
-assert.equal(retries,1);
+assert.equal(action.textContent,'Cập nhật ngay','update has priority over routine sync failure');
 close.onclick();
-assert.match(label.textContent,/đóng hết/);
+assert.match(label.textContent,/Chưa kết nối/);action.onclick();assert.equal(retries,1);
+close.onclick();
 report('Chưa kết nối được máy chủ · Đã lưu trên máy');
-assert.match(label.textContent,/đóng hết/,'Dismissed identical transport failure stays dismissed');
+assert.doesNotMatch(label.textContent,/Chưa kết nối/,'Dismissed identical transport failure stays dismissed');
 report('Đã đồng bộ với tài khoản Google');
 assert.match(label.textContent,/Đã đồng bộ/);
 close.onclick();
-assert.match(label.textContent,/đóng hết/);
+report('Máy chủ quá tải · Đã lưu trên máy');
+assert.match(label.textContent,/Máy chủ quá tải/);
+assert.equal(action.textContent,'Thử lại');
+close.onclick();
 report('Không lưu được tiến độ');
 assert.match(label.textContent,/Không lưu/);
 close.onclick();
@@ -48,20 +65,23 @@ assert.match(label.textContent,/chỉ lưu trên máy/);
 assert.doesNotMatch(label.textContent,/Đồng bộ sẽ tiếp tục/);
 navigator.onLine=true;events.online();
 navigator.onLine=false;events.offline();
+report('Chơi thử · Chỉ lưu trên thiết bị này');
 assert.match(label.textContent,/Bản chơi thử/);
 report('Đã đồng bộ với tài khoản Google');
 assert.match(label.textContent,/Đã đồng bộ/,'confirmed backend sync takes precedence over stale navigator state');
-// A confirmed server release has priority over an ordinary sync fault, but
-// closing it returns to the sync error instead of hiding recovery.
 navigator.onLine=true;events.online();
 close.onclick();
 report('Chưa kết nối được máy chủ · Đã lưu trên máy');
 window.noteLiveRelease('a'.repeat(64));
 assert.match(label.textContent,/phiên bản mới/);
-assert.equal(action.textContent,'Cách cập nhật');
-action.onclick();assert.match(label.textContent,/đóng hết/);
-close.onclick();assert.doesNotMatch(label.textContent,/đóng hết|phiên bản mới/);
+assert.equal(action.textContent,'Cập nhật ngay');
+const verified=action.onclick();
+assert.deepEqual(requested,['','a'.repeat(64)]);
+completeUpdate({message:'Chưa cập nhật được. Thử lại.'});await verified;
+assert.equal(action.textContent,'Cập nhật ngay');
+close.onclick();assert.doesNotMatch(label.textContent,/Chưa cập nhật|phiên bản mới/);
 window.noteLiveRelease('a'.repeat(64));assert.doesNotMatch(label.textContent,/phiên bản mới/);
 window.noteLiveRelease('b'.repeat(64));assert.match(label.textContent,/phiên bản mới/);
 window.clearLiveRelease();assert.doesNotMatch(label.textContent,/phiên bản mới/);
 console.log('System notices PASS');
+})().catch(error=>{console.error(error);process.exitCode=1;});

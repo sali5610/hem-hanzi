@@ -50,7 +50,22 @@ const {webcrypto}=require('node:crypto');
   const lifecycle=async(name)=>{
    let job;events[name]({waitUntil:p=>job=p});await job;
   };
-  await lifecycle('install');await lifecycle('activate');
+  // Only the installed worker can activate on an explicit user request,
+  // matching release, and a single caller window; natural install never does so.
+  let skipCount=0,openWindows=[{id:'caller'}];
+  ctx.self.clients={matchAll:async()=>openWindows};
+  ctx.self.skipWaiting=async()=>{skipCount++};
+  await lifecycle('install');assert.equal(skipCount,0);
+  const requestActivation=async target=>{
+    let job,response;events.message({data:{type:'hh-activate-shell',release:target},source:{id:'caller'},ports:[{postMessage:m=>response=m}],waitUntil:p=>job=p});
+    await job;return response;
+  };
+  assert.equal((await requestActivation('old')).result,'stale');assert.equal(skipCount,0);
+  openWindows.push({id:'other'});
+  assert.equal((await requestActivation(release)).result,'other-windows');assert.equal(skipCount,0);
+  openWindows.pop();
+  assert.equal((await requestActivation(release)).result,'accepted');assert.equal(skipCount,1);
+  await lifecycle('activate');
   const cached=[...map.values()][0];
   assert.equal(cached.has(origin+'/hh-offline-shell.html'),true);
   assert.equal(cached.has(origin+'/'),false);

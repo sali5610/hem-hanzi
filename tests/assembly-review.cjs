@@ -169,3 +169,23 @@ console.log('Solved assembly frames show roles/meanings, survive reload and adva
  assert.equal(run("$('#round-actions').hidden"),false);
 }
 console.log('Three-position IDS puzzle resumes with two source-reviewed teaching regions.');
+
+// Unsolved clues must never echo the separate pinyin label, even on restored cards.
+{
+ const {run}=makeApp();
+ const rows=run(`[...hskCards,...Object.keys(window.radicalNotes).map(h=>({h,radical:true}))].map(c=>[c.h,c.lesson,c.p,quizMeaning(c)])`);
+ for(const [h,lesson,p,clue] of rows){
+  assert.ok(clue && clue!==p && !/^(Âm |Nghĩa theo ngữ cảnh)|\p{Script=Han}/u.test(clue),[lesson,h,clue].join(' '));
+ }
+ for(const [lesson,h,meaning,parts] of [[7,'里','bên trong',['田','土']],[9,'边','mép, cạnh, phía',['辶','力']],[13,'杯','cốc, ly',['木','不']]]){
+  const html=run(`(()=>{
+   const c=hskCards.find(c=>c.lesson===${lesson}&&c.h==='${h}'&&!c.wordComponent);
+   assemblyWords=[{...c,m:'旧',parts:${JSON.stringify(parts)},layout:'horizontal'}];
+   assemblyIndex=0;newAssembly();
+   return $('#prompt').innerHTML;
+  })()`);
+  assert.ok(html.includes('<strong>'+meaning+'</strong>'),html);
+  assert.doesNotMatch(html,/Âm |\p{Script=Han}/u);
+ }
+ assert.equal(run("quizMeaning({h:'例',p:'lì',m:'例'})"),'Nghĩa theo ngữ cảnh');
+}

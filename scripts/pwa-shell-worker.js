@@ -31,7 +31,7 @@ self.addEventListener('install',event=>{
    });
   }catch(error){await caches.delete(CACHE);throw error;}
  })());
- // No skipWaiting: existing clients finish their current release.
+ // No automatic skipWaiting: only an explicit, safe update request may activate.
 });
 async function mediaEntry(cache,path,expected){
  const cached=await cache.match(path);
@@ -149,6 +149,24 @@ async function warmLearningMedia(download){
  await Promise.all(Array.from({length:2},run));report();
 }
 self.addEventListener('message',event=>{
+ if(event.data?.type==='hh-shell-info'&&event.ports?.[0]){
+  event.ports[0].postMessage({release:RELEASE});return;
+ }
+ if(event.data?.type==='hh-activate-shell'){
+  const port=event.ports?.[0],source=event.source;
+  if(!port||!source?.id)return;
+  event.waitUntil((async()=>{
+   try{
+    if(event.data.release&&event.data.release!==RELEASE){port.postMessage({result:'stale'});return;}
+    // An explicit activation changes the controlling worker of all existing
+    // pages. Never invalidate another learner's pinned game or open tab.
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    if(windows.length!==1||windows[0].id!==source.id){port.postMessage({result:'other-windows'});return;}
+    await self.skipWaiting();
+    port.postMessage({result:'accepted',release:RELEASE});
+   }catch{port.postMessage({result:'failed'});}
+  })());return;
+ }
  if(!STANDALONE_OFFLINE_NAVIGATION||event.data?.type!=='hh-warm-learning-media'||!event.source)return;
  warmClients.add(event.source);
  if(!warmJob)warmJob=warmLearningMedia(event.data.download!==false).finally(()=>{warmJob=null;warmClients.clear();});

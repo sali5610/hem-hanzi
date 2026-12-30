@@ -76,6 +76,65 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({unchanged:true,owner:'player',revision:3,receipts:{}})});
   await assert.rejects(t.run('readCloud(false,true)'),e=>e.name==='SyntaxError');
  }
+ // Negotiated protocol 2 moves lossless gzip decoding onto the browser,
+ // across ordinary reads and recall preflight, preserving client admission
+ // and rejecting invalid data before any write or install.
+ {
+  const t=setup({standaloneShell:true,local:10,remote:10});
+  Object.assign(t.ctx,{DecompressionStream,TextDecoder,atob});
+  const {gzipSync}=require('node:zlib');
+  const large={[key]:{xp:10},future:{unicode:'中文 Tiếng Việt '.repeat(160000)}};
+  const encode=data=>{const json=JSON.stringify(data);return ['hanzi-gzip-json-v1',Buffer.byteLength(json),gzipSync(json).toString('base64')];};
+  const packed=encode(large),wire={owner:'player',revision:1,receipts:{},packed};
+  let requests=0;
+  const replyPacked=body=>({status:200,ok:true,headers:{get:k=>k==='X-HH-Progress-Packed'?'1':null},json:async()=>JSON.parse(JSON.stringify(body))});
+  t.ctx.fetch=async(url,options)=>{requests++;assert.equal(options.headers['X-HH-Progress-Protocol'],'2');return replyPacked(wire);};
+  const loaded=await t.run('readCloud()');
+  assert.deepEqual(JSON.parse(JSON.stringify(loaded.data)),large);
+  assert.deepEqual(JSON.parse(JSON.stringify((await t.run('readRecallPreflight()')).data)),large);
+  assert.equal(requests,2);
+  for(const malformed of [
+    {...wire,packed:[packed[0],packed[1]-1,packed[2]]},
+    {...wire,packed:[packed[0],packed[1]+1,packed[2]]},
+    {...wire,packed:[packed[0],12000001,packed[2]]},
+    {...wire,packed:[packed[0],packed[1],'AAAA']},
+    {...wire,packed:encode({future:{}})},
+    {...wire,packed:encode(['invalid'])},
+    {...wire,receipts:{bad:4}},
+    {...wire,data:{}}
+  ]){
+    t.ctx.fetch=async()=>replyPacked(malformed);
+    await assert.rejects(t.run('readCloud()'),e=>e.name==='SyntaxError');
+    assert.equal(t.xp(),10);assert.equal(t.writes(),0);
+  }
+  // A rollback to a server that knows only ordinary JSON is compatible.
+  t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:'player',revision:1,data:{[key]:{xp:10}},receipts:{}})});
+  assert.equal((await t.run('sync(true)')).synced,true);
+ }
+ // Explicit activation reloads only after the installed worker accepts
+ // and activates; no close/reopen advice, failed updates remain retryable.
+ {
+  const t=setup({standaloneShell:true,local:10,remote:10});
+  const label={},overlay={hidden:true},retry={};
+  const nodes={'app-loading':overlay,'app-loading-status':label,'app-loading-retry':retry};
+  t.ctx.document.getElementById=k=>nodes[k];
+  t.ctx.MessageChannel=require('node:worker_threads').MessageChannel;
+  const worker={state:'installed',addEventListener(){},removeEventListener(){},postMessage(data,[port]){
+    assert.equal(data.type,'hh-activate-shell');assert.equal(data.release,'a'.repeat(64));
+    this.state='activated';port.postMessage({result:'accepted'});port.close();
+  }};
+  const reg={waiting:worker,active:{}};
+  t.ctx.navigator={onLine:true,serviceWorker:{getRegistration:async()=>reg}};
+  t.ctx.location.hash='#play/x';assert.match((await t.run("applyShellUpdate()")).message,/Hoàn tất/);assert.equal(t.reloads(),0);
+  t.ctx.location.hash='#collection';
+  const result=await t.run("applyShellUpdate('"+'a'.repeat(64)+"')");
+  assert.equal(result.reloading,true);assert.equal(t.reloads(),1);assert.equal(t.xp(),10);
+  const blocked=setup({standaloneShell:true});
+  blocked.ctx.document.getElementById=k=>nodes[k];blocked.ctx.MessageChannel=t.ctx.MessageChannel;
+  blocked.ctx.navigator={onLine:true,serviceWorker:{getRegistration:async()=>({waiting:{state:'installed',postMessage(data,[port]){port.postMessage({result:'other-windows'});port.close();}}})}};
+  assert.match((await blocked.run('applyShellUpdate()')).message,/cửa sổ khác/);
+  assert.equal(blocked.reloads(),0);assert.equal(blocked.run('shellUpdateInProgress'),false);assert.equal(overlay.hidden,true);
+ }
  // Provider error labels are bounded and whitelisted; no error HTML,
  // headers or request IDs are kept as learner diagnostics.
  {
@@ -85,6 +144,10 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   let error;try{await t.run('readCloud(false,true)')}catch(e){error=e;}
   assert.equal(error.providerCode,'CF1105');t.ctx.error=error;
   assert.equal(t.run("bootFailureCode(error,'SYNC')"),'SYNC-READ-503-CF1105');
+  t.run("syncError(Object.assign(Error('read:503'),{syncOperation:'read',providerCode:'CF1102'}))");
+  assert.match(t.ui['#save-status'].textContent,/Máy chủ quá tải/);
+  assert.ok(t.run('recoveryDelay')>=15000);
+
  }
  // Actual legacy sync must not discard V2-shaped observations accidentally
  // recorded by older legacy actions when two devices change the same skill.

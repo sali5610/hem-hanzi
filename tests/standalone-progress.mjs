@@ -93,6 +93,29 @@ const largeRead=await call("GET",null,{headers:protocol});assert.equal(largeRead
 const largeTag=largeRead.headers.get("X-HH-Progress-Tag");assert.match(largeTag,/^[a-f0-9]{64}$/);
 const cachedLarge=await call("GET",null,{headers:{...protocol,"X-HH-Progress-Tag":largeTag}});
 const small=await cachedLarge.text();assert.ok(small.length<500);assert.deepEqual(JSON.parse(small),{unchanged:true,owner,revision:7,receipts});
+// Protocol 2 never inflates or hashes the full stored save in the Worker.
+const packedProtocol={"X-HH-Progress-Protocol":"2"};
+const nativeInflate=globalThis.DecompressionStream;
+try{
+ globalThis.DecompressionStream=class {constructor(){throw Error("Worker must not inflate protocol 2");}};
+ const wire=await call("GET",null,{headers:packedProtocol});
+ assert.equal(wire.status,200);assert.equal(wire.headers.get("X-HH-Progress-Packed"),"1");
+ assert.equal(wire.headers.get("X-HH-Progress-Tag"),null);
+ const wireBody=await wire.text();assert.ok(wireBody.length<largeJson.length/10);
+ assert.deepEqual(JSON.parse(wireBody),{owner,revision:7,packed:JSON.parse(compressed),receipts});
+ assert.equal((await call("GET",null,{headers:{...packedProtocol,cookie:""}})).status,401);
+ assert.equal((await call("GET",null,{headers:packedProtocol,env:{...env,HH_IMPORTED_REVISION:"8"}})).status,503);
+ // A malformed storage envelope is rejected at the D1 shape gate. A gzip
+ // with structurally valid but damaged compressed bytes stays opaque and
+ // must be rejected by the browser, never installed as a data object.
+ await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(JSON.stringify(["hanzi-gzip-json-v1",12000001,"AAAA"]),owner).run();
+ assert.equal((await call("GET",null,{headers:packedProtocol})).status,503);
+ await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(JSON.stringify(["hanzi-gzip-json-v1",10,"AAAA"]),owner).run();
+ assert.equal((await call("GET",null,{headers:packedProtocol})).headers.get("X-HH-Progress-Packed"),"1");
+ await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(pretty,owner).run();
+ const rawV2=await call("GET",null,{headers:{...packedProtocol,"X-HH-Progress-Tag":largeTag}});
+ assert.deepEqual(await rawV2.json(),{owner,revision:7,data,receipts});assert.equal(rawV2.headers.get("X-HH-Progress-Tag"),null);
+}finally{globalThis.DecompressionStream=nativeInflate;}
 // A changed gzip envelope or broken raw row cannot reuse a verified tag.
 await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(JSON.stringify(["hanzi-gzip-json-v1",10,"bad"]),owner).run();
 assert.equal((await call("GET",null,{headers:{...protocol,"X-HH-Progress-Tag":largeTag}})).status,500);
