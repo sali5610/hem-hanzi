@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {Miniflare} from "miniflare";
 import ts from "typescript";
+import {gzipSync} from "node:zlib";
 import {issueSession,sessionTokenHash} from "../worker/standalone-session-store.mjs";
 const origin="https://hanzi-test.example.workers.dev",secret="x".repeat(64),owner="legacy1",subject="subject1",clientId="synthetic-client",sid="a".repeat(43);
 const mf=new Miniflare({modules:true,script:"export default {fetch(){return new Response(null,{status:404})}}",compatibilityDate:"2026-05-15",d1Databases:{HH_AUTH_DB:"synthetic-progress"}});
@@ -65,6 +66,20 @@ assert.equal((await standaloneEntry(new Request(origin+'/pwa-shell-sw.js'),env))
 assert.equal((await standaloneEntry(new Request(origin+'/pwa-shell-sw.js',{headers:{cookie}}),env)).status,404);
 assert.equal((await standaloneEntry(new Request(origin+"/index.html"),env)).status,200);
 const read=await call();assert.equal(read.headers.get("X-HH-Hosting"),"standalone");assert.deepEqual(await read.json(),{owner,revision:7,data,receipts});
+// The read route preserves the exact, already validated JSON text instead
+// of serializing a complete save again, including large compressed records.
+const pretty=JSON.stringify(data,null,2);
+await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(pretty,owner).run();
+const rawRead=await call();const rawBody=await rawRead.text();
+assert.ok(rawBody.includes('"data":'+pretty));assert.deepEqual(JSON.parse(rawBody),{owner,revision:7,data,receipts});
+const large={...data,future:{unicode:'中文 Tiếng Việt '.repeat(160000)}};
+const largeJson=JSON.stringify(large);
+const compressed=JSON.stringify(["hanzi-gzip-json-v1",Buffer.byteLength(largeJson),gzipSync(largeJson).toString("base64")]);
+await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(compressed,owner).run();
+const largeRead=await call();assert.equal(largeRead.status,200);assert.deepEqual((await largeRead.json()).data,large);
+await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind("broken-json",owner).run();
+assert.equal((await call()).status,500);
+await db.prepare("UPDATE player_saves SET payload=? WHERE owner=?").bind(JSON.stringify(data),owner).run();
 const body={owner,revision:7,epoch:"old-epoch",device:"12345678-1234-1234-1234-123456789abc",mutation:"m1",data:{"hanzi-garden-v1":{好:{tier:4}},"hanzi-match-hsk-v1":data["hanzi-match-hsk-v1"],future:{changed:true}}};
 const gatedWrite=await call("POST",body);assert.equal(gatedWrite.status,503);assert.equal(gatedWrite.headers.get('X-HH-Progress-Error'),'progress-gated');
 const writable={...env,HH_PROGRESS_WRITE_STAGING:"1"};

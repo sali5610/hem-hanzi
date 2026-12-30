@@ -1035,6 +1035,43 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
    a.run('setupOfflineShell()');await new Promise(resolve=>setImmediate(resolve));
    assert.deepEqual(watched,[reg,reg]);assert.equal(messages.length,1,'only one offline warm for existing registration');
   }
+  // Preserve real account save semantics; the version probe is public,
+  // independent of sync and never reloads or changes the active game.
+  {
+   const a=setup({standaloneShell:true,local:10,remote:10});await a.run('sync(true)');
+   const old='a'.repeat(64),latest='b'.repeat(64),announced=[],events={};
+   a.ctx.window={noteLiveRelease:r=>announced.push(r),clearLiveRelease:()=>announced.push('clear')};
+   a.ctx.navigator={onLine:true};a.ctx.addEventListener=(event,fn)=>events[event]=fn;
+   a.ctx.document.addEventListener=()=>{};a.ctx.setInterval=()=>1;
+   const query=a.ctx.document.querySelector;
+   a.ctx.document.querySelector=k=>k==='meta[name="hh-shell-release"]'?{getAttribute:()=>old}:query(k);
+   let calls=0;
+   a.ctx.fetch=async(url,options)=>{calls++;assert.match(url,/^\/hh-release\.json\?probe=/);assert.equal(options.credentials,'omit');assert.equal(options.cache,'no-store');return {ok:true,json:async()=>({release:latest,assets:{}})}};
+   await a.run('setupLiveReleaseMonitor()');
+   assert.deepEqual(announced,[latest]);assert.equal(a.reloads(),0);assert.equal(a.writes(),0);
+   await events.pageshow();assert.equal(calls,1,'foreground events throttled');
+   assert.equal(a.run(`releaseMismatch({release:'${old}',assets:{}})`),false);
+   assert.equal(a.run("releaseMismatch({release:'bad'})"),null);
+   a.ctx.document.querySelector=k=>k==='meta[name="hh-shell-release"]'?null:query(k);
+   a.ctx.window.HH_ASSET_VERSIONS={'app.js':'a'.repeat(12)};
+   assert.equal(a.run(`releaseMismatch({release:'${latest}',assets:{'app.js':'bbbbbbbbbbbb'}})`),true);
+   assert.equal(a.run(`releaseMismatch({release:'${latest}',assets:{'app.js':'aaaaaaaaaaaa'}})`),null);
+  }
+  // Active gameplay writes are still durable immediately, but repeated
+  // actions coalesce one full HTTP sync with a hard maximum wait.
+  {
+   const a=setup({standaloneShell:true,local:10,remote:10});await a.run('sync(true)');
+   a.ctx.navigator={onLine:true};a.ctx.location.hash='#play/review';
+   let now=100000,ms=0,seq=0,timers=new Map();
+   a.ctx.Date=class extends Date{static now(){return now}};
+   a.ctx.setTimeout=(fn,delay)=>{ms=delay;timers.set(++seq,{fn,delay});return seq;};
+   a.ctx.clearTimeout=id=>timers.delete(id);
+   a.run(`gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":12}'))`);
+   assert.equal(a.xp(),12);assert.equal(ms,3500);
+   for(now+=1000;now<110000;now+=1000)a.run(`gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":13}'))`);
+   a.run('schedule()');assert.equal(ms,0,'continuous gameplay cannot postpone sync more than ten seconds');
+   assert.equal(timers.size,1);assert.equal(a.writes(),0);assert.equal(a.xp(),13);
+  }
   // A stale browser-offline signal must not make manual/periodic recovery
   // impossible. The verified owner still uses the normal receipt protocol.
   {

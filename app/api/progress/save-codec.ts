@@ -77,11 +77,13 @@ export async function encodeSavePayload(data: Record<string, unknown>): Promise<
     throw new SaveCapacityError("Compressed save exceeds stored byte limit");
   return envelope;
 }
-export async function decodeSavePayload(payload: string): Promise<Record<string, unknown>> {
+// Return validated JSON bytes alongside the decoded object, so read-only
+// responses can reuse the exact text rather than serialize a large save twice.
+export async function decodeSavePayloadWithJson(payload: string): Promise<{data: Record<string, unknown>, json: string}> {
   if (payload.length > SAVE_STORED_LIMIT || (payload.length * 3 > SAVE_STORED_LIMIT && encoder.encode(payload).byteLength > SAVE_STORED_LIMIT))
     throw new SaveCapacityError("Stored save exceeds byte limit");
   const stored: unknown = JSON.parse(payload);
-  if (isSaveObject(stored)) return stored;
+  if (isSaveObject(stored)) return {data: stored, json: payload};
   if (!Array.isArray(stored) || stored.length !== 3 || stored[0] !== FORMAT ||
       !Number.isSafeInteger(stored[1]) || stored[1] < 0 || stored[1] > SAVE_DECODED_LIMIT ||
       typeof stored[2] !== "string") throw new Error("Unknown save payload format");
@@ -91,7 +93,11 @@ export async function decodeSavePayload(payload: string): Promise<Record<string,
     stored[1]
   );
   if (bytes.byteLength !== stored[1]) throw new Error("Save length mismatch");
-  const data: unknown = JSON.parse(decoder.decode(bytes));
+  const json = decoder.decode(bytes);
+  const data: unknown = JSON.parse(json);
   if (!isSaveObject(data)) throw new Error("Invalid decoded save object");
-  return data;
+  return {data, json};
+}
+export async function decodeSavePayload(payload: string): Promise<Record<string, unknown>> {
+  return (await decodeSavePayloadWithJson(payload)).data;
 }

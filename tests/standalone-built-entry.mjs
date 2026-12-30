@@ -57,13 +57,16 @@ try{
  for(const path of ["/cloud-save.js","/save-merge.js","/fsrs-vendor.js","/style.css","/assets/hanzi-loading.gif","/assets/mandarin/l%C3%BC3.mp3"]){
    const response=await get(path);assert.equal(response.status,200,"missing "+path);assert.ok((await response.arrayBuffer()).byteLength>0);
  }
+ const manifest=await get("/hh-release.json?probe=fixture",false);assert.equal(manifest.status,200);assert.equal(manifest.headers.get("Cache-Control"),"private, no-store");
+ const release=await manifest.json();assert.match(release.release,/^[a-f0-9]{64}$/);assert.match(release.assets["cloud-save.js"],/^[a-f0-9]{12}$/);
  const sw=await get("/pwa-shell-sw.js");assert.equal(sw.status,200);
  assert.match(await sw.text(),/STANDALONE_OFFLINE_NAVIGATION=true/);
  assert.equal((await get("/pwa-shell-sw.js",false)).status,401);
  assert.equal((await get("/hh-offline-shell.html")).status,404);
  const offlineShell=await mf.dispatchFetch(origin+"/hh-offline-shell.html",{headers:{cookie,"X-HH-Offline-Shell":"1"}});
  assert.equal(offlineShell.status,200);
- assert.match(await offlineShell.text(),/<html[^>]*data-hh-hosting="standalone"/);
+ const offlineHtml=await offlineShell.text();assert.match(offlineHtml,/<html[^>]*data-hh-hosting="standalone"/);
+ assert.ok(offlineHtml.includes('name="hh-shell-release" content="'+release.release+'"'));
  assert.equal(offlineShell.headers.get("Cache-Control"),"private, no-store");
  assert.equal((await mf.dispatchFetch(origin+"/hh-offline-shell.html",{headers:{"X-HH-Offline-Shell":"1"}})).status,401);
  assert.equal((await get("/api/progress",true,"POST")).status,403);

@@ -1,3 +1,8 @@
+### 30/12/2026 · Báo phiên bản mới độc lập và giảm tải đọc tiến trình
+- PWA kiểm tra release manifest network-only khi mở, trở lại foreground, online và định kỳ; so sánh full release hash của offline shell (bao gồm media) hoặc fingerprint asset đã tải. Hiển thị snackbar có hướng dẫn cập nhật, ưu tiên trên lỗi sync, không ép reload/activate giữa lượt. Bản cũ chưa chứa cơ chế này cần cập nhật một lần.
+- GET tiến trình tái sử dụng chuỗi JSON đã giải mã và xác thực thay vì tuần tự hóa dữ liệu lần nữa. Gom đồng bộ snapshot trong lượt học (3,5 giây yên, tối đa 10 giây khi thao tác liên tục); vẫn lưu local mỗi thao tác và giữ owner/epoch/revision/CAS/receipt, không đổi dữ liệu hoặc cấu hình.
+- Cloudflare aggregate 12 giờ: 136/859 lượt gọi vượt tài nguyên (diagnostic run 52649065789); chưa quy được từng GET 503 về CPU hay memory. Chưa deploy và chưa xác minh iPhone thật.
+
 ### 30/12/2026 · PWA báo offline nhầm, update và snackbar checkpoint
 - Trình duyệt báo offline không còn chặn tuyệt đối nút Đồng bộ ngay; tài khoản có local admission và identity hợp lệ thử API mỗi phút khi app foreground, vẫn giữ receipt/CAS/owner/epoch fences. Chỉ lần sync xác nhận thành công mới cho phép tiếp tục autosave khi navigator.onLine báo sai; lỗi transport/online-offline transition thu hồi ngoại lệ. Không ghi đè tiến trình hoặc bật guest sync.
 - Gắn update watcher vào đúng service worker standalone, kiểm tra update khi foreground tối đa mỗi 5 phút; không ép skipWaiting/claim/reload. Giảm tải media nền từ 6 xuống 2 request đồng thời. Settings hiển thị hash build + mã lỗi gần nhất (không lưu/gửi thông tin cá nhân).

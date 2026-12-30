@@ -21,7 +21,7 @@ export async function serveStandaloneAsset(request,env){
     }
     return shellResponse;
   }
-  if(url.pathname==='/pwa-shell-sw.js'||url.pathname==='/hh-offline-shell.html'){
+  if(url.pathname==='/pwa-shell-sw.js'||url.pathname==='/hh-offline-shell.html'||url.pathname==='/hh-release.json'){
     const headers=new Headers(response.headers);
     headers.set('Cache-Control','private, no-store');
     headers.set('X-Content-Type-Options','nosniff');
