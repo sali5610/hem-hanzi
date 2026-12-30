@@ -1,3 +1,6 @@
+### 30/12/2026 · Release candidate — đồng bộ delta
+Dung yêu cầu Deploy. Base `888cf329f183390e73ddaacdbf0b08f154739e39`, main `8b208f4c31bbc648a0f53b7672cd2ea1315d0cbb`; đối chiếu cây source trực tiếp, 11 file khác biệt gồm ghi delta, regression, ghi chú và workflow pin cũ. Full QA 8 job trên đúng candidate, giữ mọi gate. Phiên bản rollback dự kiến `33bd6680-e1a2-426f-85fc-752af1342618`, bắt buộc xác minh active 100% trước publish. Không thay hosting/domain/D1/OAuth/tiến trình thật. Chưa merge hoặc publish.
+
 ### 30/12/2026 · Giảm tải ghi tiến trình khi học và ôn
 - Bản 11c6f277e1a0 báo SYNC-WRITE-503. Bước đọc đã tối ưu nhưng ghi vẫn gửi và kiểm tra lại cả lịch sử. Mã 503 riêng lẻ chưa xác định được nguyên nhân tại Cloudflare. Bổ sung nhận diện CF1102/1105 ở phản hồi ghi.
 - Khi máy chủ hỗ trợ, app gửi thẻ và phiên thay đổi kèm dữ liệu điều hướng cần thiết. D1 cập nhật JSON theo phiên đăng nhập, tài khoản, revision và reset. Bản nén ghép trên Worker, vẫn giới hạn kích thước. Giữ đường ghi đầy đủ cho lần đầu, xóa, đổi thứ tự khóa và máy chủ cũ. Sau lỗi không rõ kết quả phải đối chiếu biên nhận trước khi gửi lại.
