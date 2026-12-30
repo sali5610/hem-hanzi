@@ -251,7 +251,7 @@ async function writePrepared(req,env,stage){
   if(stage==="fragment"){
     if(!isSaveObject(input.data)||typeof input.kind!=="string")return progressError(400,"REQUEST-ENVELOPE");
     try{return reply(200,{proof:await prepareFragment(env,input.owner,input.epoch,input.kind,input.data)});}
-    catch{return progressError(400,"PREPARE-FRAGMENT");}
+    catch(e){return e instanceof PreparedCapacity?reply(413):/^(?:invalid-transfer:|prepared-invalid)/.test(e?.message||"")?progressError(400,"PREPARE-FRAGMENT"):progressError(500,"PREPARE-INTERNAL");}
   }
   if(!Number.isSafeInteger(input.revision)||input.revision<0||typeof input.mutation!=="string"||!input.mutation||input.mutation.length>64||
      typeof input.device!=="string"||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(input.device)||
@@ -275,7 +275,7 @@ async function writePrepared(req,env,stage){
         try{mask=packedPartitionMask(row.payload);}catch{return unavailable("save-unverified");}
       }
     }
-    const base={revision:input.revision,hash,mask,importing};
+    const base={revision:input.revision,hash,mask,importing,split:1};
     return reply(200,{proof:await certify(env,input.owner,input.epoch,"base",base)});
   }
   const base=input.base;

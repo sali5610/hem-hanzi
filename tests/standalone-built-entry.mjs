@@ -90,6 +90,23 @@ try{
  assert.equal(decompressed.toString('utf8'),JSON.stringify(large));
  assert.equal((await get('/api/progress')).status,200);
  console.log('PASS: built Worker prepared large gzip, exact roundtrip and replay CAS');
+ // Exercise the actual built Worker with a single session above the
+ // original 384 KB ceiling. The preceding immutable proofs remain reusable.
+ const big=history.s90;big.note='🙂'.repeat(300000);
+ const deepIdentity={...identity,revision:roundtrip.revision,mutation:'synthetic-deep'};
+ const deepStart=await stage('begin',deepIdentity);assert.equal(deepStart.status,200);
+ const deepBase=(await deepStart.json()).proof;assert.equal(deepBase.value.split,1);
+ const source=readFileSync("public/cloud-save.js","utf8");
+ const planner=Function('saveKeys','transferObject',source.slice(source.indexOf('function preparedSplitPlan('),source.indexOf('async function sendPreparedProgress('))+';return preparedSplitPlan')([cards,'hanzi-garden-progress-v2','hanzi-match-hsk-v1',nav],v=>v!==null&&typeof v==='object'&&!Array.isArray(v));
+ const tasks=planner({kind:'sessions',data:{s90:big}});assert.ok(tasks);
+ const more=[];for(const task of tasks)more.push(await sign(task.kind,task.data));
+ const deepParts=[parts[0],{kind:nav,proofs:[...proofs.slice(0,-1),...more]}];
+ assert.equal((await stage('commit',{...deepIdentity,base:deepBase,parts:deepParts})).status,200);
+ const restored=await (await pack()).json();
+ assert.equal(restored.receipts[identity.device],deepIdentity.mutation);
+ assert.equal(gunzipSync(Buffer.from(restored.packed[2],'base64')).toString('utf8'),JSON.stringify(large));
+ console.log('PASS: built Worker deep split single 1.2 MB session, exact restore and proof reuse');
+
  for(const path of ["/cloud-save.js","/save-merge.js","/fsrs-vendor.js","/style.css","/assets/hanzi-loading.gif","/assets/mandarin/l%C3%BC3.mp3"]){
    const response=await get(path);assert.equal(response.status,200,"missing "+path);assert.ok((await response.arrayBuffer()).byteLength>0);
  }

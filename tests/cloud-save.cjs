@@ -1264,6 +1264,30 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
    const count=posts.slice(before).filter(x=>x==='fragment').length;assert.equal(count,1,'successful unchanged proof reused');
    const before2=posts.length;assert.equal((await send()).status,200);assert.equal(posts.slice(before2).filter(x=>x==='fragment').length,0);
   }
+  // Deep split negotiation: a singleton provider/size failure is retried
+  // with smaller signed chunks, not a legacy full snapshot.
+  {
+   const t=setup({standaloneShell:true,local:10,remote:10});
+   Object.assign(t.ctx,{DecompressionStream,TextDecoder,TextEncoder,atob,DOMException});
+   await t.run('sync(true)');
+   const cardKey='hanzi-garden-v1';
+   const remote={owner:'player',revision:5,data:{[cardKey]:{a:{h:'a',p:'a',m:'a'}}},receipts:{}};
+   const changed=structuredClone(remote.data);changed[cardKey].a.note='字'.repeat(150000);
+   let reject=true,commits=0,basePlans=0;
+   const result=value=>({ok:true,status:200,headers:new Headers(),json:async()=>({proof:{value,mac:'a'.repeat(64)}})});
+   t.ctx.fetch=async(_,opts)=>{
+     const stage=opts.headers['X-HH-Progress-Prepared'],body=JSON.parse(opts.body);
+     if(stage==='begin')return result({split:1});
+     if(stage==='commit'){commits++;assert(basePlans>=2);return {ok:true,status:200,headers:new Headers()}}
+     assert.equal(stage,'fragment');assert.match(body.kind,/^split-/);
+     if(body.kind==='split-base'){basePlans++;return result({kind:body.kind})}
+     if(reject){reject=false;return {ok:false,status:413,headers:new Headers()}}
+     return result({kind:body.kind});
+   };
+   t.ctx.remote=remote;t.ctx.changed=changed;t.run('preparedClouds.set(remote,{packed:true})');
+   const response=await t.run("sendProgressWrite(progressWriteRequest(remote,{owner:'player',epoch:'',revision:5,mutation:'m',device,data:changed}))");
+   assert.equal(response.status,200);assert.equal(commits,1);assert.equal(basePlans,2);
+  }
   // A 1102 from a small raw delta selects the prepared path only after
   // the ordinary receipt recovery has confirmed that no commit occurred.
   {

@@ -1,3 +1,7 @@
+### 31/12/2026 · Đồng bộ tiến trình lớn — chia sâu phiên/board
+- Tách sâu theo path có validation, signed shell/chunk, batch proof, retry mảnh nhỏ hơn, kiểm tra thiếu/đổi thứ tự/giả mạo và chuỗi nguy hiểm xuyên fragment. Giữ receipt liên kết và exact JSON, CAS, format gzip cũ; hỗ trợ session vượt 384 KB, không tước bỏ checkpoint.
+- Bản sao thực 2 MB exact qua client/Workerd/D1 cục bộ; thử phiên riêng 1.44 MB, tổng 3.44 MB exact. Regression all partitions/cross-boundary, không thay dữ liệu thật, không deploy.
+
 ### 30/12/2026 · Sửa gốc 503/1102 ở đồng bộ tiến trình lớn
 - Packed/large/first/import/xóa hoặc đảo key: prepared snapshot theo fragment có validation và HMAC, cache phần không đổi, final CAS atomic; vẫn dùng single gzip envelope tương thích bản cũ. Raw delta nhỏ có fallback prepared rõ ràng; giữ receipt khi 503 không chắc kết quả, phân biệt lỗi begin/fragment/commit. Không đổi schema, logic học, hosting hoặc dữ liệu thật.
 - Kiểm thử bản sao thực 1.999 MB bằng client thật, Workerd + D1 local: exact roundtrip, lần sau sửa một thẻ chỉ chuẩn bị lại một phần, lost response không ghi trùng. Thêm hồi quy synthetic API/client/built Workerd; giữ CTA cập nhật PWA, hash asset mới. Chưa release/đo CPU quota production/kiểm iPhone vật lý.

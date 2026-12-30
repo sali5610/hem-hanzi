@@ -348,6 +348,65 @@ for(const initialRevision of [0,1]){
  assert.deepEqual(after.data,data);
  assert.equal((await stage('begin',{...id,revision:after.revision,epoch:after.receipts.reset})).status,409);
 }
+// Deep split protocol: use the production browser planner, not a handwritten
+// happy-path fixture. Exercise a single session > 1 MB, one huge board,
+// large nav/card/preferences/lesson partitions, exact ordering and bad chunks.
+{
+ const sub='deep-split',token='z'.repeat(43);
+ await issueSession(db,token,sub,clientId,exp);
+ const headers={cookie:await signed(sub,token)};
+ const fresh=await (await call('GET',null,{env:portable,headers})).json();
+ const id={owner:fresh.owner,epoch:'',revision:0,device:body.device,mutation:'deep-split'};
+ const stage=(name,input)=>call('POST',input,{env:portable,headers:{...headers,'X-HH-Progress-Prepared':name}});
+ const begin=await stage('begin',id);assert.equal(begin.status,200);
+ const base=(await begin.json()).proof;assert.equal(base.value.split,1);
+ const [book,settingsKey,lessonKey,nav]=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
+ const src=readFileSync('public/cloud-save.js','utf8');
+ const plan=Function('saveKeys','transferObject',src.slice(src.indexOf('function preparedSplitPlan('),src.indexOf('async function sendPreparedProgress('))+';return preparedSplitPlan')([book,settingsKey,lessonKey,nav],v=>v!==null&&typeof v==='object'&&!Array.isArray(v));
+ const entries=Object.fromEntries(Array.from({length:220},(_,i)=>['entry'+i,{note:'字'.repeat(400)}]));
+ const board={tiles:Array.from({length:700},(_,i)=>({id:i,note:'字'.repeat(400)})),selected:[],roundHits:[],roundHinted:[],activeWords:[],assemblyWords:[],assemblyPieces:[],assemblySlots:[]};
+ const big={id:'large',context:{},activities:[{key:'words',pool:Array.from({length:200},(_,i)=>({id:i,note:'字'.repeat(450)}))}],boards:{first:board},completed:[1],index:0,page:0,note:'🙂'.repeat(70000)};
+ const data={[book]:{x:{h:'一',p:'yī',m:'một',memorySrs:{history:entries}}},[settingsKey]:{completed:entries},[lessonKey]:{done:{lesson:entries}},[nav]:{coverage:entries,version:1,sessions:{large:big},unlocked:1,lastSession:'large'}};
+ assert(Buffer.byteLength(JSON.stringify(big))>1000000);
+ async function sign(part){
+   const response=await stage('fragment',{owner:id.owner,epoch:id.epoch,...part});
+   assert.equal(response.status,200,part.kind+' '+response.headers.get('X-HH-Progress-Error'));
+   return (await response.json()).proof;
+ }
+ async function signedPlan(kind,data){
+   const tasks=plan({kind,data});assert.ok(tasks,kind);assert(tasks.every(t=>Buffer.byteLength(JSON.stringify(t))<384000));
+   const proofs=[];for(const task of tasks)proofs.push(await sign(task));return proofs;
+ }
+ const parts=[];
+ for(const [kind,value] of Object.entries(data)){
+   const proofs=await signedPlan(kind,kind===nav?{...value,sessions:{}}:value);
+   if(kind===nav)proofs.push(...await signedPlan('sessions',value.sessions));
+   parts.push({kind,proofs});
+ }
+ const request={...id,base,parts};
+ const missing=structuredClone(request);missing.parts[0].proofs.pop();
+ assert.equal((await stage('commit',missing)).status,400);
+ const reordered=structuredClone(request),p=reordered.parts[0].proofs;assert(p.length>2);[p[1],p[2]]=[p[2],p[1]];
+ assert.equal((await stage('commit',reordered)).status,400);
+ const forged=structuredClone(request);forged.parts[0].proofs[1].value.kind='split-base';
+ assert.equal((await stage('commit',forged)).status,400);
+ // A protected receipt cannot be replaced by a generic signed subtree.
+ const forbidden=await stage('fragment',{owner:id.owner,epoch:id.epoch,kind:'split-base',data:{unit:'sessions',id:'large',shell:{...big,boards:{},activities:[{key:'words',pool:[]}],note:'ok',screenReceipt:null},holes:[{path:['screenReceipt'],type:'object',count:1,total:1}]}});
+ assert.equal(forbidden.status,400);
+ // Individually safe string pieces are not safe when they form a scheme
+ // across boundaries (including arbitrary whitespace).
+ const textPieces=['java','script'+ ' '.repeat(100),':bad'];
+ const hole={path:['note'],type:'string',count:textPieces.length,total:textPieces.join('').length};
+ const evil=[await sign({kind:'split-base',data:{unit:book,id:'fake',shell:{h:'一',p:'yī',m:'một',note:null},holes:[hole]}})];
+ let offset=0;
+ for(const value of textPieces){evil.push(await sign({kind:'split-chunk',data:{unit:book,id:'fake',path:hole.path,type:'string',offset,value}}));offset+=value.length;}
+ assert.equal((await stage('commit',{...id,base,parts:[{kind:book,proofs:evil}]})).status,400);
+ assert.equal((await (await call('GET',null,{env:portable,headers})).json()).revision,0);
+ assert.equal((await stage('commit',request)).status,200);
+ const after=await (await call('GET',null,{env:portable,headers})).json();
+ assert.equal(after.revision,1);assert.equal(JSON.stringify(after.data),JSON.stringify(data));
+ console.log('Deep split: large single session, board, card & all other partitions, exact UTF-8/order, missing/reordered/tampered chunks and cross-boundary unsafe string PASS',Buffer.byteLength(JSON.stringify(data)));
+}
 await db.prepare("DELETE FROM hh_auth_sessions WHERE token_hash=?").bind(await sessionTokenHash(sid)).run();
 assert.equal((await call("GET",null,{env:portable})).status,401);
 assert.equal((await requestImport()).status,401);

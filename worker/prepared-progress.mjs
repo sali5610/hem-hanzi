@@ -6,6 +6,7 @@
 import { Buffer } from 'node:buffer';
 import { deflateRawSync, gunzipSync, constants, crc32 } from 'node:zlib';
 import { validateTransferData, emptyTransferTarget } from './portable-progress-validation.mjs';
+import { prepareSplitBase, prepareSplitChunk, appendSplit } from './prepared-split.mjs';
 export const preparedHeader='X-HH-Progress-Prepared';
 export const fragmentLimit=384000;
 export const savedLimit=1900000, decodedLimit=12000000;
@@ -58,7 +59,12 @@ function fragment(kind,data){
  return {kind,keys,segments};
 }
 export async function prepareFragment(env,owner,epoch,kind,data){
- return certify(env,owner,epoch,'fragment',fragment(kind,data));
+ let value;
+ if(kind==='split-pack'){
+   assert(object(data)&&Array.isArray(data.chunks)&&data.chunks.length>0&&data.chunks.length<=96);
+   value={kind:'split-pack',chunks:data.chunks.map(chunk=>prepareSplitChunk(chunk,segment))};
+ }else value=kind==='split-base'?prepareSplitBase(data,segment):kind==='split-chunk'?prepareSplitChunk(data,segment):fragment(kind,data);
+ return certify(env,owner,epoch,'fragment',value);
 }
 // CRC32 concatenation in GF(2). Precompute transforms for 2^n bytes,
 // then combine checksums without touching any uncompressed history.
@@ -112,7 +118,7 @@ export async function assemblePrepared(env,owner,epoch,base,parts){
  assert(await verify(key,owner,epoch,'base',base));
  assert(Array.isArray(parts)&&parts.length>0&&parts.length<=4);
  const all=parts.flatMap(p=>Array.isArray(p?.proofs)?p.proofs:[]);
- assert(all.length<=256);
+ if(all.length>512)throw new PreparedCapacity();
  // Verify before trusting any bytes, CRC, lengths or key list.
  const verified=await Promise.all(all.map(p=>verify(key,owner,epoch,'fragment',p)));
  assert(verified.every(Boolean));
@@ -127,21 +133,32 @@ export async function assemblePrepared(env,owner,epoch,base,parts){
  const literal=s=>{if(!literals.has(s))literals.set(s,segment(s));append(literals.get(s));}
  function map(proofs,kind){
    let first=true;const ids=new Set();
-   for(const proof of proofs){const v=proof.value;assert(v.kind===kind&&v.segments.length===1&&v.keys.length>0);
-     for(const id of v.keys){assert(!ids.has(id));ids.add(id)}
-     if(!first)literal(',');first=false;append(v.segments[0]);
+   for(let i=0;i<proofs.length;){
+     const v=proofs[i].value;
+     if(!first)literal(',');first=false;
+     let keys;
+     if(v.kind==='split-base'){
+       const split=appendSplit(proofs,i,kind,append,literal);keys=split.keys;i=split.next;
+     }else{assert(v.kind===kind&&v.segments.length===1&&v.keys.length>0);keys=v.keys;append(v.segments[0]);i++;}
+     for(const id of keys){assert(!ids.has(id));ids.add(id)}
    }
  }
  literal('{');
  for(let i=0;i<parts.length;i++){
-   const p=parts[i];assert(object(p)&&Array.isArray(p.proofs));
+   const supplied=parts[i];assert(object(supplied)&&Array.isArray(supplied.proofs));
+   // Expand only after the enclosing pack's HMAC has been checked.
+   const p={kind:supplied.kind,proofs:supplied.proofs.flatMap(proof=>proof.value.kind==='split-pack'?proof.value.chunks.map(value=>({value})):[proof])};
+   if(p.proofs.length>2048)throw new PreparedCapacity();
    const index=preparedKeys.indexOf(p.kind);assert(index>=0&&!(mask&(1<<index)));mask|=1<<index;
    if(i)literal(',');literal(JSON.stringify(p.kind)+':');
    if(p.kind===cards){literal('{');map(p.proofs,cards);literal('}');}
-   else if(p.kind===nav){
+   else if(p.kind===nav&&p.proofs[0]?.value.kind==='split-base'){
+     assert(appendSplit(p.proofs,0,nav,append,literal,proofs=>map(proofs,'sessions')).next===p.proofs.length);
+   }else if(p.kind===nav){
      assert(p.proofs.length>=1&&p.proofs[0].value.kind===nav&&p.proofs[0].value.segments.length===2);
      append(p.proofs[0].value.segments[0]);map(p.proofs.slice(1),'sessions');append(p.proofs[0].value.segments[1]);
-   }else{assert(p.proofs.length===1&&p.proofs[0].value.kind===p.kind&&p.proofs[0].value.segments.length===1);append(p.proofs[0].value.segments[0]);}
+   }else if(p.proofs[0]?.value.kind==='split-base'){assert(appendSplit(p.proofs,0,p.kind,append,literal).next===p.proofs.length);}
+   else{assert(p.proofs.length===1&&p.proofs[0].value.kind===p.kind&&p.proofs[0].value.segments.length===1);append(p.proofs[0].value.segments[0]);}
  }
  literal('}');
  assert((mask&base.value.mask)===base.value.mask);

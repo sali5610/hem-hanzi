@@ -59,7 +59,7 @@ function offlineStatus(){
   document.querySelector('#sync-now').hidden=false;
 }
 
-const safeWriteReason=reason=>/^(?:REQUEST-JSON|REQUEST-ENVELOPE|SAVE-PARTITIONS|PREPARE-FRAGMENT|PREPARE-COMMIT|PORTABLE-[A-Z]+)$/.test(reason||'')?reason:'';
+const safeWriteReason=reason=>/^(?:REQUEST-JSON|REQUEST-ENVELOPE|SAVE-PARTITIONS|PREPARE-FRAGMENT|PREPARE-COMMIT|PREPARE-INTERNAL|PORTABLE-[A-Z]+)$/.test(reason||'')?reason:'';
 const device=store.getItem('hanzi-device') || crypto.randomUUID();
 store.setItem('hanzi-device',device);
 const scoped = key => localPreview ? 'hanzi-cloudflare-preview-v1:'+key : 'hanzi-user:'+scope+':'+key;
@@ -535,6 +535,101 @@ function preparedParts(data){
     return {kind,fragments};
   });
 }
+// Client planner is only a transport optimization. The Worker independently
+// checks permitted paths, the complete shell schema and every signed chunk.
+function preparedSplitPlan(part,target=65000){
+  const unit=part.kind,entryUnit=unit===saveKeys[0]||unit==='sessions';
+  if(!entryUnit&&![saveKeys[1],saveKeys[2],saveKeys[3]].includes(unit))return null;
+  const entries=Object.entries(part.data);
+  if(entryUnit&&(entries.length!==1||entries[0][0].length>256))return null;
+  const id=entryUnit?entries[0][0]:null,original=entryUnit?entries[0][1]:part.data;
+  if(!transferObject(original))return null;
+  const shell=JSON.parse(JSON.stringify(original)),holes=[],chunks=[];
+  const size=v=>new Blob([JSON.stringify(v)]).size;
+  const required=['tiles','selected','roundHits','roundHinted','activeWords','assemblyWords','assemblyPieces','assemblySlots'];
+  const marker=unit==='sessions'&&original.screenReceipt?.kind==='cumulative'&&Object.values(original.boards||{}).some(b=>b?.recallSubstituted)?original.screenReceipt.position?.index:null;
+  function mode(path){
+    const [a,b,c]=path,n=path.length;
+    if(unit==='sessions'){
+      if(a==='boards'){
+        if(Object.hasOwn(original.boards?.[b]||{},'recallSubstituted'))return null;
+        if(n===2&&typeof b==='string')return 'board';
+        if(n>=3&&!['recallSubstituted','reviewSkipped','complete'].includes(c))return n===3&&required.includes(c)?'array':'generic';
+        return null;
+      }
+      if(a==='activities'){
+        if(b===marker)return null;
+        if(n===2&&Number.isSafeInteger(b))return 'activity';
+        if(n>=3&&c!=='key')return n===3&&c==='pool'?'array':'generic';
+        return null;
+      }
+      if(a==='completed')return n===1?'nonempty-array':null;
+      return ['id','context','index','page','skillAnsweredAt','skillAnswers','skillFailures','screenReceipt','compacted','finished','groupedCurriculum'].includes(a)?null:'generic';
+    }
+    if(unit===saveKeys[0]){
+      if(a==='upgradeTimes')return n===1?'upgrades':null;
+      if(['seen','wrong','cleanRounds','tier'].includes(a))return null;
+      if(['h','p','m'].includes(a))return n===1?'string':null;
+      return a==='memorySrs'&&n===1?'object':'generic';
+    }
+    if(unit===saveKeys[3])return ['sessions','supplementalTurn','version','unlocked'].includes(a)?null:a==='coverage'&&n===1?'object':'generic';
+    if(unit===saveKeys[1])return a==='audioPreferences'?null:a==='completed'&&n===1?'object':'generic';
+    if(unit===saveKeys[2]){
+      if(a==='selected')return n===1?'ints':null;
+      if(a==='done'&&n===1)return null;
+      return a==='done'&&n===2?'object':'generic';
+    }
+    return null;
+  }
+  function add(parent,key,path,type,groups,total){
+    if(!groups.length)return false;
+    let offset=0;
+    holes.push({path,type,count:groups.length,total});
+    for(const value of groups){
+      chunks.push({kind:'split-chunk',data:{unit,id,path,type,offset,value}});
+      offset+=type==='value'?1:type==='object'?Object.keys(value).length:value.length;
+    }
+    parent[key]=null;return true;
+  }
+  function walk(parent,key,value,path,force=false){
+    const bytes=size(value);if((bytes<2000&&!force)||path.length>58)return;
+    const m=mode(path),type=Array.isArray(value)?'array':transferObject(value)?'object':typeof value==='string'?'string':null;
+    if((m==='board'||m==='activity')&&bytes<=target){
+      if(m==='board'&&value?.complete===true&&Object.keys(value).every(k=>k==='complete'||k==='reviewSkipped'))return;
+      add(parent,key,path,'value',[value],1);return;
+    }
+    if((m==='generic'||m===type||type==='array'&&['upgrades','ints','nonempty-array'].includes(m))&&type){
+      if(type==='string'){
+        const groups=[],step=Math.max(1000,Math.floor(target/6));
+        for(let i=0;i<value.length;){let end=Math.min(value.length,i+step);
+          if(end<value.length&&/[\uD800-\uDBFF]/.test(value[end-1])&&/[\uDC00-\uDFFF]/.test(value[end]))end--;
+          groups.push(value.slice(i,end));i=end;
+        }
+        if(groups.length&&add(parent,key,path,type,groups,value.length))return;
+      }else{
+        const items=Object.entries(value);
+        if(items.length&&items.every(e=>size(type==='array'?e[1]:e)<target-500)){
+          const groups=[];let group=[],used=2;
+          for(const e of items){const n=size(type==='array'?e[1]:e)+1;if(group.length&&used+n>target){groups.push(type==='array'?group.map(e=>e[1]):Object.fromEntries(group));group=[];used=2;}group.push(e);used+=n;}
+          if(group.length)groups.push(type==='array'?group.map(e=>e[1]):Object.fromEntries(group));
+          if(add(parent,key,path,type,groups,items.length))return;
+        }
+      }
+    }
+    if(type==='object'||type==='array'){
+      // Do not recurse into fields the schema needs intact, except the
+      // explicitly separable container fields with per-child rules.
+      const container=unit==='sessions'&&(path[0]==='boards'||path[0]==='activities')||unit===saveKeys[2]&&path[0]==='done';
+      if(m||container)for(const [k,v] of Object.entries(value))walk(parent[key],k,v,[...path,type==='array'?Number(k):k],true);
+    }
+  }
+  for(const [k,v] of Object.entries(original))walk(shell,k,v,[k]);
+  if(!holes.length||size(shell)>Math.max(90000,target*2)||holes.length>512||chunks.length>512)return null;
+  const packed=[];let pack=[],used=2;
+  function flush(){if(pack.length===1)packed.push({kind:'split-chunk',data:pack[0]});else if(pack.length)packed.push({kind:'split-pack',data:{chunks:pack}});pack=[];used=2;}
+  for(const chunk of chunks){const n=size(chunk.data)+1;if(pack.length&&(used+n>target||pack.length>=96))flush();pack.push(chunk.data);used+=n;}flush();
+  return [{kind:'split-base',data:{unit,id,shell,holes}},...packed];
+}
 async function sendPreparedProgress(envelope,timeout){
   const {data,...identity}=envelope,{owner,epoch}=identity,scopeKey=JSON.stringify([owner,epoch]);
   const deadline=Date.now()+Math.max(30000,timeout);
@@ -557,15 +652,43 @@ async function sendPreparedProgress(envelope,timeout){
   const parts=preparedParts(data),tasks=parts.flatMap(p=>p.fragments.map((part,index)=>({p,part,index})));
   for(const p of parts)p.proofs=new Array(p.fragments.length);
   let unavailable=null,next=0,stopped=false;
-  async function prepare(part){
+  async function requestProof(part){
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([part.kind,part.data])));
     const key=Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join(''),cached=preparedProofs.get(key);
-    if(cached&&preparedScope===scopeKey)return [cached.proof];
+    if(cached&&preparedScope===scopeKey)return {proof:cached.proof,response:{ok:true}};
     const checked=await stage('fragment',{owner,epoch,...part});
     if(checked.response.ok){
       if(preparedScope===scopeKey)rememberProof(key,checked.proof);
-      return [checked.proof];
+      return checked;
     }
+    return checked;
+  }
+  async function split(part,plan){
+    if(!plan)return null;
+    const proofs=[];
+    for(const sub of plan){
+      if(unavailable||stopped)return {response:unavailable};
+      const checked=await requestProof(sub);
+      if(!checked.response.ok)return {response:checked.response};
+      proofs.push(checked.proof);
+    }
+    return {proofs};
+  }
+  async function prepare(part){
+    const canSplit=base.proof.value.split===1;
+    const bytes=new Blob([JSON.stringify(part.data)]).size;
+    const plan=canSplit&&bytes>150000?preparedSplitPlan(part):null;
+    if(plan){
+      let result=await split(part,plan);if(result?.proofs)return result.proofs;
+      if(!unavailable&&(result?.response?.providerCode==='CF1102'||result?.response?.status===413)){
+        const smaller=preparedSplitPlan(part,24000);if(smaller)result=await split(part,smaller);
+        if(result?.proofs)return result.proofs;
+      }
+      if(result?.response){unavailable||=result.response;return null;}
+      if(stopped||unavailable)return null;
+    }
+    const checked=await requestProof(part);
+    if(checked.response.ok)return [checked.proof];
     // Resource-limit/size failures can occur on uneven map groups. Split
     // only independent entries, never truncate a session or game state.
     const entries=Object.entries(part.data);
@@ -575,7 +698,10 @@ async function sendPreparedProgress(envelope,timeout){
       const b=await prepare({kind:part.kind,data:Object.fromEntries(entries.slice(mid))});
       return b?[...a,...b]:null;
     }
-    unavailable=checked.response;return null;
+    if(canSplit&&(checked.response.providerCode==='CF1102'||checked.response.status===413)){
+      const result=await split(part,preparedSplitPlan(part,24000));if(result?.proofs)return result.proofs;if(result?.response){unavailable||=result.response;return null;}
+    }
+    unavailable||=checked.response;return null;
   }
   async function work(){
     try{while(!stopped&&!unavailable&&next<tasks.length){
@@ -1332,8 +1458,8 @@ const TRANSFER_LIMIT=12_000_000;
 const transferObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const transferInt=v=>Number.isSafeInteger(v)&&v>=0;
 function transferAssert(ok,reason='SCHEMA'){if(!ok)throw Error('invalid-transfer:'+reason)}
-function validateTransferData(data){
-  transferAssert(transferObject(data)&&Object.keys(data).length>0&&Object.keys(data).every(k=>saveKeys.includes(k)&&transferObject(data[k])),'PARTITIONS');
+function validateTransferData(data,subtree=null){
+  if(!subtree)transferAssert(transferObject(data)&&Object.keys(data).length>0&&Object.keys(data).every(k=>saveKeys.includes(k)&&transferObject(data[k])),'PARTITIONS');
   // Saved cards and snapshots are rendered by the legacy HTML renderer.
   // Reject markup, attribute delimiters, dangerous keys and executable URLs
   // rather than importing arbitrary untrusted HTML or prototype properties.
@@ -1440,7 +1566,7 @@ function validateTransferData(data){
     }else if(typeof value==='number')transferAssert(Number.isFinite(value),'VALUE');
     else if(Array.isArray(value)){
       for(let index=0;index<value.length;index++){
-        path.push(index);walk(value[index],depth+1);path.pop();
+        path.push(index+(subtree&&depth===subtree.path.length?(subtree.offset||0):0));walk(value[index],depth+1);path.pop();
       }
     }else if(transferObject(value)){
       for(const key of Object.keys(value)){
@@ -1451,6 +1577,9 @@ function validateTransferData(data){
       }
     }else transferAssert(value===null||typeof value==='boolean','VALUE');
   }
+  // Internal prepared-fragment validation preserves the original absolute
+  // path/depth; the separately signed unit shell still uses full validation.
+  if(subtree){path.push(...subtree.path);walk(data,path.length);return data;}
   walk(data);
   const [cards,progress,lesson,nav]=saveKeys.map(k=>data[k]);
   if(cards)for(const card of Object.values(cards)){
