@@ -1,3 +1,5 @@
+- 01/01/2027: LOCAL-QUOTA release SUCCESS: exact candidate `0d528a969d9164ddb7d83231a58a243c35b4afbb`, full QA 8/8, physical iPhone native synthetic acceptance, active Worker `c00d7756-5027-4237-b07d-0b05409b2837` 100%, inactive compatible rollback `1efbb738-5930-4793-a56e-11670c8130ae`, smoke + manifest exact match PASS. User accepted unverified provider CPU risk for this release only; no database or real progress changes.
+
 - 01/01/2027: exact-candidate full QA 8/8 SUCCESS (one unchanged targeted button-browser rerun); main PR #60 exact tree. Dung explicitly accepted unverified provider CPU risk for this release only. Gated publish requested, with compatible rollback and live verification required; no production success claim yet.
 
 - 01/01/2027: requested full 8-job release candidate QA on unchanged application source; result pending GitHub Actions at exact candidate SHA. No production deployment; CPU provider gate remains open.
