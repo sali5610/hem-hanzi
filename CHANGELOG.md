@@ -1,5 +1,7 @@
 ### 01/01/2027 · LOCAL-QUOTA — rollback hiểu IDB
 
+- QA acceptance update: staging + real Chromium demo PASS, provider baseline 247 successes/0 errors but p99 23.355ms vs 10ms budget; device and provider headroom pending. No production deploy.
+
 ### 01/01/2027 · LOCAL-QUOTA release acceptance (QA-only)
 - Added pinned, synthetic iPhone PWA storage fixture to staging output only and read-only active Worker aggregate CPU diagnostic. Local generated-fixture and legacy-IDB regressions PASS; physical iPhone and provider gate pending. No application or production change.
 - Thêm build variant dừng khởi tạo migration mới nhưng giữ reader/codec, hoàn tất migration đã chuẩn bị, tiếp tục save/checkpoint/CAS chính xác cho owner đã migrate. Giữ luồng gameplay và UI.
