@@ -542,7 +542,16 @@ function art(card, cls = '', study = false) {
  }
  const example=lessonExampleWord(d);
  const meaning=quiz?quizMeaning(d):example && cardImage(example)===asset ? example.m : d.m;
- return `<img class="word-art ${cls}" src="assets/${asset}.webp?v=${timeArtwork.has(asset)?'time-20261228':medicalArtwork.has(asset)?'medical-20261228':schoolArtwork.has(asset)?'school-20261228':foodArtwork.has(asset)?'food-20261228':marketArtwork.has(asset)?'market-20261228':transportArtwork.has(asset)?'transport-20261228':calendarArtwork.has(asset)?'calendar-20261228':(asset==='hsk/part-5c0f'||asset==='hsk/modern-feel')?'leaf-opinion-1':asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}>`;
+ const src=`assets/${asset}.webp?v=${timeArtwork.has(asset)?'time-20261228':medicalArtwork.has(asset)?'medical-20261228':schoolArtwork.has(asset)?'school-20261228':foodArtwork.has(asset)?'food-20261228':marketArtwork.has(asset)?'market-20261228':transportArtwork.has(asset)?'transport-20261228':calendarArtwork.has(asset)?'calendar-20261228':(asset==='hsk/part-5c0f'||asset==='hsk/modern-feel')?'leaf-opinion-1':asset==='hsk/l9-524d-8fb9'?'front-cat-1':/^hsk\/modern-approved-scene-(rise|facing|belongings)$/.test(asset)?'scene-crop-1':'card-media-2'}`;
+ const attrs=`src="${src}" alt="Minh họa: ${escapeText(meaning)}"${study?' draggable="false"':''}`;
+ // These three square exports have a vertically elongated sun. Keep the
+ // original URLs and apply the correction after resolving the saved context.
+ const sunPath=asset==='hsk/modern-am'||asset==='hsk/modern-pm';
+ if(sunPath||asset==='hsk/part-5348'){
+  const sky=sunPath?`<img src="${src}" alt="" draggable="false" aria-hidden="true">`:'';
+  return `<span class="word-art sun-art ${cls} ${sunPath?'sun-path':'sun-noon'}"><span><img ${attrs}>${sky}</span></span>`;
+ }
+ return `<img class="word-art ${cls}" ${attrs}>`;
 }
 function artClue(card,quiz=false){
  return `<span class="radical-clue">${escapeText(quiz?quizMeaning(card):currentCardContext(card).m)}</span>`;

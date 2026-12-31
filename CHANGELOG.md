@@ -1,3 +1,6 @@
+### 31/12/2026 · Tỉ lệ mặt trời trên thẻ 上, 下 và 午
+- Chỉnh tỉ lệ hiển thị ba tranh bị kéo dọc ở 5 ngữ cảnh bài 7, 8 và 14. Giữ nguyên WebP đã duyệt, đường đi của mặt trời trên thẻ vuông, các nghĩa khác và tiến trình học.
+
 ### 31/12/2026 · Phục hồi lỗi giữa phiên học – BOOT-ENTRY-cloud-save
 - Tách trạng thái bootstrap khỏi overlay phục hồi lưu/cập nhật; giữ nguyên lỗi và CTA retry chính xác, mã LOCAL-QUOTA/ACCESS/CONFLICT/RECOVERY/ACTION không chứa dữ liệu cá nhân. Không ghi lại device ID đã có. Chặn ghi/auto-reload giữa bàn khi danh tính/reset thay đổi; yêu cầu mở lại rõ ràng. Khóa thao tác từ lúc cài snapshot incoming đến reload. Chặn response 200 thiếu danh tính; bảo toàn metadata migration khi giá trị đã đổi, xử lý IndexedDB blocked, lỗi đọc/ghi và retry. Boot asset lỗi ở PWA thử đường kích hoạt đã xác minh trước retry. Không đổi schema, hosting, database, hay tiến độ thật.
 
