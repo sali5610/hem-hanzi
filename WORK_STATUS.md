@@ -1,3 +1,6 @@
+### 31/12/2026 · Release QA regression repair
+Run 52950380327 failed extended-regression (obsolete mode switch and reload-fence expectation) and button-browser (16px recognition status spacing lost). Keep old document fenced through reload, verify no action can modify durable writes and fresh document clears fence, test status label and real automatic progression; restore approved active/completed arena spacing with the non-interactive status, realistic browser fixture. Local legacy-write-gameplay PASS; navigation flow reached lesson 7 without prior failure, full result pending. Stamp script --check PASS 34 assets. Local browser binary unavailable; full exact SHA QA required, no production change.
+
 ### 31/12/2026 · Release candidate — phục hồi giữa phiên và tỉ lệ tranh
 Dung yêu cầu Chốt deploy. Development `7498a0f819cda5fbd8fa10e98c7689137f307f7e`, main `fa02099e8a298ba64db4c23accacd6b0003cc370`; main không có thay đổi tree riêng so với merge-base `b5888fdf`. Staging 52949771482 SUCCESS. Chạy full QA 8/8 exact candidate; giữ mọi gate, định danh rollback `384a0d2e-eb78-47a4-befc-de19adae72a7` (phải xác minh active 100% trước publish). Không đổi hosting/domain/D1/OAuth/schema/tiến trình thật. Chưa merge/publish, chưa nghiệm thu iPhone thật.
 

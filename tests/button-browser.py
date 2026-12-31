@@ -200,6 +200,7 @@ def check_result_spacing(browser, width, height, touch):
     page.set_content('<!doctype html><html lang="vi"><body class="screen-play"><main id="playpage" class="game-layout"><section class="arena">'+arena+'</section></main></body></html>')
     for name in links.styles:
         page.add_style_tag(content=(root / name).read_text())
+    page.locator('#matchtype').evaluate('(e)=>e.textContent="Úp · Chữ – chữ"')
     page.locator('#gamechoices').evaluate('(e)=>e.innerHTML="<button aria-pressed=true>Ráp</button><button>Nhớ</button>"')
     page.locator('#title').evaluate('(e)=>e.textContent="Nhận mặt bộ thủ"')
     page.locator('#lesson').evaluate('(e)=>e.textContent="Bài 1 · Chào hỏi · lượt 1/6"')
@@ -424,6 +425,7 @@ def check_active_arena_spacing(browser, width, height, touch):
     page.locator('#title').evaluate('(e)=>e.textContent="Ráp thành chữ"')
     page.locator('#lesson').evaluate('(e)=>e.textContent="Bài 1 · Chào hỏi · lượt 1/3"')
     page.locator('#instruction').evaluate('(e)=>e.textContent="Chọn bộ thủ, rồi chạm vào vị trí của bộ trong chữ."')
+    page.locator('#matchtype').evaluate('(e)=>e.textContent="Úp · Chữ – chữ"')
     page.locator('#gamechoices').evaluate('(e)=>e.innerHTML="<button>Ráp</button><button>Nhớ</button>"')
     def gap(a,b):
         x,y=page.locator(a).bounding_box(),page.locator(b).bounding_box()

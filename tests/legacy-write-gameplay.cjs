@@ -31,10 +31,14 @@ for(const activity of ['radicals','assembly','words']){
  const afterFailure=run('matched');run('restartBoard()');assert.equal(run('matched'),afterFailure);
  app.setFailureKey(null);run('retryLegacyFailure()');
  assert.equal(app.reloads(),1);
- assert.equal(run('gameStorage.fenced'),false);
+ assert.equal(run('gameStorage.fenced'),true,'the old document remains fenced until reload');
+ const afterRetry=raw(app);
+ run("gameStorage.runAction(()=>{throw Error('old document must not accept actions')})");
+ assert.deepEqual(raw(app),afterRetry,activity+' pending reload cannot change durable writes');
  const durableBook=JSON.parse(app.storage.get(prefix+partitions[0]));
  const hash=run('location.hash');
  app=make(app.storage,hash);run=app.run;
+ assert.equal(run('gameStorage.fenced'),false,'reopened document clears the reload fence');
  assert.equal(run('roundToken'),token);
  assert.equal(run('matched'),count+1,activity+' exactly one solved item after retry and reload');
  const restoredBook=JSON.parse(run('JSON.stringify(book)'));

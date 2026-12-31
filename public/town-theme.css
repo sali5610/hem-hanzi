@@ -333,7 +333,7 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
 }
 /* Hidden instructions no longer provide separation on a completed board.
    Reserve section spacing only when the mode/format controls are visible. */
-#playpage .arena:has(#round-actions:not([hidden])):has(> .match-type:not([hidden])) > .table-surface {
+#playpage .arena:has(#round-actions:not([hidden])):has(> :is(.match-type,#matchtype):not([hidden])) > .table-surface {
  margin-block-start:16px;
 }
 #playpage .arena:has(#round-actions:not([hidden])) .toolbar {
@@ -407,7 +407,7 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
  padding:0;gap:8px;flex-wrap:wrap;justify-content:flex-end;
 }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) > .progress-track { margin:0; }
-#playpage .arena:not(:has(#round-actions:not([hidden]))) > .match-type { margin:var(--arena-gap) 0 0; }
+#playpage .arena:not(:has(#round-actions:not([hidden]))) > :is(.match-type,#matchtype) { margin:var(--arena-gap) 0 0; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) > .play-options { margin:var(--arena-gap) 0 12px; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) #instruction { margin:0;min-height:0;line-height:1.5; }
 #playpage .arena:not(:has(#round-actions:not([hidden]))) > #prompt { padding:0;margin:0 0 var(--arena-gap); }
@@ -650,4 +650,3 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
  font-weight:700;
  line-height:1.4;
 }
-#playpage .arena > #matchtype:not([hidden]) + .play-options { margin-top:4px; }

@@ -1,3 +1,6 @@
+### 31/12/2026 · Regression QA cho nhãn trạng thái và khôi phục
+- Khôi phục khoảng cách 16px giữa nhãn kiểu ghép và hướng dẫn/kết quả; giữ nhãn không tương tác. Kiểm tra tự chuyển kiểu và khóa ghi đến khi mở lại, không nới gate.
+
 ### 31/12/2026 · Tỉ lệ mặt trời trên thẻ 上, 下 và 午
 - Chỉnh tỉ lệ hiển thị ba tranh bị kéo dọc ở 5 ngữ cảnh bài 7, 8 và 14. Giữ nguyên WebP đã duyệt, đường đi của mặt trời trên thẻ vuông, các nghĩa khác và tiến trình học.
 

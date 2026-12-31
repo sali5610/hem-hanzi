@@ -33,5 +33,5 @@ export const ASSET_VERSIONS={
  "study-cards.css": "3308bdb5b0cd",
  "study-cards.js": "9b541819617e",
  "style.css": "c95c495df225",
- "town-theme.css": "e9179c894411"
+ "town-theme.css": "48a43622dc17"
 };
