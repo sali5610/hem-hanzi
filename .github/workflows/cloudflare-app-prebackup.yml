@@ -12,14 +12,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Prepare compatible rollback c995c50' || github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
+    if: github.event.head_commit.message == 'Prepare compatible rollback 0d528a9' || github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require eight successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: c995c508136b187f25980099bed52751570b3769
+          CANDIDATE: 0d528a969d9164ddb7d83231a58a243c35b4afbb
+          EXPECTED_MAIN: 689a66acde245e71adb1581b0572a58913cbf1e0
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -37,6 +38,7 @@ jobs:
                   jobs=read('/actions/runs/'+str(run['id'])+'/jobs?per_page=100')['jobs']
                   assert run['conclusion']=='success' and required.issubset({j['name'] for j in jobs if j['conclusion']=='success'}), 'Required full QA failed'
                   assert read('/git/ref/heads/development')['object']['sha']==os.environ['GITHUB_SHA'], 'Release request superseded'
+                  assert read('/git/ref/heads/main')['object']['sha']==os.environ['EXPECTED_MAIN'], 'Main changed after exact-tree integration'
                   print('PASS exact full QA',run['id']);break
               time.sleep(30)
           else: raise SystemExit('Full QA not confirmed')
@@ -44,7 +46,7 @@ jobs:
   publish:
     name: Prepare rollback; publish only if separately authorized
     needs: qa
-    if: github.event.head_commit.message == 'Prepare compatible rollback c995c50' || github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
+    if: github.event.head_commit.message == 'Prepare compatible rollback 0d528a9' || github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -53,10 +55,11 @@ jobs:
       WRANGLER_SEND_METRICS: 'false'
       # The prior active version is an identity check, NOT an IDB-safe rollback.
       PRE_RELEASE_ACTIVE_ID: 095c9ee4-b4c6-4db4-bb5a-f42a599ad1af
+      EXPECTED_MAIN: 689a66acde245e71adb1581b0572a58913cbf1e0
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c995c508136b187f25980099bed52751570b3769
+          ref: 0d528a969d9164ddb7d83231a58a243c35b4afbb
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -243,6 +246,8 @@ jobs:
               with urllib.request.build_opener(NoRedirect()).open(req,timeout=20) as res: return json.load(res)
           ref=read('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/git/ref/heads/development',os.environ['GH_TOKEN'])
           assert ref['object']['sha']==os.environ['GITHUB_SHA'],'Release request superseded'
+          main=read('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/git/ref/heads/main',os.environ['GH_TOKEN'])
+          assert main['object']['sha']==os.environ['EXPECTED_MAIN'],'Main changed before publish'
           url='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CLOUDFLARE_ACCOUNT_ID']+'/workers/scripts/hem-hanzi/deployments'
           deployments=read(url,os.environ['CLOUDFLARE_API_TOKEN'])
           assert deployments.get('success') is True
@@ -250,16 +255,16 @@ jobs:
           assert len(active)==1 and active[0]['version_id']==os.environ['PRE_RELEASE_ACTIVE_ID'] and active[0]['percentage']==100,'Active deployment changed'
           PY
       - name: Confirm rollback-only mode completed without publishing
-        if: github.event.head_commit.message == 'Prepare compatible rollback c995c50'
+        if: github.event.head_commit.message == 'Prepare compatible rollback 0d528a9'
         run: echo 'Compatible rollback prepared. Primary publish steps will remain skipped.'
       - name: Publish full app with portable import enabled and legacy migration closed
-        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --keep-vars --var HH_PORTABLE_PROGRESS:1
       - name: Verify retained bindings and secrets (read-only)
-        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -295,11 +300,11 @@ jobs:
           PY
 
       - name: Smoke-test gate and Google start
-        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
         run: python3 scripts/cloudflare-live-smoke.py
 
       - name: Verify live release manifest matches the published build
-        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
         run: |
           python3 - <<'PY'
           import json, pathlib, re, urllib.request
@@ -316,7 +321,35 @@ jobs:
           print('PASS: live release manifest',expected['release'])
           PY
 
-# Authorized consolidated release; exact seven-job QA and supersession gate retained.
+      - name: Confirm published active version and inactive reader-compatible rollback
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re,urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          root="https://api.cloudflare.com/client/v4/accounts/"+os.environ["CLOUDFLARE_ACCOUNT_ID"]+"/workers/scripts/hem-hanzi"
+          headers={"Authorization":"Bearer "+os.environ["CLOUDFLARE_API_TOKEN"],"Accept":"application/json"}
+          def read(path):
+              with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(root+path,headers=headers),timeout=20) as res: payload=json.load(res)
+              assert payload.get("success") is True,"Worker read failed"
+              return payload["result"]
+          with open(os.environ["RUNNER_TEMP"]+"/hanzi-compatible-rollback-id") as f: fallback=f.read().strip()
+          assert re.fullmatch(r"[a-f0-9-]{36}",fallback)
+          versions=read("/deployments")["deployments"][0]["versions"]
+          assert len(versions)==1 and versions[0]["percentage"]==100,"Unexpected active traffic split"
+          active=versions[0]["version_id"]
+          assert re.fullmatch(r"[a-f0-9-]{36}",active) and active not in (fallback,os.environ["PRE_RELEASE_ACTIVE_ID"]),"Expected new active version"
+          assert read("/versions/"+fallback)["id"]==fallback,"Compatible rollback no longer exists"
+          print("PASS active 100% version",active,"inactive compatible rollback",fallback)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out: out.write("Active 100%: "+active+"\nInactive compatible rollback: "+fallback+"\n")
+          PY
+
+# Authorized consolidated release; exact eight-job QA and supersession gate retained.
+# 2027-01-01: explicit one-release provider CPU risk acceptance; all other gates unchanged.
 
 # 2026-12-13: re-request exact QA-passed 1f32af7 after unrelated opt-in room asset superseded prior request; release PR #14 pins that tested snapshot. All existing release guards remain unchanged.
 

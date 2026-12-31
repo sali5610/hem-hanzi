@@ -1,3 +1,5 @@
+- 01/01/2027: exact-candidate full QA 8/8 SUCCESS (one unchanged targeted button-browser rerun); main PR #60 exact tree. Dung explicitly accepted unverified provider CPU risk for this release only. Gated publish requested, with compatible rollback and live verification required; no production success claim yet.
+
 - 01/01/2027: requested full 8-job release candidate QA on unchanged application source; result pending GitHub Actions at exact candidate SHA. No production deployment; CPU provider gate remains open.
 
 - 01/01/2027: isolated Cloudflare CPU probe blocked by HTTP 403 on temporary Worker settings preflight, before any upload. CI synthetic self-test PASS; cleanup step SUCCESS, production active and rollback confirmed unchanged; provider headroom remains unverified. No resource created or production deploy.
