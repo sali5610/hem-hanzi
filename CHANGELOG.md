@@ -1,5 +1,7 @@
 ### 01/01/2027 · LOCAL-QUOTA — rollback hiểu IDB
 
+- 01/01/2027: physical installed iPhone native fixture acceptance PASS on pinned candidate; provider CPU aggregate breakdown pending. No production changes.
+
 - QA acceptance update: staging + real Chromium demo PASS, provider baseline 247 successes/0 errors but p99 23.355ms vs 10ms budget; device and provider headroom pending. No production deploy.
 
 ### 01/01/2027 · LOCAL-QUOTA release acceptance (QA-only)

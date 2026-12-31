@@ -25,6 +25,12 @@ def check():
     if len(bindings) != 1 or bindings[0].get("type") != "d1" or (bindings[0].get("database_id") or bindings[0].get("id")) != "f725bde3-99d5-4cff-9101-6afc54eb036a":
         raise ValueError("Expected D1 binding missing or mismatched")
     print("PASS: authenticated read of hem-hanzi; expected D1 binding matches. No deployment or database access.")
+    # Only permit booleans/numeric CPU budget from settings. Never log bindings,
+    # environment variables, secrets, URLs or actual configuration payloads.
+    observability=result.get("observability") or {}
+    logs=observability.get("logs") or {}
+    safe={"observability_enabled":observability.get("enabled"),"logs_enabled":logs.get("enabled"),"invocation_logs":logs.get("invocation_logs"),"cpu_ms_limit":(result.get("limits") or {}).get("cpu_ms")}
+    print("Worker settings safe summary: "+json.dumps({k:v for k,v in safe.items() if isinstance(v,(int,float,bool)) or v is None}))
 
 # This one read-only baseline is pinned to the currently active release.
 EXPECTED_ACTIVE = "095c9ee4-b4c6-4db4-bb5a-f42a599ad1af"
@@ -102,6 +108,51 @@ def worker_outcomes(start,end):
         print("Worker invocation metrics unavailable: request or schema failed")
 
 
+# Aggregate only. No URLs, per-invocation records, geo/device dimensions or data.
+# Same observation window, compare by protocol/status and depth of CPU/GC/startup.
+def cpu_breakdown(start,end):
+    account=os.environ["CLOUDFLARE_ACCOUNT_ID"]
+    token=os.environ["CLOUDFLARE_API_TOKEN"]
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kwargs): return None
+    opener=urllib.request.build_opener(NoRedirect())
+    variables={"accountTag":account,"scriptName":"hem-hanzi","datetimeStart":start.isoformat(timespec="seconds").replace("+00:00","Z"),"datetimeEnd":end.isoformat(timespec="seconds").replace("+00:00","Z")}
+    # Separate queries: additional schema fields may not be available on this plan.
+    groups=(
+        ("status+usage+http", "status usageModel httpResponseStatus", "cpuTimeP50 cpuTimeP95 cpuTimeP99", "cpuTime"),
+        ("startup+gc", "status", "cpuTimeP50 cpuTimeP95 cpuTimeP99 startupCpuTimeUsP99 gcTimeUsP99", "cpuTime startupCpuTimeUs gcTimeUs"),
+        ("hour", "datetimeHour status", "cpuTimeP50 cpuTimeP95 cpuTimeP99", "cpuTime"),
+    )
+    for label,dimensions,quantiles,maximum in groups:
+        query="""query HHCPUBreakdown($accountTag:string,$datetimeStart:string,$datetimeEnd:string,$scriptName:string){
+          viewer{accounts(filter:{accountTag:$accountTag}){workersInvocationsAdaptive(limit:100,filter:{scriptName:$scriptName,datetime_geq:$datetimeStart,datetime_leq:$datetimeEnd}){
+            dimensions{DIM} sum{requests errors} quantiles{Q} max{MAX}
+          }}}
+        }""".replace("DIM",dimensions).replace("Q}",quantiles+"}").replace("MAX",maximum)
+        request=urllib.request.Request("https://api.cloudflare.com/client/v4/graphql",data=json.dumps({"query":query,"variables":variables}).encode(),
+            headers={"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"},method="POST")
+        try:
+            with opener.open(request,timeout=20) as response: payload=json.load(response)
+            if payload.get("errors"):
+                print("CPU breakdown "+label+": unavailable (schema/permission)");continue
+            rows=payload["data"]["viewer"]["accounts"][0]["workersInvocationsAdaptive"]
+            for row in rows:
+                d=row.get("dimensions") or {}
+                safe={}
+                for k in dimensions.split():
+                    v=d.get(k)
+                    if k=="httpResponseStatus" and isinstance(v,int) and 0<=v<=599:safe[k]=v
+                    elif k=="datetimeHour" and isinstance(v,str) and re.fullmatch(r"[0-9T:Z.+-]{10,32}",v):safe[k]=v
+                    elif k in ("status","usageModel") and isinstance(v,str) and re.fullmatch(r"[A-Za-z0-9_-]{1,32}",v):safe[k]=v
+                for name,allowed in (("sum",("requests","errors")),("quantiles",quantiles.split()),("max",maximum.split())):
+                    for key,value in (row.get(name) or {}).items():
+                        if key in allowed and isinstance(value,(int,float)):safe[name+"."+key]=value
+                print("CPU breakdown "+label+": "+json.dumps(safe,sort_keys=True))
+            if not rows: print("CPU breakdown "+label+": no aggregate rows")
+        except urllib.error.HTTPError as error: print("CPU breakdown "+label+": HTTP "+str(error.code))
+        except Exception: print("CPU breakdown "+label+": request or schema unavailable")
+
+
 # Fixed route/method aggregates, dry query, never retrieve invocation records.
 def progress_outcomes(start,end):
     from datetime import datetime, timedelta, timezone
@@ -155,6 +206,7 @@ if __name__ == "__main__":
             start=max(end-timedelta(hours=12),deployed_at)
             print("Baseline window UTC: "+start.isoformat()+" to "+end.isoformat())
             worker_outcomes(start,end)
+            cpu_breakdown(start,end)
             progress_outcomes(start,end)
             if active_deployment()!=deployed_at: raise ValueError("Active deployment changed during query")
     except ValueError as error:
