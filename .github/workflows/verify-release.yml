@@ -285,6 +285,7 @@ jobs:
       - run: node tests/standalone-google-auth.mjs
       - run: node tests/standalone-import.cjs
       - run: node tests/standalone-progress.mjs
+      - run: node tests/prepared-hmac-compat.mjs
       - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) }}
         run: node tests/audio-settings.cjs
       - run: node tests/portable-validation.cjs
@@ -292,12 +293,12 @@ jobs:
       - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) }}
         run: npm run build:standalone-qa
       - name: Build staging binding with synthetic UUID (no deploy)
-        if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) }}
+        if: ${{ ((github.event_name == 'workflow_dispatch' && (inputs.suite == 'full' || inputs.suite == 'auth')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa auth]')))) }}
         run: npm run build:standalone-qa
         env:
           HH_STANDALONE_PROFILE: staging
           HH_STAGING_D1_ID: 12345678-1234-1234-1234-123456789abc
-      - if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) }}
+      - if: ${{ ((github.event_name == 'workflow_dispatch' && (inputs.suite == 'full' || inputs.suite == 'auth')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full qa]') || contains(github.event.head_commit.message, '[qa auth]')))) }}
         run: node tests/standalone-built-entry.mjs
 
   storage-scale:
@@ -357,3 +358,4 @@ jobs:
           name: mandarin-audio-audit-${{ github.sha }}
           path: mandarin-audio-audit.json
           if-no-files-found: error
+

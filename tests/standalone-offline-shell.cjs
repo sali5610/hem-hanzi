@@ -5,12 +5,12 @@ const {webcrypto}=require('node:crypto');
 (async()=>{
  const folder=await fs.mkdtemp(path.join(os.tmpdir(),'hh-offline-shell-'));
  try{
-  const files={'index.html':'<!doctype html><html lang="vi"><title>Fixture</title>','app.js':'/* fixture boot */','style.css':'/* fixture style */','favicon.svg':'svg','apple-touch-icon.png':'png','assets/hanzi-loading.gif':'gif','assets/review-kitten.webp':'kitten','assets/pho/house.webp':'house','assets/hsk/one.webp':'one','assets/hsk/two.webp':'two','assets/mandarin/one.mp3':'1234567890','assets/living-world/lesson-room-10.json':'{"tiles":[]}'};
+  const files={'index.html':'<!doctype html><html lang="vi"><title>Fixture</title>','app.js':'/* fixture boot */','cloud-save.js':'const legacyIDBReadVersions=[1];','style.css':'/* fixture style */','favicon.svg':'svg','apple-touch-icon.png':'png','assets/hanzi-loading.gif':'gif','assets/review-kitten.webp':'kitten','assets/pho/house.webp':'house','assets/hsk/one.webp':'one','assets/hsk/two.webp':'two','assets/mandarin/one.mp3':'1234567890','assets/living-world/lesson-room-10.json':'{"tiles":[]}'};
   for(const [name,body] of Object.entries(files)){const file=path.join(folder,name);await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,body);}
   const {preparePwaShell}=await import('../scripts/prepare-pwa-shell.mjs');
   const release=await preparePwaShell(folder,{standaloneOfflineNavigation:true});
   const live=JSON.parse(await fs.readFile(path.join(folder,'hh-release.json'),'utf8'));
-  assert.equal(live.release,release);
+  assert.equal(live.release,release);assert.deepEqual(live.legacyStorageReaders,[1]);
   assert.match(live.assets['app.js'],/^[a-f0-9]{12}$/);
   await fs.writeFile(path.join(folder,'assets/hsk/one.webp'),'new image');
   assert.notEqual(await preparePwaShell(folder,{standaloneOfflineNavigation:true}),release,'media-only update changes full release identity');
@@ -22,11 +22,12 @@ const {webcrypto}=require('node:crypto');
   assert.ok(html.includes('name="hh-shell-release" content="'+release+'"'));
   const origin='https://fixture.test',normalize=v=>new URL(typeof v==='string'?v:v.url,origin).href;
   const map=new Map(),events={},requests=[];
-  let rejectCopy=false;
+  let rejectCopy=false,mediaFull=false;
  const caches={keys:async()=>[...map.keys()],delete:async k=>map.delete(k),open:async k=>{
    if(!map.has(k))map.set(k,new Map());const entries=map.get(k);
    return {match:async v=>entries.get(normalize(v))?.clone(),put:async(v,r)=>{
     if(rejectCopy&&k==='hh-static-media-v1'){rejectCopy=false;throw new Error('quota');}
+    if(mediaFull&&k==='hh-static-media-v1')throw Object.assign(Error('full'),{name:'QuotaExceededError'});
     entries.set(normalize(v),r.clone());
    },delete:async v=>entries.delete(normalize(v)),keys:async()=>[...entries.keys()].map(url=>({url}))};
   }};
@@ -56,15 +57,17 @@ const {webcrypto}=require('node:crypto');
   ctx.self.clients={matchAll:async()=>openWindows};
   ctx.self.skipWaiting=async()=>{skipCount++};
   await lifecycle('install');assert.equal(skipCount,0);
-  const requestActivation=async target=>{
-    let job,response;events.message({data:{type:'hh-activate-shell',release:target},source:{id:'caller'},ports:[{postMessage:m=>response=m}],waitUntil:p=>job=p});
+  const requestActivation=async (target,required)=>{
+    let job,response;events.message({data:{type:'hh-activate-shell',release:target,requiredLegacyStorageReader:required},source:{id:'caller'},ports:[{postMessage:m=>response=m}],waitUntil:p=>job=p});
     await job;return response;
   };
   assert.equal((await requestActivation('old')).result,'stale');assert.equal(skipCount,0);
+  assert.equal((await requestActivation(release,2)).result,'update-reader-incompatible');assert.equal(skipCount,0);
+  let info;events.message({data:{type:'hh-shell-info'},ports:[{postMessage:m=>info=m}]});assert.deepEqual(JSON.parse(JSON.stringify(info.legacyStorageReaders)),[1]);
   openWindows.push({id:'other'});
   assert.equal((await requestActivation(release)).result,'other-windows');assert.equal(skipCount,0);
   openWindows.pop();
-  assert.equal((await requestActivation(release)).result,'accepted');assert.equal(skipCount,1);
+  assert.equal((await requestActivation(release,1)).result,'accepted');assert.equal(skipCount,1);
   await lifecycle('activate');
   const cached=[...map.values()][0];
   assert.equal(cached.has(origin+'/hh-offline-shell.html'),true);
@@ -116,6 +119,52 @@ const {webcrypto}=require('node:crypto');
   assert.equal(report.done,report.total,'media survives release activation');assert.equal(requests.length,fetched);
   const mediaCache=map.get('hh-static-media-v1');
   mediaCache.delete(origin+'/assets/hsk/one.webp');report=await warm(false);assert.equal(report.failed,1);
+  // A real Cache Storage quota refusal does not repeatedly warm missing
+  // media or evict other verified assets. Foreground online requests still
+  // receive verified bytes, and a later warm can finish after space returns.
+  connection=true;mediaFull=true;
+  mediaCache.delete(origin+'/assets/hsk/two.webp');
+  report=await warm(true);assert.equal(report.quota,true);assert.equal(report.failed,2);
+  const quotaRequests=requests.length;
+  report=await warm(true);assert.equal(report.quota,true);assert.equal(requests.length,quotaRequests);
+  assert.equal(await (await handle('/assets/hsk/one.webp','cors')).text(),'one');
+  assert(mediaCache.has(origin+'/assets/mandarin/one.mp3'),'verified media kept');
+  assert(!mediaCache.has(origin+'/assets/hsk/one.webp'));
+  mediaFull=false;vm.runInContext('mediaQuotaUntil=0',nextCtx);
+  report=await warm(true);assert.equal(report.failed,0);assert.equal(report.done,report.total);
+  // A low headroom estimate and an explicit progress storage-pressure signal
+  // both stop optional writes before rebuilding the offline pack.
+  mediaCache.delete(origin+'/assets/hsk/one.webp');
+  nextCtx.navigator={storage:{estimate:async()=>({usage:64*1024*1024,quota:80*1024*1024})}};
+  vm.runInContext('mediaEstimateAt=0;mediaQuotaUntil=0',nextCtx);
+  const beforeReserve=requests.length;
+  report=await warm(true);assert.equal(report.quota,true);assert.equal(report.failed,1);assert.equal(requests.length,beforeReserve);
+  assert(mediaCache.has(origin+'/assets/mandarin/one.mp3'));
+  vm.runInContext('mediaQuotaUntil=0',nextCtx);
+  nextCtx.navigator={storage:{estimate:async()=>({usage:0,quota:1024*1024*1024})}};
+  events.message({data:{type:'hh-progress-storage-pressure'},source:{id:'fixture'}});
+  report=await warm(true);assert.equal(report.quota,true);assert.equal(requests.length,beforeReserve);
+  vm.runInContext('mediaEstimateAt=0;mediaQuotaUntil=0',nextCtx);
+  report=await warm(true);assert.equal(report.failed,0);
+  // Only explicit recovery prunes verified image/audio from the OPTIONAL
+  // cache. Other caches, shell assets, JSON content and arbitrary responses
+  // are preserved, and warm cannot refill the space immediately.
+  mediaCache.set(origin+'/api/progress',new Response('private sentinel'));
+  mediaCache.set(origin+'/assets/hsk/unlisted.webp',new Response('unlisted'));
+  mediaCache.set(origin+'/assets/hsk/one.webp',new Response('not verified',{headers:{'X-HH-Sha256':'wrong'}}));
+  map.set('unrelated-cache',new Map([[origin+'/assets/hsk/two.webp',new Response('keep')]]));
+  const shellName=[...map.keys()].find(k=>k.startsWith('hh-static-shell-v1-'));
+  const shellBefore=[...map.get(shellName).keys()];
+  let reclaimed,job;
+  events.message({data:{type:'hh-reclaim-optional-media'},source:{id:'fixture'},ports:[{postMessage:m=>reclaimed=m}],waitUntil:p=>job=p});await job;
+  assert.equal(reclaimed.result,'reclaimed');assert.equal(reclaimed.removed,2);assert.equal(reclaimed.bytes,13);
+  assert(mediaCache.has(origin+'/assets/living-world/lesson-room-10.json'));assert(mediaCache.has(origin+'/api/progress'));assert(mediaCache.has(origin+'/assets/hsk/unlisted.webp'));assert(mediaCache.has(origin+'/assets/hsk/one.webp'));
+  assert.deepEqual([...map.get(shellName).keys()],shellBefore);assert.equal(map.get('unrelated-cache').size,1);
+  const afterReclaim=requests.length;report=await warm(true);assert.equal(report.quota,true);assert.equal(requests.length,afterReclaim);
+  // Quota pressure must not shorten the longer recovery pause.
+  const until=vm.runInContext('mediaQuotaUntil',nextCtx);
+  events.message({data:{type:'hh-progress-storage-pressure'},source:{id:'fixture'}});
+  assert(vm.runInContext('mediaQuotaUntil',nextCtx)>=until);
   // Real gate logic, with synthetic identity service. No D1 or OAuth accessed.
   const entry=await fs.readFile(path.join(__dirname,'../worker/standalone-entry.mjs'),'utf8');
   const gate=new Function('portableProgressEnabled','verifiedStandaloneSession','standaloneProgressContext',entry.replace(/^import .*;\n/gm,'').replace('export async function standaloneEntry','async function standaloneEntry')+'\nreturn standaloneEntry;')(

@@ -250,3 +250,27 @@ for(const context of ['lesson','challenge','mix','manual','due','mistakes']){
  assert.equal(run('!!playSession.pendingGrade'),false);
 }
 console.log('Wrong/hint, assembly explanation and final review result checkpoints PASS');
+
+// Real gameplay handlers under a realistic byte cap, not an unconditional
+// mocked exception. Use only synthetic fixture history and preserve every bit.
+for(const activity of ['radicals','assembly','characters','words']){
+ const options={legacyStorage:true,standaloneStorage:true,now:1000};
+ let app=makeApp(new Map(),'#learn',null,options),run=app.run;
+ if(activity==='radicals')run('startLesson(1)');else openActivity(run,activity);
+ const rawNav='hanzi-user:quota-fixture-owner:hanzi-match-navigation-v1';
+ run("navigationData.reading=Object.fromEntries(Array.from({length:1500},(_,i)=>['fixture-'+i,{at:1000,hints:['Giải nghĩa chữ Hán','𠮷'],answer:'synthetic'}]));navPersist()");
+ assert(app.storage.get(rawNav).length>32768);
+ const size=()=>[...app.storage].reduce((n,[k,v])=>n+2*(k.length+v.length),0);
+ app.setQuotaBudget(size()-1000);
+ run('offlineMode=true');
+ if(activity==='assembly')run('chosenPiece=assemblyPieces[0].id;placeAssembly(0)');
+ else run('pick(tiles.findIndex(t=>!t.done))');
+ assert(app.quotaFailures()>0,activity+' must hit the actual quota boundary');
+ assert(app.storage.get(rawNav).startsWith('!HH-LOCAL-LZ1:'),activity+' compact representation');
+ assert.equal(run('gameStorage.fenced'),false);
+ const expected=run('JSON.stringify(playSession)'),reading=run('JSON.stringify(navigationData.reading)');
+ const restored=makeApp(app.storage,run('location.hash'),null,{...options,now:3000});
+ assert.equal(restored.run('JSON.stringify(playSession)'),expected,activity+' exact board after cold reopen');
+ assert.equal(restored.run('JSON.stringify(navigationData.reading)'),reading,activity+' exact history after cold reopen');
+ console.log('Real gameplay quota boundary and exact cold reopen:',activity,'PASS');
+}

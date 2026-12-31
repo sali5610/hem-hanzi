@@ -4,6 +4,7 @@
 // byte-aligned DEFLATE sequence. Signed fragments can be reused by this owner
 // and epoch. Commit joins them and checks one account/revision/session CAS.
 import { Buffer } from 'node:buffer';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { deflateRawSync, gunzipSync, constants, crc32 } from 'node:zlib';
 import { validateTransferData, emptyTransferTarget } from './portable-progress-validation.mjs';
 import { prepareSplitBase, prepareSplitChunk, appendSplit } from './prepared-split.mjs';
@@ -16,16 +17,20 @@ const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const assert=(ok)=>{if(!ok)throw Error('prepared-invalid')};
 const enc=new TextEncoder();
 const bytes=s=>Buffer.from(s,'utf8');
-const hmacKey=env=>crypto.subtle.importKey('raw',enc.encode(env.HH_SESSION_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+// A prepared commit can authenticate hundreds of fragments. Native HMAC
+// avoids per-proof WebCrypto promises/jobs while preserving the v1 signed
+// bytes, secret and constant-time digest comparison (including old proofs).
+const hmacKey=env=>{const key=enc.encode(env.HH_SESSION_SECRET);assert(key.length!==0);return key;};
 const signedBytes=(owner,epoch,type,value)=>enc.encode(JSON.stringify(['hh-prepared-v1',owner,epoch,type,value]));
 export async function certify(env,owner,epoch,type,value){
- const key=await hmacKey(env);
- const mac=await crypto.subtle.sign('HMAC',key,signedBytes(owner,epoch,type,value));
- return {value,mac:Buffer.from(mac).toString('hex')};
+ const key=hmacKey(env);
+ const mac=createHmac('sha256',key).update(signedBytes(owner,epoch,type,value)).digest('hex');
+ return {value,mac};
 }
-async function verify(key,owner,epoch,type,proof){
- if(!object(proof)||Object.keys(proof).length!==2||!object(proof.value)||!(/^[a-f0-9]{64}$/).test(proof.mac||''))return false;
- return crypto.subtle.verify('HMAC',key,Buffer.from(proof.mac,'hex'),signedBytes(owner,epoch,type,proof.value));
+function verify(key,owner,epoch,type,proof){
+ if(!object(proof)||Object.keys(proof).length!==2||!object(proof.value)||typeof proof.mac!=='string'||!(/^[a-f0-9]{64}$/).test(proof.mac))return false;
+ const expected=createHmac('sha256',key).update(signedBytes(owner,epoch,type,proof.value)).digest();
+ return timingSafeEqual(expected,Buffer.from(proof.mac,'hex'));
 }
 export async function storedHash(payload){
  return Buffer.from(await crypto.subtle.digest('SHA-256',enc.encode(payload))).toString('hex');
@@ -114,14 +119,15 @@ export function preparedEmpty(payload,packed){
 }
 export class PreparedCapacity extends Error{}
 export async function assemblePrepared(env,owner,epoch,base,parts){
- const key=await hmacKey(env);
- assert(await verify(key,owner,epoch,'base',base));
+ const key=hmacKey(env);
+ assert(verify(key,owner,epoch,'base',base));
  assert(Array.isArray(parts)&&parts.length>0&&parts.length<=4);
  const all=parts.flatMap(p=>Array.isArray(p?.proofs)?p.proofs:[]);
  if(all.length>512)throw new PreparedCapacity();
  // Verify before trusting any bytes, CRC, lengths or key list.
- const verified=await Promise.all(all.map(p=>verify(key,owner,epoch,'fragment',p)));
- assert(verified.every(Boolean));
+ let valid=true;
+ for(const proof of all){const checked=verify(key,owner,epoch,'fragment',proof);valid=valid&&checked;}
+ assert(valid);
  let mask=0,rawSize=0,rawCRC=0,compressedSize=0;const chunks=[];
  function append(s){
    assert(Number.isSafeInteger(s.size)&&s.size>=0&&Number.isSafeInteger(s.crc)&&s.crc>=0&&s.crc<=0xffffffff&&typeof s.deflate==='string');
@@ -168,3 +174,4 @@ export async function assemblePrepared(env,owner,epoch,base,parts){
  if(payload.length>savedLimit)throw new PreparedCapacity();
  return payload;
 }
+

@@ -5,6 +5,29 @@ const CACHE=PREFIX+RELEASE;
 // so an unchanged image is never discarded and re-downloaded on deploy.
 const MEDIA_CACHE='hh-static-media-v1';
 const SHA_HEADER='X-HH-Sha256';
+// Optional media is not a progress queue. Stop speculative downloads for a
+// while after Cache Storage refuses a write, without evicting verified files
+// or touching learner storage. Foreground requests can still fetch exact bytes.
+let mediaQuotaUntil=0;
+const mediaQuota=error=>error?.name==='QuotaExceededError'||error?.name==='NS_ERROR_DOM_QUOTA_REACHED';
+function noteMediaQuota(error){if(mediaQuota(error))mediaQuotaUntil=Math.max(mediaQuotaUntil,Date.now()+300000);}
+const mediaPressure=()=>Date.now()<mediaQuotaUntil;
+// StorageManager estimates are advisory and may be unavailable on iOS.
+// Reserve working space for progress/receipt transactions, not another
+// speculative image. Never delete already verified offline content.
+let mediaEstimateAt=0,mediaEstimateJob=null;
+async function mediaHeadroom(){
+ if(mediaPressure())return false;
+ if(typeof navigator==='undefined'||typeof navigator.storage?.estimate!=='function')return true;
+ if(!mediaEstimateJob&&Date.now()-mediaEstimateAt>=15000){
+  mediaEstimateAt=Date.now();
+  mediaEstimateJob=Promise.resolve().then(()=>navigator.storage.estimate()).then(({usage,quota})=>{
+   if(Number.isFinite(usage)&&Number.isFinite(quota)&&quota>0&&quota-usage<32*1024*1024)mediaQuotaUntil=Math.max(mediaQuotaUntil,Date.now()+300000);
+  }).catch(()=>{}).finally(()=>{mediaEstimateJob=null;});
+ }
+ if(mediaEstimateJob)await mediaEstimateJob;
+ return !mediaPressure();
+}
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 async function verified(path,expected,size){
  const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),15000);
@@ -45,7 +68,9 @@ async function storeMedia(cache,path,response,expected){
 }
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
-  const media=await caches.open(MEDIA_CACHE);
+  let media;
+  try{media=await caches.open(MEDIA_CACHE);}
+  catch(error){noteMediaQuota(error);return;} // Optional media cannot block a verified core release.
   for(const name of await caches.keys()){
    if(!name.startsWith(PREFIX)||name===CACHE)continue;
    // Carry verified media from a previous release before removing it.
@@ -57,8 +82,8 @@ self.addEventListener('activate',event=>{
      const r=await old.match(path);if(!r)continue;
      const bytes=await r.clone().arrayBuffer();
      if(bytes.byteLength===entry.bytes&&hex(await crypto.subtle.digest('SHA-256',bytes))===entry.sha)await storeMedia(media,path,r,entry.sha);
-    }catch{migrated=false;}
-   }catch{migrated=false;}
+    }catch(error){noteMediaQuota(error);migrated=false;}
+   }catch(error){noteMediaQuota(error);migrated=false;}
    // Keep the source for retry on the next activation after a cache failure.
    if(migrated)await caches.delete(name);
   }
@@ -69,7 +94,9 @@ self.addEventListener('activate',event=>{
 });
 const loading=new Map();
 async function staticResponse(path,expected,size,isMedia=false){
- const cache=await caches.open(isMedia?MEDIA_CACHE:CACHE),cached=isMedia?await mediaEntry(cache,path,expected):await cache.match(path);
+ let cache,cached;
+ try{cache=await caches.open(isMedia?MEDIA_CACHE:CACHE);cached=isMedia?await mediaEntry(cache,path,expected):await cache.match(path);}
+ catch(error){if(isMedia)noteMediaQuota(error);cache=null;}
  if(cached)return cached;
  // Repair evicted shell entries and fetch optional media only if the server
  // still serves exactly this release. Never substitute a newer asset.
@@ -79,7 +106,8 @@ async function staticResponse(path,expected,size,isMedia=false){
    const response=await verified(path,expected,size);
    // Quota may prevent offline reuse, but verified bytes can still be used
    // online. Never delete learner data or another application's cache.
-   if(isMedia){try{return await storeMedia(cache,path,response,expected);}catch{return response;}}
+   if(!cache||isMedia&&!await mediaHeadroom())return response;
+   if(isMedia){try{return await storeMedia(cache,path,response,expected);}catch(error){noteMediaQuota(error);return response;}}
    try{await cache.put(path,response.clone());}catch{}
    return response;
   })();
@@ -127,20 +155,22 @@ let warmJob=null;
 const warmClients=new Set();
 async function warmLearningMedia(download){
  const paths=Object.keys(MEDIA);
- const cache=await caches.open(MEDIA_CACHE);
  let cursor=0,done=0,failed=0;
- const report=()=>{for(const source of warmClients)try{source.postMessage({type:'hh-offline-media',done,total:paths.length,failed});}catch{}};
+ const report=()=>{for(const source of warmClients)try{source.postMessage({type:'hh-offline-media',done,total:paths.length,failed,quota:mediaPressure()});}catch{}};
+ let cache;
+ try{cache=await caches.open(MEDIA_CACHE);}
+ catch(error){noteMediaQuota(error);failed=paths.length;report();return;}
  async function run(){
   while(cursor<paths.length){
    const path=paths[cursor++],entry=MEDIA[path];
    try{
     if(!await mediaEntry(cache,path,entry.sha)){
-     if(!download){failed++;continue;}
+     if(!download||!await mediaHeadroom()){failed++;continue;}
      await staticResponse(path,entry.sha,entry.bytes,true);
      if(!await mediaEntry(cache,path,entry.sha)){failed++;continue;}
     }
     done++;
-   }catch{failed++;}
+   }catch(error){noteMediaQuota(error);failed++;}
    if((done+failed)%50===0)report();
   }
  }
@@ -148,9 +178,40 @@ async function warmLearningMedia(download){
  // Leave network slots for foreground learning and the account API.
  await Promise.all(Array.from({length:2},run));report();
 }
+// Explicit learner-requested recovery only. Static MEDIA entries are
+// reconstructible; the release shell, arbitrary caches, IndexedDB, receipts
+// and learner data are outside the deletion boundary. One bounded batch
+// keeps the operation predictable even when the pack is very large.
+let reclaimJob=null;
+async function reclaimOptionalMedia(){
+ mediaQuotaUntil=Math.max(mediaQuotaUntil,Date.now()+1800000);
+ // Finish already-started media writes; the pressure flag stops new ones.
+ await Promise.allSettled([...loading].filter(([path])=>Object.hasOwn(MEDIA,path)).map(([,job])=>job));
+ if(!(await caches.keys()).includes(MEDIA_CACHE))return {result:'reclaimed',removed:0,bytes:0};
+ const cache=await caches.open(MEDIA_CACHE),entries=[];
+ for(const request of await cache.keys()){
+  const url=new URL(request.url,self.location.origin),entry=MEDIA[url.pathname];
+  if(url.origin!==self.location.origin||url.search||url.hash||!Object.hasOwn(MEDIA,url.pathname)||!(/\.(?:webp|png|jpe?g|gif|svg|mp3|wav|ogg|m4a)$/i.test(url.pathname))||!Number.isSafeInteger(entry?.bytes)||entry.bytes<=0)continue;
+  entries.push({request,entry});
+ }
+ entries.sort((a,b)=>b.entry.bytes-a.entry.bytes);
+ let removed=0,bytes=0;
+ for(const {request,entry} of entries){
+  if(removed>=128||bytes>=32*1024*1024)break;
+  if(bytes+entry.bytes>32*1024*1024)continue;
+  // Only verified entries belonging to this release's optional allowlist.
+  // Never remove some other response accidentally cached under a URL.
+  try{
+   const response=await cache.match(request);
+   if(response?.headers.get(SHA_HEADER)!==entry.sha)continue;
+   if(await cache.delete(request)){removed++;bytes+=entry.bytes;}
+  }catch{}
+ }
+ return {result:'reclaimed',removed,bytes};
+}
 self.addEventListener('message',event=>{
  if(event.data?.type==='hh-shell-info'&&event.ports?.[0]){
-  event.ports[0].postMessage({release:RELEASE});return;
+  event.ports[0].postMessage({release:RELEASE,legacyStorageReaders:LEGACY_STORAGE_READERS});return;
  }
  if(event.data?.type==='hh-activate-shell'){
   const port=event.ports?.[0],source=event.source;
@@ -158,6 +219,7 @@ self.addEventListener('message',event=>{
   event.waitUntil((async()=>{
    try{
     if(event.data.release&&event.data.release!==RELEASE){port.postMessage({result:'stale'});return;}
+    if(event.data.requiredLegacyStorageReader!==undefined&&!LEGACY_STORAGE_READERS.includes(event.data.requiredLegacyStorageReader)){port.postMessage({result:'update-reader-incompatible'});return;}
     // An explicit activation changes the controlling worker of all existing
     // pages. Never invalidate another learner's pinned game or open tab.
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
@@ -166,6 +228,16 @@ self.addEventListener('message',event=>{
     port.postMessage({result:'accepted',release:RELEASE});
    }catch{port.postMessage({result:'failed'});}
   })());return;
+ }
+ if(STANDALONE_OFFLINE_NAVIGATION&&event.data?.type==='hh-progress-storage-pressure'&&event.source){
+  const pause=Number.isSafeInteger(event.data.pauseMs)?Math.min(1800000,Math.max(300000,event.data.pauseMs)):300000;
+  mediaQuotaUntil=Math.max(mediaQuotaUntil,Date.now()+pause);return;
+ }
+ if(STANDALONE_OFFLINE_NAVIGATION&&event.data?.type==='hh-reclaim-optional-media'&&event.source&&event.ports?.[0]){
+  const port=event.ports[0];
+  // At most one reclamation at a time, even with several tabs.
+  if(!reclaimJob)reclaimJob=reclaimOptionalMedia().catch(()=>({result:'failed'})).finally(()=>{reclaimJob=null;});
+  event.waitUntil(reclaimJob.then(result=>{try{port.postMessage(result);}catch{}}));return;
  }
  if(!STANDALONE_OFFLINE_NAVIGATION||event.data?.type!=='hh-warm-learning-media'||!event.source)return;
  warmClients.add(event.source);

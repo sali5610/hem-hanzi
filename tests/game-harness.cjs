@@ -9,11 +9,20 @@ function makeApp(existing=new Map(),initial='#learn',legacy=null,options={}){
  // Use a native VM global and realm-local intrinsics. Cross-realm JSON/global lookups
  // are expensive for large persisted sessions; real serialization and fresh context isolation stay intact.
  const c=Object.assign(vm.createContext(vm.constants.DONT_CONTEXTIFY),{FSRS:require('ts-fsrs'),getComputedStyle:()=>({getPropertyValue:()=>'4'}),ResizeObserver:class{observe(){}},clearTimeout(id){const index=timers.findIndex(t=>t.id===id);if(index>=0)timers.splice(index,1)},console,URLSearchParams,location,history,document:{createElement(){return el()},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},querySelectorAll(){return []},addEventListener(){},body:el()},window:{innerWidth:390,scrollY:0,scrollTo(x,y){this.scrollY=y},addEventListener(k,f){events[k]=f}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout(f,delay=0){const id=++timerId;timers.push({id,at:clock+delay,fn:f});return id}});
- let failureKey=null,reloads=0;
+ let failureKey=null,reloads=0,quotaBudget=Infinity,quotaFailures=0;
  if(options.legacyStorage){
-  const write=c.localStorage.setItem;c.localStorage.setItem=(k,v)=>{if(k===failureKey&&storage.get(k)!==v)throw Object.assign(Error('fixture quota'),{name:'QuotaExceededError'});write(k,v)};
+  const write=c.localStorage.setItem;c.localStorage.setItem=(k,v)=>{
+   const used=Number.isFinite(quotaBudget)?[...storage].reduce((n,[key,value])=>n+2*(key.length+value.length),0):0;
+   const delta=2*(storage.has(k)?v.length-storage.get(k).length:k.length+v.length);
+   if(k===failureKey&&storage.get(k)!==v||used+delta>quotaBudget){quotaFailures++;throw Object.assign(Error('fixture quota'),{name:'QuotaExceededError'});}
+   write(k,v);
+  };
   c.crypto=require('node:crypto').webcrypto;c.location.reload=()=>{reloads++};
   c.document.getElementById=id=>c.document.querySelector('#'+id);
+  if(options.standaloneStorage){
+   c.document.documentElement={dataset:{hhHosting:'standalone'}};
+   if(!storage.has('hanzi-active-player'))storage.set('hanzi-active-player','quota-fixture-owner');
+  }
  }else c.gameStorage=c.localStorage;
  if(options.legacyStorage){
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/save-merge.js'),'utf8'),c);
@@ -32,6 +41,6 @@ function makeApp(existing=new Map(),initial='#learn',legacy=null,options={}){
  }
  clock=end;
 }
-return {run,storage,elements,advance,setFailureKey:key=>{failureKey=key},reloads:()=>reloads,flush(){while(timers.length)advance(Math.max(...timers.map(t=>t.at))-clock)}};
+return {run,storage,elements,advance,setFailureKey:key=>{failureKey=key},setQuotaBudget:bytes=>{quotaBudget=bytes},quotaFailures:()=>quotaFailures,reloads:()=>reloads,flush(){while(timers.length)advance(Math.max(...timers.map(t=>t.at))-clock)}};
 }
 module.exports = {makeApp};
