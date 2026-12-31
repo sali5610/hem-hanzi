@@ -5,12 +5,12 @@ const {webcrypto}=require('node:crypto');
 (async()=>{
  const folder=await fs.mkdtemp(path.join(os.tmpdir(),'hh-offline-shell-'));
  try{
-  const files={'index.html':'<!doctype html><html lang="vi"><title>Fixture</title>','app.js':'/* fixture boot */','style.css':'/* fixture style */','favicon.svg':'svg','apple-touch-icon.png':'png','assets/hanzi-loading.gif':'gif','assets/review-kitten.webp':'kitten','assets/pho/house.webp':'house','assets/hsk/one.webp':'one','assets/hsk/two.webp':'two','assets/mandarin/one.mp3':'1234567890','assets/living-world/lesson-room-10.json':'{"tiles":[]}'};
+  const files={'index.html':'<!doctype html><html lang="vi"><title>Fixture</title>','app.js':'/* fixture boot */','cloud-save.js':'const legacyIDBReadVersions=[1];','style.css':'/* fixture style */','favicon.svg':'svg','apple-touch-icon.png':'png','assets/hanzi-loading.gif':'gif','assets/review-kitten.webp':'kitten','assets/pho/house.webp':'house','assets/hsk/one.webp':'one','assets/hsk/two.webp':'two','assets/mandarin/one.mp3':'1234567890','assets/living-world/lesson-room-10.json':'{"tiles":[]}'};
   for(const [name,body] of Object.entries(files)){const file=path.join(folder,name);await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,body);}
   const {preparePwaShell}=await import('../scripts/prepare-pwa-shell.mjs');
   const release=await preparePwaShell(folder,{standaloneOfflineNavigation:true});
   const live=JSON.parse(await fs.readFile(path.join(folder,'hh-release.json'),'utf8'));
-  assert.equal(live.release,release);
+  assert.equal(live.release,release);assert.deepEqual(live.legacyStorageReaders,[1]);
   assert.match(live.assets['app.js'],/^[a-f0-9]{12}$/);
   await fs.writeFile(path.join(folder,'assets/hsk/one.webp'),'new image');
   assert.notEqual(await preparePwaShell(folder,{standaloneOfflineNavigation:true}),release,'media-only update changes full release identity');
@@ -57,15 +57,17 @@ const {webcrypto}=require('node:crypto');
   ctx.self.clients={matchAll:async()=>openWindows};
   ctx.self.skipWaiting=async()=>{skipCount++};
   await lifecycle('install');assert.equal(skipCount,0);
-  const requestActivation=async target=>{
-    let job,response;events.message({data:{type:'hh-activate-shell',release:target},source:{id:'caller'},ports:[{postMessage:m=>response=m}],waitUntil:p=>job=p});
+  const requestActivation=async (target,required)=>{
+    let job,response;events.message({data:{type:'hh-activate-shell',release:target,requiredLegacyStorageReader:required},source:{id:'caller'},ports:[{postMessage:m=>response=m}],waitUntil:p=>job=p});
     await job;return response;
   };
   assert.equal((await requestActivation('old')).result,'stale');assert.equal(skipCount,0);
+  assert.equal((await requestActivation(release,2)).result,'update-reader-incompatible');assert.equal(skipCount,0);
+  let info;events.message({data:{type:'hh-shell-info'},ports:[{postMessage:m=>info=m}]});assert.deepEqual(JSON.parse(JSON.stringify(info.legacyStorageReaders)),[1]);
   openWindows.push({id:'other'});
   assert.equal((await requestActivation(release)).result,'other-windows');assert.equal(skipCount,0);
   openWindows.pop();
-  assert.equal((await requestActivation(release)).result,'accepted');assert.equal(skipCount,1);
+  assert.equal((await requestActivation(release,1)).result,'accepted');assert.equal(skipCount,1);
   await lifecycle('activate');
   const cached=[...map.values()][0];
   assert.equal(cached.has(origin+'/hh-offline-shell.html'),true);

@@ -135,6 +135,37 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   assert.match((await blocked.run('applyShellUpdate()')).message,/cửa sổ khác/);
   assert.equal(blocked.reloads(),0);assert.equal(blocked.run('shellUpdateInProgress'),false);assert.equal(overlay.hidden,true);
  }
+ // IDB-migrated origins can't explicitly activate a pre-reader release,
+ // even if its revision is valid. Compatible waiting workers still activate.
+ {
+  const t=setup({standaloneShell:true,local:10,remote:10});const release='b'.repeat(64);
+  t.memory.set('hanzi-legacy-idb-required-v1','1');
+  t.ctx.document.getElementById=()=>({dataset:{}});t.ctx.MessageChannel=require('node:worker_threads').MessageChannel;
+  let activation=0,readers=[];
+  const worker={state:'installed',addEventListener(){},removeEventListener(){},postMessage(data,[port]){
+   if(data.type==='hh-shell-info'){port.postMessage({release,legacyStorageReaders:readers});port.close();return;}
+   assert.equal(data.type,'hh-activate-shell');assert.equal(data.requiredLegacyStorageReader,1);activation++;this.state='activated';port.postMessage({result:'accepted'});port.close();
+  }};
+  const reg={waiting:worker,active:{}};
+  t.ctx.navigator={onLine:true,serviceWorker:{getRegistration:async()=>reg}};
+  const result=await t.run(`applyShellUpdate('${release}')`);assert.match(result.message,/chưa hỗ trợ bản lưu/);assert.equal(activation,0);assert.equal(t.reloads(),0);
+  readers=[1];assert.equal((await t.run(`applyShellUpdate('${release}')`)).reloading,true);
+  assert.equal(t.reloads(),1);assert.equal(activation,1);assert.equal(t.xp(),10);
+ }
+ // A newer compatible release can replace an already waiting downgrade.
+ {
+  const t=setup({standaloneShell:true});t.memory.set('hanzi-legacy-idb-required-v1','1');
+  t.ctx.document.getElementById=()=>({dataset:{}});t.ctx.MessageChannel=require('node:worker_threads').MessageChannel;
+  let activated=0,updates=0;const old='b'.repeat(64),next='c'.repeat(64);
+  const worker=(release,readers)=>({state:'installed',addEventListener(){},removeEventListener(){},postMessage(data,[port]){
+   if(data.type==='hh-shell-info'){port.postMessage({release,legacyStorageReaders:readers});port.close();return;}
+   assert.equal(release,next);assert.equal(data.requiredLegacyStorageReader,1);this.state='activated';activated++;port.postMessage({result:'accepted'});port.close();
+  }});
+  const reg={waiting:worker(old,[]),active:{},update:async()=>{updates++;reg.waiting=worker(next,[1]);return reg;}};
+  t.ctx.navigator={onLine:true,serviceWorker:{getRegistration:async()=>reg}};
+  t.ctx.fetch=async()=>({ok:true,json:async()=>({release:next,legacyStorageReaders:[1]})});
+  assert.equal((await t.run(`applyShellUpdate('${next}')`)).reloading,true);assert.equal(updates,1);assert.equal(activated,1);assert.equal(t.reloads(),1);
+ }
  // Provider error labels are bounded and whitelisted; no error HTML,
  // headers or request IDs are kept as learner diagnostics.
  {

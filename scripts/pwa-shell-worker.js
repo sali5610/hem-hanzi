@@ -180,7 +180,7 @@ async function warmLearningMedia(download){
 }
 self.addEventListener('message',event=>{
  if(event.data?.type==='hh-shell-info'&&event.ports?.[0]){
-  event.ports[0].postMessage({release:RELEASE});return;
+  event.ports[0].postMessage({release:RELEASE,legacyStorageReaders:LEGACY_STORAGE_READERS});return;
  }
  if(event.data?.type==='hh-activate-shell'){
   const port=event.ports?.[0],source=event.source;
@@ -188,6 +188,7 @@ self.addEventListener('message',event=>{
   event.waitUntil((async()=>{
    try{
     if(event.data.release&&event.data.release!==RELEASE){port.postMessage({result:'stale'});return;}
+    if(event.data.requiredLegacyStorageReader!==undefined&&!LEGACY_STORAGE_READERS.includes(event.data.requiredLegacyStorageReader)){port.postMessage({result:'update-reader-incompatible'});return;}
     // An explicit activation changes the controlling worker of all existing
     // pages. Never invalidate another learner's pinned game or open tab.
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});

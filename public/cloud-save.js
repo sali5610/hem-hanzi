@@ -136,9 +136,14 @@ function setLocalStorage(key,value){
 // JSON. One IDB transaction publishes the full logical revision and only the
 // changed chunks. localStorage keeps a small fail-closed migration marker.
 const legacyIDBPrefix='!HH-LEGACY-IDB1:';
+// Build-time release capability: every listed disk format is readable by
+// this exact bootstrap. The SW advertises only this declared list.
+const legacyIDBReadVersions=[1];
+const legacyIDBRequiredKey='hanzi-legacy-idb-required-v1';
 const legacyIDBChunk=32768;
 const legacyIDBFields=[...saveKeys,'recall-checkpoint-v1:due','recall-checkpoint-v1:cumulative'];
 function legacyIDBKeys(owner){return legacyIDBFields.map(k=>'hanzi-user:'+owner+':'+k);}
+function legacyIDBSentinelKey(owner){return 'hanzi-user:'+owner+':legacy-idb-sentinel-v1';}
 function legacyIDBMarkerKey(owner,manifest){return legacyIDBKeys(owner)[manifest.markerIndex];}
 function findLegacyIDBMarker(owner){
   const markers=legacyIDBKeys(owner).slice(0,saveKeys.length).filter(key=>rawStore.getItem(key)?.startsWith(legacyIDBPrefix));
@@ -264,11 +269,11 @@ function cleanupLegacyIDBSource(owner,record){
 async function activateLegacyIDB(owner){
   if(!standaloneHosting||localPreview||v2Gameplay||owner==='guest')return;
   if(legacyIDB?.owner===owner)return;
-  const marked=findLegacyIDBMarker(owner);
+  const marked=findLegacyIDBMarker(owner),sentinelKey=legacyIDBSentinelKey(owner);
   // Cooperating documents must serialize source migration. Older browsers
   // without Web Locks keep the existing lossless localStorage path.
   if(typeof indexedDB==='undefined'||typeof navigator==='undefined'||typeof navigator.locks?.request!=='function'){
-    if(marked)throw Error('legacy-idb-unavailable');
+    if(marked||rawStore.getItem(sentinelKey)!==null)throw Error('legacy-idb-unavailable');
     return;
   }
   const ownerCurrent=()=>scope===owner&&rawStore.getItem('hanzi-active-player')===owner&&!generationChanged();
@@ -277,12 +282,22 @@ async function activateLegacyIDB(owner){
     if(!ownerCurrent())throw Error('legacy-idb-stale');
     const currentMarker=findLegacyIDBMarker(owner),keys=legacyIDBKeys(owner);
     let record=await readLegacyIDB(owner);
+    const sentinel=rawStore.getItem(sentinelKey);
+    // Separate tiny evidence of migration: if both the main marker and DB
+    // disappear, never silently initialize an empty durable save.
+    if(sentinel!==null&&(!record.manifest||sentinel!==record.manifest.token))throw legacyIDBReadError();
     if(currentMarker){
       if(!record.manifest||currentMarker!==legacyIDBMarkerKey(owner,record.manifest)||rawStore.getItem(currentMarker)!==legacyIDBPrefix+record.manifest.token||!ownerCurrent())throw legacyIDBReadError();
     }else{
       const physical=keys.map(k=>rawStore.getItem(k));
       const values=keys.map(k=>readLocalStorage(k)),sources=physical.map(physicalSignature);
-      if(record.manifest&&!sameSave(sources,record.manifest.sources))throw Error('legacy-idb-stale');
+      // A storage eviction can remove just the small marker while the
+      // durable DB remains. Reattach only for an already admitted account
+      // and only if ALL six physical partitions are absent. An independently
+      // edited old partition, a changed identity or a missing admission
+      // remains a conflict; never replace it with a guessed snapshot.
+      const repairMarker=!!record.manifest&&physical.every(v=>v===null)&&offlineAdmissionCurrent();
+      if(record.manifest&&!repairMarker&&!sameSave(sources,record.manifest.sources))throw Error('legacy-idb-stale');
       if(!record.manifest){
         for(const value of values)if(value!==null){if(value.length>localPackLimit)throw Error('legacy-idb-capacity');JSON.parse(value);}
         // Replace the largest old progress partition with the small marker,
@@ -297,14 +312,19 @@ async function activateLegacyIDB(owner){
           throw error;
         }
         record={manifest,values};
-      }else if(record.values.some((v,i)=>v!==values[i]))throw Error('legacy-idb-stale');
-      if(!ownerCurrent()||keys.some((k,i)=>rawStore.getItem(k)!==physical[i]))throw Error('legacy-idb-stale');
+      }else if(!repairMarker&&record.values.some((v,i)=>v!==values[i]))throw Error('legacy-idb-stale');
+      if(!ownerCurrent()||keys.some((k,i)=>rawStore.getItem(k)!==physical[i])||repairMarker&&!offlineAdmissionCurrent())throw Error('legacy-idb-stale');
       const key=legacyIDBMarkerKey(owner,record.manifest);
       rawStore.setItem(key,legacyIDBPrefix+record.manifest.token);
       packedReads.delete(key);
     }
     if(!ownerCurrent())throw Error('legacy-idb-stale');
     cleanupLegacyIDBSource(owner,record);
+    // A tiny origin-wide compatibility hint survives signing out/switching
+    // accounts. If even this write is refused, the per-owner marker remains
+    // authoritative; never make gameplay depend on this advisory hint.
+    try{if(rawStore.getItem(legacyIDBRequiredKey)!=='1')rawStore.setItem(legacyIDBRequiredKey,'1');}catch{}
+    try{if(rawStore.getItem(sentinelKey)!==record.manifest.token)rawStore.setItem(sentinelKey,record.manifest.token);}catch{}
     legacyIDB={owner,markerKey:legacyIDBMarkerKey(owner,record.manifest),keys,manifest:record.manifest,durable:record.values.slice(),mirror:record.values.slice(),task:null,attempt:null,dirty:false,error:null,needsSchedule:false};
   },5000);
 }
@@ -503,6 +523,7 @@ function retryTransport(){
   },recoveryDelay);
 }
 function syncError(error){
+  pauseOptionalMedia(error);
   if(transientSyncTransport(error)||offlineTransport(error)||/^(read|write):(502|503|504)$/.test(error?.message||''))serverReachableWhileOffline=false;
   reportSyncDiagnostic(error);
   providerResourceLimited=error?.providerCode==='CF1102';
@@ -2498,6 +2519,55 @@ function shellMessage(worker,data,timeout=10000){
     try{worker.postMessage(data,[channel.port2]);}catch(error){finish();reject(error);}
   });
 }
+function legacyReaderRequired(){
+  return standaloneHosting&&!localPreview&&(!!legacyIDB||rawStore.getItem(legacyIDBRequiredKey)==='1'||rawStore.getItem(legacyIDBSentinelKey(scope))!==null||!!findLegacyIDBMarker(scope));
+}
+function compatibleLegacyReader(info){
+  return Array.isArray(info?.legacyStorageReaders)&&info.legacyStorageReaders.includes(1);
+}
+async function requireLiveLegacyReader(release=''){
+  if(!legacyReaderRequired())return;
+  const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),5000);
+  try{
+    const r=await fetch('/hh-release.json?storage='+Date.now().toString(36),{credentials:'omit',cache:'no-store',signal:controller.signal});
+    if(!r.ok)throw Error('update-reader-unknown');
+    const manifest=await r.json();
+    if(!/^[a-f0-9]{64}$/.test(manifest?.release||'')||release&&manifest.release!==release)throw Error('stale');
+    if(!compatibleLegacyReader(manifest))throw Error('update-reader-incompatible');
+    return manifest;
+  }finally{clearTimeout(deadline);}
+}
+async function requireWorkerLegacyReader(worker,release=''){
+  if(!legacyReaderRequired()&&!release)return;
+  const info=await shellMessage(worker,{type:'hh-shell-info'});
+  if(release&&info?.release!==release)throw Error('stale');
+  if(legacyReaderRequired()&&!compatibleLegacyReader(info))throw Error('update-reader-incompatible');
+}
+// A browser can install a stale/downgraded waiting worker on its own.
+// If a newer compatible release is advertised, make that exact worker
+// eligible to replace it; never activate the stale worker as a shortcut.
+async function resolveLegacyUpdateWorker(registration,worker,release){
+  if(!legacyReaderRequired()||!worker)return worker;
+  let info=await shellMessage(worker,{type:'hh-shell-info'});
+  if((!release||info?.release===release)&&compatibleLegacyReader(info))return worker;
+  if(release&&info?.release===release)throw Error('update-reader-incompatible');
+  const target=await requireLiveLegacyReader(release);
+  if(!target)throw Error('update-reader-incompatible');
+  await boundedShellUpdate(registration);
+  const deadline=Date.now()+60000;
+  while(Date.now()<deadline){
+    const candidate=registration.waiting||registration.installing||registration.active;
+    if(candidate&&(candidate.state==='installed'||candidate.state==='activated')){
+      info=await shellMessage(candidate,{type:'hh-shell-info'},3000).catch(()=>null);
+      if(info?.release===target.release){
+        if(!compatibleLegacyReader(info))throw Error('update-reader-incompatible');
+        return candidate;
+      }
+    }
+    await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  throw Error('update-not-ready');
+}
 function shellUpdateEligible(){
   return (appReady?canRefresh():upgradeBlocked||globalThis.hhBootAssetRecovery===true)&&!legacyInstallInProgress&&!legacyReloadPending&&!recallCommitInFlight&&!resetting&&!signingOut&&!legacyFailure&&!legacyDraft&&!legacyIDBPending()&&!v2Gameplay&&
     activeLegacyScope()&&!generationChanged()&&legacyViewCurrent();
@@ -2521,13 +2591,19 @@ async function applyShellUpdate(release=''){
     const registration=service&&await service.getRegistration();
     if(registration){
       const oldActive=registration.active;
-      if(!registration.waiting&&!registration.installing)await boundedShellUpdate(registration);
+      if(!registration.waiting&&!registration.installing){await requireLiveLegacyReader(release);await boundedShellUpdate(registration);}
       let worker=registration.waiting||registration.installing;
       if(worker&&worker.state!=='installed'&&worker.state!=='activated')await waitShellState(worker,['installed','activated']);
       worker=registration.waiting||worker;
+      worker=await resolveLegacyUpdateWorker(registration,worker,release);
       if(worker&&worker.state==='installed'){
         if(!shellUpdateSafe())throw Error('update-busy');
-        const result=await shellMessage(worker,{type:'hh-activate-shell',release});
+        // A downgraded worker may otherwise activate successfully but boot a
+        // shell unable to read this device's durable data. Older workers
+        // without the capability handshake are not safe activation targets.
+        if(legacyReaderRequired())await requireWorkerLegacyReader(worker,release);
+        if(!shellUpdateSafe())throw Error('update-busy');
+        const result=await shellMessage(worker,{type:'hh-activate-shell',release,...(legacyReaderRequired()?{requiredLegacyStorageReader:1}:{})});
         if(result?.result!=='accepted')throw Error(result?.result||'update-failed');
         activating=worker;
         // Once accepted, do not expose a stale document during activation.
@@ -2535,16 +2611,17 @@ async function applyShellUpdate(release=''){
         await waitShellState(worker,['activated'],180000);
         await waitShellController(service,worker);
       }else if(worker?.state==='activated'){
-        if(release){const info=await shellMessage(worker,{type:'hh-shell-info'});if(info?.release!==release)throw Error('stale');}
+        await requireWorkerLegacyReader(worker,release);
         await waitShellController(service,worker);
       }else{
         // The update can have activated naturally on an uncontrolled page.
         // Reload only if the active release is known to be the expected one.
         const active=registration.active;
         if(!active||active===oldActive&&!release)throw Error('update-not-ready');
-        if(release){const info=await shellMessage(active,{type:'hh-shell-info'});if(info?.release!==release)throw Error('stale');}
+        await requireWorkerLegacyReader(active,release);
       }
     }else if(service?.controller){throw Error('update-not-ready');}
+    else await requireLiveLegacyReader(release);
     reloading=true;location.reload();return {reloading:true};
   }catch(error){
     if(activating&&activating.state!=='redundant'){
@@ -2561,8 +2638,8 @@ async function applyShellUpdate(release=''){
       if(retry){retry.hidden=false;retry.disabled=false;retry.textContent='Thử lại';retry.onclick=finish;}
       finish();return {pending:true};
     }
-    return {message:error?.message==='other-windows'?'Đang có Hẻm Hanzi mở ở cửa sổ khác. Đóng cửa sổ đó rồi thử lại.':
-      error?.message==='update-busy'?'Hoàn tất lượt học đang chạy rồi cập nhật.':'Chưa cập nhật được. Bản lưu trên máy vẫn được giữ.'};
+    return {incompatible:error?.message==='update-reader-incompatible',message:error?.message==='other-windows'?'Đang có Hẻm Hanzi mở ở cửa sổ khác. Đóng cửa sổ đó rồi thử lại.':
+      error?.message==='update-busy'?'Hoàn tất lượt học đang chạy rồi cập nhật.':error?.message==='update-reader-incompatible'?'Phiên bản này chưa hỗ trợ bản lưu hiện tại. Giữ nguyên phiên bản đang dùng.':'Chưa cập nhật được. Bản lưu trên máy vẫn được giữ.'};
   }finally{
     if(!reloading&&!holdOverlay){
       shellUpdateInProgress=false;
@@ -2585,7 +2662,7 @@ function setupOfflineShell(){
     lastUpdateCheck=Date.now();
     // Foreground resumes on iOS may retain the existing registration. Ask
     // for a recheck; activation still requires the explicit update action.
-    Promise.resolve(shellRegistration.update()).then(()=>window.watchShellUpdate?.(shellRegistration)).catch(()=>{});
+    Promise.resolve().then(()=>requireLiveLegacyReader()).then(()=>shellRegistration.update()).then(()=>window.watchShellUpdate?.(shellRegistration)).catch(()=>{});
   };
   const warm=()=>{
     if(warming||complete||!activeWorker||Date.now()<mediaRetryAt)return;
@@ -2602,6 +2679,7 @@ function setupOfflineShell(){
       const registration=await navigator.serviceWorker.getRegistration();
       if(registration?.active){shellRegistration=registration;activeWorker=registration.active;window.watchShellUpdate?.(registration);warm();}
       if(networkOffline()){if(!activeWorker)label.textContent='Chưa tải nội dung ngoại tuyến';return;}
+      await requireLiveLegacyReader();
       const registered=await navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'});
       shellRegistration=registered;lastUpdateCheck=Date.now();
       window.watchShellUpdate?.(registered);
@@ -2691,6 +2769,7 @@ async function openVerifiedOffline(){
     const owner=scope,epoch=activeEpoch;
     const base=await readMetadata('baseline',null);
     if(!transferObject(base)||!offlineAdmissionCurrent()||scope!==owner||activeEpoch!==epoch)return false;
+    if(legacyIDB&&!await checkLegacyIDBCurrent())return false;
     const data=snapshot();
     if(Object.keys(data).length)validateTransferData(data);
     // If the cache has lost a saved partition, never start an empty account.

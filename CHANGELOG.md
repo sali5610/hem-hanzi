@@ -1,3 +1,9 @@
+### 31/12/2026 · LOCAL-QUOTA — bước nghiệm thu WebKit và chống rollback không tương thích
+- Khôi phục chính xác marker IDB của tài khoản đã xác minh nếu chỉ marker mất và cả sáu partition Web Storage đều vắng; sentinel token theo owner phát hiện DB/marker cùng mất hoặc không khớp, không khởi tạo tiến trình rỗng. Bản legacy tự sửa hoặc thiếu xác nhận vẫn fail closed.
+- Manifest và worker công bố danh sách format lưu trữ reader hỗ trợ từ chính bootstrap trong release. Kiểm tra trước khi chủ động tải/kích hoạt; giữ shell đang chạy nếu candidate không hiểu bản lưu. Nếu có waiting worker cũ và release mới tương thích, yêu cầu đúng release, không kích hoạt nhầm; thay callback snackbar ngay cả khi hai release dùng cùng nội dung hiển thị.
+- Khi offline mở từ bản đã xác minh, kiểm tra lại CAS revision trước khi nhận view; báo storage pressure cho cache cả khi metadata sync gặp quota. Không tự xóa cache/nội dung học.
+- Native Playwright WebKit 26.5 và Chromium 158: quota retry, mất marker, incompatible worker bị chặn, compatible update sau đó, persistent profile đóng/mở browser khi offline giữ đúng bàn và reconnect không gửi trùng. Small-media fixture; không giả định đã kiểm tra iPhone thật.
+
 ### 31/12/2026 · LOCAL-QUOTA — lưu tiến trình standalone bằng IndexedDB
 - Chuyển bốn phân vùng legacy và hai checkpoint Recall của đúng tài khoản standalone đã xác minh sang IndexedDB; giữ nguyên JSON, ID, điểm, lịch ôn, FSRS hiện tại, giao thức cloud và luật chơi. Web Storage chỉ giữ marker fail-closed, codec lossless vẫn là dự phòng nếu chưa migrate và trình duyệt không hỗ trợ hoặc IDB từ chối quota.
 - Migration ghi và xác nhận giao dịch trước khi thay marker, đối chiếu byte nguồn trước khi gỡ bản Web Storage dư thừa. Giao dịch CAS revision theo chunk 32 KiB, chỉ ghi phần đổi; không ghi nửa lượt, không lặp mutation khi retry, chặn ghi đè phiên khác.

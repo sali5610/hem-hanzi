@@ -38,7 +38,15 @@ export async function preparePwaShell(root,{publicOfflineNavigation=false,standa
  await walk('assets');
  const orderedMedia=Object.fromEntries(Object.entries(media).sort(([a],[b])=>a<b?-1:a>b?1:0));
  const template=await readFile(new URL('./pwa-shell-worker.js',import.meta.url),'utf8');
- const version=digest(template+JSON.stringify([publicOfflineNavigation,standaloneOfflineNavigation])+JSON.stringify(entries)+JSON.stringify(orderedMedia));
+ // Bind storage compatibility to the boot code in this exact release, not
+ // to a manually copied capability in the worker or deployment environment.
+ let legacyStorageReaders=[];
+ if(standaloneOfflineNavigation&&files.has('cloud-save.js')){
+  const boot=await readFile(join(root,'cloud-save.js'),'utf8');
+  const match=/^const legacyIDBReadVersions=(\[[0-9, ]*\]);$/m.exec(boot);
+  if(match){const versions=JSON.parse(match[1]);if(versions.every(v=>Number.isSafeInteger(v)&&v>0))legacyStorageReaders=[...new Set(versions)];}
+ }
+ const version=digest(template+JSON.stringify([publicOfflineNavigation,standaloneOfflineNavigation,legacyStorageReaders])+JSON.stringify(entries)+JSON.stringify(orderedMedia));
  // Derive the release from the canonical source before stamping it into the
  // offline document, then verify/cache the exact stamped bytes. The public
  // release manifest is deliberately NOT included in the SW cache allowlist.
@@ -50,9 +58,9 @@ export async function preparePwaShell(root,{publicOfflineNavigation=false,standa
   await writeFile(shellPath,stamped);
   entries['/'+shellName]=digest(stamped);
   const assets=Object.fromEntries(Object.entries(entries).filter(([path])=>/^\/[a-zA-Z0-9_-]+\.(?:js|css)$/.test(path)).map(([path,sha])=>[path.slice(1),sha.slice(0,12)]));
-  await writeFile(join(root,'hh-release.json'),JSON.stringify({release:version,assets}));
+  await writeFile(join(root,'hh-release.json'),JSON.stringify({release:version,assets,legacyStorageReaders}));
  }else await rm(join(root,'hh-release.json'),{force:true});
- const source='const PUBLIC_OFFLINE_NAVIGATION='+JSON.stringify(publicOfflineNavigation)+';\nconst STANDALONE_OFFLINE_NAVIGATION='+JSON.stringify(standaloneOfflineNavigation)+';\nconst RELEASE='+JSON.stringify(version)+';\nconst SHELL='+JSON.stringify(entries)+';\nconst MEDIA='+JSON.stringify(orderedMedia)+';\n'+template;
+ const source='const PUBLIC_OFFLINE_NAVIGATION='+JSON.stringify(publicOfflineNavigation)+';\nconst STANDALONE_OFFLINE_NAVIGATION='+JSON.stringify(standaloneOfflineNavigation)+';\nconst LEGACY_STORAGE_READERS='+JSON.stringify(legacyStorageReaders)+';\nconst RELEASE='+JSON.stringify(version)+';\nconst SHELL='+JSON.stringify(entries)+';\nconst MEDIA='+JSON.stringify(orderedMedia)+';\n'+template;
  await writeFile(join(root,'pwa-shell-sw.js'),source);
  return version;
 }

@@ -121,6 +121,27 @@ let completed=false;process.once('beforeExit',()=>{if(!completed){console.error(
   const f=fixture(),a=f.app();await a.activate();
   f.memory.delete(a.run('legacyIDB.markerKey'));const b=f.app();await assert.rejects(b.activate(),/legacy-idb-stale/);
  }
+ // An intact IDB + verified admission repairs a lost pointer, but never
+ // overwrites an independently edited physical partition.
+ {
+  const f=fixture(),a=f.app();await a.activate();
+  a.run('onlineOwner=scope;rememberOfflineAdmission();gameStorage.runAction(()=>gameStorage.setItem(saveKeys[1],JSON.stringify({xp:25})))');
+  await a.run('settleLegacyIDB()');
+  const expected=a.values(),pointer=a.run('legacyIDB.markerKey'),token=a.run('legacyIDB.manifest.token'),rev=a.run('legacyIDB.manifest.rev');
+  assert.equal(f.memory.get(scoped('legacy-idb-sentinel-v1')),token);
+  f.memory.delete(pointer);
+  const b=f.app();await b.activate();assert.deepEqual(b.values(),expected);assert.equal(b.run('legacyIDB.manifest.rev'),rev);assert.equal(f.memory.get(pointer),marker+token);
+  f.memory.delete(pointer);f.memory.set(scoped(keys[1]),json({xp:99}));
+  const c=f.app();await assert.rejects(c.activate(),/legacy-idb-stale/);assert.equal(f.memory.get(scoped(keys[1])),json({xp:99}));
+ }
+ // Sentinel survives loss of the pointer and database; do not create an
+ // empty record or accept a different migration token.
+ {
+  const f=fixture(),a=f.app();await a.activate();a.run('onlineOwner=scope;rememberOfflineAdmission()');
+  const pointer=a.run('legacyIDB.markerKey');f.memory.delete(pointer);
+  const b=f.app();b.ctx.indexedDB=new IDBFactory();await assert.rejects(b.activate(),/legacy-idb-invalid/);
+  const c=f.app();f.memory.set(scoped('legacy-idb-sentinel-v1'),'different');await assert.rejects(c.activate(),/legacy-idb-invalid/);
+ }
  // Real IDB refusal before migration leaves every raw original unchanged.
  {
   const f=fixture(),a=f.app(),original=IDBObjectStore.prototype.put;

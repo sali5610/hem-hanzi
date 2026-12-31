@@ -95,7 +95,7 @@ def prepare(folder):
     return media
 
 def check(engine):
-    with TemporaryDirectory() as tmp:
+    with TemporaryDirectory() as tmp, TemporaryDirectory() as profile:
         folder=Path(tmp);media=prepare(folder)
         server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=tmp))
         server.disconnected=False;server.signed_in=True;server.posts=[];server.rejected=[]
@@ -104,11 +104,17 @@ def check(engine):
         origin='http://127.0.0.1:'+str(server.server_port)
         launch={}
         if engine.name=='chromium' and os.environ.get('HH_TEST_CHROMIUM'):launch['executable_path']=os.environ['HH_TEST_CHROMIUM']
-        browser=engine.launch(**launch)
-        ctx=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',service_workers='allow')
-        ctx.route('https://**',lambda route:route.abort()) # typography fallback, no external dependencies
-        page=ctx.new_page()
-        errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+        persistent=os.environ.get('HH_OFFLINE_TEST_PERSISTENT')=='1'
+        browser=None if persistent else engine.launch(**launch)
+        errors=[]
+        def open_context():
+            options=dict(viewport={'width':390,'height':844},reduced_motion='reduce',service_workers='allow')
+            context=engine.launch_persistent_context(profile,**launch,**options) if persistent else browser.new_context(**options)
+            context.route('https://**',lambda route:route.abort()) # no external dependencies
+            tab=context.pages[0] if context.pages else context.new_page()
+            tab.on('pageerror',lambda error:errors.append(str(error)))
+            return context,tab
+        ctx,page=open_context()
         try:
             page.goto(origin+'/#lesson/1',wait_until='domcontentloaded')
             page.wait_for_function('typeof appReady!=="undefined" && appReady',timeout=60000)
@@ -193,6 +199,42 @@ def check(engine):
             page.wait_for_function('typeof appReady!=="undefined" && appReady && !legacyFailure && !legacyIDBPending() && !!navigationData.reading["fixture-recovery"]',timeout=60000)
             assert page.evaluate('JSON.stringify(navigationData.reading)')==packed_snapshot
             settle_online()
+            # The pointer may be evicted independently of the durable DB.
+            # A verified owner with an otherwise empty legacy view reattaches
+            # the exact revision, rather than treating it as empty progress.
+            original_pointer=page.evaluate("localStorage.getItem(legacyIDB.markerKey)")
+            before_repair=copy.deepcopy(server.account)
+            page.evaluate("localStorage.removeItem(legacyIDB.markerKey)")
+            page.reload(wait_until='domcontentloaded')
+            page.wait_for_function('typeof appReady!=="undefined" && appReady && !legacyFailure && !legacyIDBPending()',timeout=60000)
+            assert page.evaluate("localStorage.getItem(legacyIDB.markerKey)")==original_pointer
+            assert page.evaluate("JSON.stringify(navigationData.reading)")==packed_snapshot
+            settle_online()
+            assert server.account==before_repair,'marker repair must not upload a duplicate'
+            print(engine.name+' native IDB quota retry and lost-marker recovery PASS',flush=True)
+            # Simulate a real installed worker from a release with no reader
+            # declaration (browser can discover one independently of our
+            # manifest preflight). It must never be activated on an IDB device.
+            boot_file=folder/'cloud-save.js'
+            old_boot=boot_file.read_text()
+            current_release=page.locator('meta[name="hh-shell-release"]').get_attribute('content')
+            boot_file.write_text(old_boot.replace('const legacyIDBReadVersions=[1];','// fixture: no legacy storage reader advertised'))
+            try:
+                subprocess.run(['node',str(root/'scripts/prepare-pwa-shell.mjs'),str(folder),'--standalone-offline-navigation'],check=True)
+                incompatible=json.loads((folder/'hh-release.json').read_text())
+                assert incompatible['legacyStorageReaders']==[]
+                page.evaluate('async()=>{await (await navigator.serviceWorker.getRegistration()).update()}')
+                page.wait_for_function('''async r=>{
+                    const w=(await navigator.serviceWorker.getRegistration())?.waiting;
+                    return w?.state==='installed'&&(await shellMessage(w,{type:'hh-shell-info'})).release===r;
+                }''',arg=incompatible['release'],timeout=120000)
+                result=page.evaluate('r=>applyShellUpdate(r)',incompatible['release'])
+                assert 'chưa hỗ trợ bản lưu' in result.get('message',''),result
+                assert page.locator('meta[name="hh-shell-release"]').get_attribute('content')==current_release
+                assert page.evaluate("JSON.stringify(navigationData.reading)")==packed_snapshot
+                print(engine.name+' incompatible worker activation blocked PASS',flush=True)
+            finally:
+                boot_file.write_text(old_boot)
             # Build a genuinely new release while the existing worker controls
             # this document; the actual snackbar CTA must update and reload,
             # preserving admission/progress and the verified media cache.
@@ -203,15 +245,28 @@ def check(engine):
             new_release=json.loads((folder/'hh-release.json').read_text())['release']
             assert new_release!=old_release
             server.packed=True
-            page.evaluate('async()=>{await (await navigator.serviceWorker.getRegistration()).update()}')
-            page.wait_for_function('async()=>(await navigator.serviceWorker.getRegistration())?.waiting?.state==="installed"',timeout=120000)
+            page.evaluate('r=>window.noteLiveRelease(r)',new_release)
             page.wait_for_function("!document.querySelector('#system-notice').hidden && document.querySelector('#system-notice button').textContent==='Cập nhật ngay'",timeout=60000)
             # Recheck the guard before clicking; no in-flight write or game.
             page.wait_for_function('shellUpdateSafe()',timeout=30000)
             page.locator('#system-notice button').first.click()
-            page.wait_for_function("""r=>document.querySelector('meta[name="hh-shell-release"]')?.content===r""",arg=new_release,timeout=120000)
+            try:
+                page.wait_for_function("""r=>document.querySelector('meta[name="hh-shell-release"]')?.content===r""",arg=new_release,timeout=120000)
+            except Exception as error:
+                diagnostic=page.evaluate("""async()=>{
+                    const reg=await navigator.serviceWorker.getRegistration(),workers={};
+                    for(const k of ['active','waiting','installing']){
+                        const w=reg?.[k];if(w)workers[k]={state:w.state,info:await shellMessage(w,{type:'hh-shell-info'},1000).catch(()=>null)};
+                    }
+                    return {workers,notice:document.querySelector('#system-notice span')?.textContent,
+                        loading:document.querySelector('#app-loading-status')?.textContent,
+                        busy:typeof shellUpdateInProgress!=='undefined'&&shellUpdateInProgress,
+                        manifest:await fetch('/hh-release.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null)};
+                }""")
+                raise AssertionError((engine.name,'compatible update failed',diagnostic,errors)) from error
             page.wait_for_function('typeof appReady!=="undefined" && appReady && offlineAdmissionCurrent() && !running',timeout=60000)
             assert server.account==account_before,'update must not change saved progress'
+            print(engine.name+' compatible worker update PASS',flush=True)
             assert page.evaluate("JSON.stringify(navigationData.reading)")==packed_snapshot,'update must restore exact native IndexedDB history'
             assert page.evaluate("legacyIDB && !legacyIDBPending() && localStorage.getItem(legacyIDB.markerKey).startsWith('!HH-LEGACY-IDB1:')")
 
@@ -266,9 +321,18 @@ def check(engine):
             page.evaluate('async()=>{await settleLegacyIDB()}')
             state=page.evaluate("""()=>({session:playSession.id,token:roundToken,selected:JSON.stringify(selected),raw:gameStorage.getItem('hanzi-match-navigation-v1')})""")
             assert state['raw'] and state['selected']!='[]'
-            page.reload(wait_until='domcontentloaded')
+            if persistent:
+                # Close the actual browser context/process, and reopen the
+                # same disk profile while the server is unreachable.
+                resume_url=page.url
+                ctx.close()
+                ctx,page=open_context()
+                page.goto(resume_url,wait_until='domcontentloaded')
+            else:
+                page.reload(wait_until='domcontentloaded')
             page.wait_for_function('typeof appReady!=="undefined" && appReady && offlineMode && !!playSession',timeout=60000)
             assert page.evaluate("""s=>playSession.id===s.session&&roundToken===s.token&&JSON.stringify(selected)===s.selected""",state)
+            print(engine.name+(' persistent browser-process reopen' if persistent else ' offline reload')+' PASS',flush=True)
             # Every actual card illustration renders from the offline media pack.
             if os.environ.get('HH_OFFLINE_TEST_SMALL_MEDIA')!='1':
                 art=page.evaluate('''async()=>{const src=[...new Set(hskCards.map(c=>/src="([^"]+)"/.exec(art(c,'tile-art'))?.[1]).filter(Boolean))],bad=[];
@@ -291,7 +355,9 @@ def check(engine):
             assert page.title()=='Fixture login',errors
             print(engine.name+' standalone offline shell, real legacy board recovery and CAS reconnect PASS',flush=True)
         finally:
-            ctx.close();browser.close();server.shutdown();server.server_close();thread.join()
+            ctx.close()
+            if browser is not None:browser.close()
+            server.shutdown();server.server_close();thread.join()
 
 if __name__=='__main__':
     with sync_playwright() as p:
