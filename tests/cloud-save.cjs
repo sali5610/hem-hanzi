@@ -450,7 +450,7 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
    t.run('gameStorage.runAction(action)');assert.equal(actions,1);
    await t.run('sync()');assert.equal(t.writes(),0);
    failing=false;t.run('retryLegacyFailure()');assert.equal(t.reloads(),1);assert.equal(actions,1);
-   assert.equal(t.run('gameStorage.fenced'),false);
+   assert.equal(t.run('gameStorage.fenced'),true,'old document stays fenced until reload');
    for(const [k,v] of Object.entries(values))assert.deepEqual(JSON.parse(t.memory.get(prefix+k)),v);
   }
   // A subsequent reset/account switch or changed partition must not replay.
@@ -476,7 +476,11 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   await assert.rejects(t.run('sync()'),/full/);assert.equal(t.xp(),15);assert.equal(posts,1);
   assert.equal((await t.run("readMetadata('baseline',{})"))[key].xp,15);
   assert.equal(t.run('gameStorage.fenced'),true);failing=false;t.run('retryLegacyFailure()');
-  await t.run('sync()');assert.equal(t.xp(),25);assert.equal(posts,1);
+  assert.equal(t.reloads(),1);
+  // A mocked reload does not create a new document. Reinitialize its
+  // transient install fence before exercising the new boot with the same DB.
+  t.run('legacyInstallInProgress=false;legacyReloadPending=false;legacyObserved=null');
+  await t.run('sync(true)');assert.equal(t.xp(),25);assert.equal(posts,1);
  }
  t=setup({local:45});t.ctx.fetch=async()=>({ok:false,status:426});await assert.rejects(t.run('sync(true)'),/read:426/);assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/upgrade-required/);assert.equal(t.xp(),45);assert.equal(t.writes(),0);
  t=setup({local:45,base:10,post:async()=>({ok:false,status:426})});await assert.rejects(t.run('sync()'),/write:426/);assert.throws(()=>t.run("gameStorage.setItem('hanzi-garden-progress-v2','{}')"),/upgrade-required/);assert.equal(t.xp(),45);assert.equal(t.writes(),1);
@@ -1378,6 +1382,89 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
   assert.equal(await warm.run('bootLegacySync()'),true);assert.equal(reads,1);
   assert.equal(warm.run('offlineMode'),true);
  }
+ // Real startup error handler + real legacy action recovery in the same
+ // document: the thrown storage exception used to overwrite the recovery CTA.
+ {
+  const html=fs.readFileSync('public/index.html','utf8');
+  const snippet=html.match(/<script>\s*(function showAppLoadingError[\s\S]*?)<\/script>/)[1];
+  const attach=t=>{
+   const nodes={};let handle,replacements=0;
+   t.ctx.document.getElementById=id=>nodes[id]??={dataset:{}};
+   t.ctx.window={addEventListener:(name,fn)=>{if(name==='error')handle=fn}};
+   t.ctx.URL=URL;t.ctx.location.href='https://example.test/#play/1';
+   t.ctx.location.replace=()=>replacements++;
+   t.run(snippet);
+   return {nodes,emit:(error,file='cloud-save.js')=>handle({filename:'https://example.test/'+file+'?v=abcd',error}),mark:()=>t.ctx.window.hhMarkAppReady(),replacements:()=>replacements};
+  };
+  // Initial JS error and storage denial remain diagnosable.
+  let t=setup(),u=attach(t);
+  u.emit(Error('bad initialization'));assert.match(u.nodes['app-loading-status'].textContent,/BOOT-ENTRY-cloud-save/);
+  t=setup();u=attach(t);u.emit({name:'SecurityError'});assert.match(u.nodes['app-loading-status'].textContent,/BOOT-STORAGE-ACCESS/);
+  for(const live of [false,true]){
+   t=setup({hash:'#play/lesson-1'});u=attach(t);if(live)u.mark();
+   t.run('captureLegacyView()');
+   const raw=t.ctx.localStorage.setItem;let fail=true;
+   t.ctx.localStorage.setItem=(k,v)=>{if(fail&&k==='hanzi-user:player:'+key)throw Object.assign(Error('full'),{name:'QuotaExceededError'});raw(k,v)};
+   assert.throws(()=>t.run(`gameStorage.runAction(()=>gameStorage.setItem('${key}','{"xp":11}'))`),/full/);
+   const retry=u.nodes['app-loading-retry'],handler=retry.onclick;
+   u.emit({name:'QuotaExceededError'});
+   assert.match(u.nodes['app-loading-status'].textContent,/LOCAL-QUOTA/);
+   assert.equal(retry.onclick,handler);assert.equal(retry.textContent,'Thử lưu lại');
+   assert.equal(t.xp(),10);assert.equal(t.reloads(),0);assert.equal(u.replacements(),0);
+   fail=false;retry.onclick();assert.equal(t.xp(),11);assert.equal(t.reloads(),1);
+  }
+  t=setup();u=attach(t);u.mark();
+  t.ctx.document.getElementById('app-loading').hidden=true;
+  u.emit(Error('late game exception'));assert.equal(t.ctx.document.getElementById('app-loading').hidden,true);
+  t.ctx.document.getElementById('app-loading').hidden=false;
+  t.ctx.document.getElementById('app-loading').dataset.hhPhase='update';
+  u.emit(Error('late sync callback'));assert.equal(u.nodes['app-loading-status'],undefined);
+  // With a pinned PWA and a genuine boot asset failure, the retry goes
+  // through the existing explicit verified upgrade path first.
+  t=setup();u=attach(t);t.ctx.navigator={serviceWorker:{controller:{}}};
+  let upgrades=0;t.ctx.applyShellUpdate=async()=>{upgrades++;return {pending:true}};
+  t.run("showAppLoadingError('BOOT-LOAD-navigation')");
+  u.nodes['app-loading-retry'].onclick();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(upgrades,1);assert.equal(u.replacements(),0);
+ }
+ // Once an incoming snapshot commits locally, input and concurrent sync must
+ // stay fenced until a new document loads it, even across async IDB cleanup.
+ {
+  const t=setup({local:10,remote:20});t.run('captureLegacyView()');
+  let attempted=false;
+  t.ctx.onInstalled=async()=>{
+   attempted=true;
+   assert.equal(t.run('gameStorage.fenced'),true);
+   assert.equal(t.run("gameStorage.runAction(()=>{throw Error('must not run')})"),undefined);
+   assert.throws(()=>t.run(`gameStorage.setItem('${key}','{"xp":99}')`),/legacy-reload-pending/);
+   await t.run('sync()');assert.equal(t.run('legacyFailure'),null);
+  };
+  t.run(`var originalMetadata=metadata;metadata=async(action,k,v)=>{
+    if(action==='put'&&k==='baseline'&&legacyInstallInProgress)await onInstalled();
+    return originalMetadata(action,k,v);
+  }`);
+  await t.run('sync()');assert.equal(attempted,true);assert.equal(t.xp(),20);
+  assert.equal(t.reloads(),1);assert.equal(t.run('legacyFailure'),null);
+ }
+ // A genuine account change/reset during a game is a deliberate recovery,
+ // not a silent reload that tries to keep playing stale state.
+ for(const reason of ['identity','reset']){
+  const t=setup({hash:'#play/lesson-1',local:10,remote:10,standaloneShell:true});
+  t.run('captureLegacyView()');
+  t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({owner:reason==='identity'?'other':'player',revision:2,data:{[key]:{xp:99}},receipts:reason==='reset'?{reset:'new'}:{}})});
+  await t.run('sync()');assert.equal(t.reloads(),0);assert.equal(t.xp(),10);assert.equal(t.writes(),0);
+  assert.equal(t.run('gameStorage.fenced'),true);
+  t.run('retryLegacyFailure()');assert.equal(t.reloads(),1);
+ }
+ // A malformed successful response is neither an account switch nor a reset.
+ {
+  const t=setup({hash:'#play/lesson-1',local:10,standaloneShell:true});
+  t.ctx.fetch=async()=>({ok:true,status:200,json:async()=>({revision:1,data:{[key]:{xp:99}},receipts:{}})});
+  await assert.rejects(t.run('sync()'),/Invalid cloud save identity/);
+  assert.equal(t.reloads(),0);assert.equal(t.xp(),10);assert.equal(t.writes(),0);
+ }
+ console.log('live error overlay, exact retry, incoming install race, active identity/reset and malformed response PASS');
  console.log('offline owner-bound boot, local durable write, exact reconnection and recovery fences PASS');
  console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');

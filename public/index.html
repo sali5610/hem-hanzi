@@ -134,7 +134,13 @@ Recorder: 雲角 · <a href="https://creativecommons.org/licenses/by-sa/4.0" tar
 </dialog><div id="appnotice" role="status" aria-live="polite"></div><script>
 function showAppLoadingError(code='BOOT-ENTRY') {
   const safeCode=/^(?:SYNC-[A-Z0-9-]+|BOOT-[a-zA-Z0-9-]+|INIT|FINALIZE)$/.test(code)?code:'BOOT-ENTRY';
-  document.getElementById('app-loading').hidden=false;
+  const overlay=document.getElementById('app-loading');
+  if(overlay.dataset?.hhPhase==='recovery'||overlay.dataset?.hhPhase==='update')return;
+  if(window.hhEntryFailed)return;
+  if(/^BOOT-(?:LOAD|ENTRY)-save-merge$/.test(safeCode))window.hhEntryFailed=true;
+  window.hhBootAssetRecovery=/^BOOT-(?:LOAD|RUNTIME|ENTRY)-/.test(safeCode);
+  if(overlay.dataset)overlay.dataset.hhPhase='boot-error';
+  overlay.hidden=false;
   const syncMessages={
     'SYNC-OFFLINE-LOGIN':'Cần kết nối mạng lần đầu hoặc đăng nhập lại để mở bản lưu trên máy.',
     'SYNC-RECALL-CONFLICT':'Tiến trình ôn trên máy và tài khoản đang xung đột. Dữ liệu được giữ nguyên, chưa đồng bộ.',
@@ -143,6 +149,13 @@ function showAppLoadingError(code='BOOT-ENTRY') {
     'SYNC-REVISION-BUSY':'Tiến trình vừa thay đổi ở phiên khác. Hãy thử lại.',
     'SYNC-FORMAT':'Không đọc được một bản lưu. Dữ liệu được giữ nguyên.',
     'SYNC-STORAGE':'Bộ nhớ trình duyệt không đủ để lưu tiến trình. Dữ liệu được giữ nguyên.',
+    'SYNC-STORAGE-ACCESS':'Chưa truy cập được bộ nhớ trình duyệt. Thử lại.',
+    'SYNC-METADATA-BLOCKED':'Bộ nhớ trình duyệt đang bận. Thử lại.',
+    'SYNC-METADATA-CONFLICT':'Bản lưu vừa thay đổi trong lúc đồng bộ. Thử lại.',
+    'BOOT-STORAGE-QUOTA':'Thiết bị không còn đủ dung lượng để mở bản lưu.',
+    'BOOT-STORAGE-ACCESS':'Không truy cập được bộ nhớ trình duyệt. Bản lưu chưa được thay đổi.',
+    'BOOT-STORAGE-FORMAT':'Không đọc được bản lưu trên thiết bị.',
+    'BOOT-STORAGE-UNAVAILABLE':'Chưa mở được bộ nhớ trình duyệt.',
     'SYNC-READ-426':'Cần cập nhật Hẻm Hanzi để đồng bộ.',
     'SYNC-WRITE-426':'Cần cập nhật Hẻm Hanzi để đồng bộ.'
   };
@@ -163,19 +176,38 @@ function showAppLoadingError(code='BOOT-ENTRY') {
     };
     return;
   }
-  retry.onclick = () => {
-    if(retry.disabled)return;
-    retry.disabled=true;
-    // Bypass cached scripts for this retry; never clear account storage.
+  const reloadEntry=()=>{
+    // Retry the document and versioned dependent scripts, without clearing
+    // learner storage or mixing assets from different service-worker releases.
     const url=new URL(location.href);
     url.searchParams.set('hhRetry',Date.now().toString(36));
     location.replace(url.href);
   };
+  retry.onclick = () => {
+    if(retry.disabled)return;
+    retry.disabled=true;
+    if(window.hhBootAssetRecovery&&typeof applyShellUpdate==='function'&&globalThis.navigator?.serviceWorker?.controller){
+      // A pinned shell may have lost a script after a deploy. Try the existing
+      // verified activation path before reloading the same old shell.
+      Promise.resolve().then(()=>applyShellUpdate()).then(result=>{
+        if(result?.reloading||result?.pending)return;
+        reloadEntry();
+      }).catch(reloadEntry);
+      return;
+    }
+    reloadEntry();
+  };
 }
+// A visible overlay may be a live save-recovery or update screen.
+let hhInitialBootComplete=false;
+window.hhMarkAppReady=()=>{hhInitialBootComplete=true;};
 window.addEventListener('error',event=>{
-  if(document.getElementById('app-loading').hidden||!event.filename)return;
+  const overlay=document.getElementById('app-loading');
+  if(hhInitialBootComplete||overlay.hidden||overlay.dataset?.hhPhase||!event.filename)return;
   const file=event.filename.split('?')[0].split('/').pop();
-  if(file==='cloud-save.js'||file==='save-merge.js')showAppLoadingError('BOOT-ENTRY-'+file.replace('.js',''));
+  if(file!=='cloud-save.js'&&file!=='save-merge.js')return;
+  const storageCode={QuotaExceededError:'BOOT-STORAGE-QUOTA',SecurityError:'BOOT-STORAGE-ACCESS',InvalidStateError:'BOOT-STORAGE-UNAVAILABLE'}[event.error?.name];
+  showAppLoadingError(storageCode||('BOOT-ENTRY-'+file.replace('.js','')));
 },true);
 </script><div id="system-notice" hidden>
   <span role="status" aria-live="polite"></span>
@@ -382,4 +414,4 @@ if(PWA_SHELL_ENABLED && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('/pwa-shell-sw.js',{scope:'/',updateViaCache:'none'}).then(window.watchShellUpdate).catch(error=>console.warn('Offline shell unavailable',error));
 }
 </script><script id="hh-asset-versions">window.HH_ASSET_VERSIONS={"compound-notes.js":"3af8e2d51479","learning.js":"830ffce7bb98","curriculum.js":"431af51e0084","study-cards.js":"9b541819617e","hsk-data.js":"3093d565b6c1","mandarin-recordings.js":"631f76833a8e","context-data.js":"802a0dea1bc5","app.js":"083ecd4f8dda","hsk.js":"d9b4dae413e9","radical-notes.js":"1ec43400310a","character-structure-data.js":"27108e678ea5","character-structures.js":"28abeac5d3a7","fsrs-vendor.js":"0a27443c51c1","memory-srs.js":"0124299c5847","rewards.js":"6a88773dc7db","navigation.js":"e2e0c0f44c73","han-viet.js":"62efe37769d3","card-gallery.js":"5e0a08ca17c3","context-practice.js":"c6acbf808917","feedback.js":"9d0008cd29be"};</script>
-<script src="save-merge.js?v=f50bed7dcd50" onerror="showAppLoadingError('BOOT-LOAD-save-merge')"></script><script src="cloud-save.js?v=8dae530afe7a" onerror="showAppLoadingError('BOOT-LOAD-cloud-save')"></script></body></html>
+<script src="save-merge.js?v=f50bed7dcd50" onerror="showAppLoadingError('BOOT-LOAD-save-merge')"></script><script src="cloud-save.js?v=53413f9794b0" onerror="showAppLoadingError('BOOT-LOAD-cloud-save')"></script></body></html>

@@ -1,3 +1,7 @@
+### 31/12/2026 · Phục hồi lỗi giữa phiên học – BOOT-ENTRY-cloud-save
+- Tách trạng thái bootstrap khỏi overlay phục hồi lưu/cập nhật; giữ nguyên lỗi và CTA retry chính xác, mã LOCAL-QUOTA/ACCESS/CONFLICT/RECOVERY/ACTION không chứa dữ liệu cá nhân. Không ghi lại device ID đã có. Chặn ghi/auto-reload giữa bàn khi danh tính/reset thay đổi; yêu cầu mở lại rõ ràng. Khóa thao tác từ lúc cài snapshot incoming đến reload. Chặn response 200 thiếu danh tính; bảo toàn metadata migration khi giá trị đã đổi, xử lý IndexedDB blocked, lỗi đọc/ghi và retry. Boot asset lỗi ở PWA thử đường kích hoạt đã xác minh trước retry. Không đổi schema, hosting, database, hay tiến độ thật.
+- HEAD gốc `5fb077c6cf767412284295cf82aa39212ac5f992`. Local Node syntax, asset-versions 34, cloud-save (toàn suite + overlay/error retry, concurrent incoming install, invalid identity, active reset, boot retry), recovery-a, system-notice, standalone-offline-shell, recall-account 34 fixture scenarios PASS. Chưa chạy full QA/built Worker/iPhone thật; không xác định được exception ban đầu trên thiết bị từ ảnh. Không merge/deploy production.
+
 ### 31/12/2026 · Kiểu ghép đang chơi
 - Hiện một nhãn trạng thái Úp hoặc Ngửa, bỏ nút đổi kiểu trực tiếp. Giữ luồng tự chuyển bàn.
 - Node syntax + mode 0/1/2/1/0 PASS. Chromium unavailable. Asset hashes refreshed with existing generated fsrs-vendor.js hash.
