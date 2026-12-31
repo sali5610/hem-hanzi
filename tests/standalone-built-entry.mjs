@@ -72,12 +72,23 @@ try{
  large[cards]['好'].seen++;
  const identity={owner:saved.owner,epoch:saved.receipts.reset,revision:saved.revision,device:'00000000-0000-4000-8000-000000000001',mutation:'synthetic-prepared'};
  const stage=(name,body)=>mf.dispatchFetch(origin+'/api/progress',{method:'POST',headers:{cookie,origin,'content-type':'application/json','X-HH-Progress-Prepared':name},body:JSON.stringify(body)});
+ // Cross-runtime compatibility: use the old v1 WebCrypto signer as an
+ // independent oracle. Submit old-form proofs to the actual built Worker,
+ // including non-ASCII fragment values, and verify its new signatures.
+ const proofEncoder=new TextEncoder();
+ const oldProofKey=await crypto.subtle.importKey('raw',proofEncoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+ const oldProof=async(type,proof)=>{
+   const input=proofEncoder.encode(JSON.stringify(['hh-prepared-v1',identity.owner,identity.epoch,type,proof.value]));
+   const mac=Buffer.from(await crypto.subtle.sign('HMAC',oldProofKey,input)).toString('hex');
+   assert.equal(proof.mac,mac,'built Worker v1 proof compatibility');
+   return {value:proof.value,mac};
+ };
  const sign=async(kind,data)=>{
    const r=await stage('fragment',{owner:identity.owner,epoch:identity.epoch,kind,data});
-   assert.equal(r.status,200);return (await r.json()).proof;
+   assert.equal(r.status,200);return oldProof('fragment',(await r.json()).proof);
  };
  const started=await stage('begin',identity);assert.equal(started.status,200);
- const base=(await started.json()).proof;
+ const base=await oldProof('base',(await started.json()).proof);
  const proofs=[await sign(nav,{...large[nav],sessions:{}})];
  for(let i=0;i<91;i+=3)proofs.push(await sign('sessions',Object.fromEntries(Object.entries(history).slice(i,i+3))));
  const parts=[{kind:cards,proofs:[await sign(cards,large[cards])]},{kind:nav,proofs}];
@@ -95,7 +106,7 @@ try{
  const big=history.s90;big.note='🙂'.repeat(300000);
  const deepIdentity={...identity,revision:roundtrip.revision,mutation:'synthetic-deep'};
  const deepStart=await stage('begin',deepIdentity);assert.equal(deepStart.status,200);
- const deepBase=(await deepStart.json()).proof;assert.equal(deepBase.value.split,1);
+ const deepBase=await oldProof('base',(await deepStart.json()).proof);assert.equal(deepBase.value.split,1);
  const source=readFileSync("public/cloud-save.js","utf8");
  const planner=Function('saveKeys','transferObject',source.slice(source.indexOf('function preparedSplitPlan('),source.indexOf('async function sendPreparedProgress('))+';return preparedSplitPlan')([cards,'hanzi-garden-progress-v2','hanzi-match-hsk-v1',nav],v=>v!==null&&typeof v==='object'&&!Array.isArray(v));
  const tasks=planner({kind:'sessions',data:{s90:big}});assert.ok(tasks);
@@ -137,3 +148,4 @@ try{
 
  console.log("PASS: built Worker authenticated HTML, direct asset routing, scripts/audio and isolated portable import API");
 }finally{await mf.dispose()}
+

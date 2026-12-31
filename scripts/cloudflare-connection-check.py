@@ -196,6 +196,49 @@ def progress_outcomes(start,end):
             print("Progress "+method+" aggregate unavailable: HTTP "+str(error.code))
         except Exception: print("Progress "+method+" aggregate unavailable: query or schema failed")
 
+# Verify the telemetry catalog and simpler service/route count queries. Strict
+# allowlists: never print unknown keys, values, request paths or raw log data.
+def fixed_route_coverage(start,end):
+    account=os.environ["CLOUDFLARE_ACCOUNT_ID"]
+    token=os.environ["CLOUDFLARE_API_TOKEN"]
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kwargs):return None
+    opener=urllib.request.build_opener(NoRedirect())
+    root=f"https://api.cloudflare.com/client/v4/accounts/{account}/workers/observability/telemetry/"
+    def post(endpoint,body):
+        req=urllib.request.Request(root+endpoint,data=json.dumps(body).encode(),headers={"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"},method="POST")
+        with opener.open(req,timeout=15) as response:return json.load(response)
+    def eq(k,v):return {"key":k,"operation":"eq","type":"string","value":v}
+    service=eq("$metadata.service","hem-hanzi")
+    fields={"$metadata.service","$metadata.type","$workers.event.request.path","$workers.event.request.method","$workers.cpuTimeMs","$workers.outcome"}
+    try:
+        payload=post("keys",{"filters":[service]})
+        rows=payload.get("result") or []
+        present={r.get("key") for r in rows if isinstance(r,dict)} & fields
+        print("Telemetry service catalog: "+json.dumps({"success":payload.get("success") is True,"known_keys":sorted(present)}))
+    except urllib.error.HTTPError as error:print("Telemetry service catalog: HTTP "+str(error.code))
+    except Exception:print("Telemetry service catalog unavailable")
+    # No GROUP BY, no raw event result, only fixed route filters known from source.
+    fixed=(("service",[service]),("progress-get",[service,eq("$workers.event.request.path","/api/progress"),eq("$workers.event.request.method","GET")]),("progress-post",[service,eq("$workers.event.request.path","/api/progress"),eq("$workers.event.request.method","POST")]),("shell",[service,eq("$workers.event.request.path","/")]))
+    for label,filters in fixed:
+        body={"queryId":"hh-fixed-"+label,"timeframe":{"from":int(start.timestamp()*1000),"to":int(end.timestamp()*1000)},"dry":True,"view":"calculations","ignoreSeries":True,"limit":1,
+            "parameters":{"filters":filters,"filterCombination":"and","calculations":[{"operator":"count","alias":"fixed_count"},{"operator":"p99","key":"$workers.cpuTimeMs","keyType":"number","alias":"fixed_cpu_p99"}]}}
+        try:
+            payload=post("query",body);calcs=(payload.get("result") or {}).get("calculations") or []
+            safe={"success":payload.get("success") is True,"calculation_rows":len(calcs),"aggregate_rows":0}
+            for calc in calcs:
+                if not isinstance(calc,dict):continue
+                alias=calc.get("alias")
+                if alias not in ("fixed_count","fixed_cpu_p99"):continue
+                aggregates=calc.get("aggregates") or []
+                safe["aggregate_rows"]+=len(aggregates)
+                values=[r["value"] for r in aggregates if isinstance(r,dict) and isinstance(r.get("value"),(int,float))]
+                if len(values)==1:safe[alias]=values[0]
+            print("Telemetry fixed "+label+": "+json.dumps(safe,sort_keys=True))
+        except urllib.error.HTTPError as error:print("Telemetry fixed "+label+": HTTP "+str(error.code))
+        except Exception:print("Telemetry fixed "+label+": unavailable")
+
+
 if __name__ == "__main__":
     try:
         check()
@@ -207,7 +250,7 @@ if __name__ == "__main__":
             print("Baseline window UTC: "+start.isoformat()+" to "+end.isoformat())
             worker_outcomes(start,end)
             cpu_breakdown(start,end)
-            progress_outcomes(start,end)
+            fixed_route_coverage(start,end)
             if active_deployment()!=deployed_at: raise ValueError("Active deployment changed during query")
     except ValueError as error:
         print(str(error) if str(error).startswith(("Missing or invalid", "Worker settings", "Expected D1", "Active ", "Inactive rollback", "Unexpected Worker deployment")) else "Cloudflare connection check failed")
@@ -215,4 +258,5 @@ if __name__ == "__main__":
     except Exception:
         print("Cloudflare connection check failed")
         raise SystemExit(1)
+
 

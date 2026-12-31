@@ -1,5 +1,7 @@
 ### 01/01/2027 · LOCAL-QUOTA — rollback hiểu IDB
 
+- 01/01/2027: optimized prepared HMAC verification with identical v1 proof bytes, constant-time compare and all proof/owner/epoch fences; local oracle and synthetic exact restore PASS, targeted auth/Worker/provider read-only QA pending. No client/DB/hosting/production change.
+
 - 01/01/2027: physical installed iPhone native fixture acceptance PASS on pinned candidate; provider CPU aggregate breakdown pending. No production changes.
 
 - QA acceptance update: staging + real Chromium demo PASS, provider baseline 247 successes/0 errors but p99 23.355ms vs 10ms budget; device and provider headroom pending. No production deploy.
