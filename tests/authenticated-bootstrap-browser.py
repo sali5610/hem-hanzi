@@ -7,6 +7,7 @@ from urllib.parse import urlsplit, unquote
 import mimetypes
 import copy
 import json
+import os
 import subprocess
 from playwright.sync_api import sync_playwright
 
@@ -16,7 +17,9 @@ OWNER='synthetic-existing-player'
 KEY='hanzi-garden-v1'
 
 def check(engine):
-    browser=engine.launch()
+    launch={}
+    if engine.name=='chromium' and os.environ.get('HH_TEST_CHROMIUM'):launch['executable_path']=os.environ['HH_TEST_CHROMIUM']
+    browser=engine.launch(**launch)
     context=browser.new_context(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce',service_workers='block')
     account={'owner':OWNER,'revision':1,'data':{KEY:{'好':{'h':'好','p':'hǎo','m':'tốt','tier':1,'seen':2,'wrong':0,'upgradeTimes':[{'tier':1,'at':123}]} }},'receipts':{}}
     errors=[]; posts=[]; faults={'script':False,'sync':False,'write':False,'recallOff':False,'transportRead':0}; rejected=[]
@@ -73,6 +76,16 @@ def check(engine):
         assert page.evaluate("SRS_ACTIVE && !SMART_REVIEW_PREVIEW_ENABLED")  # FSRS scheduling active since 2026-12-19; preview gate stays closed
         assert page.evaluate("SMART_REVIEW_ACCOUNT_ENABLED ? (!!smartReviewRuntime?.accountCommit && !!smartReviewRuntime?.checkpoint && !!smartReviewRuntime?.cumulative && !smartReviewRuntime?.localCommit) : !smartReviewRuntime"), (engine.name, errors)
         assert page.evaluate("book['好'].seen")==2
+    # Read the actual durable revision even when the application cannot boot.
+    # The partition must never be reconstructed from the now-redundant raw
+    # Web Storage source or from a mirror hydrated only in memory.
+    def durable_account():
+        return page.evaluate("""async owner=>{
+            const {manifest,values}=await readLegacyIDB(owner);
+            if(!manifest||manifest.owner!==owner||!legacyIDBSourceCurrent(owner,manifest))
+                throw Error('missing or inconsistent native durable save');
+            return JSON.parse(values[0]);
+        }""",OWNER)
     try:
         # Fail the first real fetch, then verify the signed-in bootstrap retries
         # without replacing the current account or its progress.
@@ -135,7 +148,7 @@ def check(engine):
         page.wait_for_function("!document.getElementById('app-loading-retry').hidden",timeout=60000)
         assert 'BOOT-RUNTIME-hsk' in page.locator('#app-loading-status').text_content()
         assert page.evaluate("!appReady")
-        assert page.evaluate("(owner)=>JSON.parse(localStorage.getItem('hanzi-user:'+owner+':hanzi-garden-v1'))['好'].seen",OWNER)==2
+        assert durable_account()['好']['seen']==2
         faults['script']=False
         page.locator('#app-loading-retry').click()
         boot()
@@ -147,7 +160,7 @@ def check(engine):
         page.wait_for_function("!document.getElementById('app-loading-retry').hidden",timeout=60000)
         assert 'SYNC-READ-503' in page.locator('#app-loading-status').text_content()
         assert len(posts)==n
-        assert page.evaluate("(owner)=>JSON.parse(localStorage.getItem('hanzi-user:'+owner+':hanzi-garden-v1'))['好'].seen",OWNER)==2
+        assert durable_account()['好']['seen']==2
         faults['sync']=False
         # Plain gateway errors now open the verified local copy; an unverified
         # server save is not transient, so retry is a fresh boot, never a write.
@@ -157,7 +170,13 @@ def check(engine):
         # A valid unsynced local change plus HTTP 400 must not trap the user
         # behind the startup overlay or overwrite the acknowledged baseline.
         faults['write']=True
-        page.evaluate("""()=>{const key=scoped('hanzi-garden-progress-v2');const p=JSON.parse(localStorage.getItem(key)||'{}');p.xp=123;localStorage.setItem(key,JSON.stringify(p));}""")
+        page.evaluate("""async()=>{
+            gameStorage.runAction(()=>{
+                const key='hanzi-garden-progress-v2',p=JSON.parse(gameStorage.getItem(key)||'{}');
+                p.xp=123;gameStorage.setItem(key,JSON.stringify(p));
+            });
+            await settleLegacyIDB();
+        }""")
         page.reload()
         boot()
         # Warm boot may display the verified local snapshot before the deferred

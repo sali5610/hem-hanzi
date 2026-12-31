@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {cloudTransferValidators} from './cloud-save-source.cjs';
 import {recallBank,recallContextBank,recallEngine} from '../public/active-recall.js';
 import {createSmartReview} from '../public/smart-review.js';
 import {createRecallCommitProtocol} from '../public/recall-commit.js';
 import * as server from '../worker/portable-progress-validation.mjs';
 const read=name=>fs.readFileSync(new URL('../public/'+name,import.meta.url),'utf8');
 const cloud=read('cloud-save.js'),merge=read('save-merge.js'),rewards=read('rewards.js');
-const client=new Function(cloud.slice(0,cloud.indexOf('\nconst store')).trim()+'\n'+cloud.slice(cloud.indexOf('const TRANSFER_LIMIT='),cloud.indexOf('function transferCurrent('))+'\nreturn {validateTransferData,emptyTransferTarget};')();
+const client=cloudTransferValidators(cloud);
 const mergeSave=new Function(merge+'\nreturn mergeSave;')();
 const grade=new Function('reviewIntervals',rewards.slice(rewards.indexOf('function applyLegacyDueGrade('),rewards.indexOf('function gradeDueRecall('))+'\nreturn applyLegacyDueGrade;')([1,3,7,14].map(x=>x*86400000));
 function runTransferTests(client,server,mergeSave,review,protocol,grade,assert){

@@ -2,6 +2,7 @@
 // pinned FSRS, real question/commit/game handlers, persisted mock snapshots.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {cloudTransferValidators} from './cloud-save-source.cjs';
 import {createRequire} from 'node:module';
 import {recallEngine} from '../public/active-recall.js';
 import {createSmartReview} from '../public/smart-review.js';
@@ -217,7 +218,7 @@ assert.equal(newIntake(),59,'already reviewed today reduces new intake even afte
 assert(r(`srsDueDailyState().charged.has(${JSON.stringify(todayKey)})`));
 const data=Object.fromEntries(keys.filter(k=>app.storage.get(k)).map(k=>[k,JSON.parse(app.storage.get(k))]));
 const cloud=fs.readFileSync('public/cloud-save.js','utf8');
-const validateClient=new Function(cloud.slice(0,cloud.indexOf('\nconst store')).trim()+'\n'+cloud.slice(cloud.indexOf('const TRANSFER_LIMIT='),cloud.indexOf('function transferCurrent('))+'\nreturn validateTransferData;')();
+const validateClient=cloudTransferValidators(cloud).validateTransferData;
 for(const validator of [validateClient,validateTransferData]){
  assert.doesNotThrow(()=>validator(data));
  const broken=JSON.parse(JSON.stringify(data));
