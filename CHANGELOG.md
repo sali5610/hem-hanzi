@@ -1,3 +1,5 @@
+- 01/01/2027: user-approved isolated provider CPU diagnostic (QA-only), local 2 MB synthetic fixture exact output/guard/tamper PASS; provider trace/aggregate CPU and cleanup pending. No application or production change.
+
 ### 01/01/2027 · LOCAL-QUOTA — rollback hiểu IDB
 
 - 01/01/2027: optimized prepared HMAC verification with identical v1 proof bytes, constant-time compare and all proof/owner/epoch fences; local oracle and synthetic exact restore PASS, targeted auth/Worker/provider read-only QA pending. No client/DB/hosting/production change.
