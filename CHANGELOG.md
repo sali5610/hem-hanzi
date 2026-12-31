@@ -1,3 +1,5 @@
+- 01/01/2027: isolated Cloudflare CPU probe blocked by HTTP 403 on temporary Worker settings preflight, before any upload. CI synthetic self-test PASS; cleanup step SUCCESS, production active and rollback confirmed unchanged; provider headroom remains unverified. No resource created or production deploy.
+
 - 01/01/2027: user-approved isolated provider CPU diagnostic (QA-only), local 2 MB synthetic fixture exact output/guard/tamper PASS; provider trace/aggregate CPU and cleanup pending. No application or production change.
 
 ### 01/01/2027 · LOCAL-QUOTA — rollback hiểu IDB
