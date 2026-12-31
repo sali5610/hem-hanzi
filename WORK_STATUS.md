@@ -1,3 +1,6 @@
+### 31/12/2026 · Release candidate — phục hồi giữa phiên và tỉ lệ tranh
+Dung yêu cầu Chốt deploy. Development `7498a0f819cda5fbd8fa10e98c7689137f307f7e`, main `fa02099e8a298ba64db4c23accacd6b0003cc370`; main không có thay đổi tree riêng so với merge-base `b5888fdf`. Staging 52949771482 SUCCESS. Chạy full QA 8/8 exact candidate; giữ mọi gate, định danh rollback `384a0d2e-eb78-47a4-befc-de19adae72a7` (phải xác minh active 100% trước publish). Không đổi hosting/domain/D1/OAuth/schema/tiến trình thật. Chưa merge/publish, chưa nghiệm thu iPhone thật.
+
 ### 31/12/2026 · Tỉ lệ mặt trời trên thẻ 上, 下 và 午
 - Chỉnh tỉ lệ hiển thị ba tranh bị kéo dọc ở 5 ngữ cảnh bài 7, 8 và 14. Giữ nguyên WebP đã duyệt, đường đi của mặt trời trên thẻ vuông, các nghĩa khác và tiến trình học.
 - Base b68ce177. Hai tranh 上/下 dùng 87% chiều cao và nối nền trời ở mép trên. Tranh 午 điều chỉnh ngang 115% để giữ tia nắng. Dùng art() sau khi xác định ngữ cảnh, kể cả bản lưu cũ.
