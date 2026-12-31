@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish authorized consolidated candidate ab5e950'
+    if: github.event.head_commit.message == 'Prepare compatible rollback c995c50' || github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require eight successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: ab5e950b13fe09eb0330fd690bcfb6fb1bf63f25
+          CANDIDATE: c995c508136b187f25980099bed52751570b3769
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -42,8 +42,9 @@ jobs:
           else: raise SystemExit('Full QA not confirmed')
           PY
   publish:
+    name: Prepare rollback; publish only if separately authorized
     needs: qa
-    if: github.event.head_commit.message == 'Publish authorized consolidated candidate ab5e950'
+    if: github.event.head_commit.message == 'Prepare compatible rollback c995c50' || github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -51,11 +52,11 @@ jobs:
       HH_STAGING_D1_ID: f725bde3-99d5-4cff-9101-6afc54eb036a
       WRANGLER_SEND_METRICS: 'false'
       # The prior active version is an identity check, NOT an IDB-safe rollback.
-      PRE_RELEASE_ACTIVE_ID: 384a0d2e-eb78-47a4-befc-de19adae72a7
+      PRE_RELEASE_ACTIVE_ID: 095c9ee4-b4c6-4db4-bb5a-f42a599ad1af
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ab5e950b13fe09eb0330fd690bcfb6fb1bf63f25
+          ref: c995c508136b187f25980099bed52751570b3769
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -248,12 +249,17 @@ jobs:
           active=deployments['result']['deployments'][0]['versions']
           assert len(active)==1 and active[0]['version_id']==os.environ['PRE_RELEASE_ACTIVE_ID'] and active[0]['percentage']==100,'Active deployment changed'
           PY
+      - name: Confirm rollback-only mode completed without publishing
+        if: github.event.head_commit.message == 'Prepare compatible rollback c995c50'
+        run: echo 'Compatible rollback prepared. Primary publish steps will remain skipped.'
       - name: Publish full app with portable import enabled and legacy migration closed
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --keep-vars --var HH_PORTABLE_PROGRESS:1
       - name: Verify retained bindings and secrets (read-only)
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -289,9 +295,11 @@ jobs:
           PY
 
       - name: Smoke-test gate and Google start
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
         run: python3 scripts/cloudflare-live-smoke.py
 
       - name: Verify live release manifest matches the published build
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
         run: |
           python3 - <<'PY'
           import json, pathlib, re, urllib.request
