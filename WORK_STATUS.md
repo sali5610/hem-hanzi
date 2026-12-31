@@ -1,3 +1,6 @@
+### 31/12/2026 · LOCAL-QUOTA — staging và full QA release gate
+- Dung duyệt staging + full QA trước khi chốt production. Candidate source `a9ee64da77dbbb2991ae87e12c36b2ceac3d0ba6`; staging fast-forward đúng source, không nối auth/D1 production. Kích hoạt full QA một lần bằng marker trên commit hồ sơ này do connector không có workflow_dispatch. Không thay source, hosting, domain, schema hoặc dữ liệu thật; không merge main hoặc publish production. Chờ 8/8 full QA cùng SHA, kiểm tra artifact staging và nghiệm thu iPhone thật; chưa claim PASS.
+
 ### 31/12/2026 · LOCAL-QUOTA — phục hồi khi IndexedDB cũng hết chỗ
 - Base `55285411e196d7e1847be52311fdb9d31c419653`; kiểm tra quy định tại HEAD. Không sửa gameplay, cloud, schema, tài khoản hay dữ liệu học thật.
 - Khi IDB thực sự từ chối quota và có worker, recovery overlay có CTA chủ động dọn ảnh/âm thanh tải sẵn. Thử đúng mutation trước, chỉ sau lần từ chối quota thứ hai mới yêu cầu worker. Đối chiếu owner/epoch/marker/CAS; không dọn cho stale draft. Sau khi dọn, thử lại chính mutation một lần; không có vòng xoá/retry tự động. Nếu thất bại, giữ phiên, bản durable, file cứu hộ và hướng dẫn giải phóng dung lượng.
