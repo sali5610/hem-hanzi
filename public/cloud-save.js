@@ -60,8 +60,10 @@ function offlineStatus(){
 }
 
 const safeWriteReason=reason=>/^(?:REQUEST-JSON|REQUEST-ENVELOPE|SAVE-PARTITIONS|PREPARE-FRAGMENT|PREPARE-COMMIT|PREPARE-INTERNAL|PORTABLE-[A-Z]+)$/.test(reason||'')?reason:'';
-const device=store.getItem('hanzi-device') || crypto.randomUUID();
-store.setItem('hanzi-device',device);
+const savedDevice=store.getItem('hanzi-device');
+const device=savedDevice || crypto.randomUUID();
+// Never rewrite an existing identity just to boot on a nearly full device.
+if(!savedDevice)store.setItem('hanzi-device',device);
 const scoped = key => localPreview ? 'hanzi-cloudflare-preview-v1:'+key : 'hanzi-user:'+scope+':'+key;
 // Older versions stored the music switch once per browser.
 function migrateLegacyMusic(){
@@ -114,6 +116,9 @@ function syncError(error){
   const message=error?.message;
   status(error?.lockWait?'Phiên khác đang đồng bộ · Đã giữ tiến độ trên máy · Thử lại':message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
     message==='recall-merge-conflict' ? 'Kết quả ôn bị xung đột giữa các bản lưu · Không ghi đè tiến trình' :
+    error?.message==='metadata-blocked' ? 'Bộ nhớ trình duyệt đang được phiên khác sử dụng · Thử lại' :
+    error?.message==='metadata-conflict' ? 'Bản lưu thay đổi trong lúc đồng bộ · Thử lại' :
+    ['SecurityError','InvalidStateError','NotAllowedError'].includes(error?.name) ? 'Chưa truy cập được bộ nhớ trình duyệt · Thử lại' :
     error?.name==='SyntaxError' ? 'Không đọc được dữ liệu đồng bộ · Cần kiểm tra bản lưu' :
     error?.progressReason==='progress-gated' ? 'Dịch vụ đồng bộ đang tạm khóa · Bản trên máy vẫn được giữ' :
     error?.progressReason==='save-unverified' ? 'Chưa xác minh được bản lưu trên server · Không ghi đè dữ liệu' :
@@ -163,7 +168,7 @@ function canRefresh(){
 }
 
 function schedule(){
-  if(shellUpdateInProgress||localPreview||signingOut||legacyFailure||upgradeBlocked||syncWriteBlocked||offlineMode||transportPending||networkOffline())return;
+  if(shellUpdateInProgress||legacyInstallInProgress||legacyReloadPending||localPreview||signingOut||legacyFailure||upgradeBlocked||syncWriteBlocked||offlineMode||transportPending||networkOffline())return;
   if(!appReady){bootSyncPending=true;return;}
   if(running){queued=true;return;}
   clearTimeout(timer);
@@ -186,6 +191,17 @@ function generationChanged(){return activeEpoch !== (store.getItem(scoped('reset
 // roll back writes that completed before a storage exception. No new save keys,
 // schema, or Storage V2 activation. This is not crash-atomic localStorage.
 let legacyDraft=null,legacyDraftBefore=null,legacyFailure=null;
+let legacyInstallInProgress=false,legacyReloadPending=false;
+function requestLegacyReload(reason,start=false){
+  // Do not replace a recovery screen with an automatic reload. A failed action
+  // may still have exact, retryable writes that only exist in this document.
+  if(legacyFailure){showLegacyFailure();return;}
+  if(!start&&appReady&&!canRefresh()){
+    legacyFence(Error(reason));return;
+  }
+  legacyReloadPending=true;
+  location.reload();
+}
 // Remember the four partitions loaded into this document, not the values
 // found just before a stale in-memory object is serialized.
 let legacyObserved=null;
@@ -195,8 +211,10 @@ function legacyViewCurrent(){
   return [...legacyObserved].every(([key,value])=>store.getItem(key)===value);
 }
 function ensureLegacyView(){
-  if(!legacyObserved)captureLegacyView();
-  if(legacyViewCurrent())return true;
+  try{
+    if(!legacyObserved)captureLegacyView();
+    if(legacyViewCurrent())return true;
+  }catch(error){legacyFence(error);return false;}
   legacyFence(Error('legacy-stale-view'));return false;
 }
 function recordLegacyWrites(writes){
@@ -210,12 +228,30 @@ function legacyFence(error,entries=[],retryWrites=false){
   showLegacyFailure();
 }
 function showLegacyFailure(){
-  const message=legacyFailure?.error?.message==='recall-account-recovery'?'Chưa xác minh được kết quả ôn trên server. Tiến trình đang được giữ trên máy. · '+(legacyFailure.error.detail||'locks'):legacyFailure?.error?.message==='legacy-install-ambiguous'?'Bản lưu đang phục hồi chưa khớp hoàn toàn. Tạm dừng đồng bộ để tránh ghi đè tiến độ.':legacyFailure?.error?.message==='legacy-stale-view'?'Tiến độ đã thay đổi ở phiên khác. Hãy mở lại để tiếp tục từ bản lưu mới nhất.':legacyFailure?.retryWrites?'Chưa lưu được tiến độ trên thiết bị. Hãy giải phóng dung lượng rồi thử lại; không đóng ứng dụng nếu muốn giữ thao tác vừa làm.':'Chưa hoàn tất việc lưu tiến độ. Hãy giải phóng dung lượng rồi thử lại để mở từ bản lưu có thể phục hồi.';
-  status('Thay đổi mới chưa được lưu · Tạm dừng đồng bộ');
+  const error=legacyFailure?.error,reason=error?.message;
+  const restart=['legacy-identity-changed','legacy-reset-changed','legacy-recovery-required'].includes(reason);
+  const conflict=restart||['legacy-stale-view','legacy-write-conflict'].includes(reason);
+  const quota=error?.name==='QuotaExceededError';
+  const access=['SecurityError','InvalidStateError','NotAllowedError'].includes(error?.name);
+  const recovery=reason==='recall-account-recovery'||reason==='legacy-install-ambiguous'||legacyInstallInProgress;
+  const code=restart?'LOCAL-REOPEN':conflict?'LOCAL-CONFLICT':quota?'LOCAL-QUOTA':access?'LOCAL-ACCESS':recovery?'LOCAL-RECOVERY':error?.name==='SyntaxError'?'LOCAL-FORMAT':legacyFailure?.retryWrites?'LOCAL-WRITE':'LOCAL-ACTION';
+  const message=reason==='legacy-identity-changed'?'Tài khoản đã thay đổi. Mở lại để tiếp tục với tài khoản hiện tại.':
+    reason==='legacy-reset-changed'?'Tiến độ đã thay đổi ở phiên khác. Mở lại để kiểm tra bản lưu mới nhất.':
+    reason==='legacy-recovery-required'?'Cần khôi phục bản lưu đã xác nhận. Mở lại để tiếp tục.':
+    reason==='recall-account-recovery'?'Chưa xác minh được kết quả ôn trên server. Tiến trình đang được giữ trên máy.':
+    conflict?'Tiến độ đã thay đổi ở phiên khác. Tạm dừng để tránh ghi đè.':
+    quota?'Thiết bị không còn đủ dung lượng để lưu. Hãy giải phóng dung lượng rồi thử lại.':
+    access?'Không truy cập được bộ nhớ thiết bị. Hãy kiểm tra quyền lưu trữ rồi thử lại.':
+    recovery?'Chưa hoàn tất khôi phục bản lưu. Tạm dừng để tránh ghi đè tiến độ.':
+    legacyFailure?.retryWrites?'Chưa lưu được thao tác vừa rồi. Thử lưu lại, đừng đóng ứng dụng.':
+    'Lượt chơi bị gián đoạn. Mở lại từ bản đã lưu để tiếp tục.';
+  status((restart?'Tạm dừng đồng bộ · Cần mở lại':'Thay đổi mới chưa được lưu · Tạm dừng đồng bộ')+' · '+code);
+  reportSyncDiagnostic(null,code);
   const overlay=document.getElementById?.('app-loading'),label=document.getElementById?.('app-loading-status'),retry=document.getElementById?.('app-loading-retry');
   if(!overlay||!label||!retry)return;
-  overlay.hidden=false;label.textContent=message;retry.hidden=false;retry.disabled=false;
-  retry.textContent=legacyFailure?.retryWrites?'Thử lưu lại':'Thử lại';
+  if(overlay.dataset)overlay.dataset.hhPhase='recovery';
+  overlay.hidden=false;label.textContent=message+' ('+code+')';retry.hidden=false;retry.disabled=false;
+  retry.textContent=legacyFailure?.retryWrites?'Thử lưu lại':restart||conflict?'Mở lại':'Thử lại';
   retry.onclick=retryLegacyFailure;
   // The existing overlay is outside the native dialog top layer.
   for(const dialog of document.querySelectorAll?.('dialog[open]')||[])try{dialog.close()}catch{}
@@ -238,10 +274,12 @@ function rollbackLegacyEntries(entries){
   return ok;
 }
 function commitLegacyWrites(writes,retryWrites=false,expected=null,trackView=false,recordView=trackView){
-  const entries=[...writes].map(([key,after])=>({key,before:expected?.has(key)?expected.get(key):store.getItem(key),after,applied:false})).filter(e=>e.before!==e.after);
-  // Shrinking writes first reduce transient quota pressure.
-  entries.sort((a,b)=>((a.after?.length||0)-(a.before?.length||0))-((b.after?.length||0)-(b.before?.length||0)));
+  let entries=[],captured=false;
   try{
+    entries=[...writes].map(([key,after])=>({key,before:expected?.has(key)?expected.get(key):store.getItem(key),after,applied:false})).filter(e=>e.before!==e.after);
+    captured=true;
+    // Shrinking writes first reduce transient quota pressure.
+    entries.sort((a,b)=>((a.after?.length||0)-(a.before?.length||0))-((b.after?.length||0)-(b.before?.length||0)));
     const verifyView=()=>{
       if(!trackView)return;
       if(!activeLegacyScope()||generationChanged())throw Error('legacy-write-conflict');
@@ -258,7 +296,7 @@ function commitLegacyWrites(writes,retryWrites=false,expected=null,trackView=fal
     }
   }catch(error){
     rollbackLegacyEntries(entries);
-    legacyFence(error,entries,retryWrites);
+    legacyFence(error,entries,retryWrites&&captured);
     throw error;
   }
   if(recordView)recordLegacyWrites(writes);
@@ -269,11 +307,16 @@ function resumeCachedPage(event){
   // Do not discard a recoverable, not-yet-saved action simply because Safari
   // restores the same document from its back/forward cache.
   if(legacyFailure){showLegacyFailure();return;}
-  if(v2Gameplay||!legacyViewCurrent()||standaloneHosting&&!offlineAdmissionCurrent())location.reload();
+  if(v2Gameplay)location.reload();
+  else if(!legacyViewCurrent()||standaloneHosting&&!offlineAdmissionCurrent())requestLegacyReload('legacy-recovery-required');
   else if(standaloneHosting&&!networkOffline())sync().catch(syncError);
 }
 function retryLegacyFailure(){
   const failure=legacyFailure;if(!failure)return;
+  if(!failure.retryWrites&&!failure.entries.length&&['legacy-identity-changed','legacy-reset-changed','legacy-recovery-required'].includes(failure.error?.message)){
+    legacyReloadPending=true;location.reload();return;
+  }
+  try{
   // A reset or account switch supersedes an unsaved action. Do not replay it
   // into any other account or generation.
   if(failure.scope!==scope||failure.preview!==localPreview||failure.epoch!==activeEpoch||generationChanged()||!activeLegacyScope()){
@@ -290,13 +333,17 @@ function retryLegacyFailure(){
     return;
   }
   legacyFailure=null;
-  try{
-    if(failure.retryWrites)commitLegacyWrites(new Map(failure.entries.map(e=>[e.key,e.after])),true,new Map(legacyObserved),true);
-    location.reload();
-  }catch{showLegacyFailure()}
+  if(failure.retryWrites)commitLegacyWrites(new Map(failure.entries.map(e=>[e.key,e.after])),true,new Map(legacyObserved),true);
+  legacyReloadPending=true;
+  location.reload();
+  }catch(error){
+    if(!legacyFailure)legacyFailure=failure;
+    legacyReloadPending=false;
+    showLegacyFailure();
+  }
 }
 function legacyAction(action,checkpoint){
-  if(recallCommitInFlight||legacyFailure||upgradeBlocked||resetting||generationChanged()||!activeLegacyScope())return;
+  if(recallCommitInFlight||legacyInstallInProgress||legacyReloadPending||legacyFailure||upgradeBlocked||resetting||generationChanged()||!activeLegacyScope())return;
   if(legacyDraft)return action();
   if(!ensureLegacyView())return;
   const draft=new Map(),before=new Map(legacyObserved);legacyDraft=draft;legacyDraftBefore=before;
@@ -318,7 +365,7 @@ const gameStorage={
   // Legacy transactions are atomic at the action boundary too, but only V2
   // uses immutable, per-event records. Do not infer the memory format from atomicActions.
   get retainsSrsEvidence(){return !!v2Gameplay},
-  get fenced(){return recallCommitInFlight||!!legacyFailure||v2Gameplay?.state().error?.code==='generation-changed'||v2Gameplay?.state().closed===true},
+  get fenced(){return recallCommitInFlight||legacyInstallInProgress||legacyReloadPending||!!legacyFailure||v2Gameplay?.state().error?.code==='generation-changed'||v2Gameplay?.state().closed===true},
   runAction(action,checkpoint){return v2Gameplay?v2Gameplay.runAction(action,checkpoint):legacyAction(action,checkpoint)},
   batchWrites(write){return v2Gameplay?write():legacyAction(write)},
   getItem(key){const id=scoped(key);return v2Gameplay?v2Gameplay.getItem(key):legacyDraft?.has(id)?legacyDraft.get(id):store.getItem(id)},
@@ -328,6 +375,7 @@ const gameStorage={
     if(upgradeBlocked)throw Error('upgrade-required');
     if(legacyFailure)throw legacyFailure.error;
     if(resetting || generationChanged() || !activeLegacyScope())return;
+    if(legacyInstallInProgress||legacyReloadPending)throw Error('legacy-reload-pending');
     const id=scoped(key);
     if(legacyDraft){if(!legacyDraftBefore.has(id))legacyDraftBefore.set(id,store.getItem(id));legacyDraft.set(id,value);return}
     if(!ensureLegacyView())throw legacyFailure.error;
@@ -353,8 +401,15 @@ let metadataDB;
 function openMetadata(){
   return metadataDB ||= new Promise((resolve,reject)=>{
     const request=indexedDB.open('hanzi-sync-metadata',1);
+    let blocked=false;
     request.onupgradeneeded=()=>request.result.createObjectStore('metadata');
-    request.onsuccess=()=>resolve(request.result);
+    request.onblocked=()=>{blocked=true;reject(Error('metadata-blocked'));};
+    request.onsuccess=()=>{
+      const db=request.result;
+      if(blocked){db.close();return;}
+      db.onversionchange=()=>{db.close();metadataDB=null;};
+      resolve(db);
+    };
     request.onerror=()=>reject(request.error);
   }).catch(error=>{metadataDB=null;throw error});
 }
@@ -372,11 +427,12 @@ async function metadataAt(action,id,value){
   });
 }
 async function readMetadata(key,fallback){
-  const legacy=store.getItem(scoped(key));
+  const id=scoped(key),legacy=store.getItem(id);
   if(legacy!==null){
     const value=JSON.parse(legacy);
     await metadata('put',key,value);
-    store.removeItem(scoped(key));
+    if(scoped(key)!==id||store.getItem(id)!==legacy)throw Error('metadata-conflict');
+    store.removeItem(id);
     return value;
   }
   return (await metadata('get',key)) ?? fallback;
@@ -448,12 +504,22 @@ async function installIncomingWithRecovery(data,baseline,owner,epoch,start,expli
   // An import is requested from the open Settings dialog; only background sync must wait.
   if(!start&&!explicit&&!canRefresh()){await clearMetadata(incomingInstallKey);return false;}
   const expected=new Map(saveKeys.map((key,i)=>[scoped(key),before[i]]));
+  // Once a live incoming snapshot replaces local partitions, the old
+  // in-memory game must not accept input while metadata commits finish.
+  if(!start)legacyInstallInProgress=true;
   install(data,expected);
   await writeMetadata('baseline',baseline);
-  if(!incomingIdentityCurrent(owner,epoch))return false;
+  if(!incomingIdentityCurrent(owner,epoch)){
+    if(!start&&!legacyFailure)requestLegacyReload('legacy-identity-changed');
+    return false;
+  }
   if(!sameSave(rawLegacySnapshot(),after)){legacyFence(Error('legacy-install-ambiguous'));return false;}
   await clearMetadata(incomingInstallKey);
-  return incomingIdentityCurrent(owner,epoch);
+  if(!incomingIdentityCurrent(owner,epoch)){
+    if(!start&&!legacyFailure)requestLegacyReload('legacy-identity-changed');
+    return false;
+  }
+  return true;
 }
 // Keep only an exact acknowledged remote snapshot in memory. Never derive
 // this from the merge baseline (that tracks local contributions), persist it
@@ -846,6 +912,9 @@ async function readCloudResponse(r,cached=null){
   // A rollback to an old server may expose an internal encoded envelope.
   // Never install an array, null, or malformed response as learner progress.
   if(!cloud||!cloud.data||typeof cloud.data!=='object'||Array.isArray(cloud.data))throw new SyntaxError('Invalid cloud save object');
+  if(standaloneHosting&&(typeof cloud.owner!=='string'||!cloud.owner||cloud.owner==='guest'||
+     !Number.isSafeInteger(cloud.revision)||cloud.revision<0||!transferObject(cloud.receipts)||
+     Object.values(cloud.receipts).some(v=>typeof v!=='string')))throw new SyntaxError('Invalid cloud save identity');
   if(standaloneHosting&&r.headers.get('X-HH-Progress-Delta')==='1')deltaClouds.add(cloud);
   if(standaloneHosting&&r.headers.get(preparedHeader)==='1'&&typeof TextEncoder==='function'&&crypto.subtle)preparedClouds.set(cloud,{packed:false});
   return cloud;
@@ -1147,7 +1216,7 @@ function accountRecallHost(id){
 }
 
 async function sync(start=false,probeOffline=false){
-  if(shellUpdateInProgress||localPreview||legacyFailure||recallCommitInFlight)return;
+  if(shellUpdateInProgress||legacyInstallInProgress||legacyReloadPending||localPreview||legacyFailure||recallCommitInFlight)return;
   if(!start&&!v2Gameplay&&networkOffline()&&!probeOffline){
     if(offlineAdmissionCurrent()){offlineMode=true;offlineStatus();}
     return;
@@ -1170,8 +1239,8 @@ async function sync(start=false,probeOffline=false){
     return;
   }
   if(resetting)return;
-  if(!syncLegacyViewCurrent(start))return;
   if(running){queued=true;return}
+  if(!syncLegacyViewCurrent(start))return;
   clearTimeout(recoveryTimer);recoveryTimer=null;
   clearTimeout(timer);timer=null;firstQueuedAt=null;
   running=true;
@@ -1182,8 +1251,8 @@ async function sync(start=false,probeOffline=false){
     // Waiting for another document's receipt transaction also yields. Recheck
     // the owner, generation and loaded view before issuing any request.
     if(resetting||legacyFailure)return;
-    if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
-    if(!start&&(!activeLegacyScope()||generationChanged())){location.reload();return}
+    if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){requestLegacyReload('legacy-identity-changed',start);return}
+    if(!start&&(!activeLegacyScope()||generationChanged())){requestLegacyReload('legacy-identity-changed',start);return}
     if(!syncLegacyViewCurrent(start))return;
     const admittedLive=!start&&offlineAdmissionCurrent();
     // Live verified accounts retry in the background rather than holding the
@@ -1191,10 +1260,10 @@ async function sync(start=false,probeOffline=false){
     let cloud=await readCloud(start&&offlineAdmissionCurrent(),admittedLive);
     providerResourceLimited=false;
     if(legacyFailure)return;
-    if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){location.reload();return}
+    if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){requestLegacyReload('legacy-identity-changed',start);return}
     if(!syncLegacyViewCurrent(start))return;
     if(cloud?.preview===true&&standaloneHosting){
-      if(!start){location.reload();return;}
+      if(!start){requestLegacyReload('legacy-identity-changed',start);return;}
       localPreview=true;onlineOwner=null;
       activeEpoch=store.getItem(scoped('reset-epoch'))||'';
       status('Chơi thử · Chỉ lưu trên thiết bị này');
@@ -1202,11 +1271,11 @@ async function sync(start=false,probeOffline=false){
     }
     if(start&&!standaloneHosting)migrateLegacyGuest();
     const owner=cloud?.owner || 'guest';
-    if(!start && owner!==scope){revokeOfflineAdmission();location.reload();return}
+    if(!start && owner!==scope){revokeOfflineAdmission();requestLegacyReload('legacy-identity-changed',start);return}
     if(owner!==scope)revokeOfflineAdmission();
     offlineMode=false;
     scope=owner;
-    store.setItem('hanzi-active-player',scope);
+    if(store.getItem('hanzi-active-player')!==scope)store.setItem('hanzi-active-player',scope);
     activeEpoch=store.getItem(scoped('reset-epoch'))||'';
     document.querySelector('#signin-save').hidden=!!cloud;
     if(!cloud){onlineOwner=null;status('Đã lưu trên thiết bị này · Đăng nhập để đồng bộ');return}
@@ -1226,22 +1295,26 @@ async function sync(start=false,probeOffline=false){
     let retriedUnavailableWrite=false;
     for(let attempt=0;attempt<4;attempt++){
       if(legacyFailure)return;
-      if(!activeLegacyScope()||generationChanged()){location.reload();return}
+      if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
       if(!syncLegacyViewCurrent(start))return;
       const epoch=cloud.receipts?.reset || '';
       if(epoch !== (store.getItem(scoped('reset-epoch')) || '')){
+        if(!start&&!canRefresh()){legacyFence(Error('legacy-reset-changed'));return;}
+        if(!start)legacyInstallInProgress=true;
+        try{
         install(cloud.data,!start&&legacyObserved?new Map(legacyObserved):null);
         await clearMetadata('pending');
         if(legacyFailure)return;
-        if(!activeLegacyScope()||generationChanged()){location.reload();return}
+        if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
         await writeMetadata('baseline',cloud.data);
         if(legacyFailure)return;
-        if(!activeLegacyScope()||generationChanged()){location.reload();return}
+        if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
         await clearMetadata(incomingInstallKey);
         if(legacyFailure)return;
-        if(!activeLegacyScope()||generationChanged()){location.reload();return}
+        if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
         store.setItem(scoped('reset-epoch'),epoch);
-        if(!start){location.reload();return}
+        }catch(error){legacyFence(error);throw error;}
+        if(!start){requestLegacyReload('legacy-reset-changed',start);return}
       }
       activeEpoch=epoch;
       try{if(!await recoverIncomingInstall(owner,epoch))return;}
@@ -1256,7 +1329,7 @@ async function sync(start=false,probeOffline=false){
       if(accountRecord){
         // A live document must not continue from stale objects while recovery
         // runs; only the boot path may install a confirmed recall transaction.
-        if(!start){location.reload();return;}
+        if(!start){requestLegacyReload('legacy-recovery-required',start);return;}
         if(accountRecord.identity?.owner===owner&&accountRecord.identity.epoch!==epoch){
           // Confirmed remote reset supersedes the older screening transaction.
           await accountRecallMetadata(owner,'delete');
@@ -1279,12 +1352,12 @@ async function sync(start=false,probeOffline=false){
       const base=await readMetadata('baseline',{});
       const pending=await readMetadata('pending',null);
       if(legacyFailure)return;
-      if(!activeLegacyScope()||generationChanged()){location.reload();return}
+      if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
       if(!syncLegacyViewCurrent(start))return;
       if(pending && cloud.receipts?.[device]===pending.id){
         await writeMetadata('baseline',pending.local);
         if(legacyFailure)return;
-        if(!activeLegacyScope()||generationChanged()){location.reload();return}
+        if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
         if(!syncLegacyViewCurrent(start))return;
         await clearMetadata('pending');continue;
       }
@@ -1329,7 +1402,7 @@ async function sync(start=false,probeOffline=false){
         const id=replay?pending.id:crypto.randomUUID();
         if(!replay)await writeMetadata('pending',{id,local,revision:cloud.revision,epoch});
         if(legacyFailure)return;
-        if(generationChanged()||!activeLegacyScope()){location.reload();return;}
+        if(generationChanged()||!activeLegacyScope()){requestLegacyReload('legacy-identity-changed',start);return;}
         if(!syncLegacyViewCurrent(start))return;
         const request=progressWriteRequest(cloud,{owner,device,epoch,revision:cloud.revision,mutation:id,data:merged});
         let r,transportError;
@@ -1338,7 +1411,7 @@ async function sync(start=false,probeOffline=false){
           transportError=taggedSyncTransport(error,'write');
         }
         if(legacyFailure)return;
-        if(!activeLegacyScope()||generationChanged()){location.reload();return}
+        if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
         if((transportError||transientSyncResponse(r))&&admittedLive){
           // Keep the pending mutation. Next sync reads the receipt before
           // replaying exactly the same mutation/data; never repeat blindly.
@@ -1353,7 +1426,7 @@ async function sync(start=false,probeOffline=false){
           const checked=await readCloud();
           if(checked?.owner!==owner||(checked.receipts?.reset||'')!==epoch)throw transportError||syncResponseError('write',r);
           if(legacyFailure)return;
-          if(!activeLegacyScope()||generationChanged()){location.reload();return}
+          if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
           if(!syncLegacyViewCurrent(start))return;
           if(checked.receipts?.[device]===id||checked.revision!==cloud.revision){cloud=checked;continue;}
           if(!sameSave(checked.data,cloud.data))throw Error('sync-revision-inconsistent');
@@ -1366,7 +1439,7 @@ async function sync(start=false,probeOffline=false){
            }
           }
           if(legacyFailure)return;
-          if(!activeLegacyScope()||generationChanged()){location.reload();return}
+          if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
         }
         // Only a verified standalone boot with no incoming changes can
         // continue locally. Keep the original pending mutation for sync-now.
@@ -1415,19 +1488,19 @@ async function sync(start=false,probeOffline=false){
       // baseline before deleting the receipt: a later failed local install
       // must not replay already accepted counters on the next sync.
       if(legacyFailure)return;
-      if(!activeLegacyScope()||generationChanged()){location.reload();return}
+      if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
       // If an external tab changed the loaded view after POST, retain the
       // pending receipt for recovery rather than installing a stale merge.
       if(!syncLegacyViewCurrent(start))return;
       await writeMetadata('baseline',local);
       if(legacyFailure)return;
-      if(!activeLegacyScope()||generationChanged()){location.reload();return}
+      if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
       if(!syncLegacyViewCurrent(start))return;
       // IndexedDB cleanup yields to gameplay. Read the latest local save
       // only after that await, immediately before the synchronous install.
       await clearMetadata('pending');
       if(legacyFailure)return;
-      if(generationChanged() || (store.getItem('hanzi-active-player')||'guest')!==scope){location.reload();return;}
+      if(generationChanged() || (store.getItem('hanzi-active-player')||'guest')!==scope){requestLegacyReload('legacy-identity-changed',start);return;}
       if(!syncLegacyViewCurrent(start))return;
       const latest=snapshot();
       const received=mergeSave(local,latest,merged);
@@ -1437,7 +1510,7 @@ async function sync(start=false,probeOffline=false){
           if(!await installIncomingWithRecovery(received,merged,owner,epoch,start))return;
           if(recallRecovery?.status==='applied'&&!await recallAdapter.acknowledge(recallRecovery.record,recallId)){legacyFence(Error('recall-account-recovery'));return;}
         }catch(error){legacyFence(error);throw error;}
-        if(!start){location.reload();return}
+        if(!start){requestLegacyReload('legacy-recovery-required',start);return}
       }
       if(legacyFailure)return;
       if(!sameSave(latest,local))queued=true;
@@ -1945,7 +2018,7 @@ function shellMessage(worker,data,timeout=10000){
   });
 }
 function shellUpdateEligible(){
-  return (appReady?canRefresh():upgradeBlocked)&&!recallCommitInFlight&&!resetting&&!signingOut&&!legacyFailure&&!legacyDraft&&!v2Gameplay&&
+  return (appReady?canRefresh():upgradeBlocked||globalThis.hhBootAssetRecovery===true)&&!legacyInstallInProgress&&!legacyReloadPending&&!recallCommitInFlight&&!resetting&&!signingOut&&!legacyFailure&&!legacyDraft&&!v2Gameplay&&
     activeLegacyScope()&&!generationChanged()&&legacyViewCurrent();
 }
 function shellUpdateSafe(){return shellUpdateEligible()&&!running;}
@@ -1956,7 +2029,7 @@ async function applyShellUpdate(release=''){
   const overlay=document.getElementById('app-loading'),label=document.getElementById('app-loading-status'),retry=document.getElementById('app-loading-retry');
   shellUpdateInProgress=true;
   clearTimeout(timer);timer=null;clearTimeout(recoveryTimer);recoveryTimer=null;
-  if(overlay&&label){overlay.hidden=false;label.textContent='Đang cập nhật Hẻm Hanzi…';if(retry)retry.hidden=true;}
+  if(overlay&&label){if(overlay.dataset)overlay.dataset.hhPhase='update';overlay.hidden=false;label.textContent='Đang cập nhật Hẻm Hanzi…';if(retry)retry.hidden=true;}
   let reloading=false,activating=null,holdOverlay=false;
   const service=navigator.serviceWorker;
   try{
@@ -2012,7 +2085,7 @@ async function applyShellUpdate(release=''){
   }finally{
     if(!reloading&&!holdOverlay){
       shellUpdateInProgress=false;
-      if(legacyFailure)showLegacyFailure();else if(overlay&&appReady)overlay.hidden=true;
+      if(legacyFailure)showLegacyFailure();else if(overlay){if(overlay.dataset)delete overlay.dataset.hhPhase;if(appReady)overlay.hidden=true;}
       if(offlineMode||transportPending)retryTransport();else schedule();
     }
   }
@@ -2112,6 +2185,9 @@ function bootFailureCode(error,stage){
     if(error?.message==='sync-revision-inconsistent')return 'SYNC-REVISION-CONFLICT';
     if(error?.message==='identity')return 'SYNC-IDENTITY';
     if(error?.message==='busy')return 'SYNC-REVISION-BUSY';
+    if(error?.message==='metadata-blocked')return 'SYNC-METADATA-BLOCKED';
+    if(error?.message==='metadata-conflict')return 'SYNC-METADATA-CONFLICT';
+    if(['SecurityError','InvalidStateError','NotAllowedError'].includes(error?.name))return 'SYNC-STORAGE-ACCESS';
     if(error?.name==='QuotaExceededError')return 'SYNC-STORAGE';
     if(error?.name==='SyntaxError')return 'SYNC-FORMAT';
     if(error?.lockWait)return 'SYNC-LOCK-TIMEOUT';
@@ -2119,6 +2195,9 @@ function bootFailureCode(error,stage){
     if(error?.name==='TypeError'&&(error.syncOperation==='read'||error.syncOperation==='write'))return 'SYNC-'+error.syncOperation.toUpperCase()+'-NETWORK';
     return 'SYNC-FAILED';
   }
+  if(error?.name==='QuotaExceededError')return 'BOOT-STORAGE-QUOTA';
+  if(['SecurityError','NotAllowedError'].includes(error?.name))return 'BOOT-STORAGE-ACCESS';
+  if(error?.name==='InvalidStateError')return 'BOOT-STORAGE-UNAVAILABLE';
   return stage;
 }
 // Open only an owner/epoch-bound copy previously admitted by successful
@@ -2152,7 +2231,7 @@ async function bootLegacySync(){
   try{
    const result=await sync(true);
    if(result?.synced||result?.backgroundWrite)rememberOfflineAdmission();
-   return !legacyFailure;
+   return !legacyFailure&&!legacyReloadPending;
   }
   catch(error){
    syncError(error);
@@ -2215,6 +2294,7 @@ function preloadBootScripts(){
 }
 let bootStage='INIT';
 (async()=>{
+  if(globalThis.hhEntryFailed)return;
   if(STORAGE_V2_GAMEPLAY_ENABLED){
     const {openLocalGameplayV2,progressStorageError}=await import('./storage-gameplay-v2.mjs');
     v2Gameplay=await openLocalGameplayV2({storage:store,device,confirmClaim:()=>confirm('Chuyển tiến trình khách trên thiết bị này vào tài khoản vừa đăng nhập?'),onState:state=>{
@@ -2250,7 +2330,7 @@ let bootStage='INIT';
   document.querySelector('#signin-save').hidden=localPreview||!!onlineOwner;
   if(!v2Gameplay){
     for(const type of ['click','keydown','input','change','submit','dragstart','drop'])document.addEventListener(type,event=>{
-      if(shellUpdateInProgress||legacyFailure&&!event.target.closest?.('#app-loading-retry')){event.preventDefault();event.stopImmediatePropagation();}
+      if((shellUpdateInProgress||legacyInstallInProgress||legacyReloadPending||legacyFailure)&&!event.target.closest?.('#app-loading-retry')){event.preventDefault();event.stopImmediatePropagation();}
     },true);
     addEventListener('beforeunload',event=>{if(legacyFailure){event.preventDefault();event.returnValue='';}});
   }
@@ -2312,8 +2392,13 @@ let bootStage='INIT';
   };
   addEventListener('pageshow',resumeCachedPage);
   addEventListener('storage',event=>{
-    if((v2Gameplay||standaloneHosting)&&event.key==='hanzi-active-player'&&event.newValue!==scope){v2Gameplay?.close();location.reload();return}
-    if(event.key===scoped('reset-epoch') && generationChanged())location.reload()
+    if((v2Gameplay||standaloneHosting)&&event.key==='hanzi-active-player'&&event.newValue!==scope){
+      if(v2Gameplay){v2Gameplay.close();location.reload();}else requestLegacyReload('legacy-identity-changed');
+      return;
+    }
+    if(event.key===scoped('reset-epoch') && generationChanged()){
+      if(v2Gameplay)location.reload();else requestLegacyReload('legacy-reset-changed');
+    }
   });
   let manualSync=false;
   document.querySelector('#sync-now').onclick=async()=>{
@@ -2345,6 +2430,7 @@ let bootStage='INIT';
   },60000);
   if(legacyFailure)showLegacyFailure();else {
     if(offlineMode)offlineStatus();else if(syncWriteBlocked)status('Đã lưu trên máy · Chờ đồng bộ');
+    globalThis.hhMarkAppReady?.();
     document.getElementById('app-loading').hidden = true;
     if(offlineMode||transportPending||syncWriteBlocked)retryTransport();
     if(bootSyncPending){bootSyncPending=false;schedule();}

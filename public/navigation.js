@@ -3804,27 +3804,6 @@ function compactFinishedSessionsAfterDayChange(now=Date.now()){
  return changed;
 }
 migrateReadingHistory();
-function switchRecognitionFormat(format){
- if(!playSession || !recognition(activeActivity().key) || queuedTransition)return;
- const a=activeActivity();
- let page=Math.floor(playSession.page/2)*2+Number(format==='image');
- if(playSession.groupedCurriculum&&!groupAvailable(playSession,a.key,page))return;
- if(a.plan){
-  if(playSession.context.dueBatch||playSession.context.mixBatch||a.plan[playSession.page].format===format)return;
-  const candidates=a.plan.map((p,i)=>p.format===format?i:-1).filter(i=>i>=0);
-  a.lastPage||={};
-  a.lastPage[a.plan[playSession.page].format]=playSession.page;
-  const previous=a.lastPage[format];
-  page=previous!==undefined && !playSession.boards[playSession.index+':'+previous]?.complete ? previous : candidates.find(i=>!playSession.boards[playSession.index+':'+i]?.complete)??candidates[0];
- }
- if(page===playSession.page)return;
- savePlayState();
- playSession.page=page;
- loadPlay(playSession.id);
-}
-document.querySelectorAll('[data-match]').forEach(button=>{
- button.onclick=()=>switchRecognitionFormat(button.dataset.match);
-});
 function nextPageInActivity(){
  const {index,page,boards}=playSession;
  const pages=lessonPages();
@@ -4208,7 +4187,7 @@ if(gameStorage.atomicActions){
   // Do not capture a second board after suspendPlay has reset its transient state.
   const wrapLegacy=fn=>function(...args){return gameStorage.runAction(()=>fn.apply(this,args))};
   startLesson=wrapLegacy(startLesson);startContext=wrapLegacy(startContext);startDueTurn=wrapLegacy(startDueTurn);
-  switchRecognitionFormat=wrapLegacy(switchRecognitionFormat);loadPlay=wrapLegacy(loadPlay);go=wrapLegacy(go);renderRoute=wrapLegacy(renderRoute);
+  loadPlay=wrapLegacy(loadPlay);go=wrapLegacy(go);renderRoute=wrapLegacy(renderRoute);
   $('#playactivities').onclick=wrapLegacy($('#playactivities').onclick);$('#restart').onclick=restartBoard;
  }
 }

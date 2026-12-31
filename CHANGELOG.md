@@ -1,3 +1,15 @@
+### 31/12/2026 · Regression QA cho nhãn trạng thái và khôi phục
+- Khôi phục khoảng cách 16px giữa nhãn kiểu ghép và hướng dẫn/kết quả; giữ nhãn không tương tác. Kiểm tra tự chuyển kiểu và khóa ghi đến khi mở lại, không nới gate.
+
+### 31/12/2026 · Tỉ lệ mặt trời trên thẻ 上, 下 và 午
+- Chỉnh tỉ lệ hiển thị ba tranh bị kéo dọc ở 5 ngữ cảnh bài 7, 8 và 14. Giữ nguyên WebP đã duyệt, đường đi của mặt trời trên thẻ vuông, các nghĩa khác và tiến trình học.
+
+### 31/12/2026 · Phục hồi lỗi giữa phiên học – BOOT-ENTRY-cloud-save
+- Tách trạng thái bootstrap khỏi overlay phục hồi lưu/cập nhật; giữ nguyên lỗi và CTA retry chính xác, mã LOCAL-QUOTA/ACCESS/CONFLICT/RECOVERY/ACTION không chứa dữ liệu cá nhân. Không ghi lại device ID đã có. Chặn ghi/auto-reload giữa bàn khi danh tính/reset thay đổi; yêu cầu mở lại rõ ràng. Khóa thao tác từ lúc cài snapshot incoming đến reload. Chặn response 200 thiếu danh tính; bảo toàn metadata migration khi giá trị đã đổi, xử lý IndexedDB blocked, lỗi đọc/ghi và retry. Boot asset lỗi ở PWA thử đường kích hoạt đã xác minh trước retry. Không đổi schema, hosting, database, hay tiến độ thật.
+
+### 31/12/2026 · Kiểu ghép đang chơi
+- Hiện một nhãn trạng thái Úp hoặc Ngửa, bỏ nút đổi kiểu trực tiếp. Giữ luồng tự chuyển bàn.
+
 ### 31/12/2026 · Đồng bộ tiến trình lớn — chia sâu phiên/board
 - Tách sâu theo path có validation, signed shell/chunk, batch proof, retry mảnh nhỏ hơn, kiểm tra thiếu/đổi thứ tự/giả mạo và chuỗi nguy hiểm xuyên fragment. Giữ receipt liên kết và exact JSON, CAS, format gzip cũ; hỗ trợ session vượt 384 KB, không tước bỏ checkpoint.
 - Bản sao thực 2 MB exact qua client/Workerd/D1 cục bộ; thử phiên riêng 1.44 MB, tổng 3.44 MB exact. Regression all partitions/cross-boundary, không thay dữ liệu thật, không deploy.

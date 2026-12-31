@@ -164,3 +164,42 @@ assert(run(`(()=>{
    [...compactBoardMeanings].every(([meaning,cue])=>cue.length<=18&&cue.length<meaning.length);
  }finally{tiles=old}
 })()`),'shorten only known senses and preserve distinct accessible clues');
+
+// Correct only the three distorted exports, including restored context galleries.
+const sunScenes=new Map([['hsk/modern-am','sun-path'],['hsk/modern-pm','sun-path'],['hsk/part-5348','sun-noon']]);
+const solarCards=run("hskCards.filter(c=>['上','下','午','上午','下午','中午'].includes(c.h))");
+const corrected=[];
+for(const card of solarCards){
+ const id=run('cardId('+JSON.stringify(card)+')');
+ const asset=run('cardImage('+JSON.stringify(card)+')');
+ const frame=sunScenes.get(asset);
+ if(frame)corrected.push(id);
+ for(const row of [card,{...card,image:'stale',componentImage:'stale'}]){
+  const json=JSON.stringify(row);
+  for(const cls of ['','tile-art','prompt-art']){
+   const markup=run('art('+json+','+JSON.stringify(cls)+','+(!cls)+')');
+   assert.equal(markup.includes('sun-art'),!!frame,id);
+   if(!frame)continue;
+   assert(markup.includes('sun-art '+cls+' '+frame),id);
+   assert(markup.includes('assets/'+asset+'.webp?v=time-20261228'),id);
+   assert.equal((markup.match(/alt="Minh họa:/g)||[]).length,1,id);
+   assert.equal((markup.match(/aria-hidden="true"/g)||[]).length,frame==='sun-path'?1:0,id);
+  }
+ }
+}
+assert.deepEqual(corrected.sort(),['part-14-午','part-7-上','part-7-下','part-7-午','part-8-午'].sort());
+console.log('Sun proportions: five contexts, current and saved cards, detail, tile and prompt.');
+// Avoid distorting a future replacement that already has a circular disk.
+const sunHashes={"modern-am":"e856a2f650f9993c396c5cb531cfea9693d33c44","modern-pm":"6467cea0005aaa0f7c56c9955ce2099212c8ef13","part-5348":"6257bb45aa39bbfc3a9a8658a0afa24caacb993c"};
+const sunCSS=readFileSync(join(__dirname,'../public/style.css'),'utf8');
+assert.match(sunCSS,/#detail #detailbody \.study-summary \.sun-art\{aspect-ratio:1\}/);
+for(const [asset,width,height,axis] of [
+ ['modern-am',59,68,'y'],['modern-pm',59,68,'y'],['part-5348',100,115,'x']
+]){
+ const bytes=readFileSync(join(__dirname,'../public/assets/hsk',asset+'.webp'));
+ assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),
+   sunHashes[asset],asset+' changed, recheck sun proportions');
+ const rule=axis==='y'?/\.sun-art>span>img\{[^}]*height:([\d.]+)%/:/\.sun-noon>span>img\{[^}]*width:([\d.]+)%/;
+ const factor=Number(sunCSS.match(rule)?.[1])/100;
+ assert(Math.abs(axis==='y'?width-height*factor:width*factor-height)<1,asset);
+}

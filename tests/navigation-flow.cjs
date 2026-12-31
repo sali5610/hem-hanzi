@@ -33,9 +33,13 @@ function finishPage(){
  else if(mode===3){while(run('matched<total()')){run("{const answer=activeWords[wordIndex].h;for(const h of wordTiles(activeWords[wordIndex])){pick(tiles.findIndex((t,i)=>t.text===h&&!selected.includes(i)))}}");app.flush();run("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");}}
  else {while(run('matched<total()')){run("{selected=[];const i=tiles.findIndex(t=>!t.done),j=tiles.findIndex((t,j)=>j!==i&&!t.done&&t.key===tiles[i].key);pick(i);pick(j)}");app.flush();run("if($('#detail').open)$(playSession.pendingGrade?'#grade-yes':'#continue').click()");}}
 }
-run("switchRecognitionFormat('image')");assert.equal(run('mode'),0);
+assert.equal(run('typeof switchRecognitionFormat'),'undefined','recognition mode is not user-switchable');
+assert.equal(run("$('#matchtype').hidden"),false);
+assert.equal(run("$('#matchtype').textContent"),'Úp · Chữ – chữ');
+assert.equal(run('mode'),0);
 assert.equal(run('matched'),1);assert.equal(run('roundToken'),token);
 finishPage();run("$('#nextstage').onclick()");assert.equal(run('mode'),1);
+assert.equal(run("$('#matchtype').textContent"),'Ngửa · Chữ – hình');
 finishPage();run("$('#nextstage').onclick()");assert.equal(run('activeActivity().key'),'assembly');
 assert.equal(run('activityComplete(1,"radicals")'),false);
 for(let n=1;n<=15;n++){
