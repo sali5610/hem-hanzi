@@ -146,6 +146,25 @@ const {webcrypto}=require('node:crypto');
   report=await warm(true);assert.equal(report.quota,true);assert.equal(requests.length,beforeReserve);
   vm.runInContext('mediaEstimateAt=0;mediaQuotaUntil=0',nextCtx);
   report=await warm(true);assert.equal(report.failed,0);
+  // Only explicit recovery prunes verified image/audio from the OPTIONAL
+  // cache. Other caches, shell assets, JSON content and arbitrary responses
+  // are preserved, and warm cannot refill the space immediately.
+  mediaCache.set(origin+'/api/progress',new Response('private sentinel'));
+  mediaCache.set(origin+'/assets/hsk/unlisted.webp',new Response('unlisted'));
+  mediaCache.set(origin+'/assets/hsk/one.webp',new Response('not verified',{headers:{'X-HH-Sha256':'wrong'}}));
+  map.set('unrelated-cache',new Map([[origin+'/assets/hsk/two.webp',new Response('keep')]]));
+  const shellName=[...map.keys()].find(k=>k.startsWith('hh-static-shell-v1-'));
+  const shellBefore=[...map.get(shellName).keys()];
+  let reclaimed,job;
+  events.message({data:{type:'hh-reclaim-optional-media'},source:{id:'fixture'},ports:[{postMessage:m=>reclaimed=m}],waitUntil:p=>job=p});await job;
+  assert.equal(reclaimed.result,'reclaimed');assert.equal(reclaimed.removed,2);assert.equal(reclaimed.bytes,13);
+  assert(mediaCache.has(origin+'/assets/living-world/lesson-room-10.json'));assert(mediaCache.has(origin+'/api/progress'));assert(mediaCache.has(origin+'/assets/hsk/unlisted.webp'));assert(mediaCache.has(origin+'/assets/hsk/one.webp'));
+  assert.deepEqual([...map.get(shellName).keys()],shellBefore);assert.equal(map.get('unrelated-cache').size,1);
+  const afterReclaim=requests.length;report=await warm(true);assert.equal(report.quota,true);assert.equal(requests.length,afterReclaim);
+  // Quota pressure must not shorten the longer recovery pause.
+  const until=vm.runInContext('mediaQuotaUntil',nextCtx);
+  events.message({data:{type:'hh-progress-storage-pressure'},source:{id:'fixture'}});
+  assert(vm.runInContext('mediaQuotaUntil',nextCtx)>=until);
   // Real gate logic, with synthetic identity service. No D1 or OAuth accessed.
   const entry=await fs.readFile(path.join(__dirname,'../worker/standalone-entry.mjs'),'utf8');
   const gate=new Function('portableProgressEnabled','verifiedStandaloneSession','standaloneProgressContext',entry.replace(/^import .*;\n/gm,'').replace('export async function standaloneEntry','async function standaloneEntry')+'\nreturn standaloneEntry;')(

@@ -10,7 +10,7 @@ const SHA_HEADER='X-HH-Sha256';
 // or touching learner storage. Foreground requests can still fetch exact bytes.
 let mediaQuotaUntil=0;
 const mediaQuota=error=>error?.name==='QuotaExceededError'||error?.name==='NS_ERROR_DOM_QUOTA_REACHED';
-function noteMediaQuota(error){if(mediaQuota(error))mediaQuotaUntil=Date.now()+300000;}
+function noteMediaQuota(error){if(mediaQuota(error))mediaQuotaUntil=Math.max(mediaQuotaUntil,Date.now()+300000);}
 const mediaPressure=()=>Date.now()<mediaQuotaUntil;
 // StorageManager estimates are advisory and may be unavailable on iOS.
 // Reserve working space for progress/receipt transactions, not another
@@ -22,7 +22,7 @@ async function mediaHeadroom(){
  if(!mediaEstimateJob&&Date.now()-mediaEstimateAt>=15000){
   mediaEstimateAt=Date.now();
   mediaEstimateJob=Promise.resolve().then(()=>navigator.storage.estimate()).then(({usage,quota})=>{
-   if(Number.isFinite(usage)&&Number.isFinite(quota)&&quota>0&&quota-usage<32*1024*1024)mediaQuotaUntil=Date.now()+300000;
+   if(Number.isFinite(usage)&&Number.isFinite(quota)&&quota>0&&quota-usage<32*1024*1024)mediaQuotaUntil=Math.max(mediaQuotaUntil,Date.now()+300000);
   }).catch(()=>{}).finally(()=>{mediaEstimateJob=null;});
  }
  if(mediaEstimateJob)await mediaEstimateJob;
@@ -178,6 +178,37 @@ async function warmLearningMedia(download){
  // Leave network slots for foreground learning and the account API.
  await Promise.all(Array.from({length:2},run));report();
 }
+// Explicit learner-requested recovery only. Static MEDIA entries are
+// reconstructible; the release shell, arbitrary caches, IndexedDB, receipts
+// and learner data are outside the deletion boundary. One bounded batch
+// keeps the operation predictable even when the pack is very large.
+let reclaimJob=null;
+async function reclaimOptionalMedia(){
+ mediaQuotaUntil=Math.max(mediaQuotaUntil,Date.now()+1800000);
+ // Finish already-started media writes; the pressure flag stops new ones.
+ await Promise.allSettled([...loading].filter(([path])=>Object.hasOwn(MEDIA,path)).map(([,job])=>job));
+ if(!(await caches.keys()).includes(MEDIA_CACHE))return {result:'reclaimed',removed:0,bytes:0};
+ const cache=await caches.open(MEDIA_CACHE),entries=[];
+ for(const request of await cache.keys()){
+  const url=new URL(request.url,self.location.origin),entry=MEDIA[url.pathname];
+  if(url.origin!==self.location.origin||url.search||url.hash||!Object.hasOwn(MEDIA,url.pathname)||!(/\.(?:webp|png|jpe?g|gif|svg|mp3|wav|ogg|m4a)$/i.test(url.pathname))||!Number.isSafeInteger(entry?.bytes)||entry.bytes<=0)continue;
+  entries.push({request,entry});
+ }
+ entries.sort((a,b)=>b.entry.bytes-a.entry.bytes);
+ let removed=0,bytes=0;
+ for(const {request,entry} of entries){
+  if(removed>=128||bytes>=32*1024*1024)break;
+  if(bytes+entry.bytes>32*1024*1024)continue;
+  // Only verified entries belonging to this release's optional allowlist.
+  // Never remove some other response accidentally cached under a URL.
+  try{
+   const response=await cache.match(request);
+   if(response?.headers.get(SHA_HEADER)!==entry.sha)continue;
+   if(await cache.delete(request)){removed++;bytes+=entry.bytes;}
+  }catch{}
+ }
+ return {result:'reclaimed',removed,bytes};
+}
 self.addEventListener('message',event=>{
  if(event.data?.type==='hh-shell-info'&&event.ports?.[0]){
   event.ports[0].postMessage({release:RELEASE,legacyStorageReaders:LEGACY_STORAGE_READERS});return;
@@ -199,7 +230,14 @@ self.addEventListener('message',event=>{
   })());return;
  }
  if(STANDALONE_OFFLINE_NAVIGATION&&event.data?.type==='hh-progress-storage-pressure'&&event.source){
-  mediaQuotaUntil=Date.now()+300000;return;
+  const pause=Number.isSafeInteger(event.data.pauseMs)?Math.min(1800000,Math.max(300000,event.data.pauseMs)):300000;
+  mediaQuotaUntil=Math.max(mediaQuotaUntil,Date.now()+pause);return;
+ }
+ if(STANDALONE_OFFLINE_NAVIGATION&&event.data?.type==='hh-reclaim-optional-media'&&event.source&&event.ports?.[0]){
+  const port=event.ports[0];
+  // At most one reclamation at a time, even with several tabs.
+  if(!reclaimJob)reclaimJob=reclaimOptionalMedia().catch(()=>({result:'failed'})).finally(()=>{reclaimJob=null;});
+  event.waitUntil(reclaimJob.then(result=>{try{port.postMessage(result);}catch{}}));return;
  }
  if(!STANDALONE_OFFLINE_NAVIGATION||event.data?.type!=='hh-warm-learning-media'||!event.source)return;
  warmClients.add(event.source);

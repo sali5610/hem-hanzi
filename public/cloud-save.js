@@ -401,20 +401,75 @@ async function checkLegacyIDBCurrent(){
     queued=true;return false;
   }catch(error){legacyFence(error,[],!!s.error);return false;}
 }
-async function retryLegacyIDBFailure(){
+let legacyRecoveryBusy=false,legacyRecoveryNote='';
+const mediaRecoveryPauseKey='hanzi-media-recovery-pause-v1';
+function mediaRecoveryPauseRemaining(){
+  try{return Math.min(1800000,Math.max(0,Number(rawStore.getItem(mediaRecoveryPauseKey)||0)-Date.now()))||0;}catch{return 0;}
+}
+function rememberMediaRecoveryPause(){
+  // Best effort; the worker already pauses media in memory. This hint
+  // prevents refilling on a later browser-process restart if space permits.
+  try{rawStore.setItem(mediaRecoveryPauseKey,String(Date.now()+1800000));}catch{}
+}
+function canReclaimLegacyMedia(){
+  return !!(standaloneHosting&&!localPreview&&legacyFailure?.retryWrites&&legacyIDB?.error&&quotaError(legacyIDB.error)&&
+    typeof navigator!=='undefined'&&navigator.serviceWorker?.controller&&typeof MessageChannel!=='undefined');
+}
+async function reclaimLegacyMedia(session,failure){
+  if(!legacyIDBIdentity(session)||failure.scope!==scope||failure.epoch!==activeEpoch||!legacyIDBSourceCurrent(session.owner,session.manifest))throw Error('legacy-idb-stale');
+  // Do not spend someone else's cache budget for a stale draft. A genuine
+  // CAS conflict must remain a conflict, even if media can be reclaimed.
+  const {manifest}=await readLegacyIDB(session.owner,false);
+  if(!legacyIDBIdentity(session)||!legacyIDBSourceCurrent(session.owner,session.manifest)||
+    !legacyIDBSameRevision(manifest,session.manifest)&&!legacyIDBSameRevision(manifest,session.attempt?.next))throw Error('legacy-idb-stale');
+  const worker=navigator.serviceWorker?.controller;
+  if(!worker)throw Error('media-reclaim-unavailable');
+  const result=await shellMessage(worker,{type:'hh-reclaim-optional-media'},25000);
+  if(result?.result!=='reclaimed'||!Number.isSafeInteger(result.removed)||result.removed<0||result.removed>128||
+    !Number.isSafeInteger(result.bytes)||result.bytes<0)throw Error('media-reclaim-unavailable');
+  return result;
+}
+async function retryLegacyIDBFailure(reclaim=false){
   const s=legacyIDB,failure=legacyFailure;
-  if(!s?.error||!failure)return;
-  const retry=document.getElementById?.('app-loading-retry');
+  if(!s?.error||!failure||legacyRecoveryBusy||reclaim&&!canReclaimLegacyMedia())return;
+  const retry=document.getElementById?.('app-loading-retry'),cleanup=document.getElementById?.('app-loading-reclaim'),backup=document.getElementById?.('app-loading-backup');
   if(retry?.disabled)return;
-  if(retry)retry.disabled=true;
-  try{
-    if(!legacyIDBIdentity(s)||failure.scope!==scope||failure.epoch!==activeEpoch)throw Error('legacy-idb-stale');
+  legacyRecoveryBusy=true;legacyRecoveryNote='';
+  for(const button of [retry,cleanup,backup])if(button)button.disabled=true;
+  const attempt=async()=>{
+    if(!legacyIDBIdentity(s)||failure.scope!==scope||failure.epoch!==activeEpoch||!legacyIDBSourceCurrent(s.owner,s.manifest))throw Error('legacy-idb-stale');
     s.error=null;legacyReloadPending=true;
     flushLegacyIDB();await settleLegacyIDB();
+  };
+  try{
+    try{await attempt();}
+    catch(error){
+      if(!reclaim||!quotaError(error))throw error;
+      // Retry first without removing anything. Only explicit consent plus a
+      // second genuine quota rejection opens the optional cache recovery path.
+      const label=document.getElementById?.('app-loading-status');
+      if(label)label.textContent='Đang dọn bớt ảnh và âm thanh tải sẵn… Tiến trình vẫn được giữ.';
+      let result;
+      try{result=await reclaimLegacyMedia(s,failure);}
+      catch(cleanupError){
+        if(cleanupError?.message==='legacy-idb-stale')throw cleanupError;
+        legacyRecoveryNote='Chưa dọn được nội dung tải sẵn. Hãy tải bản khôi phục hoặc giải phóng dung lượng thiết bị.';
+        throw error;
+      }
+      if(!result.removed){legacyRecoveryNote='Không còn nội dung tải sẵn phù hợp để dọn. Hãy tải bản khôi phục hoặc giải phóng dung lượng thiết bị.';throw error;}
+      rememberMediaRecoveryPause();
+      legacyRecoveryNote='Đã dọn '+(result.bytes>=1048576?'khoảng '+Math.round(result.bytes/1048576)+' MB':result.removed+' mục')+' nội dung tải sẵn. Có thể cần tải lại khi có mạng.';
+      // At most one replay following reclamation; no automatic eviction loop.
+      await attempt();
+    }
     legacyFailure=null;location.reload();
   }catch(error){
-    s.error=error;legacyReloadPending=false;legacyFailure=failure;showLegacyFailure();
-  }finally{if(retry)retry.disabled=false;}
+    s.error=error;legacyReloadPending=false;legacyFailure={...failure,error};
+  }finally{
+    legacyRecoveryBusy=false;
+    for(const button of [retry,cleanup,backup])if(button)button.disabled=false;
+    if(legacyFailure)showLegacyFailure();
+  }
 }
 
 // A Storage-like facade preserves the legacy synchronous action boundary and
@@ -711,7 +766,7 @@ function showLegacyFailure(){
     reason==='legacy-recovery-required'?'Cần khôi phục bản lưu đã xác nhận. Mở lại để tiếp tục.':
     reason==='recall-account-recovery'?'Chưa xác minh được kết quả ôn trên server. Tiến trình đang được giữ trên máy.':
     conflict?'Tiến độ đã thay đổi ở phiên khác. Tạm dừng để tránh ghi đè.':
-    quota?'Bộ nhớ lưu trữ của ứng dụng đã đầy. Đừng đóng hay xoá ứng dụng. Hãy giải phóng dung lượng thiết bị rồi thử lưu lại.':
+    quota?(canReclaimLegacyMedia()?'Bộ nhớ đã đầy. Đừng đóng hoặc xoá ứng dụng. Có thể dọn bớt ảnh và âm thanh tải sẵn để lưu bài học; nội dung đó cần mạng để tải lại.':'Bộ nhớ lưu trữ của ứng dụng đã đầy. Đừng đóng hay xoá ứng dụng. Hãy giải phóng dung lượng thiết bị rồi thử lưu lại.'):
     access?'Không truy cập được bộ nhớ thiết bị. Hãy kiểm tra quyền lưu trữ rồi thử lại.':
     recovery?'Chưa hoàn tất khôi phục bản lưu. Tạm dừng để tránh ghi đè tiến độ.':
     legacyFailure?.retryWrites?'Chưa lưu được thao tác vừa rồi. Thử lưu lại, đừng đóng ứng dụng.':
@@ -721,11 +776,13 @@ function showLegacyFailure(){
   const overlay=document.getElementById?.('app-loading'),label=document.getElementById?.('app-loading-status'),retry=document.getElementById?.('app-loading-retry');
   if(!overlay||!label||!retry)return;
   if(overlay.dataset)overlay.dataset.hhPhase='recovery';
-  overlay.hidden=false;label.textContent=message+' ('+code+')';retry.hidden=false;retry.disabled=false;
+  overlay.hidden=false;label.textContent=message+' ('+code+')'+(legacyRecoveryNote?' '+legacyRecoveryNote:'');retry.hidden=false;retry.disabled=legacyRecoveryBusy;
   retry.textContent=legacyFailure?.retryWrites?'Thử lưu lại':restart||conflict?'Mở lại':'Thử lại';
   retry.onclick=retryLegacyFailure;
   const backup=document.getElementById?.('app-loading-backup');
-  if(backup){backup.hidden=!legacyFailure?.retryWrites;backup.onclick=downloadLegacyRecovery;}
+  if(backup){backup.hidden=!legacyFailure?.retryWrites;backup.disabled=legacyRecoveryBusy;backup.onclick=downloadLegacyRecovery;}
+  const cleanup=document.getElementById?.('app-loading-reclaim');
+  if(cleanup){cleanup.hidden=!canReclaimLegacyMedia();cleanup.disabled=legacyRecoveryBusy;cleanup.onclick=()=>retryLegacyIDBFailure(true);}
   const link=document.getElementById?.('app-loading-backup-link');
   if(link)link.hidden=true;
   // The existing overlay is outside the native dialog top layer.
@@ -2666,12 +2723,18 @@ function setupOfflineShell(){
   };
   const warm=()=>{
     if(warming||complete||!activeWorker||Date.now()<mediaRetryAt)return;
+    const recoveryPause=mediaRecoveryPauseRemaining();
+    if(recoveryPause>0){
+      label.textContent='Tạm dừng tải nội dung ngoại tuyến để ưu tiên tiến trình';
+      try{activeWorker.postMessage({type:'hh-progress-storage-pressure',pauseMs:recoveryPause});}catch{}
+      return;
+    }
     warming=true;activeWorker.postMessage({type:'hh-warm-learning-media',download:!networkOffline()});
   };
   navigator.serviceWorker.addEventListener('message',event=>{
     const data=event.data;
     if(data?.type!=='hh-offline-media'||!Number.isSafeInteger(data.done)||!Number.isSafeInteger(data.total)||!Number.isSafeInteger(data.failed)||data.total<0||data.done<0||data.failed<0||data.done+data.failed>data.total)return;
-    label.textContent=data.done===data.total?(navigator.serviceWorker.controller?'Đã sẵn sàng học ngoại tuyến':'Đã tải nội dung · Mở lại app để dùng ngoại tuyến'):data.done+data.failed===data.total?(data.quota?'Bộ nhớ ứng dụng đã đầy · Nội dung ngoại tuyến tải chưa đủ':'Nội dung ngoại tuyến tải chưa đủ · Tiếp tục khi có mạng'):'Đang tải nội dung ngoại tuyến · '+Math.floor(100*data.done/Math.max(1,data.total))+'%';
+    label.textContent=data.done===data.total?(navigator.serviceWorker.controller?'Đã sẵn sàng học ngoại tuyến':'Đã tải nội dung · Mở lại app để dùng ngoại tuyến'):data.done+data.failed===data.total?(data.quota?'Ưu tiên dung lượng cho tiến trình · Nội dung ngoại tuyến tải chưa đủ':'Nội dung ngoại tuyến tải chưa đủ · Tiếp tục khi có mạng'):'Đang tải nội dung ngoại tuyến · '+Math.floor(100*data.done/Math.max(1,data.total))+'%';
     if(data.done+data.failed===data.total){complete=data.done===data.total;warming=false;if(data.quota&&!complete)mediaRetryAt=Date.now()+300000;}
   });
   const attach=async()=>{
@@ -2891,7 +2954,7 @@ let bootStage='INIT';
   document.querySelector('#signin-save').hidden=localPreview||!!onlineOwner;
   if(!v2Gameplay){
     for(const type of ['click','keydown','input','change','submit','dragstart','drop'])document.addEventListener(type,event=>{
-      if((shellUpdateInProgress||legacyInstallInProgress||legacyReloadPending||legacyFailure||legacyIDBPending())&&!event.target.closest?.('#app-loading-retry, #app-loading-backup, #app-loading-backup-link')){event.preventDefault();event.stopImmediatePropagation();}
+      if((shellUpdateInProgress||legacyInstallInProgress||legacyReloadPending||legacyFailure||legacyIDBPending())&&!event.target.closest?.('#app-loading-retry, #app-loading-backup, #app-loading-backup-link, #app-loading-reclaim')){event.preventDefault();event.stopImmediatePropagation();}
     },true);
     addEventListener('beforeunload',event=>{if(legacyFailure||legacyIDBPending()){event.preventDefault();event.returnValue='';}});
   }

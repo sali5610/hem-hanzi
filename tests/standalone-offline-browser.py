@@ -87,6 +87,8 @@ def prepare(folder):
         png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+eZ3sAAAAASUVORK5CYII=')
         for name in paths:
             path=folder/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(png)
+        fixture=folder/'assets/living-world/recovery-fixture.json'
+        fixture.parent.mkdir(parents=True,exist_ok=True);fixture.write_text('{}')
         media='/assets/hsk/fixture.webp'
     else:
         (folder/'assets').symlink_to(root/'public/assets',target_is_directory=True)
@@ -196,9 +198,56 @@ def check(engine):
                 }finally{IDBObjectStore.prototype.put=original;}
             }''')
             page.locator('#app-loading-retry').click()
-            page.wait_for_function('typeof appReady!=="undefined" && appReady && !legacyFailure && !legacyIDBPending() && !!navigationData.reading["fixture-recovery"]',timeout=60000)
+            page.wait_for_function('typeof appReady!=="undefined" && appReady && !legacyReloadPending && !legacyFailure && !legacyIDBPending() && !!navigationData.reading["fixture-recovery"]',timeout=60000)
             assert page.evaluate('JSON.stringify(navigationData.reading)')==packed_snapshot
             settle_online()
+            # Explicit recovery exercises the actual worker and native cache.
+            # The injected quota persists until that worker really removes a
+            # verified optional entry. No simulated worker or cache deletion.
+            if os.environ.get('HH_OFFLINE_TEST_SMALL_MEDIA')=='1':
+                counts=page.evaluate("""async()=>{
+                    const cache=await caches.open('hh-static-media-v1');
+                    const shell=(await caches.keys()).find(k=>k.startsWith('hh-static-shell-v1-'));
+                    return {media:(await cache.keys()).length,shell:(await (await caches.open(shell)).keys()).length};
+                }""")
+                packed_snapshot=page.evaluate("""async()=>{
+                    const original=IDBObjectStore.prototype.put,send=shellMessage;
+                    let fail=true;
+                    IDBObjectStore.prototype.put=function(v,k){
+                        if(fail&&String(k).endsWith(':manifest'))throw new DOMException('fixture quota','QuotaExceededError');
+                        return original.call(this,v,k);
+                    };
+                    const cache=await caches.open('hh-static-media-v1'),before=(await cache.keys()).length;
+                    shellMessage=async(...args)=>{
+                        const result=await send(...args);
+                        if(args[1]?.type==='hh-reclaim-optional-media'&&result.removed>0&&
+                           (await cache.keys()).length<before)fail=false;
+                        return result;
+                    };
+                    navigationData.reading['fixture-reclaim']={at:1002,hints:['保留'],answer:'pending'};
+                    navPersist();
+                    let failure=null;try{await settleLegacyIDB()}catch(e){failure={name:e.name,message:e.message}}
+                    if(failure?.name!=='QuotaExceededError'||!legacyFailure||document.getElementById('app-loading-reclaim').hidden)
+                        throw Error('explicit recovery control missing '+JSON.stringify({failure,storedError:legacyIDB?.error?.name,controller:!!navigator.serviceWorker.controller,visible:!document.getElementById('app-loading-reclaim').hidden}));
+                    return JSON.stringify(navigationData.reading);
+                }""")
+                page.set_viewport_size({'width':320,'height':568})
+                page.emulate_media(reduced_motion='no-preference')
+                page.locator('#app-loading-reclaim').click()
+                page.wait_for_function('typeof appReady!=="undefined" && appReady && !legacyReloadPending && !legacyFailure && !legacyIDBPending() && !!navigationData.reading["fixture-reclaim"]',timeout=60000)
+                assert page.evaluate('JSON.stringify(navigationData.reading)')==packed_snapshot
+                after=page.evaluate("""async()=>{
+                    const cache=await caches.open('hh-static-media-v1');
+                    const shell=(await caches.keys()).find(k=>k.startsWith('hh-static-shell-v1-'));
+                    return {media:(await cache.keys()).length,shell:(await (await caches.open(shell)).keys()).length,
+                        json:!!(await cache.match('/assets/living-world/recovery-fixture.json')),
+                        pause:mediaRecoveryPauseRemaining()};
+                }""")
+                assert after['media']<counts['media'] and after['shell']==counts['shell'] and after['json'] and after['pause']>0,after
+                settle_online()
+                page.emulate_media(reduced_motion='reduce')
+                page.set_viewport_size({'width':390,'height':844})
+                print(engine.name+' injected IDB refusal recovery: real worker/cache, exact draft, shell/JSON preserved PASS',flush=True)
             # The pointer may be evicted independently of the durable DB.
             # A verified owner with an otherwise empty legacy view reattaches
             # the exact revision, rather than treating it as empty progress.
@@ -238,6 +287,9 @@ def check(engine):
             # Build a genuinely new release while the existing worker controls
             # this document; the actual snackbar CTA must update and reload,
             # preserving admission/progress and the verified media cache.
+            # Simulate the expiration of the disposable fixture's media cooldown.
+            if os.environ.get('HH_OFFLINE_TEST_SMALL_MEDIA')=='1':
+                page.evaluate("localStorage.removeItem('hanzi-media-recovery-pause-v1')")
             old_release=page.locator('meta[name="hh-shell-release"]').get_attribute('content')
             account_before=copy.deepcopy(server.account)
             with (folder/'login.css').open('a') as style:style.write('\n/* release test */\n')
@@ -270,6 +322,7 @@ def check(engine):
             assert page.evaluate("JSON.stringify(navigationData.reading)")==packed_snapshot,'update must restore exact native IndexedDB history'
             assert page.evaluate("legacyIDB && !legacyIDBPending() && localStorage.getItem(legacyIDB.markerKey).startsWith('!HH-LEGACY-IDB1:')")
 
+            page.wait_for_function("document.querySelector('#offline-media-status').textContent==='Đã sẵn sàng học ngoại tuyến'",timeout=180000)
             assert page.evaluate('async p=>!!(await caches.match(p))',media)
             # Continue using the actual negotiated gzip read path.
             # Sever the real origin. Both the worker and document lose the API.

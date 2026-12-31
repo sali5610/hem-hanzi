@@ -67,6 +67,34 @@ let completed=false;process.once('beforeExit',()=>{if(!completed){console.error(
    const restored=f.app();await restored.activate();assert.equal(JSON.parse(restored.values()[1]).xp,111);assert.equal(JSON.parse(restored.values()[2]).current,2);
   }finally{IDBObjectStore.prototype.put=original;}
  }
+ // Explicit reclamation tries the original transaction first, reclaims
+ // at most one batch on real quota, then commits that very mutation exactly once.
+ for(const mode of ['reclaim','already-free','no-media','still-full','worker-failed','stale']){
+  const f=fixture(),a=f.app();await a.activate();
+  let fail=true,calls=0;
+  a.ctx.MessageChannel=require('node:worker_threads').MessageChannel;
+  a.ctx.navigator.serviceWorker={controller:{postMessage(data,ports){
+   if(data.type!=='hh-reclaim-optional-media')return;
+   calls++;if(mode==='reclaim')fail=false;ports[0].postMessage(mode==='worker-failed'?{result:'failed'}:{result:'reclaimed',removed:mode==='no-media'?0:1,bytes:mode==='no-media'?0:1048576});ports[0].close();
+  }}};
+  const original=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(v,k){if(fail&&String(k).endsWith(':manifest'))throw new DOMException('full','QuotaExceededError');return original.call(this,v,k)};
+  try{
+   a.run('gameStorage.runAction(()=>gameStorage.setItem(saveKeys[1],JSON.stringify({xp:35})))');
+   await assert.rejects(a.run('settleLegacyIDB()'),e=>e.name==='QuotaExceededError');
+   assert.equal(a.ui['app-loading-reclaim'].hidden,false);
+   if(mode==='already-free')fail=false;
+   if(mode==='stale'){f.memory.set(scoped('reset-epoch'),'new-epoch');}
+   await a.run('retryLegacyIDBFailure(true)');
+   assert.equal(calls,['reclaim','no-media','still-full','worker-failed'].includes(mode)?1:0);
+   assert.equal(a.reloads(),mode==='reclaim'||mode==='already-free'?1:0);
+   if(mode==='reclaim'){assert.ok(Number(f.memory.get('hanzi-media-recovery-pause-v1'))>Date.now());assert.equal(a.run('legacyIDB.manifest.rev'),2);}
+   if(['no-media','still-full','worker-failed','stale'].includes(mode))assert.equal(a.run('gameStorage.fenced'),true);
+   if(['no-media','still-full','worker-failed'].includes(mode))assert.equal(JSON.parse(JSON.parse(a.run('legacyRecoveryArchive()')).partitions[keys[1]]).xp,35);
+   const b=f.app();
+   if(mode!=='stale'){await b.activate();assert.equal(JSON.parse(b.values()[1]).xp,mode==='reclaim'||mode==='already-free'?35:10);}
+  }finally{IDBObjectStore.prototype.put=original;}
+ }
  // Failure after IDB preparation but before marker, and after marker but
  // before cleanup, must both reopen a byte-exact copy without losing data.
  for(const stage of ['marker','cleanup']){
