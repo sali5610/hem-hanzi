@@ -1467,6 +1467,110 @@ process.once('beforeExit',()=>{if(!completed&&!process.exitCode){console.error('
  console.log('live error overlay, exact retry, incoming install race, active identity/reset and malformed response PASS');
  console.log('offline owner-bound boot, local durable write, exact reconnection and recovery fences PASS');
  console.log('progress transfer: round trip, full SRS and checkpoint, empty destination, malformed file, conflict, owner isolation and lost response passed');
+
+ // A byte-budget storage mock (UTF-16, not merely a forced exception on
+ // every write). Exercise real action/rollback/snapshot/sync across reload.
+ {
+  const nav='hanzi-match-navigation-v1',book='hanzi-garden-v1',prefix='hanzi-user:player:';
+  const rawBook=JSON.stringify(Object.fromEntries(Array.from({length:900},(_,i)=>['card-'+i,{h:'汉字',p:'hàn zì',m:'Tiếng Việt 🐱',seen:i+1,history:Array.from({length:20},(_,j)=>({at:1700000000000+j,grade:'good',skill:'meaning-to-glyph'}))}])));
+  const initial=JSON.stringify({version:1,sessions:{'lesson-1':{id:'lesson-1',updated:1,boards:{'0:0':{tiles:Array.from({length:2200},(_,i)=>({id:i,text:'学',p:'xué',meaning:'học',hint:'Cấu tạo chữ',matched:false}))}}}}});
+  const ownerData={[key]:{xp:10},[book]:JSON.parse(rawBook),[nav]:JSON.parse(initial)};
+  const memory=new Map([['hanzi-active-player','player'],['hanzi-device','quota-fixture'],
+   [prefix+key,JSON.stringify(ownerData[key])],[prefix+book,rawBook],[prefix+nav,initial],
+   ['hanzi-user:other:'+nav,'unrelated account kept'],['unrelated','other app kept']]);
+  const size=()=>[...memory].reduce((n,[k,v])=>n+2*(k.length+v.length),0);
+  const budget=size()+200;let physicalWrites=0,quotaFailures=0;
+  const limit=t=>{t.ctx.localStorage.setItem=(k,v)=>{
+    const before=memory.get(k),growth=2*(before===undefined?k.length+v.length:v.length-before.length);
+    if(size()+growth>budget){quotaFailures++;throw Object.assign(Error('quota budget'),{name:'QuotaExceededError'});}
+    physicalWrites++;memory.set(k,v);
+  };};
+  let t=setup({sharedMemory:memory,standaloneShell:true,hash:'#play/lesson-1'});limit(t);
+  t.run('onlineOwner=scope;captureLegacyView()');
+  // Force an over-quota navigation write, keeping all other partitions intact.
+  const next=JSON.parse(initial);next.sessions['lesson-1'].boards['0:0'].answer='汉字 🐱 Tiếng Việt '.repeat(100000);
+  t.ctx.next=next;
+  t.run("gameStorage.runAction(()=>{gameStorage.setItem('hanzi-garden-progress-v2','{\"xp\":11}');gameStorage.setItem('hanzi-match-navigation-v1',JSON.stringify(next))})");
+  assert(quotaFailures>0,'realistic storage budget was exceeded');
+  assert(memory.get(prefix+nav).startsWith('!HH-LOCAL-LZ1:'));
+  assert.equal(t.run("gameStorage.getItem('hanzi-match-navigation-v1')"),JSON.stringify(next));
+  assert.equal(t.run("gameStorage.getItem('hanzi-garden-v1')"),rawBook);
+  assert.equal(t.run('gameStorage.fenced'),false);
+  // An unchanged write must not create an additional physical copy or queue.
+  const count=physicalWrites;
+  t.run("gameStorage.setItem('hanzi-match-navigation-v1',JSON.stringify(next))");
+  assert.equal(physicalWrites,count);
+  // Continuous offline play changes a checkpoint and reward together.
+  t.ctx.navigator={onLine:false};t.run('offlineMode=true');
+  for(let i=12;i<=45;i++){
+   next.sessions['lesson-1'].updated=i;
+   next.sessions['lesson-1'].boards['0:0'].tiles[i].matched=true;
+   t.ctx.xp=i;
+   t.run("gameStorage.runAction(()=>{gameStorage.setItem('hanzi-garden-progress-v2',JSON.stringify({xp}));gameStorage.setItem('hanzi-match-navigation-v1',JSON.stringify(next))})");
+  }
+  assert(size()<=budget);assert.equal(t.run('gameStorage.fenced'),false);
+  assert.equal(memory.get('hanzi-user:other:'+nav),'unrelated account kept');
+  assert.equal(memory.get('unrelated'),'other app kept');
+  // Fresh document decodes the exact same data; the old raw JSON reader
+  // must fail closed, never interpret an envelope as a valid learning object.
+  assert.throws(()=>JSON.parse(memory.get(prefix+nav)),SyntaxError);
+  const reopened=setup({sharedMemory:memory,standaloneShell:true});limit(reopened);
+  reopened.run('captureLegacyView()');
+  const snapshot=JSON.parse(reopened.run('JSON.stringify(snapshot())'));
+  assert.equal(snapshot[key].xp,45);
+  assert.deepEqual(snapshot[nav],next);assert.deepEqual(snapshot[book],ownerData[book]);
+  let cloud={owner:'player',revision:1,receipts:{},data:ownerData},posts=0;
+  reopened.ctx.fetch=async(_,o)=>{
+   if(o.method==='POST'){
+    const req=JSON.parse(o.body);posts++;assert.deepEqual(req.data,snapshot,'wire is exact ordinary JSON');
+    cloud={owner:'player',revision:2,data:req.data,receipts:{[req.device]:req.mutation}};
+    return {ok:true,status:200};
+   }
+   return {ok:true,status:200,json:async()=>cloud};
+  };
+  await reopened.run("writeMetadata('baseline',"+JSON.stringify(ownerData)+")");
+  assert.equal((await reopened.run('sync()')).synced,true);assert.equal(posts,1);
+  assert.equal((await reopened.run('sync()')).synced,true);assert.equal(posts,1,'no duplicate upload after reconnect');
+  assert.deepEqual(JSON.parse(reopened.run('JSON.stringify(snapshot())')),snapshot);
+  // A different physical value is never hidden by the decode cache.
+  const stored=memory.get(prefix+nav);
+  memory.set(prefix+nav,stored.slice(0,-1));
+  assert.throws(()=>reopened.run("snapshot()"),/local-save-pack-invalid/);
+  memory.set(prefix+nav,stored);
+  assert.deepEqual(JSON.parse(reopened.run('JSON.stringify(snapshot())')),snapshot);
+  // Even on absolute failure, the exact original logical data survives and
+  // a different tab or account cannot be mutated during retry.
+  const old=JSON.parse(reopened.run('JSON.stringify(snapshot())'));
+  const origWrite=reopened.ctx.localStorage.setItem;
+  reopened.ctx.localStorage.setItem=()=>{throw Object.assign(Error('absolute full'),{name:'QuotaExceededError'});};
+  reopened.ctx.next=next;
+  assert.throws(()=>reopened.run("gameStorage.runAction(()=>gameStorage.setItem('hanzi-match-navigation-v1',JSON.stringify({...next,other:1})))"),/absolute full/);
+  assert.equal(reopened.run('gameStorage.fenced'),true);assert.deepEqual(JSON.parse(reopened.run('JSON.stringify(snapshot())')),old);
+  reopened.ctx.localStorage.setItem=origWrite;reopened.run('retryLegacyFailure()');
+  assert.equal(reopened.reloads(),1);assert.deepEqual(JSON.parse(reopened.run('JSON.stringify(snapshot())'))[nav],{...next,other:1});
+  const small=setup({standaloneShell:true});
+  const smallPrefix='hanzi-user:player:';
+  small.memory.set(smallPrefix+book,rawBook);
+  small.run('captureLegacyView()');
+  const cap=[...small.memory].reduce((n,[k,v])=>n+k.length+v.length,0)+2;
+  small.ctx.localStorage.setItem=(k,v)=>{
+    const size=[...small.memory].reduce((n,[key,val])=>n+key.length+val.length,0);
+    if(size+(small.memory.has(k)?v.length-small.memory.get(k).length:k.length+v.length)>cap)throw Object.assign(Error('full'),{name:'QuotaExceededError'});
+    small.memory.set(k,v);
+  };
+  small.run("gameStorage.runAction(()=>gameStorage.setItem('hanzi-garden-progress-v2','{\"xp\":1234567890}'))");
+  assert(small.memory.get(smallPrefix+book).startsWith('!HH-LOCAL-LZ1:'));
+  assert.equal(small.run("gameStorage.getItem('hanzi-garden-v1')"),rawBook);
+  assert.equal(small.xp(),1234567890);
+  // Exact codec coverage: all possible code units, long repeated runs,
+  // non-BMP glyphs and random text; malformed/truncated output rejected.
+  const allUnits=Array.from({length:65536},(_,i)=>String.fromCharCode(i)).join('');
+  for(const value of [allUnits+'long literal '.repeat(20000), '𠮷字 🐈 a\u0000'.repeat(10000),'a'.repeat(1500000)]){
+   reopened.ctx.value=value;
+   assert.equal(reopened.run('unpackLocalText(packLocalText(value))'),value);
+  }
+  console.log('Local quota budget: lossless same-owner packing, continued offline actions, exact reload/reconnect and retry PASS');
+ }
  console.log('cloud-save: incoming data, active games, in-flight changes, failures, unchanged data, invalid envelope rejection and quota warning passed');
  completed=true;
 })().catch(e=>{console.error(e);process.exitCode=1});

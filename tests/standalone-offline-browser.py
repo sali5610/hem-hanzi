@@ -140,6 +140,31 @@ def check(engine):
             assert page.evaluate('offlineAdmissionCurrent() && !offlineMode && scope===onlineOwner')
             assert page.evaluate("""async()=> !(await caches.match('/')) && !(await caches.match('/api/progress')) && !(await caches.match('/auth/google/session'))""")
             assert page.evaluate('async p=>!!(await caches.match(p))',media)
+            # Force one quota refusal only at the native Storage boundary,
+            # then use the real local encoding, native Storage, real sync and
+            # service-worker activation. The separate Node suite enforces a
+            # true byte budget; this fixture verifies native representation.
+            packed_snapshot=page.evaluate('''()=>{
+                const key=scoped('hanzi-match-navigation-v1');
+                const original=Storage.prototype.setItem;
+                let refusals=0;
+                Storage.prototype.setItem=function(k,v){
+                    if(k===key&&!refusals&&v.startsWith('{')){
+                        refusals++;
+                        throw new DOMException('fixture quota','QuotaExceededError');
+                    }
+                    return original.call(this,k,v);
+                };
+                try{
+                    navigationData.reading=Object.fromEntries(Array.from({length:1500},(_,i)=>
+                        ['fixture-'+i,{at:1000,hints:['Giải nghĩa chữ Hán','𠮷 🐱'],answer:'synthetic'}]));
+                    navPersist();
+                    if(refusals!==1||gameStorage.fenced||!localStorage.getItem(key).startsWith('!HH-LOCAL-LZ1:'))
+                        throw Error('native quota recovery did not compact the save');
+                    return JSON.stringify(navigationData.reading);
+                }finally{Storage.prototype.setItem=original;}
+            }''')
+            settle_online()
             # Build a genuinely new release while the existing worker controls
             # this document; the actual snackbar CTA must update and reload,
             # preserving admission/progress and the verified media cache.
@@ -159,6 +184,9 @@ def check(engine):
             page.wait_for_function("""r=>document.querySelector('meta[name="hh-shell-release"]')?.content===r""",arg=new_release,timeout=120000)
             page.wait_for_function('typeof appReady!=="undefined" && appReady && offlineAdmissionCurrent() && !running',timeout=60000)
             assert server.account==account_before,'update must not change saved progress'
+            assert page.evaluate("JSON.stringify(navigationData.reading)")==packed_snapshot,'update must decode exact native quota-packed history'
+            assert page.evaluate("localStorage.getItem(scoped('hanzi-match-navigation-v1')).startsWith('!HH-LOCAL-LZ1:')")
+
             assert page.evaluate('async p=>!!(await caches.match(p))',media)
             # Continue using the actual negotiated gzip read path.
             # Sever the real origin. Both the worker and document lose the API.

@@ -5,6 +5,13 @@ const CACHE=PREFIX+RELEASE;
 // so an unchanged image is never discarded and re-downloaded on deploy.
 const MEDIA_CACHE='hh-static-media-v1';
 const SHA_HEADER='X-HH-Sha256';
+// Optional media is not a progress queue. Stop speculative downloads for a
+// while after Cache Storage refuses a write, without evicting verified files
+// or touching learner storage. Foreground requests can still fetch exact bytes.
+let mediaQuotaUntil=0;
+const mediaQuota=error=>error?.name==='QuotaExceededError'||error?.name==='NS_ERROR_DOM_QUOTA_REACHED';
+function noteMediaQuota(error){if(mediaQuota(error))mediaQuotaUntil=Date.now()+300000;}
+const mediaPressure=()=>Date.now()<mediaQuotaUntil;
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 async function verified(path,expected,size){
  const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),15000);
@@ -45,7 +52,9 @@ async function storeMedia(cache,path,response,expected){
 }
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
-  const media=await caches.open(MEDIA_CACHE);
+  let media;
+  try{media=await caches.open(MEDIA_CACHE);}
+  catch(error){noteMediaQuota(error);return;} // Optional media cannot block a verified core release.
   for(const name of await caches.keys()){
    if(!name.startsWith(PREFIX)||name===CACHE)continue;
    // Carry verified media from a previous release before removing it.
@@ -57,8 +66,8 @@ self.addEventListener('activate',event=>{
      const r=await old.match(path);if(!r)continue;
      const bytes=await r.clone().arrayBuffer();
      if(bytes.byteLength===entry.bytes&&hex(await crypto.subtle.digest('SHA-256',bytes))===entry.sha)await storeMedia(media,path,r,entry.sha);
-    }catch{migrated=false;}
-   }catch{migrated=false;}
+    }catch(error){noteMediaQuota(error);migrated=false;}
+   }catch(error){noteMediaQuota(error);migrated=false;}
    // Keep the source for retry on the next activation after a cache failure.
    if(migrated)await caches.delete(name);
   }
@@ -69,7 +78,9 @@ self.addEventListener('activate',event=>{
 });
 const loading=new Map();
 async function staticResponse(path,expected,size,isMedia=false){
- const cache=await caches.open(isMedia?MEDIA_CACHE:CACHE),cached=isMedia?await mediaEntry(cache,path,expected):await cache.match(path);
+ let cache,cached;
+ try{cache=await caches.open(isMedia?MEDIA_CACHE:CACHE);cached=isMedia?await mediaEntry(cache,path,expected):await cache.match(path);}
+ catch(error){if(isMedia)noteMediaQuota(error);cache=null;}
  if(cached)return cached;
  // Repair evicted shell entries and fetch optional media only if the server
  // still serves exactly this release. Never substitute a newer asset.
@@ -79,7 +90,8 @@ async function staticResponse(path,expected,size,isMedia=false){
    const response=await verified(path,expected,size);
    // Quota may prevent offline reuse, but verified bytes can still be used
    // online. Never delete learner data or another application's cache.
-   if(isMedia){try{return await storeMedia(cache,path,response,expected);}catch{return response;}}
+   if(!cache||isMedia&&mediaPressure())return response;
+   if(isMedia){try{return await storeMedia(cache,path,response,expected);}catch(error){noteMediaQuota(error);return response;}}
    try{await cache.put(path,response.clone());}catch{}
    return response;
   })();
@@ -127,20 +139,22 @@ let warmJob=null;
 const warmClients=new Set();
 async function warmLearningMedia(download){
  const paths=Object.keys(MEDIA);
- const cache=await caches.open(MEDIA_CACHE);
  let cursor=0,done=0,failed=0;
- const report=()=>{for(const source of warmClients)try{source.postMessage({type:'hh-offline-media',done,total:paths.length,failed});}catch{}};
+ const report=()=>{for(const source of warmClients)try{source.postMessage({type:'hh-offline-media',done,total:paths.length,failed,quota:mediaPressure()});}catch{}};
+ let cache;
+ try{cache=await caches.open(MEDIA_CACHE);}
+ catch(error){noteMediaQuota(error);failed=paths.length;report();return;}
  async function run(){
   while(cursor<paths.length){
    const path=paths[cursor++],entry=MEDIA[path];
    try{
     if(!await mediaEntry(cache,path,entry.sha)){
-     if(!download){failed++;continue;}
+     if(!download||mediaPressure()){failed++;continue;}
      await staticResponse(path,entry.sha,entry.bytes,true);
      if(!await mediaEntry(cache,path,entry.sha)){failed++;continue;}
     }
     done++;
-   }catch{failed++;}
+   }catch(error){noteMediaQuota(error);failed++;}
    if((done+failed)%50===0)report();
   }
  }

@@ -22,11 +22,12 @@ const {webcrypto}=require('node:crypto');
   assert.ok(html.includes('name="hh-shell-release" content="'+release+'"'));
   const origin='https://fixture.test',normalize=v=>new URL(typeof v==='string'?v:v.url,origin).href;
   const map=new Map(),events={},requests=[];
-  let rejectCopy=false;
+  let rejectCopy=false,mediaFull=false;
  const caches={keys:async()=>[...map.keys()],delete:async k=>map.delete(k),open:async k=>{
    if(!map.has(k))map.set(k,new Map());const entries=map.get(k);
    return {match:async v=>entries.get(normalize(v))?.clone(),put:async(v,r)=>{
     if(rejectCopy&&k==='hh-static-media-v1'){rejectCopy=false;throw new Error('quota');}
+    if(mediaFull&&k==='hh-static-media-v1')throw Object.assign(Error('full'),{name:'QuotaExceededError'});
     entries.set(normalize(v),r.clone());
    },delete:async v=>entries.delete(normalize(v)),keys:async()=>[...entries.keys()].map(url=>({url}))};
   }};
@@ -116,6 +117,19 @@ const {webcrypto}=require('node:crypto');
   assert.equal(report.done,report.total,'media survives release activation');assert.equal(requests.length,fetched);
   const mediaCache=map.get('hh-static-media-v1');
   mediaCache.delete(origin+'/assets/hsk/one.webp');report=await warm(false);assert.equal(report.failed,1);
+  // A real Cache Storage quota refusal does not repeatedly warm missing
+  // media or evict other verified assets. Foreground online requests still
+  // receive verified bytes, and a later warm can finish after space returns.
+  connection=true;mediaFull=true;
+  mediaCache.delete(origin+'/assets/hsk/two.webp');
+  report=await warm(true);assert.equal(report.quota,true);assert.equal(report.failed,2);
+  const quotaRequests=requests.length;
+  report=await warm(true);assert.equal(report.quota,true);assert.equal(requests.length,quotaRequests);
+  assert.equal(await (await handle('/assets/hsk/one.webp','cors')).text(),'one');
+  assert(mediaCache.has(origin+'/assets/mandarin/one.mp3'),'verified media kept');
+  assert(!mediaCache.has(origin+'/assets/hsk/one.webp'));
+  mediaFull=false;vm.runInContext('mediaQuotaUntil=0',nextCtx);
+  report=await warm(true);assert.equal(report.failed,0);assert.equal(report.done,report.total);
   // Real gate logic, with synthetic identity service. No D1 or OAuth accessed.
   const entry=await fs.readFile(path.join(__dirname,'../worker/standalone-entry.mjs'),'utf8');
   const gate=new Function('portableProgressEnabled','verifiedStandaloneSession','standaloneProgressContext',entry.replace(/^import .*;\n/gm,'').replace('export async function standaloneEntry','async function standaloneEntry')+'\nreturn standaloneEntry;')(

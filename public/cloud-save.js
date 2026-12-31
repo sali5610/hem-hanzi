@@ -1,5 +1,138 @@
 const saveKeys = ['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1'];
-const store = localStorage;
+// Lossless emergency representation for the four legacy learning partitions.
+// Keep ordinary JSON on disk until quota pressure occurs. Existing JSON readers,
+// cloud protocol and exports only see the original text, never this encoding.
+// The non-JSON prefix intentionally fails closed in an older authenticated build
+// rather than allowing it to upload a partial/empty account on a rollback.
+const localPackPrefix='!HH-LOCAL-LZ1:';
+const localPackLimit=12000000;
+function localPackHash(text){
+  let h=2166136261;
+  for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);
+  return (h>>>0).toString(16).padStart(8,'0');
+}
+function packLocalText(text){
+  if(text.length<32768||text.length>localPackLimit)return null;
+  // LZ back references over UTF-16 code units. A bounded hash table and
+  // window keep work linear; literal runs preserve every code unit exactly.
+  const slots=new Int32Array(65536);slots.fill(-1);
+  const chunks=[];
+  const hash=i=>Math.imul(text.charCodeAt(i)^Math.imul(text.charCodeAt(i+1),31)^Math.imul(text.charCodeAt(i+2),997)^Math.imul(text.charCodeAt(i+3),8191),2654435761)>>>16;
+  const literals=(from,to)=>{
+    while(from<to){const n=Math.min(16384,to-from);chunks.push(String.fromCharCode(256+n-1),text.slice(from,from+n));from+=n;}
+  };
+  let pos=0,literal=0;
+  while(pos+4<=text.length){
+    const h=hash(pos),prev=slots[h];slots[h]=pos;
+    const distance=pos-prev;
+    let n=0;
+    if(prev>=0&&distance<=32768){
+      const limit=Math.min(16387,text.length-pos);
+      while(n<limit&&text.charCodeAt(prev+n)===text.charCodeAt(pos+n))n++;
+    }
+    if(n<4){pos++;continue;}
+    literals(literal,pos);
+    chunks.push(String.fromCharCode(16640+n-4,256+distance-1));
+    pos+=n;literal=pos;
+  }
+  literals(literal,text.length);
+  const packed=localPackPrefix+text.length+':'+localPackHash(text)+':'+chunks.join('');
+  return packed.length<=text.length-8192?packed:null;
+}
+function unpackLocalText(packed){
+  const header=/^!HH-LOCAL-LZ1:([1-9]\d{0,7}):([0-9a-f]{8}):/.exec(packed);
+  const bad=()=>new SyntaxError('local-save-pack-invalid');
+  if(!header)throw bad();
+  const expected=Number(header[1]);
+  if(expected>localPackLimit)throw bad();
+  const units=new Uint16Array(expected);
+  let pos=header[0].length,offset=0;
+  while(pos<packed.length){
+    const token=packed.charCodeAt(pos++)-256;
+    if(token<0||token>32767)throw bad();
+    if(token<16384){
+      const n=token+1;
+      if(pos+n>packed.length||offset+n>expected)throw bad();
+      for(let i=0;i<n;i++)units[offset++]=packed.charCodeAt(pos++);
+    }else{
+      const n=token-16384+4,distance=packed.charCodeAt(pos++)-255;
+      if(!Number.isInteger(distance)||distance<1||distance>32768||distance>offset||offset+n>expected)throw bad();
+      for(let i=0;i<n;i++){units[offset]=units[offset-distance];offset++;}
+    }
+  }
+  if(offset!==expected)throw bad();
+  const parts=[];
+  for(let i=0;i<offset;i+=8192)parts.push(String.fromCharCode(...units.subarray(i,i+8192)));
+  const out=parts.join('');
+  if(localPackHash(out)!==header[2])throw bad();
+  return out;
+}
+const rawStore=localStorage;
+const packedReads=new Map();
+function readLocalStorage(key){
+  const raw=rawStore.getItem(key);
+  const learningKey=key.startsWith('hanzi-user:')&&saveKeys.some(k=>key.endsWith(':'+k));
+  if(!learningKey||!raw?.startsWith(localPackPrefix)){packedReads.delete(key);return raw;}
+  const prior=packedReads.get(key);
+  if(prior?.raw===raw)return prior.text;
+  const text=unpackLocalText(raw);
+  // A bounded per-document cache avoids decoding the same snapshot for each
+  // game action, CAS comparison and background sync. Always re-read the raw
+  // physical value first, so a different tab's write cannot be hidden.
+  if(packedReads.size>=4)packedReads.delete(packedReads.keys().next().value);
+  packedReads.set(key,{raw,text});return text;
+}
+function quotaError(error){return error?.name==='QuotaExceededError'||error?.name==='NS_ERROR_DOM_QUOTA_REACHED';}
+function currentPackKeys(){
+  // Never rewrite guest, preview, another account or unscoped legacy data.
+  return standaloneHosting&&!localPreview&&scope!=='guest'&&rawStore.getItem('hanzi-active-player')===scope
+    ?saveKeys.map(key=>'hanzi-user:'+scope+':'+key):[];
+}
+function setLocalStorage(key,value){
+  const text=String(value),previous=rawStore.getItem(key),keys=currentPackKeys();
+  if(previous===text)return;
+  const packable=keys.includes(key);
+  // After a successful emergency conversion, keep that part compact.
+  let packed=packable&&previous?.startsWith(localPackPrefix)?packLocalText(text):null;
+  if(previous===packed&&packed!==null)return;
+  const write=encoded=>{
+    if(rawStore.getItem(key)!==previous)throw Error('legacy-write-conflict');
+    rawStore.setItem(key,encoded);
+    if(encoded===packed&&packed!==null&&packedReads.size<4)packedReads.set(key,{raw:encoded,text});
+    else packedReads.delete(key);
+  };
+  try{write(packed??text);return;}catch(error){if(!quotaError(error))throw error;
+    // Smaller equivalent bytes can fit even when the browser is at quota.
+    // setItem failure leaves its previous value intact (Web Storage contract).
+    if(packable&&packed===null){
+      packed=packLocalText(text);
+      if(packed!==null)try{write(packed);return;}catch(err){if(!quotaError(err))throw err;}
+    }
+    if(!keys.length||!key.startsWith('hanzi-user:'+scope+':')&&key!=='hanzi-offline-admission-v1')throw error;
+    // Free space only by re-encoding other *unchanged* learning partitions
+    // of this owner, never removing or shortening any history. Verify the
+    // exact physical value immediately before replacing it. Do not compress
+    // checkpoints/receipts/identity, which must remain readable by old code.
+    const candidates=keys.filter(k=>k!==key).map(k=>[k,rawStore.getItem(k)])
+      .filter(([,raw])=>raw&&raw.length>=32768&&!raw.startsWith(localPackPrefix))
+      .sort((a,b)=>b[1].length-a[1].length);
+    for(const [k,raw] of candidates){
+      const encoded=packLocalText(raw);
+      if(!encoded||!currentPackKeys().includes(k)||rawStore.getItem(k)!==raw)continue;
+      try{rawStore.setItem(k,encoded);packedReads.delete(k);}
+      catch(err){if(!quotaError(err))throw err;continue;}
+      if(rawStore.getItem(key)!==previous)throw Error('legacy-write-conflict');
+      try{write(packed??text);return;}catch(err){if(!quotaError(err))throw err;}
+    }
+    throw error;
+  }
+}
+// A Storage-like facade preserves the legacy synchronous action boundary and
+// compares the logical JSON, including rollback and receipt checkpoints.
+const store={
+  getItem:readLocalStorage,setItem:setLocalStorage,
+  removeItem(key){rawStore.removeItem(key);packedReads.delete(key);}
+};
 // Development-only integration gate. No query parameter, preference or remote flag can enable it.
 const STORAGE_V2_GAMEPLAY_ENABLED=false;
 // Source-only preview gate; no URL, account preference or remote switch.
@@ -114,7 +247,7 @@ function syncError(error){
   if(!retryable)offlineMode=false;
   if(legacyFailure){showLegacyFailure();return;}
   const message=error?.message;
-  status(error?.lockWait?'Phiên khác đang đồng bộ · Đã giữ tiến độ trên máy · Thử lại':message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':error?.name==='QuotaExceededError' ? 'Bộ nhớ thiết bị đã đầy · Tiến độ chưa đồng bộ' :
+  status(error?.lockWait?'Phiên khác đang đồng bộ · Đã giữ tiến độ trên máy · Thử lại':message==='read:426'||message==='write:426'?'Cần cập nhật phiên bản · Bản lưu cũ được giữ':quotaError(error) ? 'Bộ nhớ lưu trữ của ứng dụng đã đầy · Tiến độ chưa đồng bộ' :
     message==='recall-merge-conflict' ? 'Kết quả ôn bị xung đột giữa các bản lưu · Không ghi đè tiến trình' :
     error?.message==='metadata-blocked' ? 'Bộ nhớ trình duyệt đang được phiên khác sử dụng · Thử lại' :
     error?.message==='metadata-conflict' ? 'Bản lưu thay đổi trong lúc đồng bộ · Thử lại' :
@@ -231,7 +364,7 @@ function showLegacyFailure(){
   const error=legacyFailure?.error,reason=error?.message;
   const restart=['legacy-identity-changed','legacy-reset-changed','legacy-recovery-required'].includes(reason);
   const conflict=restart||['legacy-stale-view','legacy-write-conflict'].includes(reason);
-  const quota=error?.name==='QuotaExceededError';
+  const quota=quotaError(error);
   const access=['SecurityError','InvalidStateError','NotAllowedError'].includes(error?.name);
   const recovery=reason==='recall-account-recovery'||reason==='legacy-install-ambiguous'||legacyInstallInProgress;
   const code=restart?'LOCAL-REOPEN':conflict?'LOCAL-CONFLICT':quota?'LOCAL-QUOTA':access?'LOCAL-ACCESS':recovery?'LOCAL-RECOVERY':error?.name==='SyntaxError'?'LOCAL-FORMAT':legacyFailure?.retryWrites?'LOCAL-WRITE':'LOCAL-ACTION';
@@ -240,7 +373,7 @@ function showLegacyFailure(){
     reason==='legacy-recovery-required'?'Cần khôi phục bản lưu đã xác nhận. Mở lại để tiếp tục.':
     reason==='recall-account-recovery'?'Chưa xác minh được kết quả ôn trên server. Tiến trình đang được giữ trên máy.':
     conflict?'Tiến độ đã thay đổi ở phiên khác. Tạm dừng để tránh ghi đè.':
-    quota?'Thiết bị không còn đủ dung lượng để lưu. Hãy giải phóng dung lượng rồi thử lại.':
+    quota?'Bộ nhớ lưu trữ của ứng dụng đã đầy. Đừng đóng hay xoá ứng dụng. Hãy giải phóng dung lượng thiết bị rồi thử lưu lại.':
     access?'Không truy cập được bộ nhớ thiết bị. Hãy kiểm tra quyền lưu trữ rồi thử lại.':
     recovery?'Chưa hoàn tất khôi phục bản lưu. Tạm dừng để tránh ghi đè tiến độ.':
     legacyFailure?.retryWrites?'Chưa lưu được thao tác vừa rồi. Thử lưu lại, đừng đóng ứng dụng.':
@@ -438,10 +571,17 @@ async function readMetadata(key,fallback){
   return (await metadata('get',key)) ?? fallback;
 }
 async function writeMetadata(key,value){
+  const id=scoped(key),legacy=store.getItem(id);
   await metadata('put',key,value);
-  store.removeItem(scoped(key));
+  if(scoped(key)!==id||store.getItem(id)!==legacy)throw Error('metadata-conflict');
+  if(legacy!==null)store.removeItem(id);
 }
-async function clearMetadata(key){await metadata('delete',key);store.removeItem(scoped(key))}
+async function clearMetadata(key){
+  const id=scoped(key),legacy=store.getItem(id);
+  await metadata('delete',key);
+  if(scoped(key)!==id||store.getItem(id)!==legacy)throw Error('metadata-conflict');
+  if(legacy!==null)store.removeItem(id);
+}
 // Local-only recovery record in the existing IndexedDB metadata store.
 // It bridges an incoming install and its baseline acknowledgement. It is
 // not a transaction across localStorage partitions and never guesses how
@@ -2098,7 +2238,7 @@ function setupOfflineShell(){
   if(!label||!standaloneHosting||localPreview||!offlineAdmissionCurrent()||typeof navigator==='undefined'||!navigator.serviceWorker)return;
   label.hidden=false;
   label.textContent='Đang chuẩn bị nội dung ngoại tuyến…';
-  let activeWorker=null,complete=false,warming=false,shellRegistration=null,lastUpdateCheck=0;
+  let activeWorker=null,complete=false,warming=false,shellRegistration=null,lastUpdateCheck=0,mediaRetryAt=0;
   const checkForUpdate=()=>{
     if(networkOffline()||!shellRegistration?.update||Date.now()-lastUpdateCheck<300000)return;
     lastUpdateCheck=Date.now();
@@ -2107,14 +2247,14 @@ function setupOfflineShell(){
     Promise.resolve(shellRegistration.update()).then(()=>window.watchShellUpdate?.(shellRegistration)).catch(()=>{});
   };
   const warm=()=>{
-    if(warming||complete||!activeWorker)return;
+    if(warming||complete||!activeWorker||Date.now()<mediaRetryAt)return;
     warming=true;activeWorker.postMessage({type:'hh-warm-learning-media',download:!networkOffline()});
   };
   navigator.serviceWorker.addEventListener('message',event=>{
     const data=event.data;
     if(data?.type!=='hh-offline-media'||!Number.isSafeInteger(data.done)||!Number.isSafeInteger(data.total)||!Number.isSafeInteger(data.failed)||data.total<0||data.done<0||data.failed<0||data.done+data.failed>data.total)return;
-    label.textContent=data.done===data.total?(navigator.serviceWorker.controller?'Đã sẵn sàng học ngoại tuyến':'Đã tải nội dung · Mở lại app để dùng ngoại tuyến'):data.done+data.failed===data.total?'Nội dung ngoại tuyến tải chưa đủ · Tiếp tục khi có mạng':'Đang tải nội dung ngoại tuyến · '+Math.floor(100*data.done/Math.max(1,data.total))+'%';
-    if(data.done+data.failed===data.total){complete=data.done===data.total;warming=false;}
+    label.textContent=data.done===data.total?(navigator.serviceWorker.controller?'Đã sẵn sàng học ngoại tuyến':'Đã tải nội dung · Mở lại app để dùng ngoại tuyến'):data.done+data.failed===data.total?(data.quota?'Bộ nhớ ứng dụng đã đầy · Nội dung ngoại tuyến tải chưa đủ':'Nội dung ngoại tuyến tải chưa đủ · Tiếp tục khi có mạng'):'Đang tải nội dung ngoại tuyến · '+Math.floor(100*data.done/Math.max(1,data.total))+'%';
+    if(data.done+data.failed===data.total){complete=data.done===data.total;warming=false;if(data.quota&&!complete)mediaRetryAt=Date.now()+300000;}
   });
   const attach=async()=>{
     try{
@@ -2188,14 +2328,14 @@ function bootFailureCode(error,stage){
     if(error?.message==='metadata-blocked')return 'SYNC-METADATA-BLOCKED';
     if(error?.message==='metadata-conflict')return 'SYNC-METADATA-CONFLICT';
     if(['SecurityError','InvalidStateError','NotAllowedError'].includes(error?.name))return 'SYNC-STORAGE-ACCESS';
-    if(error?.name==='QuotaExceededError')return 'SYNC-STORAGE';
+    if(quotaError(error))return 'SYNC-STORAGE';
     if(error?.name==='SyntaxError')return 'SYNC-FORMAT';
     if(error?.lockWait)return 'SYNC-LOCK-TIMEOUT';
     if(error?.name==='AbortError')return error.syncOperation==='read'?'SYNC-READ-TIMEOUT':error.syncOperation==='write'?'SYNC-WRITE-TIMEOUT':'SYNC-TIMEOUT';
     if(error?.name==='TypeError'&&(error.syncOperation==='read'||error.syncOperation==='write'))return 'SYNC-'+error.syncOperation.toUpperCase()+'-NETWORK';
     return 'SYNC-FAILED';
   }
-  if(error?.name==='QuotaExceededError')return 'BOOT-STORAGE-QUOTA';
+  if(quotaError(error))return 'BOOT-STORAGE-QUOTA';
   if(['SecurityError','NotAllowedError'].includes(error?.name))return 'BOOT-STORAGE-ACCESS';
   if(error?.name==='InvalidStateError')return 'BOOT-STORAGE-UNAVAILABLE';
   return stage;
@@ -2297,7 +2437,7 @@ let bootStage='INIT';
   if(globalThis.hhEntryFailed)return;
   if(STORAGE_V2_GAMEPLAY_ENABLED){
     const {openLocalGameplayV2,progressStorageError}=await import('./storage-gameplay-v2.mjs');
-    v2Gameplay=await openLocalGameplayV2({storage:store,device,confirmClaim:()=>confirm('Chuyển tiến trình khách trên thiết bị này vào tài khoản vừa đăng nhập?'),onState:state=>{
+    v2Gameplay=await openLocalGameplayV2({storage:rawStore,device,confirmClaim:()=>confirm('Chuyển tiến trình khách trên thiết bị này vào tài khoản vừa đăng nhập?'),onState:state=>{
       if(state.error){status(state.error.code==='gameplay-action-failed'?'Lượt chơi bị gián đoạn · Mở lại từ bản đã lưu':progressStorageError(state.error));document.querySelector('#sync-now').hidden=false;}
       else if(state.pending)status('Đang lưu trên thiết bị…');
       else status('Đã lưu trên thiết bị này');

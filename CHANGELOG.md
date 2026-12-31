@@ -1,3 +1,8 @@
+### 31/12/2026 · LOCAL-QUOTA khi học liên tục trên iOS/PWA
+- Khi bộ nhớ Web Storage từ chối ghi, nén lossless các phân vùng học của đúng tài khoản standalone ngay tại lớp storage (giữ nguyên JSON logic, ID, dữ liệu/grade, lịch FSRS, checkpoint, export và wire protocol); ưu tiên cùng key rồi các phân vùng không đổi, không xóa dữ liệu hoặc cache học để lấy chỗ. Trước khi gặp quota vẫn ghi JSON cũ, không kích hoạt Storage V2.
+- Giữ fence, rollback, retry và CAS theo bản JSON đọc được; kiểm tra độ dài/checksum khi mở lại, không đánh đồng quota của app với hết dung lượng iPhone. Metadata IndexedDB chỉ bỏ bản legacy sau commit và kiểm tra giá trị/scope không đổi. Cache media gặp quota dừng warm trong 5 phút, vẫn dùng ảnh đã lưu và tài nguyên online đúng hash.
+- Local regression byte budget, 4 hoạt động thật/khôi phục, offline/reconnect, retry và SW cache/update PASS; thêm fixture native quota + update, chưa chạy do thiếu browser binaries. Bản client cũ không đọc được phân vùng đã nén: fail closed thay vì upload snapshot thiếu; rollback client cần bản tương thích hoặc bản lưu đã xuất, không xóa storage. Chưa deploy, chưa xác minh quota vật lý iPhone.
+
 ### 31/12/2026 · Regression QA cho nhãn trạng thái và khôi phục
 - Khôi phục khoảng cách 16px giữa nhãn kiểu ghép và hướng dẫn/kết quả; giữ nhãn không tương tác. Kiểm tra tự chuyển kiểu và khóa ghi đến khi mở lại, không nới gate.
 
