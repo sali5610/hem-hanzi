@@ -12,6 +12,22 @@ let mediaQuotaUntil=0;
 const mediaQuota=error=>error?.name==='QuotaExceededError'||error?.name==='NS_ERROR_DOM_QUOTA_REACHED';
 function noteMediaQuota(error){if(mediaQuota(error))mediaQuotaUntil=Date.now()+300000;}
 const mediaPressure=()=>Date.now()<mediaQuotaUntil;
+// StorageManager estimates are advisory and may be unavailable on iOS.
+// Reserve working space for progress/receipt transactions, not another
+// speculative image. Never delete already verified offline content.
+let mediaEstimateAt=0,mediaEstimateJob=null;
+async function mediaHeadroom(){
+ if(mediaPressure())return false;
+ if(typeof navigator==='undefined'||typeof navigator.storage?.estimate!=='function')return true;
+ if(!mediaEstimateJob&&Date.now()-mediaEstimateAt>=15000){
+  mediaEstimateAt=Date.now();
+  mediaEstimateJob=Promise.resolve().then(()=>navigator.storage.estimate()).then(({usage,quota})=>{
+   if(Number.isFinite(usage)&&Number.isFinite(quota)&&quota>0&&quota-usage<32*1024*1024)mediaQuotaUntil=Date.now()+300000;
+  }).catch(()=>{}).finally(()=>{mediaEstimateJob=null;});
+ }
+ if(mediaEstimateJob)await mediaEstimateJob;
+ return !mediaPressure();
+}
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 async function verified(path,expected,size){
  const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),15000);
@@ -90,7 +106,7 @@ async function staticResponse(path,expected,size,isMedia=false){
    const response=await verified(path,expected,size);
    // Quota may prevent offline reuse, but verified bytes can still be used
    // online. Never delete learner data or another application's cache.
-   if(!cache||isMedia&&mediaPressure())return response;
+   if(!cache||isMedia&&!await mediaHeadroom())return response;
    if(isMedia){try{return await storeMedia(cache,path,response,expected);}catch(error){noteMediaQuota(error);return response;}}
    try{await cache.put(path,response.clone());}catch{}
    return response;
@@ -149,7 +165,7 @@ async function warmLearningMedia(download){
    const path=paths[cursor++],entry=MEDIA[path];
    try{
     if(!await mediaEntry(cache,path,entry.sha)){
-     if(!download||mediaPressure()){failed++;continue;}
+     if(!download||!await mediaHeadroom()){failed++;continue;}
      await staticResponse(path,entry.sha,entry.bytes,true);
      if(!await mediaEntry(cache,path,entry.sha)){failed++;continue;}
     }
@@ -180,6 +196,9 @@ self.addEventListener('message',event=>{
     port.postMessage({result:'accepted',release:RELEASE});
    }catch{port.postMessage({result:'failed'});}
   })());return;
+ }
+ if(STANDALONE_OFFLINE_NAVIGATION&&event.data?.type==='hh-progress-storage-pressure'&&event.source){
+  mediaQuotaUntil=Date.now()+300000;return;
  }
  if(!STANDALONE_OFFLINE_NAVIGATION||event.data?.type!=='hh-warm-learning-media'||!event.source)return;
  warmClients.add(event.source);

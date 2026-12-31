@@ -1,0 +1,139 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {IDBFactory,IDBObjectStore}=require('fake-indexeddb');
+const {webcrypto}=require('node:crypto');
+const {cloudSaveBeforeBoot}=require('./cloud-save-source.cjs');
+const source=cloudSaveBeforeBoot(fs.readFileSync('public/cloud-save.js','utf8'));
+const keys=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1','recall-checkpoint-v1:due','recall-checkpoint-v1:cumulative'];
+const scoped=k=>'hanzi-user:player:'+k,marker='!HH-LEGACY-IDB1:';
+const json=JSON.stringify;
+function fixture({large=false,repeat=100000}={}){
+ const values=[json({hanzi:{seen:3}}),json({xp:10}),json({current:1}),json({version:1,history:large?'中文𠮷🐱 Tiếng Việt '.repeat(repeat):'seed',count:0}),json({version:1,kind:'due',payload:{answer:2}}),null];
+ const memory=new Map([['hanzi-active-player','player'],['hanzi-device','fixture-device'],[scoped('reset-epoch'),'epoch'],['hanzi-user:other:'+keys[0],'unrelated']]);
+ values.forEach((v,i)=>{if(v!==null)memory.set(scoped(keys[i]),v)});
+ const db=new IDBFactory(),locks=new Map();let setFailure=null,removeFailure=null,maxPhysical=Infinity,largeWrites=0;
+ const storage={getItem:k=>memory.get(k)??null,setItem(k,v){v=String(v);if(setFailure?.(k,v))throw new DOMException('forced marker failure','QuotaExceededError');if(v.length>maxPhysical){largeWrites++;throw new DOMException('full localStorage','QuotaExceededError');}memory.set(k,v);},removeItem(k){if(removeFailure?.(k))throw Error('interrupted cleanup');memory.delete(k);}};
+ const navigator={onLine:true,locks:{request(name,_,fn){const task=(locks.get(name)||Promise.resolve()).catch(()=>{}).then(fn);locks.set(name,task);return task;}}};
+ function app(){
+  let reloads=0;const ui={},ctx={console,Blob,File,AbortController,DOMException,crypto:webcrypto,indexedDB:db,navigator,localStorage:storage,location:{hash:'#collection',reload(){reloads++}},document:{documentElement:{dataset:{hhHosting:'standalone'}},querySelector:s=>s==='dialog[open]'?null:(ui[s]??={dataset:{}}),getElementById:k=>(ui[k]??={dataset:{}})},setTimeout:()=>1,clearTimeout(){}};
+  vm.createContext(ctx);vm.runInContext(fs.readFileSync('public/save-merge.js','utf8'),ctx);
+  vm.runInContext(source+'\nappReady=true;activeEpoch="epoch";',ctx);
+  return {ctx,run:s=>vm.runInContext(s,ctx),ui,reloads:()=>reloads,values:()=>keys.map(k=>vm.runInContext('store.getItem(scoped('+json(k)+'))',ctx)),activate:async()=>{await vm.runInContext('activateLegacyIDB("player")',ctx);vm.runInContext('captureLegacyView()',ctx);}};
+ }
+ return {app,memory,values,storage,db,failSet:fn=>setFailure=fn,failRemove:fn=>removeFailure=fn,cap:n=>maxPhysical=n,largeWrites:()=>largeWrites};
+}
+function plain(v){return JSON.parse(JSON.stringify(v));}
+let completed=false;process.once('beforeExit',()=>{if(!completed){console.error('IDB suite did not complete');process.exitCode=1;}});
+(async()=>{
+ // Large legacy snapshot migrates despite all further large Web Storage writes
+ // being refused. Every logical byte, both checkpoints and other owner survive.
+ {
+  const f=fixture({large:true,repeat:10000}),a=f.app();f.cap(1000);
+  await a.activate();assert.deepEqual(a.values(),f.values);
+  assert.equal([...f.memory.values()].filter(v=>v.startsWith(marker)).length,1);
+  assert.equal(f.memory.get('hanzi-user:other:'+keys[0]),'unrelated');
+  assert.equal(a.run('legacyIDB.manifest.rev'),1);
+  let puts=0;const original=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(v,k){if(String(k).startsWith('hanzi-legacy-durable-v1:'))puts++;return original.call(this,v,k)};
+  try{
+   // Simulate actual grouped gameplay writes (two partitions per action).
+   // A large history remains the same except its final counter, so no
+   // existing large chunks should be rewritten.
+   for(let i=1;i<=100;i++){
+    a.run(`gameStorage.runAction(()=>{gameStorage.setItem(saveKeys[1],JSON.stringify({xp:${10+i}}));const n=JSON.parse(gameStorage.getItem(saveKeys[3]));n.count=${i};gameStorage.setItem(saveKeys[3],JSON.stringify(n));})`);
+    await a.run('settleLegacyIDB()');
+    assert.equal(a.run('legacyIDBPending()'),false);
+   }
+  }finally{IDBObjectStore.prototype.put=original;}
+  assert.equal(puts,300,'two small changed chunks plus one manifest per action');
+  assert.equal(f.largeWrites(),0,'no large progress writes even attempted');
+  const result=a.values();assert.equal(JSON.parse(result[1]).xp,110);
+  const next=f.app();await next.activate();assert.deepEqual(next.values(),result);
+  assert.equal(next.run('legacyIDB.manifest.rev'),101);
+  assert.equal(await next.run('checkLegacyIDBCurrent()'),true);
+  // A failed transaction after earlier put requests must not partially commit.
+  let fail=true;IDBObjectStore.prototype.put=function(v,k){if(fail&&String(k).endsWith(':manifest'))throw new DOMException('IDB full','QuotaExceededError');return original.call(this,v,k)};
+  try{
+   next.run('gameStorage.runAction(()=>{gameStorage.setItem(saveKeys[1],JSON.stringify({xp:111}));gameStorage.setItem(saveKeys[2],JSON.stringify({current:2}));})');
+   await assert.rejects(next.run('settleLegacyIDB()'),e=>e.name==='QuotaExceededError');
+   assert.equal(next.run('gameStorage.fenced'),true);
+   assert.equal(next.run('legacyIDBPending()'),true);
+   const rescue=plain(next.run('JSON.parse(legacyRecoveryArchive())'));
+   assert.equal(JSON.parse(rescue.partitions[keys[1]]).xp,111);
+   assert.equal(rescue.partitions[keys[4]],f.values[4]);
+   assert.equal(JSON.parse(rescue.durable[keys[1]]).xp,110);
+   const cold=f.app();await cold.activate();assert.deepEqual(cold.values(),result,'aborted transaction leaves prior complete version');
+   fail=false;await next.run('retryLegacyIDBFailure()');
+   assert.equal(next.reloads(),1);assert.equal(next.run('legacyIDB.manifest.rev'),102);
+   const restored=f.app();await restored.activate();assert.equal(JSON.parse(restored.values()[1]).xp,111);assert.equal(JSON.parse(restored.values()[2]).current,2);
+  }finally{IDBObjectStore.prototype.put=original;}
+ }
+ // Failure after IDB preparation but before marker, and after marker but
+ // before cleanup, must both reopen a byte-exact copy without losing data.
+ for(const stage of ['marker','cleanup']){
+  const f=fixture(),a=f.app();
+  if(stage==='marker')f.failSet((_,v)=>v.startsWith(marker));else f.failRemove(k=>k===scoped(keys[0]));
+  await assert.rejects(a.activate());
+  if(stage==='marker')assert.deepEqual(keys.map(k=>f.memory.get(scoped(k))??null),f.values);
+  f.failSet(null);f.failRemove(null);
+  const b=f.app();await b.activate();assert.deepEqual(b.values(),f.values);assert.equal(b.run('legacyIDB.manifest.rev'),1);
+ }
+ // Unmarked, packed legacy data migrates losslessly (including Unicode).
+ {
+  const f=fixture({large:true}),a=f.app();
+  const v=f.values[3];a.ctx.input=v;const packed=a.run('packLocalText(input)');
+  assert.ok(packed?.startsWith('!HH-LOCAL-LZ1:'));f.memory.set(scoped(keys[3]),packed);
+  await a.activate();assert.deepEqual(a.values(),f.values);
+ }
+ // Concurrent documents read same revision; only one wins. Retry cannot
+ // overwrite the winner; the losing draft remains available to rescue.
+ {
+  const f=fixture(),a=f.app(),b=f.app();await a.activate();await b.activate();
+  a.run('gameStorage.runAction(()=>gameStorage.setItem(saveKeys[1],JSON.stringify({xp:11})))');
+  await a.run('settleLegacyIDB()');
+  b.run('gameStorage.runAction(()=>gameStorage.setItem(saveKeys[1],JSON.stringify({xp:99})))');
+  await assert.rejects(b.run('settleLegacyIDB()'),/legacy-idb-stale/);
+  assert.equal(b.run('gameStorage.fenced'),true);
+  await b.run('retryLegacyIDBFailure()');assert.equal(b.reloads(),0);
+  assert.equal(JSON.parse(b.values()[1]).xp,99);
+  const cold=f.app();await cold.activate();assert.equal(JSON.parse(cold.values()[1]).xp,11);
+ }
+ // Physical legacy writes after migration are never deleted or silently merged.
+ {
+  const f=fixture(),a=f.app();await a.activate();
+  const k=scoped(keys[1]);assert.notEqual(a.run('legacyIDB.markerKey'),k);
+  f.memory.set(k,json({xp:99}));const b=f.app();await assert.rejects(b.activate(),/legacy-idb-stale/);assert.equal(f.memory.get(k),json({xp:99}));
+ }
+ // The real account checkpoint API only acknowledges after durable CAS.
+ {
+  const f=fixture(),a=f.app();await a.activate();
+  a.run('onlineOwner=scope;const checkpoint=accountRecallCheckpoint({owner:scope,epoch:activeEpoch})');
+  a.ctx.raw=f.values[4];
+  const result=await a.run('checkpoint.write("due",raw,{answer:3})');
+  assert.equal(result.payload.answer,3);
+  const b=f.app();await b.activate();assert.equal(JSON.parse(b.values()[4]).payload.answer,3);
+  b.run('onlineOwner=scope;const checkpoint=accountRecallCheckpoint({owner:scope,epoch:activeEpoch})');
+  assert.equal((await b.run('checkpoint.write("cumulative",null,{answer:4})')).payload.answer,4);
+  b.ctx.raw=b.values()[4];assert.equal((await b.run('checkpoint.write("due",raw,null)')).raw,null);
+  const cold=f.app();await cold.activate();assert.equal(cold.values()[4],null);assert.equal(JSON.parse(cold.values()[5]).payload.answer,4);
+ }
+ // Missing marker with changed legacy source is not mistaken for a fresh user.
+ {
+  const f=fixture(),a=f.app();await a.activate();
+  f.memory.delete(a.run('legacyIDB.markerKey'));const b=f.app();await assert.rejects(b.activate(),/legacy-idb-stale/);
+ }
+ // Real IDB refusal before migration leaves every raw original unchanged.
+ {
+  const f=fixture(),a=f.app(),original=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(v,k){if(String(k).endsWith(':manifest'))throw new DOMException('IDB full','QuotaExceededError');return original.call(this,v,k)};
+  try{await a.activate();assert.equal(a.run('legacyIDB'),null);assert.deepEqual(a.values(),f.values);}
+  finally{IDBObjectStore.prototype.put=original;}
+  await a.activate();assert.deepEqual(a.values(),f.values);
+ }
+ // Marked account cannot fall back onto empty Web Storage if IDB is absent.
+ {
+  const f=fixture(),a=f.app();await a.activate();
+  const b=f.app();b.ctx.indexedDB=undefined;await assert.rejects(b.activate(),/legacy-idb-unavailable/);
+ }
+ console.log('legacy-idb: migration, 100 grouped saves, chunk budget, quota abort, retry, reopen, two-document CAS, packed source, recovery archive and missing marker PASS');
+ completed=true;
+})().catch(e=>{console.error(e);process.exitCode=1;});

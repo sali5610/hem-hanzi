@@ -130,6 +130,20 @@ const {webcrypto}=require('node:crypto');
   assert(!mediaCache.has(origin+'/assets/hsk/one.webp'));
   mediaFull=false;vm.runInContext('mediaQuotaUntil=0',nextCtx);
   report=await warm(true);assert.equal(report.failed,0);assert.equal(report.done,report.total);
+  // A low headroom estimate and an explicit progress storage-pressure signal
+  // both stop optional writes before rebuilding the offline pack.
+  mediaCache.delete(origin+'/assets/hsk/one.webp');
+  nextCtx.navigator={storage:{estimate:async()=>({usage:64*1024*1024,quota:80*1024*1024})}};
+  vm.runInContext('mediaEstimateAt=0;mediaQuotaUntil=0',nextCtx);
+  const beforeReserve=requests.length;
+  report=await warm(true);assert.equal(report.quota,true);assert.equal(report.failed,1);assert.equal(requests.length,beforeReserve);
+  assert(mediaCache.has(origin+'/assets/mandarin/one.mp3'));
+  vm.runInContext('mediaQuotaUntil=0',nextCtx);
+  nextCtx.navigator={storage:{estimate:async()=>({usage:0,quota:1024*1024*1024})}};
+  events.message({data:{type:'hh-progress-storage-pressure'},source:{id:'fixture'}});
+  report=await warm(true);assert.equal(report.quota,true);assert.equal(requests.length,beforeReserve);
+  vm.runInContext('mediaEstimateAt=0;mediaQuotaUntil=0',nextCtx);
+  report=await warm(true);assert.equal(report.failed,0);
   // Real gate logic, with synthetic identity service. No D1 or OAuth accessed.
   const entry=await fs.readFile(path.join(__dirname,'../worker/standalone-entry.mjs'),'utf8');
   const gate=new Function('portableProgressEnabled','verifiedStandaloneSession','standaloneProgressContext',entry.replace(/^import .*;\n/gm,'').replace('export async function standaloneEntry','async function standaloneEntry')+'\nreturn standaloneEntry;')(

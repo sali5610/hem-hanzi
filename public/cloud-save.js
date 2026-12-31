@@ -83,6 +83,10 @@ function readLocalStorage(key){
   packedReads.set(key,{raw,text});return text;
 }
 function quotaError(error){return error?.name==='QuotaExceededError'||error?.name==='NS_ERROR_DOM_QUOTA_REACHED';}
+function pauseOptionalMedia(error){
+  if(!quotaError(error))return;
+  try{navigator.serviceWorker?.controller?.postMessage({type:'hh-progress-storage-pressure'});}catch{}
+}
 function currentPackKeys(){
   // Never rewrite guest, preview, another account or unscoped legacy data.
   return standaloneHosting&&!localPreview&&scope!=='guest'&&rawStore.getItem('hanzi-active-player')===scope
@@ -127,11 +131,278 @@ function setLocalStorage(key,value){
     throw error;
   }
 }
+// Standalone legacy progress now has a durable IndexedDB home. This is NOT
+// Storage V2: values and gameplay/merge/receipt formats remain exact legacy
+// JSON. One IDB transaction publishes the full logical revision and only the
+// changed chunks. localStorage keeps a small fail-closed migration marker.
+const legacyIDBPrefix='!HH-LEGACY-IDB1:';
+const legacyIDBChunk=32768;
+const legacyIDBFields=[...saveKeys,'recall-checkpoint-v1:due','recall-checkpoint-v1:cumulative'];
+function legacyIDBKeys(owner){return legacyIDBFields.map(k=>'hanzi-user:'+owner+':'+k);}
+function legacyIDBMarkerKey(owner,manifest){return legacyIDBKeys(owner)[manifest.markerIndex];}
+function findLegacyIDBMarker(owner){
+  const markers=legacyIDBKeys(owner).slice(0,saveKeys.length).filter(key=>rawStore.getItem(key)?.startsWith(legacyIDBPrefix));
+  if(markers.length>1)throw legacyIDBReadError();
+  return markers[0]||null;
+}
+function legacyIDBRoot(owner){return 'hanzi-legacy-durable-v1:'+owner+':';}
+function physicalSignature(raw){return raw===null?null:[raw.length,localPackHash(raw)];}
+function legacyIDBDescriptor(value){
+  return value===null?null:{length:value.length,hash:localPackHash(value),chunks:Math.ceil(value.length/legacyIDBChunk)};
+}
+function legacyIDBManifestValid(m,owner){
+  return !!m&&m.version===1&&m.owner===owner&&typeof m.token==='string'&&/^[a-f0-9-]{36}$/.test(m.token)&&
+    Number.isSafeInteger(m.rev)&&m.rev>=1&&typeof m.mutation==='string'&&Number.isInteger(m.markerIndex)&&m.markerIndex>=0&&m.markerIndex<saveKeys.length&&Array.isArray(m.parts)&&m.parts.length===legacyIDBFields.length&&
+    m.parts.every(p=>p===null||Number.isSafeInteger(p.length)&&p.length>=0&&p.length<=localPackLimit&&p.chunks===Math.ceil(p.length/legacyIDBChunk)&&/^[a-f0-9]{8}$/.test(p.hash))&&
+    Array.isArray(m.sources)&&m.sources.length===legacyIDBFields.length&&m.sources.every(x=>x===null||Array.isArray(x)&&x.length===2&&Number.isSafeInteger(x[0])&&typeof x[1]==='string');
+}
+function legacyIDBReadError(){return new SyntaxError('legacy-idb-invalid');}
+// No await between issuing requests within an active transaction: WebKit
+// may auto-commit a transaction that spans an async task boundary.
+async function readLegacyIDB(owner,full=true){
+  const db=await openMetadata(),root=legacyIDBRoot(owner);
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('metadata','readonly'),bucket=tx.objectStore('metadata');
+    let manifest=null,parts=null,error=null;
+    const fail=e=>{error=e;try{tx.abort();}catch{}};
+    const req=bucket.get(root+'manifest');
+    req.onsuccess=()=>{
+      manifest=req.result??null;
+      if(!manifest)return;
+      if(!legacyIDBManifestValid(manifest,owner)){fail(legacyIDBReadError());return;}
+      if(!full)return;
+      parts=manifest.parts.map(p=>p===null?null:new Array(p.chunks));
+      manifest.parts.forEach((p,i)=>{
+        if(!p)return;
+        for(let j=0;j<p.chunks;j++){
+          const get=bucket.get(root+i+':'+j);
+          get.onsuccess=()=>{if(typeof get.result!=='string'||get.result.length!==Math.min(legacyIDBChunk,p.length-j*legacyIDBChunk)){fail(legacyIDBReadError());return;}parts[i][j]=get.result;};
+        }
+      });
+    };
+    tx.onerror=event=>{error ||= event.target.error;};
+    tx.onabort=()=>reject(error||tx.error||req.error||Error('legacy-idb-read'));
+    tx.oncomplete=()=>{
+      try{
+        if(!full||!manifest){resolve({manifest,values:null});return;}
+        const values=parts.map((p,i)=>{
+          if(p===null)return null;
+          const value=p.join(''),desc=manifest.parts[i];
+          if(value.length!==desc.length||localPackHash(value)!==desc.hash)throw legacyIDBReadError();
+          return value;
+        });
+        resolve({manifest,values});
+      }catch(e){reject(e);}
+    };
+  });
+}
+function legacyIDBSameRevision(a,b){return !a&&!b||!!a&&!!b&&a.token===b.token&&a.rev===b.rev&&a.mutation===b.mutation;}
+// A revision CAS is in the same atomic IDB transaction as every changed
+// chunk. Mutation identity allows a completed transaction to be recognized
+// after an uncertain acknowledgement, not replayed as a new revision.
+async function commitLegacyIDB(owner,prev,before,after,next){
+  const db=await openMetadata(),root=legacyIDBRoot(owner),ops=[];
+  for(let i=0;i<after.length;i++){
+    if(before[i]===after[i]&&prev)continue;
+    const oldCount=prev?.parts[i]?.chunks||0,newCount=next.parts[i]?.chunks||0;
+    for(let j=0;j<newCount;j++){
+      const start=j*legacyIDBChunk,chunk=after[i].slice(start,start+legacyIDBChunk);
+      if(!prev||before[i]===null||before[i].slice(start,start+legacyIDBChunk)!==chunk)ops.push([root+i+':'+j,chunk]);
+    }
+    for(let j=newCount;j<oldCount;j++)ops.push([root+i+':'+j,null]);
+  }
+  return new Promise((resolve,reject)=>{
+    let tx;
+    try{tx=db.transaction('metadata','readwrite',{durability:'strict'});}
+    catch(error){if(error?.name!=='TypeError')throw error;tx=db.transaction('metadata','readwrite');}
+    const bucket=tx.objectStore('metadata');
+    const req=bucket.get(root+'manifest');let error=null,already=false;
+    req.onsuccess=()=>{
+      try{
+        const actual=req.result??null;
+        if(legacyIDBSameRevision(actual,next)){already=true;return;}
+        if(!legacyIDBSameRevision(actual,prev))throw Error('legacy-idb-stale');
+        for(const [key,value] of ops)value===null?bucket.delete(key):bucket.put(value,key);
+        bucket.put(next,root+'manifest');
+      }catch(e){error=e;try{tx.abort();}catch{}}
+    };
+    tx.onerror=event=>{error ||= event.target.error;};
+    tx.onabort=()=>reject(error||tx.error||req.error||Error('legacy-idb-write'));
+    tx.oncomplete=()=>resolve({manifest:next,already});
+  });
+}
+let legacyIDB=null;
+function legacyIDBHas(key){return !!legacyIDB&&legacyIDB.keys.includes(key);}
+function legacyIDBPending(){return !!legacyIDB?.task||!!legacyIDB?.attempt||!!legacyIDB?.dirty;}
+function legacyIDBIdentity(session){
+  return scope===session.owner&&activeLegacyScope()&&!generationChanged()&&rawStore.getItem(session.markerKey)===legacyIDBPrefix+session.manifest.token;
+}
+function legacyIDBSourceCurrent(owner,manifest){
+  const marker=legacyIDBMarkerKey(owner,manifest);
+  return legacyIDBKeys(owner).every(key=>key===marker?rawStore.getItem(key)===legacyIDBPrefix+manifest.token:rawStore.getItem(key)===null);
+}
+function cleanupLegacyIDBSource(owner,record){
+  const {manifest,values}=record,marker=legacyIDBMarkerKey(owner,manifest);
+  if(rawStore.getItem(marker)!==legacyIDBPrefix+manifest.token)throw Error('legacy-idb-stale');
+  // On a crash after marker creation, a revision-1 record is an exact copy
+  // of all logical sources. Compare actual content as well as the fingerprint
+  // before removing any redundant bytes; never clean an independent edit.
+  const remaining=[];
+  for(const [i,key] of legacyIDBKeys(owner).entries()){
+    if(key===marker)continue;
+    const raw=rawStore.getItem(key);
+    if(raw===null)continue;
+    if(manifest.rev!==1||!sameSave(physicalSignature(raw),manifest.sources[i])||readLocalStorage(key)!==values[i])throw Error('legacy-idb-stale');
+    remaining.push([key,raw]);
+  }
+  for(const [key,raw] of remaining){
+    if(rawStore.getItem(key)!==raw||rawStore.getItem(marker)!==legacyIDBPrefix+manifest.token)throw Error('legacy-idb-stale');
+    rawStore.removeItem(key);packedReads.delete(key);
+  }
+  if(!legacyIDBSourceCurrent(owner,manifest))throw Error('legacy-idb-stale');
+}
+async function activateLegacyIDB(owner){
+  if(!standaloneHosting||localPreview||v2Gameplay||owner==='guest')return;
+  if(legacyIDB?.owner===owner)return;
+  const marked=findLegacyIDBMarker(owner);
+  // Cooperating documents must serialize source migration. Older browsers
+  // without Web Locks keep the existing lossless localStorage path.
+  if(typeof indexedDB==='undefined'||typeof navigator==='undefined'||typeof navigator.locks?.request!=='function'){
+    if(marked)throw Error('legacy-idb-unavailable');
+    return;
+  }
+  const ownerCurrent=()=>scope===owner&&rawStore.getItem('hanzi-active-player')===owner&&!generationChanged();
+  if(!ownerCurrent())throw Error('legacy-idb-stale');
+  return withBoundedReceiptLock('hem-hanzi-legacy-idb-migration',async()=>{
+    if(!ownerCurrent())throw Error('legacy-idb-stale');
+    const currentMarker=findLegacyIDBMarker(owner),keys=legacyIDBKeys(owner);
+    let record=await readLegacyIDB(owner);
+    if(currentMarker){
+      if(!record.manifest||currentMarker!==legacyIDBMarkerKey(owner,record.manifest)||rawStore.getItem(currentMarker)!==legacyIDBPrefix+record.manifest.token||!ownerCurrent())throw legacyIDBReadError();
+    }else{
+      const physical=keys.map(k=>rawStore.getItem(k));
+      const values=keys.map(k=>readLocalStorage(k)),sources=physical.map(physicalSignature);
+      if(record.manifest&&!sameSave(sources,record.manifest.sources))throw Error('legacy-idb-stale');
+      if(!record.manifest){
+        for(const value of values)if(value!==null){if(value.length>localPackLimit)throw Error('legacy-idb-capacity');JSON.parse(value);}
+        // Replace the largest old progress partition with the small marker,
+        // so migration works even when navigation is absent and quota full.
+        const markerIndex=physical.slice(0,saveKeys.length).reduce((best,v,i)=>(v?.length||0)>(physical[best]?.length||0)?i:best,saveKeys.length-1);
+        const manifest={version:1,owner,token:crypto.randomUUID(),rev:1,mutation:crypto.randomUUID(),markerIndex,sources,parts:values.map(legacyIDBDescriptor)};
+        try{await commitLegacyIDB(owner,null,Array(keys.length).fill(null),values,manifest);}
+        catch(error){
+          // No authoritative marker yet. Nothing was removed; continue with
+          // the viable legacy codec only for a proven quota refusal.
+          if(quotaError(error)&&!findLegacyIDBMarker(owner)){pauseOptionalMedia(error);return;}
+          throw error;
+        }
+        record={manifest,values};
+      }else if(record.values.some((v,i)=>v!==values[i]))throw Error('legacy-idb-stale');
+      if(!ownerCurrent()||keys.some((k,i)=>rawStore.getItem(k)!==physical[i]))throw Error('legacy-idb-stale');
+      const key=legacyIDBMarkerKey(owner,record.manifest);
+      rawStore.setItem(key,legacyIDBPrefix+record.manifest.token);
+      packedReads.delete(key);
+    }
+    if(!ownerCurrent())throw Error('legacy-idb-stale');
+    cleanupLegacyIDBSource(owner,record);
+    legacyIDB={owner,markerKey:legacyIDBMarkerKey(owner,record.manifest),keys,manifest:record.manifest,durable:record.values.slice(),mirror:record.values.slice(),task:null,attempt:null,dirty:false,error:null,needsSchedule:false};
+  },5000);
+}
+function legacyIDBGet(key){return legacyIDB.mirror[legacyIDB.keys.indexOf(key)];}
+function stageLegacyIDB(writes){
+  const session=legacyIDB;
+  if(!session||session.error||!legacyIDBIdentity(session))throw session?.error||Error('legacy-idb-stale');
+  if(!legacyIDBSourceCurrent(session.owner,session.manifest))throw Error('legacy-idb-stale');
+  for(const [key,value] of writes){
+    if(!session.keys.includes(key)||value!==null&&(typeof value!=='string'||value.length>localPackLimit))throw Error('legacy-idb-capacity');
+  }
+  let changed=false;
+  for(const [key,value] of writes){
+    const i=session.keys.indexOf(key);
+    if(session.mirror[i]!==value){session.mirror[i]=value;changed=true;}
+  }
+  if(changed){session.dirty=true;flushLegacyIDB();}
+  return changed;
+}
+function flushLegacyIDB(){
+  const s=legacyIDB;if(!s||s.task||s.error)return s?.task;
+  s.task=(async()=>{
+    while(s.dirty||s.attempt){
+      if(!legacyIDBIdentity(s)||!legacyIDBSourceCurrent(s.owner,s.manifest))throw Error('legacy-idb-stale');
+      if(!s.attempt){
+        const after=s.mirror.slice();
+        if(after.every((v,i)=>v===s.durable[i])){s.dirty=false;break;}
+        s.attempt={after,next:{...s.manifest,rev:s.manifest.rev+1,mutation:crypto.randomUUID(),parts:after.map((v,i)=>v===s.durable[i]?s.manifest.parts[i]:legacyIDBDescriptor(v))}};
+      }
+      const {after,next}=s.attempt;
+      await commitLegacyIDB(s.owner,s.manifest,s.durable,after,next);
+      s.manifest=next;s.durable=after;s.attempt=null;
+      s.dirty=s.mirror.some((v,i)=>v!==s.durable[i]);
+    }
+  })().catch(error=>{
+    s.error=error;pauseOptionalMedia(error);
+    legacyFence(error,[],true);
+    throw error;
+  }).finally(()=>{
+    s.task=null;
+    if(!s.error&&s.dirty)flushLegacyIDB();
+    else if(!s.error&&appReady&&!legacyInstallInProgress&&!legacyReloadPending&&!legacyFailure&&!recallCommitInFlight){
+      if(!running)status('Đã lưu trên máy · Chờ đồng bộ');
+      if(s.needsSchedule){s.needsSchedule=false;schedule();}
+    }
+  });
+  // Event handlers are synchronous; the exact failed draft stays in RAM
+  // behind the existing recovery fence rather than becoming an unhandled rejection.
+  s.task.catch(()=>{});
+  return s.task;
+}
+async function settleLegacyIDB(){
+  const s=legacyIDB;
+  if(!s)return;
+  while(s.task)await s.task;
+  if(s.error)throw s.error;
+  if(s.dirty||s.attempt)throw Error('legacy-idb-pending');
+}
+async function checkLegacyIDBCurrent(){
+  const s=legacyIDB;if(!s)return true;
+  try{
+    // A same-document action may commit while a readonly revision query is
+    // in flight. Wait for the new local revision and recheck, not a false
+    // cross-tab conflict. An actual different writer will fail the CAS.
+    for(let tries=0;tries<4;tries++){
+      await settleLegacyIDB();
+      const expected=s.manifest;
+      const {manifest}=await readLegacyIDB(s.owner,false);
+      if(!legacyIDBIdentity(s)||!legacyIDBSourceCurrent(s.owner,s.manifest))throw Error('legacy-idb-stale');
+      if(s.manifest!==expected||legacyIDBPending())continue;
+      if(!legacyIDBSameRevision(manifest,expected))throw Error('legacy-idb-stale');
+      return true;
+    }
+    queued=true;return false;
+  }catch(error){legacyFence(error,[],!!s.error);return false;}
+}
+async function retryLegacyIDBFailure(){
+  const s=legacyIDB,failure=legacyFailure;
+  if(!s?.error||!failure)return;
+  const retry=document.getElementById?.('app-loading-retry');
+  if(retry?.disabled)return;
+  if(retry)retry.disabled=true;
+  try{
+    if(!legacyIDBIdentity(s)||failure.scope!==scope||failure.epoch!==activeEpoch)throw Error('legacy-idb-stale');
+    s.error=null;legacyReloadPending=true;
+    flushLegacyIDB();await settleLegacyIDB();
+    legacyFailure=null;location.reload();
+  }catch(error){
+    s.error=error;legacyReloadPending=false;legacyFailure=failure;showLegacyFailure();
+  }finally{if(retry)retry.disabled=false;}
+}
+
 // A Storage-like facade preserves the legacy synchronous action boundary and
 // compares the logical JSON, including rollback and receipt checkpoints.
 const store={
-  getItem:readLocalStorage,setItem:setLocalStorage,
-  removeItem(key){rawStore.removeItem(key);packedReads.delete(key);}
+  getItem(key){return legacyIDBHas(key)?legacyIDBGet(key):readLocalStorage(key);},
+  setItem(key,value){if(legacyIDBHas(key))stageLegacyIDB(new Map([[key,String(value)]]));else setLocalStorage(key,value);},
+  removeItem(key){if(legacyIDBHas(key))stageLegacyIDB(new Map([[key,null]]));else {rawStore.removeItem(key);packedReads.delete(key);}}
 };
 // Development-only integration gate. No query parameter, preference or remote flag can enable it.
 const STORAGE_V2_GAMEPLAY_ENABLED=false;
@@ -208,6 +479,7 @@ if (legacyMusic !== null) {
 }
 const badge = document.querySelector('#save-status');
 function status(message){
+  if(legacyIDBPending()&&!legacyFailure&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị|Đã đồng bộ|Ngoại tuyến · Đã lưu)/.test(message))message='Đang lưu trên máy…';
   const held=!!syncWriteBlocked&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị|Đang đồng bộ)/.test(message);
   if(!held&&(offlineMode||transportPending)&&/^(?:Đã lưu trên máy|Đã lưu trên thiết bị)/.test(message))
     message=transportStatusMessage();
@@ -304,6 +576,7 @@ function schedule(){
   if(shellUpdateInProgress||legacyInstallInProgress||legacyReloadPending||localPreview||signingOut||legacyFailure||upgradeBlocked||syncWriteBlocked||offlineMode||transportPending||networkOffline())return;
   if(!appReady){bootSyncPending=true;return;}
   if(running){queued=true;return;}
+  if(legacyIDBPending()){legacyIDB.needsSchedule=true;return;}
   clearTimeout(timer);
   // The live game already saves durably on each action. Coalesce full
   // snapshots during play, but cap the delay even if taps never stop.
@@ -320,15 +593,16 @@ function flushAccountPreferences(){
 let resetting=false,signingOut=false;
 let activeEpoch=store.getItem(scoped('reset-epoch')) || '';
 function generationChanged(){return activeEpoch !== (store.getItem(scoped('reset-epoch')) || '')}
-// Legacy action boundary: stage writes in memory, commit synchronously, and
-// roll back writes that completed before a storage exception. No new save keys,
-// schema, or Storage V2 activation. This is not crash-atomic localStorage.
+// Legacy action boundary: stage a whole action in memory, then commit one
+// IDB revision (standalone) or guarded Web Storage writes (fallback).
+// Logical save schema and Storage V2 activation remain unchanged.
 let legacyDraft=null,legacyDraftBefore=null,legacyFailure=null;
 let legacyInstallInProgress=false,legacyReloadPending=false;
 function requestLegacyReload(reason,start=false){
   // Do not replace a recovery screen with an automatic reload. A failed action
   // may still have exact, retryable writes that only exist in this document.
   if(legacyFailure){showLegacyFailure();return;}
+  if(legacyIDBPending()){settleLegacyIDB().then(()=>requestLegacyReload(reason,start)).catch(()=>{});return;}
   if(!start&&appReady&&!canRefresh()){
     legacyFence(Error(reason));return;
   }
@@ -340,6 +614,7 @@ function requestLegacyReload(reason,start=false){
 let legacyObserved=null;
 function captureLegacyView(){legacyObserved=new Map(saveKeys.map(key=>[scoped(key),store.getItem(scoped(key))]));}
 function legacyViewCurrent(){
+  if(legacyIDB&&!legacyIDBIdentity(legacyIDB))return false;
   if(!legacyObserved)return true;
   return [...legacyObserved].every(([key,value])=>store.getItem(key)===value);
 }
@@ -356,17 +631,59 @@ function recordLegacyWrites(writes){
 }
 const activeLegacyScope=()=>localPreview||(store.getItem('hanzi-active-player')||'guest')===scope;
 function legacyFence(error,entries=[],retryWrites=false){
+  pauseOptionalMedia(error);
   if(!legacyFailure)legacyFailure={error,entries,retryWrites,scope,epoch:activeEpoch,preview:localPreview};
   clearTimeout(timer);queued=false;
   showLegacyFailure();
 }
+// Rescue is a local-only fidelity archive (not a portable import): it includes
+// raw unsaved partitions and both incomplete Recall screenings. Only prepare
+// it after the user requests it; never automatically transmit any learner data.
+let recoveryDownloadUrl=null;
+function shareableFile(json,name){
+    if(typeof navigator==='undefined'||typeof File==='undefined'||typeof navigator.share!=='function'||typeof navigator.canShare!=='function')return null;
+    // Standalone apps and iOS browsers use the native share sheet. A plain
+    // text extension is a fallback for implementations rejecting JSON files;
+    // the serialized archive bytes are identical and import accepts both.
+    const mobile=navigator.standalone===true||/iPad|iPhone|iPod/i.test(navigator.userAgent||'')||
+      (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||
+      (typeof matchMedia==='function'&&matchMedia('(display-mode: standalone)').matches);
+    if(!mobile)return null;
+    for(const [filename,type] of [[name,'application/json'],[name.replace(/\.json$/,'.txt'),'text/plain']]){
+      try{const candidate=new File([json],filename,{type});if(navigator.canShare({files:[candidate]}))return candidate;}catch{}
+    }
+    return null;
+  }
+function legacyRecoveryArchive(){
+  const f=legacyFailure;
+  if(!f?.retryWrites||f.scope!==scope||f.epoch!==activeEpoch||f.preview!==localPreview||!activeLegacyScope()||generationChanged())throw Error('recovery-identity');
+  const keys=legacyIDBFields.map(k=>[k,scoped(k)]),draft=new Map(f.entries.map(e=>[e.key,e.after]));
+  const partitions=Object.fromEntries(keys.map(([field,key])=>[field,draft.has(key)?draft.get(key):store.getItem(key)]));
+  const durable=legacyIDB?Object.fromEntries(keys.map(([field,key])=>[field,legacyIDB.durable[legacyIDB.keys.indexOf(key)]])):null;
+  return JSON.stringify({format:'hem-hanzi-local-recovery',version:1,owner:scope,epoch:activeEpoch,partitions,durable});
+}
+async function downloadLegacyRecovery(){
+  const label=document.getElementById?.('app-loading-backup-note'),link=document.getElementById?.('app-loading-backup-link');
+  try{
+    const json=legacyRecoveryArchive(),name='hem-hanzi-recovery-'+new Date().toISOString().slice(0,10)+'.json';
+    if(recoveryDownloadUrl)URL.revokeObjectURL(recoveryDownloadUrl);
+    recoveryDownloadUrl=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    link.href=recoveryDownloadUrl;link.download=name;link.hidden=false;
+    const failure=legacyFailure;
+    link.onclick=event=>{if(failure!==legacyFailure||failure.scope!==scope||failure.epoch!==activeEpoch||!activeLegacyScope()||generationChanged()){event.preventDefault();link.hidden=true;}};
+    label.hidden=false;label.textContent='Bản khôi phục đã được chuẩn bị (gồm cả thao tác chưa lưu). Hãy lưu vào Tệp; file này cần hỗ trợ khôi phục, không nhập trực tiếp.';
+    const file=shareableFile(json,name);
+    if(file){try{await navigator.share({files:[file]});}catch{}}
+    else link.click();
+  }catch{if(label){label.hidden=false;label.textContent='Chưa tạo được bản khôi phục. Đừng đóng ứng dụng; hãy thử lại.';}}
+}
 function showLegacyFailure(){
   const error=legacyFailure?.error,reason=error?.message;
   const restart=['legacy-identity-changed','legacy-reset-changed','legacy-recovery-required'].includes(reason);
-  const conflict=restart||['legacy-stale-view','legacy-write-conflict'].includes(reason);
+  const conflict=restart||['legacy-stale-view','legacy-write-conflict','legacy-idb-stale'].includes(reason);
   const quota=quotaError(error);
   const access=['SecurityError','InvalidStateError','NotAllowedError'].includes(error?.name);
-  const recovery=reason==='recall-account-recovery'||reason==='legacy-install-ambiguous'||legacyInstallInProgress;
+  const recovery=reason==='legacy-idb-invalid'||reason==='legacy-idb-unavailable'||reason==='recall-account-recovery'||reason==='legacy-install-ambiguous'||legacyInstallInProgress;
   const code=restart?'LOCAL-REOPEN':conflict?'LOCAL-CONFLICT':quota?'LOCAL-QUOTA':access?'LOCAL-ACCESS':recovery?'LOCAL-RECOVERY':error?.name==='SyntaxError'?'LOCAL-FORMAT':legacyFailure?.retryWrites?'LOCAL-WRITE':'LOCAL-ACTION';
   const message=reason==='legacy-identity-changed'?'Tài khoản đã thay đổi. Mở lại để tiếp tục với tài khoản hiện tại.':
     reason==='legacy-reset-changed'?'Tiến độ đã thay đổi ở phiên khác. Mở lại để kiểm tra bản lưu mới nhất.':
@@ -386,6 +703,10 @@ function showLegacyFailure(){
   overlay.hidden=false;label.textContent=message+' ('+code+')';retry.hidden=false;retry.disabled=false;
   retry.textContent=legacyFailure?.retryWrites?'Thử lưu lại':restart||conflict?'Mở lại':'Thử lại';
   retry.onclick=retryLegacyFailure;
+  const backup=document.getElementById?.('app-loading-backup');
+  if(backup){backup.hidden=!legacyFailure?.retryWrites;backup.onclick=downloadLegacyRecovery;}
+  const link=document.getElementById?.('app-loading-backup-link');
+  if(link)link.hidden=true;
   // The existing overlay is outside the native dialog top layer.
   for(const dialog of document.querySelectorAll?.('dialog[open]')||[])try{dialog.close()}catch{}
   retry.focus?.();
@@ -422,6 +743,13 @@ function commitLegacyWrites(writes,retryWrites=false,expected=null,trackView=fal
       }
     };
     verifyView();
+    if(legacyIDB&&entries.length){
+      if(entries.some(e=>!legacyIDBHas(e.key)))throw Error('legacy-idb-mixed-write');
+      for(const e of entries)if(store.getItem(e.key)!==e.before)throw Error('legacy-idb-stale');
+      stageLegacyIDB(new Map(entries.map(e=>[e.key,e.after])));
+      if(recordView)recordLegacyWrites(writes);
+      return true;
+    }
     for(const entry of entries){
       if(store.getItem(entry.key)!==entry.before)throw Error('legacy-write-conflict');
       writeLegacyRaw(entry.key,entry.after);entry.applied=true;
@@ -446,7 +774,8 @@ function resumeCachedPage(event){
 }
 function retryLegacyFailure(){
   const failure=legacyFailure;if(!failure)return;
-  if(!failure.retryWrites&&!failure.entries.length&&['legacy-identity-changed','legacy-reset-changed','legacy-recovery-required'].includes(failure.error?.message)){
+  if(legacyIDB?.error){return retryLegacyIDBFailure();}
+  if(!failure.retryWrites&&!failure.entries.length&&['legacy-identity-changed','legacy-reset-changed','legacy-recovery-required','legacy-idb-stale'].includes(failure.error?.message)){
     legacyReloadPending=true;location.reload();return;
   }
   try{
@@ -468,6 +797,7 @@ function retryLegacyFailure(){
   legacyFailure=null;
   if(failure.retryWrites)commitLegacyWrites(new Map(failure.entries.map(e=>[e.key,e.after])),true,new Map(legacyObserved),true);
   legacyReloadPending=true;
+  if(legacyIDBPending()){settleLegacyIDB().then(()=>location.reload()).catch(()=>{legacyReloadPending=false;showLegacyFailure();});return;}
   location.reload();
   }catch(error){
     if(!legacyFailure)legacyFailure=failure;
@@ -627,6 +957,7 @@ async function checkOfflineIncomingRecovery(){
   }catch(error){legacyFence(error);return false;}
 }
 async function installIncomingWithRecovery(data,baseline,owner,epoch,start,explicit=false){
+  if(legacyIDB&&!await checkLegacyIDBCurrent())return false;
   const before=rawLegacySnapshot(),after=rawIncomingSnapshot(data);
   const record={version:1,owner,epoch,before,after,baseline};
   await writeMetadata(incomingInstallKey,record);
@@ -648,6 +979,7 @@ async function installIncomingWithRecovery(data,baseline,owner,epoch,start,expli
   // in-memory game must not accept input while metadata commits finish.
   if(!start)legacyInstallInProgress=true;
   install(data,expected);
+  if(legacyIDB)await settleLegacyIDB();
   await writeMetadata('baseline',baseline);
   if(!incomingIdentityCurrent(owner,epoch)){
     if(!start&&!legacyFailure)requestLegacyReload('legacy-identity-changed');
@@ -1152,7 +1484,7 @@ function createLocalRecallHost(protocol,{store,keys,scopeKey,identity,available,
 // One atomic localStorage record per screening context, scoped to preview only.
 // A stale tab cannot overwrite a later answer: exact raw CAS under the same
 // Web Lock used for preview commit. No cross-device or account claim.
-function createLocalRecallCheckpoint({store,scopeKey,identity,available,lock}){
+function createLocalRecallCheckpoint({store,scopeKey,identity,available,lock,checkCurrent=null,settle=null}){
  const key=kind=>scopeKey('recall-checkpoint-v1:'+kind);
  const allowed=kind=>kind==='due'||kind==='cumulative';
  function read(kind){
@@ -1168,10 +1500,12 @@ function createLocalRecallCheckpoint({store,scopeKey,identity,available,lock}){
  async function write(kind,expected,payload){
   if(!allowed(kind)||!available())return null;
   const initial=JSON.stringify(identity());
-  return lock(()=>{
+  return lock(async()=>{
+   if(checkCurrent&&!await checkCurrent())return null;
    if(!available()||JSON.stringify(identity())!==initial||store.getItem(key(kind))!==expected)return null;
    const raw=payload===null?null:JSON.stringify({version:1,identity:JSON.parse(initial),kind,payload});
    if(raw===null)store.removeItem(key(kind));else store.setItem(key(kind),raw);
+   if(settle)await settle();
    if(store.getItem(key(kind))!==raw)throw Error('recall-checkpoint-not-saved');
    return {raw,payload};
   });
@@ -1240,7 +1574,7 @@ function withAccountCheckpointLock(action){
 function accountRecallCheckpoint(id){
  return createLocalRecallCheckpoint({store,scopeKey:k=>'hanzi-user:'+id.owner+':'+k,identity:()=>id,
   available:()=>accountRecallIdentityCurrent(id)&&!recallCommitInFlight&&legacyViewCurrent()&&typeof navigator.locks?.request==='function',
-  lock:withAccountCheckpointLock});
+  lock:withAccountCheckpointLock,checkCurrent:legacyIDB?checkLegacyIDBCurrent:null,settle:legacyIDB?settleLegacyIDB:null});
 }
 // The cloud-first path needs a fully synced copy. When sync is slow or blocked,
 // install the graded result locally in one guarded write and let ordinary sync
@@ -1251,6 +1585,7 @@ async function commitRecallLocally(id,draft){
   // A pending account mutation may already have been accepted remotely.
   // Never speculatively install a second local grade over it, even on a
   // tab whose ordinary sync is still waiting for the receipt lock.
+  if(legacyIDB&&!await checkLegacyIDBCurrent())return {status:'conflict',reason:'stale-local'};
   if(!accountRecallIdentityCurrent(id)||legacyFailure||!legacyViewCurrent())return {status:'conflict',reason:'checkpoint-changed'};
   if(await accountRecallMetadata(id.owner,'get'))return {status:'conflict',reason:'pending-or-identity'};
   if(await readMetadata(incomingInstallKey,null))return {status:'retry',reason:'incoming-install'};
@@ -1260,7 +1595,7 @@ async function commitRecallLocally(id,draft){
   if(saveKeys.some(k=>k!=='hanzi-garden-v1'&&k!=='hanzi-match-navigation-v1'&&draft.before[k]!==draft.after[k]))return {status:'conflict',reason:'unexpected-partition'};
   const writes=new Map(saveKeys.map(k=>[scoped(k),draft.after[k]]));writes.set(checkpointKey,null);
   const expected=new Map(saveKeys.map(k=>[scoped(k),draft.before[k]]));expected.set(checkpointKey,draft.checkpointRaw);
-  try{commitLegacyWrites(writes,false,expected,true);}catch{return {status:'recover-required'};}
+  try{commitLegacyWrites(writes,false,expected,true);if(legacyIDB)await settleLegacyIDB();}catch{return {status:'recover-required'};}
   status('Đã lưu trên máy · Chờ đồng bộ');
   return {status:'applied',local:true};
  });}catch(error){
@@ -1289,6 +1624,7 @@ function accountRecallHost(id){
    // Keep the finished checkpoint until that sync settles; never grade
    // blindly over an unresolved incoming or outgoing mutation.
    if(!draft||typeof draft.checkpointRaw!=='string'||!['due','cumulative'].includes(draft.checkpointKind||'due'))return {status:'conflict',reason:'checkpoint-changed'};
+   if(legacyIDB&&!await checkLegacyIDBCurrent())return {status:'conflict',reason:'stale-local'};
    if(syncWriteBlocked==='SYNC-RECALL-CONFLICT')return {status:'retry',reason:'unresolved-recall-conflict'};
    if(running)return {status:'retry',reason:'sync-running'};
    // A known-offline result is committed against the exact local checkpoint,
@@ -1305,6 +1641,7 @@ function accountRecallHost(id){
     const baseline=await readMetadata('baseline',{});
     if(!accountRecallIdentityCurrent(id)||!legacyViewCurrent())return {status:'conflict',reason:'account-unavailable'};
     const adapter=await accountRecallAdapter(id);
+    if(legacyIDB&&!await checkLegacyIDBCurrent())return {status:'conflict',reason:'stale-local'};
     const result=await adapter.begin(id,draft);
     if(result.reason==='stale-base'){
      // Unsynced local admission/preferences alone are harmless. A verified
@@ -1324,6 +1661,7 @@ function accountRecallHost(id){
            await installIncomingWithRecovery(result.cloud.data,result.cloud.data,id.owner,id.epoch,true)&&
            await adapter.acknowledge(result.record,id)&&store.getItem(checkpointKey)===draft.checkpointRaw){
           store.removeItem(checkpointKey);
+          if(legacyIDB)await settleLegacyIDB();
           if(store.getItem(checkpointKey)===null)return {status:'applied',local:true,confirmed:true};
         }
       }catch(error){legacyFence(error);return {status:'uncertain'};}
@@ -1393,6 +1731,7 @@ async function sync(start=false,probeOffline=false){
     if(resetting||legacyFailure)return;
     if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){requestLegacyReload('legacy-identity-changed',start);return}
     if(!start&&(!activeLegacyScope()||generationChanged())){requestLegacyReload('legacy-identity-changed',start);return}
+    if(legacyIDB&&!await checkLegacyIDBCurrent())return;
     if(!syncLegacyViewCurrent(start))return;
     const admittedLive=!start&&offlineAdmissionCurrent();
     // Live verified accounts retry in the background rather than holding the
@@ -1401,6 +1740,7 @@ async function sync(start=false,probeOffline=false){
     providerResourceLimited=false;
     if(legacyFailure)return;
     if(scope!==initialScope||store.getItem('hanzi-active-player')!==initialMarker||store.getItem(scoped('reset-epoch'))!==initialEpoch){requestLegacyReload('legacy-identity-changed',start);return}
+    if(legacyIDB&&!await checkLegacyIDBCurrent())return;
     if(!syncLegacyViewCurrent(start))return;
     if(cloud?.preview===true&&standaloneHosting){
       if(!start){requestLegacyReload('legacy-identity-changed',start);return;}
@@ -1420,6 +1760,9 @@ async function sync(start=false,probeOffline=false){
     document.querySelector('#signin-save').hidden=!!cloud;
     if(!cloud){onlineOwner=null;status('Đã lưu trên thiết bị này · Đăng nhập để đồng bộ');return}
     onlineOwner=owner;
+    if(start&&standaloneHosting){
+      try{await activateLegacyIDB(owner);}catch(error){legacyFence(error);throw error;}
+    }
     // Standalone migration never automatically claims guest progress.
     if(!standaloneHosting){
       const guest={};
@@ -1436,13 +1779,16 @@ async function sync(start=false,probeOffline=false){
     for(let attempt=0;attempt<4;attempt++){
       if(legacyFailure)return;
       if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
+      if(legacyIDB&&!await checkLegacyIDBCurrent())return;
       if(!syncLegacyViewCurrent(start))return;
       const epoch=cloud.receipts?.reset || '';
       if(epoch !== (store.getItem(scoped('reset-epoch')) || '')){
         if(!start&&!canRefresh()){legacyFence(Error('legacy-reset-changed'));return;}
         if(!start)legacyInstallInProgress=true;
         try{
+        if(legacyIDB)revokeOfflineAdmission();
         install(cloud.data,!start&&legacyObserved?new Map(legacyObserved):null);
+        if(legacyIDB)await settleLegacyIDB();
         await clearMetadata('pending');
         if(legacyFailure)return;
         if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
@@ -1459,6 +1805,7 @@ async function sync(start=false,probeOffline=false){
       activeEpoch=epoch;
       try{if(!await recoverIncomingInstall(owner,epoch))return;}
       catch(error){legacyFence(error);throw error;}
+      if(legacyIDB&&!await checkLegacyIDBCurrent())return;
       if(!syncLegacyViewCurrent(start))return;
       // Account recall is cloud-first. Resolve its exact CAS before ordinary
       // counter merging, even when the source activation gate is closed.
@@ -1493,12 +1840,14 @@ async function sync(start=false,probeOffline=false){
       const pending=await readMetadata('pending',null);
       if(legacyFailure)return;
       if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
+      if(legacyIDB&&!await checkLegacyIDBCurrent())return;
       if(!syncLegacyViewCurrent(start))return;
       if(pending && cloud.receipts?.[device]===pending.id){
         await writeMetadata('baseline',pending.local);
         if(legacyFailure)return;
         if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
-        if(!syncLegacyViewCurrent(start))return;
+        if(legacyIDB&&!await checkLegacyIDBCurrent())return;
+      if(!syncLegacyViewCurrent(start))return;
         await clearMetadata('pending');continue;
       }
       // If an earlier request became uncertain and the server is still at
@@ -1543,7 +1892,8 @@ async function sync(start=false,probeOffline=false){
         if(!replay)await writeMetadata('pending',{id,local,revision:cloud.revision,epoch});
         if(legacyFailure)return;
         if(generationChanged()||!activeLegacyScope()){requestLegacyReload('legacy-identity-changed',start);return;}
-        if(!syncLegacyViewCurrent(start))return;
+        if(legacyIDB&&!await checkLegacyIDBCurrent())return;
+      if(!syncLegacyViewCurrent(start))return;
         const request=progressWriteRequest(cloud,{owner,device,epoch,revision:cloud.revision,mutation:id,data:merged});
         let r,transportError;
         try{r=await sendProgressWrite(request)}catch(error){
@@ -1567,7 +1917,8 @@ async function sync(start=false,probeOffline=false){
           if(checked?.owner!==owner||(checked.receipts?.reset||'')!==epoch)throw transportError||syncResponseError('write',r);
           if(legacyFailure)return;
           if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
-          if(!syncLegacyViewCurrent(start))return;
+          if(legacyIDB&&!await checkLegacyIDBCurrent())return;
+      if(!syncLegacyViewCurrent(start))return;
           if(checked.receipts?.[device]===id||checked.revision!==cloud.revision){cloud=checked;continue;}
           if(!sameSave(checked.data,cloud.data))throw Error('sync-revision-inconsistent');
           // At startup a verified-unsent write is kept locally and retried in the background;
@@ -1631,16 +1982,19 @@ async function sync(start=false,probeOffline=false){
       if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
       // If an external tab changed the loaded view after POST, retain the
       // pending receipt for recovery rather than installing a stale merge.
+      if(legacyIDB&&!await checkLegacyIDBCurrent())return;
       if(!syncLegacyViewCurrent(start))return;
       await writeMetadata('baseline',local);
       if(legacyFailure)return;
       if(!activeLegacyScope()||generationChanged()){requestLegacyReload('legacy-identity-changed',start);return}
+      if(legacyIDB&&!await checkLegacyIDBCurrent())return;
       if(!syncLegacyViewCurrent(start))return;
       // IndexedDB cleanup yields to gameplay. Read the latest local save
       // only after that await, immediately before the synchronous install.
       await clearMetadata('pending');
       if(legacyFailure)return;
       if(generationChanged() || (store.getItem('hanzi-active-player')||'guest')!==scope){requestLegacyReload('legacy-identity-changed',start);return;}
+      if(legacyIDB&&!await checkLegacyIDBCurrent())return;
       if(!syncLegacyViewCurrent(start))return;
       const latest=snapshot();
       const received=mergeSave(local,latest,merged);
@@ -1874,7 +2228,7 @@ function emptyTransferTarget(data){
       n.version===1&&n.unlocked===1&&n.lastSession==null&&['coverage','sessions','streetStamps','componentPractice','usageMisses'].every(k=>!(k in n)||emptyMap(n[k]))));
 }
 function transferCurrent(){
-  return appReady&&!recallCommitInFlight&&!v2Gameplay&&!legacyFailure&&!localPreview&&!upgradeBlocked&&!resetting&&!generationChanged()&&legacyViewCurrent()&&
+  return appReady&&!legacyIDBPending()&&!recallCommitInFlight&&!v2Gameplay&&!legacyFailure&&!localPreview&&!upgradeBlocked&&!resetting&&!generationChanged()&&legacyViewCurrent()&&
     (store.getItem('hanzi-active-player')||'guest')===scope&&!location.hash.startsWith('#play/');
 }
 async function importPortableProgress(data){
@@ -1886,7 +2240,7 @@ async function importPortableProgress(data){
   try{
     while(running)await new Promise(resolve=>setTimeout(resolve,50));
     return await withLegacyReceiptLock(async () => {
-    if(!current())throw Error('transfer-conflict');
+    if(!current()||legacyIDB&&!await checkLegacyIDBCurrent())throw Error('transfer-conflict');
     const cloud=await readCloud();
     if(!current())throw Error('transfer-conflict');
     if(!cloud||cloud.preview||cloud.owner!==owner||scope!==owner||store.getItem('hanzi-active-player')!==owner||generationChanged())throw Error('transfer-signin');
@@ -1906,7 +2260,7 @@ async function importPortableProgress(data){
     if(Object.keys(prefs).length)imported[settingsKey]={...imported[settingsKey],audioPreferences:{...imported[settingsKey]?.audioPreferences,...prefs}};
     const envelope={owner,device,epoch,revision:cloud.revision,mutation,data:imported,...(standaloneHosting?{portableImport:true}:{})};
     const body=JSON.stringify(envelope);
-    if(!current()||!sameSave(snapshot(),before))throw Error('transfer-conflict');
+    if(!current()||legacyIDB&&!await checkLegacyIDBCurrent()||!sameSave(snapshot(),before))throw Error('transfer-conflict');
     let response;
     try{response=preparedClouds.has(cloud)?await sendProgressWrite(progressWriteRequest(cloud,envelope)):await cloudRequest({method:'POST',headers:{'Content-Type':'application/json'},body});}
     catch{response=null;}
@@ -1957,6 +2311,7 @@ async function resetLegacyProgress(){
     // different account or newly changed local view using an old response.
     if(!current())throw Error('reset-conflict');
     install({},expected);
+    if(legacyIDB)await settleLegacyIDB();
     await clearMetadata('pending');
     if(!activeLegacyScope()||generationChanged())throw Error('reset-conflict');
     await clearMetadata('baseline');
@@ -2055,20 +2410,6 @@ function setupProgressTransfer(){
     if(!downloadUrl||downloadOwner!==scope||!ready()){event.preventDefault();clearDownload();return;}
     say('File đã được chuẩn bị. Kiểm tra mục Tệp / Tải về của trình duyệt.');
   };
-  function shareableFile(json,name){
-    if(typeof navigator==='undefined'||typeof File==='undefined'||typeof navigator.share!=='function'||typeof navigator.canShare!=='function')return null;
-    // Standalone apps and iOS browsers use the native share sheet. A plain
-    // text extension is a fallback for implementations rejecting JSON files;
-    // the serialized archive bytes are identical and import accepts both.
-    const mobile=navigator.standalone===true||/iPad|iPhone|iPod/i.test(navigator.userAgent||'')||
-      (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||
-      (typeof matchMedia==='function'&&matchMedia('(display-mode: standalone)').matches);
-    if(!mobile)return null;
-    for(const [filename,type] of [[name,'application/json'],[name.replace(/\.json$/,'.txt'),'text/plain']]){
-      try{const candidate=new File([json],filename,{type});if(navigator.canShare({files:[candidate]}))return candidate;}catch{}
-    }
-    return null;
-  }
   download.onclick=async()=>{
     if(busy||!ready())return;
     clearDownload();
@@ -2158,7 +2499,7 @@ function shellMessage(worker,data,timeout=10000){
   });
 }
 function shellUpdateEligible(){
-  return (appReady?canRefresh():upgradeBlocked||globalThis.hhBootAssetRecovery===true)&&!legacyInstallInProgress&&!legacyReloadPending&&!recallCommitInFlight&&!resetting&&!signingOut&&!legacyFailure&&!legacyDraft&&!v2Gameplay&&
+  return (appReady?canRefresh():upgradeBlocked||globalThis.hhBootAssetRecovery===true)&&!legacyInstallInProgress&&!legacyReloadPending&&!recallCommitInFlight&&!resetting&&!signingOut&&!legacyFailure&&!legacyDraft&&!legacyIDBPending()&&!v2Gameplay&&
     activeLegacyScope()&&!generationChanged()&&legacyViewCurrent();
 }
 function shellUpdateSafe(){return shellUpdateEligible()&&!running;}
@@ -2344,6 +2685,7 @@ function bootFailureCode(error,stage){
 // online sync. An uncertain account journal or incoming install stays fenced.
 async function openVerifiedOffline(){
   if(!offlineAdmissionCurrent()||legacyFailure)return false;
+  try{await activateLegacyIDB(scope);}catch(error){legacyFence(error);return false;}
   if(!await checkOfflineIncomingRecovery())return false;
   try{
     const owner=scope,epoch=activeEpoch;
@@ -2470,9 +2812,9 @@ let bootStage='INIT';
   document.querySelector('#signin-save').hidden=localPreview||!!onlineOwner;
   if(!v2Gameplay){
     for(const type of ['click','keydown','input','change','submit','dragstart','drop'])document.addEventListener(type,event=>{
-      if((shellUpdateInProgress||legacyInstallInProgress||legacyReloadPending||legacyFailure)&&!event.target.closest?.('#app-loading-retry')){event.preventDefault();event.stopImmediatePropagation();}
+      if((shellUpdateInProgress||legacyInstallInProgress||legacyReloadPending||legacyFailure||legacyIDBPending())&&!event.target.closest?.('#app-loading-retry, #app-loading-backup, #app-loading-backup-link')){event.preventDefault();event.stopImmediatePropagation();}
     },true);
-    addEventListener('beforeunload',event=>{if(legacyFailure){event.preventDefault();event.returnValue='';}});
+    addEventListener('beforeunload',event=>{if(legacyFailure||legacyIDBPending()){event.preventDefault();event.returnValue='';}});
   }
   // Recover an interrupted preview transaction before loading any gameplay object.
   if(localPreview&&!v2Gameplay&&store.getItem(scoped('recall-commit-v1'))!==null){
@@ -2498,6 +2840,8 @@ let bootStage='INIT';
   }
   bootStage='FINALIZE';
   if(v2Gameplay)await v2Gameplay.settled();
+  if(legacyIDB)await settleLegacyIDB();
+  if(legacyFailure)return;
   appReady=true;
   activeEpoch=store.getItem(scoped('reset-epoch')) || '';
   setupProgressTransfer();
@@ -2532,6 +2876,10 @@ let bootStage='INIT';
   };
   addEventListener('pageshow',resumeCachedPage);
   addEventListener('storage',event=>{
+    if(!v2Gameplay&&standaloneHosting&&!localPreview&&legacyIDBKeys(scope).includes(event.key)&&!legacyFailure){
+      if(legacyIDB){if(!legacyIDBIdentity(legacyIDB)||!legacyIDBSourceCurrent(scope,legacyIDB.manifest))legacyFence(Error('legacy-idb-stale'));}
+      else if(event.newValue?.startsWith(legacyIDBPrefix))requestLegacyReload('legacy-recovery-required');
+    }
     if((v2Gameplay||standaloneHosting)&&event.key==='hanzi-active-player'&&event.newValue!==scope){
       if(v2Gameplay){v2Gameplay.close();location.reload();}else requestLegacyReload('legacy-identity-changed');
       return;

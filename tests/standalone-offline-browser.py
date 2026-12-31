@@ -140,16 +140,14 @@ def check(engine):
             assert page.evaluate('offlineAdmissionCurrent() && !offlineMode && scope===onlineOwner')
             assert page.evaluate("""async()=> !(await caches.match('/')) && !(await caches.match('/api/progress')) && !(await caches.match('/auth/google/session'))""")
             assert page.evaluate('async p=>!!(await caches.match(p))',media)
-            # Force one quota refusal only at the native Storage boundary,
-            # then use the real local encoding, native Storage, real sync and
-            # service-worker activation. The separate Node suite enforces a
-            # true byte budget; this fixture verifies native representation.
-            packed_snapshot=page.evaluate('''()=>{
-                const key=scoped('hanzi-match-navigation-v1');
+            # Deny every large account Web Storage write. Real gameplay
+            # storage must commit in native IndexedDB instead, and the same
+            # logical data must survive worker activation and a cold reopen.
+            packed_snapshot=page.evaluate('''async()=>{
                 const original=Storage.prototype.setItem;
                 let refusals=0;
                 Storage.prototype.setItem=function(k,v){
-                    if(k===key&&!refusals&&v.startsWith('{')){
+                    if(k.startsWith('hanzi-user:'+scope+':')&&v.length>32768){
                         refusals++;
                         throw new DOMException('fixture quota','QuotaExceededError');
                     }
@@ -159,11 +157,41 @@ def check(engine):
                     navigationData.reading=Object.fromEntries(Array.from({length:1500},(_,i)=>
                         ['fixture-'+i,{at:1000,hints:['Giải nghĩa chữ Hán','𠮷 🐱'],answer:'synthetic'}]));
                     navPersist();
-                    if(refusals!==1||gameStorage.fenced||!localStorage.getItem(key).startsWith('!HH-LOCAL-LZ1:'))
-                        throw Error('native quota recovery did not compact the save');
+                    await settleLegacyIDB();
+                    if(refusals||gameStorage.fenced||legacyIDBPending()||!legacyIDB||
+                        !localStorage.getItem(legacyIDB.markerKey).startsWith('!HH-LEGACY-IDB1:'))
+                        throw Error('native IndexedDB save did not bypass localStorage quota');
                     return JSON.stringify(navigationData.reading);
                 }finally{Storage.prototype.setItem=original;}
             }''')
+            settle_online()
+            # Force an error after real native IDB chunk requests, before
+            # publishing the revision. The exact in-memory draft can be
+            # exported and retried; the previous transaction is still intact.
+            packed_snapshot=page.evaluate('''async()=>{
+                const original=IDBObjectStore.prototype.put;
+                const previous=legacyIDB.manifest.rev;
+                IDBObjectStore.prototype.put=function(value,key){
+                    if(String(key).endsWith(':manifest'))throw new DOMException('fixture quota','QuotaExceededError');
+                    return original.call(this,value,key);
+                };
+                try{
+                    navigationData.reading['fixture-recovery']={at:1001,hints:['未保存'],answer:'pending'};
+                    navPersist();
+                    let failed=false;
+                    try{await settleLegacyIDB()}catch(e){failed=e.name==='QuotaExceededError'}
+                    const stored=await readLegacyIDB(scope);
+                    if(!failed||!gameStorage.fenced||stored.manifest.rev!==previous||
+                       JSON.parse(stored.values[3]).reading['fixture-recovery']||
+                       document.getElementById('app-loading-backup').hidden||
+                       !JSON.parse(JSON.parse(legacyRecoveryArchive()).partitions[saveKeys[3]]).reading['fixture-recovery'])
+                        throw Error('native IDB abort did not retain recovery draft');
+                    return JSON.stringify(navigationData.reading);
+                }finally{IDBObjectStore.prototype.put=original;}
+            }''')
+            page.locator('#app-loading-retry').click()
+            page.wait_for_function('typeof appReady!=="undefined" && appReady && !legacyFailure && !legacyIDBPending() && !!navigationData.reading["fixture-recovery"]',timeout=60000)
+            assert page.evaluate('JSON.stringify(navigationData.reading)')==packed_snapshot
             settle_online()
             # Build a genuinely new release while the existing worker controls
             # this document; the actual snackbar CTA must update and reload,
@@ -184,8 +212,8 @@ def check(engine):
             page.wait_for_function("""r=>document.querySelector('meta[name="hh-shell-release"]')?.content===r""",arg=new_release,timeout=120000)
             page.wait_for_function('typeof appReady!=="undefined" && appReady && offlineAdmissionCurrent() && !running',timeout=60000)
             assert server.account==account_before,'update must not change saved progress'
-            assert page.evaluate("JSON.stringify(navigationData.reading)")==packed_snapshot,'update must decode exact native quota-packed history'
-            assert page.evaluate("localStorage.getItem(scoped('hanzi-match-navigation-v1')).startsWith('!HH-LOCAL-LZ1:')")
+            assert page.evaluate("JSON.stringify(navigationData.reading)")==packed_snapshot,'update must restore exact native IndexedDB history'
+            assert page.evaluate("legacyIDB && !legacyIDBPending() && localStorage.getItem(legacyIDB.markerKey).startsWith('!HH-LEGACY-IDB1:')")
 
             assert page.evaluate('async p=>!!(await caches.match(p))',media)
             # Continue using the actual negotiated gzip read path.
@@ -235,7 +263,8 @@ def check(engine):
             page.locator('#startlesson').click()
             page.wait_for_function("currentView==='play' && !!playSession")
             page.evaluate('()=>pick(tiles.findIndex(t=>!t.done))')
-            state=page.evaluate("""()=>({session:playSession.id,token:roundToken,selected:JSON.stringify(selected),raw:localStorage.getItem(scoped('hanzi-match-navigation-v1'))})""")
+            page.evaluate('async()=>{await settleLegacyIDB()}')
+            state=page.evaluate("""()=>({session:playSession.id,token:roundToken,selected:JSON.stringify(selected),raw:gameStorage.getItem('hanzi-match-navigation-v1')})""")
             assert state['raw'] and state['selected']!='[]'
             page.reload(wait_until='domcontentloaded')
             page.wait_for_function('typeof appReady!=="undefined" && appReady && offlineMode && !!playSession',timeout=60000)

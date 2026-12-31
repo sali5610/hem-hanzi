@@ -1,3 +1,10 @@
+### 31/12/2026 · LOCAL-QUOTA — lưu tiến trình standalone bằng IndexedDB
+- Chuyển bốn phân vùng legacy và hai checkpoint Recall của đúng tài khoản standalone đã xác minh sang IndexedDB; giữ nguyên JSON, ID, điểm, lịch ôn, FSRS hiện tại, giao thức cloud và luật chơi. Web Storage chỉ giữ marker fail-closed, codec lossless vẫn là dự phòng nếu chưa migrate và trình duyệt không hỗ trợ hoặc IDB từ chối quota.
+- Migration ghi và xác nhận giao dịch trước khi thay marker, đối chiếu byte nguồn trước khi gỡ bản Web Storage dư thừa. Giao dịch CAS revision theo chunk 32 KiB, chỉ ghi phần đổi; không ghi nửa lượt, không lặp mutation khi retry, chặn ghi đè phiên khác.
+- Chờ giao dịch trước đồng bộ, xuất/nhập, checkpoint, update/reload có kiểm soát; lỗi thật giữ draft và bản đã lưu trước đó. Nút Tải bản khôi phục xuất file local có cả checkpoint và thao tác chưa lưu, hỗ trợ share sheet iOS; không phải portable archive để tự nhập.
+- Cache media tùy chọn dừng trước khi ước tính dung lượng trống còn dưới 32 MiB hoặc nhận tín hiệu quota từ progress; không xóa nội dung đã xác minh hay dữ liệu học.
+- Không bật Storage V2/FSRS gate, không sửa DB/server/hosting, không đổi UI ngoài recovery overlay. Chưa deploy; không rollback về shell cũ không hiểu marker sau migration.
+
 ### 31/12/2026 · LOCAL-QUOTA khi học liên tục trên iOS/PWA
 - Khi bộ nhớ Web Storage từ chối ghi, nén lossless các phân vùng học của đúng tài khoản standalone ngay tại lớp storage (giữ nguyên JSON logic, ID, dữ liệu/grade, lịch FSRS, checkpoint, export và wire protocol); ưu tiên cùng key rồi các phân vùng không đổi, không xóa dữ liệu hoặc cache học để lấy chỗ. Trước khi gặp quota vẫn ghi JSON cũ, không kích hoạt Storage V2.
 - Giữ fence, rollback, retry và CAS theo bản JSON đọc được; kiểm tra độ dài/checksum khi mở lại, không đánh đồng quota của app với hết dung lượng iPhone. Metadata IndexedDB chỉ bỏ bản legacy sau commit và kiểm tra giá trị/scope không đổi. Cache media gặp quota dừng warm trong 5 phút, vẫn dùng ảnh đã lưu và tài nguyên online đúng hash.
