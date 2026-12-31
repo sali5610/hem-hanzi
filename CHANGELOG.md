@@ -1,3 +1,50 @@
+- 01/01/2027: requested full 8-job release candidate QA on unchanged application source; result pending GitHub Actions at exact candidate SHA. No production deployment; CPU provider gate remains open.
+
+- 01/01/2027: isolated Cloudflare CPU probe blocked by HTTP 403 on temporary Worker settings preflight, before any upload. CI synthetic self-test PASS; cleanup step SUCCESS, production active and rollback confirmed unchanged; provider headroom remains unverified. No resource created or production deploy.
+
+- 01/01/2027: user-approved isolated provider CPU diagnostic (QA-only), local 2 MB synthetic fixture exact output/guard/tamper PASS; provider trace/aggregate CPU and cleanup pending. No application or production change.
+
+### 01/01/2027 · LOCAL-QUOTA — rollback hiểu IDB
+
+- 01/01/2027: optimized prepared HMAC verification with identical v1 proof bytes, constant-time compare and all proof/owner/epoch fences; local oracle and synthetic exact restore PASS, targeted auth/Worker/provider read-only QA pending. No client/DB/hosting/production change.
+
+- 01/01/2027: physical installed iPhone native fixture acceptance PASS on pinned candidate; provider CPU aggregate breakdown pending. No production changes.
+
+- QA acceptance update: staging + real Chromium demo PASS, provider baseline 247 successes/0 errors but p99 23.355ms vs 10ms budget; device and provider headroom pending. No production deploy.
+
+### 01/01/2027 · LOCAL-QUOTA release acceptance (QA-only)
+- Added pinned, synthetic iPhone PWA storage fixture to staging output only and read-only active Worker aggregate CPU diagnostic. Local generated-fixture and legacy-IDB regressions PASS; physical iPhone and provider gate pending. No application or production change.
+- Thêm build variant dừng khởi tạo migration mới nhưng giữ reader/codec, hoàn tất migration đã chuẩn bị, tiếp tục save/checkpoint/CAS chính xác cho owner đã migrate. Giữ luồng gameplay và UI.
+- Bắt buộc pair gate, build/test/dry-run và upload version rollback inactive, xác nhận binding/active traffic trước khi publish primary. Không tự rollback hoặc dùng version cũ không hiểu IDB. 
+- Local regression IDB, gameplay, cloud, worker shell, asset hash và release pair PASS; full QA exact SHA mới và staging pending. Chưa xác minh iPhone thật/provider; không publish production.
+
+### 31/12/2026 · QA LOCAL-QUOTA — fixture tương thích native IDB
+- Cập nhật 4 fixture Recall dùng helper pure production validator thay vì kéo module init browser vào Node. Fixture authenticated bootstrap đọc native durable IDB đúng owner/marker khi boot lỗi và tạo snapshot chưa sync qua gameStorage thực. Giữ mọi assertions, không đổi code production, dữ liệu, hosting hoặc gate release.
+- Staging preview SUCCESS; full QA trước sửa fixture 6/8, còn build + button-browser. Local corrected suites/Chromium/WebKit bootstrap PASS; chạy full candidate mới, chưa publish production.
+
+### 31/12/2026 · LOCAL-QUOTA — chủ động dọn media khi lưu IDB bị từ chối
+- Bổ sung đường phục hồi riêng cho quota IndexedDB: thử chính mutation trước; chỉ khi người học chọn dọn nội dung tải sẵn và quota tiếp tục từ chối, mới dọn tối đa 128 entry/32 MiB ảnh/âm thanh optional đã xác minh. Không tự xóa media hay tiến trình; giữ shell/JSON/font/các cache khác.
+- Đối chiếu owner/epoch/marker/revision, retry đúng mutation một lần, không nhân bản grade. Nếu thiếu chỗ sau khi dọn hoặc worker không khả dụng, giữ draft/bản durable và khả năng xuất cứu hộ. Media có thể phải tải lại khi có mạng; tạm dừng refill 30 phút. Recovery overlay có thể scroll khi màn hình thấp.
+- Unit regression và native Chromium/WebKit persistent profile (injected quota refusal, native cache/worker, synthetic media) PASS. Không claim đã tái hiện quota vật lý của iOS; chưa deploy.
+
+### 31/12/2026 · LOCAL-QUOTA — bước nghiệm thu WebKit và chống rollback không tương thích
+- Khôi phục chính xác marker IDB của tài khoản đã xác minh nếu chỉ marker mất và cả sáu partition Web Storage đều vắng; sentinel token theo owner phát hiện DB/marker cùng mất hoặc không khớp, không khởi tạo tiến trình rỗng. Bản legacy tự sửa hoặc thiếu xác nhận vẫn fail closed.
+- Manifest và worker công bố danh sách format lưu trữ reader hỗ trợ từ chính bootstrap trong release. Kiểm tra trước khi chủ động tải/kích hoạt; giữ shell đang chạy nếu candidate không hiểu bản lưu. Nếu có waiting worker cũ và release mới tương thích, yêu cầu đúng release, không kích hoạt nhầm; thay callback snackbar ngay cả khi hai release dùng cùng nội dung hiển thị.
+- Khi offline mở từ bản đã xác minh, kiểm tra lại CAS revision trước khi nhận view; báo storage pressure cho cache cả khi metadata sync gặp quota. Không tự xóa cache/nội dung học.
+- Native Playwright WebKit 26.5 và Chromium 158: quota retry, mất marker, incompatible worker bị chặn, compatible update sau đó, persistent profile đóng/mở browser khi offline giữ đúng bàn và reconnect không gửi trùng. Small-media fixture; không giả định đã kiểm tra iPhone thật.
+
+### 31/12/2026 · LOCAL-QUOTA — lưu tiến trình standalone bằng IndexedDB
+- Chuyển bốn phân vùng legacy và hai checkpoint Recall của đúng tài khoản standalone đã xác minh sang IndexedDB; giữ nguyên JSON, ID, điểm, lịch ôn, FSRS hiện tại, giao thức cloud và luật chơi. Web Storage chỉ giữ marker fail-closed, codec lossless vẫn là dự phòng nếu chưa migrate và trình duyệt không hỗ trợ hoặc IDB từ chối quota.
+- Migration ghi và xác nhận giao dịch trước khi thay marker, đối chiếu byte nguồn trước khi gỡ bản Web Storage dư thừa. Giao dịch CAS revision theo chunk 32 KiB, chỉ ghi phần đổi; không ghi nửa lượt, không lặp mutation khi retry, chặn ghi đè phiên khác.
+- Chờ giao dịch trước đồng bộ, xuất/nhập, checkpoint, update/reload có kiểm soát; lỗi thật giữ draft và bản đã lưu trước đó. Nút Tải bản khôi phục xuất file local có cả checkpoint và thao tác chưa lưu, hỗ trợ share sheet iOS; không phải portable archive để tự nhập.
+- Cache media tùy chọn dừng trước khi ước tính dung lượng trống còn dưới 32 MiB hoặc nhận tín hiệu quota từ progress; không xóa nội dung đã xác minh hay dữ liệu học.
+- Không bật Storage V2/FSRS gate, không sửa DB/server/hosting, không đổi UI ngoài recovery overlay. Chưa deploy; không rollback về shell cũ không hiểu marker sau migration.
+
+### 31/12/2026 · LOCAL-QUOTA khi học liên tục trên iOS/PWA
+- Khi bộ nhớ Web Storage từ chối ghi, nén lossless các phân vùng học của đúng tài khoản standalone ngay tại lớp storage (giữ nguyên JSON logic, ID, dữ liệu/grade, lịch FSRS, checkpoint, export và wire protocol); ưu tiên cùng key rồi các phân vùng không đổi, không xóa dữ liệu hoặc cache học để lấy chỗ. Trước khi gặp quota vẫn ghi JSON cũ, không kích hoạt Storage V2.
+- Giữ fence, rollback, retry và CAS theo bản JSON đọc được; kiểm tra độ dài/checksum khi mở lại, không đánh đồng quota của app với hết dung lượng iPhone. Metadata IndexedDB chỉ bỏ bản legacy sau commit và kiểm tra giá trị/scope không đổi. Cache media gặp quota dừng warm trong 5 phút, vẫn dùng ảnh đã lưu và tài nguyên online đúng hash.
+- Local regression byte budget, 4 hoạt động thật/khôi phục, offline/reconnect, retry và SW cache/update PASS; thêm fixture native quota + update, chưa chạy do thiếu browser binaries. Bản client cũ không đọc được phân vùng đã nén: fail closed thay vì upload snapshot thiếu; rollback client cần bản tương thích hoặc bản lưu đã xuất, không xóa storage. Chưa deploy, chưa xác minh quota vật lý iPhone.
+
 ### 31/12/2026 · Regression QA cho nhãn trạng thái và khôi phục
 - Khôi phục khoảng cách 16px giữa nhãn kiểu ghép và hướng dẫn/kết quả; giữ nhãn không tương tác. Kiểm tra tự chuyển kiểu và khóa ghi đến khi mở lại, không nới gate.
 

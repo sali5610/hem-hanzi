@@ -1,0 +1,37 @@
+name: Cloudflare isolated CPU QA
+on:
+  push:
+    branches: [development]
+    paths:
+      - '.github/workflows/cloudflare-temp-cpu-qa.yml'
+      - 'scripts/provider-cpu-temp.mjs'
+      - 'tests/provider-cpu-temp-worker.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: hh-isolated-provider-cpu
+  cancel-in-progress: false
+jobs:
+  provider-cpu:
+    if: contains(github.event.head_commit.message, '[qa provider-cpu-temp]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/provider-cpu-temp.mjs --self-test
+      - name: Isolated provider probe (one temporary Worker)
+        run: node scripts/provider-cpu-temp.mjs
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Verify cleanup even on failure
+        if: always()
+        run: node scripts/provider-cpu-temp.mjs --cleanup
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

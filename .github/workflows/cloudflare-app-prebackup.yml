@@ -12,14 +12,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Publish authorized consolidated candidate b5888fd'
+    if: github.event.head_commit.message == 'Prepare compatible rollback c995c50' || github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require eight successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: b5888fdfc24de9c376993c7131f396c5fd453fc4
+          CANDIDATE: c995c508136b187f25980099bed52751570b3769
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -42,18 +42,21 @@ jobs:
           else: raise SystemExit('Full QA not confirmed')
           PY
   publish:
+    name: Prepare rollback; publish only if separately authorized
     needs: qa
-    if: github.event.head_commit.message == 'Publish authorized consolidated candidate b5888fd'
+    if: github.event.head_commit.message == 'Prepare compatible rollback c995c50' || github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       HH_STANDALONE_PROFILE: staging
       HH_STAGING_D1_ID: f725bde3-99d5-4cff-9101-6afc54eb036a
       WRANGLER_SEND_METRICS: 'false'
+      # The prior active version is an identity check, NOT an IDB-safe rollback.
+      PRE_RELEASE_ACTIVE_ID: 095c9ee4-b4c6-4db4-bb5a-f42a599ad1af
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b5888fdfc24de9c376993c7131f396c5fd453fc4
+          ref: c995c508136b187f25980099bed52751570b3769
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -116,7 +119,7 @@ jobs:
           print("PASS: correct Worker, D1, OAuth configuration and closed progress gates")
           PY
 
-      - name: Verify existing live version is the known rollback target (read-only)
+      - name: Verify existing live version has not changed (read-only)
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -138,8 +141,8 @@ jobs:
           assert deployments, "No active deployment found"
           versions=deployments[0]["versions"]
           assert len(versions)==1 and versions[0]["percentage"]==100, "Unexpected traffic split"
-          assert versions[0]["version_id"]=="4e95572d-e075-4dd1-a551-ecf9b4dc92fd", "Live version changed; recheck rollback target before release"
-          print("PASS: retained known rollback target",versions[0]["version_id"])
+          assert versions[0]["version_id"]==os.environ["PRE_RELEASE_ACTIVE_ID"], "Live version changed; recheck before release"
+          print("PASS: verified previous active version",versions[0]["version_id"])
           PY
 
       - name: Confirm release request has not been superseded
@@ -153,12 +156,110 @@ jobs:
           with urllib.request.urlopen(req,timeout=20) as res: ref=json.load(res)
           assert ref['object']['sha']==os.environ['GITHUB_SHA'],'Release request superseded'
           PY
+      - name: Build and verify reader-compatible emergency rollback (no traffic change)
+        run: |
+          set -euo pipefail
+          # Retain the already tested primary bundle byte-for-byte. Prepare
+          # the deterministic alternate build only in this disposable checkout.
+          mv dist "$RUNNER_TEMP/hanzi-primary-dist"
+          node scripts/prepare-legacy-idb-rollback.mjs --prepare
+          npm run build:standalone-qa
+          node scripts/check-gated-cloudflare-build.mjs
+          node tests/standalone-built-entry.mjs
+          node scripts/check-legacy-idb-release-pair.mjs "$RUNNER_TEMP/hanzi-primary-dist/server/wrangler.json" dist/server/wrangler.json
+          node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --dry-run --keep-vars --var HH_PORTABLE_PROGRESS:1
+      - name: Confirm request is still current, then upload inactive compatible rollback version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,os,urllib.request
+          url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/git/ref/heads/development'
+          req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=20) as res: ref=json.load(res)
+          assert ref['object']['sha']==os.environ['GITHUB_SHA'],'Release request superseded'
+          PY
+          export WRANGLER_OUTPUT_FILE_PATH="$(mktemp)"
+          node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" versions upload --config dist/server/wrangler.json --keep-vars --var HH_PORTABLE_PROGRESS:1 --tag "idb-rollback-$(git rev-parse --short=12 HEAD)" --message "Compatible reader; new local migrations paused"
+          python3 - <<'PY'
+          import json,os,re,urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          root="https://api.cloudflare.com/client/v4/accounts/"+os.environ["CLOUDFLARE_ACCOUNT_ID"]+"/workers/scripts/hem-hanzi"
+          headers={"Authorization":"Bearer "+os.environ["CLOUDFLARE_API_TOKEN"],"Accept":"application/json"}
+          def read(path):
+              with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(root+path,headers=headers),timeout=20) as res: result=json.load(res)
+              assert result.get("success") is True, "Worker version not confirmed"
+              return result["result"]
+          with open(os.environ["WRANGLER_OUTPUT_FILE_PATH"]) as f:
+              records=[json.loads(line) for line in f if line.strip()]
+          uploads=[r for r in records if r.get("type")=="version-upload" and r.get("worker_name")=="hem-hanzi"]
+          assert len(uploads)==1,"No unique compatible rollback version"
+          version=uploads[0]["version_id"]
+          assert re.fullmatch(r"[a-f0-9-]{36}",version) and version!=os.environ["PRE_RELEASE_ACTIVE_ID"],"Invalid rollback version"
+          detail=read("/versions/"+version)
+          assert detail["id"]==version,"Rollback version ID mismatch"
+          items=detail["resources"]["bindings"]
+          bindings={x["name"]:x for x in items}
+          assert len(bindings)==len(items),"Duplicate rollback binding"
+          d=bindings.get("HH_AUTH_DB",{})
+          assert d.get("type")=="d1" and (d.get("id") or d.get("database_id"))=="f725bde3-99d5-4cff-9101-6afc54eb036a","Rollback D1 binding mismatch"
+          for name,expected in [("HH_AUTH_ORIGIN","https://hem-hanzi.hothithuydung97.workers.dev"),("HH_GOOGLE_STAGING","1"),("HH_PORTABLE_PROGRESS","1")]:
+              assert bindings.get(name,{}).get("type")=="plain_text" and bindings[name].get("text")==expected,"Rollback variable mismatch"
+          assert bindings.get("HH_GOOGLE_CLIENT_ID",{}).get("text","").endswith(".apps.googleusercontent.com"),"Rollback OAuth client ID missing"
+          for name in ("HH_GOOGLE_CLIENT_SECRET","HH_SESSION_SECRET"):
+              assert bindings.get(name,{}).get("type")=="secret_text","Rollback required secret missing"
+          for name in ("HH_PROGRESS_STAGING","HH_PROGRESS_WRITE_STAGING"):
+              assert name not in bindings or (bindings[name].get("type")=="plain_text" and bindings[name].get("text")=="0"),"Rollback progress gate not closed"
+          active=read("/deployments")["deployments"][0]["versions"]
+          assert len(active)==1 and active[0]["version_id"]==os.environ["PRE_RELEASE_ACTIVE_ID"] and active[0]["percentage"]==100,"Inactive upload changed active deployment or another publish raced"
+          print("PASS: inactive reader-compatible rollback version",version)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+              out.write("Reader-compatible rollback (inactive): "+version+"\n")
+          with open(os.environ["RUNNER_TEMP"]+"/hanzi-compatible-rollback-id","w") as out: out.write(version)
+          PY
+          rm -f "$WRANGLER_OUTPUT_FILE_PATH"
+      - name: Restore byte-exact verified primary bundle and recheck release gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/hanzi-compatible-rollback-id"
+          git restore -- public/cloud-save.js public/index.html worker/asset-versions.mjs
+          rm -rf dist
+          mv "$RUNNER_TEMP/hanzi-primary-dist" dist
+          node scripts/stamp-asset-versions.mjs --check
+          python3 - <<'PY'
+          import json,os,urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          def read(url,token):
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+token,'Accept':'application/json'})
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=20) as res: return json.load(res)
+          ref=read('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/git/ref/heads/development',os.environ['GH_TOKEN'])
+          assert ref['object']['sha']==os.environ['GITHUB_SHA'],'Release request superseded'
+          url='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CLOUDFLARE_ACCOUNT_ID']+'/workers/scripts/hem-hanzi/deployments'
+          deployments=read(url,os.environ['CLOUDFLARE_API_TOKEN'])
+          assert deployments.get('success') is True
+          active=deployments['result']['deployments'][0]['versions']
+          assert len(active)==1 and active[0]['version_id']==os.environ['PRE_RELEASE_ACTIVE_ID'] and active[0]['percentage']==100,'Active deployment changed'
+          PY
+      - name: Confirm rollback-only mode completed without publishing
+        if: github.event.head_commit.message == 'Prepare compatible rollback c995c50'
+        run: echo 'Compatible rollback prepared. Primary publish steps will remain skipped.'
       - name: Publish full app with portable import enabled and legacy migration closed
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --keep-vars --var HH_PORTABLE_PROGRESS:1
       - name: Verify retained bindings and secrets (read-only)
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -194,9 +295,11 @@ jobs:
           PY
 
       - name: Smoke-test gate and Google start
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
         run: python3 scripts/cloudflare-live-smoke.py
 
       - name: Verify live release manifest matches the published build
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate c995c50'
         run: |
           python3 - <<'PY'
           import json, pathlib, re, urllib.request

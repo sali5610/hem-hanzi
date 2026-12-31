@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {cloudTransferValidators} from './cloud-save-source.cjs';
 import {recallEngine} from '../public/active-recall.js';
 import {createSmartReview} from '../public/smart-review.js';
 import {createCumulativeRecall} from '../public/cumulative-recall.js';
@@ -7,7 +8,7 @@ import {createAccountRecallCommit} from '../public/recall-account.js';
 import {validateTransferData as server} from '../worker/portable-progress-validation.mjs';
 const read=name=>fs.readFileSync(new URL('../public/'+name,import.meta.url),'utf8');
 const nav=read('navigation.js'),cloud=read('cloud-save.js');
-const client=new Function(cloud.slice(0,cloud.indexOf('\nconst store')).trim()+'\n'+cloud.slice(cloud.indexOf('const TRANSFER_LIMIT='),cloud.indexOf('function transferCurrent('))+'\nreturn validateTransferData;')();
+const client=cloudTransferValidators(cloud).validateTransferData;
 const mergeSave=new Function(read('save-merge.js')+'\nreturn mergeSave;')();
 async function runSubstitutionTests(cumulative,client,server,mergeSave,createAccount,nav,assert){
  const bk='hanzi-garden-v1',nk='hanzi-match-navigation-v1',keys=[bk,'hanzi-garden-progress-v2','hanzi-match-hsk-v1',nk];

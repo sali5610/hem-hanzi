@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {cloudTransferValidators} from './cloud-save-source.cjs';
 import vm from 'node:vm';
 import {createRequire} from 'node:module';
 import {recallEngine} from '../public/active-recall.js';
@@ -107,7 +108,7 @@ for(const [a,b] of [[left,right],[right,left]]){
 }
 assert(mergeSaveV2({},left,right).conflicts.some(c=>c.reason==='supplemental-turn-diverged'));
 const cloud=fs.readFileSync('public/cloud-save.js','utf8');
-const client=new Function(cloud.slice(0,cloud.indexOf('\nconst store')).trim()+'\n'+cloud.slice(cloud.indexOf('const TRANSFER_LIMIT='),cloud.indexOf('function transferCurrent('))+'\nreturn validateTransferData;')();
+const client=cloudTransferValidators(cloud).validateTransferData;
 for(const validate of [validateTransferData,client]){
  for(const data of [older,closed,left,right])assert.doesNotThrow(()=>validate(data));
  for(const invalid of [{...original,index:7},{...original,results:['fake']},{...original,targets:[{...original.targets[0],order:[0,0]}]}, {...original,targets:[{...original.targets[0],questionKey:'tampered'}]}]){

@@ -50,6 +50,9 @@ export async function exerciseAccountHost({cloudSource,mergeSource,rewardsSource
   const scoped=k=>'hanzi-user:'+scope+':'+k;
   let localPreview=false,v2Gameplay=null,legacyFailure=null,upgradeBlocked=false,resetting=false,signingOut=false,appReady=true,running=false,recallCommitInFlight=false,queued=false,timer,syncWriteBlocked='',standaloneHosting=true,recoveryTimer=null,recoveryDelay=3000;
   ${slice('let offlineMode=','const safeWriteReason=')}
+  // This fixture isolates cloud receipt behavior on the guarded Web Storage
+  // fallback. The real native IDB path has its own transaction regression.
+  const legacyIDB=null,legacyIDBPending=()=>false,activateLegacyIDB=async()=>{},pauseOptionalMedia=()=>{};
   const SMART_REVIEW_ACCOUNT_ENABLED=true;
   const status=()=>{},schedule=()=>{},canRefresh=()=>true,showLegacyFailure=()=>{},retryLegacyFailure=()=>{},transientSyncResponse=()=>false;
   const generationChanged=()=>activeEpoch!==(store.getItem(scoped('reset-epoch'))||'');

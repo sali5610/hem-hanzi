@@ -6,7 +6,11 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {resolve,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 
-const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+// --root is only used for an isolated browser/build fixture; the normal
+// invocation always stamps the checkout containing this script.
+const rootArg=process.argv.indexOf("--root");
+if(rootArg>=0&&!process.argv[rootArg+1])throw Error("--root requires a directory");
+const root=rootArg<0?resolve(dirname(fileURLToPath(import.meta.url)),".."):resolve(process.argv[rootArg+1]);
 const pub=p=>resolve(root,"public",p);
 const check=process.argv.includes("--check");
 const hash=file=>createHash("sha256").update(readFileSync(pub(file))).digest("hex").slice(0,12);
