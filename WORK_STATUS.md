@@ -1,3 +1,7 @@
+### 31/12/2026 · Kiểu ghép đang chơi
+- Hiện một nhãn trạng thái Úp hoặc Ngửa, bỏ nút đổi kiểu trực tiếp. Giữ luồng tự chuyển bàn.
+- Node syntax + mode 0/1/2/1/0 PASS. Chromium unavailable. Asset hashes refreshed with existing generated fsrs-vendor.js hash.
+
 ### 31/12/2026 · Production publish SUCCESS — prepared deep split
 - Candidate `b5888fdfc24de9c376993c7131f396c5fd453fc4`, cloud-save `8dae530afe7a`, [full QA 52807694218](https://github.com/sali5610/hem-hanzi/actions/runs/52807694218) 8/8 SUCCESS; PR #58 main `fa02099e8a298ba64db4c23accacd6b0003cc370` exact tree (zero-file diff), giữ ancestry, không force-push.
 - [Publish 52812638159](https://github.com/sali5610/hem-hanzi/actions/runs/52812638159) QA + publish SUCCESS lúc 01:26 ICT 31/12. Worker `384a0d2e-eb78-47a4-befc-de19adae72a7`, rollback `4e95572d-e075-4dd1-a551-ecf9b4dc92fd` active 100% xác minh trước deploy. Built Worker prepared large gzip/deep split 1.2 MB roundtrip/CAS/proof reuse, dry-run, live full bundle gate và Google login start PASS; manifest `c510285e41e096dcf2a5d5acb4e6f614582b42f24437264f1403a253af9769e2` khớp chính xác bundle, HTTP 200 no-store. D1/OAuth/secrets/closed progress gates xác minh trước/sau; không đổi domain/hosting/database/schema/tiến trình thật. Chưa nghiệm thu thực tế trên iPhone người dùng hay đo headroom Cloudflare CPU; giữ local backup, cập nhật PWA qua CTA không xóa dữ liệu. Chỉ cập nhật hồ sơ sau release.

@@ -1,3 +1,6 @@
+### 31/12/2026 · Kiểu ghép đang chơi
+- Hiện một nhãn trạng thái Úp hoặc Ngửa, bỏ nút đổi kiểu trực tiếp. Giữ luồng tự chuyển bàn.
+
 ### 31/12/2026 · Đồng bộ tiến trình lớn — chia sâu phiên/board
 - Tách sâu theo path có validation, signed shell/chunk, batch proof, retry mảnh nhỏ hơn, kiểm tra thiếu/đổi thứ tự/giả mạo và chuỗi nguy hiểm xuyên fragment. Giữ receipt liên kết và exact JSON, CAS, format gzip cũ; hỗ trợ session vượt 384 KB, không tước bỏ checkpoint.
 - Bản sao thực 2 MB exact qua client/Workerd/D1 cục bộ; thử phiên riêng 1.44 MB, tổng 3.44 MB exact. Regression all partitions/cross-boundary, không thay dữ liệu thật, không deploy.
