@@ -2,7 +2,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const {IDBFactory,IDBObjectStore}=require('fake-indexeddb');
 const {webcrypto}=require('node:crypto');
 const {cloudSaveBeforeBoot}=require('./cloud-save-source.cjs');
-const source=cloudSaveBeforeBoot(fs.readFileSync('public/cloud-save.js','utf8'));
+const boot=fs.readFileSync('public/cloud-save.js','utf8');
+const source=cloudSaveBeforeBoot(boot);
 const keys=['hanzi-garden-v1','hanzi-garden-progress-v2','hanzi-match-hsk-v1','hanzi-match-navigation-v1','recall-checkpoint-v1:due','recall-checkpoint-v1:cumulative'];
 const scoped=k=>'hanzi-user:player:'+k,marker='!HH-LEGACY-IDB1:';
 const json=JSON.stringify;
@@ -13,10 +14,10 @@ function fixture({large=false,repeat=100000}={}){
  const db=new IDBFactory(),locks=new Map();let setFailure=null,removeFailure=null,maxPhysical=Infinity,largeWrites=0;
  const storage={getItem:k=>memory.get(k)??null,setItem(k,v){v=String(v);if(setFailure?.(k,v))throw new DOMException('forced marker failure','QuotaExceededError');if(v.length>maxPhysical){largeWrites++;throw new DOMException('full localStorage','QuotaExceededError');}memory.set(k,v);},removeItem(k){if(removeFailure?.(k))throw Error('interrupted cleanup');memory.delete(k);}};
  const navigator={onLine:true,locks:{request(name,_,fn){const task=(locks.get(name)||Promise.resolve()).catch(()=>{}).then(fn);locks.set(name,task);return task;}}};
- function app(){
+ function app(selectedSource=source){
   let reloads=0;const ui={},ctx={console,Blob,File,AbortController,DOMException,crypto:webcrypto,indexedDB:db,navigator,localStorage:storage,location:{hash:'#collection',reload(){reloads++}},document:{documentElement:{dataset:{hhHosting:'standalone'}},querySelector:s=>s==='dialog[open]'?null:(ui[s]??={dataset:{}}),getElementById:k=>(ui[k]??={dataset:{}})},setTimeout:()=>1,clearTimeout(){}};
   vm.createContext(ctx);vm.runInContext(fs.readFileSync('public/save-merge.js','utf8'),ctx);
-  vm.runInContext(source+'\nappReady=true;activeEpoch="epoch";',ctx);
+  vm.runInContext(selectedSource+'\nappReady=true;activeEpoch="epoch";',ctx);
   return {ctx,run:s=>vm.runInContext(s,ctx),ui,reloads:()=>reloads,values:()=>keys.map(k=>vm.runInContext('store.getItem(scoped('+json(k)+'))',ctx)),activate:async()=>{await vm.runInContext('activateLegacyIDB("player")',ctx);vm.runInContext('captureLegacyView()',ctx);}};
  }
  return {app,memory,values,storage,db,failSet:fn=>setFailure=fn,failRemove:fn=>removeFailure=fn,cap:n=>maxPhysical=n,largeWrites:()=>largeWrites};
@@ -183,6 +184,96 @@ let completed=false;process.once('beforeExit',()=>{if(!completed){console.error(
   const f=fixture(),a=f.app();await a.activate();
   const b=f.app();b.ctx.indexedDB=undefined;await assert.rejects(b.activate(),/legacy-idb-unavailable/);
  }
- console.log('legacy-idb: migration, 100 grouped saves, chunk budget, quota abort, retry, reopen, two-document CAS, packed source, recovery archive and missing marker PASS');
+ // Exercise the exact deterministic build transform used for the emergency
+ // rollback, not a runtime flag or a mocked reader.
+ const {rollbackBootSource}=await import('../scripts/prepare-legacy-idb-rollback.mjs');
+ const pausedBoot=rollbackBootSource(boot),pausedSource=cloudSaveBeforeBoot(pausedBoot);
+ assert.equal(pausedBoot.replace('const legacyIDBMigrationEnabled=false;','const legacyIDBMigrationEnabled=true;'),boot);
+ assert.throws(()=>rollbackBootSource(pausedBoot),/Unexpected legacy IDB source/);
+ assert.throws(()=>rollbackBootSource(boot.replace('const legacyIDBReadVersions=[1];','const legacyIDBReadVersions=[];')),/Unexpected legacy IDB source/);
+ // Release-pair gate must reject mislabeled or tampered rollback bundles.
+ {
+  const {checkReleasePair}=await import('../scripts/check-legacy-idb-release-pair.mjs');
+  const {createHash}=require('node:crypto'),{tmpdir}=require('node:os'),path=require('node:path');
+  const tmp=fs.mkdtempSync(path.join(tmpdir(),'hh-pair-'));
+  const main=path.join(tmp,'main'),fallback=path.join(tmp,'rollback');fs.mkdirSync(main);fs.mkdirSync(fallback);
+  const bundle=(dir,code,release)=>{
+   const digest=createHash('sha256').update(code).digest('hex').slice(0,12);
+   const manifest={release,assets:{'cloud-save.js':digest,'app.js':'abc123'},legacyStorageReaders:[1]};
+   fs.writeFileSync(path.join(dir,'cloud-save.js'),code);
+   fs.writeFileSync(path.join(dir,'hh-offline-shell.html'),'<meta content="'+release+'"><script src="cloud-save.js?v='+digest+'"></script>');
+   fs.writeFileSync(path.join(dir,'hh-release.json'),json(manifest));
+   return manifest;
+  };
+  try{
+   bundle(main,boot,'a'.repeat(64));const intact=bundle(fallback,pausedBoot,'b'.repeat(64));
+   assert.deepEqual(checkReleasePair(main,fallback),{primary:'a'.repeat(64),rollback:'b'.repeat(64)});
+   for(const change of [{legacyStorageReaders:[]},{release:'a'.repeat(64)},{assets:{...intact.assets,'cloud-save.js':'wrong'}},{assets:{...intact.assets,'app.js':'changed'}}]){
+    fs.writeFileSync(path.join(fallback,'hh-release.json'),json({...intact,...change}));
+    assert.throws(()=>checkReleasePair(main,fallback));
+   }
+   bundle(fallback,pausedBoot+'\n// unrelated change','b'.repeat(64));
+   assert.throws(()=>checkReleasePair(main,fallback),/fallback source must differ only/);
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+ }
+
+ // Fresh accounts retain the exact legacy bytes, including the packed codec;
+ // they can continue saving and later upgrade to the normal migration build.
+ for(const packed of [false,true]){
+  const f=fixture({large:packed,repeat:10000}),a=f.app(pausedSource);
+  if(packed){a.ctx.input=f.values[3];const encoded=a.run('packLocalText(input)');assert.ok(encoded?.startsWith('!HH-LOCAL-LZ1:'));f.memory.set(scoped(keys[3]),encoded);}
+  const before=new Map(f.memory);
+  await a.activate();
+  assert.equal(a.run('legacyIDB'),null);
+  assert.equal((await a.run('readLegacyIDB(scope)')).manifest,null);
+  assert.deepEqual(a.values(),f.values);
+  assert.deepEqual(f.memory,before,'no physical migration or marker');
+  a.run('gameStorage.runAction(()=>gameStorage.setItem(saveKeys[1],JSON.stringify({xp:70})))');
+  const reopened=f.app(pausedSource);await reopened.activate();assert.equal(JSON.parse(reopened.values()[1]).xp,70);
+  assert.equal(reopened.run('legacyIDB'),null);
+  const beforeUpgrade=reopened.values();const upgraded=f.app();await upgraded.activate();assert.deepEqual(upgraded.values(),beforeUpgrade);
+ }
+ // Already migrated users can restore all six partitions, continue the
+ // same CAS revision, and later re-upgrade without changing identity/token.
+ {
+  const f=fixture({large:true,repeat:10000}),a=f.app();await a.activate();
+  a.run('gameStorage.runAction(()=>gameStorage.setItem(saveKeys[1],JSON.stringify({xp:81})))');await a.run('settleLegacyIDB()');
+  const before=a.values(),token=a.run('legacyIDB.manifest.token'),rev=a.run('legacyIDB.manifest.rev');
+  const b=f.app(pausedSource);await b.activate();assert.deepEqual(b.values(),before);
+  assert.equal(b.run('legacyIDB.manifest.token'),token);
+  assert.equal(b.run('legacyIDB.manifest.rev'),rev);
+  b.run('gameStorage.runAction(()=>gameStorage.setItem(saveKeys[1],JSON.stringify({xp:82})))');await b.run('settleLegacyIDB()');
+  const cold=f.app(pausedSource);await cold.activate();assert.deepEqual(cold.values(),b.values());
+  const upgraded=f.app();await upgraded.activate();assert.deepEqual(upgraded.values(),cold.values());
+  assert.equal(upgraded.run('legacyIDB.manifest.rev'),rev+1);
+  assert.equal(upgraded.run('legacyIDB.manifest.token'),token);
+  // Never turn the pause into permission to erase an independently changed
+  // raw source, or to initialize empty progress after IDB/marker loss.
+  f.memory.delete(upgraded.run('legacyIDB.markerKey'));
+  const invalid=f.app(pausedSource);invalid.ctx.indexedDB=new IDBFactory();
+  await assert.rejects(invalid.activate(),/legacy-idb-invalid/);
+ }
+ // A manifest prepared by the normal build MUST finish its interrupted
+ // migration even when the rollback build pauses creation of new records.
+ for(const stage of ['marker','cleanup']){
+  const f=fixture(),a=f.app();
+  if(stage==='marker')f.failSet((_,v)=>v.startsWith(marker));else f.failRemove(k=>k===scoped(keys[0]));
+  await assert.rejects(a.activate());f.failSet(null);f.failRemove(null);
+  const b=f.app(pausedSource);await b.activate();assert.deepEqual(b.values(),f.values);
+  assert.equal(b.run('legacyIDB.manifest.rev'),1);
+ }
+ // Loss of a pointer is repairable only with the existing admission and
+ // intact manifest. A paused client still enforces that same boundary.
+ {
+  const f=fixture(),a=f.app();await a.activate();
+  a.run('onlineOwner=scope;rememberOfflineAdmission();gameStorage.runAction(()=>gameStorage.setItem(saveKeys[1],JSON.stringify({xp:83})))');
+  await a.run('settleLegacyIDB()');const expected=a.values(),pointer=a.run('legacyIDB.markerKey');
+  f.memory.delete(pointer);
+  const b=f.app(pausedSource);await b.activate();assert.deepEqual(b.values(),expected);
+  f.memory.set(scoped(keys[1]),json({xp:99}));
+  const c=f.app(pausedSource);await assert.rejects(c.activate(),/legacy-idb-stale/);
+  assert.equal(f.memory.get(scoped(keys[1])),json({xp:99}));
+ }
+ console.log('legacy-idb: migration, 100 grouped saves, chunk budget, quota abort, retry, reopen, two-document CAS, packed source, recovery archive, missing marker and deterministic compatible rollback PASS');
  completed=true;
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -139,6 +139,9 @@ const legacyIDBPrefix='!HH-LEGACY-IDB1:';
 // Build-time release capability: every listed disk format is readable by
 // this exact bootstrap. The SW advertises only this declared list.
 const legacyIDBReadVersions=[1];
+// Rollback builds stop starting new migrations, but must keep the reader,
+// interrupted-migration repair and all durable writes for existing owners.
+const legacyIDBMigrationEnabled=true;
 const legacyIDBRequiredKey='hanzi-legacy-idb-required-v1';
 const legacyIDBChunk=32768;
 const legacyIDBFields=[...saveKeys,'recall-checkpoint-v1:due','recall-checkpoint-v1:cumulative'];
@@ -299,6 +302,7 @@ async function activateLegacyIDB(owner){
       const repairMarker=!!record.manifest&&physical.every(v=>v===null)&&offlineAdmissionCurrent();
       if(record.manifest&&!repairMarker&&!sameSave(sources,record.manifest.sources))throw Error('legacy-idb-stale');
       if(!record.manifest){
+        if(!legacyIDBMigrationEnabled)return;
         for(const value of values)if(value!==null){if(value.length>localPackLimit)throw Error('legacy-idb-capacity');JSON.parse(value);}
         // Replace the largest old progress partition with the small marker,
         // so migration works even when navigation is absent and quota full.

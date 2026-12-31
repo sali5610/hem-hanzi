@@ -1,3 +1,8 @@
+### 01/01/2027 · LOCAL-QUOTA — rollback hiểu IDB
+- Thêm build variant dừng khởi tạo migration mới nhưng giữ reader/codec, hoàn tất migration đã chuẩn bị, tiếp tục save/checkpoint/CAS chính xác cho owner đã migrate. Giữ luồng gameplay và UI.
+- Bắt buộc pair gate, build/test/dry-run và upload version rollback inactive, xác nhận binding/active traffic trước khi publish primary. Không tự rollback hoặc dùng version cũ không hiểu IDB. 
+- Local regression IDB, gameplay, cloud, worker shell, asset hash và release pair PASS; full QA exact SHA mới và staging pending. Chưa xác minh iPhone thật/provider; không publish production.
+
 ### 31/12/2026 · QA LOCAL-QUOTA — fixture tương thích native IDB
 - Cập nhật 4 fixture Recall dùng helper pure production validator thay vì kéo module init browser vào Node. Fixture authenticated bootstrap đọc native durable IDB đúng owner/marker khi boot lỗi và tạo snapshot chưa sync qua gameStorage thực. Giữ mọi assertions, không đổi code production, dữ liệu, hosting hoặc gate release.
 - Staging preview SUCCESS; full QA trước sửa fixture 6/8, còn build + button-browser. Local corrected suites/Chromium/WebKit bootstrap PASS; chạy full candidate mới, chưa publish production.

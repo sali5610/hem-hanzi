@@ -98,8 +98,8 @@ def prepare(folder):
 
 def check(engine):
     with TemporaryDirectory() as tmp, TemporaryDirectory() as profile:
-        folder=Path(tmp);media=prepare(folder)
-        server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=tmp))
+        folder=Path(tmp)/'public';folder.mkdir();(Path(tmp)/'worker').mkdir();media=prepare(folder)
+        server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(folder)))
         server.disconnected=False;server.signed_in=True;server.posts=[];server.rejected=[]
         server.account={'owner':owner,'revision':1,'data':{key:{'好':{'h':'好','p':'hǎo','m':'tốt','tier':1,'seen':2,'wrong':0}}},'receipts':{}}
         thread=Thread(target=server.serve_forever,daemon=True);thread.start()
@@ -266,6 +266,13 @@ def check(engine):
             # manifest preflight). It must never be activated on an IDB device.
             boot_file=folder/'cloud-save.js'
             old_boot=boot_file.read_text()
+            # Preserve the actual normal bundle metadata for the same pair
+            # gate that protects the production release.
+            prior=Path(tmp)/'primary';prior.mkdir()
+            for name in ['cloud-save.js','hh-release.json','hh-offline-shell.html']:
+                shutil.copyfile(folder/name,prior/name)
+            for name,directory in [('primary-config.json','primary'),('rollback-config.json','public')]:
+                (Path(tmp)/name).write_text(json.dumps({'assets':{'directory':directory}}))
             current_release=page.locator('meta[name="hh-shell-release"]').get_attribute('content')
             boot_file.write_text(old_boot.replace('const legacyIDBReadVersions=[1];','// fixture: no legacy storage reader advertised'))
             try:
@@ -292,9 +299,12 @@ def check(engine):
                 page.evaluate("localStorage.removeItem('hanzi-media-recovery-pause-v1')")
             old_release=page.locator('meta[name="hh-shell-release"]').get_attribute('content')
             account_before=copy.deepcopy(server.account)
-            with (folder/'login.css').open('a') as style:style.write('\n/* release test */\n')
+            subprocess.run(['node',str(root/'scripts/prepare-legacy-idb-rollback.mjs'),'--prepare','--root',tmp],check=True)
             subprocess.run(['node',str(root/'scripts/prepare-pwa-shell.mjs'),str(folder),'--standalone-offline-navigation'],check=True)
-            new_release=json.loads((folder/'hh-release.json').read_text())['release']
+            rollback_manifest=json.loads((folder/'hh-release.json').read_text())
+            assert rollback_manifest['legacyStorageReaders']==[1]
+            subprocess.run(['node',str(root/'scripts/check-legacy-idb-release-pair.mjs'),str(Path(tmp)/'primary-config.json'),str(Path(tmp)/'rollback-config.json')],check=True)
+            new_release=rollback_manifest['release']
             assert new_release!=old_release
             server.packed=True
             page.evaluate('r=>window.noteLiveRelease(r)',new_release)
@@ -318,7 +328,8 @@ def check(engine):
                 raise AssertionError((engine.name,'compatible update failed',diagnostic,errors)) from error
             page.wait_for_function('typeof appReady!=="undefined" && appReady && offlineAdmissionCurrent() && !running',timeout=60000)
             assert server.account==account_before,'update must not change saved progress'
-            print(engine.name+' compatible worker update PASS',flush=True)
+            assert page.evaluate('legacyIDBMigrationEnabled===false'), 'actual rollback client must pause new migrations'
+            print(engine.name+' compatible rollback worker update PASS',flush=True)
             assert page.evaluate("JSON.stringify(navigationData.reading)")==packed_snapshot,'update must restore exact native IndexedDB history'
             assert page.evaluate("legacyIDB && !legacyIDBPending() && localStorage.getItem(legacyIDB.markerKey).startsWith('!HH-LEGACY-IDB1:')")
 
