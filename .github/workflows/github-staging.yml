@@ -32,6 +32,8 @@ jobs:
           sed '/^\/\/# sourceMappingURL=/d' "$RUNNER_TEMP/staging-fsrs/package/dist/index.umd.js" >> public/fsrs-vendor.js
           cp "$RUNNER_TEMP/staging-fsrs/package/LICENSE" public/fsrs-vendor.LICENSE.txt
       - run: node scripts/prepare-github-staging.mjs
+      - name: Prepare isolated iPhone storage QA (pinned candidate only)
+        run: node scripts/prepare-ios-storage-qa.mjs
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -40,3 +42,4 @@ jobs:
           path: staging-public
       - id: publish
         uses: actions/deploy-pages@v4
+

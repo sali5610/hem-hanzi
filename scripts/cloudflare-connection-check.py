@@ -26,14 +26,38 @@ def check():
         raise ValueError("Expected D1 binding missing or mismatched")
     print("PASS: authenticated read of hem-hanzi; expected D1 binding matches. No deployment or database access.")
 
+# This one read-only baseline is pinned to the currently active release.
+EXPECTED_ACTIVE = "095c9ee4-b4c6-4db4-bb5a-f42a599ad1af"
+EXPECTED_ROLLBACK = "c42fffa7-704e-402f-8765-4982bf1a79f1"
+def active_deployment():
+    from datetime import datetime, timezone
+    account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+    token = os.environ["CLOUDFLARE_API_TOKEN"]
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs): return None
+    opener = urllib.request.build_opener(NoRedirect())
+    base = f"https://api.cloudflare.com/client/v4/accounts/{account}/workers/scripts/hem-hanzi"
+    def read(suffix):
+        req = urllib.request.Request(base+suffix,headers={"Authorization":"Bearer "+token,"Accept":"application/json"},method="GET")
+        with opener.open(req,timeout=20) as response: body=json.load(response)
+        if body.get("success") is not True: raise ValueError("Unexpected Worker deployment response")
+        return body["result"]
+    rows=read("/deployments")["deployments"]
+    def timestamp(row): return datetime.fromisoformat(row["created_on"].replace("Z","+00:00"))
+    active=max(rows,key=timestamp)
+    if [(v["version_id"],v["percentage"]) for v in active["versions"]]!=[(EXPECTED_ACTIVE,100)]:
+        raise ValueError("Active version differs from pinned baseline")
+    rollback=read("/versions/"+EXPECTED_ROLLBACK)
+    if rollback.get("id")!=EXPECTED_ROLLBACK: raise ValueError("Inactive rollback version missing")
+    print("Verified baseline active 100%; compatible rollback version exists; no traffic or database changes.")
+    return timestamp(active)
+
 # Read aggregate invocation outcomes only. No raw logs, request URLs,
 # headers, account/device identifiers, payloads, or database rows.
-def worker_outcomes():
+def worker_outcomes(start,end):
     from datetime import datetime, timedelta, timezone
     account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
     token = os.environ["CLOUDFLARE_API_TOKEN"]
-    end = datetime.now(timezone.utc)
-    start = max(end - timedelta(hours=12), datetime.fromisoformat("2026-12-30T16:00:24+00:00"))
     query = """query HHOutcomes($accountTag: string, $datetimeStart: string, $datetimeEnd: string, $scriptName: string) {
       viewer { accounts(filter: {accountTag: $accountTag}) {
         workersInvocationsAdaptive(limit: 100, filter: {
@@ -63,7 +87,7 @@ def worker_outcomes():
             return
         accounts = result["data"]["viewer"]["accounts"]
         rows = accounts[0]["workersInvocationsAdaptive"] if accounts else []
-        print("Worker invocation metrics: post-release (up to 12 hours), aggregate only")
+        print("Worker invocation metrics: current active baseline, aggregate only; raw GraphQL CPU quantiles")
         allowed = {"success","exceededCpu","exceededMemory","exception","internalError","scriptThrewException","canceled","clientDisconnected","unknown","exceededResources","responseStreamDisconnected","insufficientResources"}
         for row in rows:
             outcome = row["dimensions"]["status"]
@@ -79,12 +103,10 @@ def worker_outcomes():
 
 
 # Fixed route/method aggregates, dry query, never retrieve invocation records.
-def progress_outcomes():
+def progress_outcomes(start,end):
     from datetime import datetime, timedelta, timezone
     account=os.environ["CLOUDFLARE_ACCOUNT_ID"]
     token=os.environ["CLOUDFLARE_API_TOKEN"]
-    end=datetime.now(timezone.utc)
-    start=max(end-timedelta(hours=12),datetime.fromisoformat("2026-12-30T16:00:24+00:00"))
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,*args,**kwargs): return None
     opener=urllib.request.build_opener(NoRedirect())
@@ -127,11 +149,18 @@ if __name__ == "__main__":
     try:
         check()
         if os.environ.get("HH_READ_WORKER_OUTCOMES") == "1":
-            worker_outcomes()
-            progress_outcomes()
+            from datetime import datetime,timedelta,timezone
+            deployed_at=active_deployment()
+            end=datetime.now(timezone.utc)
+            start=max(end-timedelta(hours=12),deployed_at)
+            print("Baseline window UTC: "+start.isoformat()+" to "+end.isoformat())
+            worker_outcomes(start,end)
+            progress_outcomes(start,end)
+            if active_deployment()!=deployed_at: raise ValueError("Active deployment changed during query")
     except ValueError as error:
-        print(str(error) if str(error).startswith(("Missing or invalid", "Worker settings", "Expected D1")) else "Cloudflare connection check failed")
+        print(str(error) if str(error).startswith(("Missing or invalid", "Worker settings", "Expected D1", "Active ", "Inactive rollback", "Unexpected Worker deployment")) else "Cloudflare connection check failed")
         raise SystemExit(1)
     except Exception:
         print("Cloudflare connection check failed")
         raise SystemExit(1)
+
