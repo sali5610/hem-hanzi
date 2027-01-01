@@ -1,3 +1,6 @@
+### 01/01/2027 · CPU auth QA harness correction
+- Scoped [53077978696](https://github.com/sali5610/hem-hanzi/actions/runs/53077978696) guard/cloud-save and synthetic Google OAuth PASS; synthetic inline Workerd module failed to parse duplicate encoder name because the harness concatenates session and auth sources. Distinguish encoder names and preserve the native shared imports in the inline fixture; add old-WebCrypto cookie/hashes oracle in workerd, retain all redirect checks. Exact inline fixture syntax + Node invocation PASS. Scoped rerun on latest development necessary; no provider CPU or release PASS yet.
+
 ### 01/01/2027 · Learn banner course selector
 - Base 8c22125ecf75407ceb86d628ff5c4cb94289e868. Native selector with HSK 1 selected and HSK 2 disabled. No changes to lesson routing or progress. Curriculum tests, asset hashes and isolated Chromium banner at 320/353/390/650px passed. iOS device untested.
 

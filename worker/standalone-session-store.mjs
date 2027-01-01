@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-const enc=new TextEncoder();
+const sessionHashEncoder=new TextEncoder();
 // Separate staging-only D1 table. No progress access.
-export const sessionTokenHash=async value=>createHash("sha256").update(enc.encode(value)).digest("hex");
+export const sessionTokenHash=async value=>createHash("sha256").update(sessionHashEncoder.encode(value)).digest("hex");
 export async function issueSession(db,id,subject,clientId,expires) {
   await db.prepare("INSERT INTO hh_auth_sessions (token_hash,subject,client_id,expires_at) VALUES (?,?,?,?)").bind(await sessionTokenHash(id),subject,clientId,expires).run();
 }
