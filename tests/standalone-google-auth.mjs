@@ -124,9 +124,20 @@ console.log("Synthetic Google OAuth signature, claims, PKCE, state, D1-backed se
  // Exercise the same helper under workerd, not only the Node Fetch API or mocked
  // D1. This uses a local synthetic fetcher: no real Google credentials/network.
 const workerAuth=readFileSync("worker/standalone-google-auth.mjs","utf8").replace(/^import .*$/gm,"").replace(/export (async function|function)/g,"$1");
-const workerSessions=readFileSync("worker/standalone-session-store.mjs","utf8").replace(/export (async function|function)/g,"$1");
-const runtime=new Miniflare({modules:true,compatibilityDate:"2026-05-15",compatibilityFlags:["nodejs_compat"],script:workerSessions+"\n"+workerAuth+"\n"+`
+const workerSessions=readFileSync("worker/standalone-session-store.mjs","utf8").replace(/^import .*$/gm,"").replace(/export (async function|function)/g,"$1");
+const runtime=new Miniflare({modules:true,compatibilityDate:"2026-05-15",compatibilityFlags:["nodejs_compat"],script:'import {createHash,createHmac,timingSafeEqual} from "node:crypto";\n'+workerSessions+"\n"+workerAuth+"\n"+`
 export default {async fetch(){
+  // Verify the native cookie and token hash inside workerd, with old
+  // WebCrypto as an independent oracle. The redirect assertions stay intact.
+  const secret="fixture-secret-猫".repeat(8), text="fixture-token-🐱";
+  const claims={purpose:"session",origin:"https://runtime.invalid",exp:now()+60};
+  const sealed=await seal(secret,claims);
+  const [body,mac]=sealed.split(".");
+  const oldKey=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["verify"]);
+  if(!await crypto.subtle.verify("HMAC",oldKey,unb64(mac),enc.encode(body)))throw Error("cookie signature");
+  if(JSON.stringify(await unseal(secret,sealed,"session",claims.origin))!==JSON.stringify(claims))throw Error("cookie claims");
+  const oldHash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(text))),x=>x.toString(16).padStart(2,"0")).join("");
+  if(await sessionTokenHash(text)!==oldHash || await portableOwner(text)!=="google-portable-v1:"+oldHash)throw Error("hash mismatch");
   let calls=0;
   const fake=async (url,opts)=>{
     calls++;

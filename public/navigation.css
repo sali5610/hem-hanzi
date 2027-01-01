@@ -363,3 +363,15 @@ button.lane-stray {position:absolute;left:var(--cat-x);bottom:var(--cat-y);trans
 .reading-meter::before {content:"";position:absolute;inset:0;opacity:.22}
 .reading-summary:not(:empty) {font-size:15px;margin-bottom:12px}
 .activity-row[data-reading-group] .reading-example {display:block;white-space:normal;overflow-wrap:anywhere;font-size:17px;line-height:1.5}
+
+#learnpage .alley-heading-inner p.alley-course{
+ left:8%;right:8%;display:flex;align-items:center;justify-content:center;
+ gap:.4em;white-space:nowrap;padding:0
+}
+.alley-course select{
+ appearance:none;-webkit-appearance:none;font:inherit;color:inherit;
+ padding:.18em 1.35em .18em .5em;border:1px solid #a6815b;border-radius:.5em;
+ background:#fff1d6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23623922' stroke-width='2'/%3E%3C/svg%3E") right .4em center/.65em auto no-repeat
+}
+.alley-course select:focus-visible{outline:2px solid #8f3927;outline-offset:1px}
+.alley-course option:disabled{color:GrayText}

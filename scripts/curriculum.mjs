@@ -3,6 +3,26 @@ import {readFileSync, statSync} from 'node:fs'
 import {resolve, relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
+// Check both sides of each choice set, before writing generated catalogues.
+function checkChoices(id,skill,q){
+  const at=id+' review.'+skill
+  const labels=q.options.map(s=>s.normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('vi'))
+  assert(new Set(labels).size===labels.length,at+' duplicate visible labels')
+  assert(q.options.every(s=>s===s.trim()&&!/\s{2}|[\r\n\t\u200b]/u.test(s)),at+' inconsistent whitespace')
+  if(skill==='recognition'){
+    assert(labels.every(s=>s.length<=22&&!/[;,:.。，“”()（）!?…/\p{Script=Han}]/u.test(s)),at+' use a short gloss without explanations')
+    const sizes=labels.map(s=>s.length).sort((a,b)=>a-b)
+    assert(sizes.at(-1)<10||sizes.at(-1)<=1.55*sizes.at(-2),at+' isolated long label')
+    assert(sizes[1]<10||sizes[1]<=1.55*sizes[0],at+' isolated short label')
+  }
+  if(skill==='context'){
+    assert(labels.every(s=>/^\p{Unified_Ideograph}+$/u.test(s)),at+' expected Hanzi choices')
+    // A two-way contrast may intentionally compare different word lengths.
+    const n=[...q.answer].length
+    assert(labels.length===2||labels.filter(s=>[...s].length===n).length>=2,at+' answer has unique length')
+  }
+}
+
 const root = fileURLToPath(new URL('../public/', import.meta.url))
 export function renderCatalogue(source,data) {
   const start=source.indexOf('// BEGIN compiled curriculum')
@@ -69,6 +89,7 @@ export function compile(packs,base=baseline(),checkAsset=asset) {
           unique(q.options,k+' options')
           assert(q.options.length>=2 && q.options.every(x=>typeof x==='string' && x.trim()) &&
             q.options.includes(q.answer),k+' answer')
+          checkChoices(k,skill,q)
           if(skill==='pinyin') {
             const plain=s=>s.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/gu,'')
             assert(q.answer===c.p && q.options.every(x=>plain(x)===plain(c.p)),k+' tones')

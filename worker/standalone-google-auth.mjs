@@ -1,3 +1,4 @@
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { issueSession, sessionActive, revokeSession } from "./standalone-session-store.mjs";
 // Isolated OAuth staging. No database or application API access is enabled here.
 const AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -18,14 +19,18 @@ function unb64(value) {
 }
 const random = () => b64(crypto.getRandomValues(new Uint8Array(32)));
 const now = () => Math.floor(Date.now()/1000);
-async function hmac(secret) { return crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]); }
+// Same UTF-8 and HMAC-SHA256 bytes as the previous WebCrypto implementation.
+// No cached session, secret, signature or account authorization.
+const hmac=(secret,body)=>createHmac("sha256",enc.encode(secret)).update(body,"utf8");
 async function seal(secret, claims) {
   const body=b64(enc.encode(JSON.stringify(claims)));
-  return body+"."+b64(new Uint8Array(await crypto.subtle.sign("HMAC",await hmac(secret),enc.encode(body))));
+  return body+"."+b64(hmac(secret,body).digest());
 }
 async function unseal(secret, value, purpose, origin) {
   const parts=String(value||"").split(".");
-  if(parts.length!==2 || !await crypto.subtle.verify("HMAC",await hmac(secret),unb64(parts[1]),enc.encode(parts[0]))) throw Error("cookie");
+  if(parts.length!==2) throw Error("cookie");
+  const signature=unb64(parts[1]);
+  if(signature.length!==32 || !timingSafeEqual(hmac(secret,parts[0]).digest(),signature)) throw Error("cookie");
   const c=JSON.parse(dec.decode(unb64(parts[0])));
   if(c.purpose!==purpose || c.origin!==origin || !Number.isSafeInteger(c.exp) || c.exp<=now()) throw Error("cookie claims");
   return c;
@@ -52,8 +57,7 @@ export function linkedOwner(subject,env) {
 }
 // Shared portable owner derivation, never selected from client input.
 export async function portableOwner(subject){
-  const digest=await crypto.subtle.digest("SHA-256",enc.encode(subject));
-  return "google-portable-v1:"+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+  return "google-portable-v1:"+createHash("sha256").update(enc.encode(subject)).digest("hex");
 }
 // Verify the cookie and active server-side session before resolving an owner.
 export async function verifiedStandaloneSession(req,env) {
@@ -179,3 +183,4 @@ export async function standaloneGoogleAuth(req,env,fetcher=fetch,appEntry=false)
     return out;
   }
 }
+

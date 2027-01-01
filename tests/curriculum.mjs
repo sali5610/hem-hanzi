@@ -12,7 +12,7 @@ const card={senseId:'fixture-ma',h:'妈咪',traditional:'媽咪',p:'mā mi',m:'m
   category:'people',pos:'Danh từ',compoundExplanation:'妈 chỉ mẹ, 咪 ghi âm trong cách gọi thân mật.',example:'妈咪！',translation:'Mẹ ơi!',mnemonic:'Gọi mẹ',
   audio:'fixture.mp3',image:'fixture.webp',review:{
     recognition:{prompt:'妈咪',answer:'mẹ',options:['mẹ','ba','chị','anh']},pinyin:q,
-    context:{prompt:'Gọi mẹ',answer:'妈咪',options:['妈咪','爸','哥','姐']}}}
+    context:{prompt:'Gọi mẹ',answer:'妈咪',options:['妈咪','爸爸','哥哥','姐姐']}}}
 const task=(text,tokens,structure)=>({text,tokens,structure,keys:['fixture-ma'],pinyin:'mā mi',translation:'Mẹ!'})
 const lesson={number:1,name:'Mẫu',title:'妈咪',pinyin:'mā mi',pages:'1',pdfPages:'1',cards:[card],
   targets:['fixture-ma','你好'],practice:{
@@ -41,6 +41,13 @@ for (const [edit,error] of [
   [l=>l.cards.push({...card,senseId:'other'}),/duplicate/],
   [l=>delete l.cards[0].review.context,/context/],
   [l=>l.cards[0].review.pinyin.options.push('bā'),/tones/],
+  [l=>l.cards[0].review.context.options=['妈咪','爸','哥','姐'],/unique length/],
+  [l=>l.cards[0].review.context.options[1]='爸爸!',/Hanzi choices/],
+  [l=>l.cards[0].review.recognition.options[1]='ba; bố',/short gloss/],
+  [l=>l.cards[0].review.recognition.options[1]='người thân trong nhà',/isolated long/],
+  [l=>l.cards[0].review.recognition.options=['mẹ','người chị cả','người anh cả','người em út'],/isolated short/],
+  [l=>l.cards[0].review.recognition.options[1]='MẸ',/duplicate visible/],
+  [l=>l.cards[0].review.pinyin.options[1]='mà  mi',/whitespace/],
   [l=>l.cards[0].category='red',/category/],
   [l=>l.cards[0].image='',/image/],
   [l=>l.cards[0].audio='',/audio/],
@@ -116,6 +123,9 @@ console.log('Runtime catalogue, word pools, audio lookup and three reading level
 import harness from './game-harness.cjs'
 const {run:execute}=harness.makeApp(undefined,'#learn',null,{catalogueSource:source})
 execute('renderLearn()')
+const courseMenu=execute("$('#learnpage').innerHTML").match(/<select aria-label="Chọn cấp HSK">.*?<\/select>/)?.[0]
+assert.match(courseMenu,/<option value="hsk1" selected>HSK 1<\/option>/)
+assert.match(courseMenu,/<option value="hsk2" disabled>HSK 2<\/option>/)
 assert(execute(`$('#learnpage').innerHTML.includes('href="#lesson/16"')`))
 for(const id of [16,17]){
  execute('renderLessonPage('+id+')')
@@ -191,3 +201,8 @@ const noteHTML=execute("compoundNotesHTML('妈咪',curriculumRuntime.card('fixtu
 assert(noteHTML.includes(card.compoundExplanation)&&noteHTML.includes(card.mnemonic))
 assert(execute("compoundNotesHTML('妈咪',{courseKey:'hsk2/1',compoundExplanation:'<test>',mnemonic:'demo'})").includes('&lt;test&gt;'))
 assert(execute("conciseOriginHTML('好',characterReview('好'),{h:'好',courseKey:'hsk2/1',mnemonic:'fixture-special-tip'},[])").includes('fixture-special-tip'))
+
+// Exercise the same reveal lifecycle on a compiled extension card.
+import checkReveal from './choice-reveal.cjs'
+assert.equal(execute("recordingKey(curriculumRuntime.card('fixture-ma'))"),'course/fixture-ma')
+checkReveal(execute,"curriculumRuntime.card('fixture-ma')")

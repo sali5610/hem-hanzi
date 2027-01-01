@@ -85,6 +85,11 @@ function soundSenseConflict(a,b){
  if(a.h!==b.h&&distinctPlural.has(a.h)&&distinctPlural.has(b.h))return false;
  return soundGlossOverlap(a.m,b.m);
 }
+// Rank only after sense/host exclusions. Randomize ties and keep small pools.
+function soundAlternatives(answer,values){
+ const distance=v=>Math.abs([...v].length-[...answer].length);
+ return shuffle([...values]).sort((a,b)=>distance(a)-distance(b)).slice(0,3);
+}
 function soundQuestions(group,known){
  const usable=known.filter(c=>!c.radical&&!c.legacyAlias);
  const learned=group.words.map(w=>({...w,senses:soundLearnedSenses(w,usable)})).filter(w=>w.senses.length);
@@ -135,7 +140,7 @@ function soundQuestions(group,known){
          : !v.senses.some(c=>soundSenseConflict(c,sense))
    ).map(v=>v.h))];
    if(!alternatives.length)continue;
-   const choices=[w.h,...shuffle(alternatives).slice(0,3)].map(h=>({value:h,label:h}));
+   const choices=[w.h,...soundAlternatives(w.h,alternatives)].map(h=>({value:h,label:h}));
    const key=host?recordingKey(host):soundTone(w.p)&&[...w.h].length===1?soundBase(w.p)+soundTone(w.p):recordingKey(w);
    const recorded=recordedMandarin.has(key);
    const speech=host?.h||([...w.h].length>1?w.h:'');
@@ -158,7 +163,7 @@ function soundQuestions(group,known){
      const sentence=row[0],maskedSentence=sentence.replace(w.h,'＿'),qid='sentence:'+w.h+':'+sentenceContentKey(sentence);
      if(!emitted.has(qid)){
       emitted.add(qid);
-      questions.push({id:qid,answer:w.h,options:[w.h,...shuffle(sentenceAlternatives).slice(0,3)].map(h=>({value:h,label:h})),
+      questions.push({id:qid,answer:w.h,options:[w.h,...soundAlternatives(w.h,sentenceAlternatives)].map(h=>({value:h,label:h})),
        clue:clean(row[2])+' · Phần cần điền: '+ownGloss,masked:maskedSentence,speech:sentence,
        why:sentence+' · '+row[1]+' · '+row[2]+' — '+(host?host.h+' · '+host.p+' · '+clue+'; '+w.h+' · '+w.p:w.h+' mang nghĩa '+ownGloss)+'.'});
      }

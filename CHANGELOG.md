@@ -1,3 +1,18 @@
+- 01/01/2027: CPU auth scoped QA 53078167786 SUCCESS trên 6ef2a3b2bc8f, gồm built Worker và oracle tương thích dữ liệu cũ. Chưa xác nhận p99 Cloudflare production; không deploy.
+- 01/01/2027: Sửa harness test Workerd ghép hai module auth/session; giữ toàn bộ kiểm tra redirect và thêm oracle chữ ký/hash WebCrypto. Không thay đổi logic xác thực.
+- 01/01/2027: Bản đồ Học có menu chọn cấp, mặc định HSK 1, HSK 2 tạm khóa.
+- 01/01/2027: Giảm CPU lặp lại của xác thực, băm tiến trình và progress tag bằng native SHA-256/HMAC; giữ tương thích cookie, proof, hash, quyền truy cập, CAS và bản lưu cũ. Thêm oracle WebCrypto cho bản Worker build; CPU p99 provider chưa được xác minh. Không deploy.
+- 01/01/2027: Kiểm tra độ dài, định dạng, nhãn trùng khi nhập cấp mới. Chạy test hiện đáp án và phát âm trên thẻ gốc lẫn thẻ mở rộng.
+- 01/01/2027: Tự đọc thẻ khi hiện đáp án âm/ngữ cảnh. Cân độ dài lựa chọn ở kiểm tra nghĩa, nghe, điền địa điểm và đọc/nghe câu.
+- 01/01/2027: Kiểm tra trí nhớ dùng nghĩa gọn cho cả đáp án đúng và nhiễu, ưu tiên độ dài tương tự khi tạo lựa chọn bổ sung. Giữ lời gợi ý ở chiều ngược lại.
+- 01/01/2027: production read-only CPU observation: 318 successes, 0 errors, p99 23.808ms vs old 23.355ms; max 37.138ms vs 49.218ms. Aggregate evidence does not establish CPU headroom or route attribution. No production changes.
+
+- 01/01/2027: repin read-only Cloudflare aggregate CPU diagnostic to active production release and compatible rollback; post-release metrics pending, no app or production change.
+
+- 01/01/2027: LOCAL-QUOTA release SUCCESS: exact candidate `0d528a969d9164ddb7d83231a58a243c35b4afbb`, full QA 8/8, physical iPhone native synthetic acceptance, active Worker `c00d7756-5027-4237-b07d-0b05409b2837` 100%, inactive compatible rollback `1efbb738-5930-4793-a56e-11670c8130ae`, smoke + manifest exact match PASS. User accepted unverified provider CPU risk for this release only; no database or real progress changes.
+
+- 01/01/2027: exact-candidate full QA 8/8 SUCCESS (one unchanged targeted button-browser rerun); main PR #60 exact tree. Dung explicitly accepted unverified provider CPU risk for this release only. Gated publish requested, with compatible rollback and live verification required; no production success claim yet.
+
 - 01/01/2027: requested full 8-job release candidate QA on unchanged application source; result pending GitHub Actions at exact candidate SHA. No production deployment; CPU provider gate remains open.
 
 - 01/01/2027: isolated Cloudflare CPU probe blocked by HTTP 403 on temporary Worker settings preflight, before any upload. CI synthetic self-test PASS; cleanup step SUCCESS, production active and rollback confirmed unchanged; provider headroom remains unverified. No resource created or production deploy.

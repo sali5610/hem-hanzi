@@ -48,3 +48,6 @@ Trước khi sửa, đối chiếu DESIGN_SYSTEM.md và nơi đang dùng compone
 
 ## Mở rộng giáo trình
 Khi thêm cấp hoặc ấn bản, đọc CURRICULUM_EXTENSION.md, CURRICULUM_SCHEMA.md, LEARNING_ENGINE.md và ACCEPTANCE_CRITERIA.md. Chạy npm run test:curriculum trước khi tích hợp.
+
+### Hồi quy khi mở rộng giáo trình
+Khi sửa lỗi có thể lặp lại ở cấp sau, dùng chung logic và thêm ca tái hiện vào bộ kiểm thử phù hợp. Với lỗi do dữ liệu, kiểm tra cả gói hợp lệ và gói cố ý mắc lỗi trong tests/curriculum.mjs. Với lỗi hành vi, thử cả thẻ HSK1 và thẻ biên dịch từ gói mẫu nếu áp dụng. Ghi rõ phần nào chỉ thử bằng dữ liệu mẫu, phần nào cần nghe hoặc xem trên thiết bị.
