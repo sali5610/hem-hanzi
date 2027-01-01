@@ -50,6 +50,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+      - name: Install pinned runtime dependencies for the SRS oracle
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund --prefer-offline
       - name: Check committed changes and JavaScript syntax
         shell: bash
         run: |
@@ -62,7 +65,7 @@ jobs:
           done
       - name: Check lesson image contexts and WebP containers
         run: node tests/lesson-image-contexts.cjs
-      - name: Fast dependency-free storage and security regressions
+      - name: Fast storage and security regressions
         run: |
           node tests/cloud-save.cjs
           node tests/legacy-write-gameplay.cjs

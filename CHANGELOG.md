@@ -1,3 +1,4 @@
+- 01/01/2027: Native lifecycle 10.000 thẻ/147.207 bản ghi trên Chromium và WebKit exact PASS (`d808cd4`, run 53101598446); reset ~6,9s / 10,5s với shadow journal dạng trang. Sửa Quick QA thiếu dependency `ts-fsrs` bằng cài runtime theo lockfile, giữ nguyên assertions/gates. Chưa xác minh iPhone thật, provider hay full release; không deploy.
 - 01/01/2027: Chuẩn bị mở rộng nhiều cấp: media HSK2+ tải theo nhu cầu (cache mở rộng 64 MiB, ưu tiên dung lượng tiến trình), QA tự tăng theo catalogue, test giới hạn 1k–10k thẻ, giảm shadow reset V2 bằng trang gộp có kiểm chứng. Giữ dữ liệu và flags cũ. Native 10k/CPU provider chưa xác minh; không deploy.
 - 01/01/2027: Trên màn hình cảm ứng từ 680×500, thu hình thẻ đơn/gallery còn tối đa min(220px,20vh), mở sẵn Chi tiết thẻ khi chơi. Node tests/tablet-card.cjs và syntax đạt, giữ hash vendor FSRS đã commit khi stamp. Chưa QA Safari iPad.
 
