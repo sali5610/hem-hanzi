@@ -5,7 +5,7 @@ const {webcrypto}=require('node:crypto');
 (async()=>{
  const folder=await fs.mkdtemp(path.join(os.tmpdir(),'hh-offline-shell-'));
  try{
-  const files={'index.html':'<!doctype html><html lang="vi"><title>Fixture</title>','app.js':'/* fixture boot */','cloud-save.js':'const legacyIDBReadVersions=[1];','style.css':'/* fixture style */','favicon.svg':'svg','apple-touch-icon.png':'png','assets/hanzi-loading.gif':'gif','assets/review-kitten.webp':'kitten','assets/pho/house.webp':'house','assets/hsk/one.webp':'one','assets/hsk/two.webp':'two','assets/mandarin/one.mp3':'1234567890','assets/living-world/lesson-room-10.json':'{"tiles":[]}'};
+  const files={'index.html':'<!doctype html><html lang="vi"><title>Fixture</title>','app.js':'/* fixture boot */','cloud-save.js':'const legacyIDBReadVersions=[1];','style.css':'/* fixture style */','favicon.svg':'svg','apple-touch-icon.png':'png','assets/hanzi-loading.gif':'gif','assets/review-kitten.webp':'kitten','assets/pho/house.webp':'house','assets/hsk/one.webp':'one','assets/hsk/two.webp':'two','assets/mandarin/one.mp3':'1234567890','assets/living-world/lesson-room-10.json':'{"tiles":[]}','assets/curriculum/hsk2/new.webp':'first!','assets/curriculum/hsk6/new.avif':'second'};
   for(const [name,body] of Object.entries(files)){const file=path.join(folder,name);await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,body);}
   const {preparePwaShell}=await import('../scripts/prepare-pwa-shell.mjs');
   const release=await preparePwaShell(folder,{standaloneOfflineNavigation:true});
@@ -16,7 +16,7 @@ const {webcrypto}=require('node:crypto');
   assert.notEqual(await preparePwaShell(folder,{standaloneOfflineNavigation:true}),release,'media-only update changes full release identity');
   await fs.writeFile(path.join(folder,'assets/hsk/one.webp'),files['assets/hsk/one.webp']);
   assert.equal(await preparePwaShell(folder,{standaloneOfflineNavigation:true}),release,'build release is deterministic');
-  const source=await fs.readFile(path.join(folder,'pwa-shell-sw.js'),'utf8');
+  const source=(await fs.readFile(path.join(folder,'pwa-shell-sw.js'),'utf8')).replace('DEMAND_MEDIA_LIMIT=64*1024*1024','DEMAND_MEDIA_LIMIT=8'); // tiny fixture budget, actual production policy unchanged
   const html=await fs.readFile(path.join(folder,'hh-offline-shell.html'),'utf8');
   assert.match(html,/<html data-hh-hosting="standalone" lang="vi"/);
   assert.ok(html.includes('name="hh-shell-release" content="'+release+'"'));
@@ -94,6 +94,7 @@ const {webcrypto}=require('node:crypto');
   let report=await warm(true);assert.equal(peakMediaInFlight,2,'offline media download leaves network slots for API/learning');assert.equal(report.failed,1);assert.equal(report.done+report.failed,report.total);
   const before=requests.filter(x=>x==='/assets/hsk/one.webp').length;
   failedFile='';report=await warm(true);assert.equal(report.failed,0);assert.equal(report.done,report.total);
+  assert.equal(report.onDemand,2);assert(!requests.some(p=>p.startsWith('/assets/curriculum/')),'new levels never prewarm');
   assert.equal(requests.filter(x=>x==='/assets/hsk/one.webp').length,before,'resume only fetches missing assets');
   connection=false;report=await warm(false);assert.equal(report.done,report.total);
   assert.equal(await (await handle('/assets/hsk/two.webp?v=local','cors')).text(),'two');
@@ -165,6 +166,31 @@ const {webcrypto}=require('node:crypto');
   const until=vm.runInContext('mediaQuotaUntil',nextCtx);
   events.message({data:{type:'hh-progress-storage-pressure'},source:{id:'fixture'}});
   assert(vm.runInContext('mediaQuotaUntil',nextCtx)>=until);
+  // Foreground demand cache: 2 concurrent files larger than the tiny
+  // extension budget together. Both return exact online bytes, just one
+  // becomes available offline; a new worker reconstructs the limit.
+  vm.runInContext('mediaQuotaUntil=0;mediaEstimateAt=0',nextCtx);
+  const demandPaths=['/assets/curriculum/hsk2/new.webp','/assets/curriculum/hsk6/new.avif'];
+  const online=await Promise.all(demandPaths.map(p=>handle(p,'cors')));
+  assert.deepEqual(await Promise.all(online.map(r=>r.text())),['first!','second']);
+  const kept=demandPaths.filter(p=>mediaCache.has(origin+p));assert.equal(kept.length,1);
+  const missed=demandPaths.find(p=>p!==kept[0]);
+  connection=false;assert.equal((await handle(kept[0],'cors')).status,200);assert.equal((await handle(missed,'cors')).status,0);
+  const restarted=vm.createContext({...ctx,navigator:nextCtx.navigator,self:{location:{origin},addEventListener:(name,fn)=>events[name]=fn}});
+  vm.runInContext(source.replace(/const RELEASE=("[^"]+")/,'const RELEASE="next-release"'),restarted);
+  connection=true;assert.equal(await (await handle(missed,'cors')).text(),files[missed.slice(1)]);
+  assert(!mediaCache.has(origin+missed),'demand budget survives worker restart without eviction');
+  // Explicit reclaim is still allowed to free cached extension assets.
+  events.message({data:{type:'hh-reclaim-optional-media'},source:{id:'fixture'},ports:[{postMessage:m=>reclaimed=m}],waitUntil:p=>job=p});await job;
+  assert(!mediaCache.has(origin+kept[0]));
+  vm.runInContext('mediaQuotaUntil=0;mediaEstimateAt=0',restarted);
+  await handle(missed,'cors');assert(mediaCache.has(origin+missed),'budget released on explicit reclaim');
+  // Actual bytes of the next file are accounted for, not merely the reserve.
+  restarted.navigator={storage:{estimate:async()=>({usage:64*1024*1024,quota:96*1024*1024+1})}};
+  vm.runInContext('mediaQuotaUntil=0;mediaEstimateAt=0',restarted);
+  mediaCache.delete(origin+'/assets/hsk/two.webp');
+  const reserveCalls=requests.length;report=await warm(true);assert.equal(report.quota,true);assert.equal(requests.length,reserveCalls);
+  assert(mediaCache.has(origin+missed),'no automatic removal under pressure');
   // Real gate logic, with synthetic identity service. No D1 or OAuth accessed.
   const entry=await fs.readFile(path.join(__dirname,'../worker/standalone-entry.mjs'),'utf8');
   const gate=new Function('portableProgressEnabled','verifiedStandaloneSession','standaloneProgressContext',entry.replace(/^import .*;\n/gm,'').replace('export async function standaloneEntry','async function standaloneEntry')+'\nreturn standaloneEntry;')(

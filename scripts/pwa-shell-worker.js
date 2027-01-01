@@ -15,17 +15,20 @@ const mediaPressure=()=>Date.now()<mediaQuotaUntil;
 // StorageManager estimates are advisory and may be unavailable on iOS.
 // Reserve working space for progress/receipt transactions, not another
 // speculative image. Never delete already verified offline content.
-let mediaEstimateAt=0,mediaEstimateJob=null;
-async function mediaHeadroom(){
+const MEDIA_RESERVE=32*1024*1024,DEMAND_MEDIA_LIMIT=64*1024*1024;
+let mediaEstimateAt=0,mediaEstimateJob=null,mediaEstimatedFree=Infinity;
+async function mediaHeadroom(bytes=0){
  if(mediaPressure())return false;
  if(typeof navigator==='undefined'||typeof navigator.storage?.estimate!=='function')return true;
  if(!mediaEstimateJob&&Date.now()-mediaEstimateAt>=15000){
   mediaEstimateAt=Date.now();
   mediaEstimateJob=Promise.resolve().then(()=>navigator.storage.estimate()).then(({usage,quota})=>{
-   if(Number.isFinite(usage)&&Number.isFinite(quota)&&quota>0&&quota-usage<32*1024*1024)mediaQuotaUntil=Math.max(mediaQuotaUntil,Date.now()+300000);
+   if(Number.isFinite(usage)&&Number.isFinite(quota)&&quota>0)mediaEstimatedFree=Math.max(0,quota-usage);
+   else mediaEstimatedFree=Infinity;
   }).catch(()=>{}).finally(()=>{mediaEstimateJob=null;});
  }
  if(mediaEstimateJob)await mediaEstimateJob;
+ if(mediaEstimatedFree<MEDIA_RESERVE+bytes)mediaQuotaUntil=Math.max(mediaQuotaUntil,Date.now()+300000);
  return !mediaPressure();
 }
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
@@ -66,6 +69,37 @@ async function storeMedia(cache,path,response,expected){
  await cache.put(path,stored.clone());
  return stored;
 }
+// Serialize optional writes (not network reads), including simultaneous lesson
+// requests. Count manifest bytes of extension files already in the cache after
+// a worker restart. No eviction of previously downloaded learning media.
+let mediaWriteTail=Promise.resolve(),demandEntries=null,demandBytes=0;
+async function cachedDemandInventory(cache){
+ if(demandEntries)return;
+ const entries=new Set();let bytes=0;
+ for(const request of await cache.keys()){
+  const url=new URL(request.url,self.location.origin);
+  if(url.origin!==self.location.origin||url.search||url.hash)continue;
+  const entry=Object.hasOwn(MEDIA,url.pathname)?MEDIA[url.pathname]:null;
+  if(entry?.onDemand&&!entries.has(url.pathname)){entries.add(url.pathname);bytes+=entry.bytes;}
+ }
+ demandEntries=entries;demandBytes=bytes;
+}
+function storeOptionalMedia(cache,path,response,expected){
+ const task=mediaWriteTail.then(async()=>{
+  const entry=MEDIA[path];
+  if(!await mediaHeadroom(entry.bytes))return response;
+  if(entry.onDemand){
+   await cachedDemandInventory(cache);
+   if(!demandEntries.has(path)&&demandBytes+entry.bytes>DEMAND_MEDIA_LIMIT)return response;
+  }
+  const stored=await storeMedia(cache,path,response,expected);
+  if(Number.isFinite(mediaEstimatedFree))mediaEstimatedFree=Math.max(0,mediaEstimatedFree-entry.bytes);
+  if(entry.onDemand&&!demandEntries.has(path)){demandEntries.add(path);demandBytes+=entry.bytes;}
+  return stored;
+ });
+ mediaWriteTail=task.catch(()=>{});
+ return task;
+}
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
   let media;
@@ -81,7 +115,10 @@ self.addEventListener('activate',event=>{
      if(await mediaEntry(media,path,entry.sha))continue;
      const r=await old.match(path);if(!r)continue;
      const bytes=await r.clone().arrayBuffer();
-     if(bytes.byteLength===entry.bytes&&hex(await crypto.subtle.digest('SHA-256',bytes))===entry.sha)await storeMedia(media,path,r,entry.sha);
+     if(bytes.byteLength===entry.bytes&&hex(await crypto.subtle.digest('SHA-256',bytes))===entry.sha){
+      if(entry.onDemand){await storeOptionalMedia(media,path,r,entry.sha);if(!await mediaEntry(media,path,entry.sha))migrated=false;}
+      else await storeMedia(media,path,r,entry.sha);
+     }
     }catch(error){noteMediaQuota(error);migrated=false;}
    }catch(error){noteMediaQuota(error);migrated=false;}
    // Keep the source for retry on the next activation after a cache failure.
@@ -89,6 +126,7 @@ self.addEventListener('activate',event=>{
   }
   // Drop media no longer in this release; never touch other caches.
   try{for(const req of await media.keys()){const path=new URL(req.url).pathname;const entry=MEDIA[path];const r=entry&&await media.match(req);if(!entry||r?.headers.get(SHA_HEADER)!==entry.sha)await media.delete(req);}}catch{}
+  demandEntries=null;demandBytes=0;
  })());
  // No clients.claim: uncontrolled documents may contain another build.
 });
@@ -106,8 +144,8 @@ async function staticResponse(path,expected,size,isMedia=false){
    const response=await verified(path,expected,size);
    // Quota may prevent offline reuse, but verified bytes can still be used
    // online. Never delete learner data or another application's cache.
-   if(!cache||isMedia&&!await mediaHeadroom())return response;
-   if(isMedia){try{return await storeMedia(cache,path,response,expected);}catch(error){noteMediaQuota(error);return response;}}
+   if(!cache)return response;
+   if(isMedia){try{return await storeOptionalMedia(cache,path,response,expected);}catch(error){noteMediaQuota(error);return response;}}
    try{await cache.put(path,response.clone());}catch{}
    return response;
   })();
@@ -154,9 +192,10 @@ async function standaloneNavigation(request){
 let warmJob=null;
 const warmClients=new Set();
 async function warmLearningMedia(download){
- const paths=Object.keys(MEDIA);
+ const paths=Object.keys(MEDIA).filter(path=>!MEDIA[path].onDemand);
+ const onDemand=Object.keys(MEDIA).length-paths.length;
  let cursor=0,done=0,failed=0;
- const report=()=>{for(const source of warmClients)try{source.postMessage({type:'hh-offline-media',done,total:paths.length,failed,quota:mediaPressure()});}catch{}};
+ const report=()=>{for(const source of warmClients)try{source.postMessage({type:'hh-offline-media',done,total:paths.length,failed,onDemand,quota:mediaPressure()});}catch{}};
  let cache;
  try{cache=await caches.open(MEDIA_CACHE);}
  catch(error){noteMediaQuota(error);failed=paths.length;report();return;}
@@ -165,7 +204,7 @@ async function warmLearningMedia(download){
    const path=paths[cursor++],entry=MEDIA[path];
    try{
     if(!await mediaEntry(cache,path,entry.sha)){
-     if(!download||!await mediaHeadroom()){failed++;continue;}
+     if(!download||!await mediaHeadroom(entry.bytes)){failed++;continue;}
      await staticResponse(path,entry.sha,entry.bytes,true);
      if(!await mediaEntry(cache,path,entry.sha)){failed++;continue;}
     }
@@ -191,7 +230,7 @@ async function reclaimOptionalMedia(){
  const cache=await caches.open(MEDIA_CACHE),entries=[];
  for(const request of await cache.keys()){
   const url=new URL(request.url,self.location.origin),entry=MEDIA[url.pathname];
-  if(url.origin!==self.location.origin||url.search||url.hash||!Object.hasOwn(MEDIA,url.pathname)||!(/\.(?:webp|png|jpe?g|gif|svg|mp3|wav|ogg|m4a)$/i.test(url.pathname))||!Number.isSafeInteger(entry?.bytes)||entry.bytes<=0)continue;
+  if(url.origin!==self.location.origin||url.search||url.hash||!Object.hasOwn(MEDIA,url.pathname)||!(/\.(?:webp|png|jpe?g|gif|svg|mp3|wav|ogg|m4a|avif)$/i.test(url.pathname))||!Number.isSafeInteger(entry?.bytes)||entry.bytes<=0)continue;
   entries.push({request,entry});
  }
  entries.sort((a,b)=>b.entry.bytes-a.entry.bytes);
@@ -204,7 +243,7 @@ async function reclaimOptionalMedia(){
   try{
    const response=await cache.match(request);
    if(response?.headers.get(SHA_HEADER)!==entry.sha)continue;
-   if(await cache.delete(request)){removed++;bytes+=entry.bytes;}
+   if(await cache.delete(request)){removed++;bytes+=entry.bytes;if(entry.onDemand&&demandEntries?.delete(new URL(request.url,self.location.origin).pathname))demandBytes=Math.max(0,demandBytes-entry.bytes);}
   }catch{}
  }
  return {result:'reclaimed',removed,bytes};

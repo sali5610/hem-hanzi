@@ -29,10 +29,12 @@ export async function preparePwaShell(root,{publicOfflineNavigation=false,standa
   for(const e of await readdir(join(root,dir),{withFileTypes:true})){
    const name=dir+'/'+e.name;
    if(e.isDirectory()){await walk(name);continue;}
-   if(!e.isFile()||!/\.(?:webp|png|jpe?g|gif|svg|mp3|wav|ogg|m4a|json|woff2?)$/i.test(e.name)||files.has(name))continue;
+   if(!e.isFile()||!/\.(?:webp|png|jpe?g|gif|svg|mp3|wav|ogg|m4a|avif|json|woff2?)$/i.test(e.name)||files.has(name))continue;
    const bytes=await readFile(join(root,name));
    if(bytes.length>16*1024*1024)throw Error('Media exceeds per-file verification budget: '+name);
-   media['/'+name.split('/').map(encodeURIComponent).join('/')]={sha:digest(bytes),bytes:bytes.length};
+   // Explicit namespace for new curriculum assets: on-demand only, never part of HSK1 prewarm.
+   const onDemand=/^assets\/curriculum\/hsk(?:[2-9]|[1-9]\d+)\//.test(name);
+   media['/'+name.split('/').map(encodeURIComponent).join('/')]={sha:digest(bytes),bytes:bytes.length,...(onDemand?{onDemand:true}:{})};
   }
  }
  await walk('assets');

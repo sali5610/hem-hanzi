@@ -18,5 +18,10 @@ export function makeScaleFixture({count=10000,reviewCount=1,matureCards=0,mature
  return {'hanzi-garden-v1':book,'hanzi-match-navigation-v1':{sessions,lastSession:'scale-session-99'},'hanzi-match-hsk-v1':{done:{}},'hanzi-garden-progress-v2':{xp:10}};
 }
 
-// HSK1 launch qualification: round the frozen catalogue up, with at least 1000 synthetic cards.
-export function curriculumScaleCount(cardDescriptors,radicals){return Math.max(1000,Math.ceil((cardDescriptors.length+radicals.length)/100)*100);}
+// Qualification follows the actual compiled catalogue, including all future
+// levels, not just frozen HSK1. Preserve the old minimum and count aliases
+// once by canonical identity; use the higher conservative bound.
+export function curriculumScaleCount(cardDescriptors,radicals,registry){
+ const canonical=registry?new Set(registry.aliases.values()).size:0;
+ return Math.max(1000,Math.ceil(Math.max(cardDescriptors.length+radicals.length,canonical)/100)*100);
+}

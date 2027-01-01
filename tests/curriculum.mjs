@@ -10,7 +10,7 @@ assert.equal(keys.size,641)
 const q={prompt:'Chọn âm',answer:'mā mi',options:['mā mi','mà mi','má mi','mǎ mi']}
 const card={senseId:'fixture-ma',h:'妈咪',traditional:'媽咪',p:'mā mi',m:'mẹ',kind:'word',
   category:'people',pos:'Danh từ',compoundExplanation:'妈 chỉ mẹ, 咪 ghi âm trong cách gọi thân mật.',example:'妈咪！',translation:'Mẹ ơi!',mnemonic:'Gọi mẹ',
-  audio:'fixture.mp3',image:'fixture.webp',review:{
+  audio:'assets/curriculum/hsk2/fixture.mp3',image:'assets/curriculum/hsk2/fixture.webp',review:{
     recognition:{prompt:'妈咪',answer:'mẹ',options:['mẹ','ba','chị','anh']},pinyin:q,
     context:{prompt:'Gọi mẹ',answer:'妈咪',options:['妈咪','爸爸','哥哥','姐姐']}}}
 const task=(text,tokens,structure)=>({text,tokens,structure,keys:['fixture-ma'],pinyin:'mā mi',translation:'Mẹ!'})
@@ -35,6 +35,7 @@ for(const t of Object.values(next.lessons[0].practice)) {
   t[0].text+='吗'
 }
 assert.equal(run([pack,next]).cards.length,1)
+const shared=structuredClone(pack);shared.sharedAssets=['assets/mandarin/existing.mp3'];shared.lessons[0].cards[0].audio=shared.sharedAssets[0];assert.equal(run([shared]).cards[0].audio,shared.sharedAssets[0]);
 for (const [edit,error] of [
   [l=>l.number=2,/order/],
   [l=>l.cards[0].senseId='你好',/duplicate/],
@@ -50,6 +51,8 @@ for (const [edit,error] of [
   [l=>l.cards[0].review.pinyin.options[1]='mà  mi',/whitespace/],
   [l=>l.cards[0].category='red',/category/],
   [l=>l.cards[0].image='',/image/],
+  [l=>l.cards[0].image='assets/hsk/new.webp',/asset namespace/],
+  [l=>l.cards[0].audio='assets/curriculum/hsk3/future.mp3',/asset namespace/],
   [l=>l.cards[0].audio='',/audio/],
   [l=>l.targets.push('future'),/unknown/],
   [l=>l.practice.medium[0].tokens.push('future'),/unknown token/],

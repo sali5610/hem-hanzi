@@ -312,6 +312,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm run install:ci
+      - run: node tests/storage-reset-pages-v2.mjs
+      - run: node tests/storage-multilevel-capacity.mjs --catalogue-only
       - if: ${{ !(!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'reset') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa reset]')))) && !(!((github.event_name == 'workflow_dispatch' && inputs.suite == 'full') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full qa]'))) && ((github.event_name == 'workflow_dispatch' && inputs.suite == 'curriculum') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qa curriculum]')))) }}
         run: node tests/storage-scale-v2.cjs --curriculum
       - uses: actions/setup-python@v5

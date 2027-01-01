@@ -24,13 +24,13 @@ def check_recovery(engine,curriculum=False):
     report=page.evaluate("""async curriculum=>{
       const {makeScaleFixture,curriculumScaleCount}=await import('/storage-scale-fixture.mjs');
       const {LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS}=await import('/storage-legacy-catalog.mjs');
-      const cardCount=curriculum?curriculumScaleCount(LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS):10000;
+      const {legacyIdentityRegistry}=await import('/storage-legacy-registry.mjs');
+      const cardCount=curriculum?curriculumScaleCount(LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS,legacyIdentityRegistry()):10000;
       const {openProgressV2,captureLegacyLocal}=await import('/storage-local-v2.mjs');
       const save=makeScaleFixture({count:cardCount,matureCards:100,matureReviews:24}),owner='scale-idb',generation='g-scale',epoch='e-scale';
       // Synthetic snapshot, not a legacy localStorage import (legacy quota
       // cannot be assumed to fit this workload).
       const {legacyToRecords}=await import('/storage-model-v2.mjs');
-      const {legacyIdentityRegistry}=await import('/storage-legacy-registry.mjs');
       const records=legacyToRecords(save,legacyIdentityRegistry(),{}).records;
       const repo=await openProgressV2({name:'scale-test'}),source=()=>captureLegacyLocal(localStorage,owner),t=performance.now();
       const identity={owner,generation,epoch,revision:1,cursor:0};
@@ -191,7 +191,7 @@ def check_lifecycle(engine,curriculum=False):
       const {LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS}=await import('/storage-legacy-catalog.mjs');
       // At least the frozen HSK1 catalogue plus radicals, rounded up with
       // headroom. Keep 100 mature cards, and all interruption assertions.
-      const cardCount=curriculum?curriculumScaleCount(LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS):10000;
+      const cardCount=curriculum?curriculumScaleCount(LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS,legacyIdentityRegistry()):10000;
       const save=makeScaleFixture({count:cardCount,matureCards:100,matureReviews:24});
       const records=legacyToRecords(save,legacyIdentityRegistry(),{}).records;
       const device='11111111-1111-1111-1111-111111111111';
@@ -238,13 +238,20 @@ def check_lifecycle(engine,curriculum=False):
       await mark('reset-start');
       try{await gp.prepareAccountGameplay(repo,transport,options);throw Error('expected reset interruption');}catch(e){if(!(e instanceof TypeError))throw e;}
       stage=await repo.currentAccount(owner);
-      if(stage.state!=='reset-staging'||stage.resetStage.count!==400)throw Error('reset checkpoint missing');
+      if(stage.state!=='reset-staging'||stage.resetStage.count!==400||stage.resetStage.layout!=='pages-v1')throw Error('reset checkpoint missing');
+      const shadowCheckpointRows=await repo.run(['records'],'readonly',tx=>new Promise((ok,bad)=>{const q=tx.objectStore('records').index('account').count([owner,stage.resetStage.storageGeneration]);q.onsuccess=()=>ok(q.result);q.onerror=()=>bad(q.error)}));
+      if(shadowCheckpointRows<=0||shadowCheckpointRows>=400)throw Error('reset shadow was not packed');
+      console.log('SCALE STAGE '+JSON.stringify({phase:'packed-reset-checkpoint',logical:400,physical:shadowCheckpointRows}));
       try{await repo.hydrate(owner,generation,epoch);throw Error('old epoch exposed');}catch(e){if(e.code!=='import-not-verified')throw e;}
       repo.close();repo=await openProgressV2({name:'scale-reconcile-test'});
       await mark('reset-checkpoint');
-      let publishMs=0,writeBatches=0;const run=repo.run.bind(repo);
+      let publishMs=0,writeBatches=0,shadowPhysicalRows=0;const run=repo.run.bind(repo);
       repo.run=async(names,mode,fn)=>{
        const t=performance.now();
+       if(mode==='readwrite'&&names.includes('imports')&&names.includes('outbox')){
+        const a=await repo.currentAccount(owner);
+        if(a?.state==='reset-staging')shadowPhysicalRows=await run(['records'],'readonly',tx=>new Promise((ok,bad)=>{const q=tx.objectStore('records').index('account').count([owner,a.resetStage.storageGeneration]);q.onsuccess=()=>ok(q.result);q.onerror=()=>bad(q.error)}));
+       }
        try{return await run(names,mode,fn);}finally{
         if(mode==='readwrite'&&names.includes('records')){
          const a=await repo.currentAccount(owner);
@@ -274,6 +281,7 @@ def check_lifecycle(engine,curriculum=False):
       await mark('reset-published');
       if((await repo.currentAccount(owner)).resetGarbage)throw Error('published reset cleanup incomplete');
       const resetMs=Math.round(performance.now()-resetStart);
+      if(shadowPhysicalRows<=0||shadowPhysicalRows>=records.length)throw Error('reset shadow physical scale');
       const resetDiff=recordDelta(remoteRecords,view.records);
       if(view.epoch!==identity.epoch||resetDiff.puts.length||resetDiff.deletes.length||view.records.length!==records.length||view.save[k].xp!==20)throw Error('reset projection mismatch');
       if((await repo.readOutbox(owner,generation,identity.epoch)).entries.length)throw Error('old outbox resurrected');
@@ -281,7 +289,7 @@ def check_lifecycle(engine,curriculum=False):
       const reopened=await repo.hydrate(owner,generation,identity.epoch);
       if(reopened.save[k].xp!==20||reopened.records.length!==records.length)throw Error('reset not durable');
       repo.close();
-      return {cards:cardCount,records:records.length,reconcileMs,resetMs,publishMs:Math.round(publishMs),checkpoint:400,exact:true};
+      return {cards:cardCount,records:records.length,reconcileMs,resetMs,publishMs:Math.round(publishMs),checkpoint:400,shadowCheckpointRows,shadowPhysicalRows,exact:true};
     }""",curriculum)
     assert lifecycle['exact'] and lifecycle['records']==14*lifecycle['cards']+7207
     if not curriculum:assert lifecycle['cards']==10000 and lifecycle['records']==147207

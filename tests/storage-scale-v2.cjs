@@ -19,11 +19,11 @@ const elapsed=t=>Math.round(performance.now()-t);
 (async()=>{
  const {makeScaleFixture,curriculumScaleCount}=await import('./storage-scale-fixture.mjs');
  const {LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS}=await import('../public/storage-legacy-catalog.mjs');
- const curriculum=process.argv.includes('--curriculum'),count=curriculum?curriculumScaleCount(LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS):10000;
+ const curriculum=process.argv.includes('--curriculum');
  const {legacyToRecords,recordsToLegacy,buildIdentityRegistry,lessonIdentity}=await import('../public/storage-model-v2.mjs');
  const {legacyIdentityRegistry}=await import('../public/storage-legacy-registry.mjs');
  const {recordDelta}=await import('../public/storage-rebase-v2.mjs');
- const registry=legacyIdentityRegistry(),save=makeScaleFixture({count,matureCards:100,matureReviews:24}),bk='hanzi-garden-v1';
+ const registry=legacyIdentityRegistry(),count=curriculum?curriculumScaleCount(LEGACY_CARD_DESCRIPTORS,LEGACY_RADICALS,registry):10000,save=makeScaleFixture({count,matureCards:100,matureReviews:24}),bk='hanzi-garden-v1';
  const raw=JSON.stringify(save),start=performance.now(),bundle=legacyToRecords(save,registry,{});
  const projectionMs=elapsed(start),restoreStart=performance.now();
  assert.equal(JSON.stringify(recordsToLegacy(bundle).save),raw);

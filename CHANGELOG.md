@@ -1,3 +1,4 @@
+- 01/01/2027: Chuẩn bị mở rộng nhiều cấp: media HSK2+ tải theo nhu cầu (cache mở rộng 64 MiB, ưu tiên dung lượng tiến trình), QA tự tăng theo catalogue, test giới hạn 1k–10k thẻ, giảm shadow reset V2 bằng trang gộp có kiểm chứng. Giữ dữ liệu và flags cũ. Native 10k/CPU provider chưa xác minh; không deploy.
 - 01/01/2027: Trên màn hình cảm ứng từ 680×500, thu hình thẻ đơn/gallery còn tối đa min(220px,20vh), mở sẵn Chi tiết thẻ khi chơi. Node tests/tablet-card.cjs và syntax đạt, giữ hash vendor FSRS đã commit khi stamp. Chưa QA Safari iPad.
 
 - 01/01/2027: Production HSK1 release `f6c0c4b` / main `e23f929`: cân bằng đáp án, phát âm khi reveal, curriculum regression, dropdown HSK1/HSK2 disabled và tối ưu CPU hot path. Full QA 8/8, Cloudflare publish/smoke/compatible rollback SUCCESS; chưa xác minh CPU p99 thực tế (Dung chấp nhận riêng release này).

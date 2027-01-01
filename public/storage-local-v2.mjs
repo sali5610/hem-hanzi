@@ -112,6 +112,37 @@ export async function captureLegacyWithMetadata(storage,owner,{factory=globalThi
 function row(owner,generation,record){
  return {owner,generation,pathKey:pathKey(record),kind:record.kind,cardId:record.cardId??'',record};
 }
+// Reset-only journal format, not a new active-record schema. Each page holds
+// up to 200 records / ~512 KiB (an already-bounded individual large record
+// may occupy its own page). Cursor and all pages commit together. At publish,
+// require contiguous page starts, record count and the normal full graph
+// reconstruction/duplicate/orphan checks before touching active records.
+const RESET_PAGE_RECORDS=200,RESET_PAGE_BYTES=512*1024;
+const resetPageKey=start=>'reset-page:'+String(start).padStart(15,'0');
+function writeResetPages(store,owner,generation,start,records){
+ let page=[],bytes=0,pos=start;
+ const flush=()=>{
+  if(!page.length)return;
+  store.add({owner,generation,pathKey:resetPageKey(pos),kind:'reset-page',start:pos,records:page});
+  pos+=page.length;page=[];bytes=0;
+ };
+ for(const record of records){
+  const size=JSON.stringify(record).length*3;
+  if(page.length&&(page.length>=RESET_PAGE_RECORDS||bytes+size>RESET_PAGE_BYTES))flush();
+  page.push(record);bytes+=size;
+ }
+ flush();
+}
+function readResetPages(rows,expected){
+ const records=[];
+ for(const page of rows){
+  if(page.kind!=='reset-page'||page.start!==records.length||page.pathKey!==resetPageKey(page.start)||!Array.isArray(page.records)||page.records.length<1||page.records.length>RESET_PAGE_RECORDS)throw fail('snapshot-verification-failed');
+  for(const r of page.records)records.push(r);
+  if(records.length>expected)throw fail('snapshot-verification-failed');
+ }
+ if(records.length!==expected)throw fail('snapshot-verification-failed');
+ return records;
+}
 function accountCheck(account,generation,epoch){
  if(!account||account.generation!==generation||account.epoch!==epoch)throw fail('generation-changed');
 }
@@ -424,9 +455,10 @@ class ProgressRepository{
    if(a.resetStage&&await req(s.index('account').count([owner,a.resetStage.storageGeneration])))throw fail('stale-view');
    const storageGeneration='reset-stage-'+crypto.randomUUID();
    if(await req(s.index('account').count([owner,storageGeneration])))throw fail('generation-exists');
-   const next={...a,state:'reset-staging',resetStage:{scope,storageGeneration,after:'',count:0,complete:false}};
+   const next={...a,state:'reset-staging',resetStage:{scope,storageGeneration,layout:'pages-v1',after:'',count:0,complete:false}};
    await req(accounts.put(next));return next;
   });
+  if(stage.resetStage.layout!==undefined&&stage.resetStage.layout!=='pages-v1')throw fail('invalid-reset-stage-layout');
   if(!stage.resetStage.complete){
    let buffer=[],bytes=0,last=stage.resetStage.after,complete=false,writeFailed=false;
    const flush=async()=>{
@@ -436,7 +468,11 @@ class ProgressRepository{
       const accounts=tx.objectStore('accounts'),a=await req(accounts.get(owner));
       if(!matches(a)||!exact(a.resetStage,stage.resetStage))throw fail('stale-view');
       const s=tx.objectStore('records');
-      for(const r of buffer)s.add(row(owner,a.resetStage.storageGeneration,r));
+      // Packed private pages avoid creating/indexing 147k duplicate shadow
+      // rows during reset. An older interrupted row-layout stage resumes
+      // unchanged; no migration of the active scope or outbox.
+      if(a.resetStage.layout==='pages-v1')writeResetPages(s,owner,a.resetStage.storageGeneration,a.resetStage.count,buffer);
+      else for(const r of buffer)s.add(row(owner,a.resetStage.storageGeneration,r));
       const next={...a,resetStage:{...a.resetStage,after:last,count:a.resetStage.count+buffer.length,complete}};
       await req(accounts.put(next));return next;
      });buffer=[];bytes=0;
@@ -462,8 +498,8 @@ class ProgressRepository{
    if(!matches(a)||!exact(a.resetStage,stage.resetStage))throw fail('stale-view');
    const s=tx.objectStore('records'),out=tx.objectStore('outbox');
    const rows=await req(s.index('account').getAll([owner,a.resetStage.storageGeneration]));
-   if(rows.length!==a.resetStage.count)throw fail('snapshot-verification-failed');
-   const records=rows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});
+   const records=a.resetStage.layout==='pages-v1'?readResetPages(rows,a.resetStage.count):rows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});
+   if(records.length!==a.resetStage.count)throw fail('snapshot-verification-failed');
    const {save}=recordsToLegacy({version:2,accountMetadata:{},records});
    const oldRows=await req(s.index('account').getAll([owner,generation]));
    const old=oldRows.map(r=>{if(r.pathKey!==pathKey(r.record)||r.kind!==r.record.kind)throw fail('record-corrupt');return r.record;});

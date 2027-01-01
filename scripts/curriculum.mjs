@@ -66,6 +66,12 @@ export function compile(packs,base=baseline(),checkAsset=asset) {
     assert(courses.has('hsk'+(Number(course.slice(3))-1)),'missing previous course')
     courses.add(course)
     fields(pack,'source',course)
+    const shared=new Set(pack.sharedAssets||[])
+    assert(Array.isArray(pack.sharedAssets||[])&&[...shared].every(p=>typeof p==='string'&&p.startsWith('assets/')&&!p.includes('..')),course+' sharedAssets')
+    const mediaPath=p=>{
+      const match=/^assets\/curriculum\/(hsk[1-9]\d*)\//.exec(p)
+      assert(match?match[1]!=='hsk1'&&courses.has(match[1]):shared.has(p),course+' asset namespace: '+p)
+    }
     assert(pack.version===1 && Array.isArray(rows) && rows.length,course+' version/lessons')
     for (const [i,l] of rows.entries()) {
       const id=course+'/'+(i+1)
@@ -80,6 +86,7 @@ export function compile(packs,base=baseline(),checkAsset=asset) {
         assert(colors.has(c.category),k+' category')
         assert(c.kind===([...c.h].length===1?'character':'word'),k+' kind')
         assert(c.example.includes(c.h),k+' example')
+        mediaPath(c.audio);mediaPath(c.image)
         checkAsset(c.audio,/\.(mp3|wav|ogg|m4a)$/i)
         checkAsset(c.image,/\.(webp|png|jpg|jpeg|avif)$/i)
         for (const skill of ['recognition','pinyin','context']) {

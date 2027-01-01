@@ -6,7 +6,7 @@ export const ASSET_VERSIONS={
  "card-gallery.js": "d08d59b01c90",
  "character-structure-data.js": "27108e678ea5",
  "character-structures.js": "28abeac5d3a7",
- "cloud-save.js": "e1074ca951ed",
+ "cloud-save.js": "b6774817d50d",
  "collection.css": "621893adc454",
  "compound-notes.js": "3af8e2d51479",
  "context-data.js": "802a0dea1bc5",

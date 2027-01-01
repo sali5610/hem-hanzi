@@ -2738,7 +2738,8 @@ function setupOfflineShell(){
   navigator.serviceWorker.addEventListener('message',event=>{
     const data=event.data;
     if(data?.type!=='hh-offline-media'||!Number.isSafeInteger(data.done)||!Number.isSafeInteger(data.total)||!Number.isSafeInteger(data.failed)||data.total<0||data.done<0||data.failed<0||data.done+data.failed>data.total)return;
-    label.textContent=data.done===data.total?(navigator.serviceWorker.controller?'Đã sẵn sàng học ngoại tuyến':'Đã tải nội dung · Mở lại app để dùng ngoại tuyến'):data.done+data.failed===data.total?(data.quota?'Ưu tiên dung lượng cho tiến trình · Nội dung ngoại tuyến tải chưa đủ':'Nội dung ngoại tuyến tải chưa đủ · Tiếp tục khi có mạng'):'Đang tải nội dung ngoại tuyến · '+Math.floor(100*data.done/Math.max(1,data.total))+'%';
+    const limited=Number.isSafeInteger(data.onDemand)&&data.onDemand>0;
+    label.textContent=data.done===data.total?(navigator.serviceWorker.controller?(limited?'HSK1 đã sẵn sàng ngoại tuyến · Các cấp sau tải theo nhu cầu':'Đã sẵn sàng học ngoại tuyến'):'Đã tải nội dung · Mở lại app để dùng ngoại tuyến'):data.done+data.failed===data.total?(data.quota?'Ưu tiên dung lượng cho tiến trình · Nội dung ngoại tuyến tải chưa đủ':'Nội dung ngoại tuyến tải chưa đủ · Tiếp tục khi có mạng'):'Đang tải nội dung ngoại tuyến · '+Math.floor(100*data.done/Math.max(1,data.total))+'%';
     if(data.done+data.failed===data.total){complete=data.done===data.total;warming=false;if(data.quota&&!complete)mediaRetryAt=Date.now()+300000;}
   });
   const attach=async()=>{
