@@ -12,15 +12,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.head_commit.message == 'Prepare compatible rollback 0d528a9' || github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
+    if: github.event.head_commit.message == 'Prepare compatible rollback f6c0c4b' || github.event.head_commit.message == 'Publish authorized consolidated candidate f6c0c4b'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
       - name: Require eight successful QA jobs for exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 0d528a969d9164ddb7d83231a58a243c35b4afbb
-          EXPECTED_MAIN: 689a66acde245e71adb1581b0572a58913cbf1e0
+          CANDIDATE: f6c0c4b1a468576737b8764f435377ecb19820cf
+          EXPECTED_MAIN: e23f929e11d763d06a0f1df34b84b8597dcc98d2
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, time
@@ -46,20 +46,20 @@ jobs:
   publish:
     name: Prepare rollback; publish only if separately authorized
     needs: qa
-    if: github.event.head_commit.message == 'Prepare compatible rollback 0d528a9' || github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
+    if: github.event.head_commit.message == 'Prepare compatible rollback f6c0c4b' || github.event.head_commit.message == 'Publish authorized consolidated candidate f6c0c4b'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       HH_STANDALONE_PROFILE: staging
       HH_STAGING_D1_ID: f725bde3-99d5-4cff-9101-6afc54eb036a
       WRANGLER_SEND_METRICS: 'false'
-      # The prior active version is an identity check, NOT an IDB-safe rollback.
-      PRE_RELEASE_ACTIVE_ID: 095c9ee4-b4c6-4db4-bb5a-f42a599ad1af
-      EXPECTED_MAIN: 689a66acde245e71adb1581b0572a58913cbf1e0
+      # The prior active version is an identity check; a new compatible rollback is built and verified.
+      PRE_RELEASE_ACTIVE_ID: c00d7756-5027-4237-b07d-0b05409b2837
+      EXPECTED_MAIN: e23f929e11d763d06a0f1df34b84b8597dcc98d2
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0d528a969d9164ddb7d83231a58a243c35b4afbb
+          ref: f6c0c4b1a468576737b8764f435377ecb19820cf
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -255,16 +255,16 @@ jobs:
           assert len(active)==1 and active[0]['version_id']==os.environ['PRE_RELEASE_ACTIVE_ID'] and active[0]['percentage']==100,'Active deployment changed'
           PY
       - name: Confirm rollback-only mode completed without publishing
-        if: github.event.head_commit.message == 'Prepare compatible rollback 0d528a9'
+        if: github.event.head_commit.message == 'Prepare compatible rollback f6c0c4b'
         run: echo 'Compatible rollback prepared. Primary publish steps will remain skipped.'
       - name: Publish full app with portable import enabled and legacy migration closed
-        if: github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate f6c0c4b'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node "$RUNNER_TEMP/hanzi-auth-cli/node_modules/wrangler/bin/wrangler.js" deploy --config dist/server/wrangler.json --keep-vars --var HH_PORTABLE_PROGRESS:1
       - name: Verify retained bindings and secrets (read-only)
-        if: github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate f6c0c4b'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -300,11 +300,11 @@ jobs:
           PY
 
       - name: Smoke-test gate and Google start
-        if: github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate f6c0c4b'
         run: python3 scripts/cloudflare-live-smoke.py
 
       - name: Verify live release manifest matches the published build
-        if: github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate f6c0c4b'
         run: |
           python3 - <<'PY'
           import json, pathlib, re, urllib.request
@@ -322,7 +322,7 @@ jobs:
           PY
 
       - name: Confirm published active version and inactive reader-compatible rollback
-        if: github.event.head_commit.message == 'Publish authorized consolidated candidate 0d528a9'
+        if: github.event.head_commit.message == 'Publish authorized consolidated candidate f6c0c4b'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -349,7 +349,7 @@ jobs:
           PY
 
 # Authorized consolidated release; exact eight-job QA and supersession gate retained.
-# 2027-01-01: explicit one-release provider CPU risk acceptance; all other gates unchanged.
+# 2027-01-01: Dung explicitly accepted unverified provider CPU headroom for f6c0c4b only. Full QA 53085233525 8/8 SUCCESS; PR #62 exact tree; all other gates unchanged.
 
 # 2026-12-13: re-request exact QA-passed 1f32af7 after unrelated opt-in room asset superseded prior request; release PR #14 pins that tested snapshot. All existing release guards remain unchanged.
 
