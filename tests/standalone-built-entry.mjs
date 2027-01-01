@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import {readFile,stat} from "node:fs/promises";
 import {readFileSync} from "node:fs";
 import {resolve,dirname,relative,sep} from "node:path";
-import {createHmac} from "node:crypto";
 import {gzipSync,gunzipSync} from "node:zlib";
 import {Miniflare} from "miniflare";
 import {issueSession} from "../worker/standalone-session-store.mjs";
@@ -13,7 +12,13 @@ const assetDir=resolve(dirname(configPath),c.assets.directory);
 const origin="https://preview-test.example.workers.dev",secret="x".repeat(64),clientId="synthetic-client",subject="subject1",sid="a".repeat(43);
 const exp=Math.floor(Date.now()/1000)+3600;
 const body=Buffer.from(JSON.stringify({purpose:"session",origin,clientId,exp,sub:subject,sid})).toString("base64url");
-const cookie="__Host-hh-session="+body+"."+createHmac("sha256",secret).update(body).digest("base64url");
+// Independent pre-optimization WebCrypto oracle: old cookies and persisted
+// owner/token hashes must be accepted by the new runtime, without re-login.
+const authEncoder=new TextEncoder();
+const oldAuthKey=await crypto.subtle.importKey("raw",authEncoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);
+const oldMac=async value=>Buffer.from(await crypto.subtle.sign("HMAC",oldAuthKey,authEncoder.encode(value)));
+const oldHash=async value=>Buffer.from(await crypto.subtle.digest("SHA-256",authEncoder.encode(value))).toString("hex");
+const cookie="__Host-hh-session="+body+"."+(await oldMac(body)).toString("base64url");
 const served=[];
 const types={html:"text/html; charset=utf-8",js:"application/javascript",mjs:"application/javascript",css:"text/css",webp:"image/webp",mp3:"audio/mpeg",gif:"image/gif",png:"image/png",svg:"image/svg+xml"};
 // File-backed ASSETS service exercises the actual generated Worker; the remote
@@ -37,12 +42,24 @@ try{
  const db=await mf.getD1Database("HH_AUTH_DB");
  for(const sql of readFileSync("db/standalone/0001-staging.sql","utf8").replace(/^--.*$/gm,"").split(";").map(s=>s.trim()).filter(Boolean))await db.prepare(sql).run();
  await issueSession(db,sid,subject,clientId,exp);
+ const legacyTokenHash=await oldHash(sid);
+ assert.equal((await db.prepare("SELECT token_hash FROM hh_auth_sessions WHERE subject=?").bind(subject).first()).token_hash,legacyTokenHash);
+ const start=await mf.dispatchFetch(origin+"/auth/google/start",{redirect:"manual"});
+ assert.equal(start.status,302);
+ const flow=start.headers.get("set-cookie").split(";")[0].split("=")[1].split(".");
+ assert.equal(flow.length,2);
+ assert.equal(flow[1],(await oldMac(flow[0])).toString("base64url"));
+ for(const bad of [cookie+".",cookie.slice(0,-2),cookie.replace(/\.[^.]+$/,".AA"),cookie+"; "+cookie]){
+   assert.equal((await mf.dispatchFetch(origin+"/api/progress",{headers:{cookie:bad}})).status,401);
+ }
+
  const get=(path,authenticated=true,method="GET")=>mf.dispatchFetch(origin+path,{method,headers:authenticated?{cookie}:{},redirect:"manual"});
  const guest=await get("/",false);
  assert.equal(guest.status,200);assert.match(await guest.text(),/class="google-login"/);
  const fresh=await get("/");
  assert.equal(fresh.status,200);const shell=await fresh.text();assert.match(shell,/id="app-loading"/);assert.match(shell,/<html[^>]*data-hh-hosting="standalone"/);
  const empty=await (await get("/api/progress")).json();assert.equal(empty.revision,0);assert.deepEqual(empty.data,{});
+ assert.equal(empty.owner,"google-portable-v1:"+await oldHash(subject));
  assert.equal((await get("/login.css",false)).status,200);
  const archive={format:"hem-hanzi-progress",version:1,data:{"hanzi-garden-v1":{"好":{h:"好",p:"hǎo",m:"tốt",tier:1,seen:2,wrong:0,upgradeTimes:[{tier:1,at:123}]}}}};
  const upload=()=>mf.dispatchFetch(origin+"/api/progress/import",{method:"POST",headers:{cookie,origin,"content-type":"application/json"},body:JSON.stringify(archive)});
@@ -55,6 +72,13 @@ try{
  assert.equal(served.filter(p=>p==="/index.html").length,3);
  const save=await get("/api/progress");
  assert.equal(save.status,200);const saved=await save.json();assert.deepEqual(saved.data,archive.data);
+ const exactRow=await db.prepare("SELECT payload FROM player_saves WHERE owner=?").bind(saved.owner).first();
+ const canonical=Object.keys(saved.receipts).sort().map(k=>[k,saved.receipts[k]]);
+ const legacyTag=(await oldMac("hh-progress-tag-v1\n"+JSON.stringify([saved.owner,saved.revision,canonical])+"\n"+exactRow.payload)).toString("hex");
+ const oldTagRead=await mf.dispatchFetch(origin+"/api/progress",{headers:{cookie,"X-HH-Progress-Protocol":"1","X-HH-Progress-Tag":legacyTag}});
+ assert.equal(oldTagRead.status,200);assert.equal(oldTagRead.headers.get("X-HH-Progress-Tag"),legacyTag);
+ assert.equal((await oldTagRead.json()).unchanged,true);
+
  // Real built Worker, not Node stand-in: legacy gzip → signed fragments →
  // exact single-member gzip CAS. Deterministic, synthetic 2 MB history.
  const nav='hanzi-match-navigation-v1',cards='hanzi-garden-v1';
@@ -89,6 +113,7 @@ try{
  };
  const started=await stage('begin',identity);assert.equal(started.status,200);
  const base=await oldProof('base',(await started.json()).proof);
+ assert.equal(base.value.hash,await oldHash((await db.prepare('SELECT payload FROM player_saves WHERE owner=?').bind(saved.owner).first()).payload));
  const proofs=[await sign(nav,{...large[nav],sessions:{}})];
  for(let i=0;i<91;i+=3)proofs.push(await sign('sessions',Object.fromEntries(Object.entries(history).slice(i,i+3))));
  const parts=[{kind:cards,proofs:[await sign(cards,large[cards])]},{kind:nav,proofs}];
@@ -146,6 +171,11 @@ try{
  assert.equal(failedRead.status,500);
  assert.equal(failedRead.headers.get("X-HH-Hosting"),"standalone");
 
+ await db.prepare("DELETE FROM hh_auth_sessions WHERE token_hash=?").bind(legacyTokenHash).run();
+ assert.equal((await get("/api/progress")).status,401);
+ assert.equal((await get("/auth/google/session")).status,401);
+ console.log("PASS: built Worker old WebCrypto cookie, owner, session hash, v1 tag, prepared hash and revocation");
  console.log("PASS: built Worker authenticated HTML, direct asset routing, scripts/audio and isolated portable import API");
 }finally{await mf.dispose()}
+
 

@@ -4,7 +4,7 @@
 // byte-aligned DEFLATE sequence. Signed fragments can be reused by this owner
 // and epoch. Commit joins them and checks one account/revision/session CAS.
 import { Buffer } from 'node:buffer';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { deflateRawSync, gunzipSync, constants, crc32 } from 'node:zlib';
 import { validateTransferData, emptyTransferTarget } from './portable-progress-validation.mjs';
 import { prepareSplitBase, prepareSplitChunk, appendSplit } from './prepared-split.mjs';
@@ -33,7 +33,7 @@ function verify(key,owner,epoch,type,proof){
  return timingSafeEqual(expected,Buffer.from(proof.mac,'hex'));
 }
 export async function storedHash(payload){
- return Buffer.from(await crypto.subtle.digest('SHA-256',enc.encode(payload))).toString('hex');
+ return createHash("sha256").update(payload,"utf8").digest("hex");
 }
 function segment(s){
  const raw=bytes(s);
@@ -174,4 +174,5 @@ export async function assemblePrepared(env,owner,epoch,base,parts){
  if(payload.length>savedLimit)throw new PreparedCapacity();
  return payload;
 }
+
 

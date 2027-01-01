@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
+const enc=new TextEncoder();
 // Separate staging-only D1 table. No progress access.
-export const sessionTokenHash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),v=>v.toString(16).padStart(2,"0")).join("");
+export const sessionTokenHash=async value=>createHash("sha256").update(enc.encode(value)).digest("hex");
 export async function issueSession(db,id,subject,clientId,expires) {
   await db.prepare("INSERT INTO hh_auth_sessions (token_hash,subject,client_id,expires_at) VALUES (?,?,?,?)").bind(await sessionTokenHash(id),subject,clientId,expires).run();
 }
@@ -11,3 +13,4 @@ export async function revokeSession(db,id) {
   if(typeof id!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(id)) throw Error("session id");
   await db.prepare("DELETE FROM hh_auth_sessions WHERE token_hash=?").bind(await sessionTokenHash(id)).run();
 }
+

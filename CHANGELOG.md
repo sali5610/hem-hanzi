@@ -1,3 +1,4 @@
+- 01/01/2027: Giảm CPU lặp lại của xác thực, băm tiến trình và progress tag bằng native SHA-256/HMAC; giữ tương thích cookie, proof, hash, quyền truy cập, CAS và bản lưu cũ. Thêm oracle WebCrypto cho bản Worker build; CPU p99 provider chưa được xác minh. Không deploy.
 - 01/01/2027: Kiểm tra độ dài, định dạng, nhãn trùng khi nhập cấp mới. Chạy test hiện đáp án và phát âm trên thẻ gốc lẫn thẻ mở rộng.
 - 01/01/2027: Tự đọc thẻ khi hiện đáp án âm/ngữ cảnh. Cân độ dài lựa chọn ở kiểm tra nghĩa, nghe, điền địa điểm và đọc/nghe câu.
 - 01/01/2027: Kiểm tra trí nhớ dùng nghĩa gọn cho cả đáp án đúng và nhiễu, ưu tiên độ dài tương tự khi tạo lựa chọn bổ sung. Giữ lời gợi ý ở chiều ngược lại.
