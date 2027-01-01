@@ -650,3 +650,14 @@ dialog#detail { --reader-gutter: clamp(12px, 3vw, 24px); padding: 0; overflow: h
  font-weight:700;
  line-height:1.4;
 }
+
+/* Touch tablets: leave space for the lesson below single and gallery art. */
+@media (min-width: 680px) and (min-height: 500px) and (any-pointer: coarse) {
+  #detail #detailbody .study-summary > .word-art,
+  #detail #detailbody .card-context-gallery > .word-art {
+    max-width: min(220px, 20vh);
+    max-height: min(220px, 20vh);
+    margin-inline: auto;
+    object-fit: contain;
+  }
+}

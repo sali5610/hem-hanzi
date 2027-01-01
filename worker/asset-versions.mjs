@@ -3,7 +3,7 @@ export const ASSET_VERSIONS={
  "app.js": "fffa35888162",
  "assembly.css": "0ec2452f7f76",
  "buttons.css": "1d8cd6955c7d",
- "card-gallery.js": "5e0a08ca17c3",
+ "card-gallery.js": "d08d59b01c90",
  "character-structure-data.js": "27108e678ea5",
  "character-structures.js": "28abeac5d3a7",
  "cloud-save.js": "e1074ca951ed",
@@ -33,5 +33,5 @@ export const ASSET_VERSIONS={
  "study-cards.css": "3308bdb5b0cd",
  "study-cards.js": "9b541819617e",
  "style.css": "c95c495df225",
- "town-theme.css": "48a43622dc17"
+ "town-theme.css": "0911e4f2adda"
 };
