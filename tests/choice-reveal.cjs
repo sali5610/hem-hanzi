@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict');
 const {makeApp}=require('./game-harness.cjs');
+if(require.main===module){
 const run=makeApp().run;
 run(require('fs').readFileSync('public/context-data.js','utf8'));
 run(require('fs').readFileSync('public/context-practice.js','utf8'));
@@ -10,9 +11,14 @@ for(const h of ['西安饭店','大兴机场']){
  assert.equal(new Set(q.options).size,4);
  assert(q.options.every(v=>v.length===4)&&q.answer===h&&q.options.includes(h));
 }
+checkReveal(run,"hskCards.find(c=>c.h==='我'&&c.p==='wǒ'&&!c.support)");
+}
+module.exports=checkReveal;
+function checkReveal(run,expression){
+const expected=run("JSON.stringify([("+expression+").h,("+expression+").p,true])");
 // Use the real submit and reveal bindings with a deterministic persistence boundary.
 run(`
- const fixtureCard=hskCards.find(c=>c.h==='我'&&c.p==='wǒ'&&!c.support);
+ const fixtureCard=${expression};
  const fixtureId=cardId(fixtureCard),fixtureButtons=[0,1].map(i=>({dataset:{recallOption:String(i)}}));
  let fixtureTurn,fixtureTarget,fixtureSkip={},fixtureSpoken=[],fixtureSave=true,fixtureHtml='';
  const fixturePage=$('#reviewdrawerpage');
@@ -33,8 +39,8 @@ run(`
  gameTone=()=>{};
  speakCards=cards=>fixtureSpoken.push([cards[0].h,cards[0].p,fixtureHtml.includes('recall-close')&&!fixtureHtml.includes('data-recall-option')]);
  function fixtureStart(skill){
-  const options=skill==='reading'?['wǒ','wó']:['我','你'];
-  fixtureTarget={id:fixtureId,skill,basis:1,gloss:'tôi',question:{options,answer:options[0],signature:srsExactCardKey(fixtureCard),prompt:'我'}};
+  const options=skill==='reading'?[fixtureCard.p,'wó']:[fixtureCard.h,'你'];
+  fixtureTarget={id:fixtureId,skill,basis:1,gloss:'tôi',question:{options,answer:options[0],signature:srsExactCardKey(fixtureCard),prompt:fixtureCard.h}};
   fixtureTurn={targets:[fixtureTarget],index:0,results:[]};
   fixtureSpoken=[];renderSupplementalReview();
  }
@@ -44,8 +50,9 @@ for(const skill of ['reading','context'])for(const choice of [0,1,null]){
  assert.equal(run('fixtureSpoken.length'),0);
  run('globalThis.tap='+(choice===null?'fixtureSkip':'fixtureButtons['+choice+']')+'.onclick;tap();tap();renderSupplementalReview()');
  assert.equal(run('fixtureTurn.results[0]'),choice===null?'skipped':choice?'incorrect':'correct');
- assert.equal(run('JSON.stringify(fixtureSpoken)'),JSON.stringify([['我','wǒ',true]]));
+ assert.equal(run('JSON.stringify(fixtureSpoken)'),'['+expected+']');
 }
 run("fixtureStart('reading');fixtureSave=false;fixtureSkip.onclick()");
 assert.equal(run('fixtureSpoken.length'),0);
 console.log('Reading/context reveal, stale taps, failed save and option lengths PASS');
+}

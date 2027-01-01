@@ -1,3 +1,6 @@
+### 01/01/2027 · Curriculum regression coverage
+- Base ff5e98aaee48a1221f96ae717a410b30ac71eb2d. npm run test:curriculum passed (7 new rejection cases, shared reveal tests, 859 meanings). HSK2/3 fixtures only, no real extension pack or physical device audio tested. Development only.
+
 ### 01/01/2027 · Answer choices and speech on reveal
 - Base 2bdc0486adfdf39b327a319ba90287c725498257. Supplemental reading/context speaks the exact card on accepted reveal, including skip. Repaint, duplicate tap and rejected writes stay silent. Preserve existing speech mixer. Balance long meanings, context place peers, sound choices and transfer pairs. Keep authored contrast groups.
 - Tested active-recall (859 meanings, 6745 existing assertions), choice-reveal (mock persistence and speech), context-practice, transfer, audio-settings and asset version check. Pending physical iOS audio and full build. Development only.

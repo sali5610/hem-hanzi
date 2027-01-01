@@ -7,3 +7,9 @@
 5. Chạy ACCEPTANCE_CRITERIA.md, cập nhật WORK_STATUS.md và CHANGELOG.md. Chỉ ghi nhận phạm vi đã kiểm tra.
 
 prepare:curriculum cũng cập nhật COURSE_RECALL trong public/active-recall.js và COURSE_DESCRIPTORS trong public/storage-legacy-registry.mjs. Commit cùng public/hsk-data.js và hash tài nguyên. Không xóa định danh cũ hoặc đổi nghĩa dưới cùng khóa. Chạy test:curriculum, recall-catalogue, storage-model-v2, storage-fsrs-v2 và storage-migration-v2 cục bộ trước khi mở cấp.
+
+### Chống lộ đáp án khi nhập bài
+- review.recognition dùng một nghĩa gọn, tối đa 22 ký tự. Tách lời giải và ghi chú khỏi lựa chọn. Khi nhãn dài từ 10 ký tự, kiểm tra hai đầu dãy độ dài với hệ số 1,55 so với nhãn kế bên.
+- review.context dùng chữ Hán. Từ ba lựa chọn trở lên cần ít nhất một phương án nhiễu cùng số chữ với đáp án. Giữ cặp đối chiếu hai từ khi cần phân biệt cách dùng.
+- Mọi nhóm phải khác nhau sau chuẩn hóa chữ hoa, khoảng trắng và Unicode. Pinyin cùng cách viết gốc, khác thanh.
+- npm run test:curriculum kiểm tra thêm màn hiện kết quả âm và ngữ cảnh trên thẻ gốc và thẻ mẫu mở rộng. Kiểm tra thủ công tính hợp nghĩa của nhiễu và nghe bản ghi trên thiết bị khi có bài thật.
