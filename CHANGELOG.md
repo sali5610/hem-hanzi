@@ -1,3 +1,4 @@
+- 01/01/2027: Kiểm tra trí nhớ dùng nghĩa gọn cho cả đáp án đúng và nhiễu, ưu tiên độ dài tương tự khi tạo lựa chọn bổ sung. Giữ lời gợi ý ở chiều ngược lại.
 - 01/01/2027: production read-only CPU observation: 318 successes, 0 errors, p99 23.808ms vs old 23.355ms; max 37.138ms vs 49.218ms. Aggregate evidence does not establish CPU headroom or route attribution. No production changes.
 
 - 01/01/2027: repin read-only Cloudflare aggregate CPU diagnostic to active production release and compatible rollback; post-release metrics pending, no app or production change.

@@ -58,3 +58,21 @@ function regression(engine,rows){
  return {assertions:n,questions:count,bank:new Set(rows.map(r=>r[0])).size,exactEntries:rows.length};
 }
 console.log('Phase 4 isolated engine', regression(recallEngine,[...recallBank,...recallContextBank]));
+
+function checkMeaningChoices(){
+ const e=recallEngine;
+ let total=0;
+ for(const [senseId,h,p,m] of [...recallBank,...recallContextBank]){
+  const card={senseId,h,p,m,radical:senseId.startsWith('radical-')};
+  const q=e.makeDueQuestion(card,{modality:'glyph-to-meaning',sessionId:'meaning',questionId:senseId,rng:()=>0.32});
+  if(!q||!e.validateFrozenQuestion(card,q))throw Error('invalid meaning '+senseId);
+  const state=e.transition(q,e.start(q),{type:'show-options'});
+  const options=e.view(q,state).options,labels=options.map(o=>o.label);
+  if(new Set(labels).size!==labels.length||labels.some(x=>!x||x.length>22||/[;“”,。:\p{Script=Han}]/u.test(x)))throw Error('meaning labels '+senseId+' '+labels);
+  const correct=options.filter(o=>e.transition(q,state,{type:'submit',ids:[o.id]}).outcome==='correct');
+  if(correct.length!==1||senseId==='part-看'&&correct[0].label!=='nhìn')throw Error('grading '+senseId);
+  total++;
+ }
+ return total;
+}
+console.log('Meaning choices',checkMeaningChoices());
