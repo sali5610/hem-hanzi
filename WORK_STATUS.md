@@ -1,3 +1,6 @@
+### 01/01/2027 · Release request — exact candidate full QA
+- Dung yêu cầu Chốt deploy. Base `20028fdb9d19aa494f4de5862ff584aad29003fa`, staging 53078639646 SUCCESS. Trigger existing 8-job full QA once with this record-only commit; no changes to application, tests, or gates. Pending exact-SHA 8/8, reader-compatible rollback, provider CPU acceptance/evidence and applicable physical iOS acceptance. No PASS, main merge or production publish claimed yet.
+
 ### 01/01/2027 · CPU authenticated path scoped QA SUCCESS
 - Exact tested source `6ef2a3b2bc8f37b25ef399dcea4908599baf3775`: [53078167786](https://github.com/sali5610/hem-hanzi/actions/runs/53078167786), standalone-qa SUCCESS. Guard 42, cloud-save quota/offline/reconnect, Google OAuth/Workerd native cookie/hash + redirect, portable import/progress, HMAC 102, audio/validation/operator, build and synthetic staging binding (no deploy), real built Worker old WebCrypto cookie/owner/token/v1 tag/prepared hash/revocation, large gzip and 1.2 MB split session exact restore/replay PASS. Earlier inline test failure fixed. Other unrelated jobs skipped by scoped QA; full 8/8 and provider p99 NOT verified. Local synthetic benchmark only; production untouched. No static staging deployment for this back-end-only measurement; static preview cannot validate provider CPU. No main merge or production deploy.
 
