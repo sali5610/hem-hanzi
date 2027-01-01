@@ -71,6 +71,9 @@ function checkMeaningChoices(){
   if(new Set(labels).size!==labels.length||labels.some(x=>!x||x.length>22||/[;“”,。:\p{Script=Han}]/u.test(x)))throw Error('meaning labels '+senseId+' '+labels);
   const correct=options.filter(o=>e.transition(q,state,{type:'submit',ids:[o.id]}).outcome==='correct');
   if(correct.length!==1||senseId==='part-看'&&correct[0].label!=='nhìn')throw Error('grading '+senseId);
+  const length=correct[0].label.length;
+  const longestOther=Math.max(...options.filter(o=>o.id!==correct[0].id).map(o=>o.label.length));
+  if(length>=10&&length>1.55*longestOther)throw Error('meaning length outlier '+senseId);
   total++;
  }
  return total;

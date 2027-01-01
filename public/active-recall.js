@@ -6150,7 +6150,7 @@ function makeRecallEngine(rows){
   if(!q||!s)return null;
   // Only this projection is safe for the prompt renderer/accessible labels.
   const result={stage:s.stage,modality:q.modality,prompt:q.prompt,...(q.modality==='meaning-to-glyph'?{responseKind:q.ordered?'word':'single-character'}:{})};
-  if(s.stage==='choices')Object.assign(result,{options:q.modality==='glyph-to-meaning'?meaningOptions(q.options):q.options.map(o=>({...o})),ordered:q.ordered,selectionCount:q.ordered?q.answer.length:1,hasHint:!!q.hint,hint:s.hintUsed?q.hint:null});
+  if(s.stage==='choices')Object.assign(result,{options:q.modality==='glyph-to-meaning'?meaningOptions(q.options,q.cardId):q.options.map(o=>({...o})),ordered:q.ordered,selectionCount:q.ordered?q.answer.length:1,hasHint:!!q.hint,hint:s.hintUsed?q.hint:null});
   if(['reveal','done'].includes(s.stage))Object.assign(result,{outcome:s.outcome,selected:s.selected.slice()});
   return result;
  }
@@ -6208,7 +6208,9 @@ const shortSenses={
  'part-10-么':'hỏi ý kiến','part-11-生':'người học','part-11-觉':'giấc ngủ','part-11-朋':'bạn',
  'part-13-打':'gọi điện','part-14-的':'thay danh từ','part-14-生':'người học',
  'radical-虫':'sâu bọ','radical-艮':'dừng lại','radical-虍':'đầu hổ','radical-豆':'đĩa chân cao',
- 'radical-鬯':'rượu tế','radical-鬲':'nồi ba chân','radical-龠':'sáo cổ','radical-殳':'vũ khí cán dài'
+ 'radical-鬯':'rượu tế','radical-鬲':'nồi ba chân','radical-龠':'sáo cổ','radical-殳':'binh khí',
+ '服务员-13':'người phục vụ','radical-丿':'nét phẩy','radical-卩':'phù tiết','radical-屮':'mầm non',
+ 'radical-疋':'bàn chân','radical-癶':'chân xòe','radical-黽':'ếch','radical-豸':'thú dài mình','radical-夂':'bước chân'
 };
 const brief=s=>s.split(/[;,(（]/)[0].replace(/^nghĩa riêng: /,'').replace(/ khi đứng riêng$/,'').trim().toLocaleLowerCase('vi');
 const meaningLabels=new Map();
@@ -6239,8 +6241,14 @@ const distinctions=new Map(Object.entries({
  'Giới thiệu địa điểm thực hiện hành động, như làm việc tại trường.':'tại',
  'Ở, có mặt tại một địa điểm; chẳng hạn hỏi ai đang ở đâu.':'có mặt'
 }));
-function meaningOptions(options){
- const short=options.map(o=>meaningLabel(o.label));
+// Use complete noun phrases across the set, including short animal/body names.
+const choicePhrases=new Map([
+ ['radical-豸',{'chim':'con chim','cá':'con cá','rùa':'con rùa','trâu':'con trâu'}],
+ ['radical-癶',{'tai':'đôi tai','mũi':'cái mũi','mắt':'đôi mắt','lưỡi':'cái lưỡi'}]
+]);
+function meaningOptions(options,id){
+ const phrases=choicePhrases.get(id);
+ const short=options.map(o=>phrases?.[o.label]||meaningLabel(o.label));
  const labels=short.map((s,i)=>short.indexOf(s)===short.lastIndexOf(s)?s:distinctions.get(options[i].label)||s);
  return labels.every(Boolean)&&new Set(labels).size===options.length?
   options.map((o,i)=>({...o,label:labels[i]})):options.map(o=>({...o}));

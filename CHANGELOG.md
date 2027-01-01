@@ -1,3 +1,4 @@
+- 01/01/2027: Tự đọc thẻ khi hiện đáp án âm/ngữ cảnh. Cân độ dài lựa chọn ở kiểm tra nghĩa, nghe, điền địa điểm và đọc/nghe câu.
 - 01/01/2027: Kiểm tra trí nhớ dùng nghĩa gọn cho cả đáp án đúng và nhiễu, ưu tiên độ dài tương tự khi tạo lựa chọn bổ sung. Giữ lời gợi ý ở chiều ngược lại.
 - 01/01/2027: production read-only CPU observation: 318 successes, 0 errors, p99 23.808ms vs old 23.355ms; max 37.138ms vs 49.218ms. Aggregate evidence does not establish CPU headroom or route attribution. No production changes.
 

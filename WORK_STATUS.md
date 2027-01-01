@@ -1,3 +1,7 @@
+### 01/01/2027 · Answer choices and speech on reveal
+- Base 2bdc0486adfdf39b327a319ba90287c725498257. Supplemental reading/context speaks the exact card on accepted reveal, including skip. Repaint, duplicate tap and rejected writes stay silent. Preserve existing speech mixer. Balance long meanings, context place peers, sound choices and transfer pairs. Keep authored contrast groups.
+- Tested active-recall (859 meanings, 6745 existing assertions), choice-reveal (mock persistence and speech), context-practice, transfer, audio-settings and asset version check. Pending physical iOS audio and full build. Development only.
+
 ### 01/01/2027 · Kiểm tra trí nhớ — chọn nghĩa
 - Base e9d50ccc9092b1fdaebf74642efae91f97ae7675. Compact choice projection, deduplicate and rank supplemental options. Original IDs and grading preserved. Legacy validation retained.
 - V8 isolated engine 6745 assertions, 859 meaning entries and 859 pre-change question fixtures checked. Pending device QA and full build. Development only.

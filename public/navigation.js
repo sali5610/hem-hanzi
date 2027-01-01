@@ -2178,6 +2178,12 @@ function srsLessonQuestion(card,skill,signature){
  }
  return null;
 }
+// These two place names have no three eligible four-character peers in HSK1.
+// Keep the translation and the original option count for saved permutations.
+const placePeers=new Map([
+ ['西安饭店',['北京饭店','上海饭店','广州饭店']],
+ ['大兴机场',['首都机场','虹桥机场','浦东机场']]
+]);
 const srsSentenceQuestions=new Map();
 function srsSupplementalQuestion(card,skill,variant=0){
  if(!card||card.radical||card.kind==='radical'||card.pos==='Bộ thủ'||card.componentOnly||!card.p)return null;
@@ -2194,7 +2200,8 @@ function srsSupplementalQuestion(card,skill,variant=0){
   const questions=srsContextQuestions().get(signature)||[];
   if(questions.length)return {...questions[variant%questions.length],signature,skill};
   if(!srsSentenceQuestions.has(signature))srsSentenceQuestions.set(signature,srsLessonQuestion(card,skill,signature));
-  return srsSentenceQuestions.get(signature);
+  const sentence=srsSentenceQuestions.get(signature),peers=placePeers.get(sentence?.answer);
+  return peers?{...sentence,options:[sentence.answer,...peers]}:sentence;
  }
  if(skill!=='reading')return null;
  const engine=smartDueRuntime()?.engine;
@@ -2264,7 +2271,10 @@ function supplementalTarget(draft,index){
  const t=draft.targets[index],card=t&&reviewCardFor(t.id),item=t&&book[t.id];
  if(!card||!item||!Array.isArray(t.order)||!Number.isSafeInteger(t.variant)||t.variant<0)return null;
  const q=srsSupplementalQuestion(card,t.skill,t.variant);
- if(!q||supplementalQuestionKey(q)!==t.questionKey||t.order.length!==q.options.length||t.order.some(n=>!Number.isInteger(n)||n<0||n>=q.options.length)||new Set(t.order).size!==q.options.length)return null;
+ // A pending turn may still have the previous option fingerprint. Only
+ // migrate the two exact historical sets, using the same shuffled indices.
+ const original=t.skill==='context'&&placePeers.has(q?.answer)&&srsSentenceQuestions.get(q.signature);
+ if(!q||(supplementalQuestionKey(q)!==t.questionKey&&(!original||supplementalQuestionKey(original)!==t.questionKey))||t.order.length!==q.options.length||t.order.some(n=>!Number.isInteger(n)||n<0||n>=q.options.length)||new Set(t.order).size!==q.options.length)return null;
  return {...t,question:{...q,options:t.order.map(n=>q.options[n])},token:draft.id+':'+index,gloss:card.m};
 }
 // Legacy localStorage commits book before navigation. An abrupt process
@@ -2355,9 +2365,13 @@ function renderSupplementalReview(){
  frame(prompt+'<div class="recall-options'+(reading?'':' recall-hanzi')+'">'+q.options.map((option,i)=>'<button type="button" data-recall-option="'+i+'"'+(reading?' lang="zh-Latn"':' lang="zh-CN"')+'>'+escapeText(option)+'</button>').join('')+'</div><button id="recall-skip">Không nhớ</button><button type="button" class="due-review-action" id="recall-close">Dừng lượt</button>');
  const answer=value=>{
   if(!current()||draft.results.length!==draft.index||supplementalStoredVerdict(draft,draft.index)||!stillDue()||value!==null&&!q.options.includes(value)){if(current())renderSupplementalReview();return;}
+  const spokenCard=reviewCardFor(target.id);
   const next={...draft,results:[...draft.results,value===null?'skipped':value===q.answer?'correct':'incorrect']};
   if(write(next,()=>{if(!srsSupplementalRecord(target,value))throw Error('supplemental-grade-rejected');})){
-   if(value!==null)gameTone(value===q.answer?'right':'wrong');renderSupplementalReview();
+   if(value!==null)gameTone(value===q.answer?'right':'wrong');
+   renderSupplementalReview();
+   // Stay within the tap gesture on iOS. Repaints and resumed verdicts are silent.
+   if(spokenCard&&srsExactCardKey(spokenCard)===q.signature)speakCards([spokenCard]);
   }
  };
  for(const button of page.querySelectorAll('[data-recall-option]'))button.onclick=()=>answer(q.options[Number(button.dataset.recallOption)]);
@@ -4366,7 +4380,7 @@ const more=[
 [[0],'1/text-3-3','老师，再见！','同学','Tin nhắn','Người nhắn đang làm gì?','Chào tạm biệt bạn học|Cảm ơn bạn học','Bạn ơi, tạm biệt!','再见 là lời chào khi chia tay. Người được chào đứng trước dấu phẩy.'],
 [[0],'1/text-3-3','老师，再见！','大家','Lớp học','Lời này nói với ai?','Nhiều người|Một người','Tạm biệt mọi người!','大家 là mọi người. 再见 dùng khi chia tay.'],
 [[0],'1/text-1-1','小语，你好！','同学','Tin nhắn','Người viết chào ai?','Bạn học|Thầy giáo','Chào bạn!','你好 là lời chào. Người được chào đứng trước dấu phẩy.'],
-[[0,3],'2/text-2-1','我不是李文。','你 学生','Làm quen','Người nghe có phải học sinh không?','Không phải|Phải','Bạn không phải là học sinh.','不 đứng trước 是 để phủ định.'],
+[[0,3],'2/text-2-1','我不是李文。','你 学生','Làm quen','Người nghe có phải học sinh không?','Không phải|Đúng vậy','Bạn không phải là học sinh.','不 đứng trước 是 để phủ định.'],
 [[3],'2/text-3-1','很高兴认识你！','大家','Làm quen','Người nói đang gặp ai?','Nhiều người mới|Một người quen cũ','Rất vui được làm quen với mọi người!','认识 + người: làm quen với ai. 大家 là mọi người.'],
 [[0],'2/text-3-2','老师也很高兴。','同学','Tin nhắn','Bạn học cảm thấy thế nào?','Vui|Buồn','Bạn học cũng rất vui.','也 đứng trước 很高兴: thêm một người cũng vui.'],
 [[0],'2/text-2-2','老师，对不起！','同学','Tin nhắn','Người nhắn đang làm gì?','Xin lỗi bạn học|Cảm ơn bạn học','Bạn ơi, xin lỗi nhé!','对不起 là lời xin lỗi. Người nghe đứng trước dấu phẩy.'],
@@ -4378,7 +4392,7 @@ const more=[
 [[0],'3/grammar-3-1','我不忙。','我们','Tin nhắn','Nhóm này có thời gian không?','Có, họ không bận|Không, họ rất bận','Chúng tôi không bận.','不 đứng trước 忙 để phủ định.'],
 [[1],'3/grammar-2-1','我姐姐','男朋友','Nhãn đồ vật','Món đồ này của ai?','Bạn trai tôi|Chị gái tôi','Bạn trai tôi','Với người thân thiết, 我 có thể đứng ngay trước danh từ, không cần 的.'],
 [[4],'3/grammar-1-1','这是谁的老师？','姐姐','Gia đình','Người hỏi muốn biết gì?','Đây là chị gái của ai|Chị gái này tên gì','Đây là chị gái của ai?','谁的 hỏi người sở hữu hoặc quan hệ.'],
-[[2],'4/grammar-1-1','她没有妹妹。','哥哥','Gia đình','Cô ấy có anh trai không?','Không có|Có','Cô ấy không có anh trai.','没有 phủ định 有.'],
+[[2],'4/grammar-1-1','她没有妹妹。','哥哥','Gia đình','Cô ấy có anh trai không?','Không có|Có đấy','Cô ấy không có anh trai.','没有 phủ định 有.'],
 [[2],'4/grammar-1-1','你有哥哥吗？','女儿','Tin nhắn','Người hỏi muốn biết gì?','Có con gái không|Con gái mấy tuổi','Bạn có con gái không?','有 … 吗 hỏi có hay không.'],
 [[1,3],'4/text-3-1','我儿子今年六岁。','女儿 八','Gia đình','Con gái bao nhiêu tuổi?','8|6','Con gái tôi năm nay tám tuổi.','Số + 岁 chỉ tuổi. 今年 là năm nay.'],
 [[4],'4/text-3-2','她有几个哥哥？','孩子','Gia đình','Người hỏi muốn biết gì?','Có mấy đứa con|Con bao nhiêu tuổi','Cô ấy có mấy đứa con?','几 hỏi số lượng nhỏ, đứng trước lượng từ 个.'],
@@ -4410,10 +4424,10 @@ const more=[
 [[2],'8/text-2-2','你上午十点能到吗？','九','Tin nhắn','Người hỏi muốn bạn đến lúc nào?','9:00|10:00','Bạn có thể đến lúc chín giờ sáng không?','能到吗 hỏi có đến được không.'],
 [[2],'8/grammar-2-1','我在学校吃午饭。','家','Sinh hoạt','Người này ăn trưa ở đâu?','Ở nhà|Ở trường','Tôi ăn trưa ở nhà.','在 + nơi đứng trước hành động.'],
 [[3],'8/grammar-2-1','爸爸不在医院工作。','学校','Công việc','Bố có làm việc ở trường không?','Không|Có','Bố không làm việc ở trường.','不 đứng trước 在 để phủ định cả cụm.'],
-[[1],'8/grammar-3-1','我下午不能到。','明天','Tin nhắn','Ngày mai người này đến được không?','Không đến được|Đến được','Ngày mai tôi không đến được.','不能 là không thể.'],
+[[1],'8/grammar-3-1','我下午不能到。','明天','Tin nhắn','Ngày mai người này đến được không?','Không thể đến|Có thể đến','Ngày mai tôi không đến được.','不能 là không thể.'],
 [[3],'8/grammar-3-1','你能去书店吗？','医院','Tin nhắn','Người hỏi nhờ đi đâu?','Bệnh viện|Nhà sách','Bạn có thể đến bệnh viện không?','能 + 去 + nơi: có thể đi đến đâu.'],
 [[0],'9/grammar-1-1','椅子上有两本书。','桌子','Sinh hoạt','Có gì trên bàn?','Hai quyển sách|Hai cái ghế','Trên bàn có hai quyển sách.','Nơi + 上 + 有: trên đó có gì.'],
-[[0],'9/grammar-1-1','桌子上没有书。','椅子','Sinh hoạt','Trên ghế có sách không?','Không có|Có','Trên ghế không có sách.','没有 phủ định 有.'],
+[[0],'9/grammar-1-1','桌子上没有书。','椅子','Sinh hoạt','Trên ghế có sách không?','Không có|Có đấy','Trên ghế không có sách.','没有 phủ định 有.'],
 [[0],'9/text-2-1','这本书是谁的？','那','Nhãn đồ vật','Người hỏi muốn biết gì?','Cuốn sách là của ai|Cuốn sách tên gì','Cuốn sách kia là của ai?','那 là kia. 谁的 hỏi chủ sở hữu.'],
 [[1],'9/text-3-1','我白天在家读书。','晚上','Sinh hoạt','Buổi tối người này làm gì?','Đọc sách|Xem phim','Buổi tối tôi đọc sách ở nhà.','Thời gian, rồi nơi chốn, rồi hành động.'],
 [[2],'9/text-3-2','我和朋友读书。','姐姐','Sinh hoạt','Người này đọc sách cùng ai?','Chị gái|Bạn bè','Tôi đọc sách cùng chị gái.','和 + người: cùng ai làm việc gì.'],
@@ -4430,7 +4444,7 @@ const more=[
 [[0],'11/grammar-2-1','她正在读书。','弟弟','Gia đình','Em trai đang làm gì?','Đọc sách|Ngủ','Em trai đang đọc sách.','正在 đứng trước hành động đang diễn ra.'],
 [[0],'11/grammar-1-1','你忙不忙？','姐姐','Tin nhắn','Người nhắn hỏi gì?','Chị có bận không|Chị đang ở đâu','Chị có bận không?','忙不忙 lặp khẳng định và phủ định để hỏi có hay không.'],
 [[4],'11/grammar-1-1','你是不是学生？','大学生','Làm quen','Người hỏi muốn biết gì?','Có phải sinh viên không|Học trường nào','Bạn có phải là sinh viên không?','是不是 hỏi phải hay không phải.'],
-[[1],'11/grammar-3-1','我今天不想开车。','明天','Di chuyển','Ngày mai người này muốn lái xe không?','Không muốn|Muốn','Ngày mai tôi không muốn lái xe.','不想 là không muốn.'],
+[[1],'11/grammar-3-1','我今天不想开车。','明天','Di chuyển','Ngày mai người này muốn lái xe không?','Không muốn|Có muốn','Ngày mai tôi không muốn lái xe.','不想 là không muốn.'],
 [[1],'11/grammar-3-1','你明天要做什么？','今天','Tin nhắn','Người hỏi muốn biết gì?','Hôm nay định làm gì|Hôm nay đi đâu','Hôm nay bạn định làm gì?','要 trước động từ diễn tả dự định.'],
 [[0,1],'11/text-3-2','他今天要去哪儿？','弟弟 明天','Gia đình','Người hỏi muốn biết gì?','Em trai định đi đâu|Em trai đi bằng gì','Ngày mai em trai định đi đâu?','要去 là định đi. 哪儿 hỏi nơi chốn.'],
 [[0],'12/text-2-2','妈妈生病了。','爸爸','Tin nhắn','Ai bị bệnh?','Bố|Mẹ','Bố bị bệnh rồi.','了 cuối câu báo một tình trạng mới.'],
@@ -4453,11 +4467,11 @@ const more=[
 [[4],'14/grammar-3-1','他们都不是老师。','医生','Công việc','Trong nhóm có ai là bác sĩ không?','Không ai|Tất cả','Họ đều không phải bác sĩ.','都不 là tất cả đều không.'],
 [[4],'14/grammar-3-1','他们不都是学生。','老师','Công việc','Câu này nói gì?','Không phải ai cũng là giáo viên|Không ai là giáo viên','Họ không phải ai cũng là giáo viên.','不都 là không phải tất cả. Khác với 都不.'],
 [[4],'14/text-2-2','我们都会说汉语。','中文','Làm quen','Mọi người đều biết làm gì?','Nói tiếng Trung|Viết tiếng Trung','Chúng tôi đều nói được tiếng Trung.','都 đứng trước 会 để nói tất cả đều biết.'],
-[[0],'15/text-2-3','北京很好玩儿。','中国','Di chuyển','Người nói nhận xét gì về Trung Quốc?','Đi chơi rất vui|Rất đắt','Trung Quốc rất vui.','好玩儿 là vui, thú vị khi đi chơi.'],
+[[0],'15/text-2-3','北京很好玩儿。','中国','Di chuyển','Người nói nhận xét gì về Trung Quốc?','Chơi rất vui|Giá rất đắt','Trung Quốc rất vui.','好玩儿 là vui, thú vị khi đi chơi.'],
 [[0],'15/text-2-2','我明年想去西安。','妈妈','Di chuyển','Mẹ muốn đi đâu?','Tây An|Bắc Kinh','Năm sau mẹ muốn đi Tây An.','明年 chỉ thời gian. Địa danh đứng sau 去.'],
 [[3],'15/text-1-2','我爱吃包子，也爱吃饺子。','面条儿','Thực đơn','Người này thích món nào?','Mì và sủi cảo|Chỉ bánh bao','Tôi thích ăn mì, cũng thích ăn sủi cảo.','爱 + hành động: rất thích làm gì.'],
 [[4],'15/text-1-3','您多喝一点儿水。','茶','Tin nhắn','Người nói khuyên gì?','Uống thêm trà|Ăn thêm cơm','Ngài uống thêm chút trà nhé.','多 trước động từ là làm nhiều hơn, thêm.'],
-[[2],'15/text-3-3','我们在机场外边见吧！','学校','Tin nhắn','Hẹn gặp ở đâu?','Bên ngoài trường|Ở sân bay','Chúng ta gặp nhau bên ngoài trường nhé!','在 + nơi + 外边: bên ngoài nơi đó.'],
+[[2],'15/text-3-3','我们在机场外边见吧！','学校','Tin nhắn','Hẹn gặp ở đâu?','Ngoài trường|Tại sân bay','Chúng ta gặp nhau bên ngoài trường nhé!','在 + nơi + 外边: bên ngoài nơi đó.'],
 [[3,8],'15/grammar-1-1','我想去北京，还想去西安。','西安 北京','Di chuyển','Người này muốn đi đâu?','Tây An và Bắc Kinh|Chỉ Bắc Kinh','Tôi muốn đi Tây An, còn muốn đi Bắc Kinh nữa.','还 nối thêm một mong muốn nữa.'],
 [[0],'15/text-1-3','大家多吃一点儿。','你们','Sinh hoạt','Người nói mời làm gì?','Ăn thêm|Uống thêm','Các bạn ăn thêm chút nữa nhé.','多吃一点儿 là ăn thêm một chút.'],
 // Đoán chữ lạ: the target is the only unlearned word; the clue names a component, not the answer.
