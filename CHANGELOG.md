@@ -1,3 +1,5 @@
+- 01/01/2027: production read-only CPU observation: 318 successes, 0 errors, p99 23.808ms vs old 23.355ms; max 37.138ms vs 49.218ms. Aggregate evidence does not establish CPU headroom or route attribution. No production changes.
+
 - 01/01/2027: repin read-only Cloudflare aggregate CPU diagnostic to active production release and compatible rollback; post-release metrics pending, no app or production change.
 
 - 01/01/2027: LOCAL-QUOTA release SUCCESS: exact candidate `0d528a969d9164ddb7d83231a58a243c35b4afbb`, full QA 8/8, physical iPhone native synthetic acceptance, active Worker `c00d7756-5027-4237-b07d-0b05409b2837` 100%, inactive compatible rollback `1efbb738-5930-4793-a56e-11670c8130ae`, smoke + manifest exact match PASS. User accepted unverified provider CPU risk for this release only; no database or real progress changes.
