@@ -1,3 +1,4 @@
+- 01/01/2027: Production HSK1 release `f6c0c4b` / main `e23f929`: cân bằng đáp án, phát âm khi reveal, curriculum regression, dropdown HSK1/HSK2 disabled và tối ưu CPU hot path. Full QA 8/8, Cloudflare publish/smoke/compatible rollback SUCCESS; chưa xác minh CPU p99 thực tế (Dung chấp nhận riêng release này).
 - 01/01/2027: CPU auth scoped QA 53078167786 SUCCESS trên 6ef2a3b2bc8f, gồm built Worker và oracle tương thích dữ liệu cũ. Chưa xác nhận p99 Cloudflare production; không deploy.
 - 01/01/2027: Sửa harness test Workerd ghép hai module auth/session; giữ toàn bộ kiểm tra redirect và thêm oracle chữ ký/hash WebCrypto. Không thay đổi logic xác thực.
 - 01/01/2027: Bản đồ Học có menu chọn cấp, mặc định HSK 1, HSK 2 tạm khóa.
