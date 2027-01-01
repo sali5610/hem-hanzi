@@ -33,8 +33,8 @@ def check():
     print("Worker settings safe summary: "+json.dumps({k:v for k,v in safe.items() if isinstance(v,(int,float,bool)) or v is None}))
 
 # This one read-only baseline is pinned to the currently active release.
-EXPECTED_ACTIVE = "095c9ee4-b4c6-4db4-bb5a-f42a599ad1af"
-EXPECTED_ROLLBACK = "c42fffa7-704e-402f-8765-4982bf1a79f1"
+EXPECTED_ACTIVE = "c00d7756-5027-4237-b07d-0b05409b2837"
+EXPECTED_ROLLBACK = "1efbb738-5930-4793-a56e-11670c8130ae"
 def active_deployment():
     from datetime import datetime, timezone
     account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
@@ -71,7 +71,8 @@ def worker_outcomes(start,end):
         }) {
           dimensions { status }
           sum { requests errors }
-          quantiles { cpuTimeP50 cpuTimeP99 }
+          quantiles { cpuTimeP50 cpuTimeP95 cpuTimeP99 }
+          max { cpuTime }
         }
       } }
     }"""
@@ -98,8 +99,8 @@ def worker_outcomes(start,end):
         for row in rows:
             outcome = row["dimensions"]["status"]
             outcome = outcome if outcome in allowed else "other"
-            sums, quantiles = row.get("sum",{}), row.get("quantiles",{})
-            values = {k:v for k,v in {**sums,**quantiles}.items() if k in ("requests","errors","cpuTimeP50","cpuTimeP99") and isinstance(v,(int,float))}
+            sums, quantiles, maximum = row.get("sum",{}), row.get("quantiles",{}), row.get("max",{})
+            values = {k:v for k,v in {**sums,**quantiles,**maximum}.items() if k in ("requests","errors","cpuTimeP50","cpuTimeP95","cpuTimeP99","cpuTime") and isinstance(v,(int,float))}
             print(json.dumps({"outcome":outcome,**values},sort_keys=True))
         if not rows: print("No aggregate invocation rows returned")
     except urllib.error.HTTPError as error:
@@ -247,7 +248,10 @@ if __name__ == "__main__":
             deployed_at=active_deployment()
             end=datetime.now(timezone.utc)
             start=max(end-timedelta(hours=12),deployed_at)
-            print("Baseline window UTC: "+start.isoformat()+" to "+end.isoformat())
+            # Whole-second lower bound must not round into the previous deployment.
+            if start.microsecond: start=start.replace(microsecond=0)+timedelta(seconds=1)
+            if start>=end: raise ValueError("Active deployment observation window not yet available")
+            print("Post-release window UTC: "+start.isoformat()+" to "+end.isoformat())
             worker_outcomes(start,end)
             cpu_breakdown(start,end)
             fixed_route_coverage(start,end)

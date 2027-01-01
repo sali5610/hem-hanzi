@@ -6150,7 +6150,7 @@ function makeRecallEngine(rows){
   if(!q||!s)return null;
   // Only this projection is safe for the prompt renderer/accessible labels.
   const result={stage:s.stage,modality:q.modality,prompt:q.prompt,...(q.modality==='meaning-to-glyph'?{responseKind:q.ordered?'word':'single-character'}:{})};
-  if(s.stage==='choices')Object.assign(result,{options:q.options.map(o=>({...o})),ordered:q.ordered,selectionCount:q.ordered?q.answer.length:1,hasHint:!!q.hint,hint:s.hintUsed?q.hint:null});
+  if(s.stage==='choices')Object.assign(result,{options:q.modality==='glyph-to-meaning'?meaningOptions(q.options,q.cardId):q.options.map(o=>({...o})),ordered:q.ordered,selectionCount:q.ordered?q.answer.length:1,hasHint:!!q.hint,hint:s.hintUsed?q.hint:null});
   if(['reveal','done'].includes(s.stage))Object.assign(result,{outcome:s.outcome,selected:s.selected.slice()});
   return result;
  }
@@ -6197,6 +6197,63 @@ const glosses={
  'part-15-安':'Bình an, cũng là chữ sau trong tên thành phố Tây An.'
 };
 const clueFor=r=>glosses[r[0]]||r[9]||r[3];
+
+// Preserve the signed-off question and option IDs for grading and resume.
+// Context prompts explain compounds. Choice buttons need only one sense.
+const shortSenses={
+ '个':'lượng từ chung','件-10':'đếm quần áo','口-4':'đếm người trong nhà','的':'chỉ sở hữu','了-14':'đánh dấu hoàn tất',
+ 'part-老':'kính xưng','part-11-候':'thời điểm','什':'hỏi cái gì','part-什':'hỏi cái gì',
+ 'part-对':'đối với','part-7-上':'phần trước','part-7-下':'phần sau','part-8-漂':'ghép từ xinh đẹp',
+ 'part-8-生':'người trong nghề','part-10-苹':'ghép từ quả táo','part-10-便':'ghép từ giá rẻ',
+ 'part-10-么':'hỏi ý kiến','part-11-生':'người học','part-11-觉':'giấc ngủ','part-11-朋':'bạn',
+ 'part-13-打':'gọi điện','part-14-的':'thay danh từ','part-14-生':'người học',
+ 'radical-虫':'sâu bọ','radical-艮':'dừng lại','radical-虍':'đầu hổ','radical-豆':'đĩa chân cao',
+ 'radical-鬯':'rượu tế','radical-鬲':'nồi ba chân','radical-龠':'sáo cổ','radical-殳':'binh khí',
+ '服务员-13':'người phục vụ','radical-丿':'nét phẩy','radical-卩':'phù tiết','radical-屮':'mầm non',
+ 'radical-疋':'bàn chân','radical-癶':'chân xòe','radical-黽':'ếch','radical-豸':'thú dài mình','radical-夂':'bước chân'
+};
+const brief=s=>s.split(/[;,(（]/)[0].replace(/^nghĩa riêng: /,'').replace(/ khi đứng riêng$/,'').trim().toLocaleLowerCase('vi');
+const meaningLabels=new Map();
+for(const row of catalogue){
+ const label=row[0]==='part-么'?(row[3].includes('怎')?'hỏi cách làm':'hỏi cái gì'):shortSenses[row[0]]||brief(row[3]);
+ for(const source of [row[3],clueFor(row)])meaningLabels.set(source,label);
+}
+const specificLabels=new Map(Object.entries({
+ 'ngày (trong cách ghi ngày tháng)':'ngày trong tháng','ngày (trong tháng)':'ngày trong tháng',
+ 'ngày (đơn vị đếm thời lượng)':'số ngày',
+ 'họ (nhóm toàn nữ)':'họ (toàn nữ)','họ (nhóm toàn nam)':'họ (toàn nam)',
+ 'họ (nhóm nam hoặc nhóm có cả nam và nữ)':'họ (có nam)','chúng (đồ vật hoặc con vật)':'chúng (vật)',
+ 'duy nhất một thành viên':'chỉ một thành viên','không một thành viên nào':'không ai','mỗi thành viên đều như vậy':'ai cũng vậy',
+ 'hậu tố chỉ kích thước nhỏ':'hậu tố chỉ cỡ nhỏ','trợ từ hỏi có hay không':'hỏi có hay không',
+ 'trợ từ biểu thị trải nghiệm đã qua':'chỉ trải nghiệm','trợ từ đánh dấu hành động hoàn tất':'chỉ sự hoàn tất',
+ 'trợ từ nối định ngữ với danh từ':'nối định ngữ','trợ từ đánh dấu hoàn tất':'chỉ sự hoàn tất'
+}));
+const meaningLabel=s=>specificLabels.get(s)||meaningLabels.get(s)||brief(s);
+// Older checkpoints can contain two distractors with the same short gloss.
+const distinctions=new Map(Object.entries({
+ 'vui; thích':'thích',
+ 'Nhỏ, trong từ chỉ bậc tiểu học.':'nhỏ (tiểu học)',
+ 'Lại xảy ra thêm một lần; sự việc lặp lại đã xảy ra.':'lại (đã xảy ra)',
+ 'Làm thêm lần nữa, hành động được đề nghị hoặc sẽ xảy ra.':'lại (sắp làm)',
+ 'Lại thêm lần nữa; một sự việc đã lặp lại.':'lại lần nữa',
+ 'Con; chữ sau trong từ hai chữ nghĩa là con trai.':'con (chữ cuối)',
+ 'Con, con trai; chữ đầu trong từ hai chữ nghĩa là con trai.':'con trai',
+ 'Giới thiệu địa điểm thực hiện hành động, như làm việc tại trường.':'tại',
+ 'Ở, có mặt tại một địa điểm; chẳng hạn hỏi ai đang ở đâu.':'có mặt'
+}));
+// Use complete noun phrases across the set, including short animal/body names.
+const choicePhrases=new Map([
+ ['radical-豸',{'chim':'con chim','cá':'con cá','rùa':'con rùa','trâu':'con trâu'}],
+ ['radical-癶',{'tai':'đôi tai','mũi':'cái mũi','mắt':'đôi mắt','lưỡi':'cái lưỡi'}]
+]);
+function meaningOptions(options,id){
+ const phrases=choicePhrases.get(id);
+ const short=options.map(o=>phrases?.[o.label]||meaningLabel(o.label));
+ const labels=short.map((s,i)=>short.indexOf(s)===short.lastIndexOf(s)?s:distinctions.get(options[i].label)||s);
+ return labels.every(Boolean)&&new Set(labels).size===options.length?
+  options.map((o,i)=>({...o,label:labels[i]})):options.map(o=>({...o}));
+}
+const labelSizes=new Map([...meaningLabels.values()].map(s=>[s,s.split(/\s+/).length]));
 const byLength=new Map();
 // Keep previous questions reproducible when later packs introduce more options.
 const extensionRows=new Set(COURSE_RECALL);
@@ -6209,7 +6266,7 @@ for(const row of catalogue){
 const words=s=>cleanText(s).match(/[\p{L}\p{M}]+/gu)||[];
 const terms=new Map(catalogue.map(r=>[r,words(clueFor(r)+' '+r[3])]));
 
-function supplement(card,{sessionId,questionId,modality,parts,repairRequired=false,whole=false,rng=Math.random,context='due'}){
+function supplement(card,{sessionId,questionId,modality,parts,repairRequired=false,whole=false,rng=Math.random,context='due'},legacy=false){
  if(context!=='due'||!card||card.componentOnly||!sessionId||!questionId||!card.h||!card.p||!card.m)return null;
  const id=card.senseId||card.h,row=exactRows.get(signatureFor(id,card.h,card.p,card.m));
  if(!row||!!(card.radical||card.kind==='radical'||card.pos==='Bộ thủ')!==id.startsWith('radical-'))return null;
@@ -6239,7 +6296,16 @@ function supplement(card,{sessionId,questionId,modality,parts,repairRequired=fal
  extras=extras.filter(x=>{const k=norm(x);if(!k||seen.has(k))return false;seen.add(k);return true;});
  if(extras.length<3)return null;
  const start=[...id].reduce((n,x)=>n+x.codePointAt(0),0)%extras.length;
- const labels=[...correct,...extras.slice(start).concat(extras.slice(0,start)).slice(0,ordered?5:3)];
+ let pool=extras.slice(start).concat(extras.slice(0,start));
+ if(modality==='glyph-to-meaning'&&!legacy){
+  const target=meaningLabel(clue),used=new Set([target]);
+  const distance=s=>Math.abs(s.length-target.length)+4*Math.abs((labelSizes.get(s)||1)-(labelSizes.get(target)||1));
+  const ranked=pool.map(value=>({value,label:meaningLabel(value)}))
+   .filter(({label})=>label&&!used.has(label)&&used.add(label))
+   .sort((a,b)=>distance(a.label)-distance(b.label));
+  if(ranked.length>=3)pool=ranked.map(x=>x.value);
+ }
+ const labels=[...correct,...pool.slice(0,ordered?5:3)];
  for(let i=labels.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[labels[i],labels[j]]=[labels[j],labels[i]];}
  return {version:1,sessionId,questionId,cardId:id,context,modality,prompt,options:labels.map((label,i)=>({id:'o'+i,label})),ordered,answer:correct.map(norm),repairRequired:!!repairRequired,hint:null,normalize};
 }
@@ -6252,7 +6318,10 @@ function validateDue(card,q,parts){
  if(q?.context!=='due'||typeof q.sessionId!=='string'||typeof q.questionId!=='string'||!Array.isArray(q.options))return false;
  const expected=makeDueQuestion(card,{...q,parts,whole:!q.ordered,rng:()=>0});
  if(!expected||['version','cardId','prompt','ordered','hint','normalize','repairRequired'].some(k=>expected[k]!==q[k])||JSON.stringify(expected.answer)!==JSON.stringify(q.answer))return false;
- const labels=expected.options.map(o=>o.label);
+ function matches(question){
+ const labels=question.options.map(o=>o.label);
  return q.options.length===labels.length&&q.options.every((o,i)=>o?.id==='o'+i&&labels.includes(o.label)&&labels.splice(labels.indexOf(o.label),1).length===1);
+ }
+ return matches(expected)||(q.modality==='glyph-to-meaning'&&matches(supplement(card,{...q,parts,rng:()=>0},true)));
 }
 export const recallEngine=Object.freeze({...baseRecall,makeDueQuestion,validateFrozenQuestion:validateDue});

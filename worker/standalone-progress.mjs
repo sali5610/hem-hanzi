@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { preparedHeader, fragmentLimit, certify, storedHash, prepareFragment, packedPartitionMask, preparedEmpty, PreparedCapacity, assemblePrepared } from "./prepared-progress.mjs";
 import { validatePortableArchive, validateTransferData, emptyTransferTarget } from "./portable-progress-validation.mjs";
 import { sessionTokenHash } from "./standalone-session-store.mjs";
@@ -47,9 +48,10 @@ const validTag=value=>/^[a-f0-9]{64}$/.test(value||"");
 const tagEncoder=new TextEncoder();
 async function progressTag(env,owner,revision,receipts,payload){
   const canonical=Object.keys(receipts).sort().map(key=>[key,receipts[key]]);
-  const key=await crypto.subtle.importKey("raw",tagEncoder.encode(env.HH_SESSION_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-  const bytes=tagEncoder.encode("hh-progress-tag-v1\n"+JSON.stringify([owner,revision,canonical])+"\n"+payload);
-  return Array.from(new Uint8Array(await crypto.subtle.sign("HMAC",key,bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+  const key=tagEncoder.encode(env.HH_SESSION_SECRET);
+  if(!key.length)throw Error("progress tag secret");
+  // Separate updates avoid building and UTF-8 encoding a second full save string.
+  return createHmac("sha256",key).update("hh-progress-tag-v1\n"+JSON.stringify([owner,revision,canonical])+"\n","utf8").update(payload,"utf8").digest("hex");
 }
 // JSON validity and top-level key checks can run in SQLite rather than
 // allocating a second parsed JS object on every ordinary GET. No D1 writes,
@@ -355,3 +357,4 @@ export async function standaloneProgress(req,env) {
     return await writeAck(req,env,result,session.owner,row.revision+1,nextReceipts,payload,importing);
   } catch{return reply(500)}
 }
+
