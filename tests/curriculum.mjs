@@ -123,6 +123,9 @@ console.log('Runtime catalogue, word pools, audio lookup and three reading level
 import harness from './game-harness.cjs'
 const {run:execute}=harness.makeApp(undefined,'#learn',null,{catalogueSource:source})
 execute('renderLearn()')
+const courseMenu=execute("$('#learnpage').innerHTML").match(/<select aria-label="Chọn cấp HSK">.*?<\/select>/)?.[0]
+assert.match(courseMenu,/<option value="hsk1" selected>HSK 1<\/option>/)
+assert.match(courseMenu,/<option value="hsk2" disabled>HSK 2<\/option>/)
 assert(execute(`$('#learnpage').innerHTML.includes('href="#lesson/16"')`))
 for(const id of [16,17]){
  execute('renderLessonPage('+id+')')

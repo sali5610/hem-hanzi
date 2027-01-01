@@ -1,3 +1,4 @@
+- 01/01/2027: Bản đồ Học có menu chọn cấp, mặc định HSK 1, HSK 2 tạm khóa.
 - 01/01/2027: Giảm CPU lặp lại của xác thực, băm tiến trình và progress tag bằng native SHA-256/HMAC; giữ tương thích cookie, proof, hash, quyền truy cập, CAS và bản lưu cũ. Thêm oracle WebCrypto cho bản Worker build; CPU p99 provider chưa được xác minh. Không deploy.
 - 01/01/2027: Kiểm tra độ dài, định dạng, nhãn trùng khi nhập cấp mới. Chạy test hiện đáp án và phát âm trên thẻ gốc lẫn thẻ mở rộng.
 - 01/01/2027: Tự đọc thẻ khi hiện đáp án âm/ngữ cảnh. Cân độ dài lựa chọn ở kiểm tra nghĩa, nghe, điền địa điểm và đọc/nghe câu.
