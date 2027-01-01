@@ -1,3 +1,4 @@
+- 01/01/2027: CPU auth scoped QA 53078167786 SUCCESS trên 6ef2a3b2bc8f, gồm built Worker và oracle tương thích dữ liệu cũ. Chưa xác nhận p99 Cloudflare production; không deploy.
 - 01/01/2027: Sửa harness test Workerd ghép hai module auth/session; giữ toàn bộ kiểm tra redirect và thêm oracle chữ ký/hash WebCrypto. Không thay đổi logic xác thực.
 - 01/01/2027: Bản đồ Học có menu chọn cấp, mặc định HSK 1, HSK 2 tạm khóa.
 - 01/01/2027: Giảm CPU lặp lại của xác thực, băm tiến trình và progress tag bằng native SHA-256/HMAC; giữ tương thích cookie, proof, hash, quyền truy cập, CAS và bản lưu cũ. Thêm oracle WebCrypto cho bản Worker build; CPU p99 provider chưa được xác minh. Không deploy.
